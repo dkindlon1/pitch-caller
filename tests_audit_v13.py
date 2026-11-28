@@ -162,23 +162,37 @@ outs = {r.stdout for r in runs}
 ok = all(r.returncode == 0 and r.stdout.strip() for r in runs) and len(outs) == 1
 check(ok and all(int(v) < 2 ** 40 for v in next(iter(outs)).split()), f"stable_pid is the same in three processes and < 2^40 ({outs}, rc {[r.returncode for r in runs]})")
 
-# 9. Drew, Nov 28: one logged hitter read raises any one call at most READ_CAP over the same call without it
-over = []
+# 9. Drew, Nov 28 (round 4): one logged hitter read moves any pitch type at most READ_CAP vs no read logged at all
+def tshare(pi):
+    o = {}
+    for a, v in pi.items():
+        o[a[0]] = o.get(a[0], 0.0) + v
+    return o
+
+
+over, low9 = [], []
 for lvl in ("hs", "college_d3"):
-    for b, k in ((0, 0), (1, 1), (0, 2), (2, 2)):
-        for extra in ({"timing": {"FB": 1.0}}, {"crowding": True}, {"timing": {"OS": -1.0}}):
+    for b, k in COUNTS:
+        for extra in ({"timing": {"FB": 0.28}}, {"timing": {"FB": 1.0}}, {"crowding": True}, {"timing": {"OS": -1.0}},
+                      {"matchup": {"succ|CH": 2}}):
             s = Situation(b, k, 1, E3, inning=4, level=lvl, pitch_count=40, batters_faced=10, **extra)
-            tab = e.solve_table(AVG3, replace(s, balls=0, strikes=0))
-            pi = e.root_call(AVG3, s, tab)[0]      # the root mix (call_v08 then renormalises over the pitches kept)
-            e._READS_OFF[0] = True
-            try:
-                pi0 = e.cap_hot(e._root_call_core(AVG3, s, tab)[0], AVG3, s, tab)
-            finally:
-                e._READS_OFF[0] = False
-            g = max(v - pi0.get(a, 0.0) for a, v in pi.items())
+            s0 = e.no_tap(s)
+            pi = e.root_call(AVG3, s, e.solve_table(AVG3, replace(s, balls=0, strikes=0)))[0]
+            pi0 = e.root_call(AVG3, s0, e.solve_table(AVG3, replace(s0, balls=0, strikes=0)))[0]
+            ty, ty0 = tshare(pi), tshare(pi0)
+            g = max(ty[n] - ty0.get(n, 0.0) for n in ty)
             if g > e.READ_CAP + 1e-9:
                 over.append(f"{lvl} {b}-{k} {list(extra)[0]}: +{g * 100:.1f}")
-check(not over, f"one hitter read raises a call at most {e.READ_CAP} (HS, D3; late, crowding, early) ({over[:3]})")
+            if abs(sum(pi.values()) - 1.0) > 1e-9 or min(pi.values()) < -1e-12:
+                low9.append(f"{lvl} {b}-{k}: sum {sum(pi.values()):.6f}")
+check(not over and not low9, f"one hitter read moves any pitch type at most {e.READ_CAP} vs no read (HS, D3, 12 counts; late, "
+      f"crowding, early, last trip) ({over[:3]} {low9[:2]})")
+# adversarial round 4: a pro-fastball read with the fastball mashed up never takes the HS 3-1 fastball under its floor
+s = Situation(3, 1, 1, E3, inning=4, level="hs", pitch_count=40, batters_faced=10, timing={"FB": 1.0},
+              matchup={"hard|FB|up-in": 2, "hard|FB|up-away": 2})
+sh9 = shares(FBCB, s, e.solve_table(FBCB, replace(s, balls=0, strikes=0)))
+check(sh9.get("Fastball", 0.0) >= e.fb_floor(s) - 1e-9,
+      f"HS 3-1, late read + fastball mashed up: fastball {sh9.get('Fastball', 0.0):.3f} >= its floor {e.fb_floor(s):.3f}")
 
 # 10. Drew, Nov 28: the practical fastball tie fades instead of switching (HS 2-0 had a 5-pt step)
 orig_cc = e.coach_credit
@@ -196,6 +210,31 @@ for lvl in ("hs", "college_d3"):
         if prev is not None and abs(w - prev) > 0.10:
             steps2.append(f"{lvl} +{dlt:.4f}: {prev:.3f} -> {w:.3f}")
         prev = w
+FBSICB = [P("Fastball", "FB", 3, 3, 0.80, "ride", 86), P("Sinker", "SI", 3, 3, 0.78, "sink", 85),
+          P("Curveball", "CB", 3, 3, 0.70, "12-6", 72)]
+steps3, low3 = [], []
+for lvl in ("hs", "college_d3"):
+    for b, k in ((2, 0), (2, 1), (3, 1)):
+        prev = None
+        s = Situation(b, k, 1, E3, inning=4, level=lvl, pitch_count=40, batters_faced=10)
+        for i in range(0, 61):
+            dlt = i * 0.0005
+            e.coach_credit = lambda p, q, s_, ars=None, d_=dlt: orig_cc(p, q, s_, ars) + (d_ if not e.is_fastball(p.kind) else 0.0)
+            try:
+                sh = shares(FBSICB, s, e.solve_table(FBSICB, replace(s, balls=0, strikes=0)))
+            finally:
+                e.coach_credit = orig_cc
+            w = fbw(FBSICB, sh)
+            fl = e.fb_floor(s)
+            if fl is not None and w < fl - 1e-9:
+                low3.append(f"{lvl} {b}-{k} +{dlt:.4f}: class {w:.3f} < floor {fl:.3f}")
+            if lvl != "hs" and max(w, sh.get("Curveball", 0.0)) < 0.50 - 1e-9:
+                low3.append(f"{lvl} {b}-{k} +{dlt:.4f}: top side {max(w, sh.get('Curveball', 0.0)):.3f}")
+            if prev is not None and abs(w - prev) > 0.10:
+                steps3.append(f"{lvl} {b}-{k} +{dlt:.4f}: {prev:.3f} -> {w:.3f}")
+            prev = w
+check(not steps3 and not low3, f"FB + SI + CB as off-speed gets cheaper: fastball class over its HS floor, top side >= 50% at "
+      f"college, no step over 10 pts per 0.0005 run ({steps3[:3]} {low3[:3]})")
 check(not steps2, f"2-0 fastball share has no step over 10 pts as off-speed gets cheaper in 0.0005-run steps (HS, D3) ({steps2[:3]})")
 
 print(f"{checks - fails}/{checks} checks passed")

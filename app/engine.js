@@ -156,7 +156,7 @@
 
   // One engine, v0.9 (Drew, Nov 6): no flags. Same logic as engine.py; golden/golden_v09.js checks both against one reference.
 
-  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.45; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
+  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.45 per pitch type vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
   function init(data) {
     D = data;
     // v0.7c travel ball (Drew): uses the high school numbers until there's travel-ball data of its own
@@ -1555,14 +1555,14 @@
     return p.kind === "FB" && p.shape === "rides" && s.strikes === 2 && s.balls < 3 && (q === "up-in" || q === "up-away" || q === "chase");
   }
   function coachCredit(p, q, s, arsenal) {
-    const R = COACH_RULE, fb = isFastball(p.kind), off = READS_OFF.on;   // off: capReads' no-read comparison (engine.py)
-    const tm = off ? {} : (s.timing || {}), crowd = off ? false : s.crowding, last = off ? null : s.last;
+    const R = COACH_RULE, fb = isFastball(p.kind);
+    const tm = s.timing || {}, crowd = s.crowding, last = s.last;
     let c = 0;
     if (fb && (tm.FB || 0) >= READ_T && ["up-in", "up-away", "down-in"].includes(q)) c += R.late_fb;
     if (!fb && (tm.OS || 0) <= -READ_T && ["down-in", "down-away", "down-middle", "chase"].includes(q)) c += R.early_os;
     if (fb && crowd && SIDE_TARGETS.in.includes(q)) c += R.crowd;
     if (last && last.length > 3 && last[3] === "back" && last[0] === p.name && last[1] === q) c -= R.squared_up;
-    const m = off ? null : s.matchup;
+    const m = s.matchup;
     if (m && Object.keys(m).length) {
       for (const [side, other] of [["in", "away"], ["away", "in"]]) {
         if (SIDE_TARGETS[other].includes(q) && SIDE_TARGETS[side].some((x) => m["hard|" + keyKind(p.kind) + "|" + x])) c += R.away;
@@ -1702,38 +1702,41 @@
     return [pi, sg, full, res, M];
   }
   // Drew, Nov 28: the six hitter reads may raise any one call at most READ_CAP over the same call without them (engine.py cap_reads)
-  const READ_CAP = 0.45, READS_OFF = { on: false };
+  const READ_CAP = 0.45;
   function readsActive(s) {
     const tm = s.timing || {}, m = s.matchup || {};
     return (tm.FB || 0) >= READ_T || (tm.OS || 0) <= -READ_T || !!s.crowding || !!(s.last && s.last.length > 3 && s.last[3] === "back")
       || Object.keys(m).some((k) => k.startsWith("hard|") || k.startsWith("succ|"));
   }
-  function capReads(pi, arsenal, s, tab, exclude, lookValue) {
-    if (!readsActive(s)) return pi;
-    let pi0;
-    READS_OFF.on = true;
-    try { pi0 = capHot(rootCallCore(arsenal, s, tab, exclude, lookValue)[0], arsenal, s, tab, exclude, lookValue); }
-    finally { READS_OFF.on = false; }
-    const ub = {};
-    for (const a in pi) ub[a] = (pi0[a] ?? 0.0) + READ_CAP;
-    if (Object.keys(pi).every((a) => pi[a] <= ub[a])) return pi;
-    let room = 0.0;   // engine.py: clip only the calls over the cap, the read's other calls take the excess (o = min(ub, k pi))
-    for (const a in pi) if (pi[a] > 0) room += ub[a];
-    if (room < 1.0) {
-      let lam = 1.0;
-      for (const a in pi) { const g = pi[a] - (pi0[a] ?? 0.0); if (g > READ_CAP) lam = Math.min(lam, READ_CAP / g); }
-      const out = {};
-      for (const a of [...Object.keys(pi), ...Object.keys(pi0).filter((a) => !(a in pi))]) out[a] = (pi0[a] ?? 0.0) + lam * ((pi[a] ?? 0.0) - (pi0[a] ?? 0.0));
-      return out;
+  function noTap(s) {   // engine.py no_tap
+    const m = {};
+    for (const k of Object.keys(s.matchup || {})) if (!(k.startsWith("hard|") || k.startsWith("succ|"))) m[k] = s.matchup[k];
+    const last = (s.last && s.last.length > 3 && s.last[3] === "back") ? s.last.slice(0, 3) : s.last;
+    return Object.assign({}, s, { timing: {}, crowding: false, matchup: m, last });
+  }
+  // the no-read PA table, cached per PA (one extra solve the first time a read is logged in an at-bat; ~0.5 s on a laptop)
+  const NOTAP_TABLES = new Map();
+  function noTapTable(arsenal, s0) {
+    const key = dataVersion() + "|" + JSON.stringify([arsenal, s0]);
+    let t = NOTAP_TABLES.get(key);
+    if (!t) {
+      t = solveTable(arsenal, s0);
+      NOTAP_TABLES.set(key, t);
+      if (NOTAP_TABLES.size > 8) NOTAP_TABLES.delete(NOTAP_TABLES.keys().next().value);
     }
-    const tot = (k) => { let x = 0.0; for (const a in pi) x += Math.min(ub[a], k * pi[a]); return x; };
-    let lo = 1.0, hi = 1.0;
-    while (tot(hi) < 1.0) hi *= 2.0;
-    for (let i = 0; i < 60; i++) { const k = 0.5 * (lo + hi); if (tot(k) < 1.0) lo = k; else hi = k; }
-    const out = {};
-    let z = 0.0;
-    for (const a in pi) { out[a] = Math.min(ub[a], hi * pi[a]); z += out[a]; }
-    for (const a in out) out[a] /= z;
+    return t;
+  }
+  function typeShares(pi) { const o = {}; for (const a in pi) { const n = skName(a); o[n] = (o[n] ?? 0.0) + pi[a]; } return o; }
+  function capReads(pi, arsenal, s, tab, exclude, lookValue) {   // engine.py cap_reads: per pitch type, vs no read logged at all
+    if (!readsActive(s)) return pi;
+    const s0 = noTap(s), t0 = tab ? noTapTable(arsenal, noTap(tab.s0)) : tab;
+    const pi0 = capHot(rootCallCore(arsenal, s0, t0, exclude, lookValue)[0], arsenal, s0, t0, exclude, lookValue);
+    const ty = typeShares(pi), ty0 = typeShares(pi0);
+    let g = -Infinity;
+    for (const n in ty) g = Math.max(g, ty[n] - (ty0[n] ?? 0.0));
+    if (g <= READ_CAP) return pi;
+    const lam = READ_CAP / g, out = {};
+    for (const a of [...Object.keys(pi), ...Object.keys(pi0).filter((a) => !(a in pi))]) out[a] = (pi0[a] ?? 0.0) + lam * ((pi[a] ?? 0.0) - (pi0[a] ?? 0.0));
     return out;
   }
   function shareOf(pi, name) { let w = 0.0; for (const a in pi) if (skName(a) === name) w += pi[a]; return w; }
@@ -1761,39 +1764,43 @@
     }
     return [bestN, bestC, fbN, fbC];
   }
-  function hcFadePath(o, a_, b_, w, fbN, bestN, mash, f) {   // engine.py _hc_fade_path
-    const tt = (d, n) => { let x = 0.0; for (const k in d) if (skName(k) === n) x += d[k]; return x; };
-    const aFb = tt(a_, fbN), bFb = tt(b_, fbN), aOs = tt(a_, bestN), bOs = tt(b_, bestN);
+  function hcFadePath(o, a_, b_, w, fbs, bestN, mash, f) {   // engine.py _hc_fade_path (fbs: the fastball class's names)
+    const os = new Set([bestN]), both = new Set([...fbs, bestN]);
+    const tt = (d, ns) => { let x = 0.0; for (const k in d) if (ns.has(skName(k))) x += d[k]; return x; };
+    const aFb = tt(a_, fbs), bFb = tt(b_, fbs), aOs = tt(a_, os), bOs = tt(b_, os);
     const fbT = bFb + w * (aFb - bFb);
     let osT = bOs + w * (aOs - bOs);
-    if (aFb >= f - 1e-9 && f > bFb) {
+    if (aFb >= f - 1e-9 && f > bFb && aFb - bFb > 1e-12) {
       const wc = Math.min(1.0, (f - bFb) / (aFb - bFb)), osc = Math.max(f, bOs + wc * (aOs - bOs));
-      osT = w >= wc ? (wc < 1.0 ? aOs + (1.0 - w) / (1.0 - wc) * (osc - aOs) : aOs) : osc + (wc - w) / wc * (bOs - osc);
+      if (w >= wc) osT = wc < 1.0 ? aOs + (1.0 - w) / (1.0 - wc) * (osc - aOs) : aOs;
+      else osT = wc > 0.0 ? osc + (wc - w) / wc * (bOs - osc) : bOs;
     }
     const out = { ...o };
-    for (const [n, tgt] of [[fbN, fbT], [bestN, osT]]) {
+    for (const [ns, tgt] of [[fbs, fbT], [os, osT]]) {
       let mp = 0.0;
-      for (const k in o) if (skName(k) === n && mash.has(k)) mp += o[k];
-      const np = tt(o, n) - mp;
+      for (const k in o) if (ns.has(skName(k)) && mash.has(k)) mp += o[k];
+      const np = tt(o, ns) - mp;
       if (np <= 0.0) return o;
       const kk = Math.max(0.0, tgt - mp) / np;
-      for (const k in o) if (skName(k) === n && !mash.has(k)) out[k] = o[k] * kk;
+      for (const k in o) if (ns.has(skName(k)) && !mash.has(k)) out[k] = o[k] * kk;
     }
     let rest = 0.0;
-    for (const k in o) if (skName(k) !== fbN && skName(k) !== bestN) rest += o[k];
-    const room = Math.max(0.0, 1.0 - tt(out, fbN) - tt(out, bestN));
-    for (const k in o) if (skName(k) !== fbN && skName(k) !== bestN) out[k] = rest > 0 ? o[k] * (room / rest) : 0.0;
+    for (const k in o) if (!both.has(skName(k))) rest += o[k];
+    const room = Math.max(0.0, 1.0 - tt(out, both));
+    for (const k in o) if (!both.has(skName(k))) out[k] = rest > 0 ? o[k] * (room / rest) : 0.0;
     return out;
   }
+  function fbClass(arsenal) { return new Set(arsenal.filter((p) => isFastball(p.kind)).map((p) => p.name)); }
   function hcFloorOnce(pi, full, arsenal, s, f, mash, forceFb) {   // engine.py _hc_floor_once
     let [bestN, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
     if (fbN !== null && forceFb) bestN = fbN;
     const fl = bestN === fbN ? f : HC_FLOOR_OS;
+    const side = bestN === fbN ? fbClass(arsenal) : new Set([bestN]);   // the whole fastball class (engine.py)
     let w = 0.0, t = 0.0;
-    for (const a in pi) { t += pi[a]; if (skName(a) === bestN && !mash.has(a)) w += pi[a]; }
+    for (const a in pi) { t += pi[a]; if (side.has(skName(a)) && !mash.has(a)) w += pi[a]; }
     if (!(t > 0.0 && w > 0.0 && w < fl * t)) return pi;
     const kf = fl * t / w, ko = (1.0 - fl) * t / (t - w), out = {};
-    for (const a in pi) out[a] = pi[a] * ((skName(a) === bestN && !mash.has(a)) ? kf : ko);
+    for (const a in pi) out[a] = pi[a] * ((side.has(skName(a)) && !mash.has(a)) ? kf : ko);
     const fb = fbNames(arsenal, s);   // never under the HS / travel fastball floor, ruling-33 way (engine.py)
     if (!fb || !fb.size) return out;
     const fc = {}; for (const a in full) if (a in out) fc[a] = full[a];
@@ -1816,7 +1823,11 @@
     for (const k of [...Object.keys(a_), ...Object.keys(b_).filter((k) => !(k in a_))]) o[k] = wFb * (a_[k] ?? 0.0) + (1.0 - wFb) * (b_[k] ?? 0.0);
     const bestN = hcPick(pi, full, arsenal, mash)[0];
     if (bestN === fbN) return o;
-    return hcFadePath(o, a_, b_, wFb, fbN, bestN, mash, HC_FLOOR_OS);
+    const out = hcFadePath(o, a_, b_, wFb, fbClass(arsenal), bestN, mash, HC_FLOOR_OS);
+    const fb = fbNames(arsenal, s);   // never under the HS fastball floor after the fade's rescaling (engine.py)
+    if (!fb || !fb.size) return out;
+    const fc = {}; for (const a in full) if (a in out) fc[a] = full[a];
+    return applyFbFloor(out, s, fb, fc, temperature(arsenal, s));
   }
   function rootCallCore(arsenal, s, tab, exclude, lookValue = true) {
     const band = bandPitches(arsenal, s, exclude);

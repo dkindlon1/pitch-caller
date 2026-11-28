@@ -541,10 +541,7 @@ def coach_credit(p, q, s, arsenal=None):
     R, c = COACH_RULE, 0.0
     fb = is_fastball(p.kind)
     tm = s.timing or {}
-    if _READS_OFF[0]:       # cap_reads' no-read comparison solve: the six hitter reads off (Drew, Nov 28)
-        tm, crowd, last, m0 = {}, False, None, None
-    else:
-        crowd, last, m0 = s.crowding, s.last, s.matchup
+    crowd, last, m0 = s.crowding, s.last, s.matchup
     if fb and tm.get("FB", 0.0) >= READ_T and q in ("up-in", "up-away", "down-in"):
         c += R["late_fb"]
     if not fb and tm.get("OS", 0.0) <= -READ_T and q in ("down-in", "down-away", "down-middle", "chase"):
@@ -3099,9 +3096,9 @@ def root_call(arsenal, s, tab, exclude=None, look_value=True):
 # Drew (Nov 28, after the round-3 plan review: one logged "late" read made the next call 97% fastball up-away at HS and
 # 100% at D3, so a single mis-tap decided the at-bat): the six hitter reads (late_fb, early_os, crowd, squared_up, away,
 # went_back) may raise any one call at most READ_CAP over the same root call without them (hot cap applied in both).
-# Drew ruled +30 first, then +45 once the check showed 30 broke his graded rows H4 (needs 35) and I2 (needs ~41).
+# Drew ruled +30 first, then +45 once the check showed 30 broke his graded rows H4 (needs 35) and I2 (needs ~41), then
+# (round 4) per pitch type vs no read logged at all: a per-call cap still let one tap make the at-bat ~99% fastball.
 READ_CAP = 0.45
-_READS_OFF = [False]
 _FLOORS_OFF = [False]
 
 
@@ -3123,38 +3120,39 @@ def reads_active(s):
                 or any(k.startswith("hard|") or k.startswith("succ|") for k in m))
 
 
+def no_tap(s):
+    """the situation with the hitter reads cleared: no timing read, no crowding, no last-trip results (succ / hard), and
+    the last pitch's 'fouled straight back' tag dropped"""
+    m = {k: v for k, v in (s.matchup or {}).items() if not (k.startswith("hard|") or k.startswith("succ|"))}
+    last = tuple(s.last[:3]) if (s.last and len(s.last) > 3 and s.last[3] == "back") else s.last
+    return replace(s, timing={}, crowding=False, matchup=m, last=last)
+
+
+def _type_shares(pi):
+    out = {}
+    for a, v in pi.items():
+        out[a[0]] = out.get(a[0], 0.0) + v
+    return out
+
+
 def cap_reads(pi, arsenal, s, tab, exclude=None, look_value=True):
+    """Drew, Nov 28 (round 4): one logged read moves any pitch type at most READ_CAP vs the same call with no read logged
+    at all: the situation with the reads cleared, its own PA table, the hot cap applied. If a type gains more, the whole
+    read effect is scaled down (a blend of two floored mixes, so the floors hold and a read never lowers the type it
+    favours below its no-read share)."""
     if not reads_active(s):
         return pi
-    _READS_OFF[0] = True
-    try:
-        pi0 = _root_call_core(arsenal, s, tab, exclude, look_value)[0]
-        pi0 = cap_hot(pi0, arsenal, s, tab, exclude, look_value)
-    finally:
-        _READS_OFF[0] = False
-    ub = {a: pi0.get(a, 0.0) + READ_CAP for a in pi}
-    if all(v <= ub[a] for a, v in pi.items()):
+    s0 = no_tap(s)
+    t0 = solve_table(arsenal, no_tap(tab.s0)) if tab is not None else None
+    pi0 = _root_call_core(arsenal, s0, t0, exclude, look_value)[0]
+    pi0 = cap_hot(pi0, arsenal, s0, t0, exclude, look_value)
+    ty, ty0 = _type_shares(pi), _type_shares(pi0)
+    g = max(ty[n] - ty0.get(n, 0.0) for n in ty)
+    if g <= READ_CAP:
         return pi
-    # clip only the calls over the cap and hand their excess to the read mix's other calls in proportion (o = min(ub, k pi),
-    # k >= 1 so it sums to 1): a read that favours several calls keeps its total move (round-3 read rows H4 / I2 / F6 fell
-    # under 70% acceptable when every gain was scaled down evenly). Continuous in pi; if the read's calls can't hold the
-    # mass, fall back to scaling the whole read effect down.
-    if sum(ub[a] for a, v in pi.items() if v > 0) < 1.0:
-        lam = min(READ_CAP / (v - pi0.get(a, 0.0)) for a, v in pi.items() if v - pi0.get(a, 0.0) > READ_CAP)
-        keys = list(pi) + [a for a in pi0 if a not in pi]
-        return {a: pi0.get(a, 0.0) + lam * (pi.get(a, 0.0) - pi0.get(a, 0.0)) for a in keys}
-    lo, hi = 1.0, 1.0
-    while sum(min(ub[a], hi * v) for a, v in pi.items()) < 1.0:
-        hi *= 2.0
-    for _ in range(60):
-        k = 0.5 * (lo + hi)
-        if sum(min(ub[a], k * v) for a, v in pi.items()) < 1.0:
-            lo = k
-        else:
-            hi = k
-    out = {a: min(ub[a], hi * v) for a, v in pi.items()}
-    z = sum(out.values())
-    return {a: v / z for a, v in out.items()}
+    lam = READ_CAP / g
+    keys = list(pi) + [a for a in pi0 if a not in pi]
+    return {a: pi0.get(a, 0.0) + lam * (pi.get(a, 0.0) - pi0.get(a, 0.0)) for a in keys}
 
 
 def _share(pi, name):
@@ -3219,22 +3217,29 @@ def _hc_pick(pi, full, arsenal, s, mash):
     return best_n, best_c, fb_n, fb_c
 
 
+def _fb_class(arsenal):
+    return {p.name for p in arsenal if is_fastball(p.kind)}
+
+
 def _hc_floor_once(pi, full, arsenal, s, f, mash, force_fb):
     best_n, best_c, fb_n, fb_c = _hc_pick(pi, full, arsenal, s, mash)
     if fb_n is not None and force_fb:
         best_n = fb_n       # the fastball takes the floor (HS / travel 2-0 / 3-1, or the tie fade's fastball side)
     if best_n != fb_n:
         f = HC_FLOOR_OS     # an off-speed best pitch (the fastball off today, or a hot pitch) keeps the 50% rule
+    # round-4 review: the fastball side is the whole fastball class (FB + SI count together as "the fastball"), so the
+    # floor doesn't switch between two fastballs as their costs cross
+    side = _fb_class(arsenal) if best_n == fb_n else {best_n}
     w = t = 0.0
     for a, v in pi.items():
         t += v
-        if a[0] == best_n and a not in mash:
+        if a[0] in side and a not in mash:
             w += v
     if not (t > 0.0 and 0.0 < w < f * t):
         return pi
     kf = f * t / w
     ko = (1.0 - f) * t / (t - w)
-    out = {a: v * (kf if (a[0] == best_n and a not in mash) else ko) for a, v in pi.items()}
+    out = {a: v * (kf if (a[0] in side and a not in mash) else ko) for a, v in pi.items()}
     # audit fix (Nov 28): scaling the other pitches down must never take the HS / travel fastball under its own floor
     # table (ruling 8; found by the HS kind x velocity refit run, A6 fastball 72% -> 50%). Re-applied the ruling-33 way:
     # the shortfall goes by the cost softmax over the fastball calls (not the proportional branch ruling 33 retired).
@@ -3280,40 +3285,45 @@ def hitters_count_floor(pi, full, arsenal, s):
     best_n = _hc_pick(pi, full, arsenal, s, mash)[0]
     if best_n == fb_n:
         return o
-    return _hc_fade_path(o, a_, b_, w_fb, fb_n, best_n, mash, HC_FLOOR_OS)
+    out = _hc_fade_path(o, a_, b_, w_fb, _fb_class(arsenal), best_n, mash, HC_FLOOR_OS)
+    fb = fb_names(arsenal, s)       # round-4 review: the fade's rescaling must not take the HS fastball under its floor
+    return apply_fb_floor(out, s, fb, {a: c for a, c in full.items() if a in out}, temperature(arsenal, s)) if fb else out
 
 
-def _hc_fade_path(o, a_, b_, w, fb_n, best_n, mash, f):
+def _hc_fade_path(o, a_, b_, w, fbs, best_n, mash, f):
     """the tie fade's type shares (round-3 audit: a plain blend of the fastball-floored and best-pitch-floored mixes can
     leave both types under the rule's minimum f, and topping the larger one up made a plateau and then a 37-pt drop over
-    0.004 run). The fastball type share moves linearly from the best-pitch side's to the fastball side's; the best type's
+    0.004 run). The fastball-class share moves linearly from the best-pitch side's to the fastball side's; the best type's
     share moves linearly too, through f at the weight where the fastball crosses f, so one of the two is always >= f and
-    neither jumps. Locations within a type keep the blend's split; the other pitches share what is left."""
-    tt = lambda d, n: sum(v for k, v in d.items() if k[0] == n)
-    a_fb, b_fb, a_os, b_os = tt(a_, fb_n), tt(b_, fb_n), tt(a_, best_n), tt(b_, best_n)
+    neither jumps. Locations within a side keep the blend's split; the other pitches share what is left. fbs: the
+    fastball class's pitch names (round 4: FB + SI move together)."""
+    sides = (fbs, {best_n})
+    tt = lambda d, ns: sum(v for k, v in d.items() if k[0] in ns)
+    a_fb, b_fb, a_os, b_os = tt(a_, fbs), tt(b_, fbs), tt(a_, sides[1]), tt(b_, sides[1])
     fb_t = b_fb + w * (a_fb - b_fb)
     os_t = b_os + w * (a_os - b_os)
-    if a_fb >= f - 1e-9 and f > b_fb:       # (2-1: the fastball side sits at f = 0.50, give or take rounding)
+    if a_fb >= f - 1e-9 and f > b_fb and a_fb - b_fb > 1e-12:     # (2-1: the fastball side sits at f = 0.50)
         wc = min(1.0, (f - b_fb) / (a_fb - b_fb))
         osc = max(f, b_os + wc * (a_os - b_os))
         if w >= wc:
             os_t = a_os + (1.0 - w) / (1.0 - wc) * (osc - a_os) if wc < 1.0 else a_os
         else:
-            os_t = osc + (wc - w) / wc * (b_os - osc)
+            os_t = osc + (wc - w) / wc * (b_os - osc) if wc > 0.0 else b_os
     out = dict(o)
-    for n, tgt in ((fb_n, fb_t), (best_n, os_t)):
-        mp = sum(v for k, v in o.items() if k[0] == n and k in mash)
-        npart = tt(o, n) - mp
+    for ns, tgt in zip(sides, (fb_t, os_t)):
+        mp = sum(v for k, v in o.items() if k[0] in ns and k in mash)
+        npart = tt(o, ns) - mp
         if npart <= 0.0:
             return o
         k_ = max(0.0, tgt - mp) / npart
         for k in o:
-            if k[0] == n and k not in mash:
+            if k[0] in ns and k not in mash:
                 out[k] = o[k] * k_
-    rest = sum(v for k, v in o.items() if k[0] not in (fb_n, best_n))
-    room = max(0.0, 1.0 - tt(out, fb_n) - tt(out, best_n))
+    both = fbs | sides[1]
+    rest = sum(v for k, v in o.items() if k[0] not in both)
+    room = max(0.0, 1.0 - tt(out, both))
     for k in o:
-        if k[0] not in (fb_n, best_n):
+        if k[0] not in both:
             out[k] = o[k] * (room / rest) if rest > 0 else 0.0
     return out
 

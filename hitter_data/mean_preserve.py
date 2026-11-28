@@ -26,7 +26,9 @@ agreement, no cap) so that under the REFERENCE WORLD the engine gives back the f
 The count table (the fitted count layer) is never changed. Output: data_tables/mp_v13.json (format docs/TABLES_v13.md;
 its inputs' sha256 are in the file) and {DATA}/mean_preserve/<level>.json (solve log, rates vs targets per count).
 
-    python -m hitter_data.mean_preserve solve [levels]     # one process per level (pool), then writes mp_v13.json
+    python -m hitter_data.mean_preserve solve [levels] --ship   # one process per level (pool), then writes mp_v13.json
+                                                                 # (--ship: allowed to write the shipped files; else set
+                                                                 # MP_OUT_DIR / MP_PATH; --merge: re-solve only [levels])
     python -m hitter_data.mean_preserve verify             # fresh process, PITCH_MP_TABLE=v13: rates vs targets, the chain
 """
 import copy
@@ -59,8 +61,28 @@ if AS_SCORED:
 # audit Nov 28 (plan v4 round-3 review): variant and leave-one-season-out solves must never overwrite the shipped
 # data_tables/mp_v13.json or the as-scored fits/candidates/mp_v13_s2024.json that "vs shipped" scores read. MP_OUT_DIR
 # moves the per-level solve results and MP_PATH the written table (e.g. under $HS_HANGER_CV_OUT/mp/<variant>/s<fold>).
+# Round 4: the input caches (HS kind usage, MLB Statcast) stay in the default dir (CACHE_DIR); only the per-level results
+# and verify files follow MP_OUT_DIR. Writing the shipped table or the default results dir needs --ship.
+CACHE_DIR = OUT_DIR
+SHIP_OUT_DIR, SHIP_MP_PATH = OUT_DIR, MP_PATH
 OUT_DIR = os.environ.get("MP_OUT_DIR") or OUT_DIR
 MP_PATH = os.environ.get("MP_PATH") or MP_PATH
+
+
+_SHIP = ["--ship" in sys.argv]
+
+
+def _ship_guard(path):
+    """refuse to write a shipped file (data_tables/mp_v13.json, fits/candidates/mp_v13_s*.json, the default results dir)
+    unless --ship was given (round-4 data review: a bare solve overwrote what "vs shipped" scores read)"""
+    if _SHIP[0]:
+        return
+    rp = os.path.realpath(path)
+    shipped = {os.path.realpath(SHIP_MP_PATH), os.path.realpath(os.path.join(ROOT, "data_tables", "mp_v13.json"))}
+    cand = os.path.realpath(os.path.join(DATA, "fits", "candidates"))
+    if rp in shipped or (os.path.dirname(rp) == cand and os.path.basename(rp).startswith("mp_v13")) \
+            or os.path.dirname(rp) == os.path.realpath(SHIP_OUT_DIR):
+        raise SystemExit(f"refusing to write {path}: a shipped file (set MP_OUT_DIR / MP_PATH, or pass --ship)")
 
 
 def core_count(lv):
@@ -96,7 +118,7 @@ def logit(p):
 def hs_kind_usage():
     """{ck: {group: share}} real HS / travel typed pitches by count, over the HS count fit's games (full_log, parsed),
     seasons and recency weights (hs_sep_thru2025 fit_seasons). Cached in {DATA}/mean_preserve/hs_kind_usage.json."""
-    p = os.path.join(OUT_DIR, "hs_kind_usage.json")
+    p = os.path.join(CACHE_DIR, "hs_kind_usage.json")
     if os.path.exists(p):
         return json.load(open(p, encoding="utf-8"))["usage"]
     j = json.load(open(os.path.join(DATA, "fits", "count_layer", core_count("hs")), encoding="utf-8"))
@@ -116,7 +138,7 @@ def hs_kind_usage():
         tot = sum(v for (c, _), v in acc.items() if c == ck)
         usage[ck] = {g: acc.get((ck, g), 0.0) / tot for g in ("Fastball", "Curveball", "Slider", "Change-Up")}
         other[ck] = 1 - sum(usage[ck].values())
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(CACHE_DIR, exist_ok=True)
     json.dump({"usage": usage, "other_share": other, "fit_seasons": j["fit_seasons"],
                "source": "hs.sqlite3 hs_pitch, full_log games, typed pitches (Other / knuckle etc. left out of the groups)"},
               open(p, "w", encoding="utf-8"), indent=1)
@@ -126,7 +148,7 @@ def hs_kind_usage():
 def mlb_statcast():
     """MLB Statcast 2021-25 (half-life 2): (per-count targets {ck: {term: rate}}, n_bo [12, 3, 8], late share [12],
     class x band shares {(side, (b, k)): {(class, band): share}}). Cached in {DATA}/mean_preserve/mlb_statcast.json."""
-    p = os.path.join(OUT_DIR, "mlb_statcast.json")
+    p = os.path.join(CACHE_DIR, "mlb_statcast.json")
     if os.path.exists(p):
         d = json.load(open(p, encoding="utf-8"))
         cb = {(sd, (int(c[0]), int(c[2]))): {(x.split("|")[0], x.split("|")[1]): v for x, v in m.items()}
@@ -186,7 +208,7 @@ def mlb_statcast():
     for key, m in cb.items():
         t = sum(m.values())
         cb[key] = {k_: v / t for k_, v in m.items()}
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(CACHE_DIR, exist_ok=True)
     json.dump({"targets": targets, "n_bo": n_bo.tolist(), "late_share": late_share.tolist(),
                "class_band": {f"{sd}/{c[0]}-{c[1]}": {f"{a}|{b}": v for (a, b), v in m.items()} for (sd, c), m in cb.items()},
                "seasons": MLB_SEASONS, "half_life": HALF_LIFE,
@@ -356,9 +378,9 @@ def inputs():
              "outcome_params.py": os.path.join(ROOT, "outcome_params.py")}
     for lv in ("college_d1", "college_d2", "college_d3", "hs"):
         files[f"fit {lv}"] = os.path.join(DATA, "fits", "count_layer", core_count(lv))
-    files["hs kind usage"] = os.path.join(OUT_DIR, "hs_kind_usage.json")
+    files["hs kind usage"] = os.path.join(CACHE_DIR, "hs_kind_usage.json")
     if not AS_SCORED:
-        files["mlb statcast"] = os.path.join(OUT_DIR, "mlb_statcast.json")
+        files["mlb statcast"] = os.path.join(CACHE_DIR, "mlb_statcast.json")
     files["harness_frozen_a.py"] = os.path.join(ROOT, "hitter_data", "harness_frozen_a.py")
     return {k: {"path": os.path.relpath(v, ROOT) if v.startswith(ROOT) else v.replace(DATA, "{DATA}"), "sha256": sha(v)}
             for k, v in files.items()}
@@ -374,6 +396,7 @@ def write_table(levels=LEVELS, merge=False):
         for lv in LEVELS:
             if lv not in levels:
                 t["levels"][lv] = ship["levels"][lv]
+        kept = [lv for lv in LEVELS if lv not in levels]
     t["about"] = ("v1.3 (Drew's Nov 24 ruling 12): per-count mean-preservation scalars, computed by hitter_data/mean_preserve.py "
                   "(not tuned): per level and count one logit level shift per outcome (swing, whiff | swing, foul | contact, "
                   "called strike | take, ground ball | in play) on top of the zone table, the pitch-kind effects and the HS pitch "
@@ -383,6 +406,12 @@ def write_table(levels=LEVELS, merge=False):
     t["harness_assumption"] = HARNESS_ASSUMPTION_VERSION
     t["inputs"] = inputs()
     t["max_abs_rate_error"] = {lv: res[lv]["max_err"] for lv in levels}
+    if AS_SCORED or merge:      # round 4: the kept levels keep their records too
+        for lv in kept:
+            for key in ("reference", "max_abs_rate_error"):
+                if lv in ship.get(key, {}):
+                    t[key][lv] = ship[key][lv]
+    _ship_guard(MP_PATH)
     for lv in levels:
         for o, m in res[lv]["shifts"].items():
             t["levels"][lv][o] = {ck: round(m[ck], 12) for ck in e.T_COUNTS}
@@ -492,12 +521,16 @@ def pool_run(fn, levels, env):
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     cmd = a.pop(0) if a else "solve"
+    _SHIP[0] = "--ship" in a
     levels = tuple(x for x in a if not x.startswith("--")) or LEVELS
     if cmd == "data":
         hs_kind_usage()
         mlb_statcast()
         print("cached HS kind usage and MLB Statcast in", OUT_DIR)
     elif cmd == "solve":
+        _ship_guard(os.path.join(OUT_DIR, "level.json"))
+        if set(levels) == set(LEVELS) or AS_SCORED or "--merge" in a:
+            _ship_guard(MP_PATH)
         hs_kind_usage()
         if "mlb" in levels:
             mlb_statcast()
