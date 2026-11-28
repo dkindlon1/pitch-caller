@@ -180,13 +180,39 @@ for lvl in ("hs", "college_d3"):
             pi = e.root_call(AVG3, s, e.solve_table(AVG3, replace(s, balls=0, strikes=0)))[0]
             pi0 = e.root_call(AVG3, s0, e.solve_table(AVG3, replace(s0, balls=0, strikes=0)))[0]
             ty, ty0 = tshare(pi), tshare(pi0)
-            g = max(ty[n] - ty0.get(n, 0.0) for n in ty)
+            g = max(max(ty[n] - ty0.get(n, 0.0) for n in ty), max(v - pi0.get(a, 0.0) for a, v in pi.items()))
             if g > e.READ_CAP + 1e-9:
                 over.append(f"{lvl} {b}-{k} {list(extra)[0]}: +{g * 100:.1f}")
             if abs(sum(pi.values()) - 1.0) > 1e-9 or min(pi.values()) < -1e-12:
                 low9.append(f"{lvl} {b}-{k}: sum {sum(pi.values()):.6f}")
-check(not over and not low9, f"one hitter read moves any pitch type at most {e.READ_CAP} vs no read (HS, D3, 12 counts; late, "
+check(not over and not low9, f"one hitter read moves any pitch type and any call at most {e.READ_CAP} vs no read (HS, D3, 12 counts; late, "
       f"crowding, early, last trip) ({over[:3]} {low9[:2]})")
+# report (Drew's read-cap numbers): one late tap, HS and D3, 0-0 and 1-1: fastball share and top call, no tap -> tap
+rep = []
+for lvl in ("hs", "college_d3"):
+    for b, k in ((0, 0), (1, 1)):
+        s = Situation(b, k, 1, E3, inning=4, level=lvl, pitch_count=40, batters_faced=10, timing={"FB": 0.28})
+        s0 = e.no_tap(s)
+        pi = e.root_call(AVG3, s, e.solve_table(AVG3, replace(s, balls=0, strikes=0)))[0]
+        pi0 = e.root_call(AVG3, s0, e.solve_table(AVG3, replace(s0, balls=0, strikes=0)))[0]
+        a_ = max(pi, key=pi.get)
+        rep.append(f"{lvl} {b}-{k}: FB {tshare(pi0).get('Fastball', 0) * 100:.0f}->{tshare(pi).get('Fastball', 0) * 100:.0f}, "
+                   f"{a_[0][:2]} {a_[1]} {pi0.get(a_, 0) * 100:.0f}->{pi[a_] * 100:.0f}")
+print("[INFO] one late tap:", "; ".join(rep))
+# adversarial round 5: last trip's results stay in the no-tap baseline, so the cap never undoes the mashed rule
+s = Situation(3, 1, 1, E3, inning=4, level="college_d3", pitch_count=40, batters_faced=10,
+              matchup={f"hard|FB|{q}": 2 for q in e.QUADS})
+tab = e.solve_table(FBCB, replace(s, balls=0, strikes=0))
+cap_ = e.READ_CAP
+try:
+    e.READ_CAP = 9.0
+    raw9 = e.root_call(FBCB, s, tab)[0]
+finally:
+    e.READ_CAP = cap_
+fin9 = e.root_call(FBCB, s, tab)[0]
+check(tshare(fin9).get("Fastball", 0.0) <= tshare(raw9).get("Fastball", 0.0) + 1e-9,
+      f"D3 3-1, fastball hit hard at every height, no tap: the cap doesn't raise the mashed fastball "
+      f"({tshare(raw9).get('Fastball', 0.0):.3f} -> {tshare(fin9).get('Fastball', 0.0):.3f})")
 # adversarial round 4: a pro-fastball read with the fastball mashed up never takes the HS 3-1 fastball under its floor
 s = Situation(3, 1, 1, E3, inning=4, level="hs", pitch_count=40, batters_faced=10, timing={"FB": 1.0},
               matchup={"hard|FB|up-in": 2, "hard|FB|up-away": 2})

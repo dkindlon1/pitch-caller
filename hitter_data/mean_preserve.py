@@ -73,15 +73,17 @@ _SHIP = ["--ship" in sys.argv]
 
 
 def _ship_guard(path):
-    """refuse to write a shipped file (data_tables/mp_v13.json, fits/candidates/mp_v13_s*.json, the default results dir)
-    unless --ship was given (round-4 data review: a bare solve overwrote what "vs shipped" scores read)"""
+    """refuse to write a shipped file (data_tables/mp_v13.json, fits/candidates/mp_v13*, anything under the default results
+    dir {DATA}/mean_preserve, as-scored subdirs included) unless --ship was given (round-4/5 data review)"""
     if _SHIP[0]:
         return
-    rp = os.path.realpath(path)
-    shipped = {os.path.realpath(SHIP_MP_PATH), os.path.realpath(os.path.join(ROOT, "data_tables", "mp_v13.json"))}
-    cand = os.path.realpath(os.path.join(DATA, "fits", "candidates"))
+    nc = lambda x: os.path.normcase(os.path.realpath(x))
+    rp = nc(path)
+    shipped = {nc(SHIP_MP_PATH), nc(os.path.join(ROOT, "data_tables", "mp_v13.json"))}
+    cand = nc(os.path.join(DATA, "fits", "candidates"))
+    base = nc(os.path.join(DATA, "mean_preserve"))
     if rp in shipped or (os.path.dirname(rp) == cand and os.path.basename(rp).startswith("mp_v13")) \
-            or os.path.dirname(rp) == os.path.realpath(SHIP_OUT_DIR):
+            or rp == base or rp.startswith(base + os.sep):
         raise SystemExit(f"refusing to write {path}: a shipped file (set MP_OUT_DIR / MP_PATH, or pass --ship)")
 
 
@@ -411,11 +413,12 @@ def write_table(levels=LEVELS, merge=False):
             for key in ("reference", "max_abs_rate_error"):
                 if lv in ship.get(key, {}):
                     t[key][lv] = ship[key][lv]
-    _ship_guard(MP_PATH)
     for lv in levels:
         for o, m in res[lv]["shifts"].items():
             t["levels"][lv][o] = {ck: round(m[ck], 12) for ck in e.T_COUNTS}
     e.check_table(t, "mp_v13.json")
+    _ship_guard(MP_PATH)
+    os.makedirs(os.path.dirname(MP_PATH) or ".", exist_ok=True)     # round 5: C0's proposed/ dir may not exist yet
     with open(MP_PATH, "w", encoding="utf-8", newline="\n") as f:
         json.dump(t, f, indent=1)
         f.write("\n")
@@ -541,6 +544,7 @@ def main(argv=None):
     elif cmd == "verify":
         res = pool_run(_verify_worker, levels, {"PITCH_MP_TABLE": os.environ.get("PITCH_MP_TABLE", "v13"), "PYTHONUTF8": "1"})
         out = {r["level"]: r for r in res}
+        _ship_guard(os.path.join(OUT_DIR, "verify.json"))     # round 5: the verify record is shipped too
         os.makedirs(OUT_DIR, exist_ok=True)
         tag = os.environ.get("PITCH_MP_TABLE", "v13")
         with open(os.path.join(OUT_DIR, f"verify_{tag}.json"), "w", encoding="utf-8") as f:

@@ -550,7 +550,7 @@ def coach_credit(p, q, s, arsenal=None):
         c += R["crowd"]
     if last and len(last) > 3 and last[3] == "back" and last[0] == p.name and last[1] == q:
         c -= R["squared_up"]
-    m = m0
+    m = None if _MREADS_OFF[0] else m0     # cap_reads' no-tap baseline: last trip's two reads off, its results kept
     if m:
         for side, other in (("in", "away"), ("away", "in")):
             if q in SIDE_TARGETS[other] and any(m.get(f"hard|{key_kind(p.kind)}|{x}", 0) for x in SIDE_TARGETS[side]):
@@ -3097,7 +3097,8 @@ def root_call(arsenal, s, tab, exclude=None, look_value=True):
 # 100% at D3, so a single mis-tap decided the at-bat): the six hitter reads (late_fb, early_os, crowd, squared_up, away,
 # went_back) may raise any one call at most READ_CAP over the same root call without them (hot cap applied in both).
 # Drew ruled +30 first, then +45 once the check showed 30 broke his graded rows H4 (needs 35) and I2 (needs ~41), then
-# (round 4) per pitch type vs no read logged at all: a per-call cap still let one tap make the at-bat ~99% fastball.
+# (round 4) per pitch type vs no read logged at all: a per-call cap still let one tap make the at-bat ~99% fastball;
+# (round 5) per type and per call, both vs no read: the type cap alone let fastball up-away reach 91% from one tap.
 READ_CAP = 0.45
 _FLOORS_OFF = [False]
 
@@ -3117,15 +3118,18 @@ def reads_active(s):
     m = s.matchup or {}
     return bool(tm.get("FB", 0.0) >= READ_T or tm.get("OS", 0.0) <= -READ_T or s.crowding
                 or (s.last and len(s.last) > 3 and s.last[3] == "back")
-                or any(k.startswith("hard|") or k.startswith("succ|") for k in m))
+                or any((k.startswith("hard|") or k.startswith("succ|")) and k.count("|") == 2 for k in m))   # away / went_back keys
+
+
+_MREADS_OFF = [False]     # True only inside cap_reads' no-tap solve: the away / went_back credits off
 
 
 def no_tap(s):
-    """the situation with the hitter reads cleared: no timing read, no crowding, no last-trip results (succ / hard), and
-    the last pitch's 'fouled straight back' tag dropped"""
-    m = {k: v for k, v in (s.matchup or {}).items() if not (k.startswith("hard|") or k.startswith("succ|"))}
+    """the situation with the tapped reads cleared: no timing read, no crowding, the last pitch's 'fouled straight back' tag
+    dropped. Last trip's results (matchup) stay: the mashed rule and the fitted memory use them; only its two coaching
+    reads (away, went_back) are switched off, by _MREADS_OFF, while the baseline is solved (round-5 review)."""
     last = tuple(s.last[:3]) if (s.last and len(s.last) > 3 and s.last[3] == "back") else s.last
-    return replace(s, timing={}, crowding=False, matchup=m, last=last)
+    return replace(s, timing={}, crowding=False, last=last)
 
 
 def _type_shares(pi):
@@ -3136,21 +3140,35 @@ def _type_shares(pi):
 
 
 def cap_reads(pi, arsenal, s, tab, exclude=None, look_value=True):
-    """Drew, Nov 28 (round 4): one logged read moves any pitch type at most READ_CAP vs the same call with no read logged
-    at all: the situation with the reads cleared, its own PA table, the hot cap applied. If a type gains more, the whole
-    read effect is scaled down (a blend of two floored mixes, so the floors hold and a read never lowers the type it
-    favours below its no-read share)."""
+    """Drew, Nov 28 (rounds 4-5): one logged read moves any pitch type, and any single call, at most READ_CAP vs the same
+    call with no read logged at all (reads cleared, the PA's own no-read table, the hot cap applied). Over the cap, the
+    whole read effect is scaled down evenly: a blend of two floored mixes, so the floors hold and a read never lowers what
+    it favours below its no-read share. The no-read table is solved once per PA table (cached on it) for pace."""
     if not reads_active(s):
         return pi
     s0 = no_tap(s)
-    t0 = solve_table(arsenal, no_tap(tab.s0)) if tab is not None else None
-    pi0 = _root_call_core(arsenal, s0, t0, exclude, look_value)[0]
-    pi0 = cap_hot(pi0, arsenal, s0, t0, exclude, look_value)
+    _MREADS_OFF[0] = True
+    try:
+        t0 = getattr(tab, "_notap", None) if tab is not None else None
+        if t0 is None and tab is not None:
+            t0 = solve_table(tab.ars, no_tap(tab.s0))
+            tab._notap = t0
+        pi0 = _root_call_core(arsenal, s0, t0, exclude, look_value)[0]
+        pi0 = cap_hot(pi0, arsenal, s0, t0, exclude, look_value)
+    finally:
+        _MREADS_OFF[0] = False
     ty, ty0 = _type_shares(pi), _type_shares(pi0)
-    g = max(ty[n] - ty0.get(n, 0.0) for n in ty)
-    if g <= READ_CAP:
+    lam = 1.0
+    for n, v in ty.items():
+        g = v - ty0.get(n, 0.0)
+        if g > READ_CAP:
+            lam = min(lam, READ_CAP / g)
+    for a, v in pi.items():
+        g = v - pi0.get(a, 0.0)
+        if g > READ_CAP:
+            lam = min(lam, READ_CAP / g)
+    if lam >= 1.0:
         return pi
-    lam = READ_CAP / g
     keys = list(pi) + [a for a in pi0 if a not in pi]
     return {a: pi0.get(a, 0.0) + lam * (pi.get(a, 0.0) - pi0.get(a, 0.0)) for a in keys}
 
