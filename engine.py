@@ -3098,8 +3098,10 @@ def root_call(arsenal, s, tab, exclude=None, look_value=True):
 # went_back) may raise any one call at most READ_CAP over the same root call without them (hot cap applied in both).
 # Drew ruled +30 first, then +45 once the check showed 30 broke his graded rows H4 (needs 35) and I2 (needs ~41), then
 # (round 4) per pitch type vs no read logged at all: a per-call cap still let one tap make the at-bat ~99% fastball;
-# (round 5) per type and per call, both vs no read: the type cap alone let fastball up-away reach 91% from one tap.
-READ_CAP = 0.45
+# (round 5) per type and per call, both vs no read: the type cap alone let fastball up-away reach 91% from one tap;
+# then 0.25 (Drew: one tap at 0.45 still took HS 1-1 from 45% to 90% fastball, too big a lean).
+READ_CAP = 0.25            # Drew, Nov 28 (after round 5): "definitely make it gentler, I would cap it at 25%"; the
+                           # graded read rows that wanted more go to him to regrade
 _FLOORS_OFF = [False]
 
 
@@ -3152,7 +3154,7 @@ def cap_reads(pi, arsenal, s, tab, exclude=None, look_value=True):
         t0 = getattr(tab, "_notap", None) if tab is not None else None
         if t0 is None and tab is not None:
             t0 = solve_table(tab.ars, no_tap(tab.s0))
-            tab._notap = t0
+            tab._notap = t0         # per-PA cache; never serialized
         pi0 = _root_call_core(arsenal, s0, t0, exclude, look_value)[0]
         pi0 = cap_hot(pi0, arsenal, s0, t0, exclude, look_value)
     finally:

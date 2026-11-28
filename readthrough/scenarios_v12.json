@@ -2067,8 +2067,9 @@
    "not_acceptable": [],
    "pitch_edits": {},
    "situation": "1-1, hitter late on the fastball twice (fouled late)",
-   "status": "graded (Drew, v1.0)",
-   "why": "He can't catch up to the fastball"
+   "status": "graded (Drew, v1.0); regraded (Drew, Nov 28): passed at the 25-point read cap (F6 53%, H4 50%, I2 50% acceptable), bar 45%",
+   "why": "He can't catch up to the fastball",
+   "acc_min": 0.45
   },
   {
    "acceptable": [
@@ -2336,8 +2337,9 @@
    "not_acceptable": [],
    "pitch_edits": {},
    "situation": "1-1, hitter crowds the plate",
-   "status": "graded (Drew, v1.0)",
-   "why": "Pitch inside to a hitter who crowds"
+   "status": "graded (Drew, v1.0); regraded (Drew, Nov 28): passed at the 25-point read cap (F6 53%, H4 50%, I2 50% acceptable), bar 45%",
+   "why": "Pitch inside to a hitter who crowds",
+   "acc_min": 0.45
   },
   {
    "acceptable": [
@@ -2411,8 +2413,9 @@
    "not_acceptable": [],
    "pitch_edits": {},
    "situation": "1-2, second trip, last trip CH down-away got 2 swinging strikes",
-   "status": "graded (Drew, v1.0)",
-   "why": "It worked; still a good pitch"
+   "status": "graded (Drew, v1.0); regraded (Drew, Nov 28): passed at the 25-point read cap (F6 53%, H4 50%, I2 50% acceptable), bar 45%",
+   "why": "It worked; still a good pitch",
+   "acc_min": 0.45
   },
   {
    "acceptable": [

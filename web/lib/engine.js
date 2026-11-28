@@ -156,7 +156,7 @@
 
   // One engine, v0.9 (Drew, Nov 6): no flags. Same logic as engine.py; golden/golden_v09.js checks both against one reference.
 
-  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.45 per pitch type and per call vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
+  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.25 per pitch type and per call vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
   function init(data) {
     D = data;
     // v0.7c travel ball (Drew): uses the high school numbers until there's travel-ball data of its own
@@ -1702,7 +1702,7 @@
     return [pi, sg, full, res, M];
   }
   // Drew, Nov 28: the six hitter reads may raise any one call at most READ_CAP over the same call without them (engine.py cap_reads)
-  const READ_CAP = 0.45;
+  const READ_CAP = 0.25;   // Drew, Nov 28: gentler (engine.py)
   function readsActive(s) {
     const tm = s.timing || {}, m = s.matchup || {};
     return (tm.FB || 0) >= READ_T || (tm.OS || 0) <= -READ_T || !!s.crowding || !!(s.last && s.last.length > 3 && s.last[3] === "back")
@@ -1721,7 +1721,7 @@
     MREADS_OFF.on = true;
     try {
       let t0 = tab ? tab._notap : tab;
-      if (!t0 && tab) { t0 = solveTable(tab.ars, noTap(tab.s0)); tab._notap = t0; }   // once per PA table, for pace
+      if (!t0 && tab) { t0 = solveTable(tab.ars, noTap(tab.s0)); tab._notap = t0; }   // once per PA table, for pace; never serialized
       pi0 = capHot(rootCallCore(arsenal, s0, t0, exclude, lookValue)[0], arsenal, s0, t0, exclude, lookValue);
     } finally { MREADS_OFF.on = false; }
     const ty = typeShares(pi), ty0 = typeShares(pi0);

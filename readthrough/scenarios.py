@@ -137,8 +137,9 @@ def grade(doc, row, mode):
     fails = []
     if sh["not"] > cap + 1e-9:
         fails.append(f"not {sh['not']:.1%} > {cap:.0%}")
-    if sh["acc"] < rule["acc_min"] - 1e-9:
-        fails.append(f"acceptable {sh['acc']:.1%} < {rule['acc_min']:.0%}")
+    amin = row.get("acc_min", rule["acc_min"])     # a row's own bar (Drew's Nov 28 regrade at the 25-point read cap)
+    if sh["acc"] < amin - 1e-9:
+        fails.append(f"acceptable {sh['acc']:.1%} < {amin:.0%}")
     if row.get("floor"):          # v1.0 Step 7 (Drew, F2): a share of calls that must stay on the table
         pats, mn = row["floor"]
         fl = pattern_share(pats, dist, ars, s)
