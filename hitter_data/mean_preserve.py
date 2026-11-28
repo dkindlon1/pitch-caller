@@ -56,6 +56,11 @@ COMMAND_PATH = os.path.join(ROOT, "command_targets_v13.json")
 MP_PATH = os.path.join(ROOT, "data_tables", "mp_v13.json")
 if AS_SCORED:
     MP_PATH = os.path.join(DATA, "fits", "candidates", f"mp_v13_s{AS_SCORED}.json")
+# audit Nov 28 (plan v4 round-3 review): variant and leave-one-season-out solves must never overwrite the shipped
+# data_tables/mp_v13.json or the as-scored fits/candidates/mp_v13_s2024.json that "vs shipped" scores read. MP_OUT_DIR
+# moves the per-level solve results and MP_PATH the written table (e.g. under $HS_HANGER_CV_OUT/mp/<variant>/s<fold>).
+OUT_DIR = os.environ.get("MP_OUT_DIR") or OUT_DIR
+MP_PATH = os.environ.get("MP_PATH") or MP_PATH
 
 
 def core_count(lv):
@@ -359,12 +364,12 @@ def inputs():
             for k, v in files.items()}
 
 
-def write_table(levels=LEVELS):
+def write_table(levels=LEVELS, merge=False):
     import engine as e
     t = copy.deepcopy(e.load_table("mp", "v0"))
     t["version"] = f"v13_s{AS_SCORED}" if AS_SCORED else "v13"
     res = {lv: json.load(open(os.path.join(OUT_DIR, f"{lv}.json"), encoding="utf-8")) for lv in levels}
-    if AS_SCORED:      # levels not solved for the as-scored copy keep the ship table's shifts (MLB: not scored on 2025)
+    if AS_SCORED or merge:      # levels not solved keep the ship table's shifts (MLB: not scored on 2025; --merge: e.g. hs only)
         ship = json.load(open(os.path.join(ROOT, "data_tables", "mp_v13.json"), encoding="utf-8"))
         for lv in LEVELS:
             if lv not in levels:
@@ -498,8 +503,8 @@ def main(argv=None):
             mlb_statcast()
         for lv, err in pool_run(_solve_worker, levels, {"PITCH_MP_TABLE": "v0", "PYTHONUTF8": "1"}):
             print(f"{lv}: max |rate - target| {err:.2e}")
-        if set(levels) == set(LEVELS) or AS_SCORED:
-            write_table(levels)
+        if set(levels) == set(LEVELS) or AS_SCORED or "--merge" in a:
+            write_table(levels, merge="--merge" in a)     # --merge: write with only these levels re-solved (plan v4 C0: solve hs --merge)
     elif cmd == "verify":
         res = pool_run(_verify_worker, levels, {"PITCH_MP_TABLE": os.environ.get("PITCH_MP_TABLE", "v13"), "PYTHONUTF8": "1"})
         out = {r["level"]: r for r in res}

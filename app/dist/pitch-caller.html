@@ -1006,7 +1006,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 
   // One engine, v0.9 (Drew, Nov 6): no flags. Same logic as engine.py; golden/golden_v09.js checks both against one reference.
 
-  const VERSION = "1.3.1";    // engine logic version (v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
+  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.45; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
   function init(data) {
     D = data;
     // v0.7c travel ball (Drew): uses the high school numbers until there's travel-ball data of its own
@@ -2379,7 +2379,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
   const HOT_COUNT_W = { "0-0": 0.5, "1-0": 0.5, "0-1": 0.5, "1-1": 0.5, "2-0": 0.6, "3-0": 0.6, "2-1": 0.6, "3-1": 0.6, "0-2": 1.25, "1-2": 1.25, "2-2": 1.25, "3-2": 1.25 };
   const HOT_CAP = 0.22, HOT_OFF = { on: false };
   // Drew, Nov 27: in a hitter's count the engine's best pitch gets at least this share (engine.py HC_FLOOR, hitters_count_floor)
-  const HC_FLOOR = { "2-0": 0.72, "2-1": 0.50, "3-1": 0.72 }, HC_LEVELS = ["college_d1", "college_d2", "college_d3", "hs", "travel"], HC_FB_E = 0.002, HC_FLOOR_OS = 0.50, HC_FB_ALWAYS = ["hs", "travel"], HC_RAMP = 0.05;
+  const HC_FLOOR = { "2-0": 0.72, "2-1": 0.50, "3-1": 0.72 }, HC_LEVELS = ["college_d1", "college_d2", "college_d3", "hs", "travel"], HC_FB_E = 0.002, HC_FLOOR_OS = 0.50, HC_FB_ALWAYS = ["hs", "travel"], HC_RAMP = 0.05, HC_FADE = 1.5;
   // v1.1: "lean on it" wears off once he has leaned (mirror of engine.py HOT_FADE / hot_fade)
   const HOT_FADE = [1.2, 1.6];   // v1.2 Step 5 (L6): by ratio to the normal share (engine.py)
   function hotFade(p, s, arsenal) {
@@ -2405,13 +2405,14 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
     return p.kind === "FB" && p.shape === "rides" && s.strikes === 2 && s.balls < 3 && (q === "up-in" || q === "up-away" || q === "chase");
   }
   function coachCredit(p, q, s, arsenal) {
-    const R = COACH_RULE, fb = isFastball(p.kind), tm = s.timing || {};
+    const R = COACH_RULE, fb = isFastball(p.kind), off = READS_OFF.on;   // off: capReads' no-read comparison (engine.py)
+    const tm = off ? {} : (s.timing || {}), crowd = off ? false : s.crowding, last = off ? null : s.last;
     let c = 0;
     if (fb && (tm.FB || 0) >= READ_T && ["up-in", "up-away", "down-in"].includes(q)) c += R.late_fb;
     if (!fb && (tm.OS || 0) <= -READ_T && ["down-in", "down-away", "down-middle", "chase"].includes(q)) c += R.early_os;
-    if (fb && s.crowding && SIDE_TARGETS.in.includes(q)) c += R.crowd;
-    if (s.last && s.last.length > 3 && s.last[3] === "back" && s.last[0] === p.name && s.last[1] === q) c -= R.squared_up;
-    const m = s.matchup;
+    if (fb && crowd && SIDE_TARGETS.in.includes(q)) c += R.crowd;
+    if (last && last.length > 3 && last[3] === "back" && last[0] === p.name && last[1] === q) c -= R.squared_up;
+    const m = off ? null : s.matchup;
     if (m && Object.keys(m).length) {
       for (const [side, other] of [["in", "away"], ["away", "in"]]) {
         if (SIDE_TARGETS[other].includes(q) && SIDE_TARGETS[side].some((x) => m["hard|" + keyKind(p.kind) + "|" + x])) c += R.away;
@@ -2546,8 +2547,44 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
   // v1.2.2: with band pitches, the blend over each with / without combination (engine.py root_call); none: one solve
   function rootCall(arsenal, s, tab, exclude, lookValue = true) {   // the root mix, then Drew's Nov 27 guards (engine.py root_call)
     const [pi0, sg, full, res, M] = rootCallCore(arsenal, s, tab, exclude, lookValue);   // floors applied inside, per combination
-    const pi = capHot(pi0, arsenal, s, tab, exclude, lookValue);   // Drew, Nov 28: the cap wins over every floor, so it runs last
+    let pi = capHot(pi0, arsenal, s, tab, exclude, lookValue);   // Drew, Nov 28: the caps win over every floor, so they run last
+    pi = capReads(pi, arsenal, s, tab, exclude, lookValue);
     return [pi, sg, full, res, M];
+  }
+  // Drew, Nov 28: the six hitter reads may raise any one call at most READ_CAP over the same call without them (engine.py cap_reads)
+  const READ_CAP = 0.45, READS_OFF = { on: false };
+  function readsActive(s) {
+    const tm = s.timing || {}, m = s.matchup || {};
+    return (tm.FB || 0) >= READ_T || (tm.OS || 0) <= -READ_T || !!s.crowding || !!(s.last && s.last.length > 3 && s.last[3] === "back")
+      || Object.keys(m).some((k) => k.startsWith("hard|") || k.startsWith("succ|"));
+  }
+  function capReads(pi, arsenal, s, tab, exclude, lookValue) {
+    if (!readsActive(s)) return pi;
+    let pi0;
+    READS_OFF.on = true;
+    try { pi0 = capHot(rootCallCore(arsenal, s, tab, exclude, lookValue)[0], arsenal, s, tab, exclude, lookValue); }
+    finally { READS_OFF.on = false; }
+    const ub = {};
+    for (const a in pi) ub[a] = (pi0[a] ?? 0.0) + READ_CAP;
+    if (Object.keys(pi).every((a) => pi[a] <= ub[a])) return pi;
+    let room = 0.0;   // engine.py: clip only the calls over the cap, the read's other calls take the excess (o = min(ub, k pi))
+    for (const a in pi) if (pi[a] > 0) room += ub[a];
+    if (room < 1.0) {
+      let lam = 1.0;
+      for (const a in pi) { const g = pi[a] - (pi0[a] ?? 0.0); if (g > READ_CAP) lam = Math.min(lam, READ_CAP / g); }
+      const out = {};
+      for (const a of [...Object.keys(pi), ...Object.keys(pi0).filter((a) => !(a in pi))]) out[a] = (pi0[a] ?? 0.0) + lam * ((pi[a] ?? 0.0) - (pi0[a] ?? 0.0));
+      return out;
+    }
+    const tot = (k) => { let x = 0.0; for (const a in pi) x += Math.min(ub[a], k * pi[a]); return x; };
+    let lo = 1.0, hi = 1.0;
+    while (tot(hi) < 1.0) hi *= 2.0;
+    for (let i = 0; i < 60; i++) { const k = 0.5 * (lo + hi); if (tot(k) < 1.0) lo = k; else hi = k; }
+    const out = {};
+    let z = 0.0;
+    for (const a in pi) { out[a] = Math.min(ub[a], hi * pi[a]); z += out[a]; }
+    for (const a in out) out[a] /= z;
+    return out;
   }
   function shareOf(pi, name) { let w = 0.0; for (const a in pi) if (skName(a) === name) w += pi[a]; return w; }
   function capHot(pi, arsenal, s, tab, exclude, lookValue) {   // engine.py cap_hot
@@ -2574,9 +2611,33 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
     }
     return [bestN, bestC, fbN, fbC];
   }
+  function hcFadePath(o, a_, b_, w, fbN, bestN, mash, f) {   // engine.py _hc_fade_path
+    const tt = (d, n) => { let x = 0.0; for (const k in d) if (skName(k) === n) x += d[k]; return x; };
+    const aFb = tt(a_, fbN), bFb = tt(b_, fbN), aOs = tt(a_, bestN), bOs = tt(b_, bestN);
+    const fbT = bFb + w * (aFb - bFb);
+    let osT = bOs + w * (aOs - bOs);
+    if (aFb >= f - 1e-9 && f > bFb) {
+      const wc = Math.min(1.0, (f - bFb) / (aFb - bFb)), osc = Math.max(f, bOs + wc * (aOs - bOs));
+      osT = w >= wc ? (wc < 1.0 ? aOs + (1.0 - w) / (1.0 - wc) * (osc - aOs) : aOs) : osc + (wc - w) / wc * (bOs - osc);
+    }
+    const out = { ...o };
+    for (const [n, tgt] of [[fbN, fbT], [bestN, osT]]) {
+      let mp = 0.0;
+      for (const k in o) if (skName(k) === n && mash.has(k)) mp += o[k];
+      const np = tt(o, n) - mp;
+      if (np <= 0.0) return o;
+      const kk = Math.max(0.0, tgt - mp) / np;
+      for (const k in o) if (skName(k) === n && !mash.has(k)) out[k] = o[k] * kk;
+    }
+    let rest = 0.0;
+    for (const k in o) if (skName(k) !== fbN && skName(k) !== bestN) rest += o[k];
+    const room = Math.max(0.0, 1.0 - tt(out, fbN) - tt(out, bestN));
+    for (const k in o) if (skName(k) !== fbN && skName(k) !== bestN) out[k] = rest > 0 ? o[k] * (room / rest) : 0.0;
+    return out;
+  }
   function hcFloorOnce(pi, full, arsenal, s, f, mash, forceFb) {   // engine.py _hc_floor_once
     let [bestN, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
-    if (fbN !== null && (forceFb || fbC - bestC <= HC_FB_E * runScale(s.level))) bestN = fbN;
+    if (fbN !== null && forceFb) bestN = fbN;
     const fl = bestN === fbN ? f : HC_FLOOR_OS;
     let w = 0.0, t = 0.0;
     for (const a in pi) { t += pi[a]; if (skName(a) === bestN && !mash.has(a)) w += pi[a]; }
@@ -2593,18 +2654,19 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
     if (f === undefined || !HC_LEVELS.includes(s.level) || !Object.keys(pi).length) return pi;
     const mash = new Set();
     if (s.matchup) for (const a in pi) if (mashed(byName(arsenal, skName(a)), skQuad(a), s)) mash.add(a);
-    if (HC_FB_ALWAYS.includes(s.level) && ((s.balls === 2 && s.strikes === 0) || (s.balls === 3 && s.strikes === 1))) {
-      const fbN = hcPick(pi, full, arsenal, mash)[2];
-      if (fbN !== null) {
-        const u = Math.min(1.0, Math.max(0.0, wildToday(byName(arsenal, fbN), s)) / HC_RAMP);
-        if (u <= 0.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, true);
-        if (u >= 1.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
-        const a_ = hcFloorOnce(pi, full, arsenal, s, f, mash, true), b_ = hcFloorOnce(pi, full, arsenal, s, f, mash, false), o = {};
-        for (const k of [...Object.keys(a_), ...Object.keys(b_).filter((k) => !(k in a_))]) o[k] = (1.0 - u) * (a_[k] ?? 0.0) + u * (b_[k] ?? 0.0);
-        return o;
-      }
-    }
-    return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
+    const [, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
+    if (fbN === null) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
+    const e = HC_FB_E * runScale(s.level), uT = Math.min(1.0, Math.max(0.0, (fbC - bestC - e) / (HC_FADE * e)));   // the tie fades over HC_FADE x E (engine.py)
+    const uR = (HC_FB_ALWAYS.includes(s.level) && ((s.balls === 2 && s.strikes === 0) || (s.balls === 3 && s.strikes === 1)))
+      ? Math.min(1.0, Math.max(0.0, wildToday(byName(arsenal, fbN), s)) / HC_RAMP) : 1.0;
+    const wFb = (1.0 - uR) + uR * (1.0 - uT);
+    if (wFb >= 1.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, true);
+    if (wFb <= 0.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
+    const a_ = hcFloorOnce(pi, full, arsenal, s, f, mash, true), b_ = hcFloorOnce(pi, full, arsenal, s, f, mash, false), o = {};
+    for (const k of [...Object.keys(a_), ...Object.keys(b_).filter((k) => !(k in a_))]) o[k] = wFb * (a_[k] ?? 0.0) + (1.0 - wFb) * (b_[k] ?? 0.0);
+    const bestN = hcPick(pi, full, arsenal, mash)[0];
+    if (bestN === fbN) return o;
+    return hcFadePath(o, a_, b_, wFb, fbN, bestN, mash, HC_FLOOR_OS);
   }
   function rootCallCore(arsenal, s, tab, exclude, lookValue = true) {
     const band = bandPitches(arsenal, s, exclude);
@@ -6402,7 +6464,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
 
   // One engine, v0.9 (Drew, Nov 6): no flags. Same logic as engine.py; golden/golden_v09.js checks both against one reference.
 
-  const VERSION = "1.3.1";    // engine logic version (v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
+  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.45; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
   function init(data) {
     D = data;
     // v0.7c travel ball (Drew): uses the high school numbers until there's travel-ball data of its own
@@ -7775,7 +7837,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
   const HOT_COUNT_W = { "0-0": 0.5, "1-0": 0.5, "0-1": 0.5, "1-1": 0.5, "2-0": 0.6, "3-0": 0.6, "2-1": 0.6, "3-1": 0.6, "0-2": 1.25, "1-2": 1.25, "2-2": 1.25, "3-2": 1.25 };
   const HOT_CAP = 0.22, HOT_OFF = { on: false };
   // Drew, Nov 27: in a hitter's count the engine's best pitch gets at least this share (engine.py HC_FLOOR, hitters_count_floor)
-  const HC_FLOOR = { "2-0": 0.72, "2-1": 0.50, "3-1": 0.72 }, HC_LEVELS = ["college_d1", "college_d2", "college_d3", "hs", "travel"], HC_FB_E = 0.002, HC_FLOOR_OS = 0.50, HC_FB_ALWAYS = ["hs", "travel"], HC_RAMP = 0.05;
+  const HC_FLOOR = { "2-0": 0.72, "2-1": 0.50, "3-1": 0.72 }, HC_LEVELS = ["college_d1", "college_d2", "college_d3", "hs", "travel"], HC_FB_E = 0.002, HC_FLOOR_OS = 0.50, HC_FB_ALWAYS = ["hs", "travel"], HC_RAMP = 0.05, HC_FADE = 1.5;
   // v1.1: "lean on it" wears off once he has leaned (mirror of engine.py HOT_FADE / hot_fade)
   const HOT_FADE = [1.2, 1.6];   // v1.2 Step 5 (L6): by ratio to the normal share (engine.py)
   function hotFade(p, s, arsenal) {
@@ -7801,13 +7863,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
     return p.kind === "FB" && p.shape === "rides" && s.strikes === 2 && s.balls < 3 && (q === "up-in" || q === "up-away" || q === "chase");
   }
   function coachCredit(p, q, s, arsenal) {
-    const R = COACH_RULE, fb = isFastball(p.kind), tm = s.timing || {};
+    const R = COACH_RULE, fb = isFastball(p.kind), off = READS_OFF.on;   // off: capReads' no-read comparison (engine.py)
+    const tm = off ? {} : (s.timing || {}), crowd = off ? false : s.crowding, last = off ? null : s.last;
     let c = 0;
     if (fb && (tm.FB || 0) >= READ_T && ["up-in", "up-away", "down-in"].includes(q)) c += R.late_fb;
     if (!fb && (tm.OS || 0) <= -READ_T && ["down-in", "down-away", "down-middle", "chase"].includes(q)) c += R.early_os;
-    if (fb && s.crowding && SIDE_TARGETS.in.includes(q)) c += R.crowd;
-    if (s.last && s.last.length > 3 && s.last[3] === "back" && s.last[0] === p.name && s.last[1] === q) c -= R.squared_up;
-    const m = s.matchup;
+    if (fb && crowd && SIDE_TARGETS.in.includes(q)) c += R.crowd;
+    if (last && last.length > 3 && last[3] === "back" && last[0] === p.name && last[1] === q) c -= R.squared_up;
+    const m = off ? null : s.matchup;
     if (m && Object.keys(m).length) {
       for (const [side, other] of [["in", "away"], ["away", "in"]]) {
         if (SIDE_TARGETS[other].includes(q) && SIDE_TARGETS[side].some((x) => m["hard|" + keyKind(p.kind) + "|" + x])) c += R.away;
@@ -7942,8 +8005,44 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
   // v1.2.2: with band pitches, the blend over each with / without combination (engine.py root_call); none: one solve
   function rootCall(arsenal, s, tab, exclude, lookValue = true) {   // the root mix, then Drew's Nov 27 guards (engine.py root_call)
     const [pi0, sg, full, res, M] = rootCallCore(arsenal, s, tab, exclude, lookValue);   // floors applied inside, per combination
-    const pi = capHot(pi0, arsenal, s, tab, exclude, lookValue);   // Drew, Nov 28: the cap wins over every floor, so it runs last
+    let pi = capHot(pi0, arsenal, s, tab, exclude, lookValue);   // Drew, Nov 28: the caps win over every floor, so they run last
+    pi = capReads(pi, arsenal, s, tab, exclude, lookValue);
     return [pi, sg, full, res, M];
+  }
+  // Drew, Nov 28: the six hitter reads may raise any one call at most READ_CAP over the same call without them (engine.py cap_reads)
+  const READ_CAP = 0.45, READS_OFF = { on: false };
+  function readsActive(s) {
+    const tm = s.timing || {}, m = s.matchup || {};
+    return (tm.FB || 0) >= READ_T || (tm.OS || 0) <= -READ_T || !!s.crowding || !!(s.last && s.last.length > 3 && s.last[3] === "back")
+      || Object.keys(m).some((k) => k.startsWith("hard|") || k.startsWith("succ|"));
+  }
+  function capReads(pi, arsenal, s, tab, exclude, lookValue) {
+    if (!readsActive(s)) return pi;
+    let pi0;
+    READS_OFF.on = true;
+    try { pi0 = capHot(rootCallCore(arsenal, s, tab, exclude, lookValue)[0], arsenal, s, tab, exclude, lookValue); }
+    finally { READS_OFF.on = false; }
+    const ub = {};
+    for (const a in pi) ub[a] = (pi0[a] ?? 0.0) + READ_CAP;
+    if (Object.keys(pi).every((a) => pi[a] <= ub[a])) return pi;
+    let room = 0.0;   // engine.py: clip only the calls over the cap, the read's other calls take the excess (o = min(ub, k pi))
+    for (const a in pi) if (pi[a] > 0) room += ub[a];
+    if (room < 1.0) {
+      let lam = 1.0;
+      for (const a in pi) { const g = pi[a] - (pi0[a] ?? 0.0); if (g > READ_CAP) lam = Math.min(lam, READ_CAP / g); }
+      const out = {};
+      for (const a of [...Object.keys(pi), ...Object.keys(pi0).filter((a) => !(a in pi))]) out[a] = (pi0[a] ?? 0.0) + lam * ((pi[a] ?? 0.0) - (pi0[a] ?? 0.0));
+      return out;
+    }
+    const tot = (k) => { let x = 0.0; for (const a in pi) x += Math.min(ub[a], k * pi[a]); return x; };
+    let lo = 1.0, hi = 1.0;
+    while (tot(hi) < 1.0) hi *= 2.0;
+    for (let i = 0; i < 60; i++) { const k = 0.5 * (lo + hi); if (tot(k) < 1.0) lo = k; else hi = k; }
+    const out = {};
+    let z = 0.0;
+    for (const a in pi) { out[a] = Math.min(ub[a], hi * pi[a]); z += out[a]; }
+    for (const a in out) out[a] /= z;
+    return out;
   }
   function shareOf(pi, name) { let w = 0.0; for (const a in pi) if (skName(a) === name) w += pi[a]; return w; }
   function capHot(pi, arsenal, s, tab, exclude, lookValue) {   // engine.py cap_hot
@@ -7970,9 +8069,33 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
     }
     return [bestN, bestC, fbN, fbC];
   }
+  function hcFadePath(o, a_, b_, w, fbN, bestN, mash, f) {   // engine.py _hc_fade_path
+    const tt = (d, n) => { let x = 0.0; for (const k in d) if (skName(k) === n) x += d[k]; return x; };
+    const aFb = tt(a_, fbN), bFb = tt(b_, fbN), aOs = tt(a_, bestN), bOs = tt(b_, bestN);
+    const fbT = bFb + w * (aFb - bFb);
+    let osT = bOs + w * (aOs - bOs);
+    if (aFb >= f - 1e-9 && f > bFb) {
+      const wc = Math.min(1.0, (f - bFb) / (aFb - bFb)), osc = Math.max(f, bOs + wc * (aOs - bOs));
+      osT = w >= wc ? (wc < 1.0 ? aOs + (1.0 - w) / (1.0 - wc) * (osc - aOs) : aOs) : osc + (wc - w) / wc * (bOs - osc);
+    }
+    const out = { ...o };
+    for (const [n, tgt] of [[fbN, fbT], [bestN, osT]]) {
+      let mp = 0.0;
+      for (const k in o) if (skName(k) === n && mash.has(k)) mp += o[k];
+      const np = tt(o, n) - mp;
+      if (np <= 0.0) return o;
+      const kk = Math.max(0.0, tgt - mp) / np;
+      for (const k in o) if (skName(k) === n && !mash.has(k)) out[k] = o[k] * kk;
+    }
+    let rest = 0.0;
+    for (const k in o) if (skName(k) !== fbN && skName(k) !== bestN) rest += o[k];
+    const room = Math.max(0.0, 1.0 - tt(out, fbN) - tt(out, bestN));
+    for (const k in o) if (skName(k) !== fbN && skName(k) !== bestN) out[k] = rest > 0 ? o[k] * (room / rest) : 0.0;
+    return out;
+  }
   function hcFloorOnce(pi, full, arsenal, s, f, mash, forceFb) {   // engine.py _hc_floor_once
     let [bestN, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
-    if (fbN !== null && (forceFb || fbC - bestC <= HC_FB_E * runScale(s.level))) bestN = fbN;
+    if (fbN !== null && forceFb) bestN = fbN;
     const fl = bestN === fbN ? f : HC_FLOOR_OS;
     let w = 0.0, t = 0.0;
     for (const a in pi) { t += pi[a]; if (skName(a) === bestN && !mash.has(a)) w += pi[a]; }
@@ -7989,18 +8112,19 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
     if (f === undefined || !HC_LEVELS.includes(s.level) || !Object.keys(pi).length) return pi;
     const mash = new Set();
     if (s.matchup) for (const a in pi) if (mashed(byName(arsenal, skName(a)), skQuad(a), s)) mash.add(a);
-    if (HC_FB_ALWAYS.includes(s.level) && ((s.balls === 2 && s.strikes === 0) || (s.balls === 3 && s.strikes === 1))) {
-      const fbN = hcPick(pi, full, arsenal, mash)[2];
-      if (fbN !== null) {
-        const u = Math.min(1.0, Math.max(0.0, wildToday(byName(arsenal, fbN), s)) / HC_RAMP);
-        if (u <= 0.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, true);
-        if (u >= 1.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
-        const a_ = hcFloorOnce(pi, full, arsenal, s, f, mash, true), b_ = hcFloorOnce(pi, full, arsenal, s, f, mash, false), o = {};
-        for (const k of [...Object.keys(a_), ...Object.keys(b_).filter((k) => !(k in a_))]) o[k] = (1.0 - u) * (a_[k] ?? 0.0) + u * (b_[k] ?? 0.0);
-        return o;
-      }
-    }
-    return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
+    const [, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
+    if (fbN === null) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
+    const e = HC_FB_E * runScale(s.level), uT = Math.min(1.0, Math.max(0.0, (fbC - bestC - e) / (HC_FADE * e)));   // the tie fades over HC_FADE x E (engine.py)
+    const uR = (HC_FB_ALWAYS.includes(s.level) && ((s.balls === 2 && s.strikes === 0) || (s.balls === 3 && s.strikes === 1)))
+      ? Math.min(1.0, Math.max(0.0, wildToday(byName(arsenal, fbN), s)) / HC_RAMP) : 1.0;
+    const wFb = (1.0 - uR) + uR * (1.0 - uT);
+    if (wFb >= 1.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, true);
+    if (wFb <= 0.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
+    const a_ = hcFloorOnce(pi, full, arsenal, s, f, mash, true), b_ = hcFloorOnce(pi, full, arsenal, s, f, mash, false), o = {};
+    for (const k of [...Object.keys(a_), ...Object.keys(b_).filter((k) => !(k in a_))]) o[k] = wFb * (a_[k] ?? 0.0) + (1.0 - wFb) * (b_[k] ?? 0.0);
+    const bestN = hcPick(pi, full, arsenal, mash)[0];
+    if (bestN === fbN) return o;
+    return hcFadePath(o, a_, b_, wFb, fbN, bestN, mash, HC_FLOOR_OS);
   }
   function rootCallCore(arsenal, s, tab, exclude, lookValue = true) {
     const band = bandPitches(arsenal, s, exclude);
@@ -9421,7 +9545,7 @@ function toast(msg) { const t = document.getElementById("toast"); t.textContent 
 const G = () => S.game;
 // every call gets its own id (the watch is sent the call on screen by id: the same pitch and spot twice in a row are two calls)
 const nextCallId = () => (G().callSeq = (G().callSeq || 0) + 1);
-const APP_VERSION = "1.5.1";   // logged with every pitch and shown under Game on the setup screen (1.5.1: engine 1.3.1, relearn on engine data change; 1.5.0: engine 1.3.0 (V1.3), engine-down fallback, unknown-level guard; 1.4.0: builds 1-4 release: reports, opponents, outcome tracking and drift notes, watch security; 1.3.0: watch prototype, opt-in; 1.2.3: umpire prior, game-app fixes; 1.2.2: the confidence band; 1.2.1: the second shake-off rule; was "2026.11.05" through v1.1)
+const APP_VERSION = "1.5.2";   // logged with every pitch and shown under Game on the setup screen (1.5.2: engine 1.3.2; 1.5.1: engine 1.3.1, relearn on engine data change; 1.5.0: engine 1.3.0 (V1.3), engine-down fallback, unknown-level guard; 1.4.0: builds 1-4 release: reports, opponents, outcome tracking and drift notes, watch security; 1.3.0: watch prototype, opt-in; 1.2.3: umpire prior, game-app fixes; 1.2.2: the confidence band; 1.2.1: the second shake-off rule; was "2026.11.05" through v1.1)
 const pitcherDef = () => S.setup.staff[G().pitcher] || S.setup.staff[0];
 const slotIdx = () => G().batter % S.setup.lineup.length;
 const batterDef = () => S.setup.lineup[slotIdx()];

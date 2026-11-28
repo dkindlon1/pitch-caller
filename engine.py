@@ -541,15 +541,19 @@ def coach_credit(p, q, s, arsenal=None):
     R, c = COACH_RULE, 0.0
     fb = is_fastball(p.kind)
     tm = s.timing or {}
+    if _READS_OFF[0]:       # cap_reads' no-read comparison solve: the six hitter reads off (Drew, Nov 28)
+        tm, crowd, last, m0 = {}, False, None, None
+    else:
+        crowd, last, m0 = s.crowding, s.last, s.matchup
     if fb and tm.get("FB", 0.0) >= READ_T and q in ("up-in", "up-away", "down-in"):
         c += R["late_fb"]
     if not fb and tm.get("OS", 0.0) <= -READ_T and q in ("down-in", "down-away", "down-middle", "chase"):
         c += R["early_os"]
-    if fb and s.crowding and q in SIDE_TARGETS["in"]:
+    if fb and crowd and q in SIDE_TARGETS["in"]:
         c += R["crowd"]
-    if s.last and len(s.last) > 3 and s.last[3] == "back" and s.last[0] == p.name and s.last[1] == q:
+    if last and len(last) > 3 and last[3] == "back" and last[0] == p.name and last[1] == q:
         c -= R["squared_up"]
-    m = s.matchup
+    m = m0
     if m:
         for side, other in (("in", "away"), ("away", "in")):
             if q in SIDE_TARGETS[other] and any(m.get(f"hard|{key_kind(p.kind)}|{x}", 0) for x in SIDE_TARGETS[side]):
@@ -3087,8 +3091,70 @@ def root_call(arsenal, s, tab, exclude=None, look_value=True):
     """the root mix (_root_call_core), then Drew's Nov 27 guards on it: the hot read's share cap (cap_hot) and the college
     hitter's-count floor (hitters_count_floor), the cap last. Neither changes any outcome probability or cost."""
     pi, sg, full, res, M = _root_call_core(arsenal, s, tab, exclude, look_value)   # floors applied inside, per combination
-    pi = cap_hot(pi, arsenal, s, tab, exclude, look_value)   # Drew, Nov 28: the cap wins over every floor, so it runs last
+    pi = cap_hot(pi, arsenal, s, tab, exclude, look_value)   # Drew, Nov 28: the caps win over every floor, so they run last
+    pi = cap_reads(pi, arsenal, s, tab, exclude, look_value)
     return pi, sg, full, res, M
+
+
+# Drew (Nov 28, after the round-3 plan review: one logged "late" read made the next call 97% fastball up-away at HS and
+# 100% at D3, so a single mis-tap decided the at-bat): the six hitter reads (late_fb, early_os, crowd, squared_up, away,
+# went_back) may raise any one call at most READ_CAP over the same root call without them (hot cap applied in both).
+# Drew ruled +30 first, then +45 once the check showed 30 broke his graded rows H4 (needs 35) and I2 (needs ~41).
+READ_CAP = 0.45
+_READS_OFF = [False]
+_FLOORS_OFF = [False]
+
+
+def raw_root_mix(arsenal, s, tab, exclude=None, look_value=True):
+    """audit helper (plan v4 A4): the root mix with the HS fastball floor and the hitter's-count floor off, so a gate can
+    see what the costs alone call (Python only; never used in play)"""
+    _FLOORS_OFF[0] = True
+    try:
+        return _root_call_core(arsenal, s, tab, exclude, look_value)[0]
+    finally:
+        _FLOORS_OFF[0] = False
+
+
+def reads_active(s):
+    tm = s.timing or {}
+    m = s.matchup or {}
+    return bool(tm.get("FB", 0.0) >= READ_T or tm.get("OS", 0.0) <= -READ_T or s.crowding
+                or (s.last and len(s.last) > 3 and s.last[3] == "back")
+                or any(k.startswith("hard|") or k.startswith("succ|") for k in m))
+
+
+def cap_reads(pi, arsenal, s, tab, exclude=None, look_value=True):
+    if not reads_active(s):
+        return pi
+    _READS_OFF[0] = True
+    try:
+        pi0 = _root_call_core(arsenal, s, tab, exclude, look_value)[0]
+        pi0 = cap_hot(pi0, arsenal, s, tab, exclude, look_value)
+    finally:
+        _READS_OFF[0] = False
+    ub = {a: pi0.get(a, 0.0) + READ_CAP for a in pi}
+    if all(v <= ub[a] for a, v in pi.items()):
+        return pi
+    # clip only the calls over the cap and hand their excess to the read mix's other calls in proportion (o = min(ub, k pi),
+    # k >= 1 so it sums to 1): a read that favours several calls keeps its total move (round-3 read rows H4 / I2 / F6 fell
+    # under 70% acceptable when every gain was scaled down evenly). Continuous in pi; if the read's calls can't hold the
+    # mass, fall back to scaling the whole read effect down.
+    if sum(ub[a] for a, v in pi.items() if v > 0) < 1.0:
+        lam = min(READ_CAP / (v - pi0.get(a, 0.0)) for a, v in pi.items() if v - pi0.get(a, 0.0) > READ_CAP)
+        keys = list(pi) + [a for a in pi0 if a not in pi]
+        return {a: pi0.get(a, 0.0) + lam * (pi.get(a, 0.0) - pi0.get(a, 0.0)) for a in keys}
+    lo, hi = 1.0, 1.0
+    while sum(min(ub[a], hi * v) for a, v in pi.items()) < 1.0:
+        hi *= 2.0
+    for _ in range(60):
+        k = 0.5 * (lo + hi)
+        if sum(min(ub[a], k * v) for a, v in pi.items()) < 1.0:
+            lo = k
+        else:
+            hi = k
+    out = {a: min(ub[a], hi * v) for a, v in pi.items()}
+    z = sum(out.values())
+    return {a: v / z for a, v in out.items()}
 
 
 def _share(pi, name):
@@ -3137,6 +3203,7 @@ HC_FB_ALWAYS = ("hs", "travel")   # Drew, Nov 28: at HS / travel 2-0 and 3-1 the
 # and not under his expectation today (wild_today <= 0); a fastball landing under it keeps the best-pitch rule (Nov 9:
 # 3-1 is the best pitch being controlled today), so the tests.py slider-landing row and A6 both hold
 HC_RAMP = 0.05     # wild_today over which the HS / travel 2-0 / 3-1 fastball rule fades out (round-2 review: no 5-pt step)
+HC_FADE = 1.5       # the tie fade's width in HC_FB_E units (see hitters_count_floor)
 HC_FB_E = 0.002     # x run scale: a fastball within this of the best pitch's cost takes the floor (the audit's model-noise size)
 
 
@@ -3154,8 +3221,8 @@ def _hc_pick(pi, full, arsenal, s, mash):
 
 def _hc_floor_once(pi, full, arsenal, s, f, mash, force_fb):
     best_n, best_c, fb_n, fb_c = _hc_pick(pi, full, arsenal, s, mash)
-    if fb_n is not None and (force_fb or fb_c - best_c <= HC_FB_E * run_scale(s.level)):
-        best_n = fb_n       # a practical tie goes to the fastball; at HS / travel 2-0 and 3-1 it always does (Drew, Nov 28)
+    if fb_n is not None and force_fb:
+        best_n = fb_n       # the fastball takes the floor (HS / travel 2-0 / 3-1, or the tie fade's fastball side)
     if best_n != fb_n:
         f = HC_FLOOR_OS     # an off-speed best pitch (the fastball off today, or a hot pitch) keeps the 50% rule
     w = t = 0.0
@@ -3187,19 +3254,68 @@ def hitters_count_floor(pi, full, arsenal, s):
     if f is None or s.level not in HC_LEVELS or not pi:
         return pi
     mash = {a for a in pi if s.matchup and mashed(_pitch_by(arsenal, a[0]), a[1], s)}
+    _, best_c, fb_n, fb_c = _hc_pick(pi, full, arsenal, s, mash)
+    if fb_n is None:
+        return _hc_floor_once(pi, full, arsenal, s, f, mash, False)
+    # Drew, Nov 28: the practical tie fades instead of switching. The fastball side gets weight 1 up to HC_FB_E (x run
+    # scale) behind the best pitch, then fades to 0 over HC_FADE x that. Width: a temperature-wide fade (about 6 x E) moved
+    # at most 2 pts per 0.0005 run but kept a 70% fastball in Drew's Nov 11 D1 row (HS 3-1, fastball 4-for-10, slider
+    # 8-for-10: the fastball is 2.9 x E behind there and the slider must gain 8 pts), so the fade has to end before ~2.9 x E.
+    # 1.5 x E ends at 2.5 x E; the steepest move is then about 8 pts per 0.0005 run (D3 2-0), no step.
+    e_ = HC_FB_E * run_scale(s.level)
+    u_t = min(1.0, max(0.0, (fb_c - best_c - e_) / (HC_FADE * e_)))
     if s.level in HC_FB_ALWAYS and (s.balls, s.strikes) in ((2, 0), (3, 1)):
-        fb_n = _hc_pick(pi, full, arsenal, s, mash)[2]
-        if fb_n is not None:
-            u = min(1.0, max(0.0, wild_today(_pitch_by(arsenal, fb_n), s)) / HC_RAMP)
-            if u <= 0.0:
-                return _hc_floor_once(pi, full, arsenal, s, f, mash, True)
-            if u >= 1.0:
-                return _hc_floor_once(pi, full, arsenal, s, f, mash, False)
-            a_ = _hc_floor_once(pi, full, arsenal, s, f, mash, True)
-            b_ = _hc_floor_once(pi, full, arsenal, s, f, mash, False)
-            keys = list(a_) + [k for k in b_ if k not in a_]
-            return {k: (1.0 - u) * a_.get(k, 0.0) + u * b_.get(k, 0.0) for k in keys}
-    return _hc_floor_once(pi, full, arsenal, s, f, mash, False)
+        u_r = min(1.0, max(0.0, wild_today(_pitch_by(arsenal, fb_n), s)) / HC_RAMP)
+    else:
+        u_r = 1.0           # no always-fastball rule here: only the tie fade
+    w_fb = (1.0 - u_r) + u_r * (1.0 - u_t)      # weight on the fastball-takes-the-floor result
+    if w_fb >= 1.0:
+        return _hc_floor_once(pi, full, arsenal, s, f, mash, True)
+    if w_fb <= 0.0:
+        return _hc_floor_once(pi, full, arsenal, s, f, mash, False)
+    a_ = _hc_floor_once(pi, full, arsenal, s, f, mash, True)
+    b_ = _hc_floor_once(pi, full, arsenal, s, f, mash, False)
+    keys = list(a_) + [k for k in b_ if k not in a_]
+    o = {k: w_fb * a_.get(k, 0.0) + (1.0 - w_fb) * b_.get(k, 0.0) for k in keys}
+    best_n = _hc_pick(pi, full, arsenal, s, mash)[0]
+    if best_n == fb_n:
+        return o
+    return _hc_fade_path(o, a_, b_, w_fb, fb_n, best_n, mash, HC_FLOOR_OS)
+
+
+def _hc_fade_path(o, a_, b_, w, fb_n, best_n, mash, f):
+    """the tie fade's type shares (round-3 audit: a plain blend of the fastball-floored and best-pitch-floored mixes can
+    leave both types under the rule's minimum f, and topping the larger one up made a plateau and then a 37-pt drop over
+    0.004 run). The fastball type share moves linearly from the best-pitch side's to the fastball side's; the best type's
+    share moves linearly too, through f at the weight where the fastball crosses f, so one of the two is always >= f and
+    neither jumps. Locations within a type keep the blend's split; the other pitches share what is left."""
+    tt = lambda d, n: sum(v for k, v in d.items() if k[0] == n)
+    a_fb, b_fb, a_os, b_os = tt(a_, fb_n), tt(b_, fb_n), tt(a_, best_n), tt(b_, best_n)
+    fb_t = b_fb + w * (a_fb - b_fb)
+    os_t = b_os + w * (a_os - b_os)
+    if a_fb >= f - 1e-9 and f > b_fb:       # (2-1: the fastball side sits at f = 0.50, give or take rounding)
+        wc = min(1.0, (f - b_fb) / (a_fb - b_fb))
+        osc = max(f, b_os + wc * (a_os - b_os))
+        if w >= wc:
+            os_t = a_os + (1.0 - w) / (1.0 - wc) * (osc - a_os) if wc < 1.0 else a_os
+        else:
+            os_t = osc + (wc - w) / wc * (b_os - osc)
+    out = dict(o)
+    for n, tgt in ((fb_n, fb_t), (best_n, os_t)):
+        mp = sum(v for k, v in o.items() if k[0] == n and k in mash)
+        npart = tt(o, n) - mp
+        if npart <= 0.0:
+            return o
+        k_ = max(0.0, tgt - mp) / npart
+        for k in o:
+            if k[0] == n and k not in mash:
+                out[k] = o[k] * k_
+    rest = sum(v for k, v in o.items() if k[0] not in (fb_n, best_n))
+    room = max(0.0, 1.0 - tt(out, fb_n) - tt(out, best_n))
+    for k in o:
+        if k[0] not in (fb_n, best_n):
+            out[k] = o[k] * (room / rest) if rest > 0 else 0.0
+    return out
 
 
 def _root_call_core(arsenal, s, tab, exclude=None, look_value=True):
@@ -3277,8 +3393,10 @@ def _root_solve(arsenal, s, tab, exclude=None, look_value=True, extra=(), cache=
     fb = fb_names(arsenal, s)     # v1.3 ruling 8 (None off HS / travel)
     pi, sg, res = solve_sit_game(M, ks, s, temp, s.b_h, usage)
     full = {a: sum(sg[kk] * M[a][kk] for kk in ks) for a in M}
-    pi = apply_fb_floor(tie_break(pi, full, arsenal, s, exclude, M), s, fb, full, temp)
-    pi = hitters_count_floor(pi, full, arsenal, s)     # Nov 27-28 rulings; per band combination (round-2 review)
+    pi = tie_break(pi, full, arsenal, s, exclude, M)
+    if not _FLOORS_OFF[0]:      # audit helper only (raw_root_mix): Python, never set in play; JS has no switch
+        pi = apply_fb_floor(pi, s, fb, full, temp)
+        pi = hitters_count_floor(pi, full, arsenal, s)     # Nov 27-28 rulings; per band combination (round-2 review)
     return pi, sg, full, res, M
 
 

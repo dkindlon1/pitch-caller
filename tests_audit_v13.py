@@ -156,9 +156,47 @@ print(f"[INFO] HS 3-1 fastball as it lands 10..3 of 10 (the not-landing block is
 # 8. stable pitcher ids: the same id in separate processes (Python's hash() of text changed every process)
 import subprocess
 code = "import sys; sys.path.insert(0, '.'); from hitter_data.fit_count_hs import stable_pid; print(stable_pid('PG-12345'), stable_pid('x'))"
-outs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={"PYTHONHASHSEED": h, "PATH": ""}).stdout
-        for h in ("1", "2", "random")}
-check(len(outs) == 1 and all(int(v) < 2 ** 40 for v in next(iter(outs)).split()), f"stable_pid is the same in three processes and < 2^40 ({outs})")
+runs = [subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={"PYTHONHASHSEED": h, "PATH": ""})
+        for h in ("1", "2", "random")]
+outs = {r.stdout for r in runs}
+ok = all(r.returncode == 0 and r.stdout.strip() for r in runs) and len(outs) == 1
+check(ok and all(int(v) < 2 ** 40 for v in next(iter(outs)).split()), f"stable_pid is the same in three processes and < 2^40 ({outs}, rc {[r.returncode for r in runs]})")
+
+# 9. Drew, Nov 28: one logged hitter read raises any one call at most READ_CAP over the same call without it
+over = []
+for lvl in ("hs", "college_d3"):
+    for b, k in ((0, 0), (1, 1), (0, 2), (2, 2)):
+        for extra in ({"timing": {"FB": 1.0}}, {"crowding": True}, {"timing": {"OS": -1.0}}):
+            s = Situation(b, k, 1, E3, inning=4, level=lvl, pitch_count=40, batters_faced=10, **extra)
+            tab = e.solve_table(AVG3, replace(s, balls=0, strikes=0))
+            pi = e.root_call(AVG3, s, tab)[0]      # the root mix (call_v08 then renormalises over the pitches kept)
+            e._READS_OFF[0] = True
+            try:
+                pi0 = e.cap_hot(e._root_call_core(AVG3, s, tab)[0], AVG3, s, tab)
+            finally:
+                e._READS_OFF[0] = False
+            g = max(v - pi0.get(a, 0.0) for a, v in pi.items())
+            if g > e.READ_CAP + 1e-9:
+                over.append(f"{lvl} {b}-{k} {list(extra)[0]}: +{g * 100:.1f}")
+check(not over, f"one hitter read raises a call at most {e.READ_CAP} (HS, D3; late, crowding, early) ({over[:3]})")
+
+# 10. Drew, Nov 28: the practical fastball tie fades instead of switching (HS 2-0 had a 5-pt step)
+orig_cc = e.coach_credit
+steps2 = []
+for lvl in ("hs", "college_d3"):
+    prev = None
+    s = Situation(2, 0, 1, E3, inning=4, level=lvl, pitch_count=40, batters_faced=10)
+    for i in range(0, 41):
+        dlt = i * 0.0005
+        e.coach_credit = lambda p, q, s_, ars=None, d_=dlt: orig_cc(p, q, s_, ars) + (d_ if not e.is_fastball(p.kind) else 0.0)
+        try:
+            w = fbw(AVG3, shares(AVG3, s, e.solve_table(AVG3, replace(s, balls=0, strikes=0))))
+        finally:
+            e.coach_credit = orig_cc
+        if prev is not None and abs(w - prev) > 0.10:
+            steps2.append(f"{lvl} +{dlt:.4f}: {prev:.3f} -> {w:.3f}")
+        prev = w
+check(not steps2, f"2-0 fastball share has no step over 10 pts as off-speed gets cheaper in 0.0005-run steps (HS, D3) ({steps2[:3]})")
 
 print(f"{checks - fails}/{checks} checks passed")
 sys.exit(1 if fails else 0)
