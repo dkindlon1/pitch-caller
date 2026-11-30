@@ -35,6 +35,7 @@ function firmware(o = {}) {
     NRF: { setServices: (s, o) => { fw.services = s; fw.serviceOpts = o; }, updateServices: (s) => { fw.updates.push(s); }, on: (ev, f) => { fw.handlers[ev] = f; },
       setConnectionInterval: (v) => { fw.interval = v; }, setSecurity: (s) => { fw.security = s; }, getSecurityStatus: () => fw.sec, setWhitelist: (v) => { fw.whitelist = v; } },
   };
+  if (o.storage) ctx.require = (m) => (m === "Storage" ? { readJSON: (f) => (f in o.storage ? JSON.parse(JSON.stringify(o.storage[f])) : undefined) } : undefined);
   if (o.firmwareAes) ctx.require = (m) => (m === "crypto" ? { AES: { encrypt: (block, key, opt) => { fw.aesCalls = (fw.aesCalls || 0) + 1; fw.aesMode = opt && opt.mode; const r = aes(block, key); if (o.firmwareAes === "bad") r[0] ^= 1; return r; } } } : undefined);
   ctx.global = ctx;
   vm.createContext(ctx);
@@ -69,7 +70,7 @@ function firmware(o = {}) {
     check(s[c.PQ_TX].notify === true && s[c.PQ_TX].readable === true, "a notify characteristic for receipts");
     check(c.PQ_SVC === require("../../app/watch.js").SVC && c.PQ_RX === require("../../app/watch.js").RX && c.PQ_TX === require("../../app/watch.js").TX, "the same UUIDs as the coach's app");
     check(!/\beval\s*\(|new Function/.test(src), "never runs code it receives (no eval)");
-    check(fw.ui && fw.ui.mode === "custom" && typeof fw.ui.btn === "function" && fw.options && fw.options.btnLoadTimeout === 3000, "a short button press does nothing; hold 3 s to leave");
+    check(fw.ui && fw.ui.mode === "custom" && typeof fw.ui.btn === "function" && fw.options && fw.options.btnLoadTimeout === 3000, "a short button press is the app's (replay); hold 3 s to leave");
     check(fw.texts().includes("NO LINK"), "before the coach connects: NO LINK");
   }
 
@@ -86,6 +87,29 @@ function firmware(o = {}) {
     check(!fw.texts().some((t) => /^Pair /.test(t)), "bonded: the code is gone");
     const p2 = firmware().security.passkey;
     check(typeof p2 === "string" && p2.length === 6, "each start makes its own code");
+  }
+
+  console.log("2b. Pairing kind \"justworks\" (pitchiq.json on the watch; Nov 30: Windows Chrome never offered the passkey box)");
+  {
+    const fw = firmware({ storage: { "pitchiq.json": { pairing: "justworks" } } }), c = fw.ctx, rx = fw.services[c.PQ_SVC][c.PQ_RX];
+    check(fw.security && !fw.security.passkey && fw.security.mitm === 0 && fw.security.lesc === 1, "no passkey, no MITM, still LE Secure Connections");
+    check(rx.security && rx.security.write && rx.security.write.encrypted === true && !rx.security.write.mitm, "writes still need an encrypted link");
+    check(fw.whitelist === true, "the whitelist still goes on: once bonded, only that laptop connects");
+    fw.sec = { connected: true, encrypted: true, mitm_protected: false, bonded: false }; fw.handlers.connect();
+    check(!fw.texts().some((t) => /^Pair /.test(t)), "no pair code on the screen");
+    fw.write("P"); fw.write("C1,3,LO,0");
+    check(!fw.texts().includes("3"), "encrypted but not bonded: a call is refused");
+    fw.sec.bonded = true; fw.write("P"); fw.write("C1,3,LO,0");
+    check(fw.texts()[0] === "3", "encrypted and bonded (no MITM): a pairing-only call shows");
+    fw.sec.encrypted = false; fw.write("C2,4,HI,0");
+    check(fw.texts()[0] === "3", "the link not encrypted: refused");
+    const open = firmware({ storage: { "pitchiq.json": { pairing: "none" } } }), orx = open.services[open.ctx.PQ_SVC][open.ctx.PQ_RX];
+    open.sec = { connected: true, encrypted: false, mitm_protected: false, bonded: false }; open.handlers.connect();
+    check(open.security && !open.security.passkey && !orx.security && open.whitelist === false && !open.texts().some((t) => /^Pair /.test(t)), "\"none\" (desk and bullpen only): no passkey, no write security, no whitelist, no pair code");
+    open.write("P"); open.write("C1,7,HO,0");
+    check(open.texts()[0] === "7", "\"none\": a call over a plain, unbonded link shows");
+    const def = firmware({ storage: {} });
+    check(def.security && /^\d{6}$/.test(def.security.passkey) && def.security.mitm === 1, "no pitchiq.json: the passkey stays the default");
   }
 
   console.log("3. The game key");
@@ -247,6 +271,45 @@ function firmware(o = {}) {
     check(!fw.texts().includes("3"), "with a game key (full mode), plain calls are refused");
     fw.write("P"); fw.write("C1,4,LI,0");
     check(fw.texts()[0] === "4", "a new P (a new session) starts the count again");
+  }
+
+  console.log("9. A button tap replays the last call (Drew, Nov 30)");
+  {
+    const fw = firmware(), c = fw.ctx;
+    fw.handlers.connect(); fw.write("P");
+    const sent = () => fw.notifies().length;
+    let n0 = sent(); fw.ui.btn();
+    check(fw.buzz.length === 0 && fw.rects === 1 && !fw.texts().includes("LAST"), "no call yet this game: a tap does nothing (no buzz, still —)");
+    fw.write("C1,5,LO,0"); fw.buzz.length = 0; n0 = sent();
+    fw.ui.btn();
+    check(fw.texts()[0] === "5" && fw.texts().slice(1).join(" ") === "LOW AND OUTSIDE" && fw.buzz.join() === "150" && !fw.texts().includes("LAST"), "a call on screen: a tap gives one short buzz and keeps it up, no LAST tag");
+    check(sent() === n0, "a tap never sends anything to the coach");
+    fw.write("X2"); fw.buzz.length = 0;
+    check(!fw.texts().length, "the call is cleared (pitch recorded): —");
+    fw.ui.btn();
+    check(fw.texts().includes("LAST") && fw.texts().includes("5") && fw.texts().includes("LOW AND") && fw.buzz.join() === "150", "after a clear: a tap brings the last call back, tagged LAST, one short buzz");
+    check(c.PQ_CORE.view().last === true && c.PQ_CORE.view().sign === "5", "the view marks it as a replay");
+    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    check(!fw.texts().length && fw.rects === 1, `after ${c.PQ_REPLAY_MS / 1000} s it goes back to —`);
+    fw.ui.btn(); fw.write("C3,1,HI,0");
+    check(fw.texts()[0] === "1" && !fw.texts().includes("LAST") && fw.buzz.slice(-1)[0] === 450, "a new call during a replay replaces it at once: no LAST, one long buzz");
+    fw.write("X4"); fw.ui.btn(); fw.write("X5");
+    check(!fw.texts().length, "a clear during a replay takes it down too");
+    fw.ui.btn();
+    check(fw.texts().includes("1") && fw.texts().includes("LAST"), "the last call is the newest one (1, high and inside), not an older one");
+    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    fw.write("C6,2,CH,0"); fw.write("E7"); fw.buzz.length = 0; fw.ui.btn();
+    check(!fw.texts().includes("LAST") && !fw.texts().includes("2") && fw.buzz.length === 0, "after End game there's nothing to replay");
+  }
+  {
+    const fw = firmware(), c = fw.ctx;
+    fw.handlers.connect(); fw.write("P"); fw.write("C1,4,HO,0");
+    await fw.advance(c.PQ_LINK_MS + 1100);
+    check(fw.texts().includes("NO LINK"), "a quiet link: NO LINK");
+    fw.buzz.length = 0; fw.ui.btn();
+    check(fw.texts().includes("LAST") && fw.texts().includes("4") && !fw.texts().includes("NO LINK") && fw.circles[0] === "#f00", "in NO LINK a tap still shows the last call tagged LAST (the link dot stays red)");
+    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    check(fw.texts().includes("NO LINK"), "then back to NO LINK");
   }
 
   console.log(fails ? `\n${fails} FAILED` : "\nall passed");

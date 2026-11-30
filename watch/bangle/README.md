@@ -12,7 +12,8 @@ Shows the call the coach accepts: the catcher's sign, big, with the location in 
 | **NO LINK** (red) | the link to the coach dropped, or nothing came for 6 s. The call is taken off; the coach gives the sign by hand |
 | green / red dot, top right | link up / down |
 | "no key" under the bar | this game's key hasn't arrived (the coach's app sends it with the first call of the game); nothing can show until it does |
-| "Pair 123456" at the bottom | not paired yet: type this code on the laptop when Chrome asks |
+| "Pair 123456" at the bottom | not paired yet: type this code on the laptop when Chrome asks (passkey pairing only) |
+| **LAST** top left | you tapped the button: the last call, put back for 5 s after it was cleared. Not a new call |
 
 ## Install (Espruino Web IDE, Chrome)
 1. Charge the watch. Open https://www.espruino.com/ide in Chrome, click the connect icon (top left) and pick the
@@ -28,7 +29,26 @@ Shows the call the coach accepts: the catcher's sign, big, with the location in 
 6. Open **PitchIQ** from the launcher. If it isn't listed, run `load("pitchiq.app.js")` in the IDE console with
    Programmable on, then turn Programmable off again.
 
-To leave the app, **hold the button 3 seconds**. A short press (a glove) does nothing.
+**Tap the button** to replay the last call: one short buzz; if it was already cleared (pitch recorded, shake-off) it
+comes back for 5 seconds tagged LAST. Nothing is sent to the coach. To leave the app, **hold the button 3 seconds**.
+
+## Pairing setting (`pitchiq.json` on the watch)
+Set it from the IDE console with Programmable on, then `load("pitchiq.app.js")`:
+`require("Storage").writeJSON("pitchiq.json", {pairing: "justworks"})`
+
+| `pairing` | What it does | Status (Nov 30 desk test, Drew's Windows laptop, Chrome) |
+|---|---|---|
+| `"passkey"` (default, no file) | 6-digit code on the watch, MITM-protected, LE Secure Connections | **Fails**: Chrome never shows a PIN box; every write returns "Connection already in progress" |
+| `"justworks"` | no code; LE Secure Connections encryption, bond + whitelist; no protection against an active attacker at the moment of pairing | **Fails** the same way in Chrome, and Windows Settings won't pair it either |
+| `"none"` | no pairing: anyone in range can connect and send a call | **Works** (calls in 89-219 ms). Desk and bullpen only, never a game |
+
+Not tried yet: Chrome's `chrome://flags` "Web Bluetooth confirm pairing support" on Windows, another OS (Android, macOS),
+or the native iPad wrapper, where the OS handles pairing itself.
+
+## Message security
+**Pairing only is the default** (Nov 30). The Bangle.js 2's firmware (2v29) has no `crypto.AES`, so the app's own
+JavaScript AES runs: about 740 ms per block and 2.8 s per inning's keys on the watch, so full encryption can't put a
+call on the wrist in 300 ms. Full encryption stays in Setup for a watch with fast AES (the custom watch).
 
 ## Security (docs/PLAN_watch_security_2026-11-18.md)
 - **Pairing, once per watch:** the first connection asks Chrome (Windows / macOS / Android) for the 6-digit code the watch
@@ -63,6 +83,12 @@ To leave the app, **hold the button 3 seconds**. A short press (a glove) does no
 3. Test games: a local practice game, signed out or on the dev project, **never pitchiq-prod**.
 
 ## Desk test checklist (what Claude couldn't check)
+**Nov 30 results** (Bangle.js 4f4e, firmware 2v29, Drew's Windows laptop, Chrome): app installs and runs; `PQSec.isNative()`
+false (no firmware AES), JavaScript AES ~740 ms/block, 2.8 s per new inning, so full encryption is not game-ready and
+pairing-only is the default; passkey and just-works pairing both fail on Windows (table above); with `"none"`, Accept to
+receipt 89-219 ms over 7 calls, shake-off and recorded pitch both clear the watch, every spot sent as designed.
+Still open: range/NO LINK, button on the real watch, Programmable off, sun, 2 h battery soak, a secure pairing that works.
+
 Security (plan section 4, items 6-9; Build 4 tested everything else against fake watches and Node):
 - [ ] **Pairing:** the first Connect shows the watch's 6-digit code and Chrome asks for it; after typing it, Setup shows
       "game key ✓" once a game starts. (`NRF.setSecurity` with a display passkey, MITM and `lesc: 1`; not run on a real watch.)
@@ -100,7 +126,7 @@ The prototype's own checks:
 - [ ] Recording the pitch clears the watch to "—".
 - [ ] Walk out of range: NO LINK on the watch, "No link" on the coach's screen; come back: it reconnects by itself.
 - [ ] The service works with Programmable **Off**.
-- [ ] A short press of the button doesn't leave the app; a 3 s hold does.
+- [ ] A tap replays the last call (LAST after a clear, 5 s); a 3 s hold leaves the app.
 - [ ] Sun: the sign and words read at a glance with the backlight off.
 
 ## Files

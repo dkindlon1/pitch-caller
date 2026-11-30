@@ -4,6 +4,8 @@
  * Shows only the call the coach accepted: the catcher's sign, large, and the location in words under it ("get it over"
  * shows the sign alone). Both watches, pitcher's and catcher's, look the same: inside and outside are the hitter's.
  * One long buzz = a new call; two short buzzes = the call changed before the pitch. "—" between calls.
+ * A tap of the button replays the last call: one short buzz, and if it was already cleared it comes back for 5 s tagged
+ * LAST. Hold the button 3 s to leave the app.
  *
  * The coach's app (app/watch.js) writes to this app's own Bluetooth service. It takes data, never code, so the watch's
  * "Programmable" setting can stay off except while uploading this file.
@@ -30,6 +32,7 @@ var PQ_TX = "7a1d0003-5c3e-4b8f-9a62-2f0c8e4d1b70";
 var PQ_WORDS = { HI: ["HIGH AND", "INSIDE"], HO: ["HIGH AND", "OUTSIDE"], LI: ["LOW AND", "INSIDE"], LO: ["LOW AND", "OUTSIDE"],
   L: ["LOW"], M: [], CH: ["CHASE", "HIGH"], CL: ["CHASE", "LOW"] };
 var PQ_LINK_MS = 6000;
+var PQ_REPLAY_MS = 5000;   // a button tap with nothing on screen shows the last call this long, tagged LAST
 var PQ_KEY_MS = 6 * 3600 * 1000;   // a game key nobody ended expires after 6 hours
 
 /*PQSEC-BEGIN*/
@@ -156,10 +159,15 @@ function PQCore(io) {
   // message repeated can put it back; any other message, or a disconnect, forgets it.
   // mode: null (no game), "full" (a game key: every message sealed), "pairing" (pairing-only, the fallback if AES is too
   // slow on the watch: plain messages, accepted only over the passkey-bonded link; message numbers still guard replays)
-  var st = { lastN: 0, show: null, held: null, link: false, lastRx: 0, key: null, keyId: -1, keyAt: 0, inning: 0, keys: null, keysInning: 0, rejected: 0, mode: null };
-  function view() { return { link: st.link, nokey: !st.mode, sign: st.show ? st.show.sign : null, words: st.show ? PQ_WORDS[st.show.loc] : null }; }
-  function clearShown() { st.show = null; st.held = null; }
-  function wipe() { st.key = null; st.keyId = -1; st.keys = null; st.keysInning = 0; st.lastN = 0; st.inning = 0; st.mode = null; clearShown(); }
+  // last: the last call this game, kept after it's cleared so a button tap can replay it; replay: that call put back up
+  // for PQ_REPLAY_MS, tagged LAST (Drew, Nov 30), until it times out or any newer message arrives
+  var st = { lastN: 0, show: null, held: null, link: false, lastRx: 0, key: null, keyId: -1, keyAt: 0, inning: 0, keys: null, keysInning: 0, rejected: 0, mode: null, last: null, replay: null };
+  function view() {
+    var r = !st.show && st.replay ? st.replay : null, s = st.show || r;
+    return { link: st.link, nokey: !st.mode, sign: s ? s.sign : null, words: s ? PQ_WORDS[s.loc] : null, last: !!r };
+  }
+  function clearShown() { st.show = null; st.held = null; st.replay = null; }
+  function wipe() { st.key = null; st.keyId = -1; st.keys = null; st.keysInning = 0; st.lastN = 0; st.inning = 0; st.mode = null; st.last = null; clearShown(); }
   function onConnect() { clearShown(); st.link = true; st.lastRx = io.now(); io.draw(view()); }
   function onDisconnect() { st.link = false; clearShown(); io.draw(view()); }
   function keysFor(inning) { if (st.keysInning !== inning) { st.keys = PQSec.inningKeys(st.key, inning); st.keysInning = inning; } return st.keys; }
@@ -217,19 +225,29 @@ function PQCore(io) {
       io.notify("A" + n);
       return;
     }
-    st.held = null; st.lastN = n;
+    st.held = null; st.lastN = n; st.replay = null;
     if (m.kind === "call") {
-      st.show = { sign: m.sign, loc: m.loc };
+      st.show = { sign: m.sign, loc: m.loc }; st.last = st.show;
       io.draw(view()); io.light(); io.buzz(m.chg ? "changed" : "new");
     } else if (m.kind === "end") { wipe(); io.draw(view()); return; }
     else { if (m.kind === "clear") st.show = null; io.draw(view()); }
     io.notify("A" + n);
   }
+  // a button tap: the call on screen buzzes again; with nothing on screen, the last call of this game comes back for
+  // PQ_REPLAY_MS tagged LAST (so it can't pass for a new one). Nothing this game yet: nothing happens. Never sends anything.
+  function replay() {
+    if (st.show) { io.light(); io.buzz("replay"); io.draw(view()); return true; }
+    if (!st.last) return false;
+    st.replay = { sign: st.last.sign, loc: st.last.loc, until: io.now() + PQ_REPLAY_MS };
+    io.draw(view()); io.light(); io.buzz("replay");
+    return true;
+  }
   function tick() {
+    if (st.replay && io.now() >= st.replay.until) { st.replay = null; io.draw(view()); }
     if (st.mode && io.now() - st.keyAt > PQ_KEY_MS) { wipe(); io.draw(view()); }
     if (st.link && io.now() - st.lastRx > PQ_LINK_MS) { st.link = false; st.held = st.show ? { n: st.lastN, show: st.show } : null; st.show = null; io.draw(view()); }
   }
-  return { onConnect: onConnect, onDisconnect: onDisconnect, onWrite: onWrite, tick: tick, view: view, st: st };
+  return { onConnect: onConnect, onDisconnect: onDisconnect, onWrite: onWrite, tick: tick, view: view, replay: replay, st: st };
 }
 
 // ------------------------------------------------------------------ on the watch
@@ -244,7 +262,8 @@ function pqDraw(v) {
   g.setBgColor("#fff").clearRect(0, 0, W - 1, H - 1);   // black on white: the most readable in sun on this screen
   g.setColor(v.link ? "#0f0" : "#f00").fillCircle(W - 10, 10, 5);
   g.setFontAlign(0, 0);
-  if (!v.link) {
+  if (v.last) { g.setColor("#000"); g.setFont("Vector", 18); g.setFontAlign(-1, 0); g.drawString("LAST", 6, 11); g.setFontAlign(0, 0); }
+  if (!v.link && !v.last) {
     g.setColor("#f00"); pqFit("NO LINK", 40, W - 16); g.drawString("NO LINK", cx, H / 2 - 16);
     g.setColor("#000"); pqFit("Coach gives the sign", 18, W - 16); g.drawString("Coach gives the sign", cx, H / 2 + 26);
     if (v.pair) { g.setFont("Vector", 22); g.drawString("Pair " + v.pair, cx, H - 20); }
@@ -268,6 +287,7 @@ function pqDraw(v) {
   for (var j = 0; j < lines.length; j++) g.drawString(lines[j], cx, first + j * (size + 4));
 }
 function pqBuzz(kind) {
+  if (kind === "replay") { Bangle.buzz(150, 1); return; }   // a button tap: one short buzz (a new call is one long, a change two short)
   if (kind === "changed") Bangle.buzz(120, 1).then(function () { return new Promise(function (r) { setTimeout(r, 120); }); }).then(function () { return Bangle.buzz(120, 1); });
   else Bangle.buzz(450, 1);
 }
@@ -291,23 +311,33 @@ if (typeof Bangle !== "undefined") {
   // pairing: a 6-digit passkey the watch shows while it isn't bonded; writes need an encrypted, passkey-protected (MITM)
   // link (to verify on the watch)
   var PQ_PAIR = String(100000 + Math.floor(Math.random() * 900000));
+  // pairing kind, from pitchiq.json on the watch (Nov 30 desk test: Windows Chrome never offered the passkey box):
+  //   "passkey" (default): a 6-digit code shown on the watch, typed on the laptop; MITM-protected
+  //   "justworks": no code; LE Secure Connections still encrypts the link and defeats a passive listener, but nothing
+  //                stops an active attacker who is in range at the moment of pairing. Bond + whitelist as with a passkey.
+  //   "none": no pairing at all, anyone in range can connect and send a call. Desk and bullpen only, never a game: on
+  //           Drew's Windows laptop neither of the others completes (Nov 30), and this is the only way calls get through.
+  var PQ_CFG = {};
+  try { PQ_CFG = require("Storage").readJSON("pitchiq.json", 1) || {}; } catch (e) {}
+  var PQ_NONE = PQ_CFG.pairing === "none", PQ_JW = PQ_CFG.pairing === "justworks";
   // LE Secure Connections (lesc): the pairing can't be cracked from a recording of it (legacy passkey pairing can, offline)
-  try { NRF.setSecurity({ passkey: PQ_PAIR, mitm: 1, display: 1, lesc: 1 }); } catch (e) {}
-  var pqSecure = function () { try { var s = NRF.getSecurityStatus(); return !!(s && s.connected && s.encrypted && s.mitm_protected); } catch (e) { return false; } };
+  try { NRF.setSecurity(PQ_NONE ? {} : PQ_JW ? { mitm: 0, display: 0, keyboard: 0, lesc: 1 } : { passkey: PQ_PAIR, mitm: 1, display: 1, lesc: 1 }); } catch (e) {}
+  var pqSecure = function () { if (PQ_NONE) return true; try { var s = NRF.getSecurityStatus(); return !!(s && s.connected && s.encrypted && (PQ_JW ? s.bonded : s.mitm_protected)); } catch (e) { return false; } };
   var pqBonded = function () { try { var s = NRF.getSecurityStatus(); return !!(s && s.bonded); } catch (e) { return false; } };
-  var pqDrawV = function (v) { if (!pqBonded()) v.pair = PQ_PAIR; pqDraw(v); };
+  var pqDrawV = function (v) { if (!PQ_JW && !PQ_NONE && !pqBonded()) v.pair = PQ_PAIR; pqDraw(v); };
   var PQ = PQCore({ draw: pqDrawV, buzz: pqBuzz, light: function () { Bangle.setLCDPower(1); }, notify: pqNotify, now: function () { return Date.now(); }, secure: pqSecure });
   global.PQ_CORE = PQ;
   var svc = {};
   svc[PQ_SVC] = {};
   var pqNeedBattery = false;
-  svc[PQ_SVC][PQ_RX] = { value: "", maxLen: 20, writable: true, security: { write: { encrypted: true, mitm: true } }, onWrite: function (evt) {
+  svc[PQ_SVC][PQ_RX] = { value: "", maxLen: 20, writable: true, onWrite: function (evt) {
     PQ.onWrite(E.toString(evt.data));
     if (pqNeedBattery) { pqNeedBattery = false; pqNotify("B" + E.getBattery()); }   // the coach's app is subscribed by its first write
   } };
+  if (!PQ_NONE) svc[PQ_SVC][PQ_RX].security = { write: PQ_JW ? { encrypted: true } : { encrypted: true, mitm: true } };
   svc[PQ_SVC][PQ_TX] = { value: "", maxLen: 20, readable: true, notify: true };
   NRF.setServices(svc, {});
-  try { NRF.setWhitelist(true); } catch (e) {}   // once bonded, only bonded devices connect (to verify on the watch)
+  try { NRF.setWhitelist(!PQ_NONE); } catch (e) {}   // once bonded, only bonded devices connect (to verify on the watch)
   var pqBattery = null;
   NRF.on("connect", function () {
     PQ.onConnect();
@@ -317,8 +347,8 @@ if (typeof Bangle !== "undefined") {
     pqBattery = setInterval(function () { pqNotify("B" + E.getBattery()); }, 60000);
   });
   NRF.on("disconnect", function () { if (pqBattery) clearInterval(pqBattery); pqBattery = null; PQ.onDisconnect(); });
-  // a stray press (a glove) does nothing; hold the button 3 s to leave the app
-  Bangle.setUI({ mode: "custom", btn: function () {} });
+  // a tap replays the last call (Drew, Nov 30; it never sends anything); hold the button 3 s to leave the app
+  Bangle.setUI({ mode: "custom", btn: function () { PQ.replay(); } });
   Bangle.setOptions({ btnLoadTimeout: 3000 });
   setInterval(function () { PQ.tick(); }, 1000);
   pqDrawV(PQ.view());

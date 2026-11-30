@@ -94,10 +94,11 @@
     const onLinked = opts.onLinked || (() => {});
     const LINK_CHECK_MS = opts.linkCheckMs || 2500;   // how long the team's answer may take before this device's own list decides (offline)
 
-    // roles: { deviceId: "pitcher" | "catcher" }. mode: "full" (default: every message sealed with the game's key) or
-    // "pairing" (pairing-only, the fallback if AES turns out too slow on the watch: plain messages over the bonded link,
-    // message numbers still guarding against replays)
-    let settings = { receipt: true, ids: [], roles: {}, mode: "full" };
+    // roles: { deviceId: "pitcher" | "catcher" }. mode: "pairing" (the default since Nov 30: plain messages over the
+    // bonded link, message numbers still guarding against replays; the Bangle.js 2 desk test measured its AES at ~740 ms a
+    // block, so full encryption can't reach a call in 300 ms there) or "full" (every message sealed with the game's key,
+    // for a watch with fast AES). A mode already saved on this device is kept.
+    let settings = { receipt: true, ids: [], roles: {}, mode: "pairing" };
     try { const s = storage && storage.getItem(SETTINGS_KEY); if (s) settings = Object.assign(settings, JSON.parse(s)); } catch (e) {}
     const saveSettings = () => { try { storage && storage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
 

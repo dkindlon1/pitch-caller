@@ -102,7 +102,10 @@ function fakeBluetooth(watches) {
     return watches[next++].device;
   } };
 }
-const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem: (k, v) => { m[k] = v; } }; };
+const mem = (seed) => { const m = Object.assign({}, seed); return { getItem: (k) => m[k] || null, setItem: (k, v) => { m[k] = v; } }; };
+// sections 1-9 test full encryption, which was the default until Nov 30; pairing-only is the default now (section 10
+// checks that), so they ask for full explicitly, as a coach would in Setup
+const memFull = () => mem({ "pitchiq.watch": JSON.stringify({ mode: "full" }) });
 
 (async () => {
   console.log("1. Location codes, signs, encoding");
@@ -127,7 +130,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     const p = L.connect(); await advance(200); await p;
     check(L.summary().devices[0].state === "ok" && a.writes.length === 0 && a.view.link && !a.view.sign && a.view.nokey, "connected before a game: nothing sent; the watch shows — and \"no key\"");
     await advance(3100);
@@ -167,7 +170,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1", { writeMs: 40 }), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     const p = L.connect(); await advance(200); await p;
     a.dropAcks = 2;   // the next two receipts are lost
     L.accept({ gid: "g", id: 1, pitchNo: 0, sign: 2, quad: "up-in", kind: "CB" });
@@ -193,7 +196,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     const p = L.connect(); await advance(200); await p;
     L.accept({ gid: "g", id: 1, pitchNo: 0, sign: 4, quad: "down-in", kind: "CH" }); await advance(300);
     const before = a.core.st.lastN;
@@ -208,14 +211,14 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     check(back.length >= 2 && Math.max(...back) > before && a.view.sign === "4" && a.buzzes.slice(-1)[0] === "new", `message numbers carry on (was ${before}, now ${Math.max(...back)}: never repeated under the key); the watch shows the accepted call again as new`);
     // a page reload: a new sender with fresh numbers, the watch last saw a higher number
     a.core.st.lastN = 9;
-    const L2 = W.create({ bluetooth: fakeBluetooth([a]), timers: T, storage: mem() });
+    const L2 = W.create({ bluetooth: fakeBluetooth([a]), timers: T, storage: memFull() });
     a.device.gatt.disconnect(); L.forget("Bangle.js a1");
     const p2 = L2.connect(); await advance(300); await p2;
     L2.accept({ gid: "g2", id: 1, pitchNo: 0, sign: 6, quad: "chase", kind: "FC" }); await advance(300);
     check(a.view.sign === "6" && a.view.words.join(" ") === "CHASE HIGH", "after a reload a new game key resets the watch's count: 6 / CHASE HIGH");
     // the watch app isn't open
     const b = fakeWatch(T, "Bangle.js b2", { hasApp: false });
-    const L3 = W.create({ bluetooth: fakeBluetooth([b]), timers: T, storage: mem() });
+    const L3 = W.create({ bluetooth: fakeBluetooth([b]), timers: T, storage: memFull() });
     let msg = ""; const p3 = L3.connect().catch((e) => { msg = e.message; }); await advance(300); await p3;
     check(/Open the PitchIQ app on the watch/.test(msg), `watch app not open: "${msg}"`);
   }
@@ -224,7 +227,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     L.setReceipt(false);
     const p = L.connect(); await advance(200); await p;
     check(!a.notifying, "no notifications subscribed: nothing comes back from the watch");
@@ -239,7 +242,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), b = fakeWatch(T, "Bangle.js b2"), c = fakeWatch(T, "Bangle.js c3");
-    const L = W.create({ bluetooth: fakeBluetooth([a, b, c]), timers: T, storage: mem() });
+    const L = W.create({ bluetooth: fakeBluetooth([a, b, c]), timers: T, storage: memFull() });
     let p = L.connect(); await advance(200); await p; p = L.connect(); await advance(200); await p;
     let third = ""; await L.connect().catch((e) => { third = e.message; });
     check(/Up to 2/.test(third), "a third watch is refused");
@@ -258,7 +261,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     const p = L.connect(); await advance(200); await p;
     L.accept({ gid: "g", id: 1, pitchNo: 0, ab: "1|0", sign: 2, quad: "up-in", kind: "CB" }); await advance(300);
     // review I3: a stalled link with no disconnect: the watch goes NO LINK and takes the call off, the coach's screen
@@ -271,7 +274,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     // review I5: a reload where the watch never noticed the link drop: the new page's game key resets its count
     a.core.st.lastN = 40;
     L._devs[0].state = "closed";   // the old page is gone (no disconnect reaches the watch)
-    const L2 = W.create({ bluetooth: fakeBluetooth([a]), timers: T, storage: mem() });
+    const L2 = W.create({ bluetooth: fakeBluetooth([a]), timers: T, storage: memFull() });
     a.silentConnect = true;
     const p2 = L2.connect(); await advance(300); await p2;
     L2.accept({ gid: "g2", id: 1, pitchNo: 0, ab: "1|0", sign: 5, quad: "down-away", kind: "SI" }); await advance(300);
@@ -316,7 +319,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     const p = L.connect(); await advance(200); await p;
     L.soakStart(5000);
     for (let i = 0; i < 60; i++) { await advance(5000 - (i === 59 ? 1 : 0), 20); L.sync({ gid: "g", id: i, pitchNo: i }); }   // renders during the soak don't clear its calls (review I4)
@@ -328,7 +331,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
-    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const L = W.create({ bluetooth: bt, timers: T, storage: memFull() });
     const p = L.connect(); await advance(200); await p;
     L.accept({ gid: "s1", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 2, quad: "up-in", kind: "CB" }); await advance(300);
     const call1 = a.raw[a.raw.length - 1];
@@ -418,7 +421,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     // a removed watch gets no key, and the coach's app forgets it
     const b = fakeWatch(T, "Bangle.js r9");
     let gone = false;
-    const L2 = W.create({ bluetooth: fakeBluetooth([b]), timers: T, storage: mem(), removed: (dev) => gone && dev.id === b.device.id });
+    const L2 = W.create({ bluetooth: fakeBluetooth([b]), timers: T, storage: memFull(), removed: (dev) => gone && dev.id === b.device.id });
     const p2 = L2.connect(); await advance(200); await p2;
     gone = true;
     L2.accept({ gid: "r", id: 1, pitchNo: 0, inning: 1, sign: 2, quad: "up-in", kind: "CB" }); await advance(300);
@@ -427,7 +430,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     // registration (onLinked) says removed. The removal wins: no key on the reconnect, and the watch is forgotten
     const c = fakeWatch(T, "Bangle.js s7");
     let teamSaysRemoved = false;
-    const L3 = W.create({ bluetooth: fakeBluetooth([c]), timers: T, storage: mem(), removed: () => false,
+    const L3 = W.create({ bluetooth: fakeBluetooth([c]), timers: T, storage: memFull(), removed: () => false,
       onLinked: () => new Promise((res) => T.setTimeout(() => res(teamSaysRemoved ? { removed: true } : { ok: true }), 120)) });
     const p3 = L3.connect(); await advance(400); await p3;
     L3.accept({ gid: "s", id: 1, pitchNo: 0, inning: 1, sign: 4, quad: "down-away", kind: "SL" }); await advance(400);
@@ -445,7 +448,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     const a = fakeWatch(T, "Bangle.js a1"), b = fakeWatch(T, "Bangle.js b2");
     const store = mem();
     const L = W.create({ bluetooth: fakeBluetooth([a, b]), timers: T, storage: store });
-    check(L.summary().mode === "full", "full encryption is the default");
+    check(L.summary().mode === "pairing", "pairing-only is the default (Nov 30: the Bangle.js 2 is too slow for full encryption)");
     L.setMode("pairing");
     check(L.summary().mode === "pairing" && JSON.parse(store.getItem("pitchiq.watch")).mode === "pairing", "the setting switches to pairing-only and is kept on this device");
     let p = L.connect(); await advance(200); await p; p = L.connect(); await advance(200); await p;
