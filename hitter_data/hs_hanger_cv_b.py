@@ -61,6 +61,8 @@ def wild_today(S, e):
             base[c, k] = (strike[m].sum() + 1) / (m.sum() + 2)
     lev = np.array([strike[ok & (kind == k)].mean() for k in range(4)])
     # his season and per-game strike totals by kind -> his rate in his other games, shrunk
+    # plan v5 A0.1: (pid * 8 + kind) * 100000 + g must not collide or overflow int64 (pid is 40 bits, stable_pid)
+    assert (kind[ok] < 8).all() and (g[ok] < 100000).all() and (pid[ok] < 2 ** 40).all(), "pid*8*100000 key out of range"
     key_s = pid * 8 + kind
     key_g = (pid * 8 + kind) * 100000 + g
     def tot(key):
