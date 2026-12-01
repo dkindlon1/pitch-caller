@@ -740,7 +740,8 @@ function watchAccept() {
   if (!g.watchGid) g.watchGid = Math.random().toString(36).slice(2, 10);
   if (!c.id) c.id = nextCallId();   // a call made before this build had no id
   const kind = kindOf(c.pitch);
-  try { WATCH.accept({ gid: g.watchGid, id: c.id, pitchNo: g.pitchNo, inning: g.inning, ab: `${g.inning}|${g.batter}`, sign: signFor(kind, c.pitch), quad: c.quad, kind }); }
+  // the watch shows the pitch's name: its fixed code goes, not the catcher's sign (Nov 30)
+  try { WATCH.accept({ gid: g.watchGid, id: c.id, pitchNo: g.pitchNo, inning: g.inning, ab: `${g.inning}|${g.batter}`, sign: PCWatch.PITCH[kind] || signFor(kind, c.pitch), quad: c.quad, kind }); }
   catch (e) { toast(e.message); return; }
   save(); render();
 }
@@ -812,7 +813,7 @@ function watchesRow(row) {
       h("i", { "aria-hidden": "true" }), "Use watches on this device"),
     h("p", { class: "note" }, on ? "On for this device. The game app opens with watches from now on, from Game Day on the website too."
       : "Off. Turn it on to connect a watch; the game app then opens with watches on this device, from Game Day on the website too."));
-  return row("Watches", "Wristbands for the pitcher and the catcher (Bangle.js 2, prototype). Accept on the Game screen sends the call: the sign, and where in words. Works in Chrome on a computer or an Android device.",
+  return row("Watches", "Wristbands for the pitcher and the catcher (Bangle.js 2, prototype). Accept on the Game screen sends the call: the pitch and where, in words. Works in Chrome on a computer or an Android device.",
     sw, on ? watchCard() : null);
 }
 function watchSoakPanel() {

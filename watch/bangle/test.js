@@ -55,7 +55,11 @@ function firmware(o = {}) {
   fw.sendKey = () => fw.writeBytes(Sec.keyFrame(fw.keyId, fw.gameKey));
   fw.send = (n, m, inning = 1) => { const f = Sec.seal(Sec.inningKeys(fw.gameKey, inning), fw.keyId, inning, n, m); fw.writeBytes(f); return f; };
   fw.call = (n, sign, loc, chg = false, inning = 1) => fw.send(n, { kind: "call", sign: String(sign), loc, chg }, inning);
-  fw.texts = () => fw.strings.map((s) => s.t);
+  // the watch draws the pitch's name (Nov 30); the checks below follow which call is up by its code, so texts() reads
+  // the name back as the code (section 10 checks the words themselves through raw())
+  const CODE = { FASTBALL: "1", CURVEBALL: "2", SLIDER: "3", CHANGEUP: "4", SINKER: "5", CUTTER: "6" };
+  fw.raw = () => fw.strings.map((s) => s.t);
+  fw.texts = () => fw.strings.map((s) => CODE[s.t] || s.t);
   fw.ctx = ctx;
   fw.notifies = () => fw.updates.map((u) => u[ctx.PQ_SVC][ctx.PQ_TX].value);
   return fw;
@@ -146,7 +150,7 @@ function firmware(o = {}) {
         `${loc}: fits the height, no overlap (sign ${fw.strings[0].size}px, ${tops.map(([a, b]) => `${Math.round(a)}-${Math.round(b)}`).join(", ")})`);
     }
     const signSize = fw.strings[0].size;
-    check(signSize >= 140, `get it over: the sign alone, larger (${signSize})`);
+    check(signSize >= 40 && fw.strings.length === 1 && fw.strings[0].w <= 168, `get it over: the pitch alone, as wide as the screen allows (SLIDER ${signSize}px)`);
     fw.send(n++, { kind: "clear" });
     check(!fw.texts().length && fw.rects === 1, "clear: back to — (no \"no key\": the key is held)");
   }
@@ -310,6 +314,26 @@ function firmware(o = {}) {
     check(fw.texts().includes("LAST") && fw.texts().includes("4") && !fw.texts().includes("NO LINK") && fw.circles[0] === "#f00", "in NO LINK a tap still shows the last call tagged LAST (the link dot stays red)");
     await fw.advance(c.PQ_REPLAY_MS + 1100);
     check(fw.texts().includes("NO LINK"), "then back to NO LINK");
+  }
+
+  console.log("10. The watch shows the pitch's name, not the sign (Drew, Nov 30)");
+  {
+    const fw = firmware(), c = fw.ctx, W = 176;
+    fw.handlers.connect(); fw.write("P");
+    const names = { 1: "FASTBALL", 2: "CURVEBALL", 3: "SLIDER", 4: "CHANGEUP", 5: "SINKER", 6: "CUTTER" };
+    let n = 0;
+    for (const code of Object.keys(names)) {
+      fw.write(`C${++n},${code},LO,0`);
+      const r = fw.raw(), big = fw.strings[0];
+      check(r[0] === names[code] && r.slice(1).join(" ") === "LOW AND OUTSIDE" && !r.includes(code), `code ${code}: "${r.join(" / ")}"`);
+      check(big.w <= W - 8 && fw.strings.slice(1).every((x) => x.w <= W - 10 && x.size < big.size) && big.y + big.size / 2 < fw.strings[1].y - fw.strings[1].size / 2,
+        `  fits the screen, bigger than the location, above it (pitch ${big.size}px, ~${big.w} of ${W} wide)`);
+    }
+    fw.write(`C${++n},4,M,0`);
+    check(fw.raw().join() === "CHANGEUP" && fw.strings[0].w <= W - 8 && fw.strings[0].size >= 30, `get it over: the pitch alone, large (${fw.strings[0].size}px)`);
+    fw.write(`C${++n},8,HI,0`);
+    check(fw.raw()[0] === "8", "a code with no name (7 to 9) shows the digit");
+    check(c.PQ_PITCH["4"] === "CHANGEUP" && Object.keys(c.PQ_PITCH).length === 6, "six pitch names, the engine's six kinds");
   }
 
   console.log(fails ? `\n${fails} FAILED` : "\nall passed");

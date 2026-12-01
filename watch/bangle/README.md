@@ -1,13 +1,17 @@
 # PitchIQ watch app (prototype), Bangle.js 2
 
-Shows the call the coach accepts: the catcher's sign, big, with the location in words under it ("3 / LOW AND OUTSIDE").
-"Get it over" shows the sign alone. Pitcher and catcher wear the same thing. Plan: `docs/plans/PLAN_watch_prototype_2026-11-15.md`
+Shows the call the coach accepts: the pitch's name, big, with the location in words under it ("SLIDER / LOW AND OUTSIDE").
+Since Nov 30 it's the name, not the catcher's sign: the call carries a fixed pitch code (1 fastball, 2 curveball, 3 slider,
+4 changeup, 5 sinker, 6 cutter), so a coach's own signs never change what the watch says. Anyone who can see the wrist can
+read the pitch, and in pairing `"none"` so can anyone listening on Bluetooth. Two pitches of one kind (two sliders) both
+read SLIDER.
+"Get it over" shows the pitch alone. Pitcher and catcher wear the same thing. Plan: `docs/plans/PLAN_watch_prototype_2026-11-15.md`
 (rev 3), in the repo at `docs/plans/` and in the project.
 
 | On the watch | Means |
 |---|---|
-| sign + words, one long buzz | a new accepted call |
-| sign + words, two short buzzes | the call changed before the pitch (e.g. a shake-off, then a new call accepted) |
+| pitch + words, one long buzz | a new accepted call |
+| pitch + words, two short buzzes | the call changed before the pitch (e.g. a shake-off, then a new call accepted) |
 | a short bar ("—") | no call right now (between pitches, or waiting for the coach's Accept) |
 | **NO LINK** (red) | the link to the coach dropped, or nothing came for 6 s. The call is taken off; the coach gives the sign by hand |
 | green / red dot, top right | link up / down |
@@ -66,7 +70,7 @@ call on the wrist in 300 ms. Full encryption stays in Setup for a watch with fas
   manages the roster; only that deliberate pairing re-adds it.
 - **Reconnecting:** the laptop sends the same game key again; the watch keeps its message count, so nothing captured
   before the reconnect can be replayed.
-- Players see what they always saw: the sign and the spot. The encryption only protects the radio.
+- Players see the pitch and the spot. The encryption only protects the radio.
 - **Pairing-only mode** (Setup → Watches → Message security; full encryption is the default): the fallback if the
   watch's AES is too slow. No game key; calls go in plain text over the bonded link only; message numbers still refuse
   replays; End game and the 6-hour limit end the session the same way.
@@ -120,14 +124,14 @@ Security (plan section 4, items 6-9; Build 4 tested everything else against fake
 
 The prototype's own checks:
 - [ ] The watch connects; Setup shows its name and battery.
-- [ ] Accept puts the sign and words on the watch with one long buzz; "On the watch ✓" on the coach's screen.
-- [ ] Every spot reads right: high/low and inside/outside, LOW, CHASE HIGH, CHASE LOW, and the sign alone for "get it over".
+- [ ] Accept puts the pitch and words on the watch with one long buzz; "On the watch ✓" on the coach's screen.
+- [ ] Every spot reads right: high/low and inside/outside, LOW, CHASE HIGH, CHASE LOW, and the pitch alone for "get it over"; all six pitch names fit.
 - [ ] Shake-off → the watch clears; a new Accept gives two short buzzes.
 - [ ] Recording the pitch clears the watch to "—".
 - [ ] Walk out of range: NO LINK on the watch, "No link" on the coach's screen; come back: it reconnects by itself.
 - [ ] The service works with Programmable **Off**.
 - [ ] A tap replays the last call (LAST after a clear, 5 s); a 3 s hold leaves the app.
-- [ ] Sun: the sign and words read at a glance with the backlight off.
+- [ ] Sun: the pitch and words read at a glance with the backlight off.
 
 ## Files
 - `pitchiq.app.js`: the app. Its core (`PQCore`) has no Bangle calls, so `test.js` runs it in Node, and

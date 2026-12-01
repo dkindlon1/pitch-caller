@@ -1,8 +1,9 @@
 /*
  * PitchIQ watch (prototype, docs/plans/PLAN_watch_prototype_2026-11-15.md rev 3), for Bangle.js 2.
  *
- * Shows only the call the coach accepted: the catcher's sign, large, and the location in words under it ("get it over"
- * shows the sign alone). Both watches, pitcher's and catcher's, look the same: inside and outside are the hitter's.
+ * Shows only the call the coach accepted: the pitch's name, large (FASTBALL, SLIDER...; Nov 30, it used to be the catcher's
+ * sign), and the location in words under it ("get it over" shows the pitch alone). Both watches, pitcher's and
+ * catcher's, look the same: inside and outside are the hitter's.
  * One long buzz = a new call; two short buzzes = the call changed before the pitch. "—" between calls.
  * A tap of the button replays the last call: one short buzz, and if it was already cleared it comes back for 5 s tagged
  * LAST. Hold the button 3 s to leave the app.
@@ -31,6 +32,9 @@ var PQ_RX = "7a1d0002-5c3e-4b8f-9a62-2f0c8e4d1b70";
 var PQ_TX = "7a1d0003-5c3e-4b8f-9a62-2f0c8e4d1b70";
 var PQ_WORDS = { HI: ["HIGH AND", "INSIDE"], HO: ["HIGH AND", "OUTSIDE"], LI: ["LOW AND", "INSIDE"], LO: ["LOW AND", "OUTSIDE"],
   L: ["LOW"], M: [], CH: ["CHASE", "HIGH"], CL: ["CHASE", "LOW"] };
+// the digit in a call is the pitch (Drew, Nov 30: show the pitch's name, not the catcher's sign). A fixed code, the same
+// as app/watch.js PITCH, so a coach's own signs never change what the watch says; anything else shows as the digit.
+var PQ_PITCH = { "1": "FASTBALL", "2": "CURVEBALL", "3": "SLIDER", "4": "CHANGEUP", "5": "SINKER", "6": "CUTTER" };
 var PQ_LINK_MS = 6000;
 var PQ_REPLAY_MS = 5000;   // a button tap with nothing on screen shows the last call this long, tagged LAST
 var PQ_KEY_MS = 6 * 3600 * 1000;   // a game key nobody ended expires after 6 hours
@@ -275,14 +279,15 @@ function pqDraw(v) {
     if (v.nokey) { g.setFont("Vector", 18); g.drawString("no key", cx, H / 2 + 30); if (v.pair) { g.setFont("Vector", 22); g.drawString("Pair " + v.pair, cx, H - 20); } }
     return;
   }
-  var lines = v.words || [];
-  if (!lines.length) { g.setFont("Vector", 150); g.drawString(v.sign, cx, H / 2 + 6); return; }   // get it over: the sign alone
-  // the words at the bottom, the sign filling what's left above them (a Vector font's height is about its size)
-  var size = 30;
-  for (var i = 0; i < lines.length; i++) size = Math.min(size, pqFit(lines[i], 30, W - 10));
+  var lines = v.words || [], name = PQ_PITCH[v.sign] || v.sign, big = name.length > 1 ? 56 : 150;
+  if (!lines.length) { pqFit(name, big, W - 8); g.drawString(name, cx, H / 2 + 4); return; }   // get it over: the pitch alone
+  // the location at the bottom, a little smaller than the pitch, which fills what's left above it (a Vector font's height
+  // is about its size)
+  var size = 24;
+  for (var i = 0; i < lines.length; i++) size = Math.min(size, pqFit(lines[i], 24, W - 10));
   var last = H - 6 - size / 2, first = last - (lines.length - 1) * (size + 4);
   var room = first - size / 2 - 6;
-  g.setFont("Vector", Math.min(110, room)); g.drawString(v.sign, cx, room / 2 + 2);
+  pqFit(name, Math.min(name.length > 1 ? 56 : 110, room), W - 8); g.drawString(name, cx, room / 2 + 2);
   g.setFont("Vector", size);
   for (var j = 0; j < lines.length; j++) g.drawString(lines[j], cx, first + j * (size + 4));
 }

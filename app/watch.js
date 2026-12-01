@@ -6,7 +6,7 @@
  * What goes over the air (docs/PLAN_watch_security_2026-11-18.md), one write of at most 20 bytes, never a name:
  *   K<id><key>        the game's key (18 bytes): a fresh random 128-bit key per game, written to each watch over the
  *                     passkey-bonded link as the first write of every connection while a game is on. Never stored.
- *   <16-byte frame>   a call (sign, location, changed flag), a clear, a heartbeat or "end of game", encrypted and
+ *   <16-byte frame>   a call (pitch code, location, changed flag), a clear, a heartbeat or "end of game", encrypted and
  *                     authenticated with that inning's key (app/watch_sec.js: AES-CTR + CMAC, keys derived per inning)
  *   H                 plain heartbeat, only while no game key is out (the watch can show nothing without one)
  * The heartbeat (every 3 s) re-sends the newest frame (a repeat: no second buzz), so a watch that missed or dropped it
@@ -51,6 +51,10 @@
     return LOC[quad] || null;
   }
   const signOk = (s) => /^[1-9]$/.test(String(s));
+  // the digit a call carries is the pitch, as a fixed code the watch turns into its name (Drew, Nov 30: the watch shows
+  // FASTBALL, SLIDER..., not the catcher's sign). Fixed so a coach's own signs never change what the watch says; the same
+  // table as PQ_PITCH in watch/bangle/pitchiq.app.js. The link below still calls the digit "sign".
+  const PITCH = { FB: 1, CB: 2, SL: 3, CH: 4, SI: 5, FC: 6 };
 
   // active pitches of one pitcher that share a sign: [{ sign, names }] (the watch shows no pitch type, so they'd look
   // identical; review 11 / plan rev 3)
@@ -501,7 +505,7 @@
       soakStart, soakStop, soakStats, get soaking() { return soak.on; }, get receipt() { return settings.receipt; }, _devs: devs };
   }
 
-  const PCWatch = { VERSION: "0.3.0", SVC, RX, TX, MAX_LEN, LOC, WORDS, locCode, sharedSigns, create,
+  const PCWatch = { VERSION: "0.4.0", SVC, RX, TX, MAX_LEN, LOC, WORDS, PITCH, locCode, sharedSigns, create,
     supported: () => typeof navigator !== "undefined" && !!navigator.bluetooth };
   root.PCWatch = PCWatch;
   if (typeof module !== "undefined" && module.exports) module.exports = PCWatch;

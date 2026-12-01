@@ -195,6 +195,16 @@ const FAKE_BT = `
   check(/share sign 1/.test(toastTxt) && (await watch()).writes.filter((t) => t[0] === "C").length === (await watch()).writes.slice(0, before).filter((t) => t[0] === "C").length, `Accept is blocked: "${toastTxt}"`);
   await page.evaluate(() => { const pd = pitcherDef(); pd.pitches[pd.pitches.length - 1].sign = 7; render(); });
   check(await page.evaluate(() => signConflicts(pitcherDef()).length === 0), "giving the second one sign 7 clears it");
+  {   // Nov 30: the watch shows the pitch's name, so its fixed code goes, never the catcher's own sign
+    const sent = await page.evaluate(async () => {
+      const g = G(); if (!g.call) return { err: "no call on screen" };
+      g.call = Object.assign({}, g.call, { pitch: "Two-seam test", id: undefined }); render();
+      watchAccept(); await new Promise((r) => setTimeout(r, 300));
+      return { kind: kindOf(g.call.pitch), own: signFor(kindOf(g.call.pitch), "Two-seam test") };
+    });
+    const v = (await watch()).view;
+    check(!sent.err && sent.kind === "FB" && sent.own === "7" && v.sign === "1", `a fastball with its own sign 7: the watch gets the fastball code (${v.sign}), shown as FASTBALL, not 7`);
+  }
   await page.evaluate(() => { const pd = pitcherDef(); pd.pitches.pop(); G().call = null; render(); });
 
   console.log("9. Third out");
