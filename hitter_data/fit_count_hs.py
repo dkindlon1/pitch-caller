@@ -277,19 +277,28 @@ def season_key(con, season):
     return hashlib.sha1(("|".join(g["id"] + g["hash"] for g in gs) + CACHE_VERSION).encode()).hexdigest()[:16]
 
 
+# plan v5 A0.3: HS_SEASON_CACHE moves the season cache (default FD.CACHE); HS_CACHE_FROZEN=1 refuses to build or replace a
+# season (a missing cache raises), so a run reads exactly the hs5 snapshot it started from.
+def _hs_cache_dir():
+    return os.environ.get("HS_SEASON_CACHE") or FD.CACHE
+
+
 def load_season(con, season, cache=True):
     assert_not_heldout(season)
     key = season_key(con, season)
-    path = os.path.join(FD.CACHE, f"hs_season_{int(season)}_{key}.pkl")
+    cdir = _hs_cache_dir()
+    path = os.path.join(cdir, f"hs_season_{int(season)}_{key}.pkl")
     if cache and os.path.exists(path):
         with open(path, "rb") as f:
             return pickle.load(f)
+    if os.environ.get("HS_CACHE_FROZEN") == "1":
+        raise RuntimeError(f"HS_CACHE_FROZEN=1 and {path} is missing: refusing to rebuild season {season}")
     S = build_hs_season(con, season)
     if cache:
-        os.makedirs(FD.CACHE, exist_ok=True)
-        for old in os.listdir(FD.CACHE):
+        os.makedirs(cdir, exist_ok=True)
+        for old in os.listdir(cdir):
             if old.startswith(f"hs_season_{int(season)}_"):
-                os.remove(os.path.join(FD.CACHE, old))
+                os.remove(os.path.join(cdir, old))
         with open(path, "wb") as f:
             pickle.dump(S, f)
     return S
