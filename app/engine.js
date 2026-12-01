@@ -156,7 +156,7 @@
 
   // One engine, v0.9 (Drew, Nov 6): no flags. Same logic as engine.py; golden/golden_v09.js checks both against one reference.
 
-  const VERSION = "1.3.4";    // engine logic version (v1.3.4, Dec 1: HS / travel pitch kind x velocity refit, plan v5 variant (b), and its HS mean-preservation scalars; outcome_version changes, so each pitcher relearns once; v1.3.3, Nov 30: per-level call-policy table data_tables/policy_v13.json and outcome_version, no call changes; v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.25 per pitch type and per call vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
+  const VERSION = "1.3.5";    // engine logic version (v1.3.5, Dec 1: the not-landing block fades in (LAND_BLOCK_FROM / _FULL) instead of switching; v1.3.4, Dec 1: HS / travel pitch kind x velocity refit, plan v5 variant (b), and its HS mean-preservation scalars; outcome_version changes, so each pitcher relearns once; v1.3.3, Nov 30: per-level call-policy table data_tables/policy_v13.json and outcome_version, no call changes; v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.25 per pitch type and per call vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
   function init(data) {
     D = data;
     // v0.7c travel ball (Drew): uses the high school numbers until there's travel-ball data of its own
@@ -1264,12 +1264,22 @@
   // v1.1 (Drew, Nov 12): the hold lifts once he has gone COMEBACK_N pitches without the pitch (mirror of engine.py)
   const COMEBACK_N = 8;
   const comeback = (p, s) => ((s.since_thrown || {})[p.name] || 0) >= COMEBACK_N;
-  function notLanding(p, s) {
+  function landDev(p, s) {   // engine.py land_dev: the block's measure, or null under LAND_BLOCK_N thrown
     const ev = s.landing_today ? landingTriple(p, s.landing_today[p.name]) : null;
-    if (!ev || ev[ev.length - 1] < pol(s.level, "LAND_BLOCK_N")) return false;
+    if (!ev || ev[ev.length - 1] < pol(s.level, "LAND_BLOCK_N")) return null;
     const [st, ex, n] = ev;
-    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n) <= pol(s.level, "LAND_BLOCK_EST");
+    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n);
   }
+  function notLanding(p, s) { const d = landDev(p, s); return d !== null && d <= pol(s.level, "LAND_BLOCK_EST"); }
+  // Dec 1 (Drew: the HS 3-1 cliff): the block fades in from LAND_BLOCK_FROM (0) to LAND_BLOCK_FULL (1) (engine.py block_weight)
+  function blockWeight(p, s) {
+    const d = landDev(p, s);
+    if (d === null) return 0.0;
+    const a = pol(s.level, "LAND_BLOCK_FROM"), b = pol(s.level, "LAND_BLOCK_FULL");
+    if (a <= b) return d <= pol(s.level, "LAND_BLOCK_EST") ? 1.0 : 0.0;
+    return Math.min(1.0, Math.max(0.0, (a - d) / (a - b)));
+  }
+  const LB_FORCE = { on: null };   // rootCall's fade: {pitch name: blocked?} inside the fade band (engine.py _LB_FORCE)
   // v1.0 #6 / D2: a shake-off means "not that pitch" at any spot; entries may be names or older [pitch, spot] pairs
   const shakenNames = (exclude) => new Set((exclude || []).map((e) => (typeof e === "string" ? e : e[0])));
   // v1.2.1 (Drew, Nov 14): pitches shaken off twice or more this at-bat (one exclude entry per shake), as engine.py
@@ -1289,7 +1299,8 @@
     for (const p of candidates(arsenal, s, undefined, extra)) if (!ex.has(p.name)) for (const q of tq) out.push(ck(p.name, q));
     if (s.landing_today && Object.keys(s.landing_today).length && out.length && landBlockCount(s)) {
       const names = new Set(out.map(skName));
-      const bad = new Set(arsenal.filter((p) => names.has(p.name) && notLanding(p, s) && !comeback(p, s)).map((p) => p.name));
+      const force = LB_FORCE.on || {};   // inside the fade band rootCall decides each pitch both ways; elsewhere the old line
+      const bad = new Set(arsenal.filter((p) => names.has(p.name) && !comeback(p, s) && (p.name in force ? force[p.name] : notLanding(p, s))).map((p) => p.name));
       if (bad.size && bad.size !== names.size) out = out.filter((a) => !bad.has(skName(a)));
     }
     return out;
@@ -1721,7 +1732,40 @@
     return tab;
   }
   // v1.2.2: with band pitches, the blend over each with / without combination (engine.py root_call); none: one solve
-  function rootCall(arsenal, s, tab, exclude, lookValue = true) {   // the root mix, then Drew's Nov 27 guards (engine.py root_call)
+  function rootCall(arsenal, s, tab, exclude, lookValue = true) {   // engine.py root_call: the not-landing block faded (Dec 1)
+    const fade = [];
+    if (s.landing_today && Object.keys(s.landing_today).length && landBlockCount(s)) {
+      const ex = shakenNames(exclude);
+      for (const p of arsenal) {
+        if (ex.has(p.name) || comeback(p, s)) continue;
+        const w = blockWeight(p, s);
+        if (w > 0.0 && w < 1.0) fade.push([p.name, w]);
+      }
+    }
+    if (!fade.length) return rootCallOne(arsenal, s, tab, exclude, lookValue);
+    let out = null;
+    for (let mask = 0; mask < (1 << fade.length); mask++) {
+      const force = {};
+      let wt = 1.0;
+      fade.forEach(([nm, w], i) => { const blk = !!((mask >> i) & 1); force[nm] = blk; wt *= blk ? w : 1.0 - w; });
+      if (wt <= 0.0) continue;
+      let r;
+      LB_FORCE.on = force;
+      try { r = rootCallOne(arsenal, s, tab, exclude, lookValue); } finally { LB_FORCE.on = null; }
+      if (out === null) {
+        const p0 = {};
+        for (const a in r[0]) p0[a] = wt * r[0][a];
+        out = [p0, Object.assign({}, r[1]), Object.assign({}, r[2]), r[3], r[4], wt];
+      } else {
+        for (const a in r[0]) out[0][a] = (out[0][a] ?? 0.0) + wt * r[0][a];
+        const heavier = wt > out[5];   // sg / costs: every call either side has; residual / M from the heavier side (engine.py)
+        for (const j of [1, 2]) for (const a in r[j]) if (heavier || !(a in out[j])) out[j][a] = r[j][a];
+        if (heavier) { out[3] = r[3]; out[4] = r[4]; out[5] = wt; }
+      }
+    }
+    return [out[0], out[1], out[2], out[3], out[4]];
+  }
+  function rootCallOne(arsenal, s, tab, exclude, lookValue = true) {   // the root mix, then Drew's Nov 27 guards (engine.py _root_call_one)
     const [pi0, sg, full, res, M] = rootCallCore(arsenal, s, tab, exclude, lookValue);   // floors applied inside, per combination
     let pi = capHot(pi0, arsenal, s, tab, exclude, lookValue);   // Drew, Nov 28: the caps win over every floor, so they run last
     pi = capReads(pi, arsenal, s, tab, exclude, lookValue);

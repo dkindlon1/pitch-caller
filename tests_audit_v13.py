@@ -150,8 +150,19 @@ try:
 finally:
     e.wild_today = orig
 check(abs(w1 - w0) < 0.01, f"HS 3-1 fastball: wild_today 0 -> 0.0014 moves {w0:.3f} -> {w1:.3f} (the ramp, no 5-pt step)")
-# report only (pre-existing, for Drew): the not-landing block still flips HS 3-1 when the fastball drops one more strike
-print(f"[INFO] HS 3-1 fastball as it lands 10..3 of 10 (the not-landing block is older than this audit): {jumps or 'no step'}")
+# Dec 1 (Drew: fix the HS 3-1 cliff): the not-landing block fades in (LAND_BLOCK_FROM -> LAND_BLOCK_FULL), so one strike
+# less never takes the HS 3-1 fastball down more than 40 points (it was 72% -> 0% from 5/10 to 4/10), and a clearly cold
+# fastball (3/10) is still fully out
+steps_lb, prev, w3 = [], None, None
+for st in (10, 9, 8, 7, 6, 5, 4, 3):
+    s = Situation(3, 1, 1, E3, inning=4, level="hs", pitch_count=40, batters_faced=10,
+                  landing_today={"Fastball": (st, 10), "Slider": (6, 10)})
+    w = fbw(AVG3, shares(AVG3, s, e.solve_table(AVG3, replace(s, balls=0, strikes=0))))
+    if prev is not None and prev - w > 0.40:
+        steps_lb.append(f"{st}/10: {prev:.3f} -> {w:.3f}")
+    prev, w3 = w, w
+check(not steps_lb and w3 < 0.01, f"HS 3-1 fastball as it lands 10..3 of 10: no one-strike drop over 40 pts, out at 3/10 "
+      f"({steps_lb or 'no big step'}; 3/10 {w3:.3f})")
 
 # 8. stable pitcher ids: the same id in separate processes (Python's hash() of text changed every process)
 import subprocess

@@ -163,6 +163,8 @@ POLICY_UNITS = {"READ_CAP": "share", "HOT_CAP": "share", "HC_FB_E": "runs before
                 "HC_FLOOR": "share by count (balls-strikes)", "HC_FLOOR_OS": "share", "HC_RAMP": "wild_today",
                 "COACH_RULE": "runs before run scale, by read", "LAND_BLOCK_EST": "strike-rate deviation (shrunk)",
                 "LAND_BLOCK_K": "count (shrinkage pitches)", "LAND_BLOCK_N": "count (pitches thrown today)",
+                "LAND_BLOCK_FROM": "strike-rate deviation (shrunk): the block starts fading in",
+                "LAND_BLOCK_FULL": "strike-rate deviation (shrunk): the block is complete",
                 "HANGER_COACH": "runs before run scale"}
 POLICY_LEVELS = ("mlb", "college", "college_d1", "college_d2", "college_d3", "hs", "travel")
 POLICY_SHARED_LEVEL = "college_d3"
@@ -204,6 +206,9 @@ def check_policy(t, path="policy"):
         _need(num(r["LAND_BLOCK_EST"]) and -1.0 < r["LAND_BLOCK_EST"] < 0.0 and num(r["LAND_BLOCK_K"]) and r["LAND_BLOCK_K"] >= 0
               and isinstance(r["LAND_BLOCK_N"], int) and not isinstance(r["LAND_BLOCK_N"], bool) and r["LAND_BLOCK_N"] >= 1,
               path, w + "LAND_BLOCK_EST in (-1, 0), LAND_BLOCK_K >= 0, LAND_BLOCK_N an int >= 1")
+        _need(num(r["LAND_BLOCK_FROM"]) and num(r["LAND_BLOCK_FULL"])
+              and -1.0 < r["LAND_BLOCK_FULL"] <= r["LAND_BLOCK_EST"] <= r["LAND_BLOCK_FROM"] < 0.0, path,
+              w + "-1 < LAND_BLOCK_FULL <= LAND_BLOCK_EST <= LAND_BLOCK_FROM < 0")
         _need(r["HANGER_COACH"] is None or (num(r["HANGER_COACH"]) and 0.0 < r["HANGER_COACH"] < 0.5), path,
               w + "HANGER_COACH runs > 0 or null")
     return t
@@ -2966,12 +2971,36 @@ def land_block_count(s):
     return s.balls > s.strikes or (s.balls == 0 and s.strikes == 0)
 
 
-def not_landing(p, s):
+def land_dev(p, s):
+    """the block's measure: today's strikes vs his expectation, shrunk (LAND_BLOCK_K), or None under LAND_BLOCK_N thrown"""
     ev = landing_triple(p, s.landing_today.get(p.name)) if s.landing_today else None
     if not ev or ev[-1] < pol(s.level, "LAND_BLOCK_N"):
-        return False
+        return None
     st, ex, n = ev
-    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n) <= pol(s.level, "LAND_BLOCK_EST")
+    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n)
+
+
+def not_landing(p, s):
+    d = land_dev(p, s)
+    return d is not None and d <= pol(s.level, "LAND_BLOCK_EST")
+
+
+def block_weight(p, s):
+    """Dec 1 (Drew: fix the HS 3-1 cliff, where one more fastball miss took 3-1 from 72% fastball to none): how far the
+    not-landing block applies, 0..1. It fades in linearly from LAND_BLOCK_FROM (0) to LAND_BLOCK_FULL (1) instead of
+    switching at LAND_BLOCK_EST. FULL (-0.18) keeps every graded not-landing row fully blocked (tightest: B8, an HS curve
+    3 of 10 at 0-0, at -0.187), so the fastball's last step (5/10 -> 4/10 at 10 thrown) can't be softened further without
+    regrading them. FROM = FULL is the old switch."""
+    d = land_dev(p, s)
+    if d is None:
+        return 0.0
+    a_, b_ = pol(s.level, "LAND_BLOCK_FROM"), pol(s.level, "LAND_BLOCK_FULL")
+    if a_ <= b_:
+        return 1.0 if d <= pol(s.level, "LAND_BLOCK_EST") else 0.0
+    return min(1.0, max(0.0, (a_ - d) / (a_ - b_)))
+
+
+_LB_FORCE = [None]      # root_call's fade: {pitch name: blocked?} for the pitches inside the fade band, else None
 
 
 def shaken_names(exclude):
@@ -3004,7 +3033,10 @@ def allowed_calls(arsenal, s, exclude=None, extra=()):
     out = [(p.name, q) for p in candidates(arsenal, s, extra=extra) if p.name not in ex for q in tq]
     if s.landing_today and out and land_block_count(s):      # behind in the count or 0-0 (v1.0 Step 7, Drew)
         names = {a[0] for a in out}
-        bad = {p.name for p in arsenal if p.name in names and not_landing(p, s) and not comeback(p, s)}
+        force = _LB_FORCE[0] or {}
+        # inside the fade band root_call decides each pitch both ways (force); everywhere else (tables, checks) the old line
+        bad = {p.name for p in arsenal if p.name in names and not comeback(p, s)
+               and (force[p.name] if p.name in force else not_landing(p, s))}
         if bad and bad != names:
             out = [a for a in out if a[0] not in bad]
     return out
@@ -3195,6 +3227,52 @@ def solve_table(arsenal, s, sweeps=10, tol=0.001):
 
 
 def root_call(arsenal, s, tab, exclude=None, look_value=True):
+    """the root mix, with the not-landing block faded (Dec 1): a pitch inside the fade band (0 < block_weight < 1) is
+    called both ways, blocked and open, and the two mixes are blended by its weight (all combinations if more than one
+    pitch is in the band). Outside the band this is the old switch exactly."""
+    fade = []
+    if s.landing_today and land_block_count(s):
+        ex_ = shaken_names(exclude)
+        for p in arsenal:
+            if p.name in ex_ or comeback(p, s):
+                continue
+            w_ = block_weight(p, s)
+            if 0.0 < w_ < 1.0:
+                fade.append((p.name, w_))
+    if not fade:
+        return _root_call_one(arsenal, s, tab, exclude, look_value)
+    out = None
+    for mask in range(1 << len(fade)):
+        force, wt = {}, 1.0
+        for i, (nm, w_) in enumerate(fade):
+            blk = bool(mask >> i & 1)
+            force[nm] = blk
+            wt *= w_ if blk else 1.0 - w_
+        if wt <= 0.0:
+            continue
+        _LB_FORCE[0] = force
+        try:
+            r = _root_call_one(arsenal, s, tab, exclude, look_value)
+        finally:
+            _LB_FORCE[0] = None
+        if out is None:
+            out = [{a: wt * v for a, v in r[0].items()}, dict(r[1]), dict(r[2]), r[3], r[4], wt]
+        else:
+            for a, v in r[0].items():
+                out[0][a] = out[0].get(a, 0.0) + wt * v
+            # sg and costs: every call either side has (a call open on one side only keeps that side's value); on a
+            # call both sides have, the heavier side's; residual / M from the heavier side (diagnostics only)
+            heavier = wt > out[5]
+            for j in (1, 2):
+                for a, v in r[j].items():
+                    if heavier or a not in out[j]:
+                        out[j][a] = v
+            if heavier:
+                out[3], out[4], out[5] = r[3], r[4], wt
+    return out[0], out[1], out[2], out[3], out[4]
+
+
+def _root_call_one(arsenal, s, tab, exclude=None, look_value=True):
     """the root mix (_root_call_core), then Drew's Nov 27 guards on it: the hot read's share cap (cap_hot) and the college
     hitter's-count floor (hitters_count_floor), the cap last. Neither changes any outcome probability or cost."""
     pi, sg, full, res, M = _root_call_core(arsenal, s, tab, exclude, look_value)   # floors applied inside, per combination
