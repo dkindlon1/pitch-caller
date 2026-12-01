@@ -1,0 +1,70 @@
+{
+  "kind": "policy",
+  "version": "v13",
+  "about": "Per-level call-policy constants (plan v5 P2, Drew Nov 28: \"one model doesn't have to fit all levels\"). Every level is listed, travel, mlb and the legacy 'college' included; null means the rule is off at that level. Read by engine.py (load_policy / pol) and, through app/engine_data.json POLICY, by app/engine.js. Format checked by engine.check_policy at export time (app/export_data.py) and in tests_policy_v13.py, never at app start. Not part of outcome_version: changing a value here changes calls but doesn't make the app relearn pitchers (P3). Drew's hard rules (no chase at 3-0 / 3-1, the zone at 2-2, shake-offs, mashed) stay global in code. The data-fit hanger H is outcome data (zone_v13.json class.hanger_gate), not a policy entry. Values at engine 1.3.3 = the shared values of engine 1.3.2, copied to every level (no call changes).",
+  "units": {
+    "READ_CAP": "share",
+    "HOT_CAP": "share",
+    "HC_FB_E": "runs before run scale",
+    "HC_FADE": "multiplier of HC_FB_E",
+    "HC_FLOOR": "share by count (balls-strikes)",
+    "HC_FLOOR_OS": "share",
+    "HC_RAMP": "wild_today",
+    "COACH_RULE": "runs before run scale, by read",
+    "LAND_BLOCK_EST": "strike-rate deviation (shrunk)",
+    "LAND_BLOCK_K": "count (shrinkage pitches)",
+    "LAND_BLOCK_N": "count (pitches thrown today)",
+    "HANGER_COACH": "runs before run scale"
+  },
+  "levels": {
+    "mlb": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": null, "HC_FADE": null, "HC_FLOOR": null, "HC_FLOOR_OS": null, "HC_RAMP": null,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    },
+    "college": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": null, "HC_FADE": null, "HC_FLOOR": null, "HC_FLOOR_OS": null, "HC_RAMP": null,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    },
+    "college_d1": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": 0.002, "HC_FADE": 1.5, "HC_FLOOR": {"2-0": 0.72, "2-1": 0.5, "3-1": 0.72}, "HC_FLOOR_OS": 0.5, "HC_RAMP": null,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    },
+    "college_d2": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": 0.002, "HC_FADE": 1.5, "HC_FLOOR": {"2-0": 0.72, "2-1": 0.5, "3-1": 0.72}, "HC_FLOOR_OS": 0.5, "HC_RAMP": null,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    },
+    "college_d3": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": 0.002, "HC_FADE": 1.5, "HC_FLOOR": {"2-0": 0.72, "2-1": 0.5, "3-1": 0.72}, "HC_FLOOR_OS": 0.5, "HC_RAMP": null,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    },
+    "hs": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": 0.002, "HC_FADE": 1.5, "HC_FLOOR": {"2-0": 0.72, "2-1": 0.5, "3-1": 0.72}, "HC_FLOOR_OS": 0.5, "HC_RAMP": 0.05,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    },
+    "travel": {
+      "READ_CAP": 0.25, "HOT_CAP": 0.22,
+      "HC_FB_E": 0.002, "HC_FADE": 1.5, "HC_FLOOR": {"2-0": 0.72, "2-1": 0.5, "3-1": 0.72}, "HC_FLOOR_OS": 0.5, "HC_RAMP": 0.05,
+      "COACH_RULE": {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045, "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003},
+      "LAND_BLOCK_EST": -0.15, "LAND_BLOCK_K": 5.0, "LAND_BLOCK_N": 4,
+      "HANGER_COACH": null
+    }
+  }
+}

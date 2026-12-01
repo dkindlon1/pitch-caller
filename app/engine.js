@@ -156,15 +156,17 @@
 
   // One engine, v0.9 (Drew, Nov 6): no flags. Same logic as engine.py; golden/golden_v09.js checks both against one reference.
 
-  const VERSION = "1.3.2";    // engine logic version (v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.25 per pitch type and per call vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
+  const VERSION = "1.3.3";    // engine logic version (v1.3.3, Nov 30: per-level call-policy table data_tables/policy_v13.json and outcome_version, no call changes; v1.3.2, Nov 28: floor per band combination, mashed out, HS ramp, tie fade, read cap 0.25 per pitch type and per call vs no read; v1.3.1, Nov 28: hitter's-count floor keeps the HS fastball floor (ruling 33 way), HS 2-0/3-1 fastball 72%, hot cap after the floors; v1.3.0, Nov 27: the V1.3 hitter model, count / zone / run tables and per-level models, plus Drew's Nov 27 call-policy rulings; v1.2.3, Nov 14: umpire prior 200 takes; v1.2.2, Nov 14: confidence band under the cutoff; v1.2.1, Nov 14: second shake-off is a hard switch; v1.2, Nov 14; was "1.0" through v1.1; the saved setup label stays "v09"); the tables carry their own fingerprint (data.version)
   function init(data) {
     D = data;
     // v0.7c travel ball (Drew): uses the high school numbers until there's travel-ball data of its own
     for (const t of [D.RE, D.CV, D.OUTCOME_ADJ, D.LW, D.LEVEL]) if (t && t.hs && !t.travel) t.travel = t.hs;
     if (D.TABLES) initTables(D.TABLES);   // v1.3 Part 2: zone table and count layer
     if (D.V08) initV08(D.V08);
+    initPolicy(D.POLICY);   // v1.3.3 (plan v5 P2): per-level call-policy constants (engine.py pol)
   }
   const dataVersion = () => (D && D.version) || null;
+  const outcomeVersion = () => (D && D.outcome_version) || null;   // v1.3.3 (plan v5 P3): the data fingerprint without the policy table
 
   // ---------------------------------------------------------------- objects
   function Pitch(o) {
@@ -1257,16 +1259,16 @@
   // v0.9 item 9: a pitch that isn't landing today gives way when he is behind in the count or at 0-0 (engine.py
   // not_landing, land_block_count; v1.0 Step 7, Drew: otherwise it is still callable at any spot, for a strike too)
   const landBlockCount = (s) => s.balls > s.strikes || (s.balls === 0 && s.strikes === 0);
-  const LAND_BLOCK_N = 4, LAND_BLOCK_EST = -0.15, LAND_BLOCK_K = 5.0;   // v1.0: a deviation from his own expectation; the
+  // v1.3.3: LAND_BLOCK_N / _EST / _K are per level in the policy table (pol; engine.py). v1.0: a deviation from his own expectation; the
   // block is a rule with its own shrinkage, so it doesn't move with the fitted LAND_K (v1.0 Step 5)
   // v1.1 (Drew, Nov 12): the hold lifts once he has gone COMEBACK_N pitches without the pitch (mirror of engine.py)
   const COMEBACK_N = 8;
   const comeback = (p, s) => ((s.since_thrown || {})[p.name] || 0) >= COMEBACK_N;
   function notLanding(p, s) {
     const ev = s.landing_today ? landingTriple(p, s.landing_today[p.name]) : null;
-    if (!ev || ev[ev.length - 1] < LAND_BLOCK_N) return false;
+    if (!ev || ev[ev.length - 1] < pol(s.level, "LAND_BLOCK_N")) return false;
     const [st, ex, n] = ev;
-    return (st - ex) / (LAND_BLOCK_K + n) <= LAND_BLOCK_EST;
+    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n) <= pol(s.level, "LAND_BLOCK_EST");
   }
   // v1.0 #6 / D2: a shake-off means "not that pitch" at any spot; entries may be names or older [pitch, spot] pairs
   const shakenNames = (exclude) => new Set((exclude || []).map((e) => (typeof e === "string" ? e : e[0])));
@@ -1523,13 +1525,37 @@
   const GB_RULE_BONUS = 0.005, GB_RULE_TARGETS = ["down-in", "down-away", "down-middle"];
   const groundBallSpot = (s) => s.outs < 2 && (s.bases[0] || s.bases[2]) && s.balls < 3 && s.strikes < 2;
   // v1.0 Step 7 (Drew): the coaching reads, each a named soft credit (engine.py COACH_RULE and coach_credit)
-  const COACH_RULE = { late_fb: 0.032, early_os: 0.02, crowd: 0.04, squared_up: 0.01, away: 0.012, went_back: 0.045, hot: 0.04, plus_opp: 0.025, ride_up_2k: 0.003 };   // Drew, Nov 27: six reads resized on V1.3 to pass their graded rows (engine.py)   // v1.3 (ruling 5): ride_up_2k 0.008 -> 0.003 (engine.py)   // v1.1 Step 4: ride_up_2k (engine.py)   // v1.1 Step 2: away 0.01 -> 0.012 (engine.py)
+  // v1.3.3 (plan v5 P2): per level in the policy table (engine_data.json POLICY; engine.py pol). COACH_RULE is the shared object
+  // (college_d3's value), filled by initPolicy; levels on the same value share it, so editing it in place (game_mix_e2e) edits them.
+  const COACH_RULE = {};
+  let POL = null;
+  const POLICY_SHARED_LEVEL = "college_d3";
+  function initPolicy(P) {
+    if (!P || !P.levels) throw new Error("engine_data.json has no POLICY table (app/export_data.py, v1.3.3)");
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const shared = P.levels[POLICY_SHARED_LEVEL];
+    for (const k of Object.keys(COACH_RULE)) delete COACH_RULE[k];
+    Object.assign(COACH_RULE, shared.COACH_RULE);
+    const sharedHf = shared.HC_FLOOR ? Object.assign({}, shared.HC_FLOOR) : null;
+    POL = {};
+    for (const lv of Object.keys(P.levels)) {
+      const r = Object.assign({}, P.levels[lv]);
+      r.COACH_RULE = same(r.COACH_RULE, shared.COACH_RULE) ? COACH_RULE : Object.assign({}, r.COACH_RULE);
+      r.HC_FLOOR = r.HC_FLOOR === null ? null : (same(r.HC_FLOOR, shared.HC_FLOOR) ? sharedHf : Object.assign({}, r.HC_FLOOR));
+      POL[lv] = r;
+    }
+  }
+  function pol(level, key) {   // engine.py pol: one policy entry at a level (null = off)
+    const r = POL && POL[level];
+    if (!r) throw new Error(`no policy for level "${level}"`);
+    return r[key];
+  }
   const READ_T = 0.2, HOT_EST = 0.10, SIDE_TARGETS = { in: ["up-in", "down-in"], away: ["up-away", "down-away"] };
   // Drew, Nov 27: the hot read is scaled by count and its share gain capped (engine.py HOT_COUNT_W, HOT_CAP, cap_hot)
   const HOT_COUNT_W = { "0-0": 0.5, "1-0": 0.5, "0-1": 0.5, "1-1": 0.5, "2-0": 0.6, "3-0": 0.6, "2-1": 0.6, "3-1": 0.6, "0-2": 1.25, "1-2": 1.25, "2-2": 1.25, "3-2": 1.25 };
-  const HOT_CAP = 0.22, HOT_OFF = { on: false };
+  const HOT_OFF = { on: false };   // HOT_CAP: per level (pol; engine.py)
   // Drew, Nov 27: in a hitter's count the engine's best pitch gets at least this share (engine.py HC_FLOOR, hitters_count_floor)
-  const HC_FLOOR = { "2-0": 0.72, "2-1": 0.50, "3-1": 0.72 }, HC_LEVELS = ["college_d1", "college_d2", "college_d3", "hs", "travel"], HC_FB_E = 0.002, HC_FLOOR_OS = 0.50, HC_FB_ALWAYS = ["hs", "travel"], HC_RAMP = 0.05, HC_FADE = 1.5;
+  // v1.3.3: HC_FLOOR (null = off; was HC_LEVELS), HC_FB_E, HC_FLOOR_OS, HC_RAMP (null = no always-fastball rule; was HC_FB_ALWAYS) and HC_FADE are per level (pol)
   // v1.1: "lean on it" wears off once he has leaned (mirror of engine.py HOT_FADE / hot_fade)
   const HOT_FADE = [1.2, 1.6];   // v1.2 Step 5 (L6): by ratio to the normal share (engine.py)
   function hotFade(p, s, arsenal) {
@@ -1546,16 +1572,16 @@
   }
   function landingHot(p, s) {
     const ev = s.landing_today ? landingTriple(p, s.landing_today[p.name]) : null;
-    if (!ev || ev[ev.length - 1] < LAND_BLOCK_N) return false;
+    if (!ev || ev[ev.length - 1] < pol(s.level, "LAND_BLOCK_N")) return false;
     const [st, ex, n] = ev;
-    return (st - ex) / (LAND_BLOCK_K + n) >= HOT_EST;
+    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n) >= HOT_EST;
   }
   // v1.1 Step 4 (Drew): a riding four-seam aimed up with two strikes is a strikeout pitch; a small coaching credit (engine.py ride_up_2k)
   function rideUp2k(p, q, s) {
     return p.kind === "FB" && p.shape === "rides" && s.strikes === 2 && s.balls < 3 && (q === "up-in" || q === "up-away" || q === "chase");
   }
   function coachCredit(p, q, s, arsenal) {
-    const R = COACH_RULE, fb = isFastball(p.kind);
+    const R = pol(s.level, "COACH_RULE"), fb = isFastball(p.kind);
     const tm = s.timing || {}, crowd = s.crowding, last = s.last;
     let c = 0;
     if (fb && (tm.FB || 0) >= READ_T && ["up-in", "up-away", "down-in"].includes(q)) c += R.late_fb;
@@ -1702,7 +1728,7 @@
     return [pi, sg, full, res, M];
   }
   // Drew, Nov 28: the six hitter reads may raise any one call at most READ_CAP over the same call without them (engine.py cap_reads)
-  const READ_CAP = 0.25;   // Drew, Nov 28: gentler (engine.py)
+  // READ_CAP: per level (pol; 0.25 everywhere in policy_v13). Drew, Nov 28: gentler (engine.py)
   function readsActive(s) {
     const tm = s.timing || {}, m = s.matchup || {};
     return (tm.FB || 0) >= READ_T || (tm.OS || 0) <= -READ_T || !!s.crowding || !!(s.last && s.last.length > 3 && s.last[3] === "back")
@@ -1715,7 +1741,8 @@
   }
   function typeShares(pi) { const o = {}; for (const a in pi) { const n = skName(a); o[n] = (o[n] ?? 0.0) + pi[a]; } return o; }
   function capReads(pi, arsenal, s, tab, exclude, lookValue) {   // engine.py cap_reads: per type and per call, vs no read
-    if (!readsActive(s)) return pi;
+    const cap = pol(s.level, "READ_CAP");
+    if (cap === null || !readsActive(s)) return pi;
     const s0 = noTap(s);
     let pi0;
     MREADS_OFF.on = true;
@@ -1726,8 +1753,8 @@
     } finally { MREADS_OFF.on = false; }
     const ty = typeShares(pi), ty0 = typeShares(pi0);
     let lam = 1.0;
-    for (const n in ty) { const g = ty[n] - (ty0[n] ?? 0.0); if (g > READ_CAP) lam = Math.min(lam, READ_CAP / g); }
-    for (const a in pi) { const g = pi[a] - (pi0[a] ?? 0.0); if (g > READ_CAP) lam = Math.min(lam, READ_CAP / g); }
+    for (const n in ty) { const g = ty[n] - (ty0[n] ?? 0.0); if (g > cap) lam = Math.min(lam, cap / g); }
+    for (const a in pi) { const g = pi[a] - (pi0[a] ?? 0.0); if (g > cap) lam = Math.min(lam, cap / g); }
     if (lam >= 1.0) return pi;
     const out = {};
     for (const a of [...Object.keys(pi), ...Object.keys(pi0).filter((a) => !(a in pi))]) out[a] = (pi0[a] ?? 0.0) + lam * ((pi[a] ?? 0.0) - (pi0[a] ?? 0.0));
@@ -1735,7 +1762,8 @@
   }
   function shareOf(pi, name) { let w = 0.0; for (const a in pi) if (skName(a) === name) w += pi[a]; return w; }
   function capHot(pi, arsenal, s, tab, exclude, lookValue) {   // engine.py cap_hot
-    if (!s.landing_today || !Object.keys(s.landing_today).length) return pi;
+    const cap = pol(s.level, "HOT_CAP");
+    if (cap === null || !s.landing_today || !Object.keys(s.landing_today).length) return pi;
     const hot = arsenal.filter((x) => landingHot(x, s) && hotFade(x, s, arsenal) > 0.0).map((x) => x.name);
     if (!hot.length) return pi;
     let pi0;
@@ -1743,7 +1771,7 @@
     try { pi0 = rootCallCore(arsenal, s, tab, exclude, lookValue)[0]; }   // floored inside, like pi (the cap wins)
     finally { HOT_OFF.on = false; }
     let lam = 1.0;
-    for (const n of hot) { const g = shareOf(pi, n) - shareOf(pi0, n); if (g > HOT_CAP) lam = Math.min(lam, HOT_CAP / g); }
+    for (const n of hot) { const g = shareOf(pi, n) - shareOf(pi0, n); if (g > cap) lam = Math.min(lam, cap / g); }
     if (lam >= 1.0) return pi;
     const out = {};
     for (const a of [...Object.keys(pi), ...Object.keys(pi0).filter((a) => !(a in pi))]) out[a] = (pi0[a] ?? 0.0) + lam * ((pi[a] ?? 0.0) - (pi0[a] ?? 0.0));
@@ -1786,7 +1814,7 @@
   function hcFloorOnce(pi, full, arsenal, s, f, mash, forceFb) {   // engine.py _hc_floor_once
     let [bestN, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
     if (fbN !== null && forceFb) bestN = fbN;
-    const fl = bestN === fbN ? f : HC_FLOOR_OS;
+    const fl = bestN === fbN ? f : pol(s.level, "HC_FLOOR_OS");
     const side = bestN === fbN ? fbClass(arsenal) : new Set([bestN]);   // the whole fastball class (engine.py)
     let w = 0.0, t = 0.0;
     for (const a in pi) { t += pi[a]; if (side.has(skName(a)) && !mash.has(a)) w += pi[a]; }
@@ -1799,15 +1827,16 @@
     return applyFbFloor(out, s, fb, fc, temperature(arsenal, s));
   }
   function hittersCountFloor(pi, full, arsenal, s) {   // engine.py hitters_count_floor: per band combination, mashed calls out, HS ramp
-    const f = HC_FLOOR[s.balls + "-" + s.strikes];
-    if (f === undefined || !HC_LEVELS.includes(s.level) || !Object.keys(pi).length) return pi;
+    const hf = pol(s.level, "HC_FLOOR"), f = hf ? hf[s.balls + "-" + s.strikes] : undefined;
+    if (f === undefined || !Object.keys(pi).length) return pi;
     const mash = new Set();
     if (s.matchup) for (const a in pi) if (mashed(byName(arsenal, skName(a)), skQuad(a), s)) mash.add(a);
     const [, bestC, fbN, fbC] = hcPick(pi, full, arsenal, mash);
     if (fbN === null) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
-    const e = HC_FB_E * runScale(s.level), uT = Math.min(1.0, Math.max(0.0, (fbC - bestC - e) / (HC_FADE * e)));   // the tie fades over HC_FADE x E (engine.py)
-    const uR = (HC_FB_ALWAYS.includes(s.level) && ((s.balls === 2 && s.strikes === 0) || (s.balls === 3 && s.strikes === 1)))
-      ? Math.min(1.0, Math.max(0.0, wildToday(byName(arsenal, fbN), s)) / HC_RAMP) : 1.0;
+    const e = pol(s.level, "HC_FB_E") * runScale(s.level), uT = Math.min(1.0, Math.max(0.0, (fbC - bestC - e) / (pol(s.level, "HC_FADE") * e)));   // the tie fades over HC_FADE x E (engine.py)
+    const ramp = pol(s.level, "HC_RAMP");
+    const uR = (ramp !== null && ((s.balls === 2 && s.strikes === 0) || (s.balls === 3 && s.strikes === 1)))
+      ? Math.min(1.0, Math.max(0.0, wildToday(byName(arsenal, fbN), s)) / ramp) : 1.0;
     const wFb = (1.0 - uR) + uR * (1.0 - uT);
     if (wFb >= 1.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, true);
     if (wFb <= 0.0) return hcFloorOnce(pi, full, arsenal, s, f, mash, false);
@@ -1815,7 +1844,7 @@
     for (const k of [...Object.keys(a_), ...Object.keys(b_).filter((k) => !(k in a_))]) o[k] = wFb * (a_[k] ?? 0.0) + (1.0 - wFb) * (b_[k] ?? 0.0);
     const bestN = hcPick(pi, full, arsenal, mash)[0];
     if (bestN === fbN) return o;
-    const out = hcFadePath(o, a_, b_, wFb, fbClass(arsenal), bestN, mash, HC_FLOOR_OS);
+    const out = hcFadePath(o, a_, b_, wFb, fbClass(arsenal), bestN, mash, pol(s.level, "HC_FLOOR_OS"));
     const fb = fbNames(arsenal, s);   // never under the HS fastball floor after the fade's rescaling (engine.py)
     if (!fb || !fb.size) return out;
     const fc = {}; for (const a in full) if (a in out) fc[a] = full[a];
@@ -2171,7 +2200,7 @@
     takeStats, umpEstimate, gradeStats, gradeEstimate, mapLogitShift, whyLine, intentLabel, intentFromCosts, setupPayoff, SETUP_RULE, tieBreak, enablesPayoff,
     get P08() { return P08; }, get SIM() { return SIM; }, setGradesOverride: (g) => { GRADES_OVERRIDE = g; } };
 
-  const api = { VERSION, dataVersion, init, Pitch, Situation, QUADS, targets, COUNTS, landing, movement, tunnelScore,
+  const api = { VERSION, dataVersion, outcomeVersion, pol, init, Pitch, Situation, QUADS, targets, COUNTS, landing, movement, tunnelScore,
     outcomeProbs, candidates, stakesFactor, countStakes,
     runScale, re, updateConfidence, effective, TRAIT_KEYS, regressConfidence, pitcherStatus, isOffspeed, isBigSpot, landingEstimate, wildToday,
     expectedStrike, landingRecord, landingTriple, ballConfEvent,

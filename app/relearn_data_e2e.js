@@ -1,6 +1,6 @@
 // Drew, Nov 28 (V1.3 audit): a pitcher's learned model records the engine data it was learned against. When the engine
 // data changes (an outcome-table change, e.g. V1.3) or a synced model has no stamp (an older app), the next load relearns
-// him once from his games against the current tables; served values step from what he had (the 0.15-a-game cap), so
+// him once from his games against the current tables (v1.3.3: keyed on the outcome version, so a policy-only change never relearns); served values step from what he had (the 0.15-a-game cap), so
 // nothing snaps back to the coach's grades. With the same data, a reload relearns nothing. Run from app/: node relearn_data_e2e.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -34,7 +34,7 @@ const server = http.createServer((req, res) => {
   await page.getByRole("button", { name: "Start a new game" }).click();
   await page.waitForFunction((id) => { const m = DB.models.get("v2:" + id); return !!m && !!m.profile; }, pid, { timeout: 60000 });
   await wait(600);
-  const cur = await page.evaluate((id) => { const m = DB.models.get("v2:" + id); return { at: m.at, data: m.data, v: E.dataVersion() }; }, pid);
+  const cur = await page.evaluate((id) => { const m = DB.models.get("v2:" + id); return { at: m.at, data: m.data, v: E.outcomeVersion() }; }, pid);
   check(cur.data === cur.v && !!cur.v, `the learned model records the engine data it was learned against (${cur.data})`);
 
   console.log("2. Same engine data: a reload doesn't relearn him");
@@ -49,7 +49,7 @@ const server = http.createServer((req, res) => {
     return JSON.stringify(Object.fromEntries(Object.entries(m.served.pitches).map(([k, x]) => [k, [x.command, x.grade]])));
   }, pid);
   await page.reload(); await ready();
-  const re = await page.evaluate((id) => { const m = DB.models.get("v2:" + id); return { at: m.at, data: m.data, v: E.dataVersion(), pat: m.profile.at,
+  const re = await page.evaluate((id) => { const m = DB.models.get("v2:" + id); return { at: m.at, data: m.data, v: E.outcomeVersion(), pat: m.profile.at,
     served: JSON.stringify(Object.fromEntries(Object.entries(m.served.pitches).map(([k, x]) => [k, [x.command, x.grade]]))) }; }, pid);
   check(re.data === re.v && re.at > cur.at && re.pat !== 1, "relearned on load (a fresh profile from his games) and stamped with the current engine data");
   check(re.served === before, "served values carried over (no new game, so no step): nothing snapped back to the coach's grades");

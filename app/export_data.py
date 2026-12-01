@@ -43,8 +43,15 @@ data["WE"] = json.load(open(os.path.join(HERE, "..", "we_tables.json")))
 # this list is not empty. The JS engine reads D2 from the tables above and its win tables through WE_LEVEL (engine.js).
 data["PLACEHOLDER_D2"] = list(e.D2_PLACEHOLDERS)
 import hashlib
+_fp = lambda d: hashlib.sha1(json.dumps(d, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:10]
+# v1.3.3 (plan v5 P3): outcome_version = the fingerprint of everything except the call-policy table. It is computed exactly the
+# way "version" was before POLICY existed, so it equals the 1.3.2 data version while the outcome tables are unchanged. The app
+# relearns a pitcher only when it changes (roster.js staleModel), never on a policy-only change.
+data["outcome_version"] = _fp(data)
+# v1.3.3 (plan v5 P2): the per-level call-policy constants (data_tables/policy_v13.json), format-checked here, never at app start
+data["POLICY"] = e.check_policy(json.loads(json.dumps(e.POLICY)), e.policy_path())
 # a fingerprint of the tables, logged with every pitch so a replay knows which numbers made the call
-data["version"] = hashlib.sha1(json.dumps({k: v for k, v in data.items() if k != "version"}, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:10]
+data["version"] = _fp({k: v for k, v in data.items() if k != "version"})
 path = os.path.join(HERE, "engine_data.json")
 if "--out" in sys.argv:
     path = os.path.join(START, sys.argv[sys.argv.index("--out") + 1])

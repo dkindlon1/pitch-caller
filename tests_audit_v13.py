@@ -83,7 +83,7 @@ for lvl in ("hs", "college_d3", "college_d1"):
                 g0 = shares(ars, replace(s_hot, balls=b, strikes=k), t_hot).get(hot, 0.0)
             finally:
                 e._HOT_OFF[0] = False
-            if g - g0 > e.HOT_CAP + 1e-9:
+            if g - g0 > e.pol(lvl, "HOT_CAP") + 1e-9:
                 over.append(f"{lvl} {hot} {b}-{k}: +{(g - g0) * 100:.1f}")
 check(not over, f"hot gain <= HOT_CAP ({e.HOT_CAP}) on the final call at HS, D3, D1, every count ({len(over)} over: {over[:3]})")
 
@@ -181,7 +181,7 @@ for lvl in ("hs", "college_d3"):
             pi0 = e.root_call(AVG3, s0, e.solve_table(AVG3, replace(s0, balls=0, strikes=0)))[0]
             ty, ty0 = tshare(pi), tshare(pi0)
             g = max(max(ty[n] - ty0.get(n, 0.0) for n in ty), max(v - pi0.get(a, 0.0) for a, v in pi.items()))
-            if g > e.READ_CAP + 1e-9:
+            if g > e.pol(lvl, "READ_CAP") + 1e-9:
                 over.append(f"{lvl} {b}-{k} {list(extra)[0]}: +{g * 100:.1f}")
             if abs(sum(pi.values()) - 1.0) > 1e-9 or min(pi.values()) < -1e-12:
                 low9.append(f"{lvl} {b}-{k}: sum {sum(pi.values()):.6f}")
@@ -203,12 +203,11 @@ print("[INFO] one late tap:", "; ".join(rep))
 s = Situation(3, 1, 1, E3, inning=4, level="college_d3", pitch_count=40, batters_faced=10,
               matchup={f"hard|FB|{q}": 2 for q in e.QUADS})
 tab = e.solve_table(FBCB, replace(s, balls=0, strikes=0))
-cap_ = e.READ_CAP
+cap_ = e.set_policy("READ_CAP", 9.0, ["college_d3"])   # v1.3.3: the read cap is per level (engine.pol)
 try:
-    e.READ_CAP = 9.0
     raw9 = e.root_call(FBCB, s, tab)[0]
 finally:
-    e.READ_CAP = cap_
+    e.restore_policy("READ_CAP", cap_)
 fin9 = e.root_call(FBCB, s, tab)[0]
 check(tshare(fin9).get("Fastball", 0.0) <= tshare(raw9).get("Fastball", 0.0) + 1e-9,
       f"D3 3-1, fastball hit hard at every height, no tap: the cap doesn't raise the mashed fastball "

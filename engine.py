@@ -149,6 +149,114 @@ def load_table(kind, version=None):
 TABLES = {k: load_table(k) for k in TABLE_DEFAULT}
 TABLE_VERSIONS = {k: t["version"] for k, t in TABLES.items()}
 
+# ---------------------------------------------------------------------------
+# v1.3.3 (plan v5 P2; Drew, Nov 28: "one model doesn't have to fit all levels"): the call-policy constants are per-level
+# tables in data_tables/policy_<v>.json (PITCH_POLICY_TABLE overrides), exported to app/engine_data.json POLICY so the JS
+# engine reads the same numbers. Every level is listed; null = the rule is off there. The format is checked by
+# check_policy at export time and in tests_policy_v13.py (not here). pol(level, key) reads one entry. Levels whose value
+# equals college_d3's share one object, so a script that edits the module dict COACH_RULE in place still edits every
+# level that is on the shared value; the module scalars below (READ_CAP, HOT_CAP, ...) are the shared values, read-only:
+# change a level with set_policy. Not part of outcome_version (app/export_data.py), so a policy change doesn't relearn.
+# ---------------------------------------------------------------------------
+POLICY_DEFAULT = "v13"
+POLICY_UNITS = {"READ_CAP": "share", "HOT_CAP": "share", "HC_FB_E": "runs before run scale", "HC_FADE": "multiplier of HC_FB_E",
+                "HC_FLOOR": "share by count (balls-strikes)", "HC_FLOOR_OS": "share", "HC_RAMP": "wild_today",
+                "COACH_RULE": "runs before run scale, by read", "LAND_BLOCK_EST": "strike-rate deviation (shrunk)",
+                "LAND_BLOCK_K": "count (shrinkage pitches)", "LAND_BLOCK_N": "count (pitches thrown today)",
+                "HANGER_COACH": "runs before run scale"}
+POLICY_LEVELS = ("mlb", "college", "college_d1", "college_d2", "college_d3", "hs", "travel")
+POLICY_SHARED_LEVEL = "college_d3"
+_POLICY_HC = ("HC_FB_E", "HC_FADE", "HC_FLOOR_OS")      # needed wherever HC_FLOOR is on
+_COACH_READS = ("late_fb", "early_os", "crowd", "squared_up", "away", "went_back", "hot", "plus_opp", "ride_up_2k")
+
+
+def policy_path(version=None):
+    v = version or _os.environ.get("PITCH_POLICY_TABLE") or POLICY_DEFAULT
+    return v if v.endswith(".json") else _os.path.join(TABLES_DIR, f"policy_{v}.json")
+
+
+def check_policy(t, path="policy"):
+    """the policy table's format (plan v5 P2): every level in POLICY_LEVELS, exactly the POLICY_UNITS entries with their
+    units recorded, null = off, values in range. Raises ValueError. Run by app/export_data.py and tests_policy_v13.py."""
+    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+    _need(t.get("kind") == "policy" and isinstance(t.get("version"), str), path, "kind 'policy' with a version")
+    _need(t.get("units") == POLICY_UNITS, path, f"units must be exactly {POLICY_UNITS}")
+    L = t.get("levels")
+    _need(isinstance(L, dict) and set(L) == set(POLICY_LEVELS), path, f"levels must be exactly {POLICY_LEVELS}")
+    for lv, r in L.items():
+        w = f"level {lv}: "
+        _need(isinstance(r, dict) and set(r) == set(POLICY_UNITS), path, w + f"entries must be exactly {sorted(POLICY_UNITS)}")
+        for k in ("READ_CAP", "HOT_CAP"):
+            _need(r[k] is None or (num(r[k]) and 0.0 < r[k] <= 1.0), path, w + f"{k} a share in (0, 1] or null")
+        hf = r["HC_FLOOR"]
+        _need(hf is None or (isinstance(hf, dict) and hf and all(
+            k in T_COUNTS and num(v) and 0.0 < v < 1.0 for k, v in hf.items())), path, w + "HC_FLOOR {count: share} or null")
+        for k in _POLICY_HC:
+            _need((r[k] is None) == (hf is None), path, w + f"{k} is set exactly when HC_FLOOR is")
+        if hf is not None:
+            _need(num(r["HC_FB_E"]) and r["HC_FB_E"] > 0 and num(r["HC_FADE"]) and r["HC_FADE"] > 0
+                  and num(r["HC_FLOOR_OS"]) and 0.0 < r["HC_FLOOR_OS"] < 1.0, path, w + "HC_FB_E, HC_FADE > 0, HC_FLOOR_OS share")
+        _need(r["HC_RAMP"] is None or (hf is not None and num(r["HC_RAMP"]) and r["HC_RAMP"] > 0), path,
+              w + "HC_RAMP > 0 (the always-fastball rule) only where HC_FLOOR is on, else null")
+        cr = r["COACH_RULE"]
+        _need(isinstance(cr, dict) and set(cr) == set(_COACH_READS) and all(num(v) and 0.0 <= v < 0.5 for v in cr.values()),
+              path, w + f"COACH_RULE must give every read {_COACH_READS} in runs")
+        _need(num(r["LAND_BLOCK_EST"]) and -1.0 < r["LAND_BLOCK_EST"] < 0.0 and num(r["LAND_BLOCK_K"]) and r["LAND_BLOCK_K"] >= 0
+              and isinstance(r["LAND_BLOCK_N"], int) and not isinstance(r["LAND_BLOCK_N"], bool) and r["LAND_BLOCK_N"] >= 1,
+              path, w + "LAND_BLOCK_EST in (-1, 0), LAND_BLOCK_K >= 0, LAND_BLOCK_N an int >= 1")
+        _need(r["HANGER_COACH"] is None or (num(r["HANGER_COACH"]) and 0.0 < r["HANGER_COACH"] < 0.5), path,
+              w + "HANGER_COACH runs > 0 or null")
+    return t
+
+
+def _policy_rows(t):
+    """engine form: HC_FLOOR keyed (balls, strikes); levels equal to the shared level's value share its objects"""
+    rows = {}
+    for lv, r in t["levels"].items():
+        r = dict(r)
+        if r["HC_FLOOR"] is not None:
+            r["HC_FLOOR"] = {(int(k[0]), int(k[2])): v for k, v in r["HC_FLOOR"].items()}
+        r["COACH_RULE"] = dict(r["COACH_RULE"])
+        rows[lv] = r
+    sh = rows[POLICY_SHARED_LEVEL]
+    for r in rows.values():
+        for k in ("COACH_RULE", "HC_FLOOR"):
+            if r[k] is not None and r[k] == sh[k]:
+                r[k] = sh[k]
+    return rows
+
+
+def load_policy(version=None):
+    path = policy_path(version)
+    with open(path, encoding="utf8") as f:
+        t = _json.load(f)
+    _need(t.get("kind") == "policy", path, f"is a {t.get('kind')} table, not policy")
+    return t
+
+
+POLICY = load_policy()
+_POL = _policy_rows(POLICY)
+
+
+def pol(level, key):
+    """one policy entry at a level (None = off). Unknown levels raise KeyError."""
+    return _POL[level][key]
+
+
+def set_policy(key, value, levels=None):
+    """set one policy entry (engine form) at the given levels (default: all). Returns {level: old value} for restore_policy.
+    Fit / test code only; never used in play."""
+    old = {}
+    for lv in (levels or POLICY_LEVELS):
+        old[lv] = _POL[lv][key]
+        _POL[lv][key] = value
+    return old
+
+
+def restore_policy(key, old):
+    for lv, v in old.items():
+        _POL[lv][key] = v
+
 _RUN_T = TABLES["run"]["levels"]
 RE_BY_LEVEL = {lv: {(int(k[0]), k[2:]): v for k, v in L["re"].items()} for lv, L in _RUN_T.items()}
 CV_BY_LEVEL = {lv: {(int(k[0]), int(k[2])): v for k, v in L["cv"].items()} for lv, L in _RUN_T.items()}
@@ -293,8 +401,9 @@ GB_RULE_TARGETS = ("down-in", "down-away", "down-middle")
 # on its row at the size: F6 84%, F7 79%, H4 87%, F5 0% not-acceptable, H3 77%, I2 80%, C5 76%, J7 82%; all 71 rows pass).
 # v1.1 Step 2: "away" 0.01 -> 0.012. Under the profile terms (the fastball's inside / away lines by batter side) 0.01
 # moved its calls 19.9 points, just short of Drew's 20; 0.012 moves them 23.
-COACH_RULE = {"late_fb": 0.032, "early_os": 0.02, "crowd": 0.04, "squared_up": 0.01, "away": 0.012, "went_back": 0.045,
-              "hot": 0.04, "plus_opp": 0.025, "ride_up_2k": 0.003}
+COACH_RULE = _POL[POLICY_SHARED_LEVEL]["COACH_RULE"]   # v1.3.3: per level in data_tables/policy_v13.json (pol); the shared
+# object (late_fb 0.032, early_os 0.02, crowd 0.04, squared_up 0.01, away 0.012, went_back 0.045, hot 0.04, plus_opp 0.025,
+# ride_up_2k 0.003 at every level in policy_v13)
 # Drew (Nov 27, "grades are hard: fix the engine"): on the V1.3 engine six reads no longer passed their graded rows, so
 # each is resized the v1.0 way, the smallest round size that passes its row with room (acceptable share at the size):
 # late_fb 0.027 -> 0.032 (F6 79%), crowd 0.03 -> 0.04 (H4 76%), squared_up 0.005 -> 0.01 (F5 not-acceptable 0%),
@@ -310,7 +419,7 @@ HOT_EST = 0.10         # landing better than his normal by this much (the not-la
 # at most this far above its share in the same solve without the hot read (root_call blends the two mixes back to the cap).
 HOT_COUNT_W = {(0, 0): 0.5, (1, 0): 0.5, (0, 1): 0.5, (1, 1): 0.5, (2, 0): 0.6, (3, 0): 0.6, (2, 1): 0.6, (3, 1): 0.6,
                (0, 2): 1.25, (1, 2): 1.25, (2, 2): 1.25, (3, 2): 1.25}
-HOT_CAP = 0.22
+HOT_CAP = _POL[POLICY_SHARED_LEVEL]["HOT_CAP"]     # v1.3.3: per level (pol(level, "HOT_CAP")); 0.22 at every level in policy_v13; read-only
 _HOT_OFF = [False]     # root_call's no-hot comparison solve switches the hot credit off (module state, reset in finally)
 SIDE_TARGETS = {"in": ("up-in", "down-in"), "away": ("up-away", "down-away")}
 
@@ -368,10 +477,10 @@ def hot_fade(p, s, arsenal):
 
 def landing_hot(p, s):
     ev = landing_triple(p, s.landing_today.get(p.name)) if s.landing_today else None
-    if not ev or ev[-1] < LAND_BLOCK_N:
+    if not ev or ev[-1] < pol(s.level, "LAND_BLOCK_N"):
         return False
     st, ex, n = ev
-    return (st - ex) / (LAND_BLOCK_K + n) >= HOT_EST
+    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n) >= HOT_EST
 
 
 # ---------------------------------------------------------------------------
@@ -538,7 +647,7 @@ def setup_payoff(p, q, s, arsenal):
 def coach_credit(p, q, s, arsenal=None):
     """Sum of the coaching-read credits for call (p, q) in situation s (runs, before run_scale). arsenal: for the hot
     read's fade (without it, the read is at full size)."""
-    R, c = COACH_RULE, 0.0
+    R, c = pol(s.level, "COACH_RULE"), 0.0
     fb = is_fastball(p.kind)
     tm = s.timing or {}
     crowd, last, m0 = s.crowding, s.last, s.matchup
@@ -2838,9 +2947,10 @@ def solve_sit_game(M, ks, s, temp, b_h=None, usage=None, fb=None):
 # as a setup pitch, or just for a strike to see if he can gain confidence." Today's landing still prices it there
 # (wild_today raises its ball chance), so the call leans off it without being forced to the chase spot. (Until now the
 # rule held at every count, and with two strikes left only the chase spot open.)
-LAND_BLOCK_N = 4
-LAND_BLOCK_EST = -0.15
-LAND_BLOCK_K = 5.0
+# v1.3.3: per level in data_tables/policy_v13.json (pol); N 4, EST -0.15, K 5.0 at every level. Module names = shared, read-only.
+LAND_BLOCK_N = _POL[POLICY_SHARED_LEVEL]["LAND_BLOCK_N"]
+LAND_BLOCK_EST = _POL[POLICY_SHARED_LEVEL]["LAND_BLOCK_EST"]
+LAND_BLOCK_K = _POL[POLICY_SHARED_LEVEL]["LAND_BLOCK_K"]
 # v1.1 (Drew, Nov 12): a comeback. The hold lifts once he has gone COMEBACK_N pitches without throwing that pitch (about
 # two hitters), so a pitch that went cold early gets a fresh chance instead of disappearing for the game; if he throws
 # it and it is still cold, the hold is back and the count starts again. (Found in a whole game: the fastball went
@@ -2858,10 +2968,10 @@ def land_block_count(s):
 
 def not_landing(p, s):
     ev = landing_triple(p, s.landing_today.get(p.name)) if s.landing_today else None
-    if not ev or ev[-1] < LAND_BLOCK_N:
+    if not ev or ev[-1] < pol(s.level, "LAND_BLOCK_N"):
         return False
     st, ex, n = ev
-    return (st - ex) / (LAND_BLOCK_K + n) <= LAND_BLOCK_EST
+    return (st - ex) / (pol(s.level, "LAND_BLOCK_K") + n) <= pol(s.level, "LAND_BLOCK_EST")
 
 
 def shaken_names(exclude):
@@ -3100,7 +3210,8 @@ def root_call(arsenal, s, tab, exclude=None, look_value=True):
 # (round 4) per pitch type vs no read logged at all: a per-call cap still let one tap make the at-bat ~99% fastball;
 # (round 5) per type and per call, both vs no read: the type cap alone let fastball up-away reach 91% from one tap;
 # then 0.25 (Drew: one tap at 0.45 still took HS 1-1 from 45% to 90% fastball, too big a lean).
-READ_CAP = 0.25            # Drew, Nov 28 (after round 5): "definitely make it gentler, I would cap it at 25%"; the
+READ_CAP = _POL[POLICY_SHARED_LEVEL]["READ_CAP"]   # v1.3.3: per level (pol(level, "READ_CAP")); 0.25 everywhere; read-only
+# Drew, Nov 28 (after round 5): "definitely make it gentler, I would cap it at 25%"; the
                            # graded read rows that wanted more go to him to regrade
 _FLOORS_OFF = [False]
 
@@ -3146,7 +3257,8 @@ def cap_reads(pi, arsenal, s, tab, exclude=None, look_value=True):
     call with no read logged at all (reads cleared, the PA's own no-read table, the hot cap applied). Over the cap, the
     whole read effect is scaled down evenly: a blend of two floored mixes, so the floors hold and a read never lowers what
     it favours below its no-read share. The no-read table is solved once per PA table (cached on it) for pace."""
-    if not reads_active(s):
+    cap = pol(s.level, "READ_CAP")
+    if cap is None or not reads_active(s):
         return pi
     s0 = no_tap(s)
     _MREADS_OFF[0] = True
@@ -3163,12 +3275,12 @@ def cap_reads(pi, arsenal, s, tab, exclude=None, look_value=True):
     lam = 1.0
     for n, v in ty.items():
         g = v - ty0.get(n, 0.0)
-        if g > READ_CAP:
-            lam = min(lam, READ_CAP / g)
+        if g > cap:
+            lam = min(lam, cap / g)
     for a, v in pi.items():
         g = v - pi0.get(a, 0.0)
-        if g > READ_CAP:
-            lam = min(lam, READ_CAP / g)
+        if g > cap:
+            lam = min(lam, cap / g)
     if lam >= 1.0:
         return pi
     keys = list(pi) + [a for a in pi0 if a not in pi]
@@ -3187,7 +3299,8 @@ def cap_hot(pi, arsenal, s, tab, exclude=None, look_value=True):
     """Drew, Nov 27: a pitch landing hot may gain at most HOT_CAP of share over the same root solve without the hot read.
     Above that, the mix is blended back toward the no-hot mix (pi0 + lam (pi - pi0)) until every hot pitch is at the cap.
     Both mixes have the hitter's-count floor on, so the cap holds on the final call (Drew, Nov 28: the cap wins)."""
-    if not s.landing_today:
+    cap = pol(s.level, "HOT_CAP")
+    if not s.landing_today or cap is None:
         return pi
     hot = [x.name for x in arsenal if landing_hot(x, s) and hot_fade(x, s, arsenal) > 0.0]
     if not hot:
@@ -3200,8 +3313,8 @@ def cap_hot(pi, arsenal, s, tab, exclude=None, look_value=True):
     lam = 1.0
     for n in hot:
         g = _share(pi, n) - _share(pi0, n)
-        if g > HOT_CAP:
-            lam = min(lam, HOT_CAP / g)
+        if g > cap:
+            lam = min(lam, cap / g)
     if lam >= 1.0:
         return pi
     keys = list(pi) + [a for a in pi0 if a not in pi]
@@ -3213,16 +3326,18 @@ def cap_hot(pi, arsenal, s, tab, exclude=None, look_value=True):
 # it allows) gets at least this share; the rest is scaled down in proportion. HS / travel keep their fastball floor table.
 # Drew, same day: his graded rows win over the moderate 3-1 band, so 2-0 and 3-1 get 72% (A2, E2, A6 pass), at college and
 # at HS / travel (on top of the HS fastball floor table); 2-1 keeps the 50% floor.
-HC_FLOOR = {(2, 0): 0.72, (2, 1): 0.50, (3, 1): 0.72}
-HC_LEVELS = ("college_d1", "college_d2", "college_d3", "hs", "travel")
-HC_FLOOR_OS = 0.50  # the floor when the best pitch isn't the fastball: the 72% rows are "attack with the fastball", and 72% on
+# v1.3.3 (plan v5 P2): HC_FLOOR, HC_FLOOR_OS, HC_RAMP, HC_FADE and HC_FB_E are per level in data_tables/policy_v13.json
+# (pol); HC_FLOOR null = no hitter's-count floor at that level (was HC_LEVELS: mlb and the legacy 'college' off), HC_RAMP
+# null = no always-fastball rule (was HC_FB_ALWAYS = hs, travel). The module names below are the shared values, read-only.
+HC_FLOOR = _POL[POLICY_SHARED_LEVEL]["HC_FLOOR"]     # {(2, 0): 0.72, (2, 1): 0.50, (3, 1): 0.72}
+HC_FLOOR_OS = _POL[POLICY_SHARED_LEVEL]["HC_FLOOR_OS"]   # 0.50: the floor when the best pitch isn't the fastball: the 72% rows are "attack with the fastball", and 72% on
                     # a hot off-speed pitch broke Drew's whole-game mix gate (game_mix_e2e: 4 of 21 games over 70%, at most 3)
-HC_FB_ALWAYS = ("hs", "travel")   # Drew, Nov 28: at HS / travel 2-0 and 3-1 the 72% goes to the fastball whenever it's allowed
+# HS / travel HC_RAMP (was HC_FB_ALWAYS = ("hs", "travel")): Drew, Nov 28: at HS / travel 2-0 and 3-1 the 72% goes to the fastball whenever it's allowed
 # and not under his expectation today (wild_today <= 0); a fastball landing under it keeps the best-pitch rule (Nov 9:
 # 3-1 is the best pitch being controlled today), so the tests.py slider-landing row and A6 both hold
-HC_RAMP = 0.05     # wild_today over which the HS / travel 2-0 / 3-1 fastball rule fades out (round-2 review: no 5-pt step)
-HC_FADE = 1.5       # the tie fade's width in HC_FB_E units (see hitters_count_floor)
-HC_FB_E = 0.002     # x run scale: a fastball within this of the best pitch's cost takes the floor (the audit's model-noise size)
+HC_RAMP = _POL["hs"]["HC_RAMP"]     # 0.05 at hs / travel, null elsewhere: wild_today over which the HS / travel 2-0 / 3-1 fastball rule fades out (round-2 review: no 5-pt step)
+HC_FADE = _POL[POLICY_SHARED_LEVEL]["HC_FADE"]       # 1.5: the tie fade's width in HC_FB_E units (see hitters_count_floor)
+HC_FB_E = _POL[POLICY_SHARED_LEVEL]["HC_FB_E"]     # 0.002, x run scale: a fastball within this of the best pitch's cost takes the floor (the audit's model-noise size)
 
 
 def _hc_pick(pi, full, arsenal, s, mash):
@@ -3246,7 +3361,7 @@ def _hc_floor_once(pi, full, arsenal, s, f, mash, force_fb):
     if fb_n is not None and force_fb:
         best_n = fb_n       # the fastball takes the floor (HS / travel 2-0 / 3-1, or the tie fade's fastball side)
     if best_n != fb_n:
-        f = HC_FLOOR_OS     # an off-speed best pitch (the fastball off today, or a hot pitch) keeps the 50% rule
+        f = pol(s.level, "HC_FLOOR_OS")     # an off-speed best pitch (the fastball off today, or a hot pitch) keeps the 50% rule
     # round-4 review: the fastball side is the whole fastball class (FB + SI count together as "the fastball"), so the
     # floor doesn't switch between two fastballs as their costs cross
     side = _fb_class(arsenal) if best_n == fb_n else {best_n}
@@ -3275,8 +3390,9 @@ def hitters_count_floor(pi, full, arsenal, s):
     blend). Mashed calls are left out of the best-pitch choice and of the lift (a fastball mashed at every height went 29%
     -> 72%). At HS / travel 2-0 and 3-1 the 72% fastball rule ramps out over HC_RAMP of wild_today (no 72% -> 66.7% step
     the moment the fastball is a hair under his expectation)."""
-    f = HC_FLOOR.get((s.balls, s.strikes))
-    if f is None or s.level not in HC_LEVELS or not pi:
+    hf = pol(s.level, "HC_FLOOR")
+    f = hf.get((s.balls, s.strikes)) if hf is not None else None
+    if f is None or not pi:
         return pi
     mash = {a for a in pi if s.matchup and mashed(_pitch_by(arsenal, a[0]), a[1], s)}
     _, best_c, fb_n, fb_c = _hc_pick(pi, full, arsenal, s, mash)
@@ -3287,10 +3403,11 @@ def hitters_count_floor(pi, full, arsenal, s):
     # at most 2 pts per 0.0005 run but kept a 70% fastball in Drew's Nov 11 D1 row (HS 3-1, fastball 4-for-10, slider
     # 8-for-10: the fastball is 2.9 x E behind there and the slider must gain 8 pts), so the fade has to end before ~2.9 x E.
     # 1.5 x E ends at 2.5 x E; the steepest move is then about 8 pts per 0.0005 run (D3 2-0), no step.
-    e_ = HC_FB_E * run_scale(s.level)
-    u_t = min(1.0, max(0.0, (fb_c - best_c - e_) / (HC_FADE * e_)))
-    if s.level in HC_FB_ALWAYS and (s.balls, s.strikes) in ((2, 0), (3, 1)):
-        u_r = min(1.0, max(0.0, wild_today(_pitch_by(arsenal, fb_n), s)) / HC_RAMP)
+    e_ = pol(s.level, "HC_FB_E") * run_scale(s.level)
+    u_t = min(1.0, max(0.0, (fb_c - best_c - e_) / (pol(s.level, "HC_FADE") * e_)))
+    ramp = pol(s.level, "HC_RAMP")
+    if ramp is not None and (s.balls, s.strikes) in ((2, 0), (3, 1)):
+        u_r = min(1.0, max(0.0, wild_today(_pitch_by(arsenal, fb_n), s)) / ramp)
     else:
         u_r = 1.0           # no always-fastball rule here: only the tie fade
     w_fb = (1.0 - u_r) + u_r * (1.0 - u_t)      # weight on the fastball-takes-the-floor result
@@ -3305,7 +3422,7 @@ def hitters_count_floor(pi, full, arsenal, s):
     best_n = _hc_pick(pi, full, arsenal, s, mash)[0]
     if best_n == fb_n:
         return o
-    out = _hc_fade_path(o, a_, b_, w_fb, _fb_class(arsenal), best_n, mash, HC_FLOOR_OS)
+    out = _hc_fade_path(o, a_, b_, w_fb, _fb_class(arsenal), best_n, mash, pol(s.level, "HC_FLOOR_OS"))
     fb = fb_names(arsenal, s)       # round-4 review: the fade's rescaling must not take the HS fastball under its floor
     return apply_fb_floor(out, s, fb, {a: c for a, c in full.items() if a in out}, temperature(arsenal, s)) if fb else out
 

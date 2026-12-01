@@ -12,6 +12,7 @@ $run tests.py      python3 tests.py
 $run tests_hitter_data python3 tests_hitter_data.py   # v1.3 prework: college play-by-play parser on synthetic lines, the held-out (2026) guard
 $run tests_hs_data python3 tests_hs_data.py   # v1.3 Part 1: HS / travel (Perfect Game) parser, quality checks, snapshot and incremental ingest on invented rows
 $run tests_audit_v13 python3 tests_audit_v13.py   # audit Nov 27-28: HS floor, hitter's-count floor, hot cap on the final call, shake-off
+$run tests_policy_v13 python3 tests_policy_v13.py   # v1.3.3 (plan v5 P): per-level policy table format, outcome_version leaves it out, one level moves only its calls (Python and JS)
 $run tests_zone_seed python3 tests_zone_seed.py   # v1.3 Part 2: zone seed math on synthetic pitches (not wired into the engine)
 $run tests_harness  python3 tests_harness.py       # v1.3 Part 4: scoring harness (held-out + in-sample guards, bootstrap, frozen landing)
 $run tests_refit_v13 python3 tests_refit_v13.py   # v1.3 Part 2.5: shared-refit loaders (new data layout, 2026 guard, recency weights) and refit math, synthetic

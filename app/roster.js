@@ -228,7 +228,10 @@ function bullpenView() {
 // from an older app has none), the pitcher is relearned once from his games against the current tables. Served values
 // step from what he had (prev), so the usual 0.15-a-game cap bounds the move: a model synced in from a not-yet-updated
 // iPad doesn't reset his learning to the coach's grades (round-2 review), and the refit reaches the calls game by game.
-const staleModel = (m) => !!m && m.data !== E.dataVersion();
+// v1.3.3 (plan v5 P3): keyed on the outcome version (the data fingerprint without the call-policy table), so a policy-only
+// change (data_tables/policy_v13.json) never relearns. The outcome version equals the 1.3.2 data version, so models learned
+// on 1.3.2 stay current.
+const staleModel = (m) => !!m && m.data !== E.outcomeVersion();
 async function relearnPitcher(pid) {
   const p0 = DB.pitchers.get(pid); if (!p0 || !DB.D) return null;
   const p = JSON.parse(JSON.stringify(p0));   // the record as it was when learning started (D3 compares against it)
@@ -239,7 +242,7 @@ async function relearnPitcher(pid) {
   let r;
   try { r = await learnCall({ type: "pitcher", pitcher: p, events: evs, level: levelOf(), prev: was ? was.served : null }); }
   catch (e) { console.error(e); toast("Couldn't learn from his games just now; the calls keep using what they had"); return was0 || null; }
-  const m = { id: "v2:" + pid, pitcherId: pid, profile: r.profile, served: r.served, at: Date.now(), data: E.dataVersion() };
+  const m = { id: "v2:" + pid, pitcherId: pid, profile: r.profile, served: r.served, at: Date.now(), data: E.outcomeVersion() };
   // v1.2 Step 3 / 4: each pitch's miss lean from his logged cells, games and charted bullpens (a flag until the gate admits it)
   try {
     const pens = (await DB.D.byIndex("sessions", "pitcherId", pid)).filter((x) => x.type === "charted" && !x.deletedAt);
@@ -321,7 +324,7 @@ function packContents() {
   const c = S.setup.catcherId && DB.catchers.get(S.setup.catcherId);
   return { staff, catcher: c ? { id: c.id, block: +c.block || 3 } : null, opponentId: tid || null, hitters,
     lineup: S.setup.lineup.map((b) => ({ hitterId: b.hitterId || null, name: b.name, hand: b.hand })),
-    level: S.setup.level, versions: { app: APP_VERSION, engine: E.VERSION, data: E.dataVersion(), learn: PCLearn.VERSION, learner: PCLearner.VERSION } };
+    level: S.setup.level, versions: { app: APP_VERSION, engine: E.VERSION, data: E.dataVersion(), outcome: E.outcomeVersion(), learn: PCLearn.VERSION, learner: PCLearner.VERSION } };
 }
 function makePack(reason) {
   const g = G(); if (!g.dbId) return null;
