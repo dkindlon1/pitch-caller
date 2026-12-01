@@ -592,6 +592,12 @@
    "change": "floor pattern SI:in -> SI:inx (inside judged by where the pitch crosses; Drew Q9)",
    "date": "2026-11-13",
    "row": "P1"
+  },
+  {
+   "approved": "Drew, 2026-12-01",
+   "change": "acceptable_by_level: at hs and travel CH:zone is acceptable too (2-1, bases loaded, 0 outs), after the HS kind x velocity refit (plan v5); D3 grading unchanged",
+   "date": "2026-12-01",
+   "row": "D4"
   }
  ],
  "defaults": {
@@ -1473,8 +1479,20 @@
    ],
    "pitch_edits": {},
    "situation": "2-1, bases loaded, 0 outs",
-   "status": "graded (Drew, v1.0)",
-   "why": "Can't fall behind with the bases loaded"
+   "status": "graded (Drew, v1.0); regraded (Drew, Dec 1): CH in zone OK at HS/travel after the HS refit",
+   "why": "Can't fall behind with the bases loaded",
+   "acceptable_by_level": {
+    "hs": [
+     "FB:zone",
+     "SL:zone",
+     "CH:zone"
+    ],
+    "travel": [
+     "FB:zone",
+     "SL:zone",
+     "CH:zone"
+    ]
+   }
   },
   {
    "acceptable": [

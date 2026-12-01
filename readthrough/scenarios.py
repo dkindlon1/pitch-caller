@@ -73,10 +73,13 @@ def matches(pattern, kind, q):
     return q in GROUPS[t] if t in GROUPS else q == t
 
 
-def classify(row, kind, q):
+def classify(row, kind, q, level=None):
+    """level: the situation's level; a row's acceptable_by_level[level] (Drew's per-level regrades, e.g. D4 at HS / travel,
+    Dec 1) replaces its acceptable list there"""
     if any(matches(x, kind, q) for x in row["not_acceptable"]):
         return "not"
-    if any(matches(x, kind, q) for x in row["acceptable"]):
+    acc = (row.get("acceptable_by_level") or {}).get(level, row["acceptable"])
+    if any(matches(x, kind, q) for x in acc):
         return "acc"
     return "arg"
 
@@ -129,7 +132,7 @@ def grade(doc, row, mode):
     sh = {"acc": 0.0, "arg": 0.0, "not": 0.0}
     calls = []
     for pr, name, kind, q in dist:
-        b = classify(row, kind, q)
+        b = classify(row, kind, q, s.level)
         sh[b] += pr
         calls.append([name, q, round(pr, 4), b])
     rule = doc["pass_rule"]

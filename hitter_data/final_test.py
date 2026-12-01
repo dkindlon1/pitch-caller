@@ -34,8 +34,13 @@ from .harness_adapters import ROOT
 OUT = os.path.join(DATA, "final_test")
 MARKER = os.path.join(OUT, "RAN.json")
 LEVELS = ("D1", "D2", "D3", "HS")
-FROZEN = ("engine.py", "outcome_params.py", "fit_mlb.json", "hitter_spread_params.py", "inplay_typed_params.py",
-          "data_tables/zone_v13.json", "data_tables/count_v13core.json", "data_tables/run_v13core.json")
+# plan v5 C4: every file engine.py loads (fit_mlb.json and inplay_typed_params.py dropped: the engine never reads them)
+FROZEN = ("engine.py", "outcome_params.py", "spread_params.py", "hitter_spread_params.py", "run_tables.py",
+          "sim_constants.json", "fit_v08.json", "we_tables.json", "we_rates.json",
+          "data_tables/zone_v13.json", "data_tables/count_v13core.json", "data_tables/run_v13core.json",
+          "data_tables/mp_v13.json", "data_tables/policy_v13.json")
+# plan v5 C4: Step 6 ran on Nov 27 (results/v13step6/RAN.json, committed); this script refuses every mode from then on
+REPO_MARKER = os.path.join(ROOT, "results", "v13step6", "RAN.json")
 SPECS = {   # cfg -> [(adapter name, data level, engine level for D2)]
     "v123": [("v1.2", lv, "college_d1") for lv in LEVELS] + [("v1.2@D3", "D2", "college_d3")],
     "core": [("core", lv, "college_d2") for lv in LEVELS],
@@ -156,6 +161,9 @@ def main(argv=None):
     ap.add_argument("--engine-dir", default=None)
     ap.add_argument("--boot", type=int, default=1000)
     a = ap.parse_args(argv)
+    if os.path.exists(REPO_MARKER):
+        print("REFUSING: Step 6 already ran (results/v13step6/RAN.json); 2026 is spent:", open(REPO_MARKER, encoding="utf-8").read())
+        return 3
     if a.tables:
         build_tables(a.tables, a.engine_dir)
         return 0

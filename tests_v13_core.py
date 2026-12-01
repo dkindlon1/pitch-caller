@@ -29,7 +29,7 @@ import inplay_typed_params as IT
 
 DEFAULT = {"zone": "v13", "count": "v13core", "run": "v13core"}
 SHA256 = {"zone_v13.json": "4c9f98efb96a3e66a2f1367b6635caf451b2521efeb1169a707625643f253323",
-          "count_v13core.json": "349f6a848fa5e4f5f5bc1579be5c3a4d92b766e366b0e7d9c02daa4cdf6e06ae",
+          "count_v13core.json": "06ea488942f2bb09b0b9395ba353bec161c960e598ff9b3625754bfa4ea4eb2b",
           "run_v13core.json": "ea99383c9af5606462453a1024a5c00c934707a8fb0fd02e690fa2391bca2d98"}
 REFIT = dict(TT.REFIT_ENV)
 ZONE_ONLY = {"PITCH_ZONE_TABLE": "v13", "PITCH_COUNT_TABLE": "v13refit", "PITCH_RUN_TABLE": "v13refit"}
@@ -293,10 +293,13 @@ def main():
 
     # 6. HS pitch kind x velocity ---------------------------------------------------------------------------------------
     T = C["levels"]["hs"]["pitch_velo"]
-    src = os.path.join(os.environ.get("PITCHIQ_DATA", "C:/dev/pitchiq-data"), "fits", "hs", "pitch_velo_thru2025.json")
+    # v1.3.4 (plan v5, Drew Dec 1): the table is variant (b) refit on 2022-2025 on the engine base
+    # (hitter_data.hs_hanger_cv_v5_a2 fit-ship -> fits/hs_hanger_cv_v3/proposed/count_v13core.json)
+    src = os.path.join(os.environ.get("PITCHIQ_DATA", "C:/dev/pitchiq-data"), "fits", "hs_hanger_cv_v3", "proposed", "count_v13core.json")
     if os.path.exists(src):
-        check("count_v13core.levels.hs.pitch_velo is the fit's export (fits/hs/pitch_velo_thru2025.json)", T == json.load(open(src, encoding="utf8")))
-    check("pitch_velo is the +0.0104 fit's stack: kind (Fastball / Curveball / Slider / Change-Up / other), velocity relative "
+        check("count_v13core.levels.hs.pitch_velo is the plan v5 export (fits/hs_hanger_cv_v3/proposed/count_v13core.json)",
+              T == json.load(open(src, encoding="utf8"))["levels"]["hs"]["pitch_velo"])
+    check("pitch_velo is the stack: kind (Fastball / Curveball / Slider / Change-Up / other), velocity relative "
           "to his class mean (edges -3 / -1 / 1 / 3 mph) and absolute per class, six events each",
           T["kinds"] == ["Fastball", "Curveball", "Slider", "Change-Up", "other"] and T["vrel_edges"] == [-3.0, -1.0, 1.0, 3.0]
           and T["vabs_edges"] == {"fastball": [70.0, 75.0, 80.0, 85.0], "breaking": [60.0, 65.0, 70.0, 75.0], "offspeed": [65.0, 70.0, 75.0, 80.0]}

@@ -243,8 +243,13 @@ def t_heldout():
     import os as _os, subprocess as _sp
     r = _sp.run([sys.executable, "-m", "hitter_data.final_test"], capture_output=True, text=True,
                 cwd=_os.path.dirname(_os.path.abspath(__file__)))
-    check("final_test without --drew-go exits 2 (prepared, not run)", r.returncode == 2 and "NOT RUN" in r.stdout)
-    check("final_test plan prints the pass rule with the 0.002 minimum", "0.002" in r.stdout and "Pass rule" in r.stdout)
+    # plan v5 C4: Step 6 ran on Nov 27 (results/v13step6/RAN.json), so every mode now refuses (exit 3)
+    check("final_test refuses after Step 6 (results/v13step6/RAN.json): exit 3", r.returncode == 3 and "REFUSING" in r.stdout)
+    r2 = _sp.run([sys.executable, "-m", "hitter_data.final_test", "--drew-go"], capture_output=True, text=True,
+                 cwd=_os.path.dirname(_os.path.abspath(__file__)))
+    check("final_test --drew-go refuses too: 2026 is spent", r2.returncode == 3 and "REFUSING" in r2.stdout)
+    from hitter_data.final_test import RULE
+    check("final_test's pass rule keeps the 0.002 minimum", "0.002" in RULE)
     # ruling 49: pass = beats raw v1.2 by more than 2 SE AND by at least 0.002 nats per pitch (pure function; no 2026 path)
     from hitter_data.final_test import passes, MIN_EFFECT
     check("Step 6 MIN_EFFECT is 0.002", MIN_EFFECT == 0.002, MIN_EFFECT)
