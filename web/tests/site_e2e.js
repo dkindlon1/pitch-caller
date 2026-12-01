@@ -80,10 +80,22 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
     check(chips.length === 4 && chips.every((c) => c.o > 0.9), "stop 4 puts four candidate calls around the watch");   // v1.3: four candidates at this spot (Drew, Nov 27; was five on v1.2.3)
     check(chips.every((c, i) => i === 0 || c.x >= chips[i - 1].x - 1) && chips[chips.length - 1].x > chips[0].x + 40, "the likelier a call, the closer it sits to the watch");
 
-    // the hybrid opening, behind its flag
+    // the hybrid opening, behind its flag. It starts from the first picture on the canvas, so first let the main page finish
+    // pulling the film's frames: on a slow CI runner the second tab's first picture queued behind them and the opening
+    // (2.5 s) finished 10.4 s after load against the old 15 s limit, or not at all (CI, Dec 1). This tests the opening,
+    // not load speed: 45 s, and the state is printed if it ever times out.
+    await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
+    const hybState = (pg) => pg.evaluate(() => { const t = document.getElementById("top"), c = document.querySelector(".pq-cv"); return { auto: t && t.dataset.auto, frame: c && c.dataset.frame, sharp: c && c.dataset.sharp, y: scrollY }; }).catch((e) => String(e));
+    const waitAuto = async (pg, want) => {
+      const t0 = Date.now();
+      try { await pg.waitForFunction((w) => document.getElementById("top").dataset.auto === w, want, { timeout: 45000 }); }
+      catch (e) { console.log(`  hybrid opening never reached "${want}" (${JSON.stringify(await hybState(pg))})`); throw e; }
+      return Date.now() - t0;
+    };
     const hyb = await ctx.newPage();
     await hyb.goto(URL_ + "?hybrid=1", { waitUntil: "domcontentloaded" });
-    await hyb.waitForFunction(() => document.getElementById("top").dataset.auto === "done", null, { timeout: 15000 });
+    const hybMs = await waitAuto(hyb, "done");
+    console.log(`  (the opening finished ${(hybMs / 1000).toFixed(1)} s after the page loaded)`);
     const hyA = await hyb.evaluate(() => ({ frame: +document.querySelector(".pq-cv").dataset.frame, y: scrollY }));
     check(hyA.y === 0 && hyA.frame >= 21 && hyA.frame <= 24, `with ?hybrid=1 the opening plays by itself and stops (frame ${hyA.frame}, page not scrolled)`);
     await wait(1200); await filmTo(hyb, 0.4);
@@ -92,7 +104,7 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
     await hyb.close();
     const hyb2 = await ctx.newPage();
     await hyb2.goto(URL_ + "?hybrid=1", { waitUntil: "domcontentloaded" });
-    await hyb2.waitForFunction(() => document.getElementById("top").dataset.auto === "playing", null, { timeout: 15000 });
+    await waitAuto(hyb2, "playing");
     await wait(500); await hyb2.mouse.move(720, 450); await hyb2.mouse.wheel(0, 300); await wait(900);
     const hyC = await hyb2.evaluate(() => ({ auto: document.getElementById("top").dataset.auto, y: scrollY }));
     check(hyC.auto === "done" && hyC.y > 0, "scrolling during the opening stops it and hands over to the scroll");

@@ -70,8 +70,11 @@ export function Film({ story, frames }: { story: Weighed; frames: { wide: number
       auto = requestAnimationFrame(tick);
     };
     const stop = () => { if (!playing) return; playing = false; cancelAnimationFrame(auto); el.dataset.auto = "done"; };
-    let first = hybridOn();
-    const start = () => { film.current?.destroy(); film.current = filmFrames(canvas, set, frames[set], loadKit().catch(() => {}), first ? play : undefined); first = false; film.current.seek(want()); };
+    // the opening is owed until it has actually started: a restart before the first picture (a resize while loading) used to
+    // drop it for good, because the old frames took the only callback with them (Dec 1)
+    let owed = hybridOn();
+    const opening = () => { owed = false; play(); };
+    const start = () => { film.current?.destroy(); film.current = filmFrames(canvas, set, frames[set], loadKit().catch(() => {}), owed ? opening : undefined); film.current.seek(want()); };
     // the opening comes with the page; the rest of the film once the page has loaded, or as soon as the visitor scrolls
     const goEager = () => film.current?.eager();
     const onScroll = () => { if (playing && window.scrollY > top + 2) stop(); goEager(); film.current?.seek(want()); };
