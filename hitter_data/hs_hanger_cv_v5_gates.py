@@ -28,12 +28,19 @@ import tempfile
 
 OUT = os.environ["HS_HANGER_CV_OUT"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A4 = os.path.join(OUT, "a4")
+A4 = os.environ.get("GATES_OUT") or os.path.join(OUT, "a4")
+# GATES_BASE_DIR (C, after the tables ship): "shipped" = the previous tables saved there (count_v13core.json, mp_v13.json)
+# and "candidate" = the code copy's defaults, i.e. the A4 gates on the files that shipped
+BASE_DIR = os.environ.get("GATES_BASE_DIR")
 
 
 def envs():
-    base = {k: v for k, v in os.environ.items() if not k.startswith("PITCH_") and k != "MP_AS_SCORED"}
+    base = {k: v for k, v in os.environ.items() if not k.startswith("PITCH_") and k not in ("MP_AS_SCORED", "GATES_BASE_DIR")}
     base["PYTHONUTF8"] = "1"
+    if BASE_DIR:
+        old = dict(base, PITCH_COUNT_TABLE=os.path.join(BASE_DIR, "count_v13core.json"),
+                   PITCH_MP_TABLE=os.path.join(BASE_DIR, "mp_v13.json"))
+        return {"shipped": (old, ROOT), "candidate": (base, ROOT)}
     cand = dict(base, PITCH_COUNT_TABLE=os.path.join(OUT, "proposed", "count_v13core.json"),
                 PITCH_MP_TABLE=os.path.join(OUT, "proposed", "mp_v13.json"))
     return {"shipped": (base, ROOT), "candidate": (cand, ROOT)}
@@ -222,7 +229,7 @@ def worker(task):
 # =========================================================================== orchestrator
 def run_task(env, cwd, task):
     r = sub(env, cwd, ["-m", "hitter_data.hs_hanger_cv_v5_gates", "worker", task],
-            out=os.path.join(A4, f"log_{task}_{os.path.basename(cwd)}_{env.get('PITCH_COUNT_TABLE', 'shipped')[-25:].replace(os.sep, '_')}.txt"))
+            out=os.path.join(A4, f"log_{task}_{abs(hash(env.get('PITCH_COUNT_TABLE', 'default'))) % 10 ** 8}.txt"))
     line = [ln for ln in r.stdout.splitlines() if ln.startswith("@@JSON@@")]
     if r.returncode or not line:
         raise SystemExit(f"gate worker {task} failed: {r.stderr[-2000:]}")

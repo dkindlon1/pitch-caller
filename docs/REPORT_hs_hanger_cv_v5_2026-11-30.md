@@ -143,3 +143,52 @@ The full mix table, the raw shares and the type shares after each read are in `a
 3. **B1:** the Single-A coverage reading, and the proposed coaching-rule hanger (size, the 0.05 dead zone, the HS size).
 4. Still open from before: the not-landing block, D6, the why line (unchanged; it can't name V1.3 drivers), FB + SI as
    "the fastball", went_back ignoring the count, and the read cap taking a college hitter's-count top pitch under 50%.
+
+## Dec 1: what shipped (Drew's rulings)
+- **Engine 1.3.4 / app 1.5.4** (commit 9609d12). Engine data 81f162f8fc, outcome_version 7bcc987ebc.
+  - The outcome version changes, so each pitcher relearns once from his current values.
+- **A shipped at HS and travel: variant (b),** with its HS mp scalars (C0). Drew accepted the three A4 failures.
+  - **D4 regraded at HS and travel:** a changeup in the zone is acceptable there too. It's recorded as
+    `acceptable_by_level` and `scenarios_v12.json` is re-frozen (sha 766b5b2a…); `scenarios.py` grades by level.
+  - **The gates on the shipped files** (`a4_post/gates.md`) give the same numbers as before.
+    - Read-through v12 at D3 is still 96/98 (D6, P7). D4 passes at HS and travel.
+    - The only stops are the three accepted failures.
+  - **Checks:**
+    - golden_v13core re-made, and JS reproduces it;
+    - fast parity: 0 mismatches at default, hs, travel and D2;
+    - the keep-going suite has no new failing names (tests_v13_core 21 → 22 passing, still known-red);
+    - web: typecheck, 110/110 tests and build pass.
+  - **C4:**
+    - tests_v13_core is re-pinned;
+    - `final_test.py`'s frozen list now covers every file `engine.py` loads;
+    - it refuses every mode while `results/v13step6/RAN.json` exists.
+- **B: nothing ships.**
+  - Single-A was counted on the Florida State League venues (Drew's ruling), and it's still **NOT IDENTIFIABLE**: the
+    B5 power rule, from the design alone, gives MDE 0.537 > 0.5 logit (SE 0.192; 52,077 balls in play, 2023–24).
+  - The fit was run report-only; the decision was already fixed:
+
+    | | difference term (OS − FB, heart × reg) | held-out gain (nats per ball in play) |
+    |---|---|---|
+    | Single-A, fit 2023–24, score 2025 | −0.048 (SE 0.196; CI −0.43 to 0.34) | −0.00003 (SE 0.00004) |
+    | Single-A LOSO 2023 / 2024 / 2025 | −0.072 / −0.066 / −0.048 | −0.000004 / −0.000056 / −0.000027 |
+    | Triple-A (the level check) | −0.147 (SE 0.087) | +0.000003 (SE 0.00002) |
+
+  - The Triple-A − Single-A difference is −0.099 (SE 0.214). Its MDE is 0.59, so the level trend can't be verified.
+  - Robustness (hard taken from `events` where exit velocity is missing, and the in-zone regressor) gives the same
+    picture.
+  - There's no sign of a hanger beyond the fastball effect. If anything, an off-speed pitch over the heart on a wild day
+    is hit less hard.
+  - The coaching-rule hanger (0.01 runs at D3, 0.05 dead zone) stays **proposed** for Drew. `HANGER_COACH` is null.
+
+**HS before and after (1.3.3 tables → 1.3.4):**
+
+| | K% | BB% | HBP% | runs per game | 0-2 SL/FB whiff ratio |
+|---|---|---|---|---|---|
+| real HS | 21.0 | 14.1 | 4.1 | — | 1.45 (2025 data) |
+| before | 33.9 | 14.5 | 3.8 | 5.56 | 1.72 |
+| after | 32.0 | 14.1 | 3.2 | 5.65 (Δ +0.085, SE 0.22) | 1.44 |
+
+- The K / BB / HBP and runs columns come from 400 seed-paired simulated games (`sim_pool`, seeds 1001+); SEs are about
+  0.4 points on K and BB, 0.15 on HBP.
+- The 0-2 ratio is model-implied on 2025's real pitches, as scored.
+- The sim's K overshoot is the known HS sim gap, not new; the refit narrows it by 1.8 points.
