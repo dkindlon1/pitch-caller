@@ -66,7 +66,7 @@ Nothing below is built yet. Everything in "What we measured" was run on V1.3 (en
 - the stakes and big-spot patches;
 - 9 dead parameters.
 
-That is roughly 1,000 lines of rule code with the special cases between them. Coaching knowledge isn't thrown away: each
+That is about 500 lines of rule code in each engine (about 1,000 across the Python and iPad engines). Coaching knowledge isn't thrown away: each
 read and setup idea becomes either a measured effect or, where data can't measure it, a priced term with a written
 bound and your sign-off.
 
