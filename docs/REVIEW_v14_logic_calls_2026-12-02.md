@@ -180,7 +180,7 @@ confirmed.
 | Plus pitch vs opposite side (the extra credit) | 2 | Platoon itself is fitted; the extra credit is logic |
 | Riding fastball up with two strikes | 1 at MLB / minors (shape × height tables); 2 elsewhere | |
 | Setups: up then down, hard in / soft away, climb the ladder, work the edge then expand, no sinker after a changeup | 2 | Not tested one by one |
-| Steal strike one with a breaking ball | 2, **pending a 0-0-only check** | The pooled strike test leans against it; if 0-0 alone is clearly negative → 3 |
+| Steal strike one with a breaking ball | **3** (post-hoc 0-0 check, Dec 2) | At 0-0 breaking balls get strikes clearly less often than the fastball, 2025 CI below 0 at MLB, AAA, A, HS (HS 50.9% vs 55.6%). Breaking balls are still called at 0-0 wherever their measured outcomes win. |
 | Mashed (hard hit at a height) | 2 | Drew: evidence, small weight |
 | First base open, weaker hitter on deck | 2 (a coach toggle, later release) | Sims first |
 | V1.3's repetition penalty | 3 | Data says the opposite |
