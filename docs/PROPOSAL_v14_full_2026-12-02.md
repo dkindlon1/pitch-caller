@@ -113,6 +113,17 @@ it a lot. No thresholds and no on/off switches.
 - **Speed:** one solve per at-bat situation, cached, warm-started from the last pitch, and run in the iPad's background
   thread. Target: ≤ 200 ms in the worst case (V1.3: 1,253 ms).
 
+### Location: broad targets by default (Drew, Dec 2)
+
+Pitchers aim at an area and miss within it. In V1.3, 41% of called mix in the graded rows goes to a corner (37% down-away).
+
+V1.4 changes this:
+- The miss spread is fit per level.
+- The default call is a broad target: the zone, a half, or middle.
+- An exact corner is called only when it clearly beats the broad target for this pitcher's command and today's landing.
+- The coach can always pick a spot.
+- The target is shown as an area sized to his command.
+
 ### (D) The why line: from the real math
 
 The why line is built from the actual difference between the chosen call and the next best. Examples:
@@ -193,9 +204,10 @@ doesn't show, it comes back to him with the numbers.
 | A shake-off, or the coach's "not that pitch" | As now: a second shake-off is a hard switch |
 | Confidence cutoff (his trust in a pitch today) | The cutoff stays; the band under it becomes a smooth part of the solve, not a re-solve per combination |
 | Not landing today | Decided on the Bayesian landing estimate (section 2B). Fixes the audit's 4th-throw switch. |
-| No chase at 3-0 / 3-1; attack the zone at 2-2 | Unchanged |
-| Mashed (a fastball height he's hit hard twice today) | Unchanged, as a limit |
+| No chase at 3-0 / 3-1 | Unchanged |
 | Pitch cap, fatigue and injury limits | Unchanged |
+
+**Moved from hard to soft by Drew (Dec 2):** attack the zone at 2-2 (valued per level, by the pitcher's command and by today's landing) and mashed (evidence with a small weight). "Fouled straight back" is dropped, and the runner-on-3rd half of the ground-ball rule is removed. See `REVIEW_v14_logic_calls_2026-12-02.md`.
 
 **Soft rules (each becomes data, a bounded priced term, or is deleted):**
 

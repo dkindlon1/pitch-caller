@@ -74,3 +74,48 @@ level.
   decide?
 - **Mashed:** keep it hard, or let the data decide?
 - **"Fouled straight back":** keep it (bounded at 2×), or drop it?
+
+## Drew's rulings (Dec 2, after this review)
+
+**The principle:** most calls aren't yes / no. A read rarely picks the pitch by itself; it passes the decision to the
+next factors. The layers are:
+1. the level;
+2. the pitcher's own history;
+3. what's working today.
+
+This is how V1.4 is built: part A by level, the per-pitcher learner as a prior, and part B for today.
+
+| Item | Ruling | V1.4 |
+|---|---|---|
+| Ground-ball credit, runner on 3rd, < 2 outs | Remove it | Removed. Strikeout / popup value comes from the run math. Any extra fly-ball lean is a small, low-weight term (fly balls are a danger zone too). |
+| Late on the fastball | Split: it's evidence, not a pick | It shifts his timing belief. Whether that means fastball or soft is decided by what's working: a plus slider landing today → soft; the fastball working → fastball. |
+| Hit hard to one side | Let the data decide | Measured; ≤ 2× until then |
+| Attack the zone at 2-2 | **No longer a hard rule.** It depends on the level (an MLB pitcher can repeat a strike more easily than an HS or travel pitcher), then his history, then today | Soft: valued per level by the game, the pitcher's command and today's landing |
+| Mashed | **No longer a hard rule.** Take what happened into account (a hard extra-base hit shouldn't be ignored), but it may be noise | Evidence with a small weight (≤ 2×), never a block |
+| Fouled straight back | **Dropped** (a foul can be timing or what he's sitting on) | Removed |
+| Velocity vs normal | Many fields have no radar | Optional: used only when radar is entered. The pitcher's own "feels on / off" can be an optional tap. |
+| Hitter-specific chase zones | Important, but needs history | Built from saved history on the hitter when it exists, plus in-game evidence once there's enough; otherwise level averages |
+| No high-HBP-risk pitch at 0-2 | Yes (don't hand him a free base when you're way ahead) | Priced: the HBP chance by spot is already modeled; at 0-2 its cost is weighed against the chase |
+| Steal threat | Delivery time matters, pitch type barely | Delivery time / slide step is the input; pitch-type effects only as the data shows |
+| First base open, weaker hitter on deck | The coach has to choose it | A coach toggle ("careful with this hitter"), tested in sims first |
+
+## New from Drew: the engine is too picky about location
+
+**Drew:** pitchers mostly aim for a broad area and miss within it. The engine calls exact spots more often than real
+pitching works. Exact spots should exist, but be less common.
+
+**V1.3 measured** (all 98 graded rows, share of called mix by target):
+- middle 38.5%, down-middle 19.5%;
+- down-away 37.1%;
+- other corners 4%;
+- chase 1%.
+
+So 41% of calls go to a corner, almost all down-away.
+
+**V1.4:**
+1. **The miss model is fit per level from data,** so aiming at a corner with HS command honestly costs what it costs (more
+   balls, more misses over the plate).
+2. **Broad targets by default:** the zone, a half (down, up, glove side, arm side) or middle. An exact corner is called
+   only when it clearly beats the broad target for this pitcher's command and today's landing.
+3. **The coach can still pick an exact spot** any time.
+4. **The screen and watch show the target as an area,** sized to his command, not a dot.
