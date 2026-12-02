@@ -143,3 +143,48 @@ confirmed.
 | Levels (B7) | Count patterns for swings and called strikes differ by level and borrow almost nothing | Each level keeps its own count model (Drew's point) |
 | Miss spread (B7, inferred, upper bound) | ~1 SD ≈ 7–9 × 9–10 in at MLB, wider in the minors; command tier changes it by only 0.3–1.3 in | Strong support for broad targets: exact-corner aiming is rarely realistic |
 | Landed so far today | Strong at 2-0 / 3-1 (−6 to −9 points of ball rate); the 3-0 off-speed slopes are noisy | Drew's 3-0 rule uses today's strike counts for "how sure", with 3-0 pooled with the other hitter's counts (Claude's engineering call) |
+
+## The three groups (Drew, Dec 2, 17:13)
+**Drew's rule:** an idea that is sound baseball logic stays in unless the data clearly shows it hurts.
+- **Group 1, proven by data:** used at the strength the data measured. At a level whose data can't measure it, it falls
+  under the Group 2 limits there.
+- **Group 2, logical but unproven:** a small nudge, labelled "logic, unproven", and re-tested as data grows.
+  - **Each** Group 2 idea moves a pitch's odds at most **1.5×**.
+  - **All** Group 2 ideas on one call together move it at most **2×**.
+- **Group 3, contradicted by data (or dropped by Drew):** out.
+
+| Idea | Group | Where proven / why |
+|---|---|---|
+| Doubling up (same pitch twice) | 1 | MLB, AAA, A, HS |
+| Second fastball in a row | 1 | MLB, AAA, A, HS |
+| Late on the fastball → stay hard | 1 | MLB, HS (the "next factors" still apply) |
+| Went back after a whiff | 1 | MLB, AAA, A, HS |
+| Away from the side he hit hard | 1 at MLB / minors; 2 at HS / college | Needs location |
+| Front / back door | 1 at MLB / minors; 2 at HS / college | Needs location |
+| Tunnel to his fastball | 1 at the minors (small); 2 elsewhere | AAA, A confirmed; MLB not in 2025 |
+| Count path (3-2 via 0-2 vs 3-0) | 1 at MLB and HS (opposite signs); 3 at college | College measured a clean zero on 1.8M pitches |
+| 2-2 attack the zone | 1 at MLB / minors; 2 at HS | The trend says strongest at lower levels; HS has no location |
+| 0-2 hit-by-pitch risk | 1 at MLB / AAA; 2 at HS / college | |
+| Runner on 3rd, < 2 outs: K / popup over a ground ball | 1 | MLB, HS, D1 (run values) |
+| Ground ball with a double play on | 1 | Through the fitted in-play model and run values |
+| What's working today (landed so far) | 1 | HS (strong at 2-0 / 3-1) |
+| Breaking balls land for strikes less than the fastball (0-0, 2-0, 2-1, 3-1) | 1 | MLB, minors, HS |
+| Eye level, familiarity / times through the order, aggressive / patient hitter | 1 | Already fitted (MLB / HS) |
+| Crossover | 2 | Right direction, too thin to confirm |
+| Third time through × best hitters | 2 | Mixed, not clearly negative |
+| Hitter chase zones (above vs below) | 2 | Positive in the fit seasons, not confirmed in 2025; needs hitter history (later release) |
+| Steal threat: delivery time over pitch type | 2 | Can't be tested (no caught-stealing rows) |
+| Crowds the plate → fastball in | 2 | Not tested |
+| Out front on off-speed → stay soft | 2 | Not tested |
+| Swing path (flat / lift) | 2 | Public data showed no measurable effect at V1.2 |
+| Plus pitch vs opposite side (the extra credit) | 2 | Platoon itself is fitted; the extra credit is logic |
+| Riding fastball up with two strikes | 1 at MLB / minors (shape × height tables); 2 elsewhere | |
+| Setups: up then down, hard in / soft away, climb the ladder, work the edge then expand, no sinker after a changeup | 2 | Not tested one by one |
+| Steal strike one with a breaking ball | 2, **pending a 0-0-only check** | The pooled strike test leans against it; if 0-0 alone is clearly negative → 3 |
+| Mashed (hard hit at a height) | 2 | Drew: evidence, small weight |
+| First base open, weaker hitter on deck | 2 (a coach toggle, later release) | Sims first |
+| V1.3's repetition penalty | 3 | Data says the opposite |
+| Fouled straight back | 3 | Drew dropped it |
+| Ground-ball credit with a runner on 3rd, < 2 outs | 3 | Data and Drew |
+| "Pitch backward" as a general rule | 3 | Breaking balls land for strikes less often in those counts. The engine still uses breaking balls wherever their measured outcomes win, plus Drew's 3-0 rule. |
+| Velocity today vs normal | on hold | Confounded in the fit (Drew: left out) |
