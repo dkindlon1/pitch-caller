@@ -1,0 +1,143 @@
+{
+ "label": "v13_baseline",
+ "engine_js_version": "1.3.5",
+ "quick": false,
+ "gates": {
+  "G1": {
+   "secs": 128.2,
+   "hard_checks": {
+    "hard_foul": true,
+    "hit_hard_once": false,
+    "hit_hard_twice": true,
+    "no_chase_3-0_3-1": true,
+    "adaptation_2-2": true,
+    "adaptation_3-2": true
+   },
+   "hard_checks_failed": [
+    "hit_hard_once"
+   ],
+   "hit_hard_once_move": 0.1874,
+   "readthrough": "96/98",
+   "readthrough_pass": 96,
+   "readthrough_failed": [
+    "D6",
+    "P7"
+   ],
+   "readthrough_floor": 96,
+   "hard_rows_with_not": [],
+   "status": "FAIL"
+  },
+  "P": {
+   "status": "FAIL",
+   "secs": 214.3,
+   "states": 760,
+   "landing_order": false,
+   "landing_worst_dip": 0.0256,
+   "single_tap": false,
+   "tap_over_move": 121,
+   "tap_scripted": 0,
+   "tap_worst_move": 0.7629,
+   "taps": 270,
+   "cliffs": 23,
+   "cliff_worst_move": 0.5018,
+   "hard_rules": true,
+   "well_formed": true,
+   "python_call_cpu_s": {
+    "median": 0.438,
+    "worst": 1.463
+   },
+   "thresholds": {
+    "TOL_MONO": 0.02,
+    "TAP_TV": 0.3,
+    "TAP_TOP": 0.8,
+    "CLIFF_TV": 0.2,
+    "proposed_by": "Claude"
+   }
+  },
+  "G2": {
+   "status": "PENDING",
+   "note": "desktop run (64 GB); drop its result at v14/results/g2_v13_baseline.json"
+  },
+  "G3": {
+   "status": "PENDING",
+   "note": "desktop run (64 GB); drop its result at v14/results/g3_v13_baseline.json"
+  },
+  "G4": {
+   "secs": 140.1,
+   "calls": 198,
+   "changed_vs_v13": 0,
+   "changed_ids": [],
+   "status": "PENDING",
+   "note": "needs two independent labellers (coach: logical? stats: sound?) at v14/g4/labels_<label>.json"
+  },
+  "G5": {
+   "status": "FAIL",
+   "worst_first_total_ms": 1253.5,
+   "limit_ms": 200,
+   "by_size": {
+    "4p hs": 1013.2,
+    "4p college_d3": 605.1,
+    "6p hs": 780.2,
+    "6p college_d3": 725.5,
+    "8p hs": 1117.3,
+    "8p college_d3": 1253.5
+   }
+  },
+  "G6": {
+   "parity": {
+    "default": {
+     "ok": true,
+     "secs": 44.3,
+     "tail": [
+      "PASS: 0 mismatches"
+     ]
+    },
+    "hs": {
+     "ok": true,
+     "secs": 38.7,
+     "tail": [
+      "PASS: 0 mismatches"
+     ]
+    },
+    "travel": {
+     "ok": true,
+     "secs": 41.3,
+     "tail": [
+      "PASS: 0 mismatches"
+     ]
+    },
+    "college_d2": {
+     "ok": true,
+     "secs": 41.0,
+     "tail": [
+      "PASS: 0 mismatches"
+     ]
+    }
+   },
+   "export_matches": true,
+   "export_tail": [
+    "identical to the current engine_data.json"
+   ],
+   "web_lib_copies": {
+    "engine.js": true,
+    "engine_data.json": true,
+    "peak.js": true
+   },
+   "golden_v13core_same": true,
+   "golden_secs": 513.3,
+   "status": "PASS"
+  }
+ },
+ "commit": "89b7d27",
+ "dirty_engine": false,
+ "summary": {
+  "G1": "FAIL",
+  "P": "FAIL",
+  "G2": "PENDING",
+  "G3": "PENDING",
+  "G4": "PENDING",
+  "G5": "FAIL",
+  "G6": "PASS"
+ },
+ "ship_ready": false
+}

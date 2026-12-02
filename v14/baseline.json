@@ -1,0 +1,39 @@
+{
+ "what": "V1.3 (engine f799d0a, JS 1.3.5) on the V1.4 scoreboard, Dec 2. The floor a V1.4 candidate must beat; never edited to make a candidate pass.",
+ "engine_js_version": "1.3.5",
+ "commit_measured": "89b7d27 (= f799d0a engine + docs)",
+ "G1": {
+  "readthrough_pass": 96,
+  "readthrough_rows": 98,
+  "readthrough_failed": [
+   "D6",
+   "P7"
+  ],
+  "hard_checks_failed": [
+   "hit_hard_once"
+  ]
+ },
+ "P": {
+  "states": 760,
+  "landing_worst_dip": 0.0256,
+  "tap_over_move": 121,
+  "tap_scripted": 0,
+  "tap_worst_move": 0.7629,
+  "taps": 270,
+  "cliffs": 23,
+  "cliff_worst_move": 0.5018,
+  "hard_rules": true,
+  "well_formed": true
+ },
+ "G4": {
+  "sheet": "v14/g4/sheet_f799d0a.json",
+  "calls": 198
+ },
+ "G5": {
+  "worst_first_total_ms": 1253.5,
+  "limit_ms": 200
+ },
+ "G6": {
+  "status": "PASS"
+ }
+}

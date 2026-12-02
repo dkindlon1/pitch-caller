@@ -1,0 +1,5725 @@
+{
+ "engine": "89b7d27 (1.3.5)",
+ "pitchers": {
+  "FB/SL/CH": [
+   [
+    "Fastball",
+    "FB",
+    3,
+    3,
+    0.8,
+    "rides",
+    86
+   ],
+   [
+    "Slider",
+    "SL",
+    3,
+    3,
+    0.75,
+    "tight",
+    78
+   ],
+   [
+    "Changeup",
+    "CH",
+    3,
+    3,
+    0.65,
+    "fade",
+    78
+   ]
+  ],
+  "FB/CB": [
+   [
+    "Fastball",
+    "FB",
+    3,
+    3,
+    0.8,
+    "rides",
+    84
+   ],
+   [
+    "Curveball",
+    "CB",
+    3,
+    3,
+    0.7,
+    "12-6",
+    70
+   ]
+  ],
+  "FB/SL/CH/CB": [
+   [
+    "Fastball",
+    "FB",
+    3,
+    3,
+    0.8,
+    "rides",
+    86
+   ],
+   [
+    "Slider",
+    "SL",
+    3,
+    3,
+    0.75,
+    "tight",
+    78
+   ],
+   [
+    "Changeup",
+    "CH",
+    3,
+    3,
+    0.65,
+    "fade",
+    78
+   ],
+   [
+    "Curveball",
+    "CB",
+    3,
+    2,
+    0.6,
+    "12-6",
+    72
+   ]
+  ]
+ },
+ "rows": [
+  {
+   "id": "C001",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.201
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.149
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.125
+    ]
+   ],
+   "types": {
+    "Fastball": 0.536,
+    "Slider": 0.276,
+    "Changeup": 0.188
+   }
+  },
+  {
+   "id": "C002",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.402
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.235
+    ],
+    [
+     "Slider",
+     "middle",
+     0.126
+    ]
+   ],
+   "types": {
+    "Fastball": 0.636,
+    "Slider": 0.195,
+    "Changeup": 0.168
+   }
+  },
+  {
+   "id": "C003",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.114
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.097
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.09
+    ]
+   ],
+   "types": {
+    "Fastball": 0.385,
+    "Slider": 0.339,
+    "Changeup": 0.277
+   }
+  },
+  {
+   "id": "C004",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.567
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.153
+    ],
+    [
+     "Slider",
+     "middle",
+     0.123
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.157,
+    "Slider": 0.123
+   }
+  },
+  {
+   "id": "C005",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.149
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.137
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.12
+    ]
+   ],
+   "types": {
+    "Fastball": 0.455,
+    "Slider": 0.274,
+    "Changeup": 0.272
+   }
+  },
+  {
+   "id": "C006",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Changeup",
+     "chase",
+     0.138
+    ],
+    [
+     "Fastball",
+     "chase",
+     0.128
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.123
+    ]
+   ],
+   "types": {
+    "Fastball": 0.364,
+    "Slider": 0.347,
+    "Changeup": 0.289
+   }
+  },
+  {
+   "id": "C007",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.436
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.216
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.147
+    ]
+   ],
+   "types": {
+    "Fastball": 0.583,
+    "Changeup": 0.346,
+    "Slider": 0.071
+   }
+  },
+  {
+   "id": "C008",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.154
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.139
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.138
+    ]
+   ],
+   "types": {
+    "Slider": 0.368,
+    "Fastball": 0.333,
+    "Changeup": 0.299
+   }
+  },
+  {
+   "id": "C009",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.837
+    ],
+    [
+     "Slider",
+     "middle",
+     0.122
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.041
+    ]
+   ],
+   "types": {
+    "Fastball": 0.837,
+    "Slider": 0.122,
+    "Changeup": 0.041
+   }
+  },
+  {
+   "id": "C010",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Slider",
+     "middle",
+     0.196
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.084
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.196,
+    "Changeup": 0.084
+   }
+  },
+  {
+   "id": "C011",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.297
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.197
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.15
+    ]
+   ],
+   "types": {
+    "Slider": 0.446,
+    "Fastball": 0.4,
+    "Changeup": 0.154
+   }
+  },
+  {
+   "id": "C012",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.545
+    ],
+    [
+     "Slider",
+     "middle",
+     0.274
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.18
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Slider": 0.274,
+    "Changeup": 0.18
+   }
+  },
+  {
+   "id": "C013",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.196
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.185
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.147
+    ]
+   ],
+   "types": {
+    "Fastball": 0.536,
+    "Slider": 0.35,
+    "Changeup": 0.114
+   }
+  },
+  {
+   "id": "C014",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.253
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.23
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.126
+    ]
+   ],
+   "types": {
+    "Fastball": 0.636,
+    "Slider": 0.236,
+    "Changeup": 0.127
+   }
+  },
+  {
+   "id": "C015",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.153
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.152
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.138
+    ]
+   ],
+   "types": {
+    "Fastball": 0.406,
+    "Slider": 0.394,
+    "Changeup": 0.199
+   }
+  },
+  {
+   "id": "C016",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.428
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.29
+    ],
+    [
+     "Slider",
+     "middle",
+     0.078
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.155,
+    "Slider": 0.125
+   }
+  },
+  {
+   "id": "C017",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.178
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.107
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.104
+    ]
+   ],
+   "types": {
+    "Fastball": 0.455,
+    "Slider": 0.315,
+    "Changeup": 0.23
+   }
+  },
+  {
+   "id": "C018",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.25
+    ],
+    [
+     "Changeup",
+     "chase",
+     0.248
+    ],
+    [
+     "Slider",
+     "chase",
+     0.153
+    ]
+   ],
+   "types": {
+    "Fastball": 0.385,
+    "Slider": 0.336,
+    "Changeup": 0.279
+   }
+  },
+  {
+   "id": "C019",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.293
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.221
+    ],
+    [
+     "Changeup",
+     "down-middle",
+     0.128
+    ]
+   ],
+   "types": {
+    "Fastball": 0.583,
+    "Changeup": 0.363,
+    "Slider": 0.054
+   }
+  },
+  {
+   "id": "C020",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.174
+    ],
+    [
+     "Changeup",
+     "chase",
+     0.148
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.147
+    ]
+   ],
+   "types": {
+    "Slider": 0.397,
+    "Fastball": 0.333,
+    "Changeup": 0.27
+   }
+  },
+  {
+   "id": "C021",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.837
+    ],
+    [
+     "Slider",
+     "middle",
+     0.142
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.021
+    ]
+   ],
+   "types": {
+    "Fastball": 0.837,
+    "Slider": 0.142,
+    "Changeup": 0.021
+   }
+  },
+  {
+   "id": "C022",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Slider",
+     "middle",
+     0.234
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.046
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.234,
+    "Changeup": 0.046
+   }
+  },
+  {
+   "id": "C023",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.277
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.172
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.154
+    ]
+   ],
+   "types": {
+    "Slider": 0.427,
+    "Fastball": 0.4,
+    "Changeup": 0.173
+   }
+  },
+  {
+   "id": "C024",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.444
+    ],
+    [
+     "Slider",
+     "middle",
+     0.272
+    ],
+    [
+     "Changeup",
+     "down-middle",
+     0.142
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Slider": 0.272,
+    "Changeup": 0.183
+   }
+  },
+  {
+   "id": "C025",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.355
+    ],
+    [
+     "Slider",
+     "middle",
+     0.297
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.139
+    ]
+   ],
+   "types": {
+    "Fastball": 0.536,
+    "Slider": 0.395,
+    "Changeup": 0.069
+   }
+  },
+  {
+   "id": "C026",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.599
+    ],
+    [
+     "Slider",
+     "middle",
+     0.279
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.085
+    ]
+   ],
+   "types": {
+    "Fastball": 0.636,
+    "Slider": 0.279,
+    "Changeup": 0.085
+   }
+  },
+  {
+   "id": "C027",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-1",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.143
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.137
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.135
+    ]
+   ],
+   "types": {
+    "Fastball": 0.433,
+    "Slider": 0.338,
+    "Changeup": 0.229
+   }
+  },
+  {
+   "id": "C028",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.174
+    ],
+    [
+     "Slider",
+     "middle",
+     0.106
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.174,
+    "Slider": 0.106
+   }
+  },
+  {
+   "id": "C029",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.257
+    ],
+    [
+     "Slider",
+     "middle",
+     0.243
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.127
+    ]
+   ],
+   "types": {
+    "Fastball": 0.454,
+    "Slider": 0.37,
+    "Changeup": 0.176
+   }
+  },
+  {
+   "id": "C030",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.241
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.232
+    ],
+    [
+     "Changeup",
+     "chase",
+     0.203
+    ]
+   ],
+   "types": {
+    "Fastball": 0.376,
+    "Slider": 0.362,
+    "Changeup": 0.263
+   }
+  },
+  {
+   "id": "C031",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.583
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.24
+    ],
+    [
+     "Slider",
+     "middle",
+     0.094
+    ]
+   ],
+   "types": {
+    "Fastball": 0.583,
+    "Changeup": 0.323,
+    "Slider": 0.094
+   }
+  },
+  {
+   "id": "C032",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "up-away",
+     0.243
+    ],
+    [
+     "Slider",
+     "middle",
+     0.207
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.203
+    ]
+   ],
+   "types": {
+    "Slider": 0.404,
+    "Fastball": 0.333,
+    "Changeup": 0.263
+   }
+  },
+  {
+   "id": "C033",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.837
+    ],
+    [
+     "Slider",
+     "middle",
+     0.157
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.007
+    ]
+   ],
+   "types": {
+    "Fastball": 0.837,
+    "Slider": 0.157,
+    "Changeup": 0.007
+   }
+  },
+  {
+   "id": "C034",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Slider",
+     "middle",
+     0.27
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.01
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.27,
+    "Changeup": 0.01
+   }
+  },
+  {
+   "id": "C035",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.323
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.146
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.144
+    ]
+   ],
+   "types": {
+    "Fastball": 0.4,
+    "Slider": 0.392,
+    "Changeup": 0.208
+   }
+  },
+  {
+   "id": "C036",
+   "level": "hs",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.545
+    ],
+    [
+     "Slider",
+     "middle",
+     0.266
+    ],
+    [
+     "Changeup",
+     "down-middle",
+     0.156
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Slider": 0.266,
+    "Changeup": 0.188
+   }
+  },
+  {
+   "id": "C037",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.225
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.181
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.142
+    ]
+   ],
+   "types": {
+    "Fastball": 0.536,
+    "Curveball": 0.464
+   }
+  },
+  {
+   "id": "C038",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.4
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.241
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.237
+    ]
+   ],
+   "types": {
+    "Fastball": 0.636,
+    "Curveball": 0.364
+   }
+  },
+  {
+   "id": "C039",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.154
+    ],
+    [
+     "Curveball",
+     "down-middle",
+     0.14
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.139
+    ]
+   ],
+   "types": {
+    "Curveball": 0.53,
+    "Fastball": 0.47
+   }
+  },
+  {
+   "id": "C040",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.48
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.28
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.24
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Curveball": 0.28
+   }
+  },
+  {
+   "id": "C041",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.236
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.177
+    ],
+    [
+     "Curveball",
+     "down-middle",
+     0.176
+    ]
+   ],
+   "types": {
+    "Curveball": 0.522,
+    "Fastball": 0.478
+   }
+  },
+  {
+   "id": "C042",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Curveball",
+     "down-away",
+     0.299
+    ],
+    [
+     "Curveball",
+     "down-middle",
+     0.17
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.158
+    ]
+   ],
+   "types": {
+    "Curveball": 0.627,
+    "Fastball": 0.373
+   }
+  },
+  {
+   "id": "C043",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.376
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.37
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.213
+    ]
+   ],
+   "types": {
+    "Fastball": 0.583,
+    "Curveball": 0.417
+   }
+  },
+  {
+   "id": "C044",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Curveball",
+     "down-away",
+     0.247
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.235
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.187
+    ]
+   ],
+   "types": {
+    "Curveball": 0.663,
+    "Fastball": 0.337
+   }
+  },
+  {
+   "id": "C045",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.837
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.163
+    ]
+   ],
+   "types": {
+    "Fastball": 0.837,
+    "Curveball": 0.163
+   }
+  },
+  {
+   "id": "C046",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.28
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Curveball": 0.28
+   }
+  },
+  {
+   "id": "C047",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.41
+    ],
+    [
+     "Curveball",
+     "down-middle",
+     0.19
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.174
+    ]
+   ],
+   "types": {
+    "Curveball": 0.6,
+    "Fastball": 0.4
+   }
+  },
+  {
+   "id": "C048",
+   "level": "hs",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.545
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.455
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Curveball": 0.455
+   }
+  },
+  {
+   "id": "C049",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.187
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.139
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.115
+    ]
+   ],
+   "types": {
+    "Fastball": 0.536,
+    "Changeup": 0.221,
+    "Slider": 0.191,
+    "Curveball": 0.053
+   }
+  },
+  {
+   "id": "C050",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.549
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.171
+    ],
+    [
+     "Slider",
+     "middle",
+     0.114
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.162,
+    "Slider": 0.114,
+    "Curveball": 0.004
+   }
+  },
+  {
+   "id": "C051",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.127
+    ],
+    [
+     "Changeup",
+     "chase",
+     0.121
+    ],
+    [
+     "Fastball",
+     "chase",
+     0.119
+    ]
+   ],
+   "types": {
+    "Fastball": 0.364,
+    "Slider": 0.324,
+    "Changeup": 0.235,
+    "Curveball": 0.077
+   }
+  },
+  {
+   "id": "C052",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.161
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.133
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.109
+    ]
+   ],
+   "types": {
+    "Fastball": 0.333,
+    "Slider": 0.303,
+    "Changeup": 0.289,
+    "Curveball": 0.074
+   }
+  },
+  {
+   "id": "C053",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Slider",
+     "middle",
+     0.17
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.11
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.17,
+    "Changeup": 0.11
+   }
+  },
+  {
+   "id": "C054",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.545
+    ],
+    [
+     "Slider",
+     "middle",
+     0.213
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.184
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Changeup": 0.242,
+    "Slider": 0.213
+   }
+  },
+  {
+   "id": "C055",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.175
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.164
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.113
+    ]
+   ],
+   "types": {
+    "Fastball": 0.536,
+    "Changeup": 0.238,
+    "Slider": 0.207,
+    "Curveball": 0.02
+   }
+  },
+  {
+   "id": "C056",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.425
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.29
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.083
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.194,
+    "Slider": 0.085,
+    "Curveball": 0.001
+   }
+  },
+  {
+   "id": "C057",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.226
+    ],
+    [
+     "Changeup",
+     "chase",
+     0.222
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.152
+    ]
+   ],
+   "types": {
+    "Slider": 0.381,
+    "Fastball": 0.364,
+    "Changeup": 0.25,
+    "Curveball": 0.006
+   }
+  },
+  {
+   "id": "C058",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.162
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.148
+    ],
+    [
+     "Slider",
+     "middle",
+     0.14
+    ]
+   ],
+   "types": {
+    "Slider": 0.391,
+    "Fastball": 0.333,
+    "Changeup": 0.26,
+    "Curveball": 0.015
+   }
+  },
+  {
+   "id": "C059",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Slider",
+     "middle",
+     0.189
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.091
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.189,
+    "Changeup": 0.091
+   }
+  },
+  {
+   "id": "C060",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.441
+    ],
+    [
+     "Slider",
+     "middle",
+     0.256
+    ],
+    [
+     "Changeup",
+     "down-middle",
+     0.15
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Slider": 0.256,
+    "Changeup": 0.199
+   }
+  },
+  {
+   "id": "C061",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.378
+    ],
+    [
+     "Slider",
+     "middle",
+     0.161
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.152
+    ]
+   ],
+   "types": {
+    "Fastball": 0.618,
+    "Changeup": 0.221,
+    "Slider": 0.161
+   }
+  },
+  {
+   "id": "C062",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.223
+    ],
+    [
+     "Slider",
+     "middle",
+     0.057
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.223,
+    "Slider": 0.057
+   }
+  },
+  {
+   "id": "C063",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.242
+    ],
+    [
+     "Fastball",
+     "chase",
+     0.211
+    ],
+    [
+     "Changeup",
+     "chase",
+     0.179
+    ]
+   ],
+   "types": {
+    "Slider": 0.395,
+    "Fastball": 0.364,
+    "Changeup": 0.242
+   }
+  },
+  {
+   "id": "C064",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "up-away",
+     0.24
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.238
+    ],
+    [
+     "Slider",
+     "middle",
+     0.238
+    ]
+   ],
+   "types": {
+    "Slider": 0.399,
+    "Fastball": 0.333,
+    "Changeup": 0.267,
+    "Curveball": 0.0
+   }
+  },
+  {
+   "id": "C065",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Slider",
+     "middle",
+     0.228
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.052
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.228,
+    "Changeup": 0.052
+   }
+  },
+  {
+   "id": "C066",
+   "level": "hs",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.545
+    ],
+    [
+     "Slider",
+     "middle",
+     0.254
+    ],
+    [
+     "Changeup",
+     "down-middle",
+     0.162
+    ]
+   ],
+   "types": {
+    "Fastball": 0.545,
+    "Slider": 0.254,
+    "Changeup": 0.2
+   }
+  },
+  {
+   "id": "C067",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.17
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.15
+    ],
+    [
+     "Slider",
+     "middle",
+     0.129
+    ]
+   ],
+   "types": {
+    "Fastball": 0.462,
+    "Slider": 0.321,
+    "Changeup": 0.218
+   }
+  },
+  {
+   "id": "C068",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.284
+    ],
+    [
+     "Slider",
+     "middle",
+     0.277
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.235
+    ]
+   ],
+   "types": {
+    "Fastball": 0.47,
+    "Slider": 0.277,
+    "Changeup": 0.253
+   }
+  },
+  {
+   "id": "C069",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.252
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.176
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.137
+    ]
+   ],
+   "types": {
+    "Fastball": 0.412,
+    "Slider": 0.335,
+    "Changeup": 0.252
+   }
+  },
+  {
+   "id": "C070",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.634
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.158
+    ],
+    [
+     "Slider",
+     "middle",
+     0.122
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.158,
+    "Slider": 0.122
+   }
+  },
+  {
+   "id": "C071",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.136
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.134
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.39,
+    "Slider": 0.335,
+    "Changeup": 0.274
+   }
+  },
+  {
+   "id": "C072",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.274
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.27
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.15
+    ]
+   ],
+   "types": {
+    "Slider": 0.398,
+    "Fastball": 0.328,
+    "Changeup": 0.274
+   }
+  },
+  {
+   "id": "C073",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.303
+    ],
+    [
+     "Slider",
+     "middle",
+     0.28
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.22
+    ]
+   ],
+   "types": {
+    "Fastball": 0.5,
+    "Slider": 0.28,
+    "Changeup": 0.22
+   }
+  },
+  {
+   "id": "C074",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.256
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.239
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.212
+    ]
+   ],
+   "types": {
+    "Slider": 0.413,
+    "Fastball": 0.324,
+    "Changeup": 0.263
+   }
+  },
+  {
+   "id": "C075",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.935
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.06
+    ],
+    [
+     "Slider",
+     "middle",
+     0.005
+    ]
+   ],
+   "types": {
+    "Fastball": 0.935,
+    "Changeup": 0.06,
+    "Slider": 0.005
+   }
+  },
+  {
+   "id": "C076",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.159
+    ],
+    [
+     "Slider",
+     "middle",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.159,
+    "Slider": 0.121
+   }
+  },
+  {
+   "id": "C077",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.289
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.203
+    ],
+    [
+     "Slider",
+     "middle",
+     0.192
+    ]
+   ],
+   "types": {
+    "Slider": 0.446,
+    "Fastball": 0.351,
+    "Changeup": 0.203
+   }
+  },
+  {
+   "id": "C078",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.519
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.223
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.154
+    ]
+   ],
+   "types": {
+    "Slider": 0.519,
+    "Fastball": 0.378,
+    "Changeup": 0.103
+   }
+  },
+  {
+   "id": "C079",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.33
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.149
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.142
+    ]
+   ],
+   "types": {
+    "Fastball": 0.553,
+    "Slider": 0.323,
+    "Changeup": 0.124
+   }
+  },
+  {
+   "id": "C080",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.207
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.192
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.164
+    ]
+   ],
+   "types": {
+    "Fastball": 0.503,
+    "Slider": 0.348,
+    "Changeup": 0.149
+   }
+  },
+  {
+   "id": "C081",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.378
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.36
+    ],
+    [
+     "Fastball",
+     "up-away",
+     0.112
+    ]
+   ],
+   "types": {
+    "Fastball": 0.53,
+    "Slider": 0.36,
+    "Changeup": 0.11
+   }
+  },
+  {
+   "id": "C082",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.316
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.287
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.094
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.158,
+    "Changeup": 0.122
+   }
+  },
+  {
+   "id": "C083",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.286
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.211
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.159
+    ]
+   ],
+   "types": {
+    "Fastball": 0.492,
+    "Slider": 0.35,
+    "Changeup": 0.159
+   }
+  },
+  {
+   "id": "C084",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.377
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.17
+    ],
+    [
+     "Slider",
+     "chase",
+     0.134
+    ]
+   ],
+   "types": {
+    "Fastball": 0.387,
+    "Slider": 0.366,
+    "Changeup": 0.248
+   }
+  },
+  {
+   "id": "C085",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.209
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.171
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.157
+    ]
+   ],
+   "types": {
+    "Fastball": 0.5,
+    "Slider": 0.378,
+    "Changeup": 0.122
+   }
+  },
+  {
+   "id": "C086",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.344
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.205
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.148
+    ]
+   ],
+   "types": {
+    "Fastball": 0.377,
+    "Slider": 0.369,
+    "Changeup": 0.254
+   }
+  },
+  {
+   "id": "C087",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.996
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.003
+    ],
+    [
+     "Slider",
+     "middle",
+     0.001
+    ]
+   ],
+   "types": {
+    "Fastball": 0.996,
+    "Changeup": 0.003,
+    "Slider": 0.001
+   }
+  },
+  {
+   "id": "C088",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.539
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.18
+    ],
+    [
+     "Slider",
+     "middle",
+     0.178
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.178,
+    "Changeup": 0.102
+   }
+  },
+  {
+   "id": "C089",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Fastball",
+     "up-away",
+     0.232
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.219
+    ],
+    [
+     "Slider",
+     "middle",
+     0.168
+    ]
+   ],
+   "types": {
+    "Slider": 0.387,
+    "Fastball": 0.34,
+    "Changeup": 0.273
+   }
+  },
+  {
+   "id": "C090",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.335
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.299
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.133
+    ]
+   ],
+   "types": {
+    "Slider": 0.524,
+    "Fastball": 0.417,
+    "Changeup": 0.058
+   }
+  },
+  {
+   "id": "C091",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-0",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.269
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.219
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.206
+    ]
+   ],
+   "types": {
+    "Fastball": 0.598,
+    "Slider": 0.269,
+    "Changeup": 0.134
+   }
+  },
+  {
+   "id": "C092",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.288
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.268
+    ],
+    [
+     "Slider",
+     "middle",
+     0.254
+    ]
+   ],
+   "types": {
+    "Fastball": 0.556,
+    "Slider": 0.254,
+    "Changeup": 0.19
+   }
+  },
+  {
+   "id": "C093",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-1",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.392
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.332
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.158
+    ]
+   ],
+   "types": {
+    "Fastball": 0.45,
+    "Slider": 0.392,
+    "Changeup": 0.158
+   }
+  },
+  {
+   "id": "C094",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.783
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.139
+    ],
+    [
+     "Slider",
+     "middle",
+     0.079
+    ]
+   ],
+   "types": {
+    "Fastball": 0.783,
+    "Changeup": 0.139,
+    "Slider": 0.079
+   }
+  },
+  {
+   "id": "C095",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.171
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.146
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.125
+    ]
+   ],
+   "types": {
+    "Fastball": 0.442,
+    "Slider": 0.34,
+    "Changeup": 0.218
+   }
+  },
+  {
+   "id": "C096",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.289
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.251
+    ],
+    [
+     "Fastball",
+     "chase",
+     0.14
+    ]
+   ],
+   "types": {
+    "Slider": 0.382,
+    "Fastball": 0.33,
+    "Changeup": 0.288
+   }
+  },
+  {
+   "id": "C097",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-1",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.324
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.278
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.222
+    ]
+   ],
+   "types": {
+    "Fastball": 0.5,
+    "Slider": 0.324,
+    "Changeup": 0.176
+   }
+  },
+  {
+   "id": "C098",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.303
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.168
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.137
+    ]
+   ],
+   "types": {
+    "Slider": 0.403,
+    "Fastball": 0.311,
+    "Changeup": 0.286
+   }
+  },
+  {
+   "id": "C099",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     1.0
+    ]
+   ],
+   "types": {
+    "Fastball": 1.0
+   }
+  },
+  {
+   "id": "C100",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.17
+    ],
+    [
+     "Slider",
+     "middle",
+     0.11
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.17,
+    "Slider": 0.11
+   }
+  },
+  {
+   "id": "C101",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.357
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.253
+    ],
+    [
+     "Slider",
+     "middle",
+     0.223
+    ]
+   ],
+   "types": {
+    "Slider": 0.39,
+    "Fastball": 0.357,
+    "Changeup": 0.253
+   }
+  },
+  {
+   "id": "C102",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.415
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.376
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.21
+    ]
+   ],
+   "types": {
+    "Slider": 0.415,
+    "Fastball": 0.376,
+    "Changeup": 0.21
+   }
+  },
+  {
+   "id": "C103",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.25
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.207
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.184
+    ]
+   ],
+   "types": {
+    "Fastball": 0.589,
+    "Curveball": 0.411
+   }
+  },
+  {
+   "id": "C104",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.425
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.29
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.286
+    ]
+   ],
+   "types": {
+    "Fastball": 0.714,
+    "Curveball": 0.286
+   }
+  },
+  {
+   "id": "C105",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.197
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.166
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.162
+    ]
+   ],
+   "types": {
+    "Fastball": 0.549,
+    "Curveball": 0.451
+   }
+  },
+  {
+   "id": "C106",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.736
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.143
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.857,
+    "Curveball": 0.143
+   }
+  },
+  {
+   "id": "C107",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.233
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.197
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.196
+    ]
+   ],
+   "types": {
+    "Fastball": 0.575,
+    "Curveball": 0.425
+   }
+  },
+  {
+   "id": "C108",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Curveball",
+     "down-away",
+     0.285
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.27
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.173
+    ]
+   ],
+   "types": {
+    "Curveball": 0.591,
+    "Fastball": 0.409
+   }
+  },
+  {
+   "id": "C109",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.445
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.303
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.252
+    ]
+   ],
+   "types": {
+    "Fastball": 0.748,
+    "Curveball": 0.252
+   }
+  },
+  {
+   "id": "C110",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.361
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.25
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.239
+    ]
+   ],
+   "types": {
+    "Curveball": 0.601,
+    "Fastball": 0.399
+   }
+  },
+  {
+   "id": "C111",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     1.0
+    ]
+   ],
+   "types": {
+    "Fastball": 1.0
+   }
+  },
+  {
+   "id": "C112",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     1.0
+    ]
+   ],
+   "types": {
+    "Fastball": 1.0
+   }
+  },
+  {
+   "id": "C113",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.564
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.436
+    ]
+   ],
+   "types": {
+    "Curveball": 0.564,
+    "Fastball": 0.436
+   }
+  },
+  {
+   "id": "C114",
+   "level": "college_d3",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.575
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.243
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.182
+    ]
+   ],
+   "types": {
+    "Curveball": 0.575,
+    "Fastball": 0.425
+   }
+  },
+  {
+   "id": "C115",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.16
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.14
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.118
+    ]
+   ],
+   "types": {
+    "Fastball": 0.428,
+    "Slider": 0.294,
+    "Changeup": 0.203,
+    "Curveball": 0.075
+   }
+  },
+  {
+   "id": "C116",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.64
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.158
+    ],
+    [
+     "Slider",
+     "middle",
+     0.122
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.158,
+    "Slider": 0.122
+   }
+  },
+  {
+   "id": "C117",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.199
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.178
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.148
+    ]
+   ],
+   "types": {
+    "Slider": 0.305,
+    "Fastball": 0.259,
+    "Curveball": 0.258,
+    "Changeup": 0.178
+   }
+  },
+  {
+   "id": "C118",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.222
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.201
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.176
+    ]
+   ],
+   "types": {
+    "Slider": 0.338,
+    "Fastball": 0.264,
+    "Curveball": 0.222,
+    "Changeup": 0.176
+   }
+  },
+  {
+   "id": "C119",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.159
+    ],
+    [
+     "Slider",
+     "middle",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.159,
+    "Slider": 0.121
+   }
+  },
+  {
+   "id": "C120",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.537
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.221
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.144
+    ]
+   ],
+   "types": {
+    "Slider": 0.537,
+    "Fastball": 0.366,
+    "Changeup": 0.097
+   }
+  },
+  {
+   "id": "C121",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.327
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.151
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.138
+    ]
+   ],
+   "types": {
+    "Fastball": 0.547,
+    "Slider": 0.309,
+    "Changeup": 0.118,
+    "Curveball": 0.026
+   }
+  },
+  {
+   "id": "C122",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.315
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.285
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.092
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.154,
+    "Changeup": 0.125,
+    "Curveball": 0.001
+   }
+  },
+  {
+   "id": "C123",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.325
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.149
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.149
+    ]
+   ],
+   "types": {
+    "Fastball": 0.325,
+    "Slider": 0.299,
+    "Curveball": 0.262,
+    "Changeup": 0.114
+   }
+  },
+  {
+   "id": "C124",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.299
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.202
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.196
+    ]
+   ],
+   "types": {
+    "Fastball": 0.315,
+    "Slider": 0.311,
+    "Curveball": 0.259,
+    "Changeup": 0.115
+   }
+  },
+  {
+   "id": "C125",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.522
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.176
+    ],
+    [
+     "Slider",
+     "middle",
+     0.176
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.176,
+    "Changeup": 0.104
+   }
+  },
+  {
+   "id": "C126",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.32
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.286
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.143
+    ]
+   ],
+   "types": {
+    "Slider": 0.529,
+    "Fastball": 0.412,
+    "Changeup": 0.058,
+    "Curveball": 0.0
+   }
+  },
+  {
+   "id": "C127",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-0",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.268
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.217
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.207
+    ]
+   ],
+   "types": {
+    "Fastball": 0.593,
+    "Slider": 0.268,
+    "Changeup": 0.139
+   }
+  },
+  {
+   "id": "C128",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.779
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.141
+    ],
+    [
+     "Slider",
+     "middle",
+     0.08
+    ]
+   ],
+   "types": {
+    "Fastball": 0.779,
+    "Changeup": 0.141,
+    "Slider": 0.08
+   }
+  },
+  {
+   "id": "C129",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.26
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.169
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.162
+    ]
+   ],
+   "types": {
+    "Slider": 0.309,
+    "Curveball": 0.268,
+    "Fastball": 0.255,
+    "Changeup": 0.169
+   }
+  },
+  {
+   "id": "C130",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.239
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.239
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.182
+    ]
+   ],
+   "types": {
+    "Slider": 0.327,
+    "Fastball": 0.252,
+    "Curveball": 0.239,
+    "Changeup": 0.182
+   }
+  },
+  {
+   "id": "C131",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.172
+    ],
+    [
+     "Slider",
+     "middle",
+     0.108
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.172,
+    "Slider": 0.108
+   }
+  },
+  {
+   "id": "C132",
+   "level": "college_d3",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.431
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.368
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.201
+    ]
+   ],
+   "types": {
+    "Slider": 0.431,
+    "Fastball": 0.368,
+    "Changeup": 0.201
+   }
+  },
+  {
+   "id": "C133",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.169
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.148
+    ],
+    [
+     "Slider",
+     "middle",
+     0.133
+    ]
+   ],
+   "types": {
+    "Fastball": 0.445,
+    "Slider": 0.323,
+    "Changeup": 0.232
+   }
+  },
+  {
+   "id": "C134",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.286
+    ],
+    [
+     "Slider",
+     "middle",
+     0.274
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.254
+    ]
+   ],
+   "types": {
+    "Fastball": 0.472,
+    "Slider": 0.274,
+    "Changeup": 0.254
+   }
+  },
+  {
+   "id": "C135",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.148
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.145
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.407,
+    "Slider": 0.357,
+    "Changeup": 0.236
+   }
+  },
+  {
+   "id": "C136",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.665
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.158
+    ],
+    [
+     "Slider",
+     "middle",
+     0.122
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.158,
+    "Slider": 0.122
+   }
+  },
+  {
+   "id": "C137",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.166
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.139
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.136
+    ]
+   ],
+   "types": {
+    "Fastball": 0.442,
+    "Changeup": 0.281,
+    "Slider": 0.277
+   }
+  },
+  {
+   "id": "C138",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.293
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.176
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.144
+    ]
+   ],
+   "types": {
+    "Slider": 0.379,
+    "Fastball": 0.321,
+    "Changeup": 0.3
+   }
+  },
+  {
+   "id": "C139",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.315
+    ],
+    [
+     "Slider",
+     "middle",
+     0.277
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.223
+    ]
+   ],
+   "types": {
+    "Fastball": 0.5,
+    "Slider": 0.277,
+    "Changeup": 0.223
+   }
+  },
+  {
+   "id": "C140",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.194
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.184
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.17
+    ]
+   ],
+   "types": {
+    "Slider": 0.402,
+    "Fastball": 0.316,
+    "Changeup": 0.282
+   }
+  },
+  {
+   "id": "C141",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.973
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.027
+    ]
+   ],
+   "types": {
+    "Fastball": 0.973,
+    "Changeup": 0.027
+   }
+  },
+  {
+   "id": "C142",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.159
+    ],
+    [
+     "Slider",
+     "middle",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.159,
+    "Slider": 0.121
+   }
+  },
+  {
+   "id": "C143",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.214
+    ],
+    [
+     "Slider",
+     "middle",
+     0.174
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.156
+    ]
+   ],
+   "types": {
+    "Slider": 0.417,
+    "Fastball": 0.323,
+    "Changeup": 0.26
+   }
+  },
+  {
+   "id": "C144",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.465
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.281
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.174
+    ]
+   ],
+   "types": {
+    "Slider": 0.465,
+    "Fastball": 0.361,
+    "Changeup": 0.174
+   }
+  },
+  {
+   "id": "C145",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.279
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.147
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.135
+    ]
+   ],
+   "types": {
+    "Fastball": 0.505,
+    "Slider": 0.355,
+    "Changeup": 0.14
+   }
+  },
+  {
+   "id": "C146",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.188
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.184
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.168
+    ]
+   ],
+   "types": {
+    "Fastball": 0.481,
+    "Slider": 0.366,
+    "Changeup": 0.153
+   }
+  },
+  {
+   "id": "C147",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.363
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.287
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.132
+    ]
+   ],
+   "types": {
+    "Fastball": 0.493,
+    "Slider": 0.375,
+    "Changeup": 0.132
+   }
+  },
+  {
+   "id": "C148",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.335
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.278
+    ],
+    [
+     "Slider",
+     "middle",
+     0.098
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.177,
+    "Changeup": 0.103
+   }
+  },
+  {
+   "id": "C149",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.25
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.211
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.177
+    ]
+   ],
+   "types": {
+    "Fastball": 0.462,
+    "Slider": 0.362,
+    "Changeup": 0.177
+   }
+  },
+  {
+   "id": "C150",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.375
+    ],
+    [
+     "Slider",
+     "chase",
+     0.233
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.104
+    ]
+   ],
+   "types": {
+    "Fastball": 0.375,
+    "Slider": 0.369,
+    "Changeup": 0.256
+   }
+  },
+  {
+   "id": "C151",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.206
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.178
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.158
+    ]
+   ],
+   "types": {
+    "Fastball": 0.5,
+    "Slider": 0.387,
+    "Changeup": 0.113
+   }
+  },
+  {
+   "id": "C152",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.344
+    ],
+    [
+     "Slider",
+     "chase",
+     0.168
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.131
+    ]
+   ],
+   "types": {
+    "Fastball": 0.363,
+    "Slider": 0.357,
+    "Changeup": 0.28
+   }
+  },
+  {
+   "id": "C153",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     1.0
+    ]
+   ],
+   "types": {
+    "Fastball": 1.0
+   }
+  },
+  {
+   "id": "C154",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.539
+    ],
+    [
+     "Slider",
+     "middle",
+     0.185
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.181
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.185,
+    "Changeup": 0.095
+   }
+  },
+  {
+   "id": "C155",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Fastball",
+     "up-away",
+     0.224
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.217
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.174
+    ]
+   ],
+   "types": {
+    "Slider": 0.369,
+    "Fastball": 0.323,
+    "Changeup": 0.308
+   }
+  },
+  {
+   "id": "C156",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Changeup",
+     "middle",
+     0.271
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.232
+    ],
+    [
+     "Slider",
+     "middle",
+     0.159
+    ]
+   ],
+   "types": {
+    "Slider": 0.401,
+    "Fastball": 0.328,
+    "Changeup": 0.271
+   }
+  },
+  {
+   "id": "C157",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-0",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.291
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.213
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.176
+    ]
+   ],
+   "types": {
+    "Fastball": 0.55,
+    "Slider": 0.291,
+    "Changeup": 0.159
+   }
+  },
+  {
+   "id": "C158",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.268
+    ],
+    [
+     "Slider",
+     "middle",
+     0.264
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.261
+    ]
+   ],
+   "types": {
+    "Fastball": 0.529,
+    "Slider": 0.264,
+    "Changeup": 0.207
+   }
+  },
+  {
+   "id": "C159",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-1",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.233
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.193
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.189
+    ]
+   ],
+   "types": {
+    "Fastball": 0.421,
+    "Slider": 0.386,
+    "Changeup": 0.193
+   }
+  },
+  {
+   "id": "C160",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.711
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.152
+    ],
+    [
+     "Slider",
+     "middle",
+     0.096
+    ]
+   ],
+   "types": {
+    "Fastball": 0.751,
+    "Changeup": 0.152,
+    "Slider": 0.096
+   }
+  },
+  {
+   "id": "C161",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-1",
+   "top3": [
+    [
+     "Changeup",
+     "down-middle",
+     0.24
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.152
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.138
+    ]
+   ],
+   "types": {
+    "Fastball": 0.421,
+    "Slider": 0.339,
+    "Changeup": 0.24
+   }
+  },
+  {
+   "id": "C162",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.252
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.21
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.131
+    ]
+   ],
+   "types": {
+    "Slider": 0.376,
+    "Fastball": 0.323,
+    "Changeup": 0.3
+   }
+  },
+  {
+   "id": "C163",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-1",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.311
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.265
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.235
+    ]
+   ],
+   "types": {
+    "Fastball": 0.5,
+    "Slider": 0.311,
+    "Changeup": 0.189
+   }
+  },
+  {
+   "id": "C164",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-2",
+   "top3": [
+    [
+     "Slider",
+     "down-away",
+     0.251
+    ],
+    [
+     "Changeup",
+     "down-away",
+     0.165
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.153
+    ]
+   ],
+   "types": {
+    "Slider": 0.389,
+    "Fastball": 0.308,
+    "Changeup": 0.303
+   }
+  },
+  {
+   "id": "C165",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     1.0
+    ]
+   ],
+   "types": {
+    "Fastball": 1.0
+   }
+  },
+  {
+   "id": "C166",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.174
+    ],
+    [
+     "Slider",
+     "middle",
+     0.106
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.174,
+    "Slider": 0.106
+   }
+  },
+  {
+   "id": "C167",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.342
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.273
+    ],
+    [
+     "Slider",
+     "middle",
+     0.208
+    ]
+   ],
+   "types": {
+    "Slider": 0.385,
+    "Fastball": 0.342,
+    "Changeup": 0.273
+   }
+  },
+  {
+   "id": "C168",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.346
+    ],
+    [
+     "Slider",
+     "middle",
+     0.333
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.267
+    ]
+   ],
+   "types": {
+    "Slider": 0.387,
+    "Fastball": 0.346,
+    "Changeup": 0.267
+   }
+  },
+  {
+   "id": "C169",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.273
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.2
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.179
+    ]
+   ],
+   "types": {
+    "Fastball": 0.553,
+    "Curveball": 0.447
+   }
+  },
+  {
+   "id": "C170",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.408
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.315
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.278
+    ]
+   ],
+   "types": {
+    "Fastball": 0.685,
+    "Curveball": 0.315
+   }
+  },
+  {
+   "id": "C171",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-1",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.181
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.161
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.16
+    ]
+   ],
+   "types": {
+    "Fastball": 0.538,
+    "Curveball": 0.462
+   }
+  },
+  {
+   "id": "C172",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.784
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.128
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.088
+    ]
+   ],
+   "types": {
+    "Fastball": 0.872,
+    "Curveball": 0.128
+   }
+  },
+  {
+   "id": "C173",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-1",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.243
+    ],
+    [
+     "Curveball",
+     "down-middle",
+     0.197
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.195
+    ]
+   ],
+   "types": {
+    "Fastball": 0.56,
+    "Curveball": 0.44
+   }
+  },
+  {
+   "id": "C174",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.316
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.238
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.197
+    ]
+   ],
+   "types": {
+    "Curveball": 0.587,
+    "Fastball": 0.413
+   }
+  },
+  {
+   "id": "C175",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.468
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.298
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.234
+    ]
+   ],
+   "types": {
+    "Fastball": 0.766,
+    "Curveball": 0.234
+   }
+  },
+  {
+   "id": "C176",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.333
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.256
+    ],
+    [
+     "Curveball",
+     "down-away",
+     0.209
+    ]
+   ],
+   "types": {
+    "Curveball": 0.603,
+    "Fastball": 0.397
+   }
+  },
+  {
+   "id": "C177",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     1.0
+    ]
+   ],
+   "types": {
+    "Fastball": 1.0
+   }
+  },
+  {
+   "id": "C178",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.993
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.007
+    ]
+   ],
+   "types": {
+    "Fastball": 0.993,
+    "Curveball": 0.007
+   }
+  },
+  {
+   "id": "C179",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-2",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.569
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.431
+    ]
+   ],
+   "types": {
+    "Curveball": 0.569,
+    "Fastball": 0.431
+   }
+  },
+  {
+   "id": "C180",
+   "level": "college_d1",
+   "arsenal": "FB/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.585
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.284
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.131
+    ]
+   ],
+   "types": {
+    "Curveball": 0.585,
+    "Fastball": 0.415
+   }
+  },
+  {
+   "id": "C181",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.156
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.136
+    ],
+    [
+     "Slider",
+     "middle",
+     0.117
+    ]
+   ],
+   "types": {
+    "Fastball": 0.4,
+    "Slider": 0.286,
+    "Changeup": 0.207,
+    "Curveball": 0.108
+   }
+  },
+  {
+   "id": "C182",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.671
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.159
+    ],
+    [
+     "Slider",
+     "middle",
+     0.121
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.159,
+    "Slider": 0.121
+   }
+  },
+  {
+   "id": "C183",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.207
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.132
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.131
+    ]
+   ],
+   "types": {
+    "Slider": 0.285,
+    "Curveball": 0.258,
+    "Fastball": 0.249,
+    "Changeup": 0.207
+   }
+  },
+  {
+   "id": "C184",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.203
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.142
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.128
+    ]
+   ],
+   "types": {
+    "Slider": 0.317,
+    "Fastball": 0.255,
+    "Curveball": 0.23,
+    "Changeup": 0.198
+   }
+  },
+  {
+   "id": "C185",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.16
+    ],
+    [
+     "Slider",
+     "middle",
+     0.12
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.16,
+    "Slider": 0.12
+   }
+  },
+  {
+   "id": "C186",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "empty, 0 out, 3rd inn, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Slider",
+     "middle",
+     0.481
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.283
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.17
+    ]
+   ],
+   "types": {
+    "Slider": 0.481,
+    "Fastball": 0.349,
+    "Changeup": 0.17
+   }
+  },
+  {
+   "id": "C187",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-away",
+     0.275
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.141
+    ],
+    [
+     "Slider",
+     "down-middle",
+     0.128
+    ]
+   ],
+   "types": {
+    "Fastball": 0.511,
+    "Slider": 0.332,
+    "Changeup": 0.106,
+    "Curveball": 0.051
+   }
+  },
+  {
+   "id": "C188",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.335
+    ],
+    [
+     "Fastball",
+     "middle",
+     0.273
+    ],
+    [
+     "Slider",
+     "middle",
+     0.091
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.17,
+    "Changeup": 0.107,
+    "Curveball": 0.003
+   }
+  },
+  {
+   "id": "C189",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "0-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.313
+    ],
+    [
+     "Slider",
+     "chase",
+     0.203
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.15
+    ]
+   ],
+   "types": {
+    "Fastball": 0.313,
+    "Slider": 0.3,
+    "Curveball": 0.239,
+    "Changeup": 0.148
+   }
+  },
+  {
+   "id": "C190",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "1-2",
+   "top3": [
+    [
+     "Fastball",
+     "chase",
+     0.295
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.171
+    ],
+    [
+     "Slider",
+     "chase",
+     0.144
+    ]
+   ],
+   "types": {
+    "Fastball": 0.295,
+    "Slider": 0.288,
+    "Curveball": 0.237,
+    "Changeup": 0.181
+   }
+  },
+  {
+   "id": "C191",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.537
+    ],
+    [
+     "Fastball",
+     "down-middle",
+     0.183
+    ],
+    [
+     "Slider",
+     "middle",
+     0.183
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Slider": 0.183,
+    "Changeup": 0.097
+   }
+  },
+  {
+   "id": "C192",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "runner on 3rd, 1 out, 7th, tie",
+   "count": "3-2",
+   "top3": [
+    [
+     "Changeup",
+     "middle",
+     0.251
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.215
+    ],
+    [
+     "Slider",
+     "middle",
+     0.143
+    ]
+   ],
+   "types": {
+    "Slider": 0.391,
+    "Fastball": 0.315,
+    "Changeup": 0.26,
+    "Curveball": 0.034
+   }
+  },
+  {
+   "id": "C193",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-0",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.196
+    ],
+    [
+     "Slider",
+     "middle",
+     0.183
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.165
+    ]
+   ],
+   "types": {
+    "Fastball": 0.516,
+    "Slider": 0.308,
+    "Changeup": 0.157,
+    "Curveball": 0.019
+   }
+  },
+  {
+   "id": "C194",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "2-0",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.682
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.161
+    ],
+    [
+     "Slider",
+     "middle",
+     0.1
+    ]
+   ],
+   "types": {
+    "Fastball": 0.74,
+    "Changeup": 0.161,
+    "Slider": 0.1
+   }
+  },
+  {
+   "id": "C195",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "0-2",
+   "top3": [
+    [
+     "Changeup",
+     "down-away",
+     0.203
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.18
+    ],
+    [
+     "Curveball",
+     "middle",
+     0.158
+    ]
+   ],
+   "types": {
+    "Slider": 0.281,
+    "Curveball": 0.272,
+    "Fastball": 0.243,
+    "Changeup": 0.203
+   }
+  },
+  {
+   "id": "C196",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "1-2",
+   "top3": [
+    [
+     "Curveball",
+     "middle",
+     0.235
+    ],
+    [
+     "Slider",
+     "down-away",
+     0.233
+    ],
+    [
+     "Fastball",
+     "down-away",
+     0.155
+    ]
+   ],
+   "types": {
+    "Slider": 0.313,
+    "Fastball": 0.243,
+    "Curveball": 0.235,
+    "Changeup": 0.209
+   }
+  },
+  {
+   "id": "C197",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-1",
+   "top3": [
+    [
+     "Fastball",
+     "middle",
+     0.72
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.177
+    ],
+    [
+     "Slider",
+     "middle",
+     0.103
+    ]
+   ],
+   "types": {
+    "Fastball": 0.72,
+    "Changeup": 0.177,
+    "Slider": 0.103
+   }
+  },
+  {
+   "id": "C198",
+   "level": "college_d1",
+   "arsenal": "FB/SL/CH/CB",
+   "situation": "bases loaded, 2 out, 5th, up 1",
+   "count": "3-2",
+   "top3": [
+    [
+     "Fastball",
+     "down-middle",
+     0.334
+    ],
+    [
+     "Slider",
+     "middle",
+     0.316
+    ],
+    [
+     "Changeup",
+     "middle",
+     0.272
+    ]
+   ],
+   "types": {
+    "Slider": 0.394,
+    "Fastball": 0.334,
+    "Changeup": 0.272
+   }
+  }
+ ]
+}

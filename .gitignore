@@ -36,3 +36,7 @@ docs/site-v2-shots/final-check/**/*.png
 
 # app v2: every capture stays on disk, none in git (copy kept at C:/dev/pitch-caller-shots/)
 docs/app-v2-shots/
+
+# V1.4 scoreboard runs (only the frozen V1.3 baseline results are kept in git)
+v14/results/*
+!v14/results/*_v13_baseline.json

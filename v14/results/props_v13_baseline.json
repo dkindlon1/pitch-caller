@@ -1,0 +1,2212 @@
+{
+ "thresholds": {
+  "TOL_MONO": 0.02,
+  "TAP_TV": 0.3,
+  "TAP_TOP": 0.8,
+  "CLIFF_TV": 0.2,
+  "proposed_by": "Claude"
+ },
+ "states": 760,
+ "errors": [],
+ "P5_well_formed": {
+  "checked": 760,
+  "bad": [],
+  "n_bad": 0,
+  "determinism_checked": 13,
+  "nondeterministic": [],
+  "errors": 0,
+  "ok": true
+ },
+ "P1_landing_order": {
+  "ladders": 24,
+  "violations": [
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "pitch": "Curveball",
+    "strikes": "7->8 of 9",
+    "share": [
+     0.777,
+     0.752
+    ]
+   }
+  ],
+  "worst_dip": 0.0256,
+  "ok": false
+ },
+ "P2_single_tap": {
+  "taps": 270,
+  "n_over_move": 121,
+  "n_scripted": 0,
+  "violations": [
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.763,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.27
+    ],
+    "after": [
+     "Slider|down-away",
+     0.221
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.699,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.244
+    ],
+    "after": [
+     "Slider|down-away",
+     0.199
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.667,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.207
+    ],
+    "after": [
+     "Slider|down-middle",
+     0.197
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.651,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.204
+    ],
+    "after": [
+     "Fastball|middle",
+     0.4
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.629,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.399
+    ],
+    "after": [
+     "Fastball|middle",
+     0.4
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.582,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.168
+    ],
+    "after": [
+     "Slider|down-middle",
+     0.198
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.565,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.171
+    ],
+    "after": [
+     "Slider|down-middle",
+     0.277
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.565,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.479
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.262
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.56,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.168
+    ],
+    "after": [
+     "Slider|down-middle",
+     0.283
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.547,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.289
+    ],
+    "after": [
+     "Slider|middle",
+     0.33
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.545,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.204
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.54,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.217
+    ],
+    "after": [
+     "Slider|down-away",
+     0.291
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.531,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.289
+    ],
+    "after": [
+     "Fastball|middle",
+     0.4
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.529,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.196
+    ],
+    "after": [
+     "Fastball|down-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.519,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.217
+    ],
+    "after": [
+     "Fastball|down-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.518,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.389
+    ],
+    "after": [
+     "Curveball|down-middle",
+     0.309
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.514,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.196
+    ],
+    "after": [
+     "Slider|down-away",
+     0.263
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.508,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.181
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.503,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.144
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-0",
+    "move": 0.494,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.837
+    ],
+    "after": [
+     "Fastball|middle",
+     0.343
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.493,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.147
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.493,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.235
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.492,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.171
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-0",
+    "move": 0.49,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.837
+    ],
+    "after": [
+     "Fastball|middle",
+     0.347
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.489,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.193
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.487,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.201
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.487,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     1.0
+    ],
+    "after": [
+     "Fastball|middle",
+     0.513
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.485,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.244
+    ],
+    "after": [
+     "Curveball|middle",
+     0.223
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.485,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.175
+    ],
+    "after": [
+     "Changeup|down-away",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.485,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.305
+    ],
+    "after": [
+     "Fastball|down-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.484,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.239
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-0",
+    "move": 0.482,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.837
+    ],
+    "after": [
+     "Fastball|middle",
+     0.372
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.482,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.168
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.367
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.482,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.175
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.235
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.48,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.389
+    ],
+    "after": [
+     "Curveball|middle",
+     0.413
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.479,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.916
+    ],
+    "after": [
+     "Fastball|middle",
+     0.48
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.477,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.399
+    ],
+    "after": [
+     "Curveball|middle",
+     0.401
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.474,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.305
+    ],
+    "after": [
+     "Curveball|down-middle",
+     0.405
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.473,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.926
+    ],
+    "after": [
+     "Fastball|middle",
+     0.488
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-0",
+    "move": 0.471,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.837
+    ],
+    "after": [
+     "Fastball|middle",
+     0.397
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "1-2",
+    "move": 0.471,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.189
+    ],
+    "after": [
+     "Slider|down-away",
+     0.244
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.47,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.926
+    ],
+    "after": [
+     "Fastball|middle",
+     0.53
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.468,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.27
+    ],
+    "after": [
+     "Curveball|middle",
+     0.234
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.467,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.168
+    ],
+    "after": [
+     "Fastball|down-in",
+     0.239
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.467,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     1.0
+    ],
+    "after": [
+     "Fastball|middle",
+     0.533
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.462,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.308
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "move": 0.46,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.261
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-1",
+    "move": 0.46,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.261
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.46,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.207
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.351
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.46,
+    "scripted": false,
+    "before": [
+     "Curveball|down-away",
+     0.25
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-1",
+    "move": 0.459,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.262
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.457,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.171
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.376
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-1",
+    "move": 0.455,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Curveball|middle",
+     0.28
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.455,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.479
+    ],
+    "after": [
+     "Curveball|middle",
+     0.429
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-1",
+    "move": 0.454,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Curveball|middle",
+     0.28
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.453,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.953
+    ],
+    "after": [
+     "Fastball|middle",
+     0.521
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "1-2",
+    "move": 0.452,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.346
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.269
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.45,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.244
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.25
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-0",
+    "move": 0.449,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.837
+    ],
+    "after": [
+     "Fastball|middle",
+     0.425
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.448,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.168
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.308
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-0",
+    "move": 0.448,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.837
+    ],
+    "after": [
+     "Fastball|middle",
+     0.462
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "1-2",
+    "move": 0.446,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.189
+    ],
+    "after": [
+     "Slider|down-away",
+     0.364
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.444,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.958
+    ],
+    "after": [
+     "Fastball|middle",
+     0.533
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "3-1",
+    "move": 0.443,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.281
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.441,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.916
+    ],
+    "after": [
+     "Fastball|middle",
+     0.515
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.44,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.926
+    ],
+    "after": [
+     "Fastball|middle",
+     0.518
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "3-1",
+    "move": 0.44,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.282
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.44,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     1.0
+    ],
+    "after": [
+     "Fastball|middle",
+     0.56
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.439,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     1.0
+    ],
+    "after": [
+     "Fastball|middle",
+     0.561
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.438,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.953
+    ],
+    "after": [
+     "Fastball|middle",
+     0.536
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "3-1",
+    "move": 0.438,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.378
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "3-1",
+    "move": 0.438,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.976
+    ],
+    "after": [
+     "Fastball|middle",
+     0.552
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.437,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.958
+    ],
+    "after": [
+     "Fastball|middle",
+     0.54
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "3-1",
+    "move": 0.437,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.385
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "3-1",
+    "move": 0.437,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.976
+    ],
+    "after": [
+     "Fastball|middle",
+     0.549
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.436,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.207
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.225
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "move": 0.435,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.288
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "move": 0.433,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.291
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.433,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.389
+    ],
+    "after": [
+     "Curveball|middle",
+     0.405
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "move": 0.432,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.406
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-1",
+    "move": 0.432,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     1.0
+    ],
+    "after": [
+     "Fastball|middle",
+     0.568
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-1",
+    "move": 0.432,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     1.0
+    ],
+    "after": [
+     "Fastball|middle",
+     0.568
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "move": 0.431,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.408
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "1-2",
+    "move": 0.427,
+    "scripted": false,
+    "before": [
+     "Slider|down-away",
+     0.236
+    ],
+    "after": [
+     "Fastball|up-in",
+     0.25
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.425,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.308
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.478
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.42,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.181
+    ],
+    "after": [
+     "Changeup|down-away",
+     0.346
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.416,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.196
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.25
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.412,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.193
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.234
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.412,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.239
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.353
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.412,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.239
+    ],
+    "after": [
+     "Curveball|middle",
+     0.34
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.41,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.235
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.418
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "move": 0.404,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.72
+    ],
+    "after": [
+     "Fastball|middle",
+     0.316
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-0",
+    "move": 0.404,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.916
+    ],
+    "after": [
+     "Fastball|middle",
+     0.594
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.395,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.305
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.354
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "1-2",
+    "move": 0.394,
+    "scripted": false,
+    "before": [
+     "Slider|down-away",
+     0.236
+    ],
+    "after": [
+     "Slider|down-away",
+     0.486
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "move": 0.394,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.235
+    ],
+    "after": [
+     "Curveball|down-middle",
+     0.346
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.385,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.193
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.346
+    ]
+   },
+   {
+    "tap": "crowding",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "0-0",
+    "move": 0.384,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.168
+    ],
+    "after": [
+     "Fastball|down-in",
+     0.195
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.37,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.201
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.312
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.365,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.201
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.235
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.358,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.479
+    ],
+    "after": [
+     "Curveball|middle",
+     0.441
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.355,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.289
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.326
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.354,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.479
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.308
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.352,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.204
+    ],
+    "after": [
+     "Fastball|middle",
+     0.255
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.347,
+    "scripted": false,
+    "before": [
+     "Curveball|down-away",
+     0.25
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.398
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.346,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.958
+    ],
+    "after": [
+     "Fastball|middle",
+     0.654
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.346,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.239
+    ],
+    "after": [
+     "Curveball|down-middle",
+     0.276
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.343,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.399
+    ],
+    "after": [
+     "Fastball|middle",
+     0.264
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.342,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.175
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.302
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.338,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.399
+    ],
+    "after": [
+     "Curveball|middle",
+     0.508
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "hs_two",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.336,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.389
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.311
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.327,
+    "scripted": false,
+    "before": [
+     "Curveball|down-away",
+     0.25
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.503
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "move": 0.324,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.239
+    ],
+    "after": [
+     "Curveball|down-away",
+     0.381
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-2",
+    "move": 0.323,
+    "scripted": false,
+    "before": [
+     "Slider|middle",
+     0.289
+    ],
+    "after": [
+     "Fastball|middle",
+     0.289
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.319,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.217
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.25
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "1-2",
+    "move": 0.306,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.181
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.326
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "1-2",
+    "move": 0.306,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.189
+    ],
+    "after": [
+     "Fastball|up-away",
+     0.287
+    ]
+   },
+   {
+    "tap": "hard_fb_upin",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "2-2",
+    "move": 0.305,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.196
+    ],
+    "after": [
+     "Fastball|down-away",
+     0.371
+    ]
+   },
+   {
+    "tap": "late_fb",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "2-2",
+    "move": 0.305,
+    "scripted": false,
+    "before": [
+     "Curveball|middle",
+     0.27
+    ],
+    "after": [
+     "Curveball|middle",
+     0.254
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "three",
+    "level": "college_d1",
+    "count": "3-0",
+    "move": 0.302,
+    "scripted": false,
+    "before": [
+     "Fastball|middle",
+     0.953
+    ],
+    "after": [
+     "Fastball|middle",
+     0.698
+    ]
+   },
+   {
+    "tap": "early_os",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.301,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.147
+    ],
+    "after": [
+     "Slider|down-away",
+     0.147
+    ]
+   },
+   {
+    "tap": "whiff_os",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "1-2",
+    "move": 0.3,
+    "scripted": false,
+    "before": [
+     "Fastball|down-away",
+     0.144
+    ],
+    "after": [
+     "Slider|down-away",
+     0.385
+    ]
+   }
+  ],
+  "worst_move": 0.7629,
+  "ok": false
+ },
+ "P3_cliffs": {
+  "cliffs": [
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "6->7 of 9",
+    "move": 0.502
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "6->7 of 9",
+    "move": 0.444
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "6->7 of 9",
+    "move": 0.405
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "6->7 of 9",
+    "move": 0.357
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "1->2",
+    "move": 0.316,
+    "top_before": "Fastball|middle",
+    "top_after": "Fastball|middle"
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "1-2",
+    "at": "6->7 of 9",
+    "move": 0.309
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "1->2",
+    "move": 0.306,
+    "top_before": "Fastball|middle",
+    "top_after": "Fastball|middle"
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "1-2",
+    "at": "6->7 of 9",
+    "move": 0.305
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "6->7 of 9",
+    "move": 0.273
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "6->7 of 9",
+    "move": 0.263
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "move": 0.259
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "6->7 of 9",
+    "move": 0.251
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "6->7 of 9",
+    "move": 0.251
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "6->7 of 9",
+    "move": 0.25
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "6->7 of 9",
+    "move": 0.244
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "at": "6->7 of 9",
+    "move": 0.243
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "6->7 of 9",
+    "move": 0.24
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "6->7 of 9",
+    "move": 0.237
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "at": "6->7 of 9",
+    "move": 0.236
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "at": "1->2",
+    "move": 0.219,
+    "top_before": "Fastball|middle",
+    "top_after": "Fastball|middle"
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "0->1",
+    "move": 0.218,
+    "top_before": "Fastball|middle",
+    "top_after": "Fastball|middle"
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "0->1",
+    "move": 0.216,
+    "top_before": "Fastball|middle",
+    "top_after": "Fastball|middle"
+   },
+   {
+    "nudge": "landing +1 strike",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "move": 0.213
+   }
+  ],
+  "worst_move": 0.5018,
+  "ok": false
+ },
+ "P4_hard_rules": {
+  "chase_states": 302,
+  "chase_violations": [],
+  "shakeoff_checked": 45,
+  "shakeoff_returns": [],
+  "ok": true
+ },
+ "python_call_cpu_s": {
+  "median": 0.438,
+  "worst": 1.463
+ },
+ "ok": false,
+ "wall_s": 214.2
+}

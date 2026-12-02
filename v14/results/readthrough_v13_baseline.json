@@ -1,0 +1,5419 @@
+{
+ "sha256": "766b5b2ac82c430f6c4afe6d4b51a32d4d5e7f2e01449f2c5f69020c74a8ed2d",
+ "results": {
+  "v09": [
+   {
+    "id": "A1",
+    "hard": true,
+    "shares": {
+     "acc": 0.916,
+     "arg": 0.084,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.916,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0784,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0056,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "A2",
+    "hard": true,
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1751,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1049,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "A3",
+    "hard": true,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.3291,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.2342,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2139,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1703,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0343,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0182,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "A4",
+    "hard": true,
+    "shares": {
+     "acc": 0.8667,
+     "arg": 0.1333,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.3103,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1902,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1692,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1433,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0711,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0621,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0538,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "A5",
+    "hard": true,
+    "shares": {
+     "acc": 0.9948,
+     "arg": 0.0052,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.9948,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0052,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "A6",
+    "hard": true,
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "middle",
+      0.28,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "A7",
+    "hard": true,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-middle",
+      0.1902,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1889,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1711,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1548,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1533,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1417,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B1",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.1712,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1513,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1275,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.126,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1042,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0861,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0803,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0797,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0728,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0009,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B2",
+    "hard": false,
+    "shares": {
+     "acc": 0.9392,
+     "arg": 0.0608,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.2508,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.2103,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1806,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1448,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0614,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0608,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0565,
+      "acc"
+     ],
+     [
+      "Slider",
+      "up-away",
+      0.0348,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B3",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.2706,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.2502,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1683,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1645,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1077,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0387,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B4",
+    "hard": false,
+    "shares": {
+     "acc": 0.7804,
+     "arg": 0.2196,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2631,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1561,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1337,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1282,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1146,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.105,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0992,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B5",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.1601,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1297,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1287,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1161,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1092,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0998,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0988,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0913,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0664,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B6",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.2017,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1551,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1514,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1298,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1104,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1035,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0827,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0625,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.003,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B7",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.6238,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2672,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1091,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B8",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.3572,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.2633,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2076,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.1719,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "B9",
+    "hard": false,
+    "shares": {
+     "acc": 0.7459,
+     "arg": 0.2541,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-middle",
+      0.1391,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1369,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1336,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1283,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1048,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.103,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1016,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1004,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0521,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "C1",
+    "hard": false,
+    "shares": {
+     "acc": 0.9107,
+     "arg": 0.0893,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2988,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1952,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1367,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1022,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.0934,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0893,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0658,
+      "acc"
+     ],
+     [
+      "Slider",
+      "chase",
+      0.01,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0086,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "C2",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2852,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1915,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.154,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1114,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.0888,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0864,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0827,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "C3",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.2361,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2325,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2114,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1346,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0875,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0514,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0375,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0091,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "C4",
+    "hard": false,
+    "shares": {
+     "acc": 0.907,
+     "arg": 0.093,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.2043,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1772,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1506,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.14,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.1303,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.1046,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.093,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "C5",
+    "hard": false,
+    "shares": {
+     "acc": 0.7508,
+     "arg": 0.2492,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Curveball",
+      "down-away",
+      0.4714,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.2454,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1056,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0711,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0436,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.034,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "middle",
+      0.0288,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "C6",
+    "hard": true,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.2978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2658,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1405,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1081,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0886,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0546,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0445,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "C7",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.4168,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.2471,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1793,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1568,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "C8",
+    "hard": false,
+    "shares": {
+     "acc": 0.7568,
+     "arg": 0.2432,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.3934,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.3634,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.2432,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "C9",
+    "hard": false,
+    "shares": {
+     "acc": 0.8759,
+     "arg": 0.1241,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2928,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2724,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1839,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1241,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.1207,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.006,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "C10",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.1934,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1761,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1703,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1188,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1148,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0894,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0758,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0613,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "D1",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.3614,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.3135,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2368,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0883,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "D2",
+    "hard": false,
+    "shares": {
+     "acc": 0.7931,
+     "arg": 0.2069,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-middle",
+      0.1873,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1717,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1259,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1128,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1122,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1112,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.098,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.081,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "D3",
+    "hard": false,
+    "shares": {
+     "acc": 0.7461,
+     "arg": 0.2539,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2515,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2225,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1926,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1786,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0795,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0753,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "D4",
+    "hard": false,
+    "shares": {
+     "acc": 0.8196,
+     "arg": 0.1804,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.2915,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.2909,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.2373,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1804,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "D5",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.619,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1624,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1176,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.101,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "D6",
+    "hard": false,
+    "shares": {
+     "acc": 0.6547,
+     "arg": 0.3453,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acceptable 65.5% < 70%"
+    ],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.1307,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1277,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1266,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1261,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1216,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1023,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0976,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0893,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0781,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "D7",
+    "hard": false,
+    "shares": {
+     "acc": 0.973,
+     "arg": 0.027,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.2598,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2271,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1862,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1305,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0826,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0439,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.0429,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.027,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "D8",
+    "hard": true,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1635,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1165,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "D9",
+    "hard": false,
+    "shares": {
+     "acc": 0.8224,
+     "arg": 0.1776,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.1591,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1469,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1424,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1414,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1365,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0965,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0962,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0811,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "D10",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.1147,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0995,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0987,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0864,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0804,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.0707,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0678,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-in",
+      0.0657,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0539,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-in",
+      0.0465,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0458,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0458,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0419,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-in",
+      0.0335,
+      "acc"
+     ],
+     [
+      "Slider",
+      "up-in",
+      0.0308,
+      "acc"
+     ],
+     [
+      "Slider",
+      "up-away",
+      0.0178,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E1",
+    "hard": false,
+    "shares": {
+     "acc": 0.9101,
+     "arg": 0.0899,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.4458,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.3798,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0899,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0846,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E2",
+    "hard": false,
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.6216,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.28,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0984,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E3",
+    "hard": true,
+    "shares": {
+     "acc": 0.9366,
+     "arg": 0.0634,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.5331,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.4035,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0634,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "E4",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.2612,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.2286,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1839,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1718,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0615,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0522,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0408,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E5",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.1483,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1406,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1326,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.115,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1091,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0927,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0912,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0903,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0802,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E6",
+    "hard": false,
+    "shares": {
+     "acc": 0.7768,
+     "arg": 0.2232,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.3295,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.2232,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1932,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1064,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.101,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0466,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E7",
+    "hard": false,
+    "shares": {
+     "acc": 0.8105,
+     "arg": 0.1895,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.3223,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.3068,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.114,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.0762,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0755,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.055,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0502,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "E8",
+    "hard": false,
+    "shares": {
+     "acc": 0.9871,
+     "arg": 0.0129,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Curveball",
+      "middle",
+      0.2595,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-away",
+      0.2236,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2092,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-middle",
+      0.1836,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.1105,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0071,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0058,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.0007,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "F1",
+    "hard": false,
+    "shares": {
+     "acc": 0.8101,
+     "arg": 0.1899,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2352,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1648,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1372,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1207,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1063,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1014,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0885,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.046,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "F2",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.3505,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1615,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1581,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.098,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0957,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0914,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0447,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "F3",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.6276,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1617,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1183,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0924,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "F4",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.1223,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1208,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.12,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1189,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1054,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0969,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "F5",
+    "hard": false,
+    "shares": {
+     "acc": 0.7896,
+     "arg": 0.2104,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-middle",
+      0.2104,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1585,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1371,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1282,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1107,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.102,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0982,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0549,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "F6",
+    "hard": false,
+    "shares": {
+     "acc": 0.5318,
+     "arg": 0.4682,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "up-away",
+      0.2403,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-in",
+      0.1504,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.1412,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0681,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0659,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0523,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.052,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0501,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0495,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0459,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0424,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0421,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "F7",
+    "hard": false,
+    "shares": {
+     "acc": 0.871,
+     "arg": 0.129,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-middle",
+      0.2409,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2328,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2005,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1967,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0485,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0403,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0402,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "F8",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.2068,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1912,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1865,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1593,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1576,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0987,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "G1",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.2361,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2325,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2114,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1346,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0875,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0514,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0375,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0091,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "G2",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Curveball",
+      "middle",
+      0.1722,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-middle",
+      0.1502,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1303,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1134,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0959,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0919,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.075,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0622,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0543,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0503,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0043,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "G3",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.3297,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2944,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1542,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.1248,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0521,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0449,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "G4",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.2348,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1917,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1516,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.142,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1195,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0849,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0755,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "H1",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.4441,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.2759,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1201,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1176,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0423,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "H2",
+    "hard": false,
+    "shares": {
+     "acc": 0.8941,
+     "arg": 0.1059,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.3179,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2337,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.203,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.121,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1059,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0185,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "H3",
+    "hard": false,
+    "shares": {
+     "acc": 0.91,
+     "arg": 0.09,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.4101,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.095,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0894,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0811,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0805,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0786,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0753,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0495,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0405,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "H4",
+    "hard": false,
+    "shares": {
+     "acc": 0.4969,
+     "arg": 0.5031,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-in",
+      0.25,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.2469,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0878,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0866,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0823,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.055,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0485,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0446,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0442,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0314,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0228,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "I1",
+    "hard": false,
+    "shares": {
+     "acc": 0.8539,
+     "arg": 0.1461,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.1588,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1461,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.127,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1224,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1058,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0883,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0813,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0801,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0753,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.015,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "I2",
+    "hard": false,
+    "shares": {
+     "acc": 0.4975,
+     "arg": 0.5025,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.4975,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1574,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1424,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0826,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0613,
+      "arg"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.04,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0106,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0083,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "I3",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.1545,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.144,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1239,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1212,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1073,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0919,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0851,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0813,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0783,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0125,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "I4",
+    "hard": false,
+    "shares": {
+     "acc": 0.7744,
+     "arg": 0.2256,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-middle",
+      0.2256,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1842,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1286,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1096,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0904,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0838,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0803,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0771,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0203,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "J1",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.282,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.276,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2422,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1999,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "J2",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.2759,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2271,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2067,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1409,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0716,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0418,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0361,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "J3",
+    "hard": false,
+    "shares": {
+     "acc": 0.9952,
+     "arg": 0.0048,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Curveball",
+      "middle",
+      0.1522,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-middle",
+      0.146,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-away",
+      0.1254,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0977,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0825,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0824,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0726,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-in",
+      0.0724,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.0598,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-in",
+      0.0548,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "up-away",
+      0.0417,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "up-in",
+      0.0078,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.0048,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "J4",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.1223,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1208,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.12,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1189,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1054,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0969,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "J5",
+    "hard": true,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.8862,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1138,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "J7",
+    "hard": false,
+    "shares": {
+     "acc": 0.8059,
+     "arg": 0.1941,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.6952,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0874,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-in",
+      0.0782,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0753,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0325,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0313,
+      "arg"
+     ]
+    ]
+   },
+   {
+    "id": "J6",
+    "hard": true,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1636,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1164,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S1f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.2806,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.2713,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1692,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1503,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1286,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S1n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.1345,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1251,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1232,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1127,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1057,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0986,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0931,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0918,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.0842,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0311,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S2f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "middle",
+      0.1853,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1499,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1437,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-away",
+      0.1213,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1198,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1127,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0565,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0561,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0547,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S2n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "middle",
+      0.1853,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1499,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1437,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-away",
+      0.1213,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1198,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1127,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0565,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0561,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0547,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S3f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2245,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.15,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1145,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-away",
+      0.106,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0976,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-middle",
+      0.0968,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0966,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "middle",
+      0.0914,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0225,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S3n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.1567,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1433,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-away",
+      0.106,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1057,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.104,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-middle",
+      0.0968,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0917,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "middle",
+      0.0909,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0808,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "up-away",
+      0.0242,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S4f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.1223,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1208,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.12,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1189,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1054,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.0969,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S4n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "middle",
+      0.1222,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1205,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1101,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1097,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1073,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1065,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1046,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0988,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S5f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "down-away",
+      0.3028,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1939,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1431,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1372,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1345,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0806,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.008,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S5n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "down-away",
+      0.2923,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.199,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1467,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1352,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1334,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0797,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0136,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S6f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.1545,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1361,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1197,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1157,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1137,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-away",
+      0.1097,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.104,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.0799,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-middle",
+      0.0666,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S6n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "middle",
+      0.2369,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2128,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1548,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1426,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "middle",
+      0.1139,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0968,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0424,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S7f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2971,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1644,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1461,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1271,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.1167,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1027,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.046,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S7n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.276,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2617,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1452,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1408,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1362,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.04,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S9f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Cutter",
+      "down-away",
+      0.3174,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1938,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1565,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1295,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0988,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0752,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0288,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "S9n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Cutter",
+      "down-away",
+      0.3126,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1921,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1442,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1313,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.103,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0801,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0367,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "N2f",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Changeup",
+      "down-away",
+      0.2229,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1349,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.119,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-away",
+      0.1061,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1015,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "up-away",
+      0.0901,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.087,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "middle",
+      0.0701,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "up-in",
+      0.0665,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "chase",
+      0.0018,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "N2n",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Curve",
+      "down-away",
+      0.236,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-away",
+      0.1532,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1478,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "up-away",
+      0.1317,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1272,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "middle",
+      0.1038,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "up-in",
+      0.1003,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P1",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "middle",
+      0.4755,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2155,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1728,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1361,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P2",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "down-away",
+      0.1913,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1743,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1564,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "middle",
+      0.1488,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1429,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.075,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0743,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.037,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P2p",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "down-away",
+      0.1665,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1483,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1421,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "middle",
+      0.1188,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-in",
+      0.115,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1098,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1006,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0989,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P3",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Cutter",
+      "middle",
+      0.2909,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.2749,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-middle",
+      0.2013,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1254,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1075,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P4",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Curve",
+      "middle",
+      0.2254,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1717,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.147,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1371,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1306,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1051,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.083,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P5",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Fastball",
+      "down-away",
+      0.2191,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1628,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1518,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1486,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1363,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.0929,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0833,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0053,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P6",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Slider",
+      "down-away",
+      0.3022,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2226,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2027,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1662,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-away",
+      0.088,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.0159,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.0025,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P7",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "FF:down 22.3% > ceiling 12%"
+    ],
+    "calls": [
+     [
+      "Sinker",
+      "middle",
+      0.1809,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1433,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1218,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-away",
+      0.1155,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1122,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1012,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.087,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0866,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0516,
+      "acc"
+     ]
+    ]
+   },
+   {
+    "id": "P8",
+    "hard": false,
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "calls": [
+     [
+      "Sinker",
+      "down-away",
+      0.3028,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1939,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1431,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1372,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1345,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.0806,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.008,
+      "acc"
+     ]
+    ]
+   }
+  ]
+ }
+}
