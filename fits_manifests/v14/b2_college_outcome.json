@@ -1,0 +1,165 @@
+{
+ "name": "b2_college_outcome",
+ "written": "2026-12-02 13:56:41",
+ "script_commit": "f6b64d5c360443d929bd8b6c83170e3d911847fd",
+ "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_college.py run",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/college/college.sqlite3",
+   "kind": "file",
+   "bytes": 13794091008,
+   "sha256": "d024baf8258f9d09aecd307f56a30391a4bf5b4f4baba1fdc6b12137a68d2de8"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/p13/score_tip/tables_core.npz",
+   "kind": "file",
+   "bytes": 2465731,
+   "sha256": "307cc3d42986d5bc23ad2da94941540ee1f3c3c036b915fb3444ebd2fead5cb6"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2021.parquet",
+   "kind": "file",
+   "bytes": 6299848,
+   "sha256": "8278de6bedbaae4b4a01b31f2b4fc12bf4d57b029164662e2b7efe450cf727af"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2022.parquet",
+   "kind": "file",
+   "bytes": 7925943,
+   "sha256": "81574df1aa5293ff88a0b1c7f769f7684ffc630922d646c8da1e6ebbda1ae0e7"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2023.parquet",
+   "kind": "file",
+   "bytes": 8062699,
+   "sha256": "aab00ffcb16b77916fdaf2e7b83913d0da237208235f5c0f27de8ef1d7e33520"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2024.parquet",
+   "kind": "file",
+   "bytes": 8079612,
+   "sha256": "11877e113a6a3027c813ea2a6abe110f16a675826c539a88776292eb7946292b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2025.parquet",
+   "kind": "file",
+   "bytes": 8469988,
+   "sha256": "fe8af5ea000cceff87cf4fa500303db5321adc6f1b9563ce40b239162720a1c1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2021.parquet",
+   "kind": "file",
+   "bytes": 2027350,
+   "sha256": "43833472b3f0040532fa0b4b49e8e87e0edc98c04d9c44bc1e60b93f8fd043e1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2022.parquet",
+   "kind": "file",
+   "bytes": 2922021,
+   "sha256": "ce065ae31e9ccb4066ac5eac47a5c0433bf560f2836220ec5902aa7fbb761e28"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2023.parquet",
+   "kind": "file",
+   "bytes": 2782445,
+   "sha256": "07b6a15b2edc5a9a093e772802f3905214359aaaf4e87f1662f0267afc19573f"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2024.parquet",
+   "kind": "file",
+   "bytes": 2904061,
+   "sha256": "e38df8919c54682f6fea991750d024980d3db390ac14f67c43d06a9a332921e9"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2025.parquet",
+   "kind": "file",
+   "bytes": 2593929,
+   "sha256": "c0158ae65315b5bb0d28a87f0a326ba3a0f6bc0d73e850348130a801ef463754"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2021.parquet",
+   "kind": "file",
+   "bytes": 784360,
+   "sha256": "43b7a0036737423fa1899043d327fc3efbce0d93e9e0b17425c6fe218e551918"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2022.parquet",
+   "kind": "file",
+   "bytes": 1176882,
+   "sha256": "7ede45865d60828354f81c707fb1a09383b59137514675ca1cbbb573558ec76d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2023.parquet",
+   "kind": "file",
+   "bytes": 993337,
+   "sha256": "d626b2438e75f6dcd8acf2250b8dedfcf33ff42c85a041d5590648b659cfa4b2"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2024.parquet",
+   "kind": "file",
+   "bytes": 1027329,
+   "sha256": "54d463a6c0766f57eae8e2a04a2314826a998b1fee3fd7882997363e8f02cc6a"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2025.parquet",
+   "kind": "file",
+   "bytes": 955106,
+   "sha256": "499fffce2104c657ceca0cd47032677f09ec22f7fd9a5de12266338cf918f4cd"
+  }
+ ],
+ "seasons": {
+  "fit_final": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "fit_holdout": [
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "holdout": [
+   2025
+  ]
+ },
+ "row_counts": {
+  "D1": {
+   "2021": 1376279,
+   "2022": 1722109,
+   "2023": 1792726,
+   "2024": 1804377,
+   "2025": 1870087
+  },
+  "D2": {
+   "2021": 450336,
+   "2022": 638071,
+   "2023": 609784,
+   "2024": 627629,
+   "2025": 561020
+  },
+  "D3": {
+   "2021": 178221,
+   "2022": 249396,
+   "2023": 211560,
+   "2024": 223163,
+   "2025": 204341
+  }
+ },
+ "seeds": {
+  "panel": 20261202,
+  "bootstrap": 20261202,
+  "B": 1000
+ },
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/college_outcome_v14.json",
+   "bytes": 86516,
+   "sha256": "970656935efb73b66af97987618f2cc81120059778c7db2c83fd7a0bc7fdc589"
+  }
+ ],
+ "never_2026": true,
+ "extra": {}
+}
