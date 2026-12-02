@@ -23,3 +23,7 @@ Measured with `node v14/spike/profile_v13.js` (8 pitches, D3). The numbers are w
   The gate (≤ 200 ms for solve + call) stays as written. Option 2 is the fallback if option 1 isn't enough.
 - **Next:** prototype the adaptive-hitter solve on one count state with flat precomputed outcome arrays, and time it in
   Python and node.
+
+## Step 2 (Dec 2, desktop): prototype and speed test
+Done: `v14/spike/REPORT.md`. Worst cold at-bat (fill + table + first call) 52 ms in node vs the 200 ms gate; first call
+alone 3.3 ms; proto.py and proto.js agree to 3e-15.

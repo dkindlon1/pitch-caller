@@ -307,6 +307,31 @@ This reran the same jobs, sizes and seeds as `EDGE_v13_SIMS_final.md`, against t
 - **D2 and D3:** they flip to "higher" by point estimate, but by less than 1 SE.
 - **HS:** K vs the reference staff falls from +6.4 to +5.1, and BB from +1.2 to −0.4.
 
+## Post-hoc check: "steal strike one with a breaking ball" at 0-0 alone
+
+**Post-hoc, not pre-registered.** S4 pooled 0-0, 2-0, 2-1 and 3-1. This runs the same method on 0-0 only:
+- the outcome is a strike (anything but a ball);
+- breaking ball (curve or slider) vs fastball;
+- the batter's side, plus a pitcher random intercept;
+- standard errors clustered by game;
+- fit on ≤ 2024, checked on 2025.
+
+Script: `v14/spike/s4_00.py`. Result: `v14/spike/s4_00_result.json`.
+
+| Level | Fit ≤ 2024 (log-odds, SE) | 2025 (95% CI) | 2025 raw strike rate: FB / breaking | 2025 pitches |
+|---|---|---|---|---|
+| MLB | −0.13 (0.004) | −0.15 [−0.17, −0.13] | 63.6% / 60.1% | 166k |
+| AAA | −0.17 (0.006) | −0.15 [−0.17, −0.13] | 59.9% / 56.4% | 154k |
+| Single-A | −0.24 (0.010) | −0.17 [−0.21, −0.13] | 59.0% / 55.1% | 39k |
+| HS | −0.25 (0.005) | −0.21 [−0.23, −0.19] | 55.6% / 50.9% | 204k |
+
+**Reading:** at 0-0 alone, a breaking ball lands for a strike less often than a fastball at every level, after pitcher
+control. The gap is about 3.5 to 4.7 points. The 2025 CI is below zero at all four levels.
+
+**Drew's rule:** the result is clearly negative, so **"steal strike one with a breaking ball" moves to Group 3.** The
+engine still throws a breaking ball at 0-0 wherever its measured outcomes win (whiffs, weak contact). What goes is
+the idea that it is a better *strike* pitch.
+
 ## Notes
 
 - **Variance components:** fit by the method of moments on each level's score. The EM fixed point was far too slow for

@@ -1,0 +1,1 @@
+{"rows": 98, "v13_pass": 96, "proto_pass": 77, "same_top_pitch": 85, "same_top_class": 86, "pitch_tv_median": 0.0755, "pitch_tv_worst": 0.451, "hard_rows_with_not": [], "v13_hard_rows_with_not": [], "mean_shares_v13": {"acc": 0.929, "arg": 0.071, "not": 0.0}, "mean_shares_proto": {"acc": 0.874, "arg": 0.123, "not": 0.004}, "wall_s": 3.6}

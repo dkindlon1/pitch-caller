@@ -1,0 +1,450 @@
+{
+ "states": 624,
+ "errors": [],
+ "limits": {
+  "TAP_TV": 0.15,
+  "TAP_TOP": 0.6,
+  "source": "Drew, Dec 2"
+ },
+ "hard_rules": {
+  "states": 624,
+  "worst_banned_share": 0.0,
+  "worst_chase_share_30_31_22": 0.0,
+  "nonconverged_games": 6,
+  "it_max": 3000,
+  "nonconverged": [
+   [
+    [
+     "tap",
+     "three",
+     "college_d1",
+     0,
+     0,
+     "none"
+    ],
+    [
+     [
+      "2-2",
+      [
+       0,
+       3,
+       1
+      ],
+      0.013232430832481906
+     ]
+    ]
+   ],
+   [
+    [
+     "tap",
+     "three",
+     "college_d1",
+     3,
+     0,
+     "none"
+    ],
+    [
+     [
+      "2-2",
+      [
+       0,
+       3,
+       1
+      ],
+      0.013232430832481906
+     ]
+    ]
+   ],
+   [
+    [
+     "tap",
+     "three",
+     "college_d1",
+     3,
+     1,
+     "none"
+    ],
+    [
+     [
+      "2-2",
+      [
+       0,
+       3,
+       1
+      ],
+      0.013232430832481906
+     ]
+    ]
+   ],
+   [
+    [
+     "tap",
+     "three",
+     "college_d1",
+     2,
+     2,
+     "none"
+    ],
+    [
+     [
+      "2-2",
+      [
+       0,
+       3,
+       1
+      ],
+      0.013232430832481906
+     ]
+    ]
+   ],
+   [
+    [
+     "tap",
+     "three",
+     "college_d1",
+     1,
+     2,
+     "none"
+    ],
+    [
+     [
+      "2-2",
+      [
+       0,
+       3,
+       1
+      ],
+      0.013232430832481906
+     ]
+    ]
+   ],
+   [
+    [
+     "conf",
+     "hs_two",
+     "college_d3",
+     1,
+     2,
+     0.47
+    ],
+    [
+     [
+      "root",
+      [
+       0,
+       0,
+       0
+      ],
+      0.004291568507603066
+     ]
+    ]
+   ]
+  ]
+ },
+ "nudges": {
+  "landing +1 strike": {
+   "n": 180,
+   "worst": 0.6025965855010701,
+   "over_15": 14,
+   "scripted": 0,
+   "worst_state": "four hs 3-0 7->8 of 9"
+  },
+  "confidence +0.02": {
+   "n": 126,
+   "worst": 0.1951837946203306,
+   "over_15": 5,
+   "scripted": 0,
+   "worst_state": "hs_two college_d3 1-2 0.35->0.37"
+  },
+  "one tap": {
+   "n": 180,
+   "worst": 0.12564907946990825,
+   "over_15": 0,
+   "scripted": 0,
+   "worst_state": "four college_d3 2-2"
+  }
+ },
+ "nudge_worst_rows": [
+  {
+   "nudge": "landing +1 strike",
+   "state": "four hs 3-0 7->8 of 9",
+   "move": 0.6025965855010701,
+   "os_share": [
+    0.308,
+    0.911
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.14065570101430547
+   ],
+   "top_after": [
+    "Slider|down",
+    0.18610639722341654
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "hs_two hs 3-1 3->4 of 9",
+   "move": 0.3854283206597342,
+   "os_share": [
+    0.105,
+    0.49
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.15531921392703757
+   ],
+   "top_after": [
+    "Fastball|arm",
+    0.08938352683363282
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "three hs 3-1 3->4 of 9",
+   "move": 0.30601655021297436,
+   "os_share": [
+    0.084,
+    0.39
+   ],
+   "top_before": [
+    "Changeup|down",
+    0.09824493130256226
+   ],
+   "top_after": [
+    "Changeup|down",
+    0.06576114359538018
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "three hs 3-0 6->7 of 9",
+   "move": 0.29136551538009364,
+   "os_share": [
+    0.412,
+    0.703
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.1201878633355608
+   ],
+   "top_after": [
+    "Slider|down",
+    0.14076931780058588
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "three hs 3-0 5->6 of 9",
+   "move": 0.28241556638180354,
+   "os_share": [
+    0.13,
+    0.412
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.17753408124744252
+   ],
+   "top_after": [
+    "Fastball|arm",
+    0.1201878633355608
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "hs_two hs 3-0 6->7 of 9",
+   "move": 0.2775128022072759,
+   "os_share": [
+    0.385,
+    0.662
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.1272012595005237
+   ],
+   "top_after": [
+    "Curveball|down",
+    0.12784446693388657
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "hs_two hs 3-0 5->6 of 9",
+   "move": 0.2644388654798383,
+   "os_share": [
+    0.12,
+    0.385
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.1813452990664755
+   ],
+   "top_after": [
+    "Fastball|arm",
+    0.1272012595005237
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "three hs 3-0 7->8 of 9",
+   "move": 0.2612725337384824,
+   "os_share": [
+    0.703,
+    0.965
+   ],
+   "top_before": [
+    "Slider|down",
+    0.14076931780058588
+   ],
+   "top_after": [
+    "Slider|down",
+    0.19509435951534387
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "hs_two hs 3-1 4->5 of 9",
+   "move": 0.23400062996490664,
+   "os_share": [
+    0.49,
+    0.724
+   ],
+   "top_before": [
+    "Fastball|arm",
+    0.08938352683363282
+   ],
+   "top_after": [
+    "Curveball|down",
+    0.12356683115412179
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "four hs 3-1 3->4 of 9",
+   "move": 0.22150523042043865,
+   "os_share": [
+    0.059,
+    0.281
+   ],
+   "top_before": [
+    "Changeup|down",
+    0.08137335111383492
+   ],
+   "top_after": [
+    "Changeup|down",
+    0.06223694756172213
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "confidence +0.02",
+   "state": "hs_two college_d3 1-2 0.35->0.37",
+   "move": 0.1951837946203306,
+   "top_before": [
+    "Fastball|down-away",
+    0.39695005875977696
+   ],
+   "top_after": [
+    "Fastball|down-away",
+    0.33663961857309943
+   ],
+   "scripted": false,
+   "over_15": true
+  },
+  {
+   "nudge": "landing +1 strike",
+   "state": "three hs 3-1 4->5 of 9",
+   "move": 0.19189503013841125,
+   "os_share": [
+    0.39,
+    0.582
+   ],
+   "top_before": [
+    "Changeup|down",
+    0.06576114359538018
+   ],
+   "top_after": [
+    "Slider|down",
+    0.0965331781835512
+   ],
+   "scripted": false,
+   "over_15": true
+  }
+ ],
+ "os_share_at_3_0_by_strikes_2_to_8_of_9": {
+  "three hs": [
+   0,
+   0,
+   0,
+   0.13,
+   0.412,
+   0.703,
+   0.965
+  ],
+  "three college_d3": [
+   0,
+   0,
+   0,
+   0.009,
+   0.039,
+   0.086,
+   0.148
+  ],
+  "four hs": [
+   0,
+   0,
+   0,
+   0.044,
+   0.158,
+   0.308,
+   0.911
+  ],
+  "four college_d3": [
+   0,
+   0,
+   0,
+   0.009,
+   0.038,
+   0.084,
+   0.149
+  ],
+  "hs_two hs": [
+   0,
+   0,
+   0,
+   0.12,
+   0.385,
+   0.662,
+   0.801
+  ],
+  "hs_two college_d3": [
+   0,
+   0,
+   0,
+   0.007,
+   0.029,
+   0.066,
+   0.105
+  ]
+ },
+ "wall_s": 5.2
+}

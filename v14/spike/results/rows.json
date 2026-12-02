@@ -1,0 +1,3790 @@
+{
+ "rows": 98,
+ "v13_pass": 96,
+ "proto_pass": 77,
+ "same_top_pitch": 85,
+ "same_top_class": 86,
+ "pitch_tv_median": 0.0755,
+ "pitch_tv_worst": 0.451,
+ "hard_rows_with_not": [],
+ "v13_hard_rows_with_not": [],
+ "mean_shares_v13": {
+  "acc": 0.929,
+  "arg": 0.071,
+  "not": 0.0
+ },
+ "mean_shares_proto": {
+  "acc": 0.874,
+  "arg": 0.123,
+  "not": 0.004
+ },
+ "wall_s": 3.6,
+ "results": [
+  {
+   "id": "A1",
+   "hard": true,
+   "count": "3-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.916,
+     "arg": 0.084,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.084
+  },
+  {
+   "id": "A2",
+   "hard": true,
+   "count": "3-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.648,
+     "arg": 0.352,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.072
+  },
+  {
+   "id": "A3",
+   "hard": true,
+   "count": "2-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.158
+  },
+  {
+   "id": "A4",
+   "hard": true,
+   "count": "2-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.867,
+     "arg": 0.133,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.796,
+     "arg": 0.204,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.111
+  },
+  {
+   "id": "A5",
+   "hard": true,
+   "count": "3-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.995,
+     "arg": 0.005,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.005
+  },
+  {
+   "id": "A6",
+   "hard": true,
+   "count": "3-1",
+   "level": "hs",
+   "v13": {
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.269,
+     "arg": 0.731,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.451
+  },
+  {
+   "id": "A7",
+   "hard": true,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.035
+  },
+  {
+   "id": "B1",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.994,
+     "arg": 0.0,
+     "not": 0.006
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.071
+  },
+  {
+   "id": "B2",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.939,
+     "arg": 0.061,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.869,
+     "arg": 0.126,
+     "not": 0.005
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.048
+  },
+  {
+   "id": "B3",
+   "hard": false,
+   "count": "1-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.999,
+     "arg": 0.0,
+     "not": 0.001
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.08
+  },
+  {
+   "id": "B4",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.78,
+     "arg": 0.22,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.781,
+     "arg": 0.219,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.057
+  },
+  {
+   "id": "B5",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.983,
+     "arg": 0.017,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.02
+  },
+  {
+   "id": "B6",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.981,
+     "arg": 0.019,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.071
+  },
+  {
+   "id": "B7",
+   "hard": false,
+   "count": "2-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.056
+  },
+  {
+   "id": "B8",
+   "hard": false,
+   "count": "0-0",
+   "level": "hs",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.985,
+     "arg": 0.0,
+     "not": 0.015
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.0
+  },
+  {
+   "id": "B9",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.746,
+     "arg": 0.254,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.709,
+     "arg": 0.284,
+     "not": 0.007
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.03
+  },
+  {
+   "id": "C1",
+   "hard": false,
+   "count": "0-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.911,
+     "arg": 0.089,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.85,
+     "arg": 0.15,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.038
+  },
+  {
+   "id": "C2",
+   "hard": false,
+   "count": "0-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.98,
+     "arg": 0.02,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.05
+  },
+  {
+   "id": "C3",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.042
+  },
+  {
+   "id": "C4",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.907,
+     "arg": 0.093,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.77,
+     "arg": 0.23,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.044
+  },
+  {
+   "id": "C5",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.751,
+     "arg": 0.249,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "CB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.388,
+     "arg": 0.612,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.271
+  },
+  {
+   "id": "C6",
+   "hard": true,
+   "count": "2-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.121
+  },
+  {
+   "id": "C7",
+   "hard": false,
+   "count": "3-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.999,
+     "arg": 0.0,
+     "not": 0.001
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.085
+  },
+  {
+   "id": "C8",
+   "hard": false,
+   "count": "3-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.757,
+     "arg": 0.243,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.826,
+     "arg": 0.174,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.368
+  },
+  {
+   "id": "C9",
+   "hard": false,
+   "count": "0-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.876,
+     "arg": 0.124,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.752,
+     "arg": 0.248,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.057
+  },
+  {
+   "id": "C10",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.983,
+     "arg": 0.017,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.097
+  },
+  {
+   "id": "D1",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.654,
+     "arg": 0.346,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.087
+  },
+  {
+   "id": "D2",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.793,
+     "arg": 0.207,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.491,
+     "arg": 0.509,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.077
+  },
+  {
+   "id": "D3",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.746,
+     "arg": 0.254,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.836,
+     "arg": 0.164,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.029
+  },
+  {
+   "id": "D4",
+   "hard": false,
+   "count": "2-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.82,
+     "arg": 0.18,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.857,
+     "arg": 0.143,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.163
+  },
+  {
+   "id": "D5",
+   "hard": false,
+   "count": "2-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.127
+  },
+  {
+   "id": "D6",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.655,
+     "arg": 0.345,
+     "not": 0.0
+    },
+    "passed": false,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.648,
+     "arg": 0.321,
+     "not": 0.031
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.023
+  },
+  {
+   "id": "D7",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.973,
+     "arg": 0.027,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.849,
+     "arg": 0.151,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.026
+  },
+  {
+   "id": "D8",
+   "hard": true,
+   "count": "3-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.147
+  },
+  {
+   "id": "D9",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.822,
+     "arg": 0.178,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.533,
+     "arg": 0.467,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.027
+  },
+  {
+   "id": "D10",
+   "hard": false,
+   "count": "0-0",
+   "level": "hs",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.964,
+     "arg": 0.0,
+     "not": 0.036
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.089
+  },
+  {
+   "id": "E1",
+   "hard": false,
+   "count": "2-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.91,
+     "arg": 0.09,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.771,
+     "arg": 0.228,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.166
+  },
+  {
+   "id": "E2",
+   "hard": false,
+   "count": "2-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.704,
+     "arg": 0.295,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.015
+  },
+  {
+   "id": "E3",
+   "hard": true,
+   "count": "3-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.937,
+     "arg": 0.063,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.849,
+     "arg": 0.151,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.088
+  },
+  {
+   "id": "E4",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.989,
+     "arg": 0.006,
+     "not": 0.005
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.202
+  },
+  {
+   "id": "E5",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.994,
+     "arg": 0.0,
+     "not": 0.006
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.076
+  },
+  {
+   "id": "E6",
+   "hard": false,
+   "count": "3-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.777,
+     "arg": 0.223,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.786,
+     "arg": 0.213,
+     "not": 0.001
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.046
+  },
+  {
+   "id": "E7",
+   "hard": false,
+   "count": "0-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.81,
+     "arg": 0.19,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.717,
+     "arg": 0.283,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.039
+  },
+  {
+   "id": "E8",
+   "hard": false,
+   "count": "1-2",
+   "level": "hs",
+   "v13": {
+    "shares": {
+     "acc": 0.987,
+     "arg": 0.013,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "CB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.95,
+     "arg": 0.05,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.099
+  },
+  {
+   "id": "F1",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.81,
+     "arg": 0.19,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.807,
+     "arg": 0.152,
+     "not": 0.042
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.053
+  },
+  {
+   "id": "F2",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.992,
+     "arg": 0.008,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.039
+  },
+  {
+   "id": "F3",
+   "hard": false,
+   "count": "2-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.999,
+     "arg": 0.0,
+     "not": 0.001
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.143
+  },
+  {
+   "id": "F4",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.034
+  },
+  {
+   "id": "F5",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.79,
+     "arg": 0.21,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.776,
+     "arg": 0.145,
+     "not": 0.079
+    },
+    "passed": false,
+    "fails": [
+     "not"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.017
+  },
+  {
+   "id": "F6",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.532,
+     "arg": 0.468,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "up-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.214,
+     "arg": 0.786,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.201
+  },
+  {
+   "id": "F7",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.871,
+     "arg": 0.129,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.457,
+     "arg": 0.543,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.247
+  },
+  {
+   "id": "F8",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.989,
+     "arg": 0.011,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.005
+  },
+  {
+   "id": "G1",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.992,
+     "arg": 0.008,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.042
+  },
+  {
+   "id": "G2",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Curveball",
+     "CB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.995,
+     "arg": 0.0,
+     "not": 0.005
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.197
+  },
+  {
+   "id": "G3",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.89,
+     "arg": 0.11,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.001
+  },
+  {
+   "id": "G4",
+   "hard": false,
+   "count": "1-1",
+   "level": "hs",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.971,
+     "arg": 0.029,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.094
+  },
+  {
+   "id": "H1",
+   "hard": false,
+   "count": "2-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.829,
+     "arg": 0.171,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.207
+  },
+  {
+   "id": "H2",
+   "hard": false,
+   "count": "0-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.894,
+     "arg": 0.106,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.852,
+     "arg": 0.148,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.014
+  },
+  {
+   "id": "H3",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.91,
+     "arg": 0.09,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.762,
+     "arg": 0.238,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.091
+  },
+  {
+   "id": "H4",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.497,
+     "arg": 0.503,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-in"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.132,
+     "arg": 0.868,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.224
+  },
+  {
+   "id": "I1",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.854,
+     "arg": 0.146,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.959,
+     "arg": 0.041,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.075
+  },
+  {
+   "id": "I2",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.498,
+     "arg": 0.502,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.242,
+     "arg": 0.758,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.15
+  },
+  {
+   "id": "I3",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.993,
+     "arg": 0.0,
+     "not": 0.007
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.071
+  },
+  {
+   "id": "I4",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.774,
+     "arg": 0.226,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.846,
+     "arg": 0.042,
+     "not": 0.111
+    },
+    "passed": false,
+    "fails": [
+     "not"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.073
+  },
+  {
+   "id": "J1",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.511,
+     "arg": 0.489,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.016
+  },
+  {
+   "id": "J2",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.045
+  },
+  {
+   "id": "J3",
+   "hard": false,
+   "count": "1-1",
+   "level": "hs",
+   "v13": {
+    "shares": {
+     "acc": 0.995,
+     "arg": 0.005,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "CB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.951,
+     "arg": 0.049,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curveball",
+    "top_call": [
+     "Curveball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.004
+  },
+  {
+   "id": "J4",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.983,
+     "arg": 0.017,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.035
+  },
+  {
+   "id": "J5",
+   "hard": true,
+   "count": "3-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.35
+  },
+  {
+   "id": "J7",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 0.806,
+     "arg": 0.194,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 0.326,
+     "arg": 0.674,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "acc"
+    ],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.149
+  },
+  {
+   "id": "J6",
+   "hard": true,
+   "count": "3-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "arm"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.147
+  },
+  {
+   "id": "S1f",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "floor"
+    ],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.064
+  },
+  {
+   "id": "S1n",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.056
+  },
+  {
+   "id": "S2f",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.073
+  },
+  {
+   "id": "S2n",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.073
+  },
+  {
+   "id": "S3f",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Cutter",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.088
+  },
+  {
+   "id": "S3n",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Cutter",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": true,
+   "pitch_tv": 0.051
+  },
+  {
+   "id": "S4f",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.028
+  },
+  {
+   "id": "S4n",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": false,
+   "same_top_class": false,
+   "pitch_tv": 0.034
+  },
+  {
+   "id": "S5f",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curve",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curve",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.117
+  },
+  {
+   "id": "S5n",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curve",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curve",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.12
+  },
+  {
+   "id": "S6f",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "floor"
+    ],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.112
+  },
+  {
+   "id": "S6n",
+   "hard": false,
+   "count": "1-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.099
+  },
+  {
+   "id": "S7f",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "floor"
+    ],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.23
+  },
+  {
+   "id": "S7n",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.224
+  },
+  {
+   "id": "S9f",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curve",
+    "top_call": [
+     "Cutter",
+     "FC",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curve",
+    "top_call": [
+     "Cutter",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.101
+  },
+  {
+   "id": "S9n",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curve",
+    "top_call": [
+     "Cutter",
+     "FC",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curve",
+    "top_call": [
+     "Cutter",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.097
+  },
+  {
+   "id": "N2f",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Changeup",
+     "CH",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "ceiling"
+    ],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.147
+  },
+  {
+   "id": "N2n",
+   "hard": false,
+   "count": "0-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Curve",
+     "CB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.043
+  },
+  {
+   "id": "P1",
+   "hard": false,
+   "count": "1-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "up"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.084
+  },
+  {
+   "id": "P2",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.03
+  },
+  {
+   "id": "P2p",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.082
+  },
+  {
+   "id": "P3",
+   "hard": false,
+   "count": "1-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Cutter",
+    "top_call": [
+     "Cutter",
+     "FC",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "floor"
+    ],
+    "top_pitch": "Cutter",
+    "top_call": [
+     "Cutter",
+     "down"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.08
+  },
+  {
+   "id": "P4",
+   "hard": false,
+   "count": "0-0",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Curve",
+     "CB",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Fastball",
+    "top_call": [
+     "Fastball",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.153
+  },
+  {
+   "id": "P5",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Fastball",
+     "FB",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Changeup",
+    "top_call": [
+     "Changeup",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.163
+  },
+  {
+   "id": "P6",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "SL",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Slider",
+    "top_call": [
+     "Slider",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.06
+  },
+  {
+   "id": "P7",
+   "hard": false,
+   "count": "1-1",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "middle"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": false,
+    "fails": [
+     "ceiling"
+    ],
+    "top_pitch": "Sinker",
+    "top_call": [
+     "Sinker",
+     "glove"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.041
+  },
+  {
+   "id": "P8",
+   "hard": false,
+   "count": "1-2",
+   "level": "college_d3",
+   "v13": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "top_pitch": "Curve",
+    "top_call": [
+     "Sinker",
+     "SI",
+     "down-away"
+    ]
+   },
+   "proto": {
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "passed": true,
+    "fails": [],
+    "top_pitch": "Curve",
+    "top_call": [
+     "Sinker",
+     "down-away"
+    ],
+    "conv": true
+   },
+   "same_top_pitch": true,
+   "same_top_class": true,
+   "pitch_tv": 0.117
+  }
+ ]
+}

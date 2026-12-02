@@ -1,0 +1,132 @@
+{
+ "about": "POST-HOC, NOT PRE-REGISTERED: S4 method at 0-0 only (breaking CB/SL vs FB, strike = not a ball, pitcher random intercept + batter side, game-clustered SE). Fit <= 2024, check 2025.",
+ "rule": "2025 CI excludes 0 on the negative side -> Group 3, else Group 2 (Drew)",
+ "clearly_negative_levels": [
+  "MLB",
+  "AAA",
+  "A",
+  "HS"
+ ],
+ "results": [
+  {
+   "level": "MLB",
+   "count": "0-0",
+   "fit": {
+    "effect": -0.13221686589576337,
+    "se": 0.00449273765768404,
+    "lo": -0.1410226317048241,
+    "hi": -0.12341110008670265,
+    "p": 2.3364620402307515e-190,
+    "n": 664977,
+    "events": 410612,
+    "raw_strike_fb": 0.6276197977493504,
+    "raw_strike_breaking": 0.5974124912054277,
+    "n_breaking": 223149
+   },
+   "confirm": {
+    "effect": -0.1494893833987979,
+    "se": 0.008618965093266009,
+    "lo": -0.16638255498159926,
+    "hi": -0.1325962118159965,
+    "p": 2.180498568045168e-67,
+    "n": 166175,
+    "events": 103702,
+    "raw_strike_fb": 0.6360456536986601,
+    "raw_strike_breaking": 0.6007057738686339,
+    "n_breaking": 56392
+   },
+   "clearly_negative_2025": true,
+   "group": 3
+  },
+  {
+   "level": "AAA",
+   "count": "0-0",
+   "fit": {
+    "effect": -0.16773192359126424,
+    "se": 0.006474904790486202,
+    "lo": -0.1804227369806172,
+    "hi": -0.15504111020191128,
+    "p": 5.8609550607567055e-148,
+    "n": 312039,
+    "events": 180457,
+    "raw_strike_fb": 0.5912064528187948,
+    "raw_strike_breaking": 0.5522991507554215,
+    "n_breaking": 103386
+   },
+   "confirm": {
+    "effect": -0.14789747186118046,
+    "se": 0.008960405910208056,
+    "lo": -0.16545986744518826,
+    "hi": -0.13033507627717267,
+    "p": 3.340245842531093e-61,
+    "n": 154250,
+    "events": 90538,
+    "raw_strike_fb": 0.5987945054620899,
+    "raw_strike_breaking": 0.5640449865839502,
+    "n_breaking": 52549
+   },
+   "clearly_negative_2025": true,
+   "group": 3
+  },
+  {
+   "level": "A",
+   "count": "0-0",
+   "fit": {
+    "effect": -0.2433344509337281,
+    "se": 0.009610441727386327,
+    "lo": -0.2621709167194053,
+    "hi": -0.22449798514805092,
+    "p": 1.9337490379738804e-141,
+    "n": 144918,
+    "events": 83563,
+    "raw_strike_fb": 0.5935381811992511,
+    "raw_strike_breaking": 0.5391105486356269,
+    "n_breaking": 45039
+   },
+   "confirm": {
+    "effect": -0.1721907509442437,
+    "se": 0.01974587633519257,
+    "lo": -0.21089266856122113,
+    "hi": -0.13348883332726624,
+    "p": 2.773681685525904e-18,
+    "n": 38954,
+    "events": 22560,
+    "raw_strike_fb": 0.5904789424257748,
+    "raw_strike_breaking": 0.5512957046503373,
+    "n_breaking": 11268
+   },
+   "clearly_negative_2025": true,
+   "group": 3
+  },
+  {
+   "level": "HS",
+   "count": "0-0",
+   "fit": {
+    "effect": -0.24493795530270585,
+    "se": 0.005385385023583232,
+    "lo": -0.255493309948929,
+    "hi": -0.2343826006564827,
+    "p": 0.0,
+    "n": 691508,
+    "events": 377843,
+    "raw_strike_fb": 0.557772817605284,
+    "raw_strike_breaking": 0.5031936460329363,
+    "n_breaking": 144036
+   },
+   "confirm": {
+    "effect": -0.20912292025230117,
+    "se": 0.009199359087059605,
+    "lo": -0.227153664062938,
+    "hi": -0.19109217644166435,
+    "p": 2.14609236602204e-114,
+    "n": 203589,
+    "events": 111047,
+    "raw_strike_fb": 0.5564807924247479,
+    "raw_strike_breaking": 0.5093999538909731,
+    "n_breaking": 47713
+   },
+   "clearly_negative_2025": true,
+   "group": 3
+  }
+ ]
+}
