@@ -1,0 +1,87 @@
+{
+ "name": "b1_hs_outcome",
+ "written": "2026-12-02 13:53:27",
+ "script_commit": "91898878ef2d85f45fa005077ce11beacb58c0a7+dirty(hitter_data)",
+ "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_hs_outcome.py run",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/hs/hs.sqlite3",
+   "kind": "file",
+   "bytes": 1028370432,
+   "sha256": "fe455187c9e7da4970d596d2aee203e14a9ee93a621f5dc53f473101ca112f9d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2022.parquet",
+   "kind": "file",
+   "bytes": 11745563,
+   "sha256": "753e7074921a4cf12ea2a7dec8281b20121a4adf45863b1ad534a6c1fe4d684e"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2023.parquet",
+   "kind": "file",
+   "bytes": 12063816,
+   "sha256": "d0f6de0fd8cb0a49919abbc59a62d333643bbca922be6f0440991cbed4f45b08"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2024.parquet",
+   "kind": "file",
+   "bytes": 11633588,
+   "sha256": "be7373857834dd942870955919142874e0b33f7ca3c3e480e2d838ff32e6f082"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2025.parquet",
+   "kind": "file",
+   "bytes": 10484665,
+   "sha256": "b34e5cf269239fe006a4d859dd7e470ff542c3a841ec9f937adef59f3f24ec48"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/p13/score_tip/tables_core_nopv.npz",
+   "kind": "file",
+   "bytes": 305750,
+   "sha256": "594a2d66418ab99e26f9f80f881a4dd9dfd19efe9deba10007361cb681643ccf"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/hs_hanger_cv_v3/a2/count_v13core_s2024_v5b.json",
+   "kind": "file",
+   "bytes": 132715,
+   "sha256": "0046e21b9dc810b2ec4278fd6c680975b43ff7dc7e48e37fd37460b291b35117"
+  }
+ ],
+ "seasons": {
+  "fit_final": [
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "holdout": [
+   2025
+  ],
+  "loso": [
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "row_counts": {
+  "2022": 923681,
+  "2023": 940043,
+  "2024": 905224,
+  "2025": 815375
+ },
+ "seeds": {
+  "panel": 20261202,
+  "bootstrap": 20261202,
+  "B": 1000
+ },
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/hs_outcome_v14.json",
+   "bytes": 63931,
+   "sha256": "4122e9c49b3a402a68e538116929defa9a3a5b5b8d1d1685b7fe56c2b265c0db"
+  }
+ ],
+ "never_2026": true,
+ "extra": {}
+}
