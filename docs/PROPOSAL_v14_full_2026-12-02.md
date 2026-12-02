@@ -170,6 +170,8 @@ real at that level.
 
 Tested and not adding: "spin mirroring" by itself. Research found it isn't the deciding factor in a sequence.
 
+**Every hard rule and judgment call checked against research:** `REVIEW_v14_logic_calls_2026-12-02.md` (✅ backed / ❌ not backed / 🔍 review), with seven new logic calls to test. All nine sequencing ideas above are in (Drew, Dec 2).
+
 **Levels differ, and the data sets how much.** One model doesn't mean one-size-fits-all. Each level gets its own
 numbers, so:
 - **HS:**
