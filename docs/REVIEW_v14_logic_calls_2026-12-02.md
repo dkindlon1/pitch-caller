@@ -119,3 +119,27 @@ So 41% of calls go to a corner, almost all down-away.
    only when it clearly beats the broad target for this pitcher's command and today's landing.
 3. **The coach can still pick an exact spot** any time.
 4. **The screen and watch show the target as an area,** sized to his command, not a dot.
+
+## What our data said (desktop B5 to B7, Dec 2, pre-registered, confirmed on 2025)
+Source: `REPORT_v14_desktop_data_2026-12-02.md`, `fits/v14/prereg_results_v14.json`. 36 of 65 test × level cells
+confirmed.
+
+| Item | Data verdict | V1.4 |
+|---|---|---|
+| Doubling up (same pitch twice) | **Confirmed:** more whiffs, every level with pitch types | V1.3's hand-set repetition penalty points the wrong way → replaced by the measured effect |
+| Second fastball in a row | **Confirmed:** more whiffs than a fastball after off-speed | Speed-change direction measured, not assumed |
+| Breaking balls vs fastball for strikes | **Confirmed:** breaking balls land for strikes less often at 0-0, 2-0, 2-1, 3-1 (pooled). 3-0 is the get-me-over exception. | The ranked list defaults to the fastball; Drew's 3-0 rule handles the exception |
+| Late on the fastball | **Confirmed at MLB and HS:** staying hard beats going soft for whiffs | The read leans hard by the measured amount; what's working today can still override (Drew's "next factors") |
+| Front / back door | **Confirmed:** big effect on called strikes (needs location → borrowed into HS / college) | S5 comes back as a measured effect |
+| Away from the side he just hit hard | **Confirmed** (MLB, minors) | Measured; borrowed into HS / college |
+| Go back to the pitch he whiffed on | **Confirmed** (partly his own weakness on it) | Measured |
+| Runner on 3rd, < 2 outs | **Confirmed:** a K / popup saves 0.2–0.3 runs over a ground-ball out | Backs removing the R3 ground-ball credit |
+| 2-2 attack vs chase | **Confirmed:** out of the zone at 2-2 costs 0.03–0.06 runs vs in the zone, more at lower levels (MLB / AAA / A) | **Drew's original "attack the zone at 2-2" instinct is backed by our data**, more so at lower levels. It stays soft, but the data leans toward attacking, strongest at HS (borrowed: HS has no location) |
+| Count path | **Confirmed:** MLB hitters from 0-2 swing more at 3-2; HS hitters the opposite | Measured per level |
+| 0-2 HBP | **Confirmed** at MLB / AAA | Priced |
+| Crossover, third time × best hitters, chase above vs below, most college tests | **Not confirmed** | Not added. Hitter chase zones wait for real hitter history. |
+| Hitter guessing sharpness (B6) | **Not identifiable** from this data (pitcher selection drives the estimates) | A stated prior, set from real usage, the sims and the real-data replay; reported as such |
+| Wild pitches (B3) | MLB: in the dirt ≈ 60× the lower zone; catcher ×2 on passed balls. HS: neither measurable. | Borrowed shape into HS, shrunk; college uses the catcher effect |
+| Levels (B7) | Count patterns for swings and called strikes differ by level and borrow almost nothing | Each level keeps its own count model (Drew's point) |
+| Miss spread (B7, inferred, upper bound) | ~1 SD ≈ 7–9 × 9–10 in at MLB, wider in the minors; command tier changes it by only 0.3–1.3 in | Strong support for broad targets: exact-corner aiming is rarely realistic |
+| Landed so far today | Strong at 2-0 / 3-1 (−6 to −9 points of ball rate); the 3-0 off-speed slopes are noisy | Drew's 3-0 rule uses today's strike counts for "how sure", with 3-0 pooled with the other hitter's counts (Claude's engineering call) |
