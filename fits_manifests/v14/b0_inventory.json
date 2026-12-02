@@ -1,0 +1,61 @@
+{
+ "name": "b0_inventory",
+ "written": "2026-12-02 13:31:15",
+ "script_commit": "686fa3166b1c953472d18a988ed0125be6c30bee+dirty(hitter_data)",
+ "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_inventory.py",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast",
+   "kind": "dir",
+   "files": 5806,
+   "sha256": "9d64e276dc397b27b41893715b73bf43d0685b2b1441d1778cebdc5051e492f0"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statsapi",
+   "kind": "dir",
+   "files": 2852,
+   "sha256": "eddf991014abfccc3b4c7e5003d2e85bd954b7f11170f6429bf7cef6ced128a8"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/college/college.sqlite3",
+   "kind": "file",
+   "bytes": 13794091008,
+   "sha256": "d024baf8258f9d09aecd307f56a30391a4bf5b4f4baba1fdc6b12137a68d2de8"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/hs/hs.sqlite3",
+   "kind": "file",
+   "bytes": 1028370432,
+   "sha256": "fe455187c9e7da4970d596d2aee203e14a9ee93a621f5dc53f473101ca112f9d"
+  }
+ ],
+ "seasons": {
+  "all": "every season < 2026"
+ },
+ "row_counts": {
+  "Statcast MLB": 12403464,
+  "Statcast AAA": 2008623,
+  "Statcast A": 926816,
+  "MLB Stats API (MiLB) AAA": 16103885,
+  "MLB Stats API (MiLB) AA": 10616258,
+  "MLB Stats API (MiLB) A+": 8649774,
+  "MLB Stats API (MiLB) A": 8736162,
+  "MLB Stats API (MiLB) ROK": 8269685,
+  "College play-by-play D1": 15581985,
+  "College play-by-play D2": 4766994,
+  "College play-by-play D3": 1768669,
+  "HS / travel (Perfect Game)": 3758008
+ },
+ "seeds": {},
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/inventory_v14.json",
+   "bytes": 101410,
+   "sha256": "2d7135777ce4054df9f8345aae6c485203aa91d8c79520176f98879b60842ddd"
+  }
+ ],
+ "never_2026": true,
+ "extra": {
+  "note": "statcast/statsapi dirs hashed file by file; 2026 directories/files skipped unread"
+ }
+}

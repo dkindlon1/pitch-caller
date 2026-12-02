@@ -1,0 +1,333 @@
+{
+ "name": "v14_cache",
+ "written": "2026-12-02 13:34:56",
+ "script_commit": "686fa3166b1c953472d18a988ed0125be6c30bee+dirty(hitter_data)",
+ "command": "python.exe -c",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/hs/hs.sqlite3",
+   "kind": "file",
+   "bytes": 1028370432,
+   "sha256": "fe455187c9e7da4970d596d2aee203e14a9ee93a621f5dc53f473101ca112f9d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/college/college.sqlite3",
+   "kind": "file",
+   "bytes": 13794091008,
+   "sha256": "d024baf8258f9d09aecd307f56a30391a4bf5b4f4baba1fdc6b12137a68d2de8"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/MLB/2021",
+   "kind": "dir",
+   "files": 205,
+   "sha256": "3e9bff4651c2c7717289dcf6a43063b2410bee32bbf910a440e6f5d094d95386"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/MLB/2022",
+   "kind": "dir",
+   "files": 205,
+   "sha256": "c56a313de6ec0ac920ddce6660554083dc7d79702f4d95a929b3f6236846e8f2"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/MLB/2023",
+   "kind": "dir",
+   "files": 205,
+   "sha256": "a57b8c7da307575faa0cc11e6d7f1dd87b2124c1a4335fefa59f1873a0fd2f74"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/MLB/2024",
+   "kind": "dir",
+   "files": 205,
+   "sha256": "47fa9a0c8f3677f619f9c8d57292c5e1ed84bbc1f84d759ef921f5cc931e589b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/MLB/2025",
+   "kind": "dir",
+   "files": 205,
+   "sha256": "0a4c526468660157a78a9376aa5e3c6176b8d8b57e921175e89dcb4d7d359378"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/AAA/2023",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "7380c0ce8719b3733a91181e3a7aa42c9887c23b37e6ac9b05686a25210c7abd"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/AAA/2024",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "c9d1807d09089d40c9749685f788574561ada79253a72e82d82cb40ca7f10429"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/AAA/2025",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "d96983cb6992fa8b2fa08e7df1f495b0dad71df10d972f4198bf9e1458d3bbca"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/A/2021",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "8b43ca53d57476e55f7553de15fce391dc3757b5272bb1545ac97cf717dff8ba"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/A/2022",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "ccace55776c3f17b8333275bef8e7a6c0618a79b04ea8b7771bd7f021ead3db3"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/A/2023",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "d023ecabcce04fbd958b1eec5f8e44bca6df2380cf9df5db885bcc0dae2c635a"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/A/2024",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "a116997c1c7e37c2b3247b56c3e90c4fcf150f361cdc6fe807ffa455a4015fee"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/statcast/A/2025",
+   "kind": "dir",
+   "files": 188,
+   "sha256": "a0b213a643c1338b6ad8bdf904a2c472bf65adc2a5844ac639723299eafab8bd"
+  }
+ ],
+ "seasons": {
+  "hs": [
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "college": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "statcast": {
+   "MLB": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "AAA": [
+    2023,
+    2024,
+    2025
+   ],
+   "A": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  }
+ },
+ "row_counts": {
+  "hs_2022": 923681,
+  "hs_2023": 940043,
+  "hs_2024": 905224,
+  "hs_2025": 815375,
+  "college_D1_2021": 1376279,
+  "college_D1_2022": 1722109,
+  "college_D1_2023": 1792726,
+  "college_D1_2024": 1804377,
+  "college_D1_2025": 1870087,
+  "college_D2_2021": 450336,
+  "college_D2_2022": 638071,
+  "college_D2_2023": 609784,
+  "college_D2_2024": 627629,
+  "college_D2_2025": 561020,
+  "college_D3_2021": 178221,
+  "college_D3_2022": 249396,
+  "college_D3_2023": 211560,
+  "college_D3_2024": 223163,
+  "college_D3_2025": 204341,
+  "sc_MLB_2021": 712320,
+  "sc_MLB_2022": 710210,
+  "sc_MLB_2023": 720684,
+  "sc_MLB_2024": 711899,
+  "sc_MLB_2025": 712528,
+  "sc_AAA_2023": 687351,
+  "sc_AAA_2024": 662133,
+  "sc_AAA_2025": 659139,
+  "sc_A_2021": 173901,
+  "sc_A_2022": 181593,
+  "sc_A_2023": 192847,
+  "sc_A_2024": 188527,
+  "sc_A_2025": 189948
+ },
+ "seeds": {},
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2022.parquet",
+   "bytes": 11745563,
+   "sha256": "753e7074921a4cf12ea2a7dec8281b20121a4adf45863b1ad534a6c1fe4d684e"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2023.parquet",
+   "bytes": 12063816,
+   "sha256": "d0f6de0fd8cb0a49919abbc59a62d333643bbca922be6f0440991cbed4f45b08"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2024.parquet",
+   "bytes": 11633588,
+   "sha256": "be7373857834dd942870955919142874e0b33f7ca3c3e480e2d838ff32e6f082"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2025.parquet",
+   "bytes": 10484665,
+   "sha256": "b34e5cf269239fe006a4d859dd7e470ff542c3a841ec9f937adef59f3f24ec48"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2021.parquet",
+   "bytes": 6299848,
+   "sha256": "8278de6bedbaae4b4a01b31f2b4fc12bf4d57b029164662e2b7efe450cf727af"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2022.parquet",
+   "bytes": 7925943,
+   "sha256": "81574df1aa5293ff88a0b1c7f769f7684ffc630922d646c8da1e6ebbda1ae0e7"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2023.parquet",
+   "bytes": 8062699,
+   "sha256": "aab00ffcb16b77916fdaf2e7b83913d0da237208235f5c0f27de8ef1d7e33520"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2024.parquet",
+   "bytes": 8079612,
+   "sha256": "11877e113a6a3027c813ea2a6abe110f16a675826c539a88776292eb7946292b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2025.parquet",
+   "bytes": 8469988,
+   "sha256": "fe8af5ea000cceff87cf4fa500303db5321adc6f1b9563ce40b239162720a1c1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2021.parquet",
+   "bytes": 2027350,
+   "sha256": "43833472b3f0040532fa0b4b49e8e87e0edc98c04d9c44bc1e60b93f8fd043e1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2022.parquet",
+   "bytes": 2922021,
+   "sha256": "ce065ae31e9ccb4066ac5eac47a5c0433bf560f2836220ec5902aa7fbb761e28"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2023.parquet",
+   "bytes": 2782445,
+   "sha256": "07b6a15b2edc5a9a093e772802f3905214359aaaf4e87f1662f0267afc19573f"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2024.parquet",
+   "bytes": 2904061,
+   "sha256": "e38df8919c54682f6fea991750d024980d3db390ac14f67c43d06a9a332921e9"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2025.parquet",
+   "bytes": 2593929,
+   "sha256": "c0158ae65315b5bb0d28a87f0a326ba3a0f6bc0d73e850348130a801ef463754"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2021.parquet",
+   "bytes": 784360,
+   "sha256": "43b7a0036737423fa1899043d327fc3efbce0d93e9e0b17425c6fe218e551918"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2022.parquet",
+   "bytes": 1176882,
+   "sha256": "7ede45865d60828354f81c707fb1a09383b59137514675ca1cbbb573558ec76d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2023.parquet",
+   "bytes": 993337,
+   "sha256": "d626b2438e75f6dcd8acf2250b8dedfcf33ff42c85a041d5590648b659cfa4b2"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2024.parquet",
+   "bytes": 1027329,
+   "sha256": "54d463a6c0766f57eae8e2a04a2314826a998b1fee3fd7882997363e8f02cc6a"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2025.parquet",
+   "bytes": 955106,
+   "sha256": "499fffce2104c657ceca0cd47032677f09ec22f7fd9a5de12266338cf918f4cd"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2021.parquet",
+   "bytes": 37453230,
+   "sha256": "4ac7c2d414ecedc1461665477517f10eaa8cdff7dad899b22895fb2d51135a06"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2022.parquet",
+   "bytes": 36459228,
+   "sha256": "41df64e747dc620293ba8a8fe50c9f6814cb2cf66b013bf50ccfcf6adf1c52fe"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2023.parquet",
+   "bytes": 40000498,
+   "sha256": "a20abde052bd36fe3153e3ffcf03a583fcccf459c6dd4b3884f2835698f8cc19"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2024.parquet",
+   "bytes": 43730255,
+   "sha256": "248607d1a63dae439f16a704e88393496cb58eaab50b447f50404be771c74c82"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2025.parquet",
+   "bytes": 45181591,
+   "sha256": "5408cf53880d8373137ebabbfa5433ebf8a62c80313680316295f6ee38665932"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2023.parquet",
+   "bytes": 29573412,
+   "sha256": "7c5043ecf31910377f7d59ca0abdf92e8044cbc8340b0f9c2327573710b4d957"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2024.parquet",
+   "bytes": 28980180,
+   "sha256": "956d429fcc57728d22e26f2b81cc6fac566980b606868af2e507367cdd31f7ed"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2025.parquet",
+   "bytes": 28675682,
+   "sha256": "688a0042d96dda2ca1534732455c747a3d4a45bbedd878481ec6bc35328a7ea9"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2021.parquet",
+   "bytes": 7364811,
+   "sha256": "addc62300dd5aed358142189793873a82b45b1bdf2e092240ba119d7310e50d0"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2022.parquet",
+   "bytes": 7703512,
+   "sha256": "3e7bd13b8f9e92a8e9192c2ab69a01accd2d3398766f3d87719d77c1a35e7120"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2023.parquet",
+   "bytes": 7823502,
+   "sha256": "342e0d78b065da4613c6b382d61639bc39e0e0634cdba1fcc927dffa8bfe687b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2024.parquet",
+   "bytes": 8058655,
+   "sha256": "d35a9c30884e30c2d8136899aff4e866bff8e41b6d7cc0920e4d9fa03e2cf047"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2025.parquet",
+   "bytes": 8064709,
+   "sha256": "694ee1e4b038a3b045f0e993de2e6ab6bc2ddd1ffa6e4c6f64d9575542edb49e"
+  }
+ ],
+ "never_2026": true,
+ "extra": {}
+}
