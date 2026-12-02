@@ -23,7 +23,8 @@
   "cliffs": 23,
   "cliff_worst_move": 0.5018,
   "hard_rules": true,
-  "well_formed": true
+  "well_formed": true,
+  "note": "Measured Dec 2 with the earlier limits (tap move 30 pts, top call 80%). Drew set 15 pts / 60% the same day; not re-run (Drew: keep results already back). Any tap over 30 is also over 15, so V1.3 can only fail more under the new limits."
  },
  "G4": {
   "sheet": "v14/g4/sheet_f799d0a.json",

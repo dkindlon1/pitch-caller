@@ -29,8 +29,8 @@ os.chdir(ROOT)
 import scenarios as R  # noqa: E402
 
 TOL_MONO = 0.02     # P1: a share may dip by at most 2 points when one more strike lands (numerical slack)
-TAP_TV = 0.30       # P2: one read moves at most 30 points of the call mix
-TAP_TOP = 0.80      # P2: and no single call reaches 80% after one read (unless it was already 60%+ before)
+TAP_TV = 0.15       # P2: one read moves at most 15 points of the call mix (Drew, Dec 2)
+TAP_TOP = 0.60      # P2: and no single call reaches 60% after one read (unless it was already there) (Drew, Dec 2)
 CLIFF_TV = 0.20     # P3: a one-step nudge moves at most 20 points of the call mix
 QUICK = "--quick" in ARGS
 WORKERS = int(ARGS[ARGS.index("--workers") + 1]) if "--workers" in ARGS else max(1, (os.cpu_count() or 2) - 0)
@@ -197,7 +197,7 @@ def main():
         j = tv(ref, m)
         worst_tv = max(worst_tv, j)
         (tk, tvv), (rk, rv) = top(m), top(ref)
-        scripted = tvv >= TAP_TOP and rv < 0.60
+        scripted = tvv >= TAP_TOP and rv < TAP_TOP
         if j > TAP_TV or scripted:
             tv_bad.append(dict(tap=t, arsenal=a, level=lv, count=f"{b}-{k}", move=round(j, 3), scripted=scripted,
                                before=[rk, round(rv, 3)], after=[tk, round(tvv, 3)]))
