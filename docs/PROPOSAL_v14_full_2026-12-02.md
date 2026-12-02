@@ -9,8 +9,40 @@
 - Hold V1.3; nothing ships until V1.4.
 - Hard rules stay hard; soft rules become tradeable.
 - The HS / travel 72% fastball rule at 2-0 / 3-1 goes to the data. It is no longer forced.
-- A hitter read the data can't measure moves a call's odds at most 2×.
+- A hitter read the data can't measure moves a call's odds at most 2×; one tap moves the mix ≤ 15 points and never makes a call 60%+ alone (Dec 2).
 - Graded rows are a test only, never used to size anything. A new blind set is held out.
+
+## Drew's go (Dec 2, 13:08) and his answers to the review
+
+**GO: build now.** The legal check on data terms happens before launch, not before building. The 10 amendments in
+`REVIEW_v14_plan_2026-12-02.md` are accepted.
+
+1. **Split:** the V1.4 core ships first; each add-on ships on its own once proven.
+2. **HS calls vs real HS usage:** trust the model. Anything more than ~15 points off real usage comes to Drew with the
+   reason.
+   - **Think of the arsenal as a ranked list:** his most confident, most consistent strike pitch *today*.
+   - At 2-0 / 3-0 that is usually the fastball, but not by default. If the slider is landing well today and the fastball
+     isn't, the slider can be the hitter's-count pitch.
+   - Checked by a property test (below).
+3. **One tap:** 30 points is too big. **Set (Claude, Drew can change it):**
+   - one tap moves the call mix at most **15 points**;
+   - it never makes a call **60%+** on its own, unless the call was already there;
+   - a read the data can't measure moves a call's odds at most 2×.
+4. **G7:** V1.4 must beat both V1.3 and what real pitchers threw.
+5. **G4 labels:**
+   - a fresh, independent reviewer with no stake in the plan labels all 198 calls (logical? statistically sound?);
+   - unclear calls are decided from Drew's past graded calls, then from research;
+   - only what's still unresolved goes to Drew.
+6. **PitchIQ logs: not needed now.**
+   - **The location goal:** aim at the middle or a broad area and miss off of it, instead of chasing exact spots.
+   - Exact spots stay available when they're clearly worth it.
+7. **New stored data** (hitter history, the "careful" toggle, the feel tap, delivery time) moves to later releases. The
+   core needs no database changes.
+8. **When:** as soon as possible.
+9. **Hit hard to one side:** the data decides.
+
+**New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
+than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 
 ---
 
