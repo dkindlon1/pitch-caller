@@ -122,6 +122,37 @@ The why line is built from the actual difference between the chosen call and the
 No guessed explanations, and it never says a read mattered when the math didn't use it. This fixes the audit's
 "inaccurate why line" problem.
 
+### Nothing built so far is thrown away: where each baseball idea lives (Drew, Dec 2)
+
+The four parts are the same ingredients V1.3 already has, organized so each can be tested on its own and nothing can
+overwrite the math afterwards. A pitching coach already thinks in these four steps: the scouting report, what he's seen
+today, the call, and why.
+
+| Ingredient (already in V1.3) | Where it lives in V1.4 | What changes |
+|---|---|---|
+| **Tunneling:** the ball's flight is simulated; two pitches score high when they look alike at the hitter's decision point (175 ms before the plate) and split after it, and lose credit when the release point differs | A: it changes the next pitch's whiff and chase odds | Its effect sizes were fit on MLB data. The tunnel score's own weights (0.6 / 0.4 and the inch scales) are hand-set: V1.4 fits them, and fits the effect per level. |
+| **Perceived speed and timing:** speed gaps between pitches, his timing | A, with B for today's timing taps | Refit per level; taps become evidence (2B) |
+| **Eye level:** changing heights pitch to pitch | A | Refit per level |
+| **Repetition:** the same pitch, or the same pitch to the same spot, gets easier to hit | A | The repeat effects are hand-set now; V1.4 fits them |
+| **Familiarity:** times through the order, what he's seen today | A (familiarity), B (today's sightings) | Prior weight fit from real hitter behavior |
+| **Pitch physics:** shape (ride, run, sweep, depth), velocity, slot and release, movement by level | A | Refit with pitcher control |
+| **What's working today:** landing, command, a pitch that's on | B, feeding A | Smooth estimates with error bars instead of thresholds and bonuses |
+| **Sequencing and setups:** fastball up then curve down; in then away; steal strike one; climb the ladder | C: the at-bat is solved as a whole, so a pitch that makes the next one better (by tunneling, eye level, timing) is valued for that | Today these sit half in the fitted terms above and half as flat setup credits. V1.4 lets the fitted terms carry them, measures each setup on real data, and keeps any it can't measure as a small priced term (≤ 2×) with Drew's sign-off. |
+| **The guessing game:** what he's sitting on | C | The hitter's guessing sharpness is fit per level instead of hand-set |
+| **Matchup memory:** what he did against this pitch earlier today | A / B | Kept (already fitted) |
+
+**Levels differ, and the data sets how much.** One model doesn't mean one-size-fits-all. Each level gets its own
+numbers, so:
+- **HS:**
+  - balls and walks cost more, because the fitted count values are steeper;
+  - landing the pitch matters most;
+  - hitters punish predictability less, so the engine leans harder on its best strike pitch.
+- **College and MLB:**
+  - hitters adapt more, so sequencing, tunneling and mixing earn more.
+
+These differences come out of each level's own data. They are not hand-set. If Drew sees a level difference the data
+doesn't show, it comes back to him with the numbers.
+
 ## 3. Every rule: what happens to it
 
 **Hard rules (limits inside the solve; never broken):**
