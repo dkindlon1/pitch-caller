@@ -41,6 +41,17 @@
 8. **When:** as soon as possible.
 9. **Hit hard to one side:** the data decides.
 
+**Drew's ruling on the B1 stop (Dec 2, 16:11):**
+- The model may use a curveball or slider at 3-0 on a given day, but only when today's evidence **clearly shows** it
+  landing for strikes better than the fastball.
+- **Engine form (no cliff):** the 3-0 off-speed lean scales with how sure we are that the pitch's strike rate today beats
+  the fastball's.
+  - none at 50% sure;
+  - full at 80%+ sure;
+  - smooth in between.
+- On top of that: the adaptive hitter, and the 15-point band (below ~80% fastballs at 3-0 goes to Drew).
+- Velocity-today stays out of the HS model for now.
+
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 
