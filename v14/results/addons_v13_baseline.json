@@ -1,0 +1,296 @@
+{
+ "states": 288,
+ "configs": {
+  "no_floors": {
+   "read": {
+    "n": 90,
+    "avg_move": 0.132,
+    "moved_over_10pts": 39,
+    "top_call_changed": 22,
+    "worst_move": 0.653,
+    "avg_fastball_added": 0.127
+   },
+   "read|college_d3": {
+    "n": 45,
+    "avg_move": 0.023,
+    "moved_over_10pts": 4,
+    "top_call_changed": 2,
+    "worst_move": 0.302,
+    "avg_fastball_added": 0.023
+   },
+   "read|hs": {
+    "n": 45,
+    "avg_move": 0.242,
+    "moved_over_10pts": 35,
+    "top_call_changed": 20,
+    "worst_move": 0.653,
+    "avg_fastball_added": 0.232
+   },
+   "sheet": {
+    "n": 198,
+    "avg_move": 0.109,
+    "moved_over_10pts": 58,
+    "top_call_changed": 42,
+    "worst_move": 0.837,
+    "avg_fastball_added": 0.106
+   },
+   "sheet|college_d1": {
+    "n": 66,
+    "avg_move": 0.021,
+    "moved_over_10pts": 6,
+    "top_call_changed": 2,
+    "worst_move": 0.224,
+    "avg_fastball_added": 0.021
+   },
+   "sheet|college_d3": {
+    "n": 66,
+    "avg_move": 0.02,
+    "moved_over_10pts": 6,
+    "top_call_changed": 1,
+    "worst_move": 0.216,
+    "avg_fastball_added": 0.02
+   },
+   "sheet|hs": {
+    "n": 66,
+    "avg_move": 0.287,
+    "moved_over_10pts": 46,
+    "top_call_changed": 39,
+    "worst_move": 0.837,
+    "avg_fastball_added": 0.278
+   }
+  },
+  "no_bonuses": {
+   "read": {
+    "n": 90,
+    "avg_move": 0.433,
+    "moved_over_10pts": 89,
+    "top_call_changed": 65,
+    "worst_move": 0.751,
+    "avg_fastball_added": 0.068
+   },
+   "read|college_d3": {
+    "n": 45,
+    "avg_move": 0.443,
+    "moved_over_10pts": 44,
+    "top_call_changed": 34,
+    "worst_move": 0.751,
+    "avg_fastball_added": 0.03
+   },
+   "read|hs": {
+    "n": 45,
+    "avg_move": 0.423,
+    "moved_over_10pts": 45,
+    "top_call_changed": 31,
+    "worst_move": 0.658,
+    "avg_fastball_added": 0.106
+   },
+   "sheet": {
+    "n": 198,
+    "avg_move": 0.042,
+    "moved_over_10pts": 30,
+    "top_call_changed": 21,
+    "worst_move": 0.339,
+    "avg_fastball_added": 0.002
+   },
+   "sheet|college_d1": {
+    "n": 66,
+    "avg_move": 0.041,
+    "moved_over_10pts": 10,
+    "top_call_changed": 7,
+    "worst_move": 0.326,
+    "avg_fastball_added": 0.003
+   },
+   "sheet|college_d3": {
+    "n": 66,
+    "avg_move": 0.041,
+    "moved_over_10pts": 10,
+    "top_call_changed": 7,
+    "worst_move": 0.339,
+    "avg_fastball_added": 0.002
+   },
+   "sheet|hs": {
+    "n": 66,
+    "avg_move": 0.044,
+    "moved_over_10pts": 10,
+    "top_call_changed": 7,
+    "worst_move": 0.308,
+    "avg_fastball_added": 0.001
+   }
+  },
+  "bonuses_uncapped": {
+   "read": {
+    "n": 90,
+    "avg_move": 0.225,
+    "moved_over_10pts": 55,
+    "top_call_changed": 14,
+    "worst_move": 0.739,
+    "avg_fastball_added": -0.08
+   },
+   "read|college_d3": {
+    "n": 45,
+    "avg_move": 0.242,
+    "moved_over_10pts": 27,
+    "top_call_changed": 6,
+    "worst_move": 0.739,
+    "avg_fastball_added": -0.078
+   },
+   "read|hs": {
+    "n": 45,
+    "avg_move": 0.207,
+    "moved_over_10pts": 28,
+    "top_call_changed": 8,
+    "worst_move": 0.552,
+    "avg_fastball_added": -0.083
+   },
+   "sheet": {
+    "n": 198,
+    "avg_move": 0.0,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.0,
+    "avg_fastball_added": 0.0
+   },
+   "sheet|college_d1": {
+    "n": 66,
+    "avg_move": 0.0,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.0,
+    "avg_fastball_added": 0.0
+   },
+   "sheet|college_d3": {
+    "n": 66,
+    "avg_move": 0.0,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.0,
+    "avg_fastball_added": 0.0
+   },
+   "sheet|hs": {
+    "n": 66,
+    "avg_move": 0.0,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.0,
+    "avg_fastball_added": 0.0
+   }
+  },
+  "no_tiebreak": {
+   "read": {
+    "n": 90,
+    "avg_move": 0.005,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.064,
+    "avg_fastball_added": 0.0
+   },
+   "read|college_d3": {
+    "n": 45,
+    "avg_move": 0.005,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.059,
+    "avg_fastball_added": 0.001
+   },
+   "read|hs": {
+    "n": 45,
+    "avg_move": 0.005,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.064,
+    "avg_fastball_added": -0.001
+   },
+   "sheet": {
+    "n": 198,
+    "avg_move": 0.003,
+    "moved_over_10pts": 0,
+    "top_call_changed": 2,
+    "worst_move": 0.059,
+    "avg_fastball_added": 0.001
+   },
+   "sheet|college_d1": {
+    "n": 66,
+    "avg_move": 0.002,
+    "moved_over_10pts": 0,
+    "top_call_changed": 1,
+    "worst_move": 0.05,
+    "avg_fastball_added": 0.002
+   },
+   "sheet|college_d3": {
+    "n": 66,
+    "avg_move": 0.003,
+    "moved_over_10pts": 0,
+    "top_call_changed": 0,
+    "worst_move": 0.055,
+    "avg_fastball_added": 0.001
+   },
+   "sheet|hs": {
+    "n": 66,
+    "avg_move": 0.004,
+    "moved_over_10pts": 0,
+    "top_call_changed": 1,
+    "worst_move": 0.059,
+    "avg_fastball_added": 0.001
+   }
+  },
+  "all_soft_off": {
+   "read": {
+    "n": 90,
+    "avg_move": 0.464,
+    "moved_over_10pts": 89,
+    "top_call_changed": 73,
+    "worst_move": 0.819,
+    "avg_fastball_added": 0.193
+   },
+   "read|college_d3": {
+    "n": 45,
+    "avg_move": 0.453,
+    "moved_over_10pts": 44,
+    "top_call_changed": 34,
+    "worst_move": 0.751,
+    "avg_fastball_added": 0.059
+   },
+   "read|hs": {
+    "n": 45,
+    "avg_move": 0.475,
+    "moved_over_10pts": 45,
+    "top_call_changed": 39,
+    "worst_move": 0.819,
+    "avg_fastball_added": 0.327
+   },
+   "sheet": {
+    "n": 198,
+    "avg_move": 0.14,
+    "moved_over_10pts": 81,
+    "top_call_changed": 57,
+    "worst_move": 0.837,
+    "avg_fastball_added": 0.11
+   },
+   "sheet|college_d1": {
+    "n": 66,
+    "avg_move": 0.06,
+    "moved_over_10pts": 16,
+    "top_call_changed": 8,
+    "worst_move": 0.36,
+    "avg_fastball_added": 0.025
+   },
+   "sheet|college_d3": {
+    "n": 66,
+    "avg_move": 0.06,
+    "moved_over_10pts": 16,
+    "top_call_changed": 8,
+    "worst_move": 0.362,
+    "avg_fastball_added": 0.023
+   },
+   "sheet|hs": {
+    "n": 66,
+    "avg_move": 0.3,
+    "moved_over_10pts": 49,
+    "top_call_changed": 41,
+    "worst_move": 0.837,
+    "avg_fastball_added": 0.282
+   }
+  }
+ },
+ "wall_s": 532.1
+}
