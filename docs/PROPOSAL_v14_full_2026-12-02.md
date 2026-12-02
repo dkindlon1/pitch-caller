@@ -141,6 +141,35 @@ today, the call, and why.
 | **The guessing game:** what he's sitting on | C | The hitter's guessing sharpness is fit per level instead of hand-set |
 | **Matchup memory:** what he did against this pitch earlier today | A / B | Kept (already fitted) |
 
+**New sequencing ideas to test (research pass, Dec 2).** Each is measured on real data, controlling for the pitcher:
+Statcast for MLB, and college / HS wherever pitch order and location are recorded. Each is kept only if the effect is
+real at that level.
+
+1. **Doubling up** (the same pitch twice in a row). The research says hitters expect a change after a changeup, and
+   pitchers double up after missing with a first-pitch fastball. V1.3's hand-set repetition penalty may be unfairly
+   against it. Test the value of the same pitch back-to-back, by kind and count.
+2. **Which way the speed change goes.** One study found a second fastball in a row gets more whiffs than a fastball
+   right after a changeup. Test the direction (fast→slow vs slow→fast) instead of assuming any speed gap helps.
+3. **The crossover penalty.** A fastball down-away followed by a changeup up-in raises the chance the slower pitch is hit
+   hard. Test it as an anti-pattern (like V1.3's sinker-after-changeup rule).
+4. **Pitching backward:**
+   - first-pitch and hitter's-count breaking balls (high called-strike rates at 0-0);
+   - the modern "your best strike pitch isn't always the fastball" view.
+
+   Now that the HS 72% and fastball floors are gone, the adaptive hitter and the data decide when backward pays.
+5. **Late on the fastball: keep throwing it, or go soft?** Coaching sources split. V1.3's rule says fastball up or in;
+   the classic catcher's view says a curve or change catches him. The data decides, per level.
+6. **Arsenal-level tunneling.** A slider plays off the fastball even when it isn't thrown right after one. Test the
+   tunnel against his main fastball as well as against the previous pitch.
+7. **Times through the order as hitter learning.** Recent research says the third-time-through penalty mostly comes
+   from the best hitters learning. Test familiarity by hitter quality, and the value of a pitch or sequence not yet shown
+   today.
+8. **Count path.** Calls and swings differ in a 3-2 that started 0-2 vs one that started 3-0. Test whether hitters
+   protect differently by path.
+9. **Front door / back door** (V1.3's S5, built but switched off). Re-test on the new data.
+
+Tested and not adding: "spin mirroring" by itself. Research found it isn't the deciding factor in a sequence.
+
 **Levels differ, and the data sets how much.** One model doesn't mean one-size-fits-all. Each level gets its own
 numbers, so:
 - **HS:**
