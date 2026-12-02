@@ -97,6 +97,7 @@ try:
               "tap_scripted": P["P2_single_tap"]["n_scripted"], "tap_worst_move": P["P2_single_tap"]["worst_move"],
               "taps": P["P2_single_tap"]["taps"], "cliffs": len(P["P3_cliffs"]["cliffs"]),
               "cliff_worst_move": P["P3_cliffs"]["worst_move"], "hard_rules": P["P4_hard_rules"]["ok"],
+              "ranked_list": P.get("P6_ranked_list", {}).get("ok"),
               "well_formed": P["P5_well_formed"]["ok"], "python_call_cpu_s": P["python_call_cpu_s"],
               "thresholds": P["thresholds"]}
 except Exception as ex:

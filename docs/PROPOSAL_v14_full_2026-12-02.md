@@ -52,6 +52,11 @@
 - On top of that: the adaptive hitter, and the 15-point band (below ~80% fastballs at 3-0 goes to Drew).
 - Velocity-today stays out of the HS model for now.
 
+**Drew's ruling on evidence steps (Dec 2, 18:11):** one more pitch of evidence (another strike or ball landed today)
+moves the call at most **15 points**, the same rule as a tap. A pitch that's working earns its way in over several
+strikes; on a clearly good day it can become the main 3-0 pitch. The "below ~80% fastballs at 3-0" check applies to the
+engine's behaviour on average across days, not as a cap on a clear day. Checked by property P7.
+
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 

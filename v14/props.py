@@ -32,6 +32,7 @@ TOL_MONO = 0.02     # P1: a share may dip by at most 2 points when one more stri
 TAP_TV = 0.15       # P2: one read moves at most 15 points of the call mix (Drew, Dec 2)
 TAP_TOP = 0.60      # P2: and no single call reaches 60% after one read (unless it was already there) (Drew, Dec 2)
 CLIFF_TV = 0.20     # P3: a one-step nudge moves at most 20 points of the call mix
+EVID_TV = 0.15      # P7: one more pitch of evidence (a strike landed today) moves the mix at most 15 points (Drew, Dec 2)
 QUICK = "--quick" in ARGS
 WORKERS = int(ARGS[ARGS.index("--workers") + 1]) if "--workers" in ARGS else max(1, (os.cpu_count() or 2) - 0)
 DOC, _ = R.load()
@@ -129,6 +130,14 @@ def plan():
                 for mg in (-2, -1, 0, 1, 2):
                     jobs.append((("margin", a, lv, b, k, mg), {"inputs": base(a, lv, b, k, inning=8, margin=mg,
                                                                               bases=[False, True, False], outs=1)}))
+    # P6 ranked list (Drew, Dec 2): at 2-0 / 3-0 / 3-1, when the off-speed pitch is landing clearly better today than
+    # the fastball, its share goes up vs a day where both land the same
+    for a in ARS3:
+        os_name, fb = offspeed(a), "Fastball"
+        for lv in LEVELS[:2]:
+            for b, k in [(2, 0), (3, 0), (3, 1)]:
+                jobs.append((("rank", a, lv, b, k, "even"), {"inputs": base(a, lv, b, k, landing_today={os_name: [6, 9], fb: [6, 9]})}))
+                jobs.append((("rank", a, lv, b, k, "os_better"), {"inputs": base(a, lv, b, k, landing_today={os_name: [8, 9], fb: [4, 9]})}))
     # P4b: a shaken-off call never comes back (the top call of a clean state, excluded)
     return jobs
 
@@ -145,7 +154,8 @@ def main():
             errors.append([list(key), err])
         else:
             D[key] = m
-    out = {"thresholds": dict(TOL_MONO=TOL_MONO, TAP_TV=TAP_TV, TAP_TOP=TAP_TOP, CLIFF_TV=CLIFF_TV, proposed_by="Claude"),
+    out = {"thresholds": dict(TOL_MONO=TOL_MONO, TAP_TV=TAP_TV, TAP_TOP=TAP_TOP, CLIFF_TV=CLIFF_TV, EVID_TV=EVID_TV,
+                          set_by="TAP_TV / TAP_TOP / EVID_TV: Drew (Dec 2); TOL_MONO / CLIFF_TV: Claude"),
            "states": len(jobs), "errors": errors}
 
     # P5 well-formed
@@ -180,8 +190,8 @@ def main():
                                          strikes=f"{i + 1}->{i + 2} of 9", share=[round(sh[i - 1], 3), round(sh[i], 3)]))
                     j = tv(lad[i - 1], lad[i])
                     worst_jump = max(worst_jump, j)
-                    if j > CLIFF_TV:
-                        cliffs.append(dict(nudge="landing +1 strike", arsenal=a, level=lv, count=f"{b}-{k}",
+                    if j > EVID_TV:
+                        cliffs.append(dict(nudge="landing +1 strike (P7, 15-pt limit)", arsenal=a, level=lv, count=f"{b}-{k}",
                                            at=f"{i + 1}->{i + 2} of 9", move=round(j, 3)))
     out["P1_landing_order"] = dict(ladders=len(ARS3) * 2 * 4, violations=viol, worst_dip=round(worst_dip, 4), ok=not viol)
 
@@ -249,6 +259,19 @@ def main():
     out["P4_hard_rules"] = dict(chase_states=sum(1 for k in D if (k[3], k[4]) in ((3, 0), (3, 1), (2, 2))),
                                 chase_violations=chase_bad[:20], shakeoff_checked=len(shake), shakeoff_returns=back,
                                 ok=not chase_bad and not back)
+    # P6 ranked list
+    rank_bad = []
+    for a in ARS3:
+        os_name = offspeed(a)
+        for lv in LEVELS[:2]:
+            for b, k in [(2, 0), (3, 0), (3, 1)]:
+                m0, m1 = D.get(("rank", a, lv, b, k, "even")), D.get(("rank", a, lv, b, k, "os_better"))
+                if m0 is None or m1 is None:
+                    continue
+                s0, s1 = share(m0, os_name), share(m1, os_name)
+                if s1 <= s0 + 1e-9:
+                    rank_bad.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", pitch=os_name, even=round(s0, 3), os_better=round(s1, 3)))
+    out["P6_ranked_list"] = dict(checked=len(ARS3) * 2 * 3, violations=rank_bad, ok=not rank_bad)
     cpu_sorted = sorted(cpu)
     out["python_call_cpu_s"] = dict(median=round(cpu_sorted[len(cpu) // 2], 3), worst=round(cpu_sorted[-1], 3))
     out["ok"] = all(out[k]["ok"] for k in out if k.startswith("P"))
