@@ -1,7 +1,7 @@
 {
  "name": "b1_hs_outcome",
- "written": "2026-12-02 13:53:27",
- "script_commit": "91898878ef2d85f45fa005077ce11beacb58c0a7+dirty(hitter_data)",
+ "written": "2026-12-02 16:24:44",
+ "script_commit": "2059273e1be1d7485aad9e2bbbb1277ce03e60cd+dirty(hitter_data)",
  "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_hs_outcome.py run",
  "sources": [
   {
@@ -78,8 +78,8 @@
  "outputs": [
   {
    "path": "C:/dev/pitchiq-data-final/fits/v14/hs_outcome_v14.json",
-   "bytes": 63931,
-   "sha256": "4122e9c49b3a402a68e538116929defa9a3a5b5b8d1d1685b7fe56c2b265c0db"
+   "bytes": 194942,
+   "sha256": "5919734b6bc4a55faefa02b2bd82f945922cb071b1174c362f496814ac794acc"
   }
  ],
  "never_2026": true,

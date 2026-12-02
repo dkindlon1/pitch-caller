@@ -1,0 +1,130 @@
+{
+ "name": "b7_miss_spread",
+ "written": "2026-12-02 17:03:58",
+ "script_commit": "2059273e1be1d7485aad9e2bbbb1277ce03e60cd+dirty(hitter_data)",
+ "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_miss_spread.py",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2023.parquet",
+   "kind": "file",
+   "bytes": 40000498,
+   "sha256": "a20abde052bd36fe3153e3ffcf03a583fcccf459c6dd4b3884f2835698f8cc19"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2024.parquet",
+   "kind": "file",
+   "bytes": 43730255,
+   "sha256": "248607d1a63dae439f16a704e88393496cb58eaab50b447f50404be771c74c82"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2025.parquet",
+   "kind": "file",
+   "bytes": 45181591,
+   "sha256": "5408cf53880d8373137ebabbfa5433ebf8a62c80313680316295f6ee38665932"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2023.parquet",
+   "kind": "file",
+   "bytes": 29573412,
+   "sha256": "7c5043ecf31910377f7d59ca0abdf92e8044cbc8340b0f9c2327573710b4d957"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2024.parquet",
+   "kind": "file",
+   "bytes": 28980180,
+   "sha256": "956d429fcc57728d22e26f2b81cc6fac566980b606868af2e507367cdd31f7ed"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2025.parquet",
+   "kind": "file",
+   "bytes": 28675682,
+   "sha256": "688a0042d96dda2ca1534732455c747a3d4a45bbedd878481ec6bc35328a7ea9"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2023.parquet",
+   "kind": "file",
+   "bytes": 7823502,
+   "sha256": "342e0d78b065da4613c6b382d61639bc39e0e0634cdba1fcc927dffa8bfe687b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2024.parquet",
+   "kind": "file",
+   "bytes": 8058655,
+   "sha256": "d35a9c30884e30c2d8136899aff4e866bff8e41b6d7cc0920e4d9fa03e2cf047"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2025.parquet",
+   "kind": "file",
+   "bytes": 8064709,
+   "sha256": "694ee1e4b038a3b045f0e993de2e6ab6bc2ddd1ffa6e4c6f64d9575542edb49e"
+  }
+ ],
+ "seasons": {
+  "MLB": [
+   2023,
+   2024,
+   2025
+  ],
+  "AAA": [
+   2023,
+   2024,
+   2025
+  ],
+  "A": [
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "row_counts": {
+  "MLB|FB|low command": 60000,
+  "MLB|FB|mid command": 60000,
+  "MLB|FB|high command": 60000,
+  "MLB|CB|low command": 55086,
+  "MLB|CB|mid command": 60000,
+  "MLB|CB|high command": 57500,
+  "MLB|SL|low command": 60000,
+  "MLB|SL|mid command": 60000,
+  "MLB|SL|high command": 60000,
+  "MLB|CH|low command": 60000,
+  "MLB|CH|mid command": 60000,
+  "MLB|CH|high command": 60000,
+  "AAA|FB|low command": 60000,
+  "AAA|FB|mid command": 60000,
+  "AAA|FB|high command": 60000,
+  "AAA|CB|low command": 37699,
+  "AAA|CB|mid command": 48319,
+  "AAA|CB|high command": 44960,
+  "AAA|SL|low command": 60000,
+  "AAA|SL|mid command": 60000,
+  "AAA|SL|high command": 60000,
+  "AAA|CH|low command": 60000,
+  "AAA|CH|mid command": 60000,
+  "AAA|CH|high command": 60000,
+  "A|FB|low command": 60000,
+  "A|FB|mid command": 60000,
+  "A|FB|high command": 60000,
+  "A|CB|low command": 8276,
+  "A|CB|mid command": 10627,
+  "A|CB|high command": 11399,
+  "A|SL|low command": 28517,
+  "A|SL|mid command": 28392,
+  "A|SL|high command": 29340,
+  "A|CH|low command": 15568,
+  "A|CH|mid command": 17788,
+  "A|CH|high command": 20317
+ },
+ "seeds": {
+  "subsample_and_bootstrap": 20261202,
+  "B": 20
+ },
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/miss_spread_inferred_v14.json",
+   "bytes": 72910,
+   "sha256": "77105e699b4f49723e08dd2048d1f70e2cec036e8585e1cbd55a494edea4713b"
+  }
+ ],
+ "never_2026": true,
+ "extra": {}
+}

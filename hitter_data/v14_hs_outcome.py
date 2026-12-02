@@ -14,10 +14,10 @@ Terms per node:
   shrunk  count x kind deviations (60, Gaussian, variance fit by EM): sparse cells shrink to the count + kind margins;
   random  pitcher intercept, pitcher x off-speed slope, batter intercept (Gaussian, variances fit by Laplace EM);
   model C also: "landed so far today" (amendment 4) = logit of this pitcher's shrunk strike rate with THIS kind earlier
-          in the game (4 pseudo-pitches at the level's kind rate) minus the level's logit, separately for fastballs and
-          off-speed; velocity today vs his norm (fit_count_hs.day_velo: his earlier fastballs today minus his season mean,
-          4 bins around +-1 / +-3 mph and a missing flag).
-Models: A = no pitcher control (fixed terms only), B = A + random effects, C = B + landed-so-far + velocity today.
+          in the game (4 pseudo-pitches at the level's kind rate) minus the level's logit, with one slope per pitch kind
+          x count group (early / hitter's / 3-0 / two strikes). Velocity today is OUT (Drew's ruling, Dec 2): the
+          first run had it and its sign was the reverse of the raw split once each pitch's own speed was in; open question.
+Models: A = no pitcher control (fixed terms only), B = A + random effects, C = B + landed-so-far by kind x count group.
 Blank pitch kinds (2.5%, mostly the in-play pitch) are left out of the fits and predicted as the count's kind mixture.
 
     python -m hitter_data.v14_hs_outcome run       # every fit (pool), the report, fits/v14/hs_outcome_v14.json
@@ -40,6 +40,9 @@ NODES = ("swing", "whiff", "foul", "cstrike", "hbp")
 VREL_EDGES = (-3.0, -1.0, 1.0, 3.0)
 VABS_EDGES = {0: (70.0, 75.0, 80.0, 85.0), 1: (60.0, 65.0, 70.0, 75.0), 2: (65.0, 70.0, 75.0, 80.0)}
 LSF_K = 4.0
+# landed-so-far slope groups (Drew's Dec 2 ruling needs 3-0 on its own): early, hitter's (not 3-0), 3-0, two strikes
+LSF_GROUPS = ("early (0-0, 1-0, 0-1, 1-1)", "hitter's (2-0, 2-1, 3-1)", "3-0", "two strikes (x-2)")
+LSF_GROUP_OF = np.array([0, 0, 3, 0, 0, 3, 1, 1, 3, 2, 1, 3])     # by ci = balls * 3 + strikes
 CK = {v: f"{b}-{k}" for (b, k), v in CI.items()}
 OUTDIR = os.path.join(C.OUT, "b1")
 PANEL_N = 20000
@@ -164,17 +167,11 @@ def design(d, rows, model, vocab, rates, kind_override=None, neutral=False):
                ("vnan", C.onehot(vn, 3), "fixed"), ("rnan", C.onehot(rn, 3), "fixed"),
                ("count_kind", C.onehot(np.where(kind >= 0, ci * 5 + kind, -1), 60), "random")]
     if model == "C":
+        # landed so far today: one slope per pitch kind x count group (Drew's ruling, Dec 2); velocity today is out
+        # of the HS model (same ruling)
         x = np.zeros(len(rows)) if neutral else lsf_x(d, rows, kind, rates)
-        fb = (kind == 0).astype(float)
-        blocks.append(("lsf", C.dense_cols(np.stack([x * fb, x * (1 - fb)], 1)), "fixed"))
-        vd = d["vday"][rows].astype(float)
-        b = np.digitize(np.nan_to_num(vd, nan=0.0), VREL_EDGES)
-        vidx = np.where(~np.isnan(vd) & (b != 2), np.where(b > 2, b - 1, b), -1)
-        vnan_day = np.isnan(vd).astype(float)
-        if neutral:
-            vidx[:] = -1
-            vnan_day[:] = 0
-        blocks += [("vday", C.onehot(vidx, 4), "fixed"), ("vday_nan", C.dense_cols(vnan_day), "fixed")]
+        cell = np.clip(kind, 0, 4) * 4 + LSF_GROUP_OF[ci]
+        blocks.append(("lsf", C.onehot(cell, 20, values=x), "fixed"))
     if model in ("B", "C"):
         pi = vocab["pid"].get_indexer(d["pid"][rows])
         bi = vocab["bid"].get_indexer(d["bid"][rows])
@@ -223,7 +220,7 @@ def task(spec):
     out["coef"] = {n: beta[D.sl(n)].tolist() for n in fixed_names}
     # cluster (game) sandwich SEs for the small fixed blocks of interest
     cols = []
-    for n in ("lsf", "vday", "vday_nan", "kind"):
+    for n in ("lsf", "kind"):
         if n in D.names:
             s = D.sl(n)
             cols += list(range(s.start, s.stop))
@@ -232,7 +229,7 @@ def task(spec):
         out["se_cols"] = cols
         out["se"] = se.tolist()
         out["V"] = V.tolist()
-        out["se_names"] = {n: [D.sl(n).start, D.sl(n).stop] for n in ("lsf", "vday", "vday_nan", "kind") if n in D.names}
+        out["se_names"] = {n: [D.sl(n).start, D.sl(n).stop] for n in ("lsf", "kind") if n in D.names}
     # test predictions (all test rows; unseen pitchers / batters get 0)
     if test_m.any():
         tr = np.nonzero(test_m)[0]
@@ -245,7 +242,7 @@ def task(spec):
             per_kind[:, k] = C.predict_logit(Dk, beta)
         out["test_p"] = p.astype(np.float32)
         out["test_pk_blank"] = per_kind.astype(np.float32)
-    # panel (average pitcher: random effects zeroed; neutral velocity / landing / velocity today)
+    # panel (average pitcher: random effects zeroed; neutral velocity and landing)
     pan = panel_rows(d, fit_m)
     out["panel"] = {}
     for ci, pr in pan.items():
@@ -254,22 +251,18 @@ def task(spec):
             Dk = design(d, pr, model, vocab, rates, kind_override=np.full(len(pr), k), neutral=True)
             arr[:, k] = C.predict_logit(Dk, beta, zero=("pitcher", "pitcher_os", "batter"))
         out["panel"][ci] = arr
-    if model == "C":                      # landed-so-far contrast on the panel: 3 of 3 vs 0 of 3 earlier today
+    if model == "C":                      # landed-so-far contrast on the panel, every count x kind
         out["panel_lsf"] = {}
-        for ci in (6, 9, 10):
+        for ci in range(12):
             pr = pan[ci]
             res_k = {}
-            for k in range(4):
+            for k in range(5):
                 Dk = design(d, pr, model, vocab, rates, kind_override=np.full(len(pr), k), neutral=True)
-                col = D.sl("lsf").start + (0 if k == 0 else 1)
                 b0 = beta.copy()
                 for nm_ in ("pitcher", "pitcher_os", "batter"):
                     b0[Dk.sl(nm_)] = 0
                 base_z = Dk.X @ b0          # neutral design: landed-so-far = 0, so base_z excludes it
-                m_ = rates[k]
-                x_hi = C.logit((3 + LSF_K * m_) / (3 + LSF_K)) - C.logit(m_)
-                x_lo = C.logit((0 + LSF_K * m_) / (3 + LSF_K)) - C.logit(m_)
-                res_k[k] = dict(base_z=base_z.astype(np.float32), x_hi=float(x_hi), x_lo=float(x_lo), col=int(col))
+                res_k[k] = dict(base_z=base_z.astype(np.float32), m=float(rates[k]), cell=int(k * 4 + LSF_GROUP_OF[ci]))
             out["panel_lsf"][ci] = res_k
     if spec[1] == SEASONS and model == "C":
         b = beta
@@ -378,56 +371,53 @@ def raw_rates(d, m):
     return out
 
 
-def lsf_effect(res_by_node, draws=400):
-    """3-of-3 vs 0-of-3 earlier today with this kind: change in P(ball) and P(strike = not ball / HBP) at 2-0 / 3-0 / 3-1,
-    average pitcher, panel mean; SE by drawing the landed-so-far coefficients from their cluster-robust covariance"""
+def _lsf_x(m, s_, n_):
+    return float(C.logit((s_ + LSF_K * m) / (n_ + LSF_K)) - C.logit(m))
+
+
+def lsf_effect(res_by_node, draws=300):
+    """Landed so far today, per count x kind, at the average pitcher (panel mean): P(ball) and P(strike = not ball / HBP)
+    after 3 of 3 vs 0 of 3 earlier today with this kind, plus per-node slopes with game-clustered SEs and covariance.
+    SEs of the probability contrasts: draws of the 20 slopes per node from their sandwich covariance."""
     rng = np.random.default_rng(C.SEED)
-    out = {}
-    lsf_ix = {}
+    sl = {}
     for n in NODES:
         r = res_by_node[n]
         a, b = r["se_names"]["lsf"]
         pos = [r["se_cols"].index(c) for c in range(a, b)]
-        V = np.asarray(r["V"])[np.ix_(pos, pos)]
-        beta = np.asarray(r["coef"]["lsf"])
-        lsf_ix[n] = (beta, V)
-    for ci in (6, 9, 10):
-        out[CK[ci]] = {}
-        for k in range(4):
-            def ball_rate(betas, hi):
-                ps = []
-                for n in NODES:
-                    pk = res_by_node[n]["panel_lsf"][ci][k]
-                    x = pk["x_hi"] if hi else pk["x_lo"]
-                    bl = betas[n][0 if k == 0 else 1]
-                    ps.append(1 / (1 + np.exp(-(pk["base_z"].astype(float) + bl * x))))
-                P = p6_from_nodes(*ps)
-                return P[:, 0].mean(), (1 - P[:, 0] - P[:, 1]).mean()
-            b0 = {n: lsf_ix[n][0] for n in NODES}
-            hi, lo = ball_rate(b0, True), ball_rate(b0, False)
-            sims = []
-            for _ in range(draws):
-                bd = {n: rng.multivariate_normal(lsf_ix[n][0], lsf_ix[n][1]) for n in NODES}
-                h_, l_ = ball_rate(bd, True), ball_rate(bd, False)
-                sims.append(h_[0] - l_[0])
-            out[CK[ci]][KINDS[k]] = dict(ball_3of3=hi[0], ball_0of3=lo[0], diff_ball=hi[0] - lo[0],
-                                         se_diff_ball=float(np.std(sims, ddof=1)), strike_3of3=hi[1], strike_0of3=lo[1])
-    coefs = {n: dict(fastball=float(lsf_ix[n][0][0]), offspeed=float(lsf_ix[n][0][1]),
-                     se_fastball=float(np.sqrt(lsf_ix[n][1][0, 0])), se_offspeed=float(np.sqrt(lsf_ix[n][1][1, 1])))
-             for n in NODES}
-    return out, coefs
+        sl[n] = (np.asarray(r["coef"]["lsf"]), np.asarray(r["V"])[np.ix_(pos, pos)])
+    DR = {n: rng.multivariate_normal(sl[n][0], sl[n][1], size=draws) for n in NODES}
 
-
-def vday_effect(res_by_node):
+    def rates_at(betas, ci, k, s_, n_):
+        ps = []
+        for n in NODES:
+            pk = res_by_node[n]["panel_lsf"][ci][k]
+            x = _lsf_x(pk["m"], s_, n_)
+            ps.append(1 / (1 + np.exp(-(pk["base_z"].astype(float) + betas[n][pk["cell"]] * x))))
+        P = p6_from_nodes(*ps)
+        return P[:, 0].mean(), (1 - P[:, 0] - P[:, 1]).mean()
     out = {}
-    names = ("<= -3", "-3 to -1", "+1 to +3", ">= +3")
-    for n in NODES:
-        r = res_by_node[n]
-        a, b = r["se_names"]["vday"]
-        pos = [r["se_cols"].index(c) for c in range(a, b)]
-        se = np.asarray(r["se"])[pos]
-        out[n] = {names[i]: dict(coef=float(r["coef"]["vday"][i]), se=float(se[i])) for i in range(4)}
-    return out
+    for ci in range(12):
+        out[CK[ci]] = {}
+        for k in range(5):
+            b0 = {n: sl[n][0] for n in NODES}
+            hi, lo, base = rates_at(b0, ci, k, 3, 3), rates_at(b0, ci, k, 0, 3), rates_at(b0, ci, k, 0, 0)
+            sims_b, sims_s = [], []
+            for j in range(draws):
+                bd = {n: DR[n][j] for n in NODES}
+                h_, l_ = rates_at(bd, ci, k, 3, 3), rates_at(bd, ci, k, 0, 3)
+                sims_b.append(h_[0] - l_[0])
+                sims_s.append(h_[1] - l_[1])
+            out[CK[ci]][KINDS[k]] = dict(ball_none_today=base[0], strike_none_today=base[1],
+                                         ball_3of3=hi[0], ball_0of3=lo[0], diff_ball=hi[0] - lo[0],
+                                         se_diff_ball=float(np.std(sims_b, ddof=1)),
+                                         strike_3of3=hi[1], strike_0of3=lo[1], diff_strike=hi[1] - lo[1],
+                                         se_diff_strike=float(np.std(sims_s, ddof=1)))
+    slopes = {n: {KINDS[k]: {LSF_GROUPS[g]: dict(coef=float(sl[n][0][k * 4 + g]),
+                                                 se=float(np.sqrt(sl[n][1][k * 4 + g, k * 4 + g])))
+                             for g in range(4)} for k in range(5)} for n in NODES}
+    cov = {n: sl[n][1].tolist() for n in NODES}
+    return out, slopes, cov
 
 
 # --------------------------------------------------------------------------------------------------------- run
@@ -491,7 +481,7 @@ def report(lg=None):
     ba = {}
     for ck in ("2-0", "3-0", "3-1"):
         ba[ck] = {k: dict(raw=raw[ck][k]["ball"], n=raw[ck][k]["n"], A_no_control=std["A"][ck][k]["ball"],
-                          B_pitcher_re=std["B"][ck][k]["ball"], C_pitcher_re_landed_velo=std["C"][ck][k]["ball"])
+                          B_pitcher_re=std["B"][ck][k]["ball"], C_pitcher_re_landed=std["C"][ck][k]["ball"])
                   for k in KINDS[:4]}
     sw30 = {k: dict(raw=raw["3-0"][k]["swing"], A=std["A"]["3-0"][k]["swing"], B=std["B"]["3-0"][k]["swing"],
                     C=std["C"]["3-0"][k]["swing"]) for k in KINDS[:4]}
@@ -503,16 +493,27 @@ def report(lg=None):
                C=ratio(std["C"], "Slider", "Fastball"))
     out["before_after"] = dict(ball_rate_by_kind=ba, swing_rate_3_0=sw30, sl_fb_whiff_ratio_0_2=r02,
                                note="A = no pitcher control; B = pitcher (intercept + off-speed slope) and batter random "
-                                    "effects; C = B + landed-so-far today + velocity today. Model rates are at the "
+                                    "effects; C = B + landed-so-far today (by kind x count group). Model rates are at the "
                                     "average pitcher and batter, neutral velocity / landing, averaged over a fixed panel "
                                     "of real pitches in that count (fit 2022-2025).")
     rC = get("C", SEASONS, ())
-    lsf, lsf_coef = lsf_effect(rC)
-    out["landed_so_far"] = dict(effect=lsf, node_coefficients=lsf_coef,
+    lsf, lsf_slopes, lsf_cov = lsf_effect(rC)
+    out["landed_so_far"] = dict(effect=lsf, node_coefficients=lsf_slopes,
                                 definition=f"logit((strikes + {LSF_K:g} m) / (pitches + {LSF_K:g})) - logit(m), this "
                                            "pitcher, this kind, earlier in this game; m = the level's strike rate for "
                                            "the kind; strike = not a ball or HBP")
-    out["velocity_today"] = vday_effect(rC)
+    out["landed_so_far_engine"] = dict(
+        about="Engine-readable landed-so-far effect (Drew's ruling, Dec 2). Per node: logit += slope[kind][group] * x, "
+              "x = logit((s + k m_kind) / (n + k)) - logit(m_kind), s / n = this pitcher's strikes / pitches with this "
+              "kind earlier in this game (strike = not a ball or HBP). The engine's 3-0 limit (off-speed lean scaled by "
+              "P(today's strike rate beats the fastball's): none at 50%, full at 80%+, smooth between) reads these; "
+              "the fit itself is not forced toward the fastball.",
+        k=LSF_K, m_kind={KINDS[j]: float(v) for j, v in enumerate(rC["swing"]["rates"])},
+        nodes=list(NODES), kinds=list(KINDS), groups=list(LSF_GROUPS),
+        group_of_count={CK[ci]: LSF_GROUPS[LSF_GROUP_OF[ci]] for ci in range(12)},
+        slope=lsf_slopes, slope_cov=lsf_cov, slope_cov_index="row / col = kind index * 4 + group index",
+        effect_by_count_kind=lsf)
+    out["velocity_today"] = "OUT of the HS model (Drew's ruling, Dec 2); open question, see the report"
     out["random_effect_sd"] = {m: {n: {k: float(np.sqrt(v)) for k, v in get(m, SEASONS, ())[n]["tau2"].items()}
                                    for n in NODES} for m in ("B", "C")}
     # ---- 2025 held out vs V1.3 shipped
@@ -555,16 +556,16 @@ def report(lg=None):
     out["leave_one_season_out"] = loso
     # ---- the stop check
     b30 = ba["3-0"]
-    fbC = b30["Fastball"]["C_pitcher_re_landed_velo"]
-    inverted = {k: b30[k]["C_pitcher_re_landed_velo"] < fbC for k in ("Curveball", "Slider", "Change-Up")}
+    fbC = b30["Fastball"]["C_pitcher_re_landed"]
+    inverted = {k: b30[k]["C_pitcher_re_landed"] < fbC for k in ("Curveball", "Slider", "Change-Up")}
     out["stop_check"] = dict(rule="stop if, with pitcher control and the landed-so-far term, off-speed is still less "
                                   "ball-prone than the fastball at 3-0",
-                             fastball_ball_3_0=fbC, offspeed_ball_3_0={k: b30[k]["C_pitcher_re_landed_velo"] for k in inverted},
+                             fastball_ball_3_0=fbC, offspeed_ball_3_0={k: b30[k]["C_pitcher_re_landed"] for k in inverted},
                              inverted=inverted, stop=bool(any(inverted.values())))
     # ---- the proposed table (model C, fit 2022-2025): per count x kind P6 at the average pitcher, plus the terms
     out["table"] = dict(form="sequential stack: swing | whiff given swing | foul given contact | called strike given take "
                              "| HBP given ball-or-HBP; logit = count + kind + count x kind (shrunk) + context + velocity "
-                             "+ landed-so-far + velocity today (+ pitcher / batter random effects, mean 0)",
+                             "+ landed-so-far by kind x count group (+ pitcher / batter random effects, mean 0); no velocity today",
                         p6_average_pitcher=std["C"],
                         kind_multipliers={ck: {k: [std["C"][ck][k][e] / max(sum(mix[CI_INV[ck], j] * std["C"][ck][KINDS[j]][e]
                                                                                 for j in range(5)), 1e-9)
@@ -575,7 +576,7 @@ def report(lg=None):
                                                ctx_bo="outs * 8 + bases index (0|000 reference)", ctx_sd="same/opp/unknown (same reference)",
                                                vrel="class (FB, breaking, offspeed) * 5 + bin over edges -3,-1,1,3 (middle reference)",
                                                vabs="class * 5 + bin over the class's edges (middle reference)",
-                                               lsf=["fastball", "off-speed"], vday=["<= -3", "-3 to -1", "+1 to +3", ">= +3"]),
+                                               lsf="kind index * 4 + count group (see landed_so_far_engine)"),
                         rates_for_landed=rC["swing"]["rates"])
     for m in ("A", "B", "C"):
         out.setdefault("convergence", {})[m] = {n: dict(converged=get(m, SEASONS, ())[n]["converged"],
@@ -602,23 +603,24 @@ def write_md(o, path):
     f3 = lambda x: "" if x is None else f"{x:.3f}"
     L = ["# V1.4 B1: HS outcome model with pitcher control (generated)", ""]
     L += ["## Ball rate by kind in hitter's counts (before vs after pitcher control)", "",
-          "| count | kind | n | raw | A: no control | B: + pitcher/batter | C: + landed today + velo today |", "|---|---|---|---|---|---|---|"]
+          "| count | kind | n | raw | A: no control | B: + pitcher/batter | C: + landed today |", "|---|---|---|---|---|---|---|"]
     for ck, kk in o["before_after"]["ball_rate_by_kind"].items():
         for k, v in kk.items():
-            L.append(f"| {ck} | {k} | {v['n']:,} | {f3(v['raw'])} | {f3(v['A_no_control'])} | {f3(v['B_pitcher_re'])} | {f3(v['C_pitcher_re_landed_velo'])} |")
+            L.append(f"| {ck} | {k} | {v['n']:,} | {f3(v['raw'])} | {f3(v['A_no_control'])} | {f3(v['B_pitcher_re'])} | {f3(v['C_pitcher_re_landed'])} |")
     L += ["", "## Swing rate at 3-0", "", "| kind | raw | A | B | C |", "|---|---|---|---|---|"]
     for k, v in o["before_after"]["swing_rate_3_0"].items():
         L.append(f"| {k} | {f3(v['raw'])} | {f3(v['A'])} | {f3(v['B'])} | {f3(v['C'])} |")
     r = o["before_after"]["sl_fb_whiff_ratio_0_2"]
     L += ["", f"0-2 slider / fastball whiff ratio (per pitch): raw {r['raw']:.2f}, A {r['A']:.2f}, B {r['B']:.2f}, C {r['C']:.2f}", ""]
-    L += ["## Landed so far today (3 of 3 vs 0 of 3 earlier with this kind; average pitcher)", "",
+    L += ["## Landed so far today (3 of 3 vs 0 of 3 earlier with this kind; average pitcher; every count x kind)", "",
           "| count | kind | P(ball) 3/3 | P(ball) 0/3 | difference | SE |", "|---|---|---|---|---|---|"]
     for ck, kk in o["landed_so_far"]["effect"].items():
         for k, v in kk.items():
             L.append(f"| {ck} | {k} | {v['ball_3of3']:.3f} | {v['ball_0of3']:.3f} | {v['diff_ball']:+.3f} | {v['se_diff_ball']:.3f} |")
-    L += ["", "Node coefficients (logit per unit of the landed covariate, game-clustered SE):", ""]
-    for n, v in o["landed_so_far"]["node_coefficients"].items():
-        L.append(f"- {n}: fastball {v['fastball']:+.3f} ({v['se_fastball']:.3f}), off-speed {v['offspeed']:+.3f} ({v['se_offspeed']:.3f})")
+    L += ["", "Node slopes (logit per unit of the landed covariate, game-clustered SE), by kind x count group:", ""]
+    for n, kk in o["landed_so_far"]["node_coefficients"].items():
+        for k, gg in kk.items():
+            L.append(f"- {n} / {k}: " + "; ".join(f"{g} {v['coef']:+.3f} ({v['se']:.3f})" for g, v in gg.items()))
     h = o["holdout_2025"]
     L += ["", f"## 2025 held out (fit 2022-2024): {h['n']:,} pitches, {h['games']:,} games", "",
           "| model | loss (5-way) | loss (6-way) |", "|---|---|---|"]
