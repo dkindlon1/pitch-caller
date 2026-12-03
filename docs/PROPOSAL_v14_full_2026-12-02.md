@@ -77,6 +77,16 @@ engine's behaviour on average across days, not as a cap on a clear day. Checked 
 
 **Still open (watched by G2 / G7):** with two strikes, the engine throws 12–28 points fewer fastballs than real pitchers.
 
+**Drew's rulings on stage 2 (Dec 2, 20:12):**
+1. **"A strike counts only when the pitcher lands it" applies at every count,** not just 2-0 / 3-0 / 3-1. Whiffs still
+   count normally.
+2. **The two unmeasured settings** (humility, i.e. how decisive the engine is, and hitter sharpness) **are set from real
+   at-bats:** the real-data replay (G7) and the calibration check (G3) on held-out games, never from graded rows.
+3. **Regrade after those settings are set,** so Drew grades once.
+4. **Drew's question:** real usage says what pitchers *do*, not what *works*. Measure the outcome of each pitch type by
+   count (balls, strikes, whiffs, outs, hits, extra-base hits, runs per pitch), raw and same-pitcher, so the engine
+   follows outcomes, not habits.
+
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 
