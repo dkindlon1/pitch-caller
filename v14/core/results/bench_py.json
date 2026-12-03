@@ -6,16 +6,16 @@
    "level": "hs",
    "worst": {
     "converged": true,
-    "residual": 7.646661082105766e-15,
-    "fill_ms": 127.34,
-    "solve_ms": 68.72,
-    "table_ms": 220.5,
-    "root_ms": 19.48,
-    "call_ms": 272.14,
+    "residual": 1.9095836023552692e-13,
+    "fill_ms": 111.69,
+    "solve_ms": 95.25,
+    "table_ms": 297.15,
+    "root_ms": 14.91,
+    "call_ms": 314.17,
     "states": 106,
     "iters_max": 5,
     "root_solves": 9,
-    "count": "0-0"
+    "count": "3-0"
    }
   },
   {
@@ -23,16 +23,16 @@
    "level": "college_d3",
    "worst": {
     "converged": true,
-    "residual": 1.0880185641326534e-14,
-    "fill_ms": 126.47,
-    "solve_ms": 98.07,
-    "table_ms": 243.43,
-    "root_ms": 28.02,
-    "call_ms": 272.87,
+    "residual": 1.587618925213974e-14,
+    "fill_ms": 96.15,
+    "solve_ms": 89.9,
+    "table_ms": 251.89,
+    "root_ms": 18.48,
+    "call_ms": 311.42,
     "states": 106,
     "iters_max": 6,
     "root_solves": 13,
-    "count": "1-1"
+    "count": "0-0"
    }
   },
   {
@@ -40,12 +40,12 @@
    "level": "college_d1",
    "worst": {
     "converged": true,
-    "residual": 1.0547118733938987e-14,
-    "fill_ms": 127.08,
-    "solve_ms": 108.34,
-    "table_ms": 259.06,
-    "root_ms": 27.89,
-    "call_ms": 288.38,
+    "residual": 3.730349362740526e-14,
+    "fill_ms": 98.43,
+    "solve_ms": 113.32,
+    "table_ms": 291.69,
+    "root_ms": 27.88,
+    "call_ms": 322.03,
     "states": 106,
     "iters_max": 6,
     "root_solves": 13,
@@ -57,16 +57,16 @@
    "level": "hs",
    "worst": {
     "converged": true,
-    "residual": 4.440892098500626e-15,
-    "fill_ms": 318.52,
-    "solve_ms": 100.62,
-    "table_ms": 478.35,
-    "root_ms": 14.65,
-    "call_ms": 494.86,
+    "residual": 1.432187701766452e-14,
+    "fill_ms": 258.79,
+    "solve_ms": 111.96,
+    "table_ms": 535.77,
+    "root_ms": 26.03,
+    "call_ms": 563.68,
     "states": 106,
     "iters_max": 5,
     "root_solves": 9,
-    "count": "3-0"
+    "count": "0-0"
    }
   },
   {
@@ -74,16 +74,16 @@
    "level": "college_d3",
    "worst": {
     "converged": true,
-    "residual": 2.0328183580886616e-13,
-    "fill_ms": 224.98,
-    "solve_ms": 102.29,
-    "table_ms": 384.98,
-    "root_ms": 20.68,
-    "call_ms": 408.13,
+    "residual": 2.512989816239042e-13,
+    "fill_ms": 180.47,
+    "solve_ms": 128.52,
+    "table_ms": 461.29,
+    "root_ms": 39.99,
+    "call_ms": 503.87,
     "states": 106,
     "iters_max": 6,
     "root_solves": 13,
-    "count": "3-1"
+    "count": "3-2"
    }
   },
   {
@@ -91,16 +91,16 @@
    "level": "college_d1",
    "worst": {
     "converged": true,
-    "residual": 1.1046719095020308e-14,
-    "fill_ms": 218.64,
-    "solve_ms": 87.34,
-    "table_ms": 346.91,
-    "root_ms": 24.72,
-    "call_ms": 374.3,
+    "residual": 7.216449660063518e-15,
+    "fill_ms": 165.96,
+    "solve_ms": 113.63,
+    "table_ms": 402.57,
+    "root_ms": 37.02,
+    "call_ms": 442.24,
     "states": 106,
-    "iters_max": 6,
+    "iters_max": 7,
     "root_solves": 13,
-    "count": "2-0"
+    "count": "0-0"
    }
   },
   {
@@ -108,12 +108,12 @@
    "level": "hs",
    "worst": {
     "converged": true,
-    "residual": 2.914335439641036e-15,
-    "fill_ms": 453.69,
-    "solve_ms": 128.48,
-    "table_ms": 684.18,
-    "root_ms": 20.84,
-    "call_ms": 707.45,
+    "residual": 1.099120794378905e-14,
+    "fill_ms": 370.05,
+    "solve_ms": 126.69,
+    "table_ms": 773.01,
+    "root_ms": 28.8,
+    "call_ms": 805.02,
     "states": 106,
     "iters_max": 5,
     "root_solves": 9,
@@ -125,16 +125,16 @@
    "level": "college_d3",
    "worst": {
     "converged": true,
-    "residual": 1.33060229501325e-13,
-    "fill_ms": 338.22,
-    "solve_ms": 106.41,
-    "table_ms": 519.94,
-    "root_ms": 22.8,
-    "call_ms": 545.01,
+    "residual": 3.2585045772748344e-14,
+    "fill_ms": 254.84,
+    "solve_ms": 142.82,
+    "table_ms": 675.25,
+    "root_ms": 42.73,
+    "call_ms": 721.81,
     "states": 106,
     "iters_max": 6,
     "root_solves": 13,
-    "count": "2-0"
+    "count": "0-0"
    }
   },
   {
@@ -142,12 +142,12 @@
    "level": "college_d1",
    "worst": {
     "converged": true,
-    "residual": 5.079270337660091e-15,
-    "fill_ms": 342.31,
-    "solve_ms": 147.05,
-    "table_ms": 569.96,
-    "root_ms": 55.94,
-    "call_ms": 628.03,
+    "residual": 1.1229905894083458e-13,
+    "fill_ms": 258.38,
+    "solve_ms": 108.93,
+    "table_ms": 593.05,
+    "root_ms": 36.04,
+    "call_ms": 631.67,
     "states": 106,
     "iters_max": 6,
     "root_solves": 13,

@@ -7,7 +7,8 @@ It never changes engine files; results go to v14/results/scoreboard_<label>.json
   P  properties     v14/props.py: landing order, single-tap limits, cliffs, hard rules and well-formed output over swept
                     families of game states (thresholds proposed by Claude, shown in the result)
   G2 edge           paired sims with an adaptive hitter: desktop run; read from v14/results/g2_<label>.json if present
-  G3 calibration    held-out 2025 calibration per level: desktop run; read from v14/results/g3_<label>.json if present
+  G3 calibration    held-out 2025 calibration per level: desktop run (v14/replay.py confirm); v14/results/g3_<label>.json
+  G7 replay         the real-data replay (off-policy, doubly robust) on 2025: v14/replay.py confirm; g7_<label>.json
   G4 logic x stats  the 198-call sheet regenerated on this engine; labels from v14/g4/labels_<label>.json if present
                     (target: no call "neither"; "logical only" and "statistical only" each under 10%)
   G5 pace           v14/pace.js: worst first call (solve + call) <= 200 ms CPU in node
@@ -115,8 +116,8 @@ try:
 except Exception as ex:
     G["P"] = {"status": "ERROR", "error": str(ex), "stderr": se[-800:]}
 
-# G2 / G3 (desktop)
-for g in ("G2", "G3"):
+# G2 / G3 / G7 (desktop)
+for g in ("G2", "G3", "G7"):
     f = os.path.join(RES, f"{g.lower()}_{LABEL}.json")
     if os.path.exists(f):
         d = json.load(open(f))
@@ -192,14 +193,15 @@ ok6 = all(v["ok"] for v in g6["parity"].values()) and g6["export_matches"] and a
 g6["status"] = "PASS" if ok6 else "FAIL"
 G["G6"] = g6
 
-order = ["G1", "P", "G2", "G3", "G4", "G5", "G6"]
+order = ["G1", "P", "G2", "G3", "G4", "G5", "G6", "G7"]
 ran = [G[g]["status"] for g in order if G[g]["status"] != "PENDING"]
 out["summary"] = {g: G[g]["status"] for g in order}
 out["ship_ready"] = all(G[g]["status"] == "PASS" for g in order)
 path = os.path.join(RES, f"scoreboard_{LABEL}.json")
 json.dump(out, open(path, "w"), indent=1)
 names = {"G1": "rules (hard checks + graded rows)", "P": "properties (swept states)", "G2": "edge vs staff (desktop sims)",
-         "G3": "calibration (desktop)", "G4": "logic x stats labels", "G5": "pace (node, 200 ms)", "G6": "engineering (parity, export)"}
+         "G3": "calibration (desktop)", "G4": "logic x stats labels", "G5": "pace (node, 200 ms)", "G6": "engineering (parity, export)",
+         "G7": "real-data replay (desktop, v14/replay.py)"}
 print(f"scoreboard {LABEL}  engine {ENGINE} @ {out.get('commit')} JS {out['engine_js_version']}" + ("  [quick]" if QUICK else ""))
 for g in order:
     print(f"  {g:3s} {names[g]:38s} {G[g]['status']}")

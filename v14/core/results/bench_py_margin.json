@@ -1,0 +1,98 @@
+{
+ "note": "Python, one thread, serial; worst over 3 levels x 6 first-call counts x 2 repeats; old = stage 2 second full fill for the exact-spot margin (opts lo_full), new = rebuilt from the fill bands (identical results, max diff 3e-16)",
+ "rows": [
+  {
+   "pitches": 4,
+   "new": {
+    "converged": true,
+    "residual": 1.2989609388114332e-14,
+    "fill_ms": 98.34,
+    "solve_ms": 106.61,
+    "table_ms": 238.22,
+    "root_ms": 25.78,
+    "call_ms": 305.57,
+    "states": 106,
+    "iters_max": 6,
+    "root_solves": 13,
+    "level": "college_d3",
+    "count": "0-0"
+   },
+   "old": {
+    "converged": true,
+    "residual": 6.59472476627343e-14,
+    "fill_ms": 188.91,
+    "solve_ms": 98.35,
+    "table_ms": 314.91,
+    "root_ms": 29.82,
+    "call_ms": 346.82,
+    "states": 106,
+    "iters_max": 5,
+    "root_solves": 9,
+    "level": "hs",
+    "count": "3-2"
+   }
+  },
+  {
+   "pitches": 6,
+   "new": {
+    "converged": true,
+    "residual": 9.939271627956714e-14,
+    "fill_ms": 244.48,
+    "solve_ms": 129.76,
+    "table_ms": 441.46,
+    "root_ms": 40.74,
+    "call_ms": 485.31,
+    "states": 106,
+    "iters_max": 6,
+    "root_solves": 13,
+    "level": "college_d3",
+    "count": "1-1"
+   },
+   "old": {
+    "converged": true,
+    "residual": 2.7533531010703882e-14,
+    "fill_ms": 346.08,
+    "solve_ms": 95.42,
+    "table_ms": 483.65,
+    "root_ms": 44.95,
+    "call_ms": 530.41,
+    "states": 106,
+    "iters_max": 5,
+    "root_solves": 9,
+    "level": "hs",
+    "count": "3-2"
+   }
+  },
+  {
+   "pitches": 8,
+   "new": {
+    "converged": true,
+    "residual": 1.3911094498553211e-13,
+    "fill_ms": 424.37,
+    "solve_ms": 128.31,
+    "table_ms": 679.84,
+    "root_ms": 30.9,
+    "call_ms": 714.04,
+    "states": 106,
+    "iters_max": 5,
+    "root_solves": 9,
+    "level": "hs",
+    "count": "3-1"
+   },
+   "old": {
+    "converged": true,
+    "residual": 1.233457780358549e-13,
+    "fill_ms": 523.93,
+    "solve_ms": 127.05,
+    "table_ms": 771.12,
+    "root_ms": 37.71,
+    "call_ms": 811.85,
+    "states": 106,
+    "iters_max": 5,
+    "root_solves": 9,
+    "level": "hs",
+    "count": "2-0"
+   }
+  }
+ ]
+}

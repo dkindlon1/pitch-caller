@@ -1,0 +1,159 @@
+{
+ "name": "job5_outcomes_by_count_kind",
+ "written": "2026-12-02 20:37:26",
+ "script_commit": "9f335ccd3b5b4236d0924caffa66f135040dbd61+dirty(hitter_data)",
+ "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_outcomes.py",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2022.parquet",
+   "kind": "file",
+   "bytes": 11745563,
+   "sha256": "753e7074921a4cf12ea2a7dec8281b20121a4adf45863b1ad534a6c1fe4d684e"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2023.parquet",
+   "kind": "file",
+   "bytes": 12063816,
+   "sha256": "d0f6de0fd8cb0a49919abbc59a62d333643bbca922be6f0440991cbed4f45b08"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2024.parquet",
+   "kind": "file",
+   "bytes": 11633588,
+   "sha256": "be7373857834dd942870955919142874e0b33f7ca3c3e480e2d838ff32e6f082"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2025.parquet",
+   "kind": "file",
+   "bytes": 10484665,
+   "sha256": "b34e5cf269239fe006a4d859dd7e470ff542c3a841ec9f937adef59f3f24ec48"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2023.parquet",
+   "kind": "file",
+   "bytes": 29573412,
+   "sha256": "7c5043ecf31910377f7d59ca0abdf92e8044cbc8340b0f9c2327573710b4d957"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2024.parquet",
+   "kind": "file",
+   "bytes": 28980180,
+   "sha256": "956d429fcc57728d22e26f2b81cc6fac566980b606868af2e507367cdd31f7ed"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2025.parquet",
+   "kind": "file",
+   "bytes": 28675682,
+   "sha256": "688a0042d96dda2ca1534732455c747a3d4a45bbedd878481ec6bc35328a7ea9"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2021.parquet",
+   "kind": "file",
+   "bytes": 7364811,
+   "sha256": "addc62300dd5aed358142189793873a82b45b1bdf2e092240ba119d7310e50d0"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2022.parquet",
+   "kind": "file",
+   "bytes": 7703512,
+   "sha256": "3e7bd13b8f9e92a8e9192c2ab69a01accd2d3398766f3d87719d77c1a35e7120"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2023.parquet",
+   "kind": "file",
+   "bytes": 7823502,
+   "sha256": "342e0d78b065da4613c6b382d61639bc39e0e0634cdba1fcc927dffa8bfe687b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2024.parquet",
+   "kind": "file",
+   "bytes": 8058655,
+   "sha256": "d35a9c30884e30c2d8136899aff4e866bff8e41b6d7cc0920e4d9fa03e2cf047"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2025.parquet",
+   "kind": "file",
+   "bytes": 8064709,
+   "sha256": "694ee1e4b038a3b045f0e993de2e6ab6bc2ddd1ffa6e4c6f64d9575542edb49e"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2021.parquet",
+   "kind": "file",
+   "bytes": 37453230,
+   "sha256": "4ac7c2d414ecedc1461665477517f10eaa8cdff7dad899b22895fb2d51135a06"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2022.parquet",
+   "kind": "file",
+   "bytes": 36459228,
+   "sha256": "41df64e747dc620293ba8a8fe50c9f6814cb2cf66b013bf50ccfcf6adf1c52fe"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2023.parquet",
+   "kind": "file",
+   "bytes": 40000498,
+   "sha256": "a20abde052bd36fe3153e3ffcf03a583fcccf459c6dd4b3884f2835698f8cc19"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2024.parquet",
+   "kind": "file",
+   "bytes": 43730255,
+   "sha256": "248607d1a63dae439f16a704e88393496cb58eaab50b447f50404be771c74c82"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2025.parquet",
+   "kind": "file",
+   "bytes": 45181591,
+   "sha256": "5408cf53880d8373137ebabbfa5433ebf8a62c80313680316295f6ee38665932"
+  }
+ ],
+ "seasons": {
+  "HS": [
+   2022,
+   2025
+  ],
+  "MLB": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "AAA": [
+   2023,
+   2024,
+   2025
+  ],
+  "A": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "row_counts": {
+  "HS": 3584323,
+  "MLB": 3553558,
+  "AAA": 2000061,
+  "A": 922783
+ },
+ "seeds": {
+  "bootstrap": 20261202,
+  "B": 200
+ },
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/outcomes_by_count_kind_v14.json",
+   "bytes": 424248,
+   "sha256": "24c5c7c129f20c11935d3d6d6c057c8c5945789fcc7d92c28d3e7ff6529531a0"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/outcomes_by_count_kind_v14.md",
+   "bytes": 37567,
+   "sha256": "84807b781adea96103097d74d7f47abdd0fdae47051ca23d3c24506f09f4140b"
+  }
+ ],
+ "never_2026": true,
+ "extra": {}
+}

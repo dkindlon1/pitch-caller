@@ -58,7 +58,7 @@ def _load_fitted():
     import json as _j
     import os as _o
     p = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "results", "settings_fit.json")
-    if _o.path.exists(p):
+    if _o.path.exists(p) and not _o.environ.get("V14_NO_FIT"):      # V14_NO_FIT=1: the stated priors (diagnostics)
         d = _j.load(open(p, encoding="utf-8"))
         for lv, v in d.get("levels", {}).items():
             FITTED[lv] = v
@@ -555,20 +555,29 @@ def evidence_scale(ctx, ci, Praw, Sm, nextV, w):
             M0 = M0 + F * float(np.median(M0[w > 0]))
         return M0
     st0 = {i: ctx.rec[i][0] for i in idx}
-    M_0 = Mof(Pof(st0))
     for i in idx:
         sl = slice(i * CL.NT, (i + 1) * CL.NT)
         ok = w[sl] > 0
         if not ok.any():
             eff[i], lam[i] = st0[i], 1.0
             continue
-        d = 0.0
-        for dd in (1.0, -1.0):
-            e = dict(st0)
-            e[i] = st0[i] + dd
-            d = max(d, float(np.abs(Mof(Pof(e))[sl][ok] - M_0[sl][ok]).max()))
-        L = 1.0 if d <= 0 else min(1.0, KAPPA_EV * ctx.T / d)
         s0 = ctx.rec[i][1] if ctx.rec[i][1] else ctx.rec[i][2] * m_kind(ctx, ctx.ars[i])
+        # job 5: the slope is measured around his EXPECTED strikes s0 (one more / one fewer) and as the average slope out
+        # to none landed and to all landed, never around today's record: lam is then the same at every step of a
+        # ladder, so each extra strike moves the effective count by exactly lam (stage 2 measured it at the record; with
+        # Part B's strike fix at every count the slope is no longer uniform and lam flipped between steps, P7)
+        nt = float(ctx.rec[i][2])
+        e = dict(st0)
+        e[i] = s0
+        M_s0 = Mof(Pof(e))[sl][ok]
+        d = 0.0
+        for x in (s0 + 1.0, s0 - 1.0, 0.0, nt):
+            if abs(x - s0) < 1e-9:
+                continue
+            e = dict(st0)
+            e[i] = x
+            d = max(d, float(np.abs(Mof(Pof(e))[sl][ok] - M_s0).max()) / max(1.0, abs(x - s0)))
+        L = 1.0 if d <= 0 else min(1.0, KAPPA_EV * ctx.T / d)
         eff[i], lam[i] = s0 + L * (st0[i] - s0), L
     return eff, lam
 
