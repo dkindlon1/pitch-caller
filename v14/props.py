@@ -12,7 +12,8 @@ check rules that must hold in every one of them. Run on the Python reference eng
                       same state gives the same answer twice
 
 The thresholds are Claude's proposals, not Drew's rulings; they are printed with every run so they can be changed.
-usage: python3 v14/props.py [--json PATH] [--workers N] [--quick]"""
+usage: python3 v14/props.py [--json PATH] [--workers N] [--quick] [--engine v13|v14]
+  --engine v14   run the same checks on the V1.4 core (v14/core, call_v14; mixes on V1.4's target ids). Default v13."""
 import json
 import math
 import os
@@ -34,7 +35,11 @@ TAP_TOP = 0.60      # P2: and no single call reaches 60% after one read (unless 
 CLIFF_TV = 0.20     # P3: a one-step nudge moves at most 20 points of the call mix
 EVID_TV = 0.15      # P7: one more pitch of evidence (a strike landed today) moves the mix at most 15 points (Drew, Dec 2)
 QUICK = "--quick" in ARGS
-WORKERS = int(ARGS[ARGS.index("--workers") + 1]) if "--workers" in ARGS else max(1, (os.cpu_count() or 2) - 0)
+WORKERS = int(ARGS[ARGS.index("--workers") + 1]) if "--workers" in ARGS else max(1, (os.cpu_count() or 2) - 2)
+ENGINE = ARGS[ARGS.index("--engine") + 1] if "--engine" in ARGS else os.environ.get("V14_PROPS_ENGINE", "v13")
+os.environ["V14_PROPS_ENGINE"] = ENGINE      # spawn workers re-import this file with the rewritten sys.argv below
+for _k in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ.setdefault(_k, "1")
 DOC, _ = R.load()
 
 ARS3 = ["three", "four", "hs_two"] if not QUICK else ["three"]
@@ -53,6 +58,9 @@ def dist(spec):
     row = {"inputs": spec["inputs"], "pitch_edits": spec.get("edits", {}), "exclude": spec.get("exclude", []),
            "matchup": spec.get("matchup", [])}
     ars, s, ex = R.build(DOC, row)
+    if ENGINE == "v14":
+        from v14.core.adapter import dist_ids
+        return dist_ids(ars, s, ex)[0]
     d = R.call_dist("v09", ars, s, ex)
     m = {}
     for pr, name, kind, q in d:
@@ -154,7 +162,7 @@ def main():
             errors.append([list(key), err])
         else:
             D[key] = m
-    out = {"thresholds": dict(TOL_MONO=TOL_MONO, TAP_TV=TAP_TV, TAP_TOP=TAP_TOP, CLIFF_TV=CLIFF_TV, EVID_TV=EVID_TV,
+    out = {"engine": ENGINE, "thresholds": dict(TOL_MONO=TOL_MONO, TAP_TV=TAP_TV, TAP_TOP=TAP_TOP, CLIFF_TV=CLIFF_TV, EVID_TV=EVID_TV,
                           set_by="TAP_TV / TAP_TOP / EVID_TV: Drew (Dec 2); TOL_MONO / CLIFF_TV: Claude"),
            "states": len(jobs), "errors": errors}
 
@@ -234,12 +242,14 @@ def main():
     out["P3_cliffs"] = dict(cliffs=sorted(cliffs, key=lambda r: -r["move"]), worst_move=round(worst_jump, 4), ok=not cliffs)
 
     # P4 hard rules: no chase at 3-0 / 3-1 / 2-2 anywhere swept; shaken-off top call never returns
-    chase_bad = []
+    chase_bad, chase22 = [], 0.0
     for key, m in D.items():
         b, k = key[3], key[4]
         if (b, k) in ((3, 0), (3, 1), (2, 2)):
-            c = sum(v for kk, v in m.items() if kk.endswith("|chase"))
-            if c > 1e-9:
+            c = sum(v for kk, v in m.items() if kk.split("|")[1].startswith("chase"))
+            if (b, k) == (2, 2):          # Drew, Dec 2: attack the zone at 2-2 is no longer a hard rule (reported only)
+                chase22 = max(chase22, c)
+            elif c > 1e-9:
                 chase_bad.append(dict(state=list(key), chase=round(c, 4)))
     shake = []
     for a in ARS3:
@@ -256,7 +266,9 @@ def main():
             back.append(dict(state=list(key[:4]), error=err))
         elif m.get("|".join(key[4]), 0) > 1e-9:
             back.append(dict(state=list(key[:4]), excluded="|".join(key[4]), share=round(m["|".join(key[4])], 4)))
-    out["P4_hard_rules"] = dict(chase_states=sum(1 for k in D if (k[3], k[4]) in ((3, 0), (3, 1), (2, 2))),
+    out["P4_hard_rules"] = dict(chase_2_2_max_soft=round(chase22, 4),
+                                rule="no chase at 3-0 / 3-1 (hard); 2-2 reported, not judged (Drew, Dec 2)",
+                                chase_states=sum(1 for k in D if (k[3], k[4]) in ((3, 0), (3, 1), (2, 2))),
                                 chase_violations=chase_bad[:20], shakeoff_checked=len(shake), shakeoff_returns=back,
                                 ok=not chase_bad and not back)
     # P6 ranked list

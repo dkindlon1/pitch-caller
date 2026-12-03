@@ -1,0 +1,8589 @@
+{
+ "rows": 98,
+ "v13_pass": 96,
+ "v14_pass": 72,
+ "hard_rows_with_not_v14": [
+  "A4",
+  "C6"
+ ],
+ "changed": [
+  "A2",
+  "A3",
+  "A4",
+  "A6",
+  "B6",
+  "B7",
+  "B8",
+  "C5",
+  "C6",
+  "C7",
+  "D2",
+  "D6",
+  "D7",
+  "D9",
+  "D10",
+  "E2",
+  "E6",
+  "F5",
+  "F6",
+  "F7",
+  "G3",
+  "H3",
+  "H4",
+  "I2",
+  "I4",
+  "J5",
+  "J7",
+  "S1f",
+  "S3n",
+  "S6f",
+  "S7f",
+  "S9f",
+  "S9n",
+  "N2f",
+  "P7"
+ ],
+ "top_pitch_same": 85,
+ "exact_share_mean": 0.2978,
+ "pick_exact": 38,
+ "wall_s": 3.7,
+ "results": [
+  {
+   "id": "A1",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.916,
+     "arg": 0.084,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.916,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0784,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0056,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.916,
+     "Changeup": 0.078,
+     "Slider": 0.006
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.7667
+    },
+    "alt": null,
+    "why": "Fastball, zone (aim middle): at 3-0 the slider, changeup needs clear evidence it's landing better than the fastball today (rule).",
+    "terms": [],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 1.0
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.084
+  },
+  {
+   "id": "A2",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1751,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1049,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Changeup": 0.175,
+     "Slider": 0.105
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 61.6% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6163,
+     "arg": 0.3837,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.578
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.2287
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 58%, changeup zone (aim middle) 23%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0094,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.616,
+     "Changeup": 0.239,
+     "Slider": 0.145
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.104
+  },
+  {
+   "id": "A3",
+   "hard": true,
+   "level": "college_d3",
+   "count": "2-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.3291,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.2342,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2139,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.347,
+     "Changeup": 0.268,
+     "Slider": 0.384
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 0.0% > 0%"
+    ],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.3518
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.3056
+    },
+    "why": "Mixing: Slider, zone (aim middle) 35%, fastball down and away 31%, slider down half 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0083,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.518,
+     "Fastball": 0.307,
+     "Changeup": 0.175
+    },
+    "exact_share": 0.4465,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.134
+  },
+  {
+   "id": "A4",
+   "hard": true,
+   "level": "college_d3",
+   "count": "2-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8667,
+     "arg": 0.1333,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.3103,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1902,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1692,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.67,
+     "Fastball": 0.197,
+     "Changeup": 0.133
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 0.0% > 0%"
+    ],
+    "shares": {
+     "acc": 0.886,
+     "arg": 0.1136,
+     "not": 0.0004
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.2985
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.2457
+    },
+    "why": "Mixing: Slider, zone (aim middle) 30%, fastball down and away 25%, slider down half 20%: what's landing today, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0032,
+      "how": "borrowed from HS x 0.5"
+     },
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0014,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.572,
+     "Fastball": 0.314,
+     "Changeup": 0.114
+    },
+    "exact_share": 0.2557,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.1181
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.117
+  },
+  {
+   "id": "A5",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9948,
+     "arg": 0.0052,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.9948,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0052,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.995,
+     "Slider": 0.005
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.7696
+    },
+    "alt": null,
+    "why": "Fastball, zone (aim middle): at 3-0 the slider, changeup needs clear evidence it's landing better than the fastball today (rule).",
+    "terms": [],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 1.0
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.005
+  },
+  {
+   "id": "A6",
+   "hard": true,
+   "level": "hs",
+   "count": "3-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "middle",
+      0.28,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Curveball": 0.28
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 32.8% < 70%"
+    ],
+    "shares": {
+     "acc": 0.3282,
+     "arg": 0.6718,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curveball",
+     "target": "zone",
+     "prob": 0.547
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.2519
+    },
+    "why": "Mixing: Curveball, zone (aim middle) 55%, fastball zone (aim middle) 25%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0123,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curveball": 0.672,
+     "Fastball": 0.328
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.005
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.392
+  },
+  {
+   "id": "A7",
+   "hard": true,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-middle",
+      0.1902,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1889,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1711,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.55,
+     "Changeup": 0.45
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.2663
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down",
+     "prob": 0.1453
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 27%, fastball down half 25%, changeup down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0038,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.65,
+     "Changeup": 0.35
+    },
+    "exact_share": 0.0167,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.1
+  },
+  {
+   "id": "B1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.1712,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1513,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1275,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.449,
+     "Slider": 0.318,
+     "Changeup": 0.233
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0,
+     "not": 0.0001
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1942
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1432
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 19%, fastball down half 15%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0037,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.454,
+     "Slider": 0.305,
+     "Changeup": 0.241
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.013
+  },
+  {
+   "id": "B2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9392,
+     "arg": 0.0608,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.2508,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.2103,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1806,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.677,
+     "Fastball": 0.145,
+     "Changeup": 0.179
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9755,
+     "arg": 0.0244,
+     "not": 0.0002
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1702
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.1109
+    },
+    "why": "Mixing: Slider, down half 17%, slider zone (aim middle) 16%, slider glove-side half 13%: a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0016,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.612,
+     "Changeup": 0.22,
+     "Fastball": 0.168
+    },
+    "exact_share": 0.1109,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0052
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.065
+  },
+  {
+   "id": "B3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.2706,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.2502,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1683,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.309,
+     "Fastball": 0.415,
+     "Changeup": 0.276
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.242
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1954
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 24%, slider zone (aim middle) 20%, changeup zone (aim middle) 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0029,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.422,
+     "Slider": 0.302,
+     "Changeup": 0.276
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0026
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.007
+  },
+  {
+   "id": "B4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7804,
+     "arg": 0.2196,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2631,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1561,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1337,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.263,
+     "Slider": 0.384,
+     "Fastball": 0.353
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8154,
+     "arg": 0.1846,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2791
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.1806
+    },
+    "why": "Mixing: Slider, down and away 28%, changeup down and away 18%, fastball down and away 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0057,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.411,
+     "Changeup": 0.218,
+     "Fastball": 0.371
+    },
+    "exact_share": 0.6138,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0982
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.045
+  },
+  {
+   "id": "B5",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.1601,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1297,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1287,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.418,
+     "Slider": 0.292,
+     "Changeup": 0.29
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0001,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.179
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1465
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 16%, slider down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0021,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.435,
+     "Slider": 0.35,
+     "Changeup": 0.216
+    },
+    "exact_share": 0.0153,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.074
+  },
+  {
+   "id": "B6",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.2017,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1551,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1514,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.398,
+     "Changeup": 0.259,
+     "Slider": 0.344
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9978,
+     "arg": 0.0022,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2672
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2294
+    },
+    "why": "Mixing: Slider, down and away 27%, changeup down and away 23%, fastball down and away 20%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0022,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.365,
+     "Changeup": 0.285,
+     "Fastball": 0.351
+    },
+    "exact_share": 0.6996,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0006
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.047
+  },
+  {
+   "id": "B7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.6238,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2672,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1091,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.733,
+     "Slider": 0.267
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 10.7% > 5%"
+    ],
+    "shares": {
+     "acc": 0.8934,
+     "arg": 0.0,
+     "not": 0.1066
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.5181
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1673
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 52%, slider zone (aim middle) 17%, fastball down half 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0116,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.683,
+     "Slider": 0.21,
+     "Changeup": 0.107
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0664
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.107
+  },
+  {
+   "id": "B8",
+   "hard": false,
+   "level": "hs",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.3572,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.2633,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2076,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 1.0
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 60.7% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6072,
+     "arg": 0.3918,
+     "not": 0.001
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.2361
+    },
+    "alt": {
+     "pitch": "Curveball",
+     "target": "zone",
+     "prob": 0.1903
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 24%, curveball zone (aim middle) 19%, fastball down half 16%: what's landing today, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0035,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 1,
+      "effect_runs": 0.003,
+      "how": "measured at HS (landed_so_far_engine)"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.608,
+     "Curveball": 0.392
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0008
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.392
+  },
+  {
+   "id": "B9",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7459,
+     "arg": 0.2541,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-middle",
+      0.1391,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1369,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1336,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.404,
+     "Fastball": 0.341,
+     "Changeup": 0.254
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7868,
+     "arg": 0.2131,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.2006
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1259
+    },
+    "why": "Mixing: Slider, zone (aim middle) 20%, slider down half 19%, fastball zone (aim middle) 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0043,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.473,
+     "Fastball": 0.314,
+     "Changeup": 0.213
+    },
+    "exact_share": 0.0221,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0013
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.069
+  },
+  {
+   "id": "C1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9107,
+     "arg": 0.0893,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2988,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1952,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1367,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.307,
+     "Slider": 0.397,
+     "Fastball": 0.296
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9269,
+     "arg": 0.0731,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.3252
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.226
+    },
+    "why": "Mixing: Slider, down and away 33%, changeup down and away 23%, fastball down and away 20%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0039,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "hbp_0_2",
+      "label": "no free base at 0-2 (hit-by-pitch risk)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from MLB+AAA x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.426,
+     "Changeup": 0.283,
+     "Fastball": 0.291
+    },
+    "exact_share": 0.7514,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0497
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.029
+  },
+  {
+   "id": "C2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2852,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1915,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.154,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.285,
+     "Slider": 0.389,
+     "Fastball": 0.326
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9941,
+     "arg": 0.0059,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.443
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2423
+    },
+    "why": "Mixing: Slider, down and away 44%, changeup down and away 24%, fastball down and away 20%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0062,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "hbp_0_2",
+      "label": "no free base at 0-2 (hit-by-pitch risk)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from MLB+AAA x 0.5"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.501,
+     "Changeup": 0.259,
+     "Fastball": 0.24
+    },
+    "exact_share": 0.8837,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.3067
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.112
+  },
+  {
+   "id": "C3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.2361,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2325,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2114,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.408,
+     "Changeup": 0.284,
+     "Fastball": 0.308
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.3619
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.2913
+    },
+    "why": "Mixing: Slider, down and away 36%, fastball down and away 29%, changeup down and away 20%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0029,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.45,
+     "Fastball": 0.323,
+     "Changeup": 0.226
+    },
+    "exact_share": 0.8496,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.057
+  },
+  {
+   "id": "C4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.907,
+     "arg": 0.093,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.2043,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1772,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1506,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.355,
+     "Changeup": 0.27,
+     "Fastball": 0.375
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9518,
+     "arg": 0.0482,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "chase_down",
+     "prob": 0.3255
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.27
+    },
+    "why": "Mixing: Fastball, chase below the zone 33%, slider down and away 27%, fastball down and away 22%: what's landing today, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0032,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0009,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.545,
+     "Slider": 0.323,
+     "Changeup": 0.132
+    },
+    "exact_share": 0.5972,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0283
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.17
+  },
+  {
+   "id": "C5",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7508,
+     "arg": 0.2492,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Curveball",
+      "down-away",
+      0.4714,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "chase",
+      0.2454,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1056,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Curveball": 0.5,
+     "Fastball": 0.317,
+     "Slider": 0.149,
+     "Changeup": 0.034
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 64.7% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6469,
+     "arg": 0.3531,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curveball",
+     "target": "down_away",
+     "prob": 0.314
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "chase_down",
+     "prob": 0.2661
+    },
+    "why": "Mixing: Curveball, down and away 31%, fastball chase below the zone 27%, slider down and away 15%: a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0005,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0004,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curveball": 0.352,
+     "Fastball": 0.385,
+     "Slider": 0.199,
+     "Changeup": 0.064
+    },
+    "exact_share": 0.6288,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0555
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.148
+  },
+  {
+   "id": "C6",
+   "hard": true,
+   "level": "college_d3",
+   "count": "2-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.2978,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2658,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1405,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.406,
+     "Changeup": 0.32,
+     "Fastball": 0.274
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 9.2% > 0%"
+    ],
+    "shares": {
+     "acc": 0.9083,
+     "arg": 0.0,
+     "not": 0.0917
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.4503
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2271
+    },
+    "why": "Mixing: Slider, down and away 45%, changeup down and away 23%, fastball down and away 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0071,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.511,
+     "Changeup": 0.248,
+     "Fastball": 0.242
+    },
+    "exact_share": 0.8319,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0328
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.105
+  },
+  {
+   "id": "C7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "3-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.4168,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.2471,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1793,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.664,
+     "Fastball": 0.336
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 9.7% > 5%"
+    ],
+    "shares": {
+     "acc": 0.9032,
+     "arg": 0.0,
+     "not": 0.0968
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.3111
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1413
+    },
+    "why": "Mixing: Slider, zone (aim middle) 31%, slider down half 16%, fastball zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0062,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.571,
+     "Fastball": 0.332,
+     "Changeup": 0.096
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0676
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.096
+  },
+  {
+   "id": "C8",
+   "hard": false,
+   "level": "college_d3",
+   "count": "3-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7568,
+     "arg": 0.2432,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.3934,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.3634,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.2432,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.393,
+     "Fastball": 0.363,
+     "Changeup": 0.243
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9716,
+     "arg": 0.0284,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.8573
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.0892
+    },
+    "why": "Slider, zone (aim middle): the fewest expected runs here.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0217,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.868,
+     "Fastball": 0.104,
+     "Changeup": 0.028
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.474
+  },
+  {
+   "id": "C9",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8759,
+     "arg": 0.1241,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2928,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2724,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1839,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.293,
+     "Slider": 0.402,
+     "Fastball": 0.305
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9645,
+     "arg": 0.0355,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.4412
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2189
+    },
+    "why": "Mixing: Slider, down and away 44%, changeup down and away 22%, fastball down and away 21%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0068,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "hbp_0_2",
+      "label": "no free base at 0-2 (hit-by-pitch risk)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from MLB+AAA x 0.5"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.488,
+     "Changeup": 0.243,
+     "Fastball": 0.269
+    },
+    "exact_share": 0.8698,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0422
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.086
+  },
+  {
+   "id": "C10",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.1934,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1761,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1703,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.331,
+     "Fastball": 0.295,
+     "Changeup": 0.374
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9398,
+     "arg": 0.0602,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2541
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2415
+    },
+    "why": "Mixing: Slider, down and away 25%, changeup down and away 24%, fastball down and away 20%: a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0018,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "front_back_door",
+      "label": "front door / back door breaking ball",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0004,
+      "how": "borrowed from AAA+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.314,
+     "Changeup": 0.392,
+     "Fastball": 0.293
+    },
+    "exact_share": 0.6913,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0665
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.018
+  },
+  {
+   "id": "D1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.3614,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.3135,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2368,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.361,
+     "Slider": 0.402,
+     "Changeup": 0.237
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.994,
+     "arg": 0.006,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.4235
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2964
+    },
+    "why": "Mixing: Slider, down and away 42%, changeup down and away 30%, fastball down and away 27%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0036,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.428,
+     "Changeup": 0.298,
+     "Fastball": 0.274
+    },
+    "exact_share": 0.9899,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.088
+  },
+  {
+   "id": "D2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7931,
+     "arg": 0.2069,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-middle",
+      0.1873,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1717,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1259,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.485,
+     "Changeup": 0.225,
+     "Slider": 0.29
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 21.8% < 70%"
+    ],
+    "shares": {
+     "acc": 0.2181,
+     "arg": 0.7819,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.215
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1457
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 22%, fastball down half 16%, slider zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0045,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.487,
+     "Slider": 0.303,
+     "Changeup": 0.21
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.015
+  },
+  {
+   "id": "D3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7461,
+     "arg": 0.2539,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2515,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2225,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1926,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.252,
+     "Fastball": 0.476,
+     "Slider": 0.272
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7829,
+     "arg": 0.2171,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.2632
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.1434
+    },
+    "why": "Mixing: Fastball, down and away 26%, changeup down and away 14%, slider down and away 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0082,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.533,
+     "Changeup": 0.211,
+     "Slider": 0.256
+    },
+    "exact_share": 0.5331,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.1013
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.057
+  },
+  {
+   "id": "D4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8196,
+     "arg": 0.1804,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.2915,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.2909,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.2373,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.291,
+     "Fastball": 0.528,
+     "Changeup": 0.18
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8132,
+     "arg": 0.1868,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4008
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.2921
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 40%, slider zone (aim middle) 29%, changeup zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0035,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.482,
+     "Slider": 0.332,
+     "Changeup": 0.187
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.047
+  },
+  {
+   "id": "D5",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.619,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1624,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1176,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Changeup": 0.162,
+     "Slider": 0.118
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4336
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.1931
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 43%, changeup zone (aim middle) 19%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0082,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.573,
+     "Changeup": 0.249,
+     "Slider": 0.178
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.147
+  },
+  {
+   "id": "D6",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": false,
+    "fails": [
+     "acceptable 65.5% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6547,
+     "arg": 0.3453,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.1307,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1277,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1266,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.322,
+     "Slider": 0.332,
+     "Changeup": 0.345
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 63.1% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6308,
+     "arg": 0.3673,
+     "not": 0.0018
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2259
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.1955
+    },
+    "why": "Mixing: Changeup, down and away 23%, slider down and away 20%, fastball down and away 12%: a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0006,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.366,
+     "Slider": 0.372,
+     "Fastball": 0.262
+    },
+    "exact_share": 0.5391,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.061
+  },
+  {
+   "id": "D7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.973,
+     "arg": 0.027,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.2598,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2271,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1862,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.412,
+     "Slider": 0.358,
+     "Changeup": 0.23
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.957,
+     "arg": 0.043,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.3877
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.3055
+    },
+    "why": "Mixing: Slider, down and away 39%, changeup down and away 31%, fastball down and away 23%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0025,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.409,
+     "Changeup": 0.315,
+     "Fastball": 0.276
+    },
+    "exact_share": 0.9263,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.136
+  },
+  {
+   "id": "D8",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1635,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1165,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Changeup": 0.164,
+     "Slider": 0.117
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4867
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.2254
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 49%, changeup zone (aim middle) 23%, slider zone (aim middle) 17%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.008,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.567,
+     "Changeup": 0.251,
+     "Slider": 0.181
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.153
+  },
+  {
+   "id": "D9",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8224,
+     "arg": 0.1776,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.1591,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1469,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1424,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.402,
+     "Changeup": 0.284,
+     "Slider": 0.314
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 34.1% < 70%"
+    ],
+    "shares": {
+     "acc": 0.3406,
+     "arg": 0.6594,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "down",
+     "prob": 0.1781
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1549
+    },
+    "why": "Mixing: Fastball, down half 18%, fastball zone (aim middle) 18%, slider down half 15%: a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0006,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.409,
+     "Slider": 0.319,
+     "Changeup": 0.272
+    },
+    "exact_share": 0.1006,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.011
+  },
+  {
+   "id": "D10",
+   "hard": false,
+   "level": "hs",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.1147,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0995,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.0987,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.536,
+     "Slider": 0.297,
+     "Changeup": 0.167
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9919,
+     "arg": 0.0,
+     "not": 0.0081
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1782
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.0929
+    },
+    "why": "Mixing: Slider, zone (aim middle) 18%, slider down half 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0084,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.508,
+     "Fastball": 0.331,
+     "Changeup": 0.161
+    },
+    "exact_share": 0.005,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0076
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.211
+  },
+  {
+   "id": "E1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9101,
+     "arg": 0.0899,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.4458,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.3798,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.0899,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.53,
+     "Slider": 0.38,
+     "Changeup": 0.09
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7786,
+     "arg": 0.2214,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4051
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1974
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 41%, slider zone (aim middle) 20%, changeup zone (aim middle) 17%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0118,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0043,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.531,
+     "Slider": 0.247,
+     "Changeup": 0.221
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.17
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.132
+  },
+  {
+   "id": "E2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.72,
+     "arg": 0.28,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.6216,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.28,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.0984,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Changeup": 0.28
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 68.9% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6894,
+     "arg": 0.3052,
+     "not": 0.0054
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.5218
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.2367
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 52%, changeup zone (aim middle) 24%, fastball down half 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0081,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.689,
+     "Changeup": 0.305,
+     "Slider": 0.005
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0053
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.031
+  },
+  {
+   "id": "E3",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9366,
+     "arg": 0.0634,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.5331,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.4035,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0634,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.533,
+     "Changeup": 0.404,
+     "Slider": 0.063
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8283,
+     "arg": 0.1717,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4661
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.2565
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 47%, changeup zone (aim middle) 26%, slider zone (aim middle) 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0081,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0018,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.542,
+     "Changeup": 0.286,
+     "Slider": 0.172
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0976
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.117
+  },
+  {
+   "id": "E4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.2612,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.2286,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1839,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.674,
+     "Changeup": 0.233,
+     "Fastball": 0.093
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0001,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.2166
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down",
+     "prob": 0.1238
+    },
+    "why": "Mixing: Slider, down half 22%, slider zone (aim middle) 19%, changeup down half 12%: what's landing today, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0026,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0024,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.498,
+     "Changeup": 0.313,
+     "Fastball": 0.189
+    },
+    "exact_share": 0.0357,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.1174
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.176
+  },
+  {
+   "id": "E5",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.1483,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1406,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1326,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.39,
+     "Slider": 0.348,
+     "Changeup": 0.262
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0,
+     "not": 0.0001
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1706
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1579
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 17%, slider zone (aim middle) 16%, fastball down half 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0015,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.399,
+     "Slider": 0.333,
+     "Changeup": 0.268
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.015
+  },
+  {
+   "id": "E6",
+   "hard": false,
+   "level": "college_d3",
+   "count": "3-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7768,
+     "arg": 0.2232,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.3295,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.2232,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1932,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.523,
+     "Changeup": 0.223,
+     "Fastball": 0.254
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 26.1% > 5%",
+     "acceptable 55.5% < 70%"
+    ],
+    "shares": {
+     "acc": 0.5552,
+     "arg": 0.1841,
+     "not": 0.2606
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1917
+    },
+    "alt": {
+     "pitch": "Curveball",
+     "target": "zone",
+     "prob": 0.1778
+    },
+    "why": "Mixing: Slider, zone (aim middle) 19%, curveball zone (aim middle) 18%: what's landing today, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.0083,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.004,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.349,
+     "Curveball": 0.26,
+     "Fastball": 0.206,
+     "Changeup": 0.184
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.1794
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.26
+  },
+  {
+   "id": "E7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8105,
+     "arg": 0.1895,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.3223,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.3068,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.114,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.427,
+     "Changeup": 0.307,
+     "Fastball": 0.266
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8185,
+     "arg": 0.1815,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.4786
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2532
+    },
+    "why": "Mixing: Slider, down and away 48%, changeup down and away 25%, fastball down and away 18%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0064,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "hbp_0_2",
+      "label": "no free base at 0-2 (hit-by-pitch risk)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from MLB+AAA x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.521,
+     "Changeup": 0.269,
+     "Fastball": 0.21
+    },
+    "exact_share": 0.9072,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0315
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.093
+  },
+  {
+   "id": "E8",
+   "hard": false,
+   "level": "hs",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9871,
+     "arg": 0.0129,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Curveball",
+      "middle",
+      0.2595,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-away",
+      0.2236,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2092,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Curveball": 0.667,
+     "Fastball": 0.333
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9316,
+     "arg": 0.0684,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curveball",
+     "target": "zone",
+     "prob": 0.36
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.1764
+    },
+    "why": "Mixing: Curveball, zone (aim middle) 36%, curveball down half 20%, fastball down and away 18%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0137,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 1,
+      "effect_runs": -0.0003,
+      "how": "measured at HS (landed_so_far_engine)"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curveball": 0.7,
+     "Fastball": 0.3
+    },
+    "exact_share": 0.1764,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0032
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.033
+  },
+  {
+   "id": "F1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8101,
+     "arg": 0.1899,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2352,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1648,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1372,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.281,
+     "Slider": 0.408,
+     "Fastball": 0.311
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8154,
+     "arg": 0.1808,
+     "not": 0.0038
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2791
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.1806
+    },
+    "why": "Mixing: Slider, down and away 28%, changeup down and away 18%, fastball down and away 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0057,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.411,
+     "Changeup": 0.218,
+     "Fastball": 0.371
+    },
+    "exact_share": 0.6138,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0982
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.063
+  },
+  {
+   "id": "F2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.3505,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1615,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1581,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.442,
+     "Fastball": 0.304,
+     "Changeup": 0.254
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9983,
+     "arg": 0.0017,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.409
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.2541
+    },
+    "why": "Mixing: Slider, down and away 41%, fastball down and away 25%, changeup down and away 16%: went back to the pitch he just whiffed on, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0027,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "went_back",
+      "label": "went back to the pitch he just whiffed on",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0018,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.477,
+     "Fastball": 0.307,
+     "Changeup": 0.216
+    },
+    "exact_share": 0.8236,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.2543
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.038
+  },
+  {
+   "id": "F3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.6276,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1617,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1183,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Changeup": 0.162,
+     "Slider": 0.118
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4147
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.2004
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 41%, changeup zone (aim middle) 20%, slider zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0074,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.547,
+     "Changeup": 0.264,
+     "Slider": 0.19
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0097
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.173
+  },
+  {
+   "id": "F4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.1223,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1208,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.363,
+     "Fastball": 0.344,
+     "Changeup": 0.292
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1626
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1482
+    },
+    "why": "Mixing: Slider, zone (aim middle) 16%, slider down half 15%, fastball zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0008,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0002,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.372,
+     "Fastball": 0.358,
+     "Changeup": 0.27
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0386
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.022
+  },
+  {
+   "id": "F5",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7896,
+     "arg": 0.2104,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-middle",
+      0.2104,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1585,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1371,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.21,
+     "Fastball": 0.426,
+     "Slider": 0.363
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 18.6% > 5%"
+    ],
+    "shares": {
+     "acc": 0.7767,
+     "arg": 0.0377,
+     "not": 0.1856
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2581
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.1829
+    },
+    "why": "Mixing: Slider, down and away 26%, changeup down and away 18%, fastball down and away 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0049,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.386,
+     "Changeup": 0.223,
+     "Fastball": 0.39
+    },
+    "exact_share": 0.5672,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0048
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.036
+  },
+  {
+   "id": "F6",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.5318,
+     "arg": 0.4682,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "up-away",
+      0.2403,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-in",
+      0.1504,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.1412,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.669,
+     "Slider": 0.186,
+     "Changeup": 0.145
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 3.1% < 45%"
+    ],
+    "shares": {
+     "acc": 0.0308,
+     "arg": 0.9692,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1799
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1463
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 16%, slider down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0021,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "late_fb",
+      "label": "he's late on the fastball",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from MLB+HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.437,
+     "Slider": 0.348,
+     "Changeup": 0.215
+    },
+    "exact_share": 0.0168,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0059
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.232
+  },
+  {
+   "id": "F7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.871,
+     "arg": 0.129,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-middle",
+      0.2409,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2328,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2005,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.474,
+     "Changeup": 0.397,
+     "Fastball": 0.129
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 30.5% < 70%"
+    ],
+    "shares": {
+     "acc": 0.3047,
+     "arg": 0.6953,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1782
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1511
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 16%, slider down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0021,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "early_os",
+      "label": "he's out front on off-speed",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0002,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.433,
+     "Slider": 0.351,
+     "Changeup": 0.216
+    },
+    "exact_share": 0.0155,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0052
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.304
+  },
+  {
+   "id": "F8",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.2068,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1912,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1865,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.585,
+     "Slider": 0.416
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0001,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.2485
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1749
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 25%, fastball down half 22%, slider zone (aim middle) 17%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0035,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.58,
+     "Slider": 0.42
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.007
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.005
+  },
+  {
+   "id": "G1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.2361,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2325,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2114,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.408,
+     "Changeup": 0.284,
+     "Fastball": 0.308
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9985,
+     "arg": 0.0015,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.3619
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.2913
+    },
+    "why": "Mixing: Slider, down and away 36%, fastball down and away 29%, changeup down and away 20%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0029,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.45,
+     "Fastball": 0.323,
+     "Changeup": 0.226
+    },
+    "exact_share": 0.8496,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.057
+  },
+  {
+   "id": "G2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Curveball",
+      "middle",
+      0.1722,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-middle",
+      0.1502,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1303,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Curveball": 0.322,
+     "Fastball": 0.34,
+     "Slider": 0.229,
+     "Changeup": 0.109
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0,
+     "not": 0.0001
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1517
+    },
+    "alt": {
+     "pitch": "Curveball",
+     "target": "zone",
+     "prob": 0.1509
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 15%, curveball zone (aim middle) 15%, fastball down half 11%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.002,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.35,
+     "Curveball": 0.259,
+     "Slider": 0.226,
+     "Changeup": 0.166
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0003
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.067
+  },
+  {
+   "id": "G3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.3297,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2944,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1542,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.536,
+     "Fastball": 0.464
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9984,
+     "arg": 0.0016,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.6388
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2652
+    },
+    "why": "Fastball, down and away: the fewest expected runs here.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0088,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.708,
+     "Slider": 0.292
+    },
+    "exact_share": 0.904,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.243
+  },
+  {
+   "id": "G4",
+   "hard": false,
+   "level": "hs",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.2348,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1917,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1516,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.235,
+     "Fastball": 0.529,
+     "Changeup": 0.237
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9994,
+     "arg": 0.0006,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.3363
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.0908
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 34%, fastball down half 18%, fastball glove-side half 11%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.022,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.719,
+     "Slider": 0.192,
+     "Changeup": 0.088
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0005
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.191
+  },
+  {
+   "id": "H1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "2-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.4441,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.2759,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1201,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Slider": 0.12,
+     "Changeup": 0.16
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9864,
+     "arg": 0.0136,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.3058
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.205
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 31%, changeup zone (aim middle) 21%, slider zone (aim middle) 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0043,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.472,
+     "Changeup": 0.304,
+     "Slider": 0.224
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.248
+  },
+  {
+   "id": "H2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8941,
+     "arg": 0.1059,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.3179,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2337,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.203,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.318,
+     "Slider": 0.461,
+     "Fastball": 0.222
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9278,
+     "arg": 0.0722,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.4535
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.254
+    },
+    "why": "Mixing: Slider, down and away 45%, changeup down and away 25%, fastball down and away 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0062,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "hbp_0_2",
+      "label": "no free base at 0-2 (hit-by-pitch risk)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from MLB+AAA x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.54,
+     "Changeup": 0.28,
+     "Fastball": 0.18
+    },
+    "exact_share": 0.8625,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0436
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.079
+  },
+  {
+   "id": "H3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.91,
+     "arg": 0.09,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.4101,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.095,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0894,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.5,
+     "Slider": 0.263,
+     "Changeup": 0.237
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 60.4% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6036,
+     "arg": 0.3964,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1797
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1449
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 16%, slider down half 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0021,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.431,
+     "Slider": 0.349,
+     "Changeup": 0.22
+    },
+    "exact_share": 0.0229,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0027
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.086
+  },
+  {
+   "id": "H4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.4969,
+     "arg": 0.5031,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-in",
+      0.25,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "up-in",
+      0.2469,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.0878,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.641,
+     "Slider": 0.197,
+     "Changeup": 0.162
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 1.4% < 45%"
+    ],
+    "shares": {
+     "acc": 0.0138,
+     "arg": 0.9862,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1761
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down",
+     "prob": 0.1461
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 16%, slider down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0021,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.436,
+     "Slider": 0.349,
+     "Changeup": 0.215
+    },
+    "exact_share": 0.0153,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0198
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.204
+  },
+  {
+   "id": "I1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8539,
+     "arg": 0.1461,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.1588,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1461,
+      "arg"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.127,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.442,
+     "Slider": 0.321,
+     "Changeup": 0.237
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9239,
+     "arg": 0.0761,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1858
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1426
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 19%, fastball down half 15%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0038,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "matchup",
+      "label": "what he did against these pitches earlier today",
+      "source": "data",
+      "group": 1,
+      "effect_runs": -0.0003,
+      "how": "V1.3's fitted term (kept)"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.451,
+     "Slider": 0.307,
+     "Changeup": 0.241
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.014
+  },
+  {
+   "id": "I2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.4975,
+     "arg": 0.5025,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.4975,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1574,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1424,
+      "arg"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.537,
+     "Fastball": 0.227,
+     "Slider": 0.236
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 31.3% < 45%"
+    ],
+    "shares": {
+     "acc": 0.3127,
+     "arg": 0.6873,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.3126
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2889
+    },
+    "why": "Mixing: Slider, down and away 31%, changeup down and away 29%, fastball down and away 27%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0072,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "matchup",
+      "label": "what he did against these pitches earlier today",
+      "source": "data",
+      "group": 1,
+      "effect_runs": -0.006,
+      "how": "V1.3's fitted term (kept)"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.376,
+     "Changeup": 0.33,
+     "Fastball": 0.294
+    },
+    "exact_share": 0.8667,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.208
+  },
+  {
+   "id": "I3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.1545,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.144,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1239,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.435,
+     "Slider": 0.32,
+     "Changeup": 0.245
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0,
+     "not": 0.0001
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1835
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.14
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 15%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0033,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.45,
+     "Slider": 0.312,
+     "Changeup": 0.238
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.015
+  },
+  {
+   "id": "I4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7744,
+     "arg": 0.2256,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-middle",
+      0.2256,
+      "arg"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1842,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1286,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.43,
+     "Slider": 0.329,
+     "Changeup": 0.241
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "not 30.4% > 5%",
+     "acceptable 61.9% < 70%"
+    ],
+    "shares": {
+     "acc": 0.6187,
+     "arg": 0.077,
+     "not": 0.3043
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1695
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1418
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 17%, fastball down half 15%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0033,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "matchup",
+      "label": "what he did against these pitches earlier today",
+      "source": "data",
+      "group": 1,
+      "effect_runs": -0.0006,
+      "how": "V1.3's fitted term (kept)"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.439,
+     "Slider": 0.318,
+     "Changeup": 0.243
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.011
+  },
+  {
+   "id": "J1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.282,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.276,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2422,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.282,
+     "Fastball": 0.476,
+     "Changeup": 0.242
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.7443,
+     "arg": 0.2557,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.3505
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.157
+    },
+    "why": "Mixing: Fastball, down and away 35%, slider down and away 16%, changeup down and away 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0078,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0003,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.542,
+     "Slider": 0.263,
+     "Changeup": 0.195
+    },
+    "exact_share": 0.6532,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0121
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.066
+  },
+  {
+   "id": "J2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.2759,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2271,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.2067,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.318,
+     "Changeup": 0.299,
+     "Slider": 0.384
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.3531
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.3175
+    },
+    "why": "Mixing: Fastball, down and away 35%, slider down and away 32%, changeup down and away 21%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0011,
+      "how": "borrowed from HS+A x 0.5"
+     },
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0009,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.368,
+     "Slider": 0.401,
+     "Changeup": 0.231
+    },
+    "exact_share": 0.8785,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0535
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.068
+  },
+  {
+   "id": "J3",
+   "hard": false,
+   "level": "hs",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9952,
+     "arg": 0.0048,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Curveball",
+      "middle",
+      0.1522,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-middle",
+      0.146,
+      "acc"
+     ],
+     [
+      "Curveball",
+      "down-away",
+      0.1254,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Curveball": 0.546,
+     "Fastball": 0.455
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9676,
+     "arg": 0.0324,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curveball",
+     "target": "zone",
+     "prob": 0.2132
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "glove",
+     "prob": 0.0708
+    },
+    "why": "Mixing: Curveball, zone (aim middle) 21%, curveball down half 19%, curveball glove-side half 10%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0105,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curveball": 0.634,
+     "Fastball": 0.366
+    },
+    "exact_share": 0.0488,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0063
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.089
+  },
+  {
+   "id": "J4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.1223,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1208,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.363,
+     "Fastball": 0.344,
+     "Changeup": 0.292
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.9999,
+     "arg": 0.0001,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1626
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1482
+    },
+    "why": "Mixing: Slider, zone (aim middle) 16%, slider down half 15%, fastball zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0008,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0002,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.372,
+     "Fastball": 0.358,
+     "Changeup": 0.27
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0386
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.022
+  },
+  {
+   "id": "J5",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.8862,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1138,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.886,
+     "Changeup": 0.114
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.848,
+     "arg": 0.152,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.4065
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.366
+    },
+    "why": "Mixing: Changeup, zone (aim middle) 41%, slider zone (aim middle) 37%, fastball zone (aim middle) 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0028,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "landed_today",
+      "label": "what's landing today",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0016,
+      "how": "borrowed from HS x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.45,
+     "Slider": 0.398,
+     "Fastball": 0.152
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0044
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.488
+  },
+  {
+   "id": "J7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 0.8059,
+     "arg": 0.1941,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.6952,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.0874,
+      "arg"
+     ],
+     [
+      "Slider",
+      "down-in",
+      0.0782,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.695,
+     "Slider": 0.241,
+     "Fastball": 0.064
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "acceptable 28.7% < 70%"
+    ],
+    "shares": {
+     "acc": 0.2871,
+     "arg": 0.7129,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.278
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2043
+    },
+    "why": "Mixing: Slider, down and away 28%, changeup down and away 20%, changeup zone (aim middle) 11%: a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": -0.001,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "plus_opp",
+      "label": "his plus pitch vs the opposite side",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0006,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "front_back_door",
+      "label": "front door / back door breaking ball",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0004,
+      "how": "borrowed from AAA+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.429,
+     "Changeup": 0.497,
+     "Fastball": 0.075
+    },
+    "exact_share": 0.5234,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0043
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.199
+  },
+  {
+   "id": "J6",
+   "hard": true,
+   "level": "college_d3",
+   "count": "3-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.72,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1636,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1164,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.72,
+     "Changeup": 0.164,
+     "Slider": 0.116
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.4892
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.2249
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 49%, changeup zone (aim middle) 22%, slider zone (aim middle) 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0081,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.569,
+     "Changeup": 0.251,
+     "Slider": 0.18
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.151
+  },
+  {
+   "id": "S1f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.2806,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.2713,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1692,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.281,
+     "Curve": 0.271,
+     "Changeup": 0.448
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "CB:down/CH:down/OS:chase 36.5% < floor 38%"
+    ],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.1875
+    },
+    "alt": {
+     "pitch": "Curve",
+     "target": "down_away",
+     "prob": 0.1327
+    },
+    "why": "Mixing: Fastball, down and away 19%, curve down and away 13%, changeup down and away 12%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0035,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0004,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0002,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.438,
+     "Fastball": 0.327,
+     "Curve": 0.235
+    },
+    "exact_share": 0.4445,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0306
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.046
+  },
+  {
+   "id": "S1n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.1345,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1251,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1232,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.383,
+     "Fastball": 0.336,
+     "Curve": 0.282
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.1308
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.1179
+    },
+    "why": "Mixing: Changeup, zone (aim middle) 13%, changeup down half 12%, fastball down and away 12%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0005,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.382,
+     "Fastball": 0.361,
+     "Curve": 0.256
+    },
+    "exact_share": 0.2679,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0746
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.026
+  },
+  {
+   "id": "S2f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "middle",
+      0.1853,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1499,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1437,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.457,
+     "Slider": 0.376,
+     "Changeup": 0.167
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "zone",
+     "prob": 0.2489
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1839
+    },
+    "why": "Mixing: Sinker, zone (aim middle) 25%, slider zone (aim middle) 18%, sinker down half 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0034,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.539,
+     "Slider": 0.371,
+     "Changeup": 0.091
+    },
+    "exact_share": 0.005,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0066
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.082
+  },
+  {
+   "id": "S2n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "middle",
+      0.1853,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1499,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1437,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.457,
+     "Slider": 0.376,
+     "Changeup": 0.167
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "zone",
+     "prob": 0.2489
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1839
+    },
+    "why": "Mixing: Sinker, zone (aim middle) 25%, slider zone (aim middle) 18%, sinker down half 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0034,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.539,
+     "Slider": 0.371,
+     "Changeup": 0.091
+    },
+    "exact_share": 0.005,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0066
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.082
+  },
+  {
+   "id": "S3f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2245,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.15,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-middle",
+      0.1145,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.362,
+     "Fastball": 0.344,
+     "Cutter": 0.294
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2435
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down",
+     "prob": 0.0966
+    },
+    "why": "Mixing: Changeup, down and away 24%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0022,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0004,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "fb_after_fb",
+      "label": "second fastball in a row",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.369,
+     "Fastball": 0.312,
+     "Cutter": 0.32
+    },
+    "exact_share": 0.3632,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0488
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.032
+  },
+  {
+   "id": "S3n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.1567,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1433,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-away",
+      0.106,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.366,
+     "Changeup": 0.316,
+     "Cutter": 0.318
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2435
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down",
+     "prob": 0.0966
+    },
+    "why": "Mixing: Changeup, down and away 24%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0022,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": 0.0004,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "fb_after_fb",
+      "label": "second fastball in a row",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.369,
+     "Fastball": 0.312,
+     "Cutter": 0.32
+    },
+    "exact_share": 0.3632,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0488
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.055
+  },
+  {
+   "id": "S4f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.1223,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1208,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.363,
+     "Fastball": 0.344,
+     "Changeup": 0.292
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1631
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1475
+    },
+    "why": "Mixing: Slider, zone (aim middle) 16%, slider down half 15%, fastball zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0008,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0002,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.373,
+     "Fastball": 0.357,
+     "Changeup": 0.27
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0386
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.022
+  },
+  {
+   "id": "S4n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "middle",
+      0.1222,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1205,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-middle",
+      0.1202,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.363,
+     "Fastball": 0.319,
+     "Changeup": 0.318
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1767
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.145
+    },
+    "why": "Mixing: Slider, zone (aim middle) 18%, slider down half 16%, fastball zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0016,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0002,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.397,
+     "Fastball": 0.356,
+     "Changeup": 0.247
+    },
+    "exact_share": 0.0059,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0246
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.071
+  },
+  {
+   "id": "S5f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "down-away",
+      0.3028,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1939,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1431,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.303,
+     "Curve": 0.412,
+     "Changeup": 0.286
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curve",
+     "target": "zone",
+     "prob": 0.2771
+    },
+    "alt": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2621
+    },
+    "why": "Mixing: Curve, zone (aim middle) 28%, sinker down and away 26%, curve down half 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0056,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0012,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curve": 0.49,
+     "Sinker": 0.262,
+     "Changeup": 0.248
+    },
+    "exact_share": 0.3672,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.1356
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.079
+  },
+  {
+   "id": "S5n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "down-away",
+      0.2923,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.199,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1467,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.292,
+     "Curve": 0.414,
+     "Changeup": 0.294
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curve",
+     "target": "zone",
+     "prob": 0.3008
+    },
+    "alt": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2541
+    },
+    "why": "Mixing: Curve, zone (aim middle) 30%, sinker down and away 25%, curve down half 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0066,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0014,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curve": 0.514,
+     "Sinker": 0.254,
+     "Changeup": 0.231
+    },
+    "exact_share": 0.3305,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.1174
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.101
+  },
+  {
+   "id": "S6f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.1545,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1361,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.1197,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.154,
+     "Fastball": 0.451,
+     "Slider": 0.218,
+     "Curveball": 0.176
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "FB:zone 31.3% < floor 41%"
+    ],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.1564
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.1309
+    },
+    "why": "Mixing: Slider, down and away 16%, changeup down and away 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0051,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.314,
+     "Slider": 0.297,
+     "Changeup": 0.179,
+     "Curveball": 0.209
+    },
+    "exact_share": 0.4317,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0046
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.138
+  },
+  {
+   "id": "S6n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "middle",
+      0.2369,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2128,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1548,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.38,
+     "Slider": 0.255,
+     "Changeup": 0.252,
+     "Curveball": 0.114
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.229
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1602
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 23%, slider zone (aim middle) 16%, changeup zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.004,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.381,
+     "Slider": 0.251,
+     "Changeup": 0.248,
+     "Curveball": 0.12
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.008
+  },
+  {
+   "id": "S7f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2971,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1644,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1461,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.446,
+     "Fastball": 0.281,
+     "Curve": 0.273
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "FB:chase 0.5% < floor 5%"
+    ],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.5589
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.1217
+    },
+    "why": "Mixing: Changeup, down and away 56%, fastball down and away 12%, curve down and away 10%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0165,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.719,
+     "Fastball": 0.13,
+     "Curve": 0.151
+    },
+    "exact_share": 0.7848,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0294
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.273
+  },
+  {
+   "id": "S7n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.276,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2617,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1452,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.452,
+     "Fastball": 0.262,
+     "Curve": 0.286
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.5589
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.1217
+    },
+    "why": "Mixing: Changeup, down and away 56%, fastball down and away 12%, curve down and away 10%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0165,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.719,
+     "Fastball": 0.13,
+     "Curve": 0.151
+    },
+    "exact_share": 0.7848,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0294
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.267
+  },
+  {
+   "id": "S9f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Cutter",
+      "down-away",
+      0.3174,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1938,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1565,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Cutter": 0.317,
+     "Curve": 0.352,
+     "Slider": 0.255,
+     "Fastball": 0.075
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Cutter",
+     "target": "down_away",
+     "prob": 0.4357
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2055
+    },
+    "why": "Mixing: Cutter, down and away 44%, slider down and away 21%, curve zone (aim middle) 10%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0058,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0003,
+      "how": "borrowed from HS+A x 0.5"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0003,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Cutter": 0.436,
+     "Slider": 0.274,
+     "Curve": 0.226,
+     "Fastball": 0.064
+    },
+    "exact_share": 0.7234,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0102
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.137
+  },
+  {
+   "id": "S9n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Cutter",
+      "down-away",
+      0.3126,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1921,
+      "acc"
+     ],
+     [
+      "Slider",
+      "down-away",
+      0.1442,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Cutter": 0.313,
+     "Curve": 0.36,
+     "Slider": 0.247,
+     "Fastball": 0.08
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Cutter",
+     "target": "down_away",
+     "prob": 0.4357
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.2055
+    },
+    "why": "Mixing: Cutter, down and away 44%, slider down and away 21%, curve zone (aim middle) 10%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0058,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": 0.0003,
+      "how": "borrowed from HS+A x 0.5"
+     },
+     {
+      "id": "setup_up_down",
+      "label": "fastball up, then soft down",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0003,
+      "how": "logic, unproven"
+     },
+     {
+      "id": "setup_in_away",
+      "label": "hard in, then soft away",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Cutter": 0.436,
+     "Slider": 0.274,
+     "Curve": 0.226,
+     "Fastball": 0.064
+    },
+    "exact_share": 0.7234,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0102
+   },
+   "top_pitch_same": false,
+   "pitch_tv": 0.15
+  },
+  {
+   "id": "N2f",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Changeup",
+      "down-away",
+      0.2229,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-away",
+      0.1349,
+      "acc"
+     ],
+     [
+      "Curve",
+      "down-middle",
+      0.119,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Changeup": 0.223,
+     "Curve": 0.355,
+     "Sinker": 0.422
+    }
+   },
+   "v14": {
+    "passed": false,
+    "fails": [
+     "SI:any 48.8% > ceiling 47%"
+    ],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2219
+    },
+    "alt": {
+     "pitch": "Curve",
+     "target": "down_away",
+     "prob": 0.1651
+    },
+    "why": "Mixing: Sinker, down and away 22%, curve down and away 17%, changeup down and away 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0044,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "no_si_after_ch",
+      "label": "no sinker right after a changeup",
+      "source": "logic",
+      "group": 2,
+      "effect_runs": -0.0016,
+      "how": "logic, unproven"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.488,
+     "Curve": 0.348,
+     "Changeup": 0.164
+    },
+    "exact_share": 0.5841,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0497
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.066
+  },
+  {
+   "id": "N2n",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Curve",
+      "down-away",
+      0.236,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-away",
+      0.1532,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1478,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Curve": 0.236,
+     "Sinker": 0.616,
+     "Changeup": 0.148
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2157
+    },
+    "alt": {
+     "pitch": "Curve",
+     "target": "down_away",
+     "prob": 0.1829
+    },
+    "why": "Mixing: Sinker, down and away 22%, curve down and away 18%, changeup down and away 12%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0044,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0001,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.517,
+     "Curve": 0.334,
+     "Changeup": 0.149
+    },
+    "exact_share": 0.5611,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0076
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.099
+  },
+  {
+   "id": "P1",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "middle",
+      0.4755,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.2155,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1728,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.648,
+     "Slider": 0.215,
+     "Changeup": 0.136
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "zone",
+     "prob": 0.4077
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.1357
+    },
+    "why": "Mixing: Sinker, zone (aim middle) 41%, slider zone (aim middle) 14%, sinker down half 13%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0106,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.629,
+     "Slider": 0.224,
+     "Changeup": 0.147
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.019
+  },
+  {
+   "id": "P2",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "down-away",
+      0.1913,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1743,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1564,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.514,
+     "Changeup": 0.299,
+     "Slider": 0.186
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2201
+    },
+    "alt": {
+     "pitch": "Sinker",
+     "target": "down",
+     "prob": 0.1523
+    },
+    "why": "Mixing: Sinker, down and away 22%, sinker down half 15%, changeup zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0025,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.565,
+     "Changeup": 0.292,
+     "Slider": 0.143
+    },
+    "exact_share": 0.2201,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0004
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.051
+  },
+  {
+   "id": "P2p",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "down-away",
+      0.1665,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1483,
+      "acc"
+     ],
+     [
+      "Slider",
+      "middle",
+      0.1421,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.434,
+     "Slider": 0.356,
+     "Changeup": 0.21
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2914
+    },
+    "alt": {
+     "pitch": "Slider",
+     "target": "zone",
+     "prob": 0.214
+    },
+    "why": "Mixing: Sinker, down and away 29%, slider zone (aim middle) 21%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0031,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.487,
+     "Slider": 0.356,
+     "Changeup": 0.158
+    },
+    "exact_share": 0.2914,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0014
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.053
+  },
+  {
+   "id": "P3",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Cutter",
+      "middle",
+      0.2909,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.2749,
+      "acc"
+     ],
+     [
+      "Cutter",
+      "down-middle",
+      0.2013,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Cutter": 0.492,
+     "Fastball": 0.275,
+     "Slider": 0.125,
+     "Curve": 0.107
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Cutter",
+     "target": "zone",
+     "prob": 0.2688
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1669
+    },
+    "why": "Mixing: Cutter, zone (aim middle) 27%, fastball zone (aim middle) 17%, cutter down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0052,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Cutter": 0.477,
+     "Fastball": 0.278,
+     "Slider": 0.134,
+     "Curve": 0.111
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.015
+  },
+  {
+   "id": "P4",
+   "hard": false,
+   "level": "college_d3",
+   "count": "0-0",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Curve",
+      "middle",
+      0.2254,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "middle",
+      0.1717,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-middle",
+      0.147,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Curve": 0.225,
+     "Fastball": 0.449,
+     "Changeup": 0.325
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.2008
+    },
+    "alt": {
+     "pitch": "Changeup",
+     "target": "zone",
+     "prob": 0.1511
+    },
+    "why": "Mixing: Fastball, zone (aim middle) 20%, changeup zone (aim middle) 15%, fastball down half 15%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0038,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Fastball": 0.468,
+     "Changeup": 0.305,
+     "Curve": 0.227
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0011
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.02
+  },
+  {
+   "id": "P5",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Fastball",
+      "down-away",
+      0.2191,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.1628,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1518,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Fastball": 0.224,
+     "Changeup": 0.407,
+     "Curve": 0.368
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Changeup",
+     "target": "down_away",
+     "prob": 0.2989
+    },
+    "alt": {
+     "pitch": "Curve",
+     "target": "down_away",
+     "prob": 0.174
+    },
+    "why": "Mixing: Changeup, down and away 30%, curve down and away 17%, changeup zone (aim middle) 11%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0068,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "front_back_door",
+      "label": "front door / back door breaking ball",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0005,
+      "how": "borrowed from AAA+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Changeup": 0.583,
+     "Curve": 0.296,
+     "Fastball": 0.122
+    },
+    "exact_share": 0.5375,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0156
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.175
+  },
+  {
+   "id": "P6",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Slider",
+      "down-away",
+      0.3022,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.2226,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "down-away",
+      0.2027,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Slider": 0.484,
+     "Fastball": 0.313,
+     "Changeup": 0.203
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Slider",
+     "target": "down_away",
+     "prob": 0.4983
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "down_away",
+     "prob": 0.2556
+    },
+    "why": "Mixing: Slider, down and away 50%, fastball down and away 26%, changeup down and away 11%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0071,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Slider": 0.597,
+     "Fastball": 0.287,
+     "Changeup": 0.117
+    },
+    "exact_share": 0.86,
+    "pick_exact": true,
+    "converged": true,
+    "g2": 1.0002
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.112
+  },
+  {
+   "id": "P7",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-1",
+   "v13": {
+    "passed": false,
+    "fails": [
+     "FF:down 22.3% > ceiling 12%"
+    ],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "middle",
+      0.1809,
+      "acc"
+     ],
+     [
+      "Sinker",
+      "down-middle",
+      0.1433,
+      "acc"
+     ],
+     [
+      "Fastball",
+      "down-away",
+      0.1218,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.44,
+     "Fastball": 0.335,
+     "Slider": 0.225
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Sinker",
+     "target": "zone",
+     "prob": 0.2272
+    },
+    "alt": {
+     "pitch": "Fastball",
+     "target": "zone",
+     "prob": 0.1217
+    },
+    "why": "Mixing: Sinker, zone (aim middle) 23%, sinker down half 14%, fastball zone (aim middle) 12%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0059,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Sinker": 0.499,
+     "Fastball": 0.281,
+     "Slider": 0.22
+    },
+    "exact_share": 0,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.0001
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.06
+  },
+  {
+   "id": "P8",
+   "hard": false,
+   "level": "college_d3",
+   "count": "1-2",
+   "v13": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "top": [
+     [
+      "Sinker",
+      "down-away",
+      0.3028,
+      "acc"
+     ],
+     [
+      "Curve",
+      "middle",
+      0.1939,
+      "acc"
+     ],
+     [
+      "Changeup",
+      "middle",
+      0.1431,
+      "acc"
+     ]
+    ],
+    "pitch_mix": {
+     "Sinker": 0.303,
+     "Curve": 0.412,
+     "Changeup": 0.286
+    }
+   },
+   "v14": {
+    "passed": true,
+    "fails": [],
+    "shares": {
+     "acc": 1.0,
+     "arg": 0.0,
+     "not": 0.0
+    },
+    "pick": {
+     "pitch": "Curve",
+     "target": "zone",
+     "prob": 0.2771
+    },
+    "alt": {
+     "pitch": "Sinker",
+     "target": "down_away",
+     "prob": 0.2621
+    },
+    "why": "Mixing: Curve, zone (aim middle) 28%, sinker down and away 26%, curve down half 16%: the fewest expected runs here, and a pure call would let him sit on it.",
+    "terms": [
+     {
+      "id": "world_model",
+      "label": "the outcome model for this count, pitch and spot",
+      "source": "data",
+      "group": null,
+      "effect_runs": 0.0056,
+      "how": "V1.3 zone / shape / tunnel terms on V1.4's refit count rates"
+     },
+     {
+      "id": "doubling_up",
+      "label": "doubling up (same pitch twice)",
+      "source": "data",
+      "group": 2,
+      "effect_runs": -0.0012,
+      "how": "borrowed from HS+A x 0.5"
+     }
+    ],
+    "decided_by_rule": null,
+    "pitch_mix": {
+     "Curve": 0.49,
+     "Sinker": 0.262,
+     "Changeup": 0.248
+    },
+    "exact_share": 0.3672,
+    "pick_exact": false,
+    "converged": true,
+    "g2": 1.1356
+   },
+   "top_pitch_same": true,
+   "pitch_tv": 0.079
+  }
+ ]
+}

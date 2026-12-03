@@ -15,7 +15,11 @@ It never changes engine files; results go to v14/results/scoreboard_<label>.json
                     web/lib copies match app/, and a version bump whenever calls change (frozen golden v13core differs
                     -> app/engine.js VERSION must differ from the baseline's)
 
-usage: python3 v14/gates.py [--label NAME] [--quick] [--full-golden]
+usage: python3 v14/gates.py [--label NAME] [--quick] [--full-golden] [--engine v13|v14]
+  --engine v14    the same gates on the V1.4 core (v14/core, call_v14): G1 runs V1.3's graded rows and hard checks through
+                  v14/core/run_v13_checks.py, P runs props.py --engine v14. G4 / G5 are PENDING for V1.4 until stage 3
+                  (the 198-call sheet and the node pace test need the JS twin); G6 still checks that V1.3's files are
+                  untouched. Default v13.
   --quick         small property sweep and 10 parity cases per level (a few minutes; for CI and iteration)
   --full-golden   also run the 500-case frozen golden check (about 5 more minutes)
 Exit code 0 only if every gate that ran passed; gates that need the desktop or labels report PENDING, not PASS."""
@@ -33,6 +37,7 @@ os.chdir(ROOT)
 A = sys.argv[1:]
 QUICK = "--quick" in A
 LABEL = A[A.index("--label") + 1] if "--label" in A else "working"
+ENGINE = A[A.index("--engine") + 1] if "--engine" in A else "v13"
 RES = os.path.join(HERE, "results")
 os.makedirs(RES, exist_ok=True)
 BASE = json.load(open(os.path.join(HERE, "baseline.json"))) if os.path.exists(os.path.join(HERE, "baseline.json")) else None
@@ -54,7 +59,7 @@ def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
-out = {"label": LABEL, "engine_js_version": js_version(), "quick": QUICK, "gates": {}}
+out = {"label": LABEL, "engine": ENGINE, "engine_js_version": js_version(), "quick": QUICK, "gates": {}}
 try:
     out["commit"] = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     out["dirty_engine"] = bool(subprocess.run(["git", "status", "--porcelain", "engine.py", "app/engine.js", "data_tables"],
@@ -65,8 +70,12 @@ G = out["gates"]
 
 # G1 rules
 hc_path, sc_path = os.path.join(RES, f"hard_checks_{LABEL}.json"), os.path.join(RES, f"readthrough_{LABEL}.json")
-rc1, so1, se1, t1 = run([PY, "readthrough/hard_checks_v13.py", "--out", hc_path])
-rc2, so2, se2, t2 = run([PY, "readthrough/scenarios.py", "--suite", "v12", "--out", sc_path])
+if ENGINE == "v14":
+    rc1, so1, se1, t1 = run([PY, "v14/core/run_v13_checks.py", "hard", "--out", hc_path])
+    rc2, so2, se2, t2 = run([PY, "v14/core/run_v13_checks.py", "rows", "--out", sc_path])
+else:
+    rc1, so1, se1, t1 = run([PY, "readthrough/hard_checks_v13.py", "--out", hc_path])
+    rc2, so2, se2, t2 = run([PY, "readthrough/scenarios.py", "--suite", "v12", "--out", sc_path])
 g1 = {"secs": t1 + t2}
 try:
     hc = json.load(open(hc_path))
@@ -88,7 +97,7 @@ G["G1"] = g1
 
 # P properties
 pp = os.path.join(RES, f"props_{LABEL}.json")
-rc, so, se, t = run([PY, "v14/props.py", "--json", pp] + (["--quick"] if QUICK else []))
+rc, so, se, t = run([PY, "v14/props.py", "--json", pp, "--engine", ENGINE] + (["--quick"] if QUICK else []))
 try:
     P = json.load(open(pp))
     G["P"] = {"status": "PASS" if P["ok"] else "FAIL", "secs": t, "states": P["states"],
@@ -114,9 +123,12 @@ for g in ("G2", "G3"):
 
 # G4 logic x stats
 sheet = os.path.join(RES, f"sheet_{LABEL}.json")
-rc, so, se, t = run([PY, "v14/g4/make_sheet.py", "--out", sheet, "--engine", f"{out.get('commit')} ({out['engine_js_version']})"])
+rc, so, se, t = (0, "", "", 0.0) if ENGINE == "v14" else run([PY, "v14/g4/make_sheet.py", "--out", sheet, "--engine", f"{out.get('commit')} ({out['engine_js_version']})"])
 g4 = {"secs": t}
 try:
+    if ENGINE == "v14":
+        raise StopIteration
+
     rows = json.load(open(sheet))["rows"]
     frozen = json.load(open(os.path.join(HERE, "g4", "sheet_f799d0a.json")))["rows"]
     changed = [r["id"] for r, f in zip(rows, frozen) if r["top3"] != f["top3"] or r["types"] != f["types"]]
@@ -134,16 +146,23 @@ try:
     else:
         g4["status"] = "PENDING"
         g4["note"] = "needs two independent labellers (coach: logical? stats: sound?) at v14/g4/labels_<label>.json"
+except StopIteration:
+    g4.update(status="PENDING", note="V1.4: the 198-call sheet is regenerated on call_v14 with the labels (stage 3)")
 except Exception as ex:
     g4.update(status="ERROR", error=str(ex), stderr=se[-800:])
 G["G4"] = g4
 
 # G5 pace
-rc, so, se, t = run(["node", "v14/pace.js", "--json"])
+rc, so, se, t = (0, "", "", 0.0) if ENGINE == "v14" else run(["node", "v14/pace.js", "--json"])
 try:
+    if ENGINE == "v14":
+        raise StopIteration
     d = json.loads(so.strip().splitlines()[-1])
     G["G5"] = {"status": "PASS" if d["pass"] else "FAIL", "worst_first_total_ms": d["worst_first_total_ms"],
                "limit_ms": d["limit_ms"], "by_size": {f"{r['pitches']}p {r['level']}": r["first_total_ms"] for r in d["rows"]}}
+except StopIteration:
+    G["G5"] = {"status": "PENDING", "note": "V1.4: the node gate needs the JS twin (stage 3); Python speed is in "
+                                            "v14/core/REPORT_stage1.md"}
 except Exception as ex:
     G["G5"] = {"status": "ERROR", "error": str(ex), "stderr": se[-800:]}
 
@@ -178,7 +197,7 @@ path = os.path.join(RES, f"scoreboard_{LABEL}.json")
 json.dump(out, open(path, "w"), indent=1)
 names = {"G1": "rules (hard checks + graded rows)", "P": "properties (swept states)", "G2": "edge vs staff (desktop sims)",
          "G3": "calibration (desktop)", "G4": "logic x stats labels", "G5": "pace (node, 200 ms)", "G6": "engineering (parity, export)"}
-print(f"scoreboard {LABEL}  engine {out.get('commit')} JS {out['engine_js_version']}" + ("  [quick]" if QUICK else ""))
+print(f"scoreboard {LABEL}  engine {ENGINE} @ {out.get('commit')} JS {out['engine_js_version']}" + ("  [quick]" if QUICK else ""))
 for g in order:
     print(f"  {g:3s} {names[g]:38s} {G[g]['status']}")
 print(f"ship ready: {'YES' if out['ship_ready'] else 'NO'}   wrote {os.path.relpath(path, ROOT)}")

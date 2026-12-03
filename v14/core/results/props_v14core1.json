@@ -1,0 +1,185 @@
+{
+ "engine": "v14",
+ "thresholds": {
+  "TOL_MONO": 0.02,
+  "TAP_TV": 0.15,
+  "TAP_TOP": 0.6,
+  "CLIFF_TV": 0.2,
+  "EVID_TV": 0.15,
+  "set_by": "TAP_TV / TAP_TOP / EVID_TV: Drew (Dec 2); TOL_MONO / CLIFF_TV: Claude"
+ },
+ "states": 796,
+ "errors": [],
+ "P5_well_formed": {
+  "checked": 796,
+  "bad": [],
+  "n_bad": 0,
+  "determinism_checked": 13,
+  "nondeterministic": [],
+  "errors": 0,
+  "ok": true
+ },
+ "P1_landing_order": {
+  "ladders": 24,
+  "violations": [
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "1-2",
+    "pitch": "Slider",
+    "strikes": "3->4 of 9",
+    "share": [
+     0.532,
+     0.493
+    ]
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "pitch": "Curveball",
+    "strikes": "5->6 of 9",
+    "share": [
+     0.712,
+     0.675
+    ]
+   }
+  ],
+  "worst_dip": 0.0389,
+  "ok": false
+ },
+ "P2_single_tap": {
+  "taps": 270,
+  "n_over_move": 0,
+  "n_scripted": 0,
+  "violations": [],
+  "worst_move": 0.1082,
+  "ok": true
+ },
+ "P3_cliffs": {
+  "cliffs": [
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "move": 0.232
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-1",
+    "at": "1->2",
+    "move": 0.232,
+    "top_before": "Curveball|zone",
+    "top_after": "Slider|zone"
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "move": 0.231
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "at": "1->2",
+    "move": 0.229,
+    "top_before": "Slider|zone",
+    "top_after": "Slider|zone"
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "move": 0.195
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "move": 0.194
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "move": 0.176
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "move": 0.174
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "at": "7->8 of 9",
+    "move": 0.171
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "move": 0.159
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "move": 0.154
+   },
+   {
+    "nudge": "landing +1 strike (P7, 15-pt limit)",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "move": 0.153
+   }
+  ],
+  "worst_move": 0.2323,
+  "ok": false
+ },
+ "P4_hard_rules": {
+  "chase_2_2_max_soft": 0.0006,
+  "rule": "no chase at 3-0 / 3-1 (hard); 2-2 reported, not judged (Drew, Dec 2)",
+  "chase_states": 326,
+  "chase_violations": [],
+  "shakeoff_checked": 45,
+  "shakeoff_returns": [],
+  "ok": true
+ },
+ "P6_ranked_list": {
+  "checked": 18,
+  "violations": [],
+  "ok": true
+ },
+ "python_call_cpu_s": {
+  "median": 0.203,
+  "worst": 0.547
+ },
+ "ok": false,
+ "wall_s": 15.0
+}

@@ -1,0 +1,392 @@
+{
+ "what": "fastball-class share at 2-0 / 3-0 / 3-1 on typical days (no landing edge), V1.4 at each level's sharpness prior, vs real usage (college vs Single-A: college data has no pitch types)",
+ "flag_points": 15,
+ "levels": {
+  "mlb": {
+   "reference": "MLB",
+   "counts": {
+    "2-0": {
+     "v14": 0.704,
+     "real": 0.72,
+     "gap_points": -1.7,
+     "flag": false
+    },
+    "3-0": {
+     "v14": 1.0,
+     "real": 0.948,
+     "gap_points": 5.2,
+     "flag": false
+    },
+    "3-1": {
+     "v14": 0.795,
+     "real": 0.779,
+     "gap_points": 1.6,
+     "flag": false
+    },
+    "0-0": {
+     "v14": 0.513,
+     "real": 0.609,
+     "gap_points": -9.6,
+     "flag": false
+    },
+    "1-0": {
+     "v14": 0.569,
+     "real": 0.603,
+     "gap_points": -3.5,
+     "flag": false
+    },
+    "2-1": {
+     "v14": 0.615,
+     "real": 0.598,
+     "gap_points": 1.7,
+     "flag": false
+    },
+    "0-2": {
+     "v14": 0.324,
+     "real": 0.45,
+     "gap_points": -12.6,
+     "flag": false
+    },
+    "1-2": {
+     "v14": 0.329,
+     "real": 0.455,
+     "gap_points": -12.6,
+     "flag": false
+    },
+    "2-2": {
+     "v14": 0.369,
+     "real": 0.496,
+     "gap_points": -12.7,
+     "flag": false
+    },
+    "3-2": {
+     "v14": 0.413,
+     "real": 0.625,
+     "gap_points": -21.2,
+     "flag": true
+    },
+    "1-1": {
+     "v14": 0.532,
+     "real": 0.515,
+     "gap_points": 1.7,
+     "flag": false
+    },
+    "0-1": {
+     "v14": 0.474,
+     "real": 0.513,
+     "gap_points": -3.8,
+     "flag": false
+    }
+   }
+  },
+  "hs": {
+   "reference": "HS",
+   "counts": {
+    "2-0": {
+     "v14": 0.609,
+     "real": 0.872,
+     "gap_points": -26.3,
+     "flag": true
+    },
+    "3-0": {
+     "v14": 1.0,
+     "real": 0.924,
+     "gap_points": 7.6,
+     "flag": false
+    },
+    "3-1": {
+     "v14": 0.42,
+     "real": 0.895,
+     "gap_points": -47.5,
+     "flag": true
+    },
+    "0-0": {
+     "v14": 0.476,
+     "real": 0.755,
+     "gap_points": -27.9,
+     "flag": true
+    },
+    "1-0": {
+     "v14": 0.556,
+     "real": 0.846,
+     "gap_points": -29.0,
+     "flag": true
+    },
+    "2-1": {
+     "v14": 0.606,
+     "real": 0.812,
+     "gap_points": -20.5,
+     "flag": true
+    },
+    "0-2": {
+     "v14": 0.362,
+     "real": 0.609,
+     "gap_points": -24.7,
+     "flag": true
+    },
+    "1-2": {
+     "v14": 0.371,
+     "real": 0.575,
+     "gap_points": -20.4,
+     "flag": true
+    },
+    "2-2": {
+     "v14": 0.285,
+     "real": 0.643,
+     "gap_points": -35.8,
+     "flag": true
+    },
+    "3-2": {
+     "v14": 0.184,
+     "real": 0.814,
+     "gap_points": -62.9,
+     "flag": true
+    },
+    "1-1": {
+     "v14": 0.533,
+     "real": 0.703,
+     "gap_points": -17.1,
+     "flag": true
+    },
+    "0-1": {
+     "v14": 0.499,
+     "real": 0.639,
+     "gap_points": -14.0,
+     "flag": false
+    }
+   }
+  },
+  "college_d1": {
+   "reference": "A",
+   "counts": {
+    "2-0": {
+     "v14": 0.79,
+     "real": 0.8,
+     "gap_points": -0.9,
+     "flag": false
+    },
+    "3-0": {
+     "v14": 1.0,
+     "real": 0.937,
+     "gap_points": 6.3,
+     "flag": false
+    },
+    "3-1": {
+     "v14": 0.822,
+     "real": 0.849,
+     "gap_points": -2.7,
+     "flag": false
+    },
+    "0-0": {
+     "v14": 0.591,
+     "real": 0.61,
+     "gap_points": -2.0,
+     "flag": false
+    },
+    "1-0": {
+     "v14": 0.651,
+     "real": 0.701,
+     "gap_points": -5.0,
+     "flag": false
+    },
+    "2-1": {
+     "v14": 0.685,
+     "real": 0.681,
+     "gap_points": 0.4,
+     "flag": false
+    },
+    "0-2": {
+     "v14": 0.333,
+     "real": 0.449,
+     "gap_points": -11.5,
+     "flag": false
+    },
+    "1-2": {
+     "v14": 0.378,
+     "real": 0.43,
+     "gap_points": -5.3,
+     "flag": false
+    },
+    "2-2": {
+     "v14": 0.38,
+     "real": 0.485,
+     "gap_points": -10.5,
+     "flag": false
+    },
+    "3-2": {
+     "v14": 0.389,
+     "real": 0.674,
+     "gap_points": -28.4,
+     "flag": true
+    },
+    "1-1": {
+     "v14": 0.593,
+     "real": 0.51,
+     "gap_points": 8.3,
+     "flag": false
+    },
+    "0-1": {
+     "v14": 0.542,
+     "real": 0.466,
+     "gap_points": 7.6,
+     "flag": false
+    }
+   }
+  },
+  "college_d2": {
+   "reference": "A",
+   "counts": {
+    "2-0": {
+     "v14": 0.784,
+     "real": 0.8,
+     "gap_points": -1.6,
+     "flag": false
+    },
+    "3-0": {
+     "v14": 1.0,
+     "real": 0.937,
+     "gap_points": 6.3,
+     "flag": false
+    },
+    "3-1": {
+     "v14": 0.814,
+     "real": 0.849,
+     "gap_points": -3.5,
+     "flag": false
+    },
+    "0-0": {
+     "v14": 0.586,
+     "real": 0.61,
+     "gap_points": -2.4,
+     "flag": false
+    },
+    "1-0": {
+     "v14": 0.644,
+     "real": 0.701,
+     "gap_points": -5.6,
+     "flag": false
+    },
+    "2-1": {
+     "v14": 0.673,
+     "real": 0.681,
+     "gap_points": -0.9,
+     "flag": false
+    },
+    "0-2": {
+     "v14": 0.327,
+     "real": 0.449,
+     "gap_points": -12.2,
+     "flag": false
+    },
+    "1-2": {
+     "v14": 0.364,
+     "real": 0.43,
+     "gap_points": -6.7,
+     "flag": false
+    },
+    "2-2": {
+     "v14": 0.376,
+     "real": 0.485,
+     "gap_points": -10.9,
+     "flag": false
+    },
+    "3-2": {
+     "v14": 0.378,
+     "real": 0.674,
+     "gap_points": -29.5,
+     "flag": true
+    },
+    "1-1": {
+     "v14": 0.592,
+     "real": 0.51,
+     "gap_points": 8.3,
+     "flag": false
+    },
+    "0-1": {
+     "v14": 0.538,
+     "real": 0.466,
+     "gap_points": 7.2,
+     "flag": false
+    }
+   }
+  },
+  "college_d3": {
+   "reference": "A",
+   "counts": {
+    "2-0": {
+     "v14": 0.796,
+     "real": 0.8,
+     "gap_points": -0.4,
+     "flag": false
+    },
+    "3-0": {
+     "v14": 1.0,
+     "real": 0.937,
+     "gap_points": 6.3,
+     "flag": false
+    },
+    "3-1": {
+     "v14": 0.823,
+     "real": 0.849,
+     "gap_points": -2.6,
+     "flag": false
+    },
+    "0-0": {
+     "v14": 0.602,
+     "real": 0.61,
+     "gap_points": -0.9,
+     "flag": false
+    },
+    "1-0": {
+     "v14": 0.659,
+     "real": 0.701,
+     "gap_points": -4.2,
+     "flag": false
+    },
+    "2-1": {
+     "v14": 0.681,
+     "real": 0.681,
+     "gap_points": -0.1,
+     "flag": false
+    },
+    "0-2": {
+     "v14": 0.313,
+     "real": 0.449,
+     "gap_points": -13.6,
+     "flag": false
+    },
+    "1-2": {
+     "v14": 0.354,
+     "real": 0.43,
+     "gap_points": -7.7,
+     "flag": false
+    },
+    "2-2": {
+     "v14": 0.363,
+     "real": 0.485,
+     "gap_points": -12.1,
+     "flag": false
+    },
+    "3-2": {
+     "v14": 0.372,
+     "real": 0.674,
+     "gap_points": -30.1,
+     "flag": true
+    },
+    "1-1": {
+     "v14": 0.601,
+     "real": 0.51,
+     "gap_points": 9.2,
+     "flag": false
+    },
+    "0-1": {
+     "v14": 0.538,
+     "real": 0.466,
+     "gap_points": 7.2,
+     "flag": false
+    }
+   }
+  }
+ },
+ "wall_s": 10.3
+}
