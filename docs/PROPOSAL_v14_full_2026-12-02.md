@@ -75,7 +75,7 @@ engine's behaviour on average across days, not as a cap on a clear day. Checked 
 4. **Exact spots need a clear margin:** an exact spot is called only when it beats the broad area by more than the
    model's own uncertainty for that pitcher's command. Recheck how misses are counted.
 
-**Still open (watched by G2 / G7):** with two strikes, the engine throws 12–28 points fewer fastballs than real pitchers.
+**Still open (watched by G2 / G7):** with two strikes, the engine throws 12–28 points fewer fastballs than real pitchers. This is not an error by itself (Drew's success standard, Dec 2, 23:15); Part A says off-speed saves runs there.
 
 **Drew's rulings on stage 2 (Dec 2, 20:12):**
 1. **"A strike counts only when the pitcher lands it" applies at every count,** not just 2-0 / 3-0 / 3-1. Whiffs still
@@ -121,6 +121,20 @@ engine's behaviour on average across days, not as a cap on a clear day. Checked 
 - Development decisions use 2024.
 - 2025 is re-run only once more, at the end of the V1.4 work, labelled "seen twice".
 - **The blind evidence will come from G2 sims and shadow mode in real games.**
+
+**Drew's ruling on the standard (Dec 2, 23:15). This overrides every earlier "match real usage" check.**
+- The engine is **not** built to mirror how often pitchers throw a pitch. "92% fastballs at 3-0" is usage, not success.
+- **The standard is success:** the statistically and logically best option for a good outcome on the pitch, in the
+  at-bat and in the game.
+  - **Per pitch:** runs, same-pitcher.
+  - **Across the at-bat and the game:** the solve, with the win objective late.
+  - **Proven by:** the real-data replay, the sims, Drew's blind grading and shadow mode.
+- **Real usage is context only:**
+  - it is never a target or a flag counted as an error;
+  - where V1.4 differs a lot from typical pitchers, the report explains why;
+  - the earlier "> 15 points off real usage goes to Drew" check is retired.
+- **Success counts the hitter adjusting:** a pitch that works because it's unexpected loses value as it's used more. The
+  adaptive hitter accounts for that.
 
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.

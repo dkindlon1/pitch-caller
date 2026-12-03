@@ -84,9 +84,16 @@ when clearly worth it".
 - The G7 replay on 2024 (the ≤ 2023 engine) vs actual and vs V1.3: direct and correction parts, ESS, overlap. Floors
   unchanged.
 - G3 calibration on 2024.
-- **The usage table (all counts and levels) next to Part A's same-pitcher "what works".** The key question: does HS now
-  lean on the fastball where same-pitcher evidence says it's best (0-0 through 2-1), keep off-speed at two strikes
-  where it saves runs, and stay within reason of real usage?
+- **The standard is success, not usage (Drew, Dec 2, 23:15).**
+  - **The main table:** by count and level, V1.4's mix next to Part A's same-pitcher "what works" (runs per pitch and
+    good-result %).
+  - **The key question:** does V1.4 favour the pitch that gets the best outcome? For example, at HS: the fastball from
+    0-0 through 2-1 where same-pitcher evidence says it's best, and off-speed at two strikes where it saves runs.
+  - **Real usage goes in a context column only:** never a target, never a flag counted as an error. Where V1.4 differs a
+    lot from typical pitchers, explain why in one line (for example "off-speed saves 2.8 runs/100 at HS 3-2 for the
+    same pitcher").
+  - Also report where V1.4 leans on a pitch whose edge comes from being unexpected, and how the adaptive hitter limits
+    that.
 - `python3 v14/gates.py --engine v14 --label v14core4` (G3 / G7 from the 2024 files; label them "2024 development").
 - Properties P1–P7.
 - The 98 rows with the changed-row table.
@@ -95,7 +102,8 @@ when clearly worth it".
 
 ## Finish
 Commit, pull and merge, push `feat/v14-partner`. Write `v14/core/REPORT_stage4.md`. Plain answer first:
-- does HS now throw the fastball where it works and off-speed where it works?
+- does V1.4 now pick the pitch with the best outcome by count, at HS and at every level (judged against same-pitcher
+  "what works", not usage)?
 - are exact spots rare?
 - how does V1.4 compare with V1.3 and real pitchers on 2024?
 
