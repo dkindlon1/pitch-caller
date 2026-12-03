@@ -57,6 +57,26 @@ moves the call at most **15 points**, the same rule as a tap. A pitch that's wor
 strikes; on a clearly good day it can become the main 3-0 pitch. The "below ~80% fastballs at 3-0" check applies to the
 engine's behaviour on average across days, not as a cap on a clear day. Checked by property P7.
 
+**Drew's rulings on stage 1 (Dec 2, 19:10):**
+1. **Hitter's counts are about throwing a strike** (2-0 / 3-0 / 3-1).
+   - The call is the pitch most likely to **land for a strike today**: his normal strike rate with each pitch, updated
+     by today's landing (the ranked list).
+   - It is **not** the pitch the hitter happens to take: HS hitters taking breaking balls because they expect a
+     fastball doesn't count as the pitcher landing it.
+   - With no evidence today, the top of the list is his most consistent strike pitch, usually the fastball (the data:
+     fastballs land for strikes more often than breaking balls in these counts, pitcher-controlled).
+   - The target is the zone.
+   - A different pitch takes over only as today's evidence earns it (≤ 15 points per pitch).
+   - This replaces the 42%-fastball HS result at 3-1. No usage anchor is added.
+2. **Not landing is a hard rule and isn't slowed by the evidence step:** fully blocked once the engine is 80%+ sure the
+   pitch isn't landing, with a smooth ramp before that. The 15-point step applies only to soft effects.
+3. **No landing-order dip, at any count:** a pitch landing more for strikes never gets less likely, two strikes included.
+   The data's small negative two-strike slope is clipped at zero.
+4. **Exact spots need a clear margin:** an exact spot is called only when it beats the broad area by more than the
+   model's own uncertainty for that pitcher's command. Recheck how misses are counted.
+
+**Still open (watched by G2 / G7):** with two strikes, the engine throws 12–28 points fewer fastballs than real pitchers.
+
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 
