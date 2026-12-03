@@ -54,6 +54,10 @@ Real pitchers throw ~92% fastballs at HS 3-0, but usage is what they *do*, not w
 - Extend stage 2's landing-based strike chance from 2-0 / 3-0 / 3-1 to **every count:** a strike counts only when the
   pitcher lands it (his normal rate with that pitch, his learned profile, today's record).
 - Whiffs, fouls and in-play outcomes stay as the model has them.
+- **Remove only the "rare pitch" boost:** the count-specific called-strike credit a pitch gets because hitters expect
+  something else in that count, where real usage of that pitch is low.
+- **Keep proven called-strike effects intact,** above all Group 1 front / back door (measured with pitcher control).
+- Report any place where the fix and a Group 1 effect conflict.
 - Show the before / after fastball share at 3-2 and the other two-strike counts, at every level.
 
 ## Part C: set the two unmeasured settings from real at-bats (Drew's ruling 2)
@@ -79,11 +83,18 @@ to what he expects).
      - **College:** say plainly what can't be done (no pitch types).
 3. **Choosing the two settings.**
    - Grid over humility × sharpness.
-   - **Pick on 2024 replay only,** using G7 (and the G3 fit), then **confirm on 2025** at the chosen values.
-   - **Never use graded rows.** Report the whole grid, the chosen values, how flat or peaked the choice is, and the 2025
-     confirmation.
-   - If the replay can't separate the values (flat), say so, and use the most conservative value: the one closest to
-     real pitchers' mix spread.
+   - **Pick on 2024 replay only,** then **confirm on 2025** at the chosen values.
+   - **Never use graded rows.**
+   - **Pick cautiously** (safe policy improvement):
+     - only among settings whose mix keeps enough overlap with what pitchers really threw: effective sample size and
+       the share of V1.4's mass on choices pitchers made at least x% of the time, both above floors you state up front;
+     - rank them by the **lower 95% bound** of the doubly robust runs saved, not the point estimate.
+   - **Report the direct (model-only) and importance-weighted parts separately,** so it's visible if the model is
+     grading itself.
+   - **2025 is looked at once,** to confirm the chosen values. It becomes the final G7 ship test. No re-tuning after
+     seeing 2025.
+   - Report the whole grid, the chosen values, and how flat or peaked the choice is. If the replay can't separate the
+     values (flat), say so, and use the most conservative value: the one closest to real pitchers' mix spread.
 4. **Wire the chosen values into V1.4** as fitted settings, labelled with their source, per level if they differ.
 
 ## Part D: re-run the checks on the result
