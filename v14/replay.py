@@ -60,6 +60,12 @@ PRE-REGISTERED (written and committed before any replay number was seen; see the
   calibration curves (pitches binned by predicted chance in 10 equal-count bins). A cell is within error when
   |predicted - real| <= max(3 points, 2 SE). G3 passes at a level when >= 90% of its pitches sit in cells within error.
 
+  DEVIATION from the pre-registration (decided after the first 2024 run, before 2025 was opened): the behaviour model's
+  shrinkage left near-zero chances for real pitches in sparse cells (a change-up at 3-0 in one region at 1e-7), so a
+  handful of importance weights reached 100,000+ and the MLB effective sample size was ~0. The model is now blended with
+  1% uniform over the pitcher's allowed actions (MU_EPS), a standard propensity floor. Nothing else changed: the grid,
+  the floors (x = 2%, overlap 0.85, ESS 0.10), the ranking and the flatness rule are as written above.
+
     python v14/replay.py frames          # build the replay frames (pool)
     python v14/replay.py cache           # engine calls for every situation x grid point, V1.3's mix (pool)
     python v14/replay.py pick            # 2024: the grid, the choice, writes v14/core/results/settings_fit.json
@@ -82,6 +88,7 @@ import numpy as np
 import pandas as pd
 
 SEED = 20261202
+MU_EPS = 0.01       # DEVIATION (after seeing the 2024 ESS, before 2025): see the docstring
 B = 200
 X_OVERLAP = 0.02
 OVERLAP_FLOOR = 0.85
@@ -541,7 +548,7 @@ def fit_mu(df, level, alpha=20.0):
             for nm, kk in (("ca", (mask, ci)), ("cas", (mask, side, ci)), ("full", (mask, side, outs, bc, ci))):
                 n = keys[nm].get(kk, np.zeros(nA)) * allowed
                 m = (n + alpha * m) / (n.sum() + alpha)
-            out[st + (ci,)] = m
+            out[st + (ci,)] = (1.0 - MU_EPS) * m + MU_EPS * allowed / allowed.sum()
     return out
 
 

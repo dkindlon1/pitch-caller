@@ -1,0 +1,16 @@
+{
+ "about": "job 5 Part C: the settings picked on the 2024 replay only (behaviour model and run values fit on <= 2023); see v14/replay.py for the pre-registered rule",
+ "levels": {
+  "hs": {
+   "humility": 0.0025,
+   "sharp": 10.0,
+   "source": "G7 replay HS 2024 (flat: most conservative used); job 5"
+  },
+  "travel": {
+   "humility": 0.0025,
+   "sharp": 10.0,
+   "source": "G7 replay HS 2024 (flat: most conservative used); job 5; travel = HS"
+  }
+ },
+ "college": "kept at the stated priors: no pitch types at college, and HS and MLB differ (or one is missing)"
+}
