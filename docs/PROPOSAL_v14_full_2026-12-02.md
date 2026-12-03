@@ -87,6 +87,24 @@ engine's behaviour on average across days, not as a cap on a clear day. Checked 
    count (balls, strikes, whiffs, outs, hits, extra-base hits, runs per pitch), raw and same-pitcher, so the engine
    follows outcomes, not habits.
 
+**Drew's rulings on job 5 (Dec 2, ~21:35):**
+1. **Uncertainty-aware decisions (core fix).**
+   - Recalibrate the outcome model against real games, so its "how sure" matches reality.
+   - Pick the call that's best even in the cautious case: expected runs plus one standard error of its value (k = 1, a
+     stated rule, not tuned).
+   - The engine is bold where data is thick and careful where it's thin. Today's evidence still moves it within the
+     15-point step.
+2. **HS humility goes back to the original value (0.010).** The 2024 pick failed its one 2025 check.
+3. **Near-ties in location:** when two spots for the same pitch are within the model's uncertainty, the broad area
+   wins. P7 judges pitch shares.
+4. **Rows that conflict with Drew's rulings go to his regrade** (F6, F7, H3, H4, I2 vs the 15-point tap cap; A3, A4, C6
+   vs 2-2 made soft). The rulings win.
+
+**Honesty note:** 2025 has now been looked at once, and that result motivated this fix. From here on:
+- nothing is fit or tuned on 2025;
+- the final 2025 replay is reported as "seen once before", not fully blind;
+- the method and k are fixed in writing before 2025 is opened again.
+
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 
