@@ -34,13 +34,31 @@ file or newer. Set `PITCHIQ_DATA=C:\dev\pitchiq-data-final`.
   - open 2025 once, at the end, for the final G3 / G7, and label it "seen once before".
 - Short report, in plain words.
 
+## 0. Foundation, not patches (Drew, Dec 2: this overrides anything below that conflicts)
+- **Every change goes into one of two places:**
+  - **(a) the model:** how outcomes and their uncertainty are predicted;
+  - **(b) the single solve's objective or its limits.**
+- **Nothing adjusts the call after the solve.** No clamps, floors, nudges or overrides on the output.
+- **Delete rules the new objective makes redundant;** don't stack them.
+- **At the end, write an inventory in the report:**
+  - every place in `v14/core` that changes a call outside (a) or (b) (the target is zero);
+  - every remaining limit or clamp, each with Drew's ruling or the reason it's needed.
+- **Stay true to the original reviewers' goals:**
+  - fix the foundation, don't patch outputs;
+  - hard rules hard, soft rules priced;
+  - honest borrowing across levels;
+  - calls a coach can trust and understand;
+  - proven on data the engine never trained on.
+
 ## 1. Recalibrate the outcome model (so "how sure" matches reality)
 1. **Split by season:** fit on ≤ 2023 and calibrate on **2024**, per level (HS, D1, D2, D3, MLB; MiLB as available).
-2. **Calibration maps:**
-   - per outcome node (swing, whiff | swing, foul | contact, called strike | take, in-play results) and per count group
-     × pitch kind;
-   - a smooth, monotone map, e.g. temperature / Platt scaling on the logit, or isotonic where data is thick;
-   - shrink thin cells toward the level-wide map.
+2. **Fix the model first, so it's calibrated by construction:**
+   - proper variance components (pitcher, batter, game);
+   - overdispersion where the data shows it;
+   - any missing terms the 2024 residuals point to.
+
+   **Only if a level is still miscalibrated after that:** at most **one** smooth, monotone map per level × outcome node
+   (e.g. temperature scaling on the logit). Never per-cell corrections. Report whether any map was needed and why.
 3. **Model uncertainty, two pieces per cell:**
    - the fit's own SE (wide where the pitch is rare in that count);
    - a model-error term: the extra spread in the 2024 calibration residuals beyond the SE.
@@ -60,16 +78,23 @@ file or newer. Set `PITCHIQ_DATA=C:\dev\pitchiq-data-final`.
 4. **Everything else stays:**
    - hard rules as limits;
    - landing-based strikes at every count with proven called-strike effects kept;
-   - the Group 2 caps;
+   - the Group 2 caps (they define those terms' size);
    - Drew's tap and evidence-step limits (≤ 15 points);
    - not landing hard and fast.
+5. **Turn the evidence limiter into a check, if the foundation allows it.**
+   - Run P7 with the limiter **off**, using the proper Bayesian landing estimate plus the cautious objective.
+   - If every step is ≤ 15 points, **delete the limiter** and keep P7 as a must-pass check.
+   - If not, keep it, and report exactly which steps need it and why.
+6. **The two-strike "no dip" rule goes into the fit:** fit the landed-so-far slopes with a monotone (≥ 0) constraint,
+   instead of clipping them afterwards.
 
 ## 3. Drew's other rulings
 - **HS humility back to the original value (0.010).** Record it in `settings_fit.json` with the reason.
-- **Near-ties in location:**
-  - when two targets of the same pitch differ by less than their combined uncertainty, the broad area wins;
-  - P7 judges pitch shares; a target flip among near-ties isn't a jump;
-  - the exact-spot margin uses the same uncertainty.
+- **Near-ties in location and the exact-spot margin, folded into the cautious objective (item 2):**
+  - an exact spot carries more miss uncertainty, so with value = mean + 1 SE it wins only when clearly better;
+  - **delete** stage 2's separate exact-spot margin rule, and don't add a separate tie rule;
+  - show before / after: how often exact spots are picked, and the 98-row and property results;
+  - P7 judges pitch shares; a target flip among near-ties isn't a jump.
 - **Regrade packet:** add F6, F7, H3, H4, I2 (one-tap cap) and A3, A4, C6 (2-2 now soft) under a heading "your rulings
   win: regrade", each with what the row expected, what V1.4 calls, and why.
 
