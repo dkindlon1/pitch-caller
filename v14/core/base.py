@@ -41,9 +41,19 @@ PATCHES = [
     ('        h = "up" if (q.startswith("up") or q == "chase") else ("down" if q.startswith("down") else "mid")',
      '        h = "up" if (q.startswith("up") or (q == "chase" and _cu(p.kind))) else ("down" if q.startswith("down") else "mid")', 1),
     ('    tx, tz = target_xy(q, same_side, is_offspeed(p.kind))', '    tx, tz = target_xy(q, same_side, not _cu(p.kind))', 1),
+    # job 5 (speed): an optional side channel that records each landing band's pieces of one outcome_probs call, so the
+    # exact-spot margin can rebuild the call at one grade worse command from the same fill (v14.core.call.lo_from_cap).
+    # Off (None) by default: the arithmetic is unchanged
+    ('        o_hard += contact * hard2\n',
+     '        o_hard += contact * hard2\n        if _CAP[0] is not None:\n'
+     '            _CAP[0].append((z, pz, S, C, W, F, hard2, weak2, solid2, hb, wp))\n', 1),
+    ('    pv = K.pv\n    if pv is not None:            # v1.3 core (ruling 4)',
+     '    pv = K.pv\n    if _CAP[0] is not None:\n        _CAP[0].append(("pv", pv))\n'
+     '    if pv is not None:            # v1.3 core (ruling 4)', 1),
 ]
 PRELUDE = '''
 CHASE_DIR = [None]
+_CAP = [None]
 
 
 def _cu(kind):

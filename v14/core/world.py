@@ -448,3 +448,60 @@ def usage_n(lv, ck):
 def miss_sd():
     ms = fit("miss_spread_inferred_v14.json")
     return {f'{c["level"]}|{c["kind"]}|{c["tier"]}': (c["sx_in"], c["sz_in"]) for c in ms["cells"]}
+
+
+# ===================================================================================================== rare-pitch boost
+def rare_boost(E, level):
+    """job 5, Part B (Drew's ruling 1 on stage 2: a strike counts only when the pitcher lands it, at every count). The
+    'rare pitch' boost is the count-specific strike credit a pitch kind gets in a count where hitters expect something
+    else and real usage of that kind is low. Measured on the engine itself, in the reference world (engine_ref), per
+    level:
+      gap_k(c)   = logit S_k(c) - logit S_FB(c), S = strike chance (not a ball or HBP) of kind k at count c;
+      g_k        = the kind's typical gap: the mean of gap_k(c) over counts, weighted by real pitches of kind k there
+                   (so it is set where the kind is commonly thrown);
+      boost_k(c) = max(0, gap_k(c) - g_k): only an EXCESS strike credit counts, never a deficit;
+      rarity     = clip(1 - u_k(c) / u_k, 0, 1): u_k(c) the kind's real share at count c, u_k its overall share;
+      shift_k(c) = -rarity x boost_k(c), logit, on the strike chance of that kind's in-zone calls.
+    Real usage: MLB at MLB, Single-A for college (no pitch types there), HS at HS / travel. -> {ck: {kind: shift}}"""
+    key = ("rare", level)
+    if key in _CACHE:
+        return _CACHE[key]
+    import engine as v13
+    ars = [v13.Pitch(name=k, kind=c, grade=3, command=3, conf=0.8) for k, c in REF_KINDS]
+    E.resolve_speeds(ars)
+    S = {}
+    for ci, ck in enumerate(CK):
+        b, k = ci // 3, ci % 3
+        qs = [q for q in E.QUADS if q != "chase"]
+        S[ck] = {}
+        for kname, p in zip(KINDS4, ars):
+            st = n = 0.0
+            for same in (True, False):
+                s = E.Situation(balls=b, strikes=k, outs=0, bases=(False, False, False), level=level, same_side=same)
+                for q in qs:
+                    o = E.outcome_probs(p, q, s, ars)
+                    tot = sum(o.values())
+                    st += 1.0 - (o["ball"] + o["wp_ball"] + o["hbp"]) / tot
+                    n += 1.0
+            S[ck][kname] = st / n
+    src = USE_SRC[level]
+    us = fit("usage_by_count_v14.json")["levels"][src]["all"]
+    share = {ck: {kk: us[ck]["kind_share"][kk] / sum(us[ck]["kind_share"][x] for x in KINDS4) for kk in KINDS4}
+             for ck in CK}
+    npk = {ck: {kk: us[ck]["n"] * share[ck][kk] for kk in KINDS4} for ck in CK}
+    out, detail = {}, {}
+    for kk in KINDS4:
+        gap = {ck: logit(S[ck][kk]) - logit(S[ck]["Fastball"]) for ck in CK}
+        w = sum(npk[ck][kk] for ck in CK)
+        g = sum(npk[ck][kk] * gap[ck] for ck in CK) / w
+        ubar = w / sum(us[ck]["n"] for ck in CK)
+        for ck in CK:
+            boost = max(0.0, gap[ck] - g)
+            rar = min(1.0, max(0.0, 1.0 - share[ck][kk] / ubar))
+            out.setdefault(ck, {})[kk] = -rar * boost
+            detail.setdefault(ck, {})[kk] = dict(strike=round(S[ck][kk], 4), gap=round(gap[ck], 4), typical=round(g, 4),
+                                                 boost=round(boost, 4), usage=round(share[ck][kk], 4),
+                                                 rarity=round(rar, 4), shift=round(-rar * boost, 4))
+    _CACHE[key] = out
+    _CACHE[("rare_detail", level)] = detail
+    return out

@@ -37,7 +37,7 @@ from . import effects as FX
 from . import solver as SV
 from . import world as W
 
-VERSION = "1.4.0-core2"
+VERSION = "1.4.0-core2b"
 E = B.E
 B.apply_v14_world()
 
@@ -47,7 +47,34 @@ SHARP = {lv: 1 / 0.1 for lv in ("mlb", "college", "college_d1", "college_d2", "c
 # (v14/core/results/sharpness.json: grid x = 0.1 ... 0.002; the usage loss is lowest at x = 0.1 at every level, the dull
 # end of the grid, and nearly flat: real usage does not pin the hitter's sharpness in this engine either. G2 / G7 should.)
 W0 = 6.0                    # prior weight of level usage in the hitter's belief, in pitches (stated prior, the spike's)
-HUMILITY = 0.010            # the pitcher's humility term, x run scale (V1.3's base temperature; pending G3 / G7)
+HUMILITY = 0.010            # the pitcher's humility term, x run scale (V1.3's base temperature; the stated prior)
+# job 5, Part C: humility and sharpness fitted from real at-bats (the G7 replay, picked on 2024, confirmed once on 2025).
+# Filled from v14/core/results/settings_fit.json when present; each value carries its source. Levels without a fit keep
+# the stated priors above.
+FITTED = {}
+
+
+def _load_fitted():
+    import json as _j
+    import os as _o
+    p = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "results", "settings_fit.json")
+    if _o.path.exists(p):
+        d = _j.load(open(p, encoding="utf-8"))
+        for lv, v in d.get("levels", {}).items():
+            FITTED[lv] = v
+
+
+def humility_of(level):
+    v = FITTED.get(level)
+    return v["humility"] if v and v.get("humility") is not None else HUMILITY
+
+
+def sharp_of(level):
+    v = FITTED.get(level)
+    return v["sharp"] if v and v.get("sharp") is not None else SHARP[level]
+
+
+_load_fitted()
 LOC_RATIO = 1.0 / 3.0       # target-within-pitch humility / pitch humility (V1.3's location / call window, 0.010 / 0.030)
 K_LAND = 4.0                # today's strike-rate posterior: k pseudo-pitches at the expected rate (B1's k)
 STEP = 0.15                 # Drew: one more pitch of evidence moves the call at most this much (soft effects only)
@@ -101,9 +128,11 @@ class Ctx:
         self.key_kind = E.key_kind
         self.wp = W.wp_model(s.level)
         self.rs = E.run_scale(s.level)
-        self.T = HUMILITY * self.rs
+        hum = opts.get("humility")
+        self.humility = humility_of(s.level) if hum is None else hum
+        self.T = self.humility * self.rs
         sharp = opts.get("sharp")
-        self.sharp = SHARP[s.level] if sharp is None else sharp
+        self.sharp = sharp_of(s.level) if sharp is None else sharp
         self.lam = self.sharp / self.rs
         use = W.usage_prior()
         src = W.USE_SRC[s.level]
@@ -128,7 +157,19 @@ class Ctx:
                 ck = f"{b}-{k}"
                 kn = [W.ENGINE_KIND[p.kind] for p in ars]
                 self.hc_k[(b, k)] = np.array([W.logit(H["group"][x]) - W.logit(H["cell"][ck][x]) for x in kn])[self.pidx]
+        # job 5, Part B: the landing fix at every count. Outside Drew's HS hitter's-count rule (stage 2's cell -> his
+        # normal rate over 2-0 / 3-0 / 3-1), the only kind move is removing the rare-pitch boost (world.rare_boost)
+        rb = W.rare_boost(E, s.level)
+        self.rare = {}
+        for (b, k) in COUNTS:
+            if self.hs and (b, k) in HC:
+                continue
+            self.rare[(b, k)] = np.array([rb[f"{b}-{k}"][W.ENGINE_KIND[p.kind]] for p in ars])[self.pidx]
+        self.inzone = ~np.isin(self.tidx, CL.T_CHASE)
         self.no_hc_fix = bool(opts.get("no_hc_fix"))        # diagnostic only (the report's before / after)
+        self.lo_full = bool(opts.get("lo_full"))            # stage 2's second full fill for the exact-spot margin
+        self.caps = None
+        self.fix_counts = opts.get("fix_counts", "all")     # "all" (job 5) or "hc" (stage 2's scope; diagnostic)
 
 
 def ends(s):
@@ -180,19 +221,20 @@ def wp_rate(ctx, p, q, sc):
     return r * f
 
 
-def fill_count(ctx, sc, root=False, lo=False):
+def fill_count(ctx, sc, root=False, lo=False, cap=False):
     """one count's outcomes: P [A, S, 9], Vt [A, S, 3] (run value per contact type), each V1.3 cell exactly once.
     lo: the same in-zone calls with every pitch's command one grade worse than entered (the exact-spot margin); chase
     calls are left empty"""
     t_0 = time.perf_counter()
     try:
-        return _fill_count(ctx, sc, root, lo)
+        return _fill_count(ctx, sc, root, lo, cap)
     finally:
         ctx.t_fill += time.perf_counter() - t_0
 
 
-def _fill_count(ctx, sc, root=False, lo=False):
+def _fill_count(ctx, sc, root=False, lo=False, cap=False):
     ars, n, S = ctx.ars, ctx.n, ctx.S
+    ctx.caps = caps = {} if cap else None
     if lo:
         ars = [replace(p, command=p.command - 1) for p in ars]
     b, k = sc.balls, sc.strikes
@@ -213,7 +255,12 @@ def _fill_count(ctx, sc, root=False, lo=False):
                 pre = pres[d]
                 Vg[i, g] = [E.in_play_value_typed(c, p, q, sc) for c in ("weak", "solid", "hard")]
                 for kk, (nm, j) in enumerate(ctx.sits):
+                    if cap and not chase:
+                        E._CAP[0] = []
                     o = E.outcome_probs(p, q, sc, ars, sit=("pure", nm, j), _pre=pre)
+                    if cap and not chase:
+                        caps[(i, g, kk)] = E._CAP[0]
+                        E._CAP[0] = None
                     Pg[i, g, kk] = [o[x] for x in OUT9]
                 bm = Pg[i, g, :, 0] + Pg[i, g, :, 1]
                 if runners:
@@ -227,12 +274,80 @@ def _fill_count(ctx, sc, root=False, lo=False):
                     edge[i, g] = E.landing(p, q, sc)["edge"]
     finally:
         E.CHASE_DIR[0] = None
+        E._CAP[0] = None
     Pc = np.einsum("tg,igsk->itsk", ctx.Wt, Pg).reshape(ctx.A, S, 9)
     num = np.einsum("tg,igsk,igk->itsk", ctx.Wt, Pg[..., 6:9], Vg).reshape(ctx.A, S, 3)
     Vt = np.where(Pc[..., 6:9] > 1e-15, num / np.maximum(Pc[..., 6:9], 1e-300), 0.0)
     if root:
         ctx.edge_share = (np.einsum("tg,ig->it", ctx.Wt, edge)).reshape(ctx.A)
     return Pc, Vt
+
+
+def lo_from_cap(ctx, sc, caps, P):
+    """job 5 (speed): the exact-spot margin's outcomes at one grade worse command, rebuilt from the normal fill instead of
+    a second full fill. V1.3's outcome is a mixture over four landing bands (heart / edge / off / non-competitive); command
+    enters it only through the band shares (landing) and the command-whiff term (cmd_whiff x (command - 3) on whiff |
+    swing). So each in-zone call is re-mixed with the band shares at command - 1 and the whiff term moved by one grade,
+    then V1.4's wild-pitch rate is re-applied at the new height spread, exactly as the full fill does. Chase calls are left
+    empty (as before; the margin never reads them). Returns P_lo - P."""
+    t_0 = time.perf_counter()
+    ars, n, S = ctx.ars, ctx.n, ctx.S
+    cmdw = E.LEVEL[sc.level].get("cmd_whiff", 0.0)
+    Pg = np.zeros((n, CL.NG, S, 9))
+    runners = any(sc.bases)
+    for i, p in enumerate(ars):
+        plo = replace(p, command=p.command - 1)
+        for g in range(CL.G_CHASE_UP):
+            q = CL.GRID[g]
+            land = E.landing(plo, q, sc)
+            for kk in range(S):
+                rec = caps[(i, g, kk)]
+                o = np.zeros(9)
+                for (z, _pz, Sv, Cv, Wv, Fv, h2, w2, s2, hb, wp) in rec[:-1]:
+                    pz = land[z]
+                    if cmdw:
+                        Wv = 1.0 / (1.0 + (1.0 - Wv) / Wv * math.exp(-cmdw)) if 0.0 < Wv < 1.0 else Wv
+                    take = 1.0 - Sv
+                    ball_p = pz * take * (1.0 - Cv)
+                    if hb is not None:
+                        o[2] += ball_p * hb
+                        ball_p *= (1.0 - hb)
+                    if wp is not None:
+                        o[1] += ball_p * wp
+                        ball_p *= (1.0 - wp)
+                    o[0] += ball_p
+                    o[3] += pz * take * Cv
+                    o[4] += pz * Sv * Wv
+                    o[5] += pz * Sv * (1.0 - Wv) * Fv
+                    c = pz * Sv * (1.0 - Wv) * (1.0 - Fv)
+                    o[6] += c * w2
+                    o[7] += c * s2
+                    o[8] += c * h2
+                pv = rec[-1][1]
+                if pv is not None:
+                    mb, mh, mc, mw, mf, mi = pv
+                    o *= np.array([mb, mb, mh, mc, mw, mf, mi, mi, mi])
+                    o /= o.sum()
+                Pg[i, g, kk] = o
+            bm = Pg[i, g, :, 0] + Pg[i, g, :, 1]
+            if runners:
+                wt = wp_rate(ctx, plo, q, sc)
+                wpn = np.minimum(0.9 * bm, wt * bm / max(bm.mean(), 1e-12))
+            else:
+                wpn = np.zeros(S)
+            Pg[i, g, :, 1] = wpn
+            Pg[i, g, :, 0] = bm - wpn
+    Pc = np.einsum("tg,igsk->itsk", ctx.Wt, Pg).reshape(ctx.A, S, 9)
+    ctx.t_fill += time.perf_counter() - t_0
+    return Pc - P
+
+
+def dP_lo(ctx, sc, P):
+    """the exact-spot margin's outcome change at one grade worse command: rebuilt from the fill's bands (default), or
+    stage 2's second full fill (opts lo_full: the before / after check)"""
+    if ctx.lo_full:
+        return fill_count(ctx, sc, lo=True)[0] - P
+    return lo_from_cap(ctx, sc, ctx.caps, P)
 
 
 def apply_items(P, items, scales=None):
@@ -360,33 +475,50 @@ def today_shift(ctx, i, st_eff):
     return W.logit(m) - W.logit(r0)
 
 
+KEEP_CS = ("front_back_door",)     # Group 1 called-strike effects measured with the pitcher controlled (S9)
+
+
+def logit_arr(p):
+    p = np.clip(p, 1e-9, 1 - 1e-9)
+    return np.log(p / (1 - p))
+
+
 def strike_of(P):
     return 1.0 - P[..., 0] - P[..., 1] - P[..., 2]
 
 
-def hc_land(ctx, bk, Sm, eff, a_today=1.0):
+def hc_land(ctx, bk, Sm, eff, a_today=1.0, dz_keep=None):
     """each call's landing-based strike chance in a hitter's count: logit = the model's own strike rate for this pitch at
     this target (location, his command; pitcher-controlled) + [HS] the move from the count cell to his normal rate with
     that kind over the hitter's counts (V1.4 model C) + his learned profile (strike_rate vs strike_ref, when served) +
     today's news (evidence-limited)"""
     z = np.log(np.clip(Sm, 1e-9, 1 - 1e-9) / np.clip(1 - Sm, 1e-9, 1))
-    if ctx.hs:
+    if ctx.hs and bk in HC:
         z = z + ctx.hc_k[bk]
+    else:
+        z = z + ctx.rare[bk]
     tdy = np.array([today_shift(ctx, i, (eff or {}).get(i)) for i in range(ctx.n)])
     z = z + (ctx.prof + a_today * tdy)[ctx.pidx]
+    if dz_keep is not None:
+        z = z + dz_keep
     return 1.0 / (1.0 + np.exp(-z))
 
 
-def hc_fix(ctx, bk, P, Sm, eff, a_today=1.0):
+def hc_fix(ctx, bk, P, Sm, eff, a_today=1.0, dz_keep=None):
     """stage 2, hitter's counts: value a strike only as the pitcher landing it. Each call's strike total (anything but a
     ball or HBP) becomes its landing-based chance (hc_land), whatever the hitter does: the take-driven called-strike
     credit (hitters taking a breaking ball because they expect a fastball) no longer adds strikes. A called strike is
     the landed strike he didn't swing at. His swings, damage on contact and balls in play stay as the solve has them;
     balls take the rest."""
-    if bk not in HC or ctx.no_hc_fix:
+    if ctx.no_hc_fix or (bk not in HC and ctx.fix_counts == "hc"):
         return P
     P = P.copy()
-    St = hc_land(ctx, bk, Sm, eff, a_today)[:, None]
+    St = hc_land(ctx, bk, Sm, eff, a_today, dz_keep)[:, None]
+    if bk not in HC:
+        # job 5, Part B: every count. Chase calls keep the model's own strike chance (a chase pitch is aimed out of the
+        # zone: landing it well today is not a strike); only the in-zone calls are re-based on landing
+        S0 = strike_of(P)
+        St = np.where(ctx.inzone[:, None], St, S0)
     sw = P[..., 4:9].sum(axis=-1)
     cs = np.clip(St - sw, 0.0, 1.0 - sw)
     bl = 1.0 - sw - cs
@@ -607,12 +739,12 @@ def solve_table(ctx, warm=None):
         ctx.Wcount.append(w)
         ctx.lim_rec.append(rec)
         ctx.nl.append(nl)
-        P, Vt = fill_count(ctx, sc)
+        exact_ok = any(w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
+        P, Vt = fill_count(ctx, sc, cap=exact_ok and not ctx.lo_full)
         ctx.Praw.append(P)
         ctx.Vtt.append(Vt)
         ctx.Sm.append(strike_of(P).mean(axis=1))
-        exact_ok = any(w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
-        ctx.dPlo.append(fill_count(ctx, sc, lo=True)[0] - P if exact_ok else None)
+        ctx.dPlo.append(dP_lo(ctx, sc, P) if exact_ok else None)
     ctx.l9 = None
     for ci in ORDER:
         b, k = COUNTS[ci]
@@ -681,10 +813,10 @@ class Root:
         self.w, self.rec, self.nl = limits(ctx, s)
         t0 = time.perf_counter()
         self.reads_base = [r for r in ("matchup", "tag_approach") if self._has(r)]
-        self.Pfull, self.Vt = fill_count(ctx, root_sit(s), root=True)
-        self.Sm = strike_of(self.Pfull).mean(axis=1)
         exact_ok = any(self.w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
-        self.dPlo = (fill_count(ctx, root_sit(s), lo=True)[0] - self.Pfull) if exact_ok else None
+        self.Pfull, self.Vt = fill_count(ctx, root_sit(s), root=True, cap=exact_ok and not ctx.lo_full)
+        self.Sm = strike_of(self.Pfull).mean(axis=1)
+        self.dPlo = dP_lo(ctx, root_sit(s), self.Pfull) if exact_ok else None
         self.Pdrop = {}
         for r in self.reads_base:
             self.Pdrop[r], _ = fill_count(ctx, root_sit(s, drop=(r,)))
@@ -697,7 +829,7 @@ class Root:
         if cap is not None:
             self.items.append(cap)
         self.scales = {it.id: 1.0 for it in self.items}
-        self.hc_today = (b, k) in HC and any(t is not None and t[2] > 0 for t in ctx.rec)
+        self.hc_today = (ctx.fix_counts == "all" or (b, k) in HC) and any(t is not None and t[2] > 0 for t in ctx.rec)
         if self.hc_today:
             self.scales["land_hc_today"] = 1.0
         self.base_scale = {r: 1.0 for r in self.reads_base}
@@ -740,9 +872,16 @@ class Root:
         return P
 
     def finish(self, P, scales):
-        """the hitter's-count landing fix on the root's outcomes (today's part scaled like a term, for the why line)"""
+        """the landing fix on the root's outcomes (today's part scaled like a term, for the why line). Proven
+        called-strike effects (Group 1, KEEP_CS: front / back door) stay intact: their move of each call's strike chance
+        is carried into the landing-based strike chance instead of being overwritten by it"""
+        dz = None
+        keep = [it for it in self.items if it.id in KEEP_CS and it.group == 1]
+        if keep:
+            Sk = strike_of(apply_items(self.P_at(self.base_scale), keep, scales)).mean(axis=1)
+            dz = logit_arr(Sk) - logit_arr(self.Sm)
         return hc_fix(self.ctx, (self.ctx.s.balls, self.ctx.s.strikes), P, self.Sm, self.eff,
-                      a_today=scales.get("land_hc_today", 1.0))
+                      a_today=scales.get("land_hc_today", 1.0), dz_keep=dz)
 
     def solve(self, scales=None, base_scale=None, items=None):
         scales = self.scales if scales is None else scales
