@@ -1,16 +1,17 @@
 {
- "about": "job 5 Part C: the settings picked on the 2024 replay only (behaviour model and run values fit on <= 2023); see v14/replay.py for the pre-registered rule",
+ "about": "job 6: HS humility back to the stated prior 0.010 (Drew's ruling on job 5, Dec 2: the 2024 pick, 0.0025 at the grid's edge, failed its one 2025 check and made HS two-strike calls far more off-speed-heavy than real). Sharpness stays at the stated prior (1 / 0.1). No setting is picked from a replay in job 6; the job 5 file is kept in git history.",
  "levels": {
   "hs": {
-   "humility": 0.0025,
+   "humility": 0.010,
    "sharp": 10.0,
-   "source": "G7 replay HS 2024 (flat: most conservative used); job 5"
+   "source": "rule: Drew's ruling on job 5 (Dec 2, ~21:35), HS humility back to the original value 0.010"
   },
   "travel": {
-   "humility": 0.0025,
+   "humility": 0.010,
    "sharp": 10.0,
-   "source": "G7 replay HS 2024 (flat: most conservative used); job 5; travel = HS"
+   "source": "rule: Drew's ruling on job 5 (Dec 2, ~21:35); travel = HS"
   }
  },
- "college": "kept at the stated priors: no pitch types at college, and HS and MLB differ (or one is missing)"
+ "college": "stated priors (no pitch types at college)",
+ "mlb": "stated priors (job 5: no setting cleared the overlap floor)"
 }

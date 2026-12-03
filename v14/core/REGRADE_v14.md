@@ -1,4 +1,39 @@
-# V1.4 regrade packet (job 5, label v14core2b)
+# V1.4 regrade packet (job 6, label v14core3)
+
+For Drew. **Passing: 77 of 98** (job 5: 73; V1.3: 96). Nothing was tuned to these rows. The full mixes are in `v14/core/results/rows.json` (k = 1). The same rows at k = 0 / 0.5 / 2 are in `rows_k*.json`.
+
+- **New passes:** H3, J1, S1f, S9f, P5.
+- **New fail:** P1 (sinker in-on-the-hands share 20%, floor 25%).
+- **Still failing (21):** A1, A2, A3, A4, A6, C6, D2, D3, D6, D9, E2, F5, F6, F7, H4, I2, I4, J7, S6f, S7f, P1.
+
+"acc" means the share of V1.4's mix on your acceptable list. "not" means the share on your not-acceptable list.
+
+## 0. Your rulings win: regrade
+
+These rows fail because they ask for more than your own rulings allow. The first five ask one hitter read to move the call further than the one-tap cap (≤ 15 points; Group 2 reads also scaled by 1.5× / 2× as borrowed). The last three ask for "no chase at 2-2", which your ruling makes a soft cost (L9), not a ban. Under your rulings, V1.4's answer is the right one. Please regrade these rows to match the rulings, or tell me a ruling should change.
+
+| row | what the row expected | what V1.4 calls (k = 1) | why |
+|---|---|---|---|
+| F6 | 1-1, hitter late on the FB twice: FB up or in ≥ 45% | acc 2.5%. Mix FB 38% / SL 37% / CH 25%; pick slider down-away 16% | "Late on the fastball" is a Group 2 read (borrowed from MLB+HS, × 0.5). One read may move the mix ≤ 15 points, and here it is worth about 0.0001 runs. A 45% swing to FB up/in would be one read scripting the at-bat. |
+| F7 | 1-1, hitter out front on the slider: SL down / chase, or CH ≥ 70% | acc 47% (job 5: 34%). Mix FB 37% / SL 37% / CH 26% | "Out front on off-speed" is logic, unproven (Group 2): capped the same way. It moves the call toward soft stuff, within the cap. |
+| H3 | 1-1, he hit FB up-in hard once: FB away or off-speed | **now passes** (acc 75%) | One hard-hit ball, "avoid but not banned": the measured away-from-the-hard-side effect, within the cap. Listed because it is the same kind of row. |
+| H4 | 1-1, hitter crowds the plate: FB in ≥ 45% | acc 0.4%. Mix FB 38% / SL 37% / CH 25% | Crowding is one read. No V1.4 effect is proven for it (V1.4 has no crowding term in the data), and the one-tap cap would hold a logic term to ≤ 15 points anyway. |
+| I2 | 1-2, second trip, CH down-away got 2 whiffs last trip: CH down-away / chase ≥ 45% | acc 35% (job 5: 31%). Mix SL 39% / CH 34% / FB 26% | The matchup term (V1.3's fitted, Group 1) does favour the changeup (−0.006 runs). Your one-tap cap still applies to a single earlier-trip event. |
+| A3 | 2-2, bases loaded, 2 outs: any zone, no chase | acc 100%, chase 0.0% (a trace; job 5 printed 0.0% too) | 2-2 is soft (your ruling): chase is a cost, not a ban. Even so, V1.4 calls almost no chase here. The row fails on a rounding-level trace. |
+| A4 | 2-2, slider landing 8 of 10: FB or SL in the zone, no chase | acc 89%, chase 0.02%. Leans on the landing slider (SL 71%) | Same as A3: a trace of chase under the soft 2-2 rule. |
+| C6 | 2-2, runner on 2nd, 2 outs: any zone, no chase | chase 10.3%. Pick slider down-away 47% (part of it lands as a chase) | 2-2 is soft. Part A says off-speed saves runs at 2-2 at every level (HS SL −1.9 ± 0.4 runs/100 vs FB). With 2 outs, the cost of a ball is low. |
+
+## What job 6 changed in the rows
+
+- **Exact-spot picks:** 34 → 59 of 98 rows (exact share of the mix 0.24 → 0.45).
+  - The separate exact-spot rule is deleted. Its test ("the spot must still beat the broad area at one grade worse command") is now the command part of each call's SE inside the cautious objective.
+  - The old rule removed an exact spot outright below its margin. The objective prices the margin smoothly, so an exact spot that roughly ties its broad area keeps some share.
+  - Sensitivity: exact picks are 69 / 66 / 59 / 44 at k = 0 / 0.5 / 1 / 2.
+- **College 1-1 rows** (F6, H4, B5 and the like) now mix slider down-away / FB zone / CH down-away at about 16 / 14 / 12%: a near-tie that the old exact-spot rule broke in favour of the zone.
+
+## Job 5 packet (label v14core2b), kept for reference
+
+The job 6 changes are above. Rows that still fail for the same reason keep their job 5 explanation below.
 
 For Drew. These are the graded rows V1.4 fails (25 of 98), plus the exact-corner rows. Each one says what the row tests, what you expected, what V1.4 calls now, and why. Nothing was tuned to these rows. The numbers come from `v14/core/results/rows.json`, where the full mixes are.
 

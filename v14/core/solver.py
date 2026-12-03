@@ -20,6 +20,10 @@ Newton converges to the equilibrium whether or not the plain iteration is stable
 A damped-iteration fallback runs only if Newton's line search fails; it has never been needed in the sweeps reported.
 
 Reported residual (the spike's measure): one undamped step from the solution, max(|pi_new - pi|, |V_new - V|).
+
+job 6 (Drew's core fix): the pitcher's value for a call is its expected runs plus k x its SE (pen = k x SE, a fixed
+vector per solve, from v14.core.call). The pitcher chooses on C + pen; the hitter's response and the state's value V
+(what the earlier counts see) use the mean C. This is the objective the solve optimizes, not a change to its output.
 """
 import math
 
@@ -46,8 +50,9 @@ def _prep(M0, F, w, cls_call, bcls):
 
 
 class Game:
-    def __init__(self, M0, F, w, cls_call, bcls, lam, T, grp=None, T_loc=None):
+    def __init__(self, M0, F, w, cls_call, bcls, lam, T, grp=None, T_loc=None, pen=None):
         self.idx, self.Ms, self.Fs, self.ws, self.cl, self.bb, self.oh = _prep(M0, F, w, cls_call, bcls)
+        self.pen = None if pen is None else np.asarray(pen, float)[self.idx]
         self.lam, self.T = lam, T
         self.Tl = T if T_loc is None else T_loc
         g = np.zeros(len(self.idx), dtype=np.int64) if grp is None else np.asarray(grp)[self.idx]
@@ -76,8 +81,9 @@ class Game:
         sg = np.exp(z)
         sg /= sg.sum(axis=1, keepdims=True)
         C = np.einsum("bas,bs->ba", M, sg)
-        mg = np.minimum.reduceat(C, self.seg, axis=1)                 # [B, groups]
-        e = self.u[None] * np.exp(-(C - mg[:, self.segid]) / self.Tl)
+        Cp = C if self.pen is None else C + self.pen[None]            # the pitcher's cautious value (job 6)
+        mg = np.minimum.reduceat(Cp, self.seg, axis=1)                # [B, groups]
+        e = self.u[None] * np.exp(-(Cp - mg[:, self.segid]) / self.Tl)
         Z = np.add.reduceat(e, self.seg, axis=1)
         inner = e / Z[:, self.segid]
         inc = mg - self.Tl * np.log(Z)
@@ -102,9 +108,10 @@ class Game:
         return float((pi * C).sum()), pi[0], sg[0], C[0]
 
 
-def solve(M0, F, w, cls_call, bcls, lam, T, x0=None, grp=None, T_loc=None):
-    """-> dict(pi [A], sigma [S], V, C [A'] at the allowed calls, x (warm start), it, conv, resid, method)"""
-    g = Game(M0, F, w, cls_call, bcls, lam, T, grp, T_loc)
+def solve(M0, F, w, cls_call, bcls, lam, T, x0=None, grp=None, T_loc=None, pen=None):
+    """-> dict(pi [A], sigma [S], V, C [A'] at the allowed calls (mean), x (warm start), it, conv, resid, method).
+    pen [A]: the pitcher's caution per call (k x SE), added to his choice only"""
+    g = Game(M0, F, w, cls_call, bcls, lam, T, grp, T_loc, pen)
     n = g.n
     if x0 is not None and len(x0) == n:
         x = np.array(x0, float)

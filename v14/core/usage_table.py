@@ -61,5 +61,33 @@ def main():
     print("\n".join(L))
 
 
+def main3():
+    """job 6: job 5 final -> job 6 at k = 1 (the result), with k = 0.5 / 2 (sensitivity) beside it"""
+    f5 = json.load(open(os.path.join(R, "usage_core2b.json")))
+    ks = {k: json.load(open(os.path.join(R, f"usage_k{k}.json"))) for k in ("0.5", "1", "2")}
+    o = json.load(open(os.path.join(DATA, "fits", "v14", "outcomes_by_count_kind_v14.json")))
+    L = ["# V1.4 job 6: fastball share by count, real vs V1.4 (all levels)", "",
+         "Fastball share of V1.4's call mix (four-pitch arsenal, check.py usage, typical days) vs real pitchers. "
+         "**job 5** = job 5's final (HS humility 0.0025); **k = 1** = job 6 (cautious solve, HS humility 0.010, the "
+         "recalibrated ≤2024 model); k = 0.5 / 2 = sensitivity only. Flag = k = 1 more than 15 points from real. "
+         "**What works** (Part A, same-pitcher; college: Single-A shown as the nearest level): as in job 5.", ""]
+    for lv in ks["1"]["levels"]:
+        L += [f"## {lv}  (what works from {PART_A[lv]})", "",
+              "| count | job 5 | k = 0.5 | **k = 1** | k = 2 | real | gap (k = 1) | flag | what works | off-speed vs FB, runs/100 ± SE |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for ck in CKS:
+            z5 = f5["levels"][lv]["counts"][ck]
+            a, b, c = (ks[k]["levels"][lv]["counts"][ck] for k in ("0.5", "1", "2"))
+            tag = " ⚑H" if ck in HC else (" ⚑2K" if ck in TWO else "")
+            w, t = works(o, PART_A[lv], ck)
+            L.append(f"| {ck}{tag} | {z5['v14']:.2f} | {a['v14']:.2f} | **{b['v14']:.2f}** | {c['v14']:.2f} | {b['real']:.2f} | "
+                     f"{b['gap_points']:+.0f} | {'FLAG' if b['flag'] else ''} | {w} | {t} |")
+        L.append("")
+    NL = chr(10)
+    open(os.path.join(R, "usage_table_stage3.md"), "w", encoding="utf-8", newline=NL).write(NL.join(L))
+    print(NL.join(L))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    main3() if "--stage3" in sys.argv else main()

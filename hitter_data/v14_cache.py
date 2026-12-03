@@ -338,6 +338,9 @@ def all_jobs():
 def load(src, seasons, columns=None):
     """concatenate cached source-seasons (builds missing ones in this process); adds no 2026 (guarded)"""
     parts = []
+    mx = os.environ.get("V14_MAX_SEASON")          # job 6: season-split refits read nothing after this season
+    if mx:
+        seasons = [s for s in seasons if int(s) <= int(mx)]
     for s in seasons:
         check_season(s)
         p = path(src, s)

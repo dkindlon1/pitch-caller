@@ -47,6 +47,9 @@ CK = {v: f"{b}-{k}" for (b, k), v in CI.items()}
 OUTDIR = os.path.join(C.OUT, "b1")
 PANEL_N = 20000
 STRIKE = (2, 3, 4, 5)
+# job 6: sign of the two-strike landed-so-far slope that favours the pitcher (whiff, called strike up; HBP, swing down:
+# with two strikes a take is a called third strike or a ball). Model C3 constrains it; foul stays free
+LSF_MONO = {"whiff": +1, "cstrike": +1, "hbp": -1, "swing": -1}
 
 
 # --------------------------------------------------------------------------------------------------------- data
@@ -166,26 +169,31 @@ def design(d, rows, model, vocab, rates, kind_override=None, neutral=False):
     blocks += [("vrel", C.onehot(vr, 15), "fixed"), ("vabs", C.onehot(va, 15), "fixed"),
                ("vnan", C.onehot(vn, 3), "fixed"), ("rnan", C.onehot(rn, 3), "fixed"),
                ("count_kind", C.onehot(np.where(kind >= 0, ci * 5 + kind, -1), 60), "random")]
-    if model == "C":
+    if model in ("C", "C3"):
         # landed so far today: one slope per pitch kind x count group (Drew's ruling, Dec 2); velocity today is out
         # of the HS model (same ruling)
         x = np.zeros(len(rows)) if neutral else lsf_x(d, rows, kind, rates)
         cell = np.clip(kind, 0, 4) * 4 + LSF_GROUP_OF[ci]
         blocks.append(("lsf", C.onehot(cell, 20, values=x), "fixed"))
-    if model in ("B", "C"):
+    if model in ("B", "C", "C3"):
         pi = vocab["pid"].get_indexer(d["pid"][rows])
         bi = vocab["bid"].get_indexer(d["bid"][rows])
         npid, nbid = len(vocab["pid"]), len(vocab["bid"])
         blocks += [("pitcher", C.onehot(pi, npid), "random"),
                    ("pitcher_os", C.onehot(pi, npid, valid=kind >= 1), "random"),
                    ("batter", C.onehot(bi, nbid), "random")]
+    if model == "C3":
+        # job 6: the game's own variance component (umpire, weather, field: overdispersion within a game)
+        gi = vocab["game"].get_indexer(d["game"][rows])
+        blocks.append(("game", C.onehot(gi, len(vocab["game"])), "random"))
     return C.Design(blocks)
 
 
 def make_vocab(d, m):
     import pandas as pd
     return {"pid": pd.Index(np.unique(d["pid"][m & (d["pid"] != 0)])),
-            "bid": pd.Index(np.unique(d["bid"][m & (d["bid"] != 0)]))}
+            "bid": pd.Index(np.unique(d["bid"][m & (d["bid"] != 0)])),
+            "game": pd.Index(np.unique(d["game"][m]))}
 
 
 def panel_rows(d, fit_m):
@@ -204,15 +212,25 @@ def task(spec):
     per kind for blank-kind rows), panel predictions per kind"""
     model, fit_s, node, test_s = spec
     t0 = time.time()
-    d = load(SEASONS)
+    d = load(SEASONS if model != "C3" else tuple(fit_s) + tuple(test_s))
     fit_m = np.isin(d["season"], fit_s)
     test_m = np.isin(d["season"], test_s) if test_s else np.zeros(len(d["y"]), bool)
     rates = kind_rates(d, fit_m)
-    vocab = make_vocab(d, fit_m) if model in ("B", "C") else None
+    vocab = make_vocab(d, fit_m) if model in ("B", "C", "C3") else None
     nm, yv = node_rows(d["y"], node)
     rows = np.nonzero(fit_m & nm & (d["kind"] >= 0))[0]
     D = design(d, rows, model, vocab, rates)
-    res = C.fit_logit(D, yv[rows].astype(float), em_iter=4 if model != "A" else 1)
+    bounds = None
+    if model == "C3" and node in LSF_MONO:
+        # job 6 (Drew, stage 1 ruling 3, moved into the fit): with two strikes a pitch landing more for strikes never
+        # gets worse for the pitcher. The two-strike landed-so-far slope is fit with a sign constraint (>= 0 in the
+        # pitcher's favour) instead of being clipped after the fit
+        bounds = [(None, None)] * D.X.shape[1]
+        s0 = D.sl("lsf").start
+        for kk in range(5):
+            j = s0 + kk * 4 + 3
+            bounds[j] = (0.0, None) if LSF_MONO[node] > 0 else (None, 0.0)
+    res = C.fit_logit(D, yv[rows].astype(float), em_iter=4 if model != "A" else 1, bounds=bounds)
     out = dict(spec=spec, n_fit=len(rows), tau2=res["tau2"], ll=res["ll"], converged=res["converged"], msg=res["msg"],
                hist=res["hist"], rates=rates.tolist(), seconds=None)
     beta = res["beta"]
@@ -249,9 +267,9 @@ def task(spec):
         arr = np.zeros((len(pr), 5), np.float32)
         for k in range(5):
             Dk = design(d, pr, model, vocab, rates, kind_override=np.full(len(pr), k), neutral=True)
-            arr[:, k] = C.predict_logit(Dk, beta, zero=("pitcher", "pitcher_os", "batter"))
+            arr[:, k] = C.predict_logit(Dk, beta, zero=("pitcher", "pitcher_os", "batter", "game"))
         out["panel"][ci] = arr
-    if model == "C":                      # landed-so-far contrast on the panel, every count x kind
+    if model in ("C", "C3"):              # landed-so-far contrast on the panel, every count x kind
         out["panel_lsf"] = {}
         for ci in range(12):
             pr = pan[ci]
@@ -259,8 +277,9 @@ def task(spec):
             for k in range(5):
                 Dk = design(d, pr, model, vocab, rates, kind_override=np.full(len(pr), k), neutral=True)
                 b0 = beta.copy()
-                for nm_ in ("pitcher", "pitcher_os", "batter"):
-                    b0[Dk.sl(nm_)] = 0
+                for nm_ in ("pitcher", "pitcher_os", "batter", "game"):
+                    if nm_ in Dk.names:
+                        b0[Dk.sl(nm_)] = 0
                 base_z = Dk.X @ b0          # neutral design: landed-so-far = 0, so base_z excludes it
                 res_k[k] = dict(base_z=base_z.astype(np.float32), m=float(rates[k]), cell=int(k * 4 + LSF_GROUP_OF[ci]))
             out["panel_lsf"][ci] = res_k

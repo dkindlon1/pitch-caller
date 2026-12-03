@@ -11,7 +11,7 @@ check rules that must hold in every one of them. Run on the Python reference eng
   P5 well-formed      every call mix sums to 1, has no negative or NaN share, uses only the arsenal's pitches, and the
                       same state gives the same answer twice
   P6 ranked list      at 2-0 / 3-0 / 3-1 a non-fastball landing clearly better today than the fastball gains share
-  P7 evidence step    one more strike landed today moves the call mix at most EVID_TV through the SOFT effects (Drew,
+  P7 evidence step    one more strike landed today moves the PITCH shares (job 6) at most EVID_TV through the SOFT effects (Drew,
                       Dec 2: the step does not apply to hard rules). V1.4: each ladder step is split in two, the soft
                       move (the hard rules held at the previous record: opts rule_landing) and the hard-rule move (the
                       not-landing ramp), reported separately. V1.3: the whole move.
@@ -85,6 +85,18 @@ def job(item):
 
 def tv(a, b):
     return 0.5 * sum(abs(a.get(k, 0) - b.get(k, 0)) for k in set(a) | set(b))
+
+
+def pitch_mix(m):
+    out = {}
+    for k, v in m.items():
+        out[k.split("|")[0]] = out.get(k.split("|")[0], 0.0) + v
+    return out
+
+
+def tv_pitch(a, b):
+    """job 6: P7 judges pitch shares (Drew): the move in which pitch is called, targets summed"""
+    return tv(pitch_mix(a), pitch_mix(b))
 
 
 def share(m, name):
@@ -191,7 +203,7 @@ def main():
 
     # P1 landing order and P7 evidence step
     viol, cliffs, worst_dip, worst_jump = [], [], 0.0, 0.0
-    ev_bad, ev_worst, hard_moves, ev_steps = [], 0.0, [], 0
+    ev_bad, ev_worst, hard_moves, ev_steps, ev_all = [], 0.0, [], 0, []
     for a in ARS3:
         os_name = offspeed(a)
         for lv in LEVELS[:2]:
@@ -209,23 +221,27 @@ def main():
                                          strikes=f"{st - 1}->{st} of 9", share=[round(sh[i - 1], 3), round(sh[i], 3)]))
                     hold = D.get(("landhold", a, lv, b, k, st))
                     if ENGINE == "v14" and hold is not None:
-                        soft, hard = tv(lad[i - 1], hold), tv(hold, lad[i])
+                        soft, hard = tv_pitch(lad[i - 1], hold), tv_pitch(hold, lad[i])
                     else:
-                        soft, hard = tv(lad[i - 1], lad[i]), 0.0
+                        soft, hard = tv_pitch(lad[i - 1], lad[i]), 0.0
                     ev_steps += 1
                     ev_worst = max(ev_worst, soft)
+                    ev_all.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", at=f"{st - 1}->{st} of 9",
+                                       soft_move=round(soft, 3)))
                     if hard > 1e-6:
                         hard_moves.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", at=f"{st - 1}->{st} of 9",
                                                hard_rule_move=round(hard, 3), soft_move=round(soft, 3),
-                                               total=round(tv(lad[i - 1], lad[i]), 3)))
+                                               total=round(tv_pitch(lad[i - 1], lad[i]), 3)))
                     if soft > EVID_TV:
                         ev_bad.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", at=f"{st - 1}->{st} of 9",
-                                           soft_move=round(soft, 3), total=round(tv(lad[i - 1], lad[i]), 3)))
+                                           soft_move=round(soft, 3), total=round(tv_pitch(lad[i - 1], lad[i]), 3)))
     out["P1_landing_order"] = dict(ladders=len(ARS3) * 2 * len(LAND_COUNTS), counts=[f"{b}-{k}" for b, k in LAND_COUNTS],
                                    violations=viol, worst_dip=round(worst_dip, 4), ok=not viol)
     out["P7_evidence_step"] = dict(steps=ev_steps, limit=EVID_TV, worst_soft_move=round(ev_worst, 4),
                                    violations=sorted(ev_bad, key=lambda r: -r["soft_move"]),
                                    hard_rule_moves=sorted(hard_moves, key=lambda r: -r["hard_rule_move"]),
+                                   judged_on="pitch shares (job 6, Drew)",
+                                   all_steps=sorted(ev_all, key=lambda r: -r["soft_move"])[:25],
                                    note="soft = landed so far + today's strike rate (hard rules held at the previous "
                                         "record); hard = the not-landing ramp (Drew: not slowed by the evidence step)",
                                    ok=not ev_bad)

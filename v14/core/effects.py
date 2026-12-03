@@ -121,20 +121,14 @@ def landed_x(rec, kind, L, st_eff=None):
     return W.logit(max(1e-9, st + L["k"] * m) / (n + L["k"])) - W.logit(m), st, n
 
 
-TWO_K = 3           # landed_so_far_engine group index of "two strikes (x-2)"
-# Drew, Dec 2 (stage 1 ruling 3): no landing-order dip at any count. With two strikes a measured slope is clipped at
-# zero where it makes a pitch that is landing worse for the pitcher: whiff (fewer whiffs), called strike (fewer called
-# third strikes), HBP (more), and swing (more swings: with two strikes a take is a called third strike or a ball, a
-# swing is a whiff, a foul or a ball in play; measured on the engine, the positive two-strike swing slope is what made
-# HS 1-2 dip, e.g. slider 5 -> 6 of 9: 63.9% -> 61.0%). Foul is left as measured (small, either sign).
-AGAINST = {"whiff": -1, "cstrike": -1, "hbp": +1, "swing": +1}
+# Drew, Dec 2 (stage 1 ruling 3): no landing-order dip at any count. job 6: this is now inside the fit
+# (hitter_data.v14_core3_fit, model C3): the two-strike slopes are fit with the sign constraint (whiff, called strike
+# >= 0; swing, HBP <= 0; foul free), so the engine applies every slope as fit. The clip after the fit (stage 1 to job 5) is
+# deleted (world.landed refuses a fit without the constraint).
 
 
 def slope(L, node, kn, g):
-    s = L["slope"][node][kn][g]
-    if g == TWO_K and node in AGAINST and s * AGAINST[node] > 0:
-        return 0.0
-    return s
+    return L["slope"][node][kn][g]
 
 
 def count_items(ctx, b, k, eff=None):

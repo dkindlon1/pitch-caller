@@ -66,10 +66,25 @@ PRE-REGISTERED (written and committed before any replay number was seen; see the
   1% uniform over the pitcher's allowed actions (MU_EPS), a standard propensity floor. Nothing else changed: the grid,
   the floors (x = 2%, overlap 0.85, ESS 0.10), the ranking and the flatness rule are as written above.
 
-    python v14/replay.py frames          # build the replay frames (pool)
-    python v14/replay.py cache           # engine calls for every situation x grid point, V1.3's mix (pool)
-    python v14/replay.py pick            # 2024: the grid, the choice, writes v14/core/results/settings_fit.json
-    python v14/replay.py confirm         # 2025 at the chosen values: G7; G3; writes v14/results/g3_ / g7_<label>.json
+JOB 6 (core 3) changes, written before any job 6 replay number was seen:
+  - no settings are picked from the replay any more (HS humility is Drew's 0.010; the grid and the pick are retired);
+  - the engine's caution k (value = expected runs + k x SE, k = 1 Drew's stated rule) is the replay's only axis:
+    k = 1 is the result; k = 0.5 and 2 are sensitivity only (2024), k = 0 is the reference (the mean game);
+  - the 2024 development replay uses the le2023 fit set (with its own kind term and the calibration layer), so the
+    engine has not seen 2024's outcomes; the 2025 confirmation uses the le2024 fit set at k = 1 only;
+  - everything else (data, actions, behaviour model with its 1% floor, run values, DR estimator, bootstrap, overlap and
+    ESS floors 0.85 / 0.10, the pass rule) is unchanged from job 5.
+  DEVIATION (after the 2024 development replay, before 2025): HS's direct model Q(x, kind) is the engine's outcome at
+  the REAL location mix of that kind (Single-A's, deconvolved from Statcast <= the season before; v14/calib.py aims), not
+  at V1.4's own target split. HS actions are kinds; the real rewards come from real locations; with V1.4's split the
+  direct part valued V1.4's aim points, which the HS replay cannot see (even real pitchers' own kind mix showed a direct
+  part of -1.05 vs a correction of +1.33 on 2024). The DR estimate stays unbiased for either Q (Q only splits it into
+  direct + correction and changes its variance); the job 5 form is reported alongside (q_v14split).
+
+    python v14/replay.py frames                     # build the replay frames (pool)
+    python v14/replay.py cache --label L            # engine calls (V14_FITSET) for every situation x k; V1.3 (pool)
+    python v14/replay.py dev --label L              # 2024 development replay at every k -> v14/results/g7dev_2024_L.json
+    python v14/replay.py confirm --label L          # 2025, k = 1: G7 -> v14/results/g7_<label>.json (and G3: calib.py)
 """
 import json
 import math
@@ -93,9 +108,8 @@ B = 200
 X_OVERLAP = 0.02
 OVERLAP_FLOOR = 0.85
 ESS_FLOOR = 0.10
-HUM_GRID = (0.0025, 0.005, 0.010, 0.020, 0.040)
-SH_GRID = (0.1, 0.03, 0.01, 0.003)
-PRIOR = (0.010, 0.1)
+PRIOR = (0.010, 0.1)        # humility (HS: Drew's ruling) and sharpness x, every level (stated priors)
+K_GRID = (1.0, 0.5, 2.0, 0.0)   # job 6: k = 1 is the result, 0.5 / 2 sensitivity, 0 the mean-game reference
 KINDS = ("FB", "CB", "SL", "CH")
 KIND_NAME = {"FB": "Fastball", "CB": "Curveball", "SL": "Slider", "CH": "Changeup"}
 REGIONS = ("heart", "up", "down", "glove", "arm", "chase_up", "chase_down", "off_glove", "off_arm")
@@ -284,15 +298,16 @@ def make_sit(e, level, side, outs, bc, b=0, k=0):
 
 
 def v14_job(spec):
-    """one situation (arsenal, side, outs, bases) at one grid point: the table once, then the root at all 12 counts"""
-    level, st, hum, x = spec
+    """one situation (arsenal, side, outs, bases) at one caution k: the table once, then the root at all 12 counts"""
+    level, st, k_se = spec
+    hum, x = PRIOR
     from dataclasses import replace
     import engine as e
     from v14.core import call as Cc
     mask, side, outs, bc = st
     ars = make_arsenal(mask, e)
     s0 = make_sit(e, level, side, outs, bc)
-    opts = {"humility": hum, "sharp": 1.0 / x}
+    opts = {"humility": hum, "sharp": 1.0 / x, "k_se": k_se}
     ctx = Cc.Ctx(list(ars), s0, opts)
     tab = Cc.solve_table(ctx)
     res = {}
@@ -303,12 +318,12 @@ def v14_job(spec):
         r = root.solve()
         M = r["M0"] + (r["F"] * r["V"] if r["F"] is not None else 0.0)
         res[ci] = dict(pi=r["pi"].astype(np.float32), M=M.astype(np.float32),
-                       P=r["P"].astype(np.float32) if (hum, x) == PRIOR else None,
-                       Vt=root.Vt.astype(np.float32) if (hum, x) == PRIOR else None,
+                       P=r["P"].astype(np.float32) if k_se == 1.0 else None,
+                       Vt=root.Vt.astype(np.float32) if k_se == 1.0 else None,
                        sits=[(nm, j) for nm, j in ctx.sits], conv=bool(r["conv"]))
     names = [p.name for p in ars]
     kinds = [p.kind for p in ars]
-    return (level, st, hum, x), dict(res=res, names=names, kinds=kinds, lam=ctx.lam, T=ctx.T)
+    return (level, st, k_se), dict(res=res, names=names, kinds=kinds, lam=ctx.lam, T=ctx.T)
 
 
 def v13_job(spec):
@@ -327,27 +342,20 @@ def v13_job(spec):
     return (level, st), out
 
 
-def cache():
-    items = []
-    for level in ("HS", "MLB"):
-        for st in state_list(level):
-            for hum in HUM_GRID:
-                for x in SH_GRID:
-                    items.append((level, st, hum, x))
-    for level in ("D1", "D2", "D3"):
-        for st in state_list(level):
-            items.append((level, st) + PRIOR)
+def cache(label, ks=K_GRID):
+    items = [(level, st, k) for level in ("HS", "MLB") for st in state_list(level) for k in ks]
     t0 = time.time()
     res = pool(v14_job, items)
     t1 = time.time()
-    log(f"v14 engine calls: {len(items)} situations x 12 counts in {t1 - t0:.0f} s")
-    pickle.dump(dict(res), open(os.path.join(data_out(), "v14_cache.pkl"), "wb"))
-    items13 = [(lv, st) for lv in ("HS", "MLB") for st in state_list(lv)]
-    r13 = pool(v13_job, items13)
-    log(f"v13 calls: {len(items13)} situations x 12 counts in {time.time() - t1:.0f} s")
-    pickle.dump(dict(r13), open(os.path.join(data_out(), "v13_cache.pkl"), "wb"))
-    json.dump(dict(v14_situations=len(items), v14_secs=round(t1 - t0, 1), v13_situations=len(items13),
-                   v13_secs=round(time.time() - t1, 1)), open(os.path.join(data_out(), "cache_timing.json"), "w"))
+    log(f"v14 engine calls ({os.environ.get('V14_FITSET')}): {len(items)} situations x 12 counts in {t1 - t0:.0f} s")
+    pickle.dump(dict(res), open(os.path.join(data_out(), f"v14_cache_{label}.pkl"), "wb"))
+    p13 = os.path.join(data_out(), "v13_cache.pkl")
+    if not os.path.exists(p13):                              # V1.3 is unchanged: its calls are cached once
+        items13 = [(lv, st) for lv in ("HS", "MLB") for st in state_list(lv)]
+        r13 = pool(v13_job, items13)
+        pickle.dump(dict(r13), open(p13, "wb"))
+    json.dump(dict(v14_situations=len(items), v14_secs=round(t1 - t0, 1), fit_set=os.environ.get("V14_FITSET")),
+              open(os.path.join(data_out(), f"cache_timing_{label}.json"), "w"))
 
 
 # ====================================================================================================== miss -> regions
@@ -420,7 +428,7 @@ def off_targets(same, glove):
     return (f"up_{side}", f"down_{side}")
 
 
-def state_tables(level, cache14, cache13, mu_state, vbar, hum, x):
+def state_tables(level, cache14, cache13, mu_state, vbar, k, aimw=None):
     """per situation key (mask, side, outs, bc, ci): pi14 [actions], pi13 [actions], Q [actions], act_ok mask, also the
     predicted event chances per action (for G3). Actions: HS kind (4); MLB kind x region (36)."""
     from v14.core import calls as CL
@@ -430,8 +438,8 @@ def state_tables(level, cache14, cache13, mu_state, vbar, hum, x):
     for st in state_list(level):
         mask, side, outs, bc = st
         same = side == 0
-        e14 = cache14[(level, st, hum, x)]
-        base = cache14[(level, st) + PRIOR]
+        e14 = cache14[(level, st, k)]
+        base = cache14[(level, st, 1.0)]
         kinds = e14["kinds"]
         kidx = [KINDS.index(k) for k in kinds]
         nT = len(CL.TGT)
@@ -474,6 +482,7 @@ def state_tables(level, cache14, cache13, mu_state, vbar, hum, x):
             nA = 4 * nreg
             pi14 = np.zeros(nA)
             Q = np.full(nA, np.nan)
+            Qv = np.full(nA, np.nan)
             EV = np.full((nA, 6), np.nan)
             EVk = np.full((4, 6), np.nan)
             for i, kj in enumerate(kidx):
@@ -492,6 +501,9 @@ def state_tables(level, cache14, cache13, mu_state, vbar, hum, x):
                         w[list(CL.BROAD)] = 1.0
                     ok = live[sl]
                     ww = w * ok
+                    Qv[kj] = np.nansum(ww * Qc[sl]) / ww.sum()
+                    if aimw is not None:                       # job 6: Q at the real location mix (the deviation)
+                        ww = aimw[ci, kj, side] * ok
                     Q[kj] = np.nansum(ww * Qc[sl]) / ww.sum()
                     EV[kj] = np.nansum(ww[:, None] * evc[sl], 0) / ww.sum()
                 else:
@@ -521,7 +533,9 @@ def state_tables(level, cache14, cache13, mu_state, vbar, hum, x):
                 else:
                     pi13[kj * 9:(kj + 1) * 9] += v * v13_region(kd, qq, same)
             pi13 /= max(pi13.sum(), 1e-12)
-            out[key] = dict(pi14=pi14 / pi14.sum(), pi13=pi13, Q=Q, EV=EV, EVk=EVk)
+            if level != "HS":
+                Qv = Q
+            out[key] = dict(pi14=pi14 / pi14.sum(), pi13=pi13, Q=Q, Qv=Qv, EV=EV, EVk=EVk)
     return out
 
 
@@ -577,12 +591,18 @@ def fit_vbar(df):
 
 
 # ====================================================================================================== the replay
-def replay(level, eval_season, hums=HUM_GRID, shs=SH_GRID, keep_detail=False):
-    df = pd.read_parquet(os.path.join(data_out(), f"frame_{level}.parquet"))
+def replay(level, eval_season, label, ks=K_GRID, keep_detail=False):
+    df = pd.read_parquet(os.path.join(data_out(), f"frame_{level}.parquet"), filters=[("season", "<=", eval_season)])
+    assert df["season"].max() <= eval_season
     train = df[df["season"] < eval_season]
     ev = df[df["season"] == eval_season].reset_index(drop=True)
-    cache14 = pickle.load(open(os.path.join(data_out(), "v14_cache.pkl"), "rb"))
+    cache14 = pickle.load(open(os.path.join(data_out(), f"v14_cache_{label}.pkl"), "rb"))
     cache13 = pickle.load(open(os.path.join(data_out(), "v13_cache.pkl"), "rb"))
+    aimw = None
+    if level == "HS":
+        ap = os.path.join(data_out().replace(os.path.join("job5", "replay"), os.path.join("core3", "calib")),
+                          f"aims_le{eval_season - 1}.json")
+        aimw = np.asarray(json.load(open(ap))["src"]["A"]["weights"])
     mu_state = fit_mu(train, level)
     vbar = fit_vbar(train)
     nreg = 1 if level == "HS" else 9
@@ -611,16 +631,22 @@ def replay(level, eval_season, hums=HUM_GRID, shs=SH_GRID, keep_detail=False):
                           (MU.reshape(len(MU), 4, nreg).sum(2))[ki[::max(1, len(ki) // 20000)]]]))
     grid = []
     detail = {}
-    for hum in hums:
-        for x in shs:
-            T = state_tables(level, cache14, cache13, mu_state, vbar, hum, x)
+    for k_se in ks:
+        if True:
+            T = state_tables(level, cache14, cache13, mu_state, vbar, k_se, aimw)
             order = sorted(kid, key=kid.get)
             P14 = np.stack([T[k]["pi14"] for k in order])
             P13 = np.stack([T[k]["pi13"] for k in order])
             Q = np.stack([T[k]["Q"] for k in order])
             Qn = np.nan_to_num(Q, nan=0.0)
             Qi = Qn[ki, a_obs]
-            row = dict(humility=hum, x=x, sharpness=1.0 / x)
+            row = dict(k=k_se, humility=PRIOR[0], x=PRIOR[1], sharpness=1.0 / PRIOR[1])
+            if level == "HS":                                  # the job 5 form of Q (V1.4's own split), for continuity
+                Qv = np.nan_to_num(np.stack([T[k]["Qv"] for k in order]), nan=0.0)
+                dmv = (P14 * Qv).sum(1)[ki]
+                cv = (P14[ki, a_obs] / mu_i) * (r - Qv[ki, a_obs])
+                row["q_v14split"] = dict(direct_runs_per_100=100 * agg(dmv)[0], correction_runs_per_100=100 * agg(cv)[0],
+                                         dr_runs_per_100=100 * agg(dmv + cv)[0])
             for nm, PI in (("v14", P14), ("v13", P13), ("behaviour_model", MU)):
                 dm = (PI * Qn).sum(1)[ki]
                 w = PI[ki, a_obs] / mu_i
@@ -650,218 +676,67 @@ def replay(level, eval_season, hums=HUM_GRID, shs=SH_GRID, keep_detail=False):
             row["eligible"] = bool(row["v14"]["overlap"] >= OVERLAP_FLOOR and row["v14"]["ess_frac"] >= ESS_FLOOR)
             grid.append(row)
             if keep_detail:
-                detail[(hum, x)] = dict(T=T, order=order, ki=ki, a_obs=a_obs, ev=ev)
-            log(f"{level} {eval_season} hum {hum} x {x}: v14 saved {row['v14']['saved_vs_actual_per_100']:+.3f} "
+                detail[k_se] = dict(T=T, order=order, ki=ki, a_obs=a_obs, ev=ev)
+            log(f"{level} {eval_season} k {k_se}: v14 saved {row['v14']['saved_vs_actual_per_100']:+.3f} "
                 f"[{row['v14']['saved_lo']:+.3f}, {row['v14']['saved_hi']:+.3f}] ovl {row['v14']['overlap']:.3f} "
                 f"ess {row['v14']['ess_frac']:.3f}; vs v13 {row['v14_vs_v13']['saved_per_100']:+.3f}")
     res["grid"] = grid
     return res, detail
 
 
-def strip(res):
-    out = dict(res)
-    out["grid"] = [{k: v for k, v in g.items() if not k.startswith("_b_")} for g in res["grid"]]
-    return out
+def g7_row(g):
+    return {k: v for k, v in g.items() if not k.startswith("_b_")}
 
 
-def choose(res):
-    grid = res["grid"]
-    el = [g for g in grid if g["eligible"]]
-    if not el:
-        return dict(status="no eligible setting", chosen=None)
-    best = max(el, key=lambda g: g["v14"]["saved_lo"])
-    cons = min(el, key=lambda g: abs(g["entropy_v14"] - g["entropy_real"]))
-    d = best["_b_v14"] - cons["_b_v14"]          # DR runs: best - conservative (negative = best saves more)
-    lo, hi = float(np.quantile(d, 0.025)), float(np.quantile(d, 0.975))
-    flat = (lo <= 0.0 <= hi)
-    ch = cons if flat else best
-    los = sorted(g["v14"]["saved_lo"] for g in el)
-    return dict(status="flat: most conservative used" if flat else "peaked: best lower bound",
-                chosen=dict(humility=ch["humility"], x=ch["x"], sharpness=ch["sharpness"]),
-                best_by_lower_bound=dict(humility=best["humility"], x=best["x"], saved_lo=best["v14"]["saved_lo"]),
-                conservative=dict(humility=cons["humility"], x=cons["x"], entropy_v14=cons["entropy_v14"],
-                                  entropy_real=cons["entropy_real"]),
-                best_minus_conservative_dr_per_100=dict(lo=100 * lo, hi=100 * hi),
-                eligible=len(el), of=len(grid), lower_bound_range=[los[0], los[-1]])
-
-
-def pick():
-    out = {"about": "job 5 Part C: the settings picked on the 2024 replay only (behaviour model and run values fit on "
-                    "<= 2023); see v14/replay.py for the pre-registered rule", "levels": {}}
-    full = {}
+def dev(label):
+    """2024 development replay (le2023 engine): every k; nothing is picked from it"""
+    out = {"about": "job 6: the 2024 development replay at k = 1 (the result), 0.5 / 2 (sensitivity) and 0 (the mean "
+                    "game); engine fit set " + str(os.environ.get("V14_FITSET")) + "; behaviour model and run values "
+                    "fit on <= 2023. Floors: overlap 0.85, ESS 0.10 (not lowered).", "levels": {}}
     for level in ("HS", "MLB"):
-        res, _ = replay(level, 2024)
-        full[level] = strip(res)
-        full[level]["choice"] = choose(res)
-        log(f"{level} choice: {full[level]['choice']}")
-    json.dump(full, open(os.path.join(RES, "g7_pick_2024.json"), "w"), indent=1, default=float)
-    from v14.core import call as Cc
-    rs = {}
-    for level, eng in (("HS", "hs"), ("MLB", "mlb")):
-        ch = full[level]["choice"]["chosen"]
-        if ch:
-            out["levels"][eng] = dict(humility=ch["humility"], sharp=ch["sharpness"],
-                                      source=f"G7 replay {level} 2024 ({full[level]['choice']['status']}); job 5")
-            rs[level] = (ch["humility"], ch["x"])
-    if "hs" in out["levels"]:
-        out["levels"]["travel"] = dict(out["levels"]["hs"], source=out["levels"]["hs"]["source"] + "; travel = HS")
-    if len(rs) == 2 and rs["HS"] == rs["MLB"]:
-        for lv in ("college", "college_d1", "college_d2", "college_d3"):
-            out["levels"][lv] = dict(out["levels"]["mlb"], source="borrowed: HS and MLB chose the same values (no "
-                                                                 "pitch types at college)")
-    else:
-        out["college"] = "kept at the stated priors: no pitch types at college, and HS and MLB differ (or one is missing)"
-    json.dump(out, open(os.path.join(RES, "settings_fit.json"), "w"), indent=1)
-    log(json.dumps(out, indent=1))
+        res, _ = replay(level, 2024, label)
+        out["levels"][level] = dict(N=res["N"], games=res["games"], behaviour_runs_per_100=res["behaviour"]["runs_per_100"],
+                                    by_k={str(g["k"]): g7_row(g) for g in res["grid"]})
+    json.dump(out, open(os.path.join(HERE, "results", f"g7dev_2024_{label}.json"), "w"), indent=1, default=float)
 
 
-# ====================================================================================================== confirm + G3
-def g3_level(level, T, ki, a_obs, ev):
-    """predicted vs real by cell; MAE; calibration curves"""
-    order = sorted(set(map(tuple, [])))
-    EVp = T                                      # [N, 6] predicted event chances per pitch
-    e = ev["event"].to_numpy()
-    real = np.stack([(e == j).astype(float) for j in range(6)], 1)
-    outc = {"swing": [3, 4, 5], "whiff": [3], "ball": [0, 1], "called": [2], "inplay": [5]}
-    pred = {o: EVp[:, ix].sum(1) for o, ix in outc.items()}
-    obs = {o: real[:, ix].sum(1) for o, ix in outc.items()}
-    if level in ("HS", "MLB_kind"):
-        cell = ev["ci"].to_numpy() * 4 + ev["kind"].to_numpy()
-    elif level == "MLB":
-        cell = (ev["ci"].to_numpy() * 4 + ev["kind"].to_numpy()) * 9 + ev["region"].to_numpy()
-    else:
-        cell = ev["ci"].to_numpy()
-    games, ginv = np.unique(ev["game"].to_numpy(), return_inverse=True)
-    G = len(games)
-    rng = np.random.default_rng(SEED + 3)
-    Wb = rng.multinomial(G, np.full(G, 1.0 / G), size=B).astype(float)
-    cu, cinv = np.unique(cell, return_inverse=True)
-    out = {"cells": {}, "mae": {}, "calibration": {}, "within_error_share": {}}
-    ok_n = {o: 0 for o in outc}
-    N = len(e)
-    for o in outc:
-        p, y = pred[o], obs[o]
-        good = ~np.isnan(p)
-        ae = 0.0
-        for c in range(len(cu)):
-            m = (cinv == c) & good
-            n = int(m.sum())
-            if n < 30:
-                continue
-            pm, ym = float(p[m].mean()), float(y[m].mean())
-            sy = np.bincount(ginv[m], weights=y[m], minlength=G)
-            sn = np.bincount(ginv[m], minlength=G).astype(float)
-            reps = (Wb @ sy) / np.maximum(Wb @ sn, 1e-9)
-            se = float(reps.std(ddof=1))
-            within = abs(pm - ym) <= max(0.03, 2 * se)
-            ok_n[o] += n if within else 0
-            ae += n * abs(pm - ym)
-            out["cells"].setdefault(str(int(cu[c])), {})[o] = dict(n=n, pred=round(pm, 4), real=round(ym, 4),
-                                                                  se=round(se, 4), within=bool(within))
-        out["mae"][o] = ae / max(int(good.sum()), 1)
-        out["within_error_share"][o] = ok_n[o] / max(int(good.sum()), 1)
-        q = np.quantile(p[good], np.linspace(0, 1, 11))
-        bins = np.clip(np.searchsorted(q, p[good], side="right") - 1, 0, 9)
-        out["calibration"][o] = [dict(pred=float(p[good][bins == b].mean()), real=float(y[good][bins == b].mean()),
-                                      n=int((bins == b).sum())) for b in range(10) if (bins == b).any()]
-    out["N"] = N
-    share = float(np.mean(list(out["within_error_share"].values())))
-    out["pitch_share_within_error_mean"] = share
-    out["pass"] = bool(min(out["within_error_share"].values()) >= 0.90)
-    return out
-
-
-def g3_college(level):
-    df = pd.read_parquet(os.path.join(data_out(), f"frame_{level}.parquet"))
-    df = df[df["side"] < 2].reset_index(drop=True)
-    cache14 = pickle.load(open(os.path.join(data_out(), "v14_cache.pkl"), "rb"))
-    from v14.core import calls as CL
-    pred = np.zeros((len(df), 6))
-    for st in state_list(level):
-        mask, side, outs, bc = st
-        e14 = cache14[(level, st) + PRIOR]
-        for ci in range(12):
-            m = ((df["side"] == side) & (df["outs"] == outs) & (df["bclass"] == bc) & (df["ci"] == ci)).to_numpy()
-            if not m.any():
-                continue
-            r = e14["res"][ci]
-            pi, M, P = r["pi"].astype(float), r["M"].astype(float), r["P"].astype(float)
-            u = pi @ M
-            sg = np.exp(e14["lam"] * (u - u.max()))
-            sg /= sg.sum()
-            Pc = np.einsum("ase,s->ae", P, sg)
-            ev = np.stack([Pc[:, 0] + Pc[:, 1], Pc[:, 2], Pc[:, 3], Pc[:, 4], Pc[:, 5], Pc[:, 6:9].sum(1)], 1)
-            pred[m] = pi @ ev
-    return g3_level(level, pred, None, None, df)
-
-
-def confirm(label):
-    settings = json.load(open(os.path.join(RES, "settings_fit.json")))
-    g7 = {"about": "job 5 G7: 2025 replay at the settings chosen on 2024 (looked at once). Pre-registered rule in "
-                   "v14/replay.py", "levels": {}}
-    g3 = {"about": "job 5 G3: held-out 2025 calibration at the stated priors (v14/replay.py)", "levels": {}}
-    for level, eng in (("HS", "hs"), ("MLB", "mlb")):
-        ch = settings["levels"].get(eng)
-        hums = (ch["humility"],) if ch else (PRIOR[0],)
-        xs = (1.0 / ch["sharp"],) if ch else (PRIOR[1],)
-        grid_h = tuple(sorted(set(hums + (PRIOR[0],))))
-        grid_x = tuple(sorted(set(xs + (PRIOR[1],))))
-        res, det = replay(level, 2025, hums=grid_h, shs=grid_x, keep_detail=True)
-        rows = {(g["humility"], g["x"]): g for g in res["grid"]}
-        chosen = rows[(hums[0], xs[0])]
-        prior = rows[PRIOR] if PRIOR in rows else None
-        v = chosen["v14"]
-        ok = v["saved_lo"] > 0 and chosen["v14_vs_v13"]["lo"] > 0
-        g7["levels"][level] = dict(chosen=dict(humility=hums[0], x=xs[0]), N=res["N"], games=res["games"],
-                                   behaviour_runs_per_100=res["behaviour"]["runs_per_100"],
-                                   v14=v, v13=chosen["v13"], behaviour_model=chosen["behaviour_model"],
-                                   v14_vs_v13=chosen["v14_vs_v13"], fb_share_v14=chosen["fb_share_v14"],
-                                   fb_share_real=chosen["fb_share_real"], entropy_v14=chosen["entropy_v14"],
-                                   entropy_real=chosen["entropy_real"],
-                                   at_stated_priors=({k: vv for k, vv in prior.items() if not k.startswith("_b_")}
-                                                     if prior is not None and prior is not chosen else None),
+# ====================================================================================================== confirm (G7; G3 is v14/calib.py)
+def confirm(label, out_label):
+    """2025, looked at once (seen once before in job 5): the le2024 engine at k = 1; pass rule unchanged"""
+    g7 = {"about": "job 6 G7: 2025 replay (seen once before: job 5 opened 2025 once), the le2024 engine at k = 1, "
+                   "method committed before this run (v14/replay.py, docs/PREREG_v14_core3.md)", "levels": {}}
+    for level in ("HS", "MLB"):
+        res, _ = replay(level, 2025, label, ks=(1.0,))
+        g = res["grid"][0]
+        v = g["v14"]
+        ok = v["saved_lo"] > 0 and g["v14_vs_v13"]["lo"] > 0
+        g7["levels"][level] = dict(k=1.0, N=res["N"], games=res["games"], behaviour_runs_per_100=res["behaviour"]["runs_per_100"],
+                                   v14=v, v13=g["v13"], behaviour_model=g["behaviour_model"], v14_vs_v13=g["v14_vs_v13"],
+                                   fb_share_v14=g["fb_share_v14"], fb_share_real=g["fb_share_real"],
+                                   entropy_v14=g["entropy_v14"], entropy_real=g["entropy_real"],
+                                   floors=dict(overlap=OVERLAP_FLOOR, ess=ESS_FLOOR,
+                                               overlap_ok=bool(v["overlap"] >= OVERLAP_FLOOR),
+                                               ess_ok=bool(v["ess_frac"] >= ESS_FLOOR)),
                                    pass_rule="lower 95% bound of runs saved > 0 vs actual AND vs V1.3", passed=bool(ok))
-        # G3 at the stated priors (does not depend on the settings)
-        d = det[PRIOR]
-        Tt, order, ki, a_obs, ev = d["T"], d["order"], d["ki"], d["a_obs"], d["ev"]
-        EV = np.stack([Tt[k]["EV"] for k in order])[ki, a_obs]
-        g3["levels"][level] = g3_level(level, EV, ki, a_obs, ev)
-        if level == "MLB":
-            g3["levels"][level]["note"] = ("pre-registered form (count x kind x landing region) is not a valid comparison: "
-                                           "the engine predicts the outcome of an AIM (its miss included), the data "
-                                           "groups pitches by where they LANDED; see MLB_kind")
-            EVk = np.stack([Tt[k]["EVk"] for k in order])[ki, ev["kind"].to_numpy()]
-            g3["levels"]["MLB_kind"] = g3_level("MLB_kind", EVk, ki, a_obs, ev)
-            g3["levels"]["MLB_kind"]["note"] = ("deviation (after seeing the region form): count x kind, location ignored "
-                                                "as at HS; V1.4's own target split within each kind")
-            log(f"G3 MLB_kind: MAE {g3['levels']['MLB_kind']['mae']} within {g3['levels']['MLB_kind']['within_error_share']}")
-        log(f"G3 {level}: MAE {g3['levels'][level]['mae']} within {g3['levels'][level]['within_error_share']}")
-    for lv in ("D1", "D2", "D3"):
-        g3["levels"][lv] = g3_college(lv)
-        log(f"G3 {lv}: MAE {g3['levels'][lv]['mae']}")
-    g7["levels"]["college"] = dict(status="not possible", why="college data has no pitch types or locations: the replay "
-                                                              "can only see balls and strikes, so it cannot tell one "
-                                                              "pitch call from another")
+    g7["levels"]["college"] = dict(status="not possible", why="college data has no pitch types or locations")
     g7["ok"] = all(g7["levels"][lv]["passed"] for lv in ("HS", "MLB"))
     g7["status"] = "PASS" if g7["ok"] else "FAIL"
-    g3["ok"] = all(g3["levels"][lv]["pass"] for lv in g3["levels"] if lv != "MLB")
-    g3["status"] = "PASS" if g3["ok"] else "FAIL"
-    json.dump(g7, open(os.path.join(HERE, "results", f"g7_{label}.json"), "w"), indent=1, default=float)
-    json.dump(g3, open(os.path.join(HERE, "results", f"g3_{label}.json"), "w"), indent=1, default=float)
-    log(f"G7 {g7['status']}  G3 {g3['status']}")
+    json.dump(g7, open(os.path.join(HERE, "results", f"g7_{out_label}.json"), "w"), indent=1, default=float)
+    log(f"G7 {g7['status']}")
 
 
 def main():
     a = sys.argv[1:]
     os.environ.setdefault("PITCHIQ_DATA", r"C:\dev\pitchiq-data-final")
+    label = a[a.index("--label") + 1] if "--label" in a else None
     if a[0] == "frames":
         log(pool(frame_job, ["HS", "MLB", "D1", "D2", "D3"], workers=5))
     elif a[0] == "cache":
-        cache()
-    elif a[0] == "pick":
-        pick()
+        cache(label, ks=(1.0,) if "--k1" in a else K_GRID)
+    elif a[0] == "dev":
+        dev(label)
     elif a[0] == "confirm":
-        confirm(a[a.index("--label") + 1] if "--label" in a else "v14core2b")
+        confirm(label, a[a.index("--out") + 1])
 
 
 if __name__ == "__main__":

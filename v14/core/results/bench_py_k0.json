@@ -1,0 +1,158 @@
+{
+ "note": "Python, one thread, serial; worst over 6 first-call counts x 3 repeats; cold (table + root) every call",
+ "rows": [
+  {
+   "pitches": 4,
+   "level": "hs",
+   "worst": {
+    "converged": true,
+    "residual": 8.043565813409259e-14,
+    "fill_ms": 85.81,
+    "solve_ms": 39.87,
+    "table_ms": 192.97,
+    "root_ms": 11.77,
+    "call_ms": 270.76,
+    "states": 106,
+    "iters_max": 3,
+    "root_solves": 9,
+    "count": "0-0"
+   }
+  },
+  {
+   "pitches": 4,
+   "level": "college_d3",
+   "worst": {
+    "converged": true,
+    "residual": 8.382183835919932e-14,
+    "fill_ms": 81.46,
+    "solve_ms": 62.17,
+    "table_ms": 231.63,
+    "root_ms": 15.38,
+    "call_ms": 249.1,
+    "states": 106,
+    "iters_max": 3,
+    "root_solves": 13,
+    "count": "3-0"
+   }
+  },
+  {
+   "pitches": 4,
+   "level": "college_d1",
+   "worst": {
+    "converged": true,
+    "residual": 2.685074385055941e-13,
+    "fill_ms": 64.86,
+    "solve_ms": 44.87,
+    "table_ms": 170.73,
+    "root_ms": 11.11,
+    "call_ms": 223.25,
+    "states": 106,
+    "iters_max": 4,
+    "root_solves": 13,
+    "count": "0-0"
+   }
+  },
+  {
+   "pitches": 6,
+   "level": "hs",
+   "worst": {
+    "converged": true,
+    "residual": 5.079270337660091e-15,
+    "fill_ms": 190.78,
+    "solve_ms": 65.84,
+    "table_ms": 420.85,
+    "root_ms": 22.01,
+    "call_ms": 445.43,
+    "states": 106,
+    "iters_max": 3,
+    "root_solves": 9,
+    "count": "3-1"
+   }
+  },
+  {
+   "pitches": 6,
+   "level": "college_d3",
+   "worst": {
+    "converged": true,
+    "residual": 1.0730305533002138e-13,
+    "fill_ms": 152.18,
+    "solve_ms": 68.15,
+    "table_ms": 387.16,
+    "root_ms": 20.66,
+    "call_ms": 410.46,
+    "states": 106,
+    "iters_max": 3,
+    "root_solves": 13,
+    "count": "3-0"
+   }
+  },
+  {
+   "pitches": 6,
+   "level": "college_d1",
+   "worst": {
+    "converged": true,
+    "residual": 8.365530490550555e-14,
+    "fill_ms": 142.72,
+    "solve_ms": 66.01,
+    "table_ms": 359.24,
+    "root_ms": 17.27,
+    "call_ms": 378.41,
+    "states": 106,
+    "iters_max": 4,
+    "root_solves": 13,
+    "count": "0-0"
+   }
+  },
+  {
+   "pitches": 8,
+   "level": "hs",
+   "worst": {
+    "converged": true,
+    "residual": 2.4424906541753444e-15,
+    "fill_ms": 304.56,
+    "solve_ms": 75.53,
+    "table_ms": 654.25,
+    "root_ms": 26.5,
+    "call_ms": 683.26,
+    "states": 106,
+    "iters_max": 3,
+    "root_solves": 9,
+    "count": "1-1"
+   }
+  },
+  {
+   "pitches": 8,
+   "level": "college_d3",
+   "worst": {
+    "converged": true,
+    "residual": 2.0594637106796654e-14,
+    "fill_ms": 224.29,
+    "solve_ms": 78.91,
+    "table_ms": 571.79,
+    "root_ms": 23.78,
+    "call_ms": 598.07,
+    "states": 106,
+    "iters_max": 3,
+    "root_solves": 13,
+    "count": "0-0"
+   }
+  },
+  {
+   "pitches": 8,
+   "level": "college_d1",
+   "worst": {
+    "converged": true,
+    "residual": 1.251776460264864e-13,
+    "fill_ms": 233.57,
+    "solve_ms": 72.23,
+    "table_ms": 568.78,
+    "root_ms": 29.64,
+    "call_ms": 600.82,
+    "states": 106,
+    "iters_max": 4,
+    "root_solves": 13,
+    "count": "2-0"
+   }
+  }
+ ]
+}

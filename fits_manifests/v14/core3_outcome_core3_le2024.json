@@ -1,0 +1,295 @@
+{
+ "name": "core3_outcome_core3_le2024",
+ "written": "2026-12-02 22:29:25",
+ "script_commit": "affd3c367e17476d715360b82414f4a8a2dde1cf+dirty(hitter_data)",
+ "command": "python.exe C:\\dev\\pc-v14\\hitter_data\\v14_core3_fit.py",
+ "sources": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2021.parquet",
+   "kind": "file",
+   "bytes": 6299848,
+   "sha256": "8278de6bedbaae4b4a01b31f2b4fc12bf4d57b029164662e2b7efe450cf727af"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2022.parquet",
+   "kind": "file",
+   "bytes": 7925943,
+   "sha256": "81574df1aa5293ff88a0b1c7f769f7684ffc630922d646c8da1e6ebbda1ae0e7"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2023.parquet",
+   "kind": "file",
+   "bytes": 8062699,
+   "sha256": "aab00ffcb16b77916fdaf2e7b83913d0da237208235f5c0f27de8ef1d7e33520"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_2024.parquet",
+   "kind": "file",
+   "bytes": 8079612,
+   "sha256": "11877e113a6a3027c813ea2a6abe110f16a675826c539a88776292eb7946292b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_games_2021.parquet",
+   "kind": "file",
+   "bytes": 391329,
+   "sha256": "cd0b433f2c2b0c255540dc1daf90ef75a070cbdc8fec90d7c7349d2510df5e09"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_games_2022.parquet",
+   "kind": "file",
+   "bytes": 470746,
+   "sha256": "79f70ea2bfbf6e4a8c23c5d39c0f8f13cc3c89430eac53866ff567c8262a9fd6"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_games_2023.parquet",
+   "kind": "file",
+   "bytes": 478506,
+   "sha256": "b929517f1eafe02352cb9c27fa29357fbca1c0e357bfdb37b7278823a53fb6c2"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D1_games_2024.parquet",
+   "kind": "file",
+   "bytes": 480220,
+   "sha256": "d4b913f76e3a135c277f59d7568868f0d17d7c4c281456213933f98a7c9108b1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2021.parquet",
+   "kind": "file",
+   "bytes": 2027350,
+   "sha256": "43833472b3f0040532fa0b4b49e8e87e0edc98c04d9c44bc1e60b93f8fd043e1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2022.parquet",
+   "kind": "file",
+   "bytes": 2922021,
+   "sha256": "ce065ae31e9ccb4066ac5eac47a5c0433bf560f2836220ec5902aa7fbb761e28"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2023.parquet",
+   "kind": "file",
+   "bytes": 2782445,
+   "sha256": "07b6a15b2edc5a9a093e772802f3905214359aaaf4e87f1662f0267afc19573f"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_2024.parquet",
+   "kind": "file",
+   "bytes": 2904061,
+   "sha256": "e38df8919c54682f6fea991750d024980d3db390ac14f67c43d06a9a332921e9"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_games_2021.parquet",
+   "kind": "file",
+   "bytes": 145306,
+   "sha256": "c4e8bd523aac30230a59219dc4db9ad89e6bb44c476dc809d35d4817bfa70b95"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_games_2022.parquet",
+   "kind": "file",
+   "bytes": 198225,
+   "sha256": "6b10c84e6eba05b065301fc31501234de9f84765a871da34c0f0ce5f7b3956cd"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_games_2023.parquet",
+   "kind": "file",
+   "bytes": 189632,
+   "sha256": "5e3334444d4db793a39b847b07258df4a1bd04c126a5cc6bc981d0b9ece4fba1"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D2_games_2024.parquet",
+   "kind": "file",
+   "bytes": 195745,
+   "sha256": "af46a1da37204443097103f7c23b63c17f07d24eee07f210c675f0c25921e8a6"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2021.parquet",
+   "kind": "file",
+   "bytes": 784360,
+   "sha256": "43b7a0036737423fa1899043d327fc3efbce0d93e9e0b17425c6fe218e551918"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2022.parquet",
+   "kind": "file",
+   "bytes": 1176882,
+   "sha256": "7ede45865d60828354f81c707fb1a09383b59137514675ca1cbbb573558ec76d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2023.parquet",
+   "kind": "file",
+   "bytes": 993337,
+   "sha256": "d626b2438e75f6dcd8acf2250b8dedfcf33ff42c85a041d5590648b659cfa4b2"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_2024.parquet",
+   "kind": "file",
+   "bytes": 1027329,
+   "sha256": "54d463a6c0766f57eae8e2a04a2314826a998b1fee3fd7882997363e8f02cc6a"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_games_2021.parquet",
+   "kind": "file",
+   "bytes": 64893,
+   "sha256": "ed21de3f7fa8e2067f56edd29660a02439a592a4b9ffd5f12c89db141fa2a65d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_games_2022.parquet",
+   "kind": "file",
+   "bytes": 85502,
+   "sha256": "a4edd1aba7a032690fbec96a7baa7daf6a7fd3247b5a40d96b3158fed59072fe"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_games_2023.parquet",
+   "kind": "file",
+   "bytes": 73439,
+   "sha256": "c99642a7b99713a8c7f61f68993f296fe01cd7f09e82a33fab18ba8f43a94e93"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/college_D3_games_2024.parquet",
+   "kind": "file",
+   "bytes": 75456,
+   "sha256": "0287048b1a028233f4ceb303e585a0100b34e23faf3eb045993b7211ef38213d"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2022.parquet",
+   "kind": "file",
+   "bytes": 11745563,
+   "sha256": "753e7074921a4cf12ea2a7dec8281b20121a4adf45863b1ad534a6c1fe4d684e"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2023.parquet",
+   "kind": "file",
+   "bytes": 12063816,
+   "sha256": "d0f6de0fd8cb0a49919abbc59a62d333643bbca922be6f0440991cbed4f45b08"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_2024.parquet",
+   "kind": "file",
+   "bytes": 11633588,
+   "sha256": "be7373857834dd942870955919142874e0b33f7ca3c3e480e2d838ff32e6f082"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_wp_2022.parquet",
+   "kind": "file",
+   "bytes": 161289,
+   "sha256": "735e82fe1a8324fd66ed057f3247c46cba1884f867719d0c0b19de8f1a1fb5f6"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_wp_2023.parquet",
+   "kind": "file",
+   "bytes": 162103,
+   "sha256": "989bb4af2b897d559a49d477004f60b3e87b5e559da68a2dd0155dcf803ffa0a"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/hs_wp_2024.parquet",
+   "kind": "file",
+   "bytes": 156777,
+   "sha256": "455caef7018fbcfedebaed3289cc46428073236547c02867bcdd49d4d5f687d0"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2023.parquet",
+   "kind": "file",
+   "bytes": 29573412,
+   "sha256": "7c5043ecf31910377f7d59ca0abdf92e8044cbc8340b0f9c2327573710b4d957"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_AAA_2024.parquet",
+   "kind": "file",
+   "bytes": 28980180,
+   "sha256": "956d429fcc57728d22e26f2b81cc6fac566980b606868af2e507367cdd31f7ed"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2021.parquet",
+   "kind": "file",
+   "bytes": 7364811,
+   "sha256": "addc62300dd5aed358142189793873a82b45b1bdf2e092240ba119d7310e50d0"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2022.parquet",
+   "kind": "file",
+   "bytes": 7703512,
+   "sha256": "3e7bd13b8f9e92a8e9192c2ab69a01accd2d3398766f3d87719d77c1a35e7120"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2023.parquet",
+   "kind": "file",
+   "bytes": 7823502,
+   "sha256": "342e0d78b065da4613c6b382d61639bc39e0e0634cdba1fcc927dffa8bfe687b"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_A_2024.parquet",
+   "kind": "file",
+   "bytes": 8058655,
+   "sha256": "d35a9c30884e30c2d8136899aff4e866bff8e41b6d7cc0920e4d9fa03e2cf047"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2021.parquet",
+   "kind": "file",
+   "bytes": 37453230,
+   "sha256": "4ac7c2d414ecedc1461665477517f10eaa8cdff7dad899b22895fb2d51135a06"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2022.parquet",
+   "kind": "file",
+   "bytes": 36459228,
+   "sha256": "41df64e747dc620293ba8a8fe50c9f6814cb2cf66b013bf50ccfcf6adf1c52fe"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2023.parquet",
+   "kind": "file",
+   "bytes": 40000498,
+   "sha256": "a20abde052bd36fe3153e3ffcf03a583fcccf459c6dd4b3884f2835698f8cc19"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/cache/sc_MLB_2024.parquet",
+   "kind": "file",
+   "bytes": 43730255,
+   "sha256": "248607d1a63dae439f16a704e88393496cb58eaab50b447f50404be771c74c82"
+  }
+ ],
+ "seasons": {
+  "HS": [
+   2022,
+   2023,
+   2024
+  ],
+  "college": [
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "max": 2024
+ },
+ "row_counts": {},
+ "seeds": {
+  "panel": 20261202
+ },
+ "outputs": [
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/core3/le2024/hs_outcome_v14.json",
+   "bytes": 1990071,
+   "sha256": "0e3f42b567c5dc2d1b3fbfd433d2859faba0b009f634f1a26806778e07eec94e"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/core3/le2024/college_outcome_v14.json",
+   "bytes": 42543,
+   "sha256": "d8f8c4c241638c2f51133d16db19f959339b658592dcf5f73bbdf44a35589fd2"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/core3/le2024/cross_level_v14.json",
+   "bytes": 83954,
+   "sha256": "afd9cc51bb0353825c5662a2101b5c06b7cd2e033a375a71c5e1aa6c9e1d66fc"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/core3/le2024/usage_by_count_v14.json",
+   "bytes": 100543,
+   "sha256": "7d2bcf6b42b2a81c33c8ab7a3317cba7053d2781adf48aaf4995c20961938c8c"
+  },
+  {
+   "path": "C:/dev/pitchiq-data-final/fits/v14/core3/le2024/sc_cells_v14.json",
+   "bytes": 31616,
+   "sha256": "6d336cfbdb4d1d2e2d0decbfe50b36c2a00ad8fa67714d738a99e78c18cc6dbe"
+  }
+ ],
+ "never_2026": true,
+ "extra": {}
+}

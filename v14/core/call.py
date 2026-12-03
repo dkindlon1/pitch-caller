@@ -24,6 +24,19 @@ The call, in order:
      Group 2 term <= 1.5x on any call's odds and all of them <= 2x; one read (tap) moves the mix <= 15 points and never
      makes a call 60%+ alone. Each is enforced by measuring the call with and without the term and shrinking it.
   5. the output: pick, alt, mix, targets, why (from the terms that made the pick beat the alt), limits, beliefs, diag.
+
+job 6 (core 3), Drew's core fix, uncertainty-aware decisions:
+  - the outcome model comes from a season-split fit (world.fitset: le2024 for the engine) with predictive rates, and the
+    calibration layer estimated on 2024 (world.calibration): at most one monotone map per level x node (applied inside
+    the outcome fill, as the last layer of the model) and the model-error variance per level x node;
+  - every call's value carries its SE: the count x kind x node cells' variance (fit SE^2 + model error) propagated
+    through the count table by the delta method (each state's value gradient over the 240 cells, holding the policy
+    fixed; the continuation values carry their own gradients), plus his command's uncertainty (one grade, one
+    between-pitcher SD: the cost change at command - 1, the old exact-spot margin's quantity);
+  - inside the solve the pitcher's value for a call = expected runs + K_SE x SE (K_SE = 1, Drew's stated rule); the
+    hitter and the state values use the mean. The SE is evaluated at the hitter's response in the mean game (one extra
+    solve per state). Stage 2's separate exact-spot margin is deleted: an exact spot carries more miss uncertainty, so
+    under mean + 1 SE it wins only when clearly better.
 """
 import math
 import time
@@ -37,7 +50,7 @@ from . import effects as FX
 from . import solver as SV
 from . import world as W
 
-VERSION = "1.4.0-core2b"
+VERSION = "1.4.0-core3"
 E = B.E
 B.apply_v14_world()
 
@@ -82,6 +95,11 @@ KAPPA_EV = 4 * STEP         # evidence-step limit, first order: a cost change d 
 #                             d / (4 T) (logit choice, share 1/2), so one pitch of evidence may change any call's cost by
 #                             at most 4 x STEP x T. Measured per pitch and count (evidence_scale); checked by P7.
 HC = ((2, 0), (3, 0), (3, 1))   # Drew's hitter's counts: a strike is the pitcher landing it (stage 1 ruling 1)
+K_SE = 1.0                  # job 6, Drew's core fix: the pitcher's value = expected runs + K_SE x its SE (a stated rule)
+EV_LIMIT = True             # the evidence-step limiter (Drew, Dec 2); job 6 item 2.5 tests it as a check (see REPORT_stage3)
+KIND4 = {"FB": 0, "SI": 0, "FC": 0, "CB": 1, "SL": 2, "CH": 3}      # the outcome model's cells (world.KINDS4 order)
+NODES5 = ("swing", "whiff", "foul", "cstrike", "hbp")
+NCELL = 12 * 4 * 5
 TAP_TV, TAP_TOP = 0.15, 0.60
 G2_EACH, G2_ALL = 1.5, 2.0
 CITE_MIN = 0.0005           # the why line names a term only if it moved the pick-vs-alt gap by at least this (runs)
@@ -170,6 +188,19 @@ class Ctx:
         self.lo_full = bool(opts.get("lo_full"))            # stage 2's second full fill for the exact-spot margin
         self.caps = None
         self.fix_counts = opts.get("fix_counts", "all")     # "all" (job 5) or "hc" (stage 2's scope; diagnostic)
+        # job 6: uncertainty-aware decisions
+        # (V14_K_SE / V14_EV_LIMIT: diagnostics only, the sensitivity runs k = 0.5 / 2 and the limiter-off P7 test)
+        import os as _os
+        ks = opts.get("k_se", _os.environ.get("V14_K_SE"))
+        self.k_se = K_SE if ks is None else float(ks)
+        el = opts.get("ev_limit", _os.environ.get("V14_EV_LIMIT"))
+        self.ev_limit = EV_LIMIT if el is None else (el not in ("0", 0, False, "false"))
+        self.kind4_call = np.array([KIND4[ars[i].kind] for i in self.pidx], dtype=np.int64)
+        self.var_cell = W.cell_var(s.level).reshape(NCELL)
+        self.cmap = W.cal_map(s.level)
+        kt = W.kind_term(s.level)                               # [4 kinds, 5 nodes]
+        self.kterm = {n: kt[self.kind4_call, j][:, None] for j, n in enumerate(NODES5)} if np.abs(kt).max() > 0 else None
+        self.G = {}
 
 
 def ends(s):
@@ -255,10 +286,10 @@ def _fill_count(ctx, sc, root=False, lo=False, cap=False):
                 pre = pres[d]
                 Vg[i, g] = [E.in_play_value_typed(c, p, q, sc) for c in ("weak", "solid", "hard")]
                 for kk, (nm, j) in enumerate(ctx.sits):
-                    if cap and not chase:
+                    if cap:
                         E._CAP[0] = []
                     o = E.outcome_probs(p, q, sc, ars, sit=("pure", nm, j), _pre=pre)
-                    if cap and not chase:
+                    if cap:
                         caps[(i, g, kk)] = E._CAP[0]
                         E._CAP[0] = None
                     Pg[i, g, kk] = [o[x] for x in OUT9]
@@ -280,12 +311,42 @@ def _fill_count(ctx, sc, root=False, lo=False, cap=False):
     Vt = np.where(Pc[..., 6:9] > 1e-15, num / np.maximum(Pc[..., 6:9], 1e-300), 0.0)
     if root:
         ctx.edge_share = (np.einsum("tg,ig->it", ctx.Wt, edge)).reshape(ctx.A)
-    return Pc, Vt
+    return cal_apply(ctx, Pc), Vt
+
+
+def node_probs(P):
+    """the stack's node chances of P [..., 9]: swing, whiff | swing, foul | contact, called strike | take, HBP | ball"""
+    t = P.sum(axis=-1)
+    sw = P[..., 4:9].sum(axis=-1)
+    tk = P[..., 0:4].sum(axis=-1)
+    ct = P[..., 5:9].sum(axis=-1)
+    bh = P[..., 0:3].sum(axis=-1)
+    e = 1e-300
+    return (sw / np.maximum(t, e), P[..., 4] / np.maximum(sw, e), P[..., 5] / np.maximum(ct, e),
+            P[..., 3] / np.maximum(tk, e), P[..., 2] / np.maximum(bh, e))
+
+
+def cal_apply(ctx, P):
+    """job 6, the outcome model's last layer: the calibration layer's monotone map per node (logit -> a + b logit), used
+    only where the 2024 check showed the model still miscalibrated (v14/calib.py); else identity. (The kind term before
+    it is off: world.kind_term, a diagnostic only.)"""
+    live = P.sum(axis=-1) > 0
+    if ctx.kterm is not None:
+        P = np.where(live[..., None], FX.apply(P, ctx.kterm), P)
+    if not ctx.cmap:
+        return P
+    nps = dict(zip(NODES5, node_probs(P)))
+    sh = {}
+    for n, (a, b) in ctx.cmap.items():
+        z = logit_arr(nps[n])
+        sh[n] = a + (b - 1.0) * z
+    out = FX.apply(P, sh)
+    return np.where(live[..., None], out, P)
 
 
 def lo_from_cap(ctx, sc, caps, P):
-    """job 5 (speed): the exact-spot margin's outcomes at one grade worse command, rebuilt from the normal fill instead of
-    a second full fill. V1.3's outcome is a mixture over four landing bands (heart / edge / off / non-competitive); command
+    """job 5 (speed): the outcomes at one grade worse command, rebuilt from the normal fill instead of a second full fill
+    (job 6: the command part of each call's SE, chase calls included). V1.3's outcome is a mixture over four landing bands (heart / edge / off / non-competitive); command
     enters it only through the band shares (landing) and the command-whiff term (cmd_whiff x (command - 3) on whiff |
     swing). So each in-zone call is re-mixed with the band shares at command - 1 and the whiff term moved by one grade,
     then V1.4's wild-pitch rate is re-applied at the new height spread, exactly as the full fill does. Chase calls are left
@@ -297,8 +358,12 @@ def lo_from_cap(ctx, sc, caps, P):
     runners = any(sc.bases)
     for i, p in enumerate(ars):
         plo = replace(p, command=p.command - 1)
-        for g in range(CL.G_CHASE_UP):
-            q = CL.GRID[g]
+        for g in range(CL.NG):
+            chase = g >= CL.G_CHASE_UP
+            if (i, g, 0) not in caps:                  # not filled (chase at 3-0 / 3-1)
+                continue
+            q = "chase" if chase else CL.GRID[g]
+            E.CHASE_DIR[0] = ("up" if g == CL.G_CHASE_UP else "down") if chase else None
             land = E.landing(plo, q, sc)
             for kk in range(S):
                 rec = caps[(i, g, kk)]
@@ -337,16 +402,19 @@ def lo_from_cap(ctx, sc, caps, P):
                 wpn = np.zeros(S)
             Pg[i, g, :, 1] = wpn
             Pg[i, g, :, 0] = bm - wpn
-    Pc = np.einsum("tg,igsk->itsk", ctx.Wt, Pg).reshape(ctx.A, S, 9)
+    E.CHASE_DIR[0] = None
+    Pc = cal_apply(ctx, np.einsum("tg,igsk->itsk", ctx.Wt, Pg).reshape(ctx.A, S, 9))
     ctx.t_fill += time.perf_counter() - t_0
-    return Pc - P
+    live = P.sum(axis=-1) > 0
+    return np.where(live[..., None], Pc - P, 0.0)
 
 
 def dP_lo(ctx, sc, P):
     """the exact-spot margin's outcome change at one grade worse command: rebuilt from the fill's bands (default), or
     stage 2's second full fill (opts lo_full: the before / after check)"""
     if ctx.lo_full:
-        return fill_count(ctx, sc, lo=True)[0] - P
+        Plo = fill_count(ctx, sc, lo=True)[0]
+        return np.where((Plo.sum(axis=-1) > 0)[..., None], Plo - P, 0.0)
     return lo_from_cap(ctx, sc, ctx.caps, P)
 
 
@@ -650,67 +718,86 @@ def build_M(ctx, ci, P, Vt, nextV, linear=False):
     return M0, P[:, :, 5].copy()
 
 
-def solve_state(ctx, M0, F, w, bc, x0=None, dlo=None):
+def solve_state(ctx, M0, F, w, bc, x0=None, unc=None):
     t_0 = time.perf_counter()
     try:
-        return _solve_state(ctx, M0, F, w, bc, x0, dlo)
+        return _solve_state(ctx, M0, F, w, bc, x0, unc)
     finally:
         ctx.t_solve += time.perf_counter() - t_0
 
 
-def _solve_state(ctx, M0, F, w, bc, x0=None, dlo=None):
-    """two passes: the game with every allowed call, then exact spots kept only with a clear margin (Drew, stage 1
-    ruling 4): an exact spot's advantage over the best broad area that contains it must exceed the model's own
-    uncertainty for this pitcher's command, i.e. how much of that advantage he loses if his command is one grade (one
-    between-pitcher SD, V1.3's calibration) worse than entered. Equivalently: it must still beat the broad area at one
-    grade worse. The weight ramps from 0 to 1 over one location-humility unit past that margin (no cliff).
-    dlo(sigma, V) -> each call's cost change at one grade worse command (None: no exact spots allowed here)."""
+def _solve_state(ctx, M0, F, w, bc, x0=None, unc=None):
+    """job 6: the count game with the pitcher's cautious value. First the mean game (his value = expected runs), whose
+    hitter response sets each call's SE (unc.se); then the game he actually plays, choosing on expected runs + K_SE x SE
+    (the hitter and V on the mean). Without uncertainty (K_SE = 0 or no unc) it is the mean game. Stage 2's exact-spot
+    margin pass is gone: the command part of the SE prices an exact spot's extra miss risk inside the same objective."""
     r1 = SV.solve(M0, F, w, ctx.cls_call, bc, ctx.lam, ctx.T, x0, ctx.pidx, ctx.T * LOC_RATIO)
-    C = r1["C"]
-    if dlo is None or not any(w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT):
-        r1["w"], r1["gates"], r1["passes"] = w, {}, 1
+    r1["w"], r1["se"], r1["pen"], r1["passes"] = w, None, None, 1
+    if unc is None or ctx.k_se == 0.0:
         return r1
-    D = dlo(r1["sigma"], r1["V"])
-    cont = CL.contains(ctx.s.same_side)
-    w2 = w.copy()
-    gates = {}
-    for i in range(ctx.n):
-        for t in CL.T_EXACT:
-            a = i * CL.NT + t
-            if w[a] <= 0 or np.isnan(C[a]):
-                continue
-            bro = [i * CL.NT + tb for tb in cont[t] if not np.isnan(C[i * CL.NT + tb])]
-            if not bro:
-                continue
-            ab = min(bro, key=lambda x: C[x])
-            gap = C[ab] - C[a]                                # > 0: the exact spot is better
-            margin = max(0.0, D[a] - D[ab])                   # what he'd lose of that at one grade worse command
-            g = min(1.0, max(0.0, (gap - margin) / (ctx.T * LOC_RATIO)))
-            if g < 1.0:
-                w2[a] = w[a] * g
-                gates[a] = (g, gap, margin)
-    if not gates:
-        r1["w"], r1["gates"], r1["passes"] = w, gates, 1
-        return r1
-    if w2.max() <= 0:
-        w2 = w
-    r2 = SV.solve(M0, F, w2, ctx.cls_call, bc, ctx.lam, ctx.T, r1["x"], ctx.pidx, ctx.T * LOC_RATIO)
+    se, parts = unc.se(r1["sigma"], r1["V"], r1["pi"])
+    pen = ctx.k_se * se
+    r2 = SV.solve(M0, F, w, ctx.cls_call, bc, ctx.lam, ctx.T, r1["x"], ctx.pidx, ctx.T * LOC_RATIO, pen=pen)
     r2["it"] += r1["it"]
-    r2["w"], r2["gates"], r2["passes"] = w2, gates, 2
     r2["conv"] = r2["conv"] and r1["conv"]
+    r2["w"], r2["se"], r2["se_parts"], r2["pen"], r2["passes"] = w, se, parts, pen, 2
+    r2["pi_mean_game"] = r1["pi"]
     return r2
 
 
-def dlo_fn(ctx, ci, dP, Vt, nextV):
-    """the cost change of every call at one grade worse command, at the hitter's response (build_M is linear in P)"""
-    if dP is None:
-        return None
-    dM0, dF = build_M(ctx, ci, dP, Vt, nextV, linear=True)
+def node_dP(P, eps=1e-4):
+    """dP / d(node logit) for each of the 5 stack nodes, every call and hitter sit (the model's cells move by node)"""
+    return [(FX.apply(P, {n: eps}) - P) / eps for n in NODES5]
 
-    def f(sg, V):
-        M = dM0 if dF is None else dM0 + dF * V
-        return M @ sg
-    return f
+
+class Unc:
+    """one count state's value uncertainty (delta method). A call's cost C_a = sum_s sigma_s M[a, s] depends on the
+    model's count x kind x node cells directly (its own count and kind, through P) and through the values of the counts
+    it can lead to (each with its own gradient, held at their policies). Gradients are over the 240 cells; the variance
+    of each cell is world.cell_var. The command part: |cost change at command - 1| (one grade = one between-pitcher SD),
+    local to the call."""
+
+    def __init__(self, ctx, ci, P, Vt, nextV, nextG, dPlo):
+        b, k = COUNTS[ci]
+        self.ctx, self.ci, self.P, self.k2 = ctx, ci, P, (k == 2)
+        A = ctx.A
+        self.dM = [build_M(ctx, ci, d, Vt, nextV, linear=True) for d in node_dP(P)]
+        self.Gb = np.zeros((A, NCELL))
+        self.Gs = np.zeros((A, NCELL))
+        for c in ctx.present:
+            m = ctx.cls_call == c
+            if b + 1 < 4:
+                self.Gb[m] = nextG(3 * (b + 1) + k, c)
+            if k + 1 < 3:
+                self.Gs[m] = nextG(3 * b + k + 1, c)
+        self.cell0 = (ci * 4 + ctx.kind4_call) * 5
+        self.dlo = None if dPlo is None else build_M(ctx, ci, dPlo, Vt, nextV, linear=True)
+        self.ar = np.arange(A)
+
+    def grads(self, sg, V, pi):
+        """g [A, 240] (each call's cost gradient), gV [240] (the state value's gradient at policy pi)"""
+        Pb = np.einsum("asj,s->aj", self.P, sg)
+        cs = Pb[:, 3] + Pb[:, 4] + (0.0 if self.k2 else Pb[:, 5])
+        g = (Pb[:, 0] + Pb[:, 1])[:, None] * self.Gb + cs[:, None] * self.Gs
+        for j, (dM0, dF) in enumerate(self.dM):
+            dm = dM0 if dF is None else dM0 + dF * V
+            g[self.ar, self.cell0 + j] += dm @ sg
+        if self.k2:                                     # a foul repeats the count: V's own gradient, closed form
+            fpi = float(pi @ Pb[:, 5])
+            gself = (pi @ g) / max(1e-9, 1.0 - fpi)
+            g = g + Pb[:, 5][:, None] * gself
+            return g, gself
+        return g, pi @ g
+
+    def se(self, sg, V, pi):
+        g, _ = self.grads(sg, V, pi)
+        se_m = np.sqrt((g * g) @ self.ctx.var_cell)
+        if self.dlo is not None:
+            dM0, dF = self.dlo
+            se_c = np.abs((dM0 if dF is None else dM0 + dF * V) @ sg)
+        else:
+            se_c = np.zeros_like(se_m)
+        return np.sqrt(se_m ** 2 + se_c ** 2), {"model": se_m, "command": se_c}
 
 
 def l9_cost(ctx, r):
@@ -742,18 +829,19 @@ def solve_table(ctx, warm=None):
     ctx.Wcount, ctx.lim_rec, ctx.nl = [], [], []
     ctx.Praw, ctx.Sm, ctx.dPlo, ctx.Vtt = [], [], [], []
     ctx.Pt, ctx.eff, ctx.lam_ev = [None] * 12, [None] * 12, [None] * 12
+    G = ctx.G
+    use_unc = ctx.k_se != 0.0
     for ci, (b, k) in enumerate(COUNTS):
         sc = table_sit(ctx.s, b, k)
         w, rec, nl = limits(ctx, sc)
         ctx.Wcount.append(w)
         ctx.lim_rec.append(rec)
         ctx.nl.append(nl)
-        exact_ok = any(w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
-        P, Vt = fill_count(ctx, sc, cap=exact_ok and not ctx.lo_full)
+        P, Vt = fill_count(ctx, sc, cap=use_unc and not ctx.lo_full)
         ctx.Praw.append(P)
         ctx.Vtt.append(Vt)
         ctx.Sm.append(strike_of(P).mean(axis=1))
-        ctx.dPlo.append(dP_lo(ctx, sc, P) if exact_ok else None)
+        ctx.dPlo.append(dP_lo(ctx, sc, P) if use_unc else None)
     ctx.l9 = None
     for ci in ORDER:
         b, k = COUNTS[ci]
@@ -763,7 +851,10 @@ def solve_table(ctx, warm=None):
             v = list(st)
             v[c] += 1
             return V[(ci2, tuple(v))]
-        eff, lam = evidence_scale(ctx, ci, ctx.Praw[ci], ctx.Sm[ci], nextV0, ctx.Wcount[ci])
+        if ctx.ev_limit:
+            eff, lam = evidence_scale(ctx, ci, ctx.Praw[ci], ctx.Sm[ci], nextV0, ctx.Wcount[ci])
+        else:
+            eff, lam = {}, {}
         ctx.eff[ci], ctx.lam_ev[ci] = eff, lam
         ctx.Pt[ci] = hc_fix(ctx, (b, k), apply_items(ctx.Praw[ci], FX.count_items(ctx, b, k, eff)), ctx.Sm[ci], eff)
         for st in compositions(b + k, ctx.present):
@@ -771,20 +862,26 @@ def solve_table(ctx, warm=None):
                 v = list(st)
                 v[c] += 1
                 return V[(ci2, tuple(v))]
+
+            def nextG(ci2, c, st=st):
+                v = list(st)
+                v[c] += 1
+                return G[(ci2, tuple(v))]
             M0, F = build_M(ctx, ci, ctx.Pt[ci], ctx.Vtt[ci], nextV)
-            dlo = dlo_fn(ctx, ci, ctx.dPlo[ci], ctx.Vtt[ci], nextV)
+            unc = Unc(ctx, ci, ctx.Pt[ci], ctx.Vtt[ci], nextV, nextG, ctx.dPlo[ci]) if use_unc else None
             bc = belief(ctx.prior[ci], st)
             x0 = (warm or {}).get((ci, st))
             if (b, k) == (2, 2):
                 if ctx.l9 is None:
-                    r0 = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, dlo)
+                    r0 = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, unc)
                     ctx.l9 = l9_cost(ctx, r0) or False
                 if ctx.l9:
                     M0 = M0 + ctx.l9.cost[:, None]
-            r = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, dlo)
+            r = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, unc)
             V[(ci, st)], PI[(ci, st)], X[(ci, st)] = r["V"], r["pi"], r["x"]
+            G[(ci, st)] = unc.grads(r["sigma"], r["V"], r["pi"])[1] if unc is not None else np.zeros(NCELL)
             stats.append((ci, st, r["it"], r["conv"], r["resid"]))
-    return {"V": V, "PI": PI, "X": X, "stats": stats}
+    return {"V": V, "PI": PI, "X": X, "G": G, "stats": stats}
 
 
 # ===================================================================================================== the root call
@@ -822,10 +919,10 @@ class Root:
         self.w, self.rec, self.nl = limits(ctx, s)
         t0 = time.perf_counter()
         self.reads_base = [r for r in ("matchup", "tag_approach") if self._has(r)]
-        exact_ok = any(self.w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
-        self.Pfull, self.Vt = fill_count(ctx, root_sit(s), root=True, cap=exact_ok and not ctx.lo_full)
+        use_unc = ctx.k_se != 0.0
+        self.Pfull, self.Vt = fill_count(ctx, root_sit(s), root=True, cap=use_unc and not ctx.lo_full)
         self.Sm = strike_of(self.Pfull).mean(axis=1)
-        self.dPlo = dP_lo(ctx, root_sit(s), self.Pfull) if exact_ok else None
+        self.dPlo = dP_lo(ctx, root_sit(s), self.Pfull) if use_unc else None
         self.Pdrop = {}
         for r in self.reads_base:
             self.Pdrop[r], _ = fill_count(ctx, root_sit(s, drop=(r,)))
@@ -873,6 +970,11 @@ class Root:
         v[c] += 1
         return self.tab["V"][(ci2, tuple(v))]
 
+    def nextG(self, ci2, c):
+        v = list(self.key)
+        v[c] += 1
+        return self.tab["G"][(ci2, tuple(v))]
+
     def P_at(self, base_scale):
         P = self.Pfull
         for r, a in base_scale.items():
@@ -900,7 +1002,8 @@ class Root:
         M0, F = build_M(self.ctx, self.ci, P, self.Vt, self.nextV)
         M0 = M0 + item_cost(items, self.ctx.A, scales)[:, None]
         self.solves += 1
-        r = solve_state(self.ctx, M0, F, self.w, self.bc, self.x0, dlo_fn(self.ctx, self.ci, self.dPlo, self.Vt, self.nextV))
+        unc = Unc(self.ctx, self.ci, P, self.Vt, self.nextV, self.nextG, self.dPlo) if self.ctx.k_se != 0.0 else None
+        r = solve_state(self.ctx, M0, F, self.w, self.bc, self.x0, unc)
         r["M0"], r["F"], r["P"] = M0, F, P
         return r
 
@@ -1050,6 +1153,13 @@ def why_terms(ctx, root, r, a_pick, a_alt):
                    "tag_approach": "his approach (aggressive / patient)"}[rr]
             terms.append(dict(id=rr, label=lab, source="data", group=1, effect_runs=round(float(d), 4),
                               how="V1.3's fitted term (kept)"))
+    if r.get("pen") is not None:                       # job 6: how sure the model is of each call (K_SE x SE)
+        d = float(r["pen"][a_alt] - r["pen"][a_pick])
+        if abs(d) > 1e-6:
+            terms.append(dict(id="caution", label="the model is surer of this call", source="rule", group=None,
+                              effect_runs=round(d, 4),
+                              how=f"value = expected runs + {ctx.k_se:g} x its SE (Drew's rule, Dec 2); SE from the "
+                                  "outcome model's cells (fit SE + model error) and his command"))
     sc0 = {k: 0.0 for k in root.scales}
     P_none = root.finish(root.P_at({k: 0.0 for k in root.reads_base}), sc0)
     c_none = costs(P_none, np.zeros(ctx.A))
@@ -1066,8 +1176,7 @@ def plain_rule(rule, names):
             "not_landing": f"the {nm} isn't landing today",
             "shake_off": f"he shook off the {nm}",
             "no_chase_3_0_3_1": "no chase at 3-0 or 3-1",
-            "zone_hc": "in a hitter's count the target is the zone",
-            "exact_spot": "an exact spot only when it clearly beats the broad area"}.get(rule, rule)
+            "zone_hc": "in a hitter's count the target is the zone"}.get(rule, rule)
 
 
 # ===================================================================================================== call_v14
@@ -1176,6 +1285,14 @@ def call_v14(arsenal, situation, opts=None):
     for kk, (nm, j) in enumerate(ctx.sits):
         p = next(x for x in ars if x.name == nm)
         sit[CLASS_NAMES[cls3(p.kind)]] += float(sg[kk])
+    unc_out = None
+    if r.get("se") is not None:
+        def u(a):
+            return None if a is None else {"se_runs": round(float(r["se"][a]), 5),
+                                           "model": round(float(r["se_parts"]["model"][a]), 5),
+                                           "command": round(float(r["se_parts"]["command"][a]), 5),
+                                           "expected_runs": round(float(C_all[a]), 5)}
+        unc_out = {"k": ctx.k_se, "pick": u(a_pick), "alt": u(a_alt)}
     conv_all = all(x[3] for x in tab["stats"]) and r["conv"]
     resid = max([x[4] for x in tab["stats"]] + [r["resid"]])
     t4 = time.perf_counter()
@@ -1190,12 +1307,12 @@ def call_v14(arsenal, situation, opts=None):
         "limits": {"zeroed": zeroed, "group2_odds_on_pick": round(g2_odds, 4),
                    "not_landing": root.nl,
                    "evidence_scale": {ars[i].name: round(v, 4) for i, v in (ctx.lam_ev[root.ci] or {}).items()},
-                   "exact_gates": {f"{ars[a // CL.NT].name}|{CL.TGT[a % CL.NT]}": [round(float(x), 5) for x in g]
-                                   for a, g in (r.get("gates") or {}).items()},
+                   "caution_k": ctx.k_se,
                    "group2_scales": {it.id: round(root.scales[it.id], 4) for it in root.items if it.group == 2 and it.active()},
                    "tap_scales": {k: round(v, 4) for k, v in taps.items()}},
         "beliefs": {"landing": land, "hitter": {"sitting": {k: round(v, 4) for k, v in sit.items()},
                                                 "sharpness_prior": round(ctx.sharp, 4)}},
+        "uncertainty": unc_out,
         "diag": {"converged": bool(conv_all), "residual": float(resid), "fill_ms": round(ctx.t_fill * 1000, 2),
                  "solve_ms": round(ctx.t_solve * 1000, 2), "table_ms": round((t2 - t1) * 1000, 2),
                  "root_ms": round((t3 - t2) * 1000, 2), "call_ms": round((t4 - t0) * 1000, 2), "states": len(tab["stats"]),

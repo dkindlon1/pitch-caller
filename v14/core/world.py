@@ -17,6 +17,13 @@ Everything here is derived at load time from the fit files, deterministically; n
   usage         real usage by count (the hitter's prior and the usage check).
   miss spread   inferred SDs (target area size shown to the coach).
 MLB keeps V1.3's count tables (no V1.4 refit at MLB yet).
+
+job 6 (core 3): the outcome model is read from a season-split FIT SET (fits/v14/core3/<set>/, hitter_data.v14_core3_fit):
+  le2024  the engine's fit (every season through 2024; 2025 never read): the default
+  le2023  the calibration fit (checked on 2024)
+chosen by V14_FITSET. Files a fit set does not refit (wild pitches, the pre-registered effects, the inferred miss spread)
+come from fits/v14/ as before. HS and college rates are the fit's PREDICTIVE rates (p6_marginal / B_marg: averaged over
+the pitcher, batter and game random effects), and each count x kind x node cell carries its own SE (cell_uncertainty).
 """
 import copy
 import json
@@ -40,11 +47,37 @@ def data_dir():
     return os.path.join(os.environ.get("PITCHIQ_DATA", r"C:\dev\pitchiq-data-final"), "fits", "v14")
 
 
+DEFAULT_FITSET = "le2024"
+CORE3_FILES = ("hs_outcome_v14.json", "college_outcome_v14.json", "cross_level_v14.json", "usage_by_count_v14.json",
+               "sc_cells_v14.json", "kind_term_v14.json")
+
+
+def fitset():
+    """job 6: the season-split fit set the engine reads (V14_FITSET; 'base' = the job 5 files, fit through 2025)"""
+    return os.environ.get("V14_FITSET", DEFAULT_FITSET)
+
+
+def fit_path(name):
+    fs = fitset()
+    if fs != "base" and name in CORE3_FILES:
+        p = os.path.join(data_dir(), "core3", fs, name)
+        if not os.path.exists(p):
+            raise FileNotFoundError(f"fit set {fs}: {p} missing (run hitter_data.v14_core3_fit)")
+        return p
+    return os.path.join(data_dir(), name)
+
+
 def fit(name):
     if name not in _CACHE:
-        with open(os.path.join(data_dir(), name), encoding="utf-8") as f:
+        with open(fit_path(name), encoding="utf-8") as f:
             _CACHE[name] = json.load(f)
     return _CACHE[name]
+
+
+def hs_table_p6():
+    """the HS engine rates per count x kind: the predictive (population-averaged) rates when the fit set has them"""
+    t = fit("hs_outcome_v14.json")["table"]
+    return t.get("p6_marginal") or t["p6_average_pitcher"]
 
 
 def logit(p):
@@ -127,7 +160,7 @@ def hs_usage(ck):
 
 def hs_v14_pooled():
     """V1.4 HS per-count pooled six rates (model C at the average pitcher, no history today), with cross-level borrowing"""
-    p6a = fit("hs_outcome_v14.json")["table"]["p6_average_pitcher"]
+    p6a = hs_table_p6()
     adj = cross_adjust("HS")
     out = {}
     for ci, ck in enumerate(CK):
@@ -233,8 +266,9 @@ def mp_deltas_college(level_data):
     out = {}
     for ci, ck in enumerate(CK):
         d = {}
+        src = "B_marg" if "B_marg" in ct[ck] else "B_avg"           # job 6: predictive rates when the fit set has them
         for n, t in TERM_OF.items():
-            d[n] = logit(ct[ck]["B_avg"][t]) + adj[n][ci] - logit(ct[ck]["shipped"][t])
+            d[n] = logit(ct[ck][src][t]) + adj[n][ci] - logit(ct[ck]["shipped"][t])
         out[ck] = d
     return out
 
@@ -275,7 +309,7 @@ def _inputs_sha():
     import hashlib
     h = hashlib.sha256()
     for f in ("hs_outcome_v14.json", "college_outcome_v14.json", "cross_level_v14.json", "usage_by_count_v14.json"):
-        h.update(open(os.path.join(data_dir(), f), "rb").read())
+        h.update(open(fit_path(f), "rb").read())
     root = os.path.dirname(data_dir())
     h.update(open(os.path.join(root, "count_layer", "hs_sep_thru2025.json"), "rb").read())
     eng = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "engine.py")
@@ -291,7 +325,9 @@ def derived(E, log=print):
     """the HS kind block and mean-preservation shifts, solved once and cached under fits/v14/core/ (keyed by the sha256
     of every input, engine.py and this file included)"""
     sha = _inputs_sha()
-    path = os.path.join(data_dir(), "core", DERIVED)
+    fs = fitset()
+    path = os.path.join(data_dir(), "core", DERIVED) if fs == "base" else os.path.join(data_dir(), "core3", fs, "core",
+                                                                                         DERIVED)
     if os.path.exists(path):
         d = json.load(open(path, encoding="utf-8"))
         if d.get("inputs_sha256") == sha:
@@ -333,6 +369,8 @@ def install(E):
 # ===================================================================================================== landed so far today
 def landed():
     L = fit("hs_outcome_v14.json")["landed_so_far_engine"]
+    if fitset() != "base" and "monotone_two_strike" not in L:
+        raise RuntimeError("job 6: the landed-so-far slopes must come from the constrained fit (model C3)")
     gi = {g: i for i, g in enumerate(L["groups"])}
     return dict(k=L["k"], m=L["m_kind"], slope={n: {k: [L["slope"][n][k][g]["coef"] for g in L["groups"]]
                                                        for k in L["kinds"]} for n in L["nodes"]},
@@ -349,7 +387,7 @@ def hc_strike():
     that pitch in these counts'); the same per count cell."""
     if "hc" in _CACHE:
         return _CACHE["hc"]
-    t = fit("hs_outcome_v14.json")["table"]["p6_average_pitcher"]
+    t = hs_table_p6()
     H = fit("usage_by_count_v14.json")["levels"]["HS"]["all"]
     grp, cell = {}, {}
     for k in KINDS4:
@@ -505,3 +543,78 @@ def rare_boost(E, level):
     _CACHE[key] = out
     _CACHE[("rare_detail", level)] = detail
     return out
+
+
+# ===================================================================================================== job 6: uncertainty
+CAL_LEVEL = {"hs": "HS", "travel": "HS", "mlb": "MLB", "college": "D1", "college_d1": "D1", "college_d2": "D2",
+             "college_d3": "D3"}
+SE_MISSING = 1.0        # logit SE of a cell with fewer than 2 fit pitches (a pitch never thrown in that count: unknown)
+CAL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "calibration_v14.json")
+
+
+def calibration():
+    """the calibration layer estimated on 2024 with the le2023 fit (v14/calib.py): per level x node, the model-error
+    variance tau2 (logit) and at most one monotone map (a, b): logit -> a + b logit. Empty with V14_NO_CAL=1 (the
+    calibration run itself) or before the file exists."""
+    if "cal" in _CACHE:
+        return _CACHE["cal"]
+    d = {}
+    if os.path.exists(CAL_FILE) and not os.environ.get("V14_NO_CAL"):
+        d = json.load(open(CAL_FILE, encoding="utf-8"))
+    _CACHE["cal"] = d
+    return d
+
+
+def cal_map(level):
+    """{node: (a, b)} for the level's maps (none: identity)"""
+    L = calibration().get("levels", {}).get(CAL_LEVEL[level], {})
+    return {n: tuple(v) for n, v in (L.get("map") or {}).items() if v is not None}
+
+
+def cell_var(level):
+    """[12, 4, 5] logit variance of each count x kind x node rate the engine uses: the fit's own SE squared (fit seasons,
+    game-clustered; wide where the pitch is rare in that count) + the level's model-error variance tau2 (the extra
+    spread of the 2024 calibration residuals beyond the SEs). College has no pitch kinds: its count x node SE is used
+    for every kind, plus HS's tau2 for the kind part (borrowed, labelled in the calibration file)."""
+    key = ("cellvar", level, fitset())
+    if key in _CACHE:
+        return _CACHE[key]
+    lv = CAL_LEVEL[level]
+    cal = calibration().get("levels", {})
+    tau = cal.get(lv, {}).get("tau2", {})
+    v = np.zeros((12, 4, 5))
+    if lv == "HS":
+        T = fit("hs_outcome_v14.json").get("cell_se_logit")
+        get = (lambda ck, k, n: T[ck][KINDS4[k]][n]) if T else None
+    elif lv == "MLB":
+        T = fit("sc_cells_v14.json")["levels"]["MLB"]["cell_se_logit"]
+        get = lambda ck, k, n: T[ck][KINDS4[k]][n]
+    else:
+        T = fit("college_outcome_v14.json")["levels"][lv].get("cell_se_logit")
+        get = (lambda ck, k, n: T[ck]["all"][n]) if T else None
+    kind_tau = cal.get("HS", {}).get("tau2", {}) if lv in ("D1", "D2", "D3") else {}
+    for ci, ck in enumerate(CK):
+        for k in range(4):
+            for j, n in enumerate(NODES):
+                se = get(ck, k, n) if get else None
+                se = SE_MISSING if se is None else min(float(se), SE_MISSING)
+                v[ci, k, j] = se * se + float(tau.get(n, 0.0)) + float(kind_tau.get(n, 0.0))
+    _CACHE[key] = v
+    return v
+
+
+def kind_term(level):
+    """[4 kinds, 5 nodes] logit shift: the kind term tried in job 6 (v14/calib.py kterm), fit on the fit set's own seasons
+    (the engine at the real location mix vs what happened, pooled over counts). NOT USED by the engine (zeros unless
+    V14_KTERM=1, a diagnostic): it is not a same-pitcher quantity, so it carries pitcher selection (a pitcher throws his
+    good pitch more); with it MLB's call said off-speed beats the fastball at every count, against Part A's same-pitcher
+    'what works', and MLB's hitter's-count fastball share fell from about real (3-1: 0.78 vs 0.78) to 0.53. See
+    REPORT_stage3."""
+    lv = CAL_LEVEL[level]
+    if not os.environ.get("V14_KTERM") or lv not in ("HS", "MLB"):
+        return np.zeros((4, 5))
+    try:
+        d = fit("kind_term_v14.json")
+    except FileNotFoundError:
+        return np.zeros((4, 5))
+    return np.array(d["levels"][lv]["shift"], float)

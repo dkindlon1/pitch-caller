@@ -50,18 +50,22 @@ def design(d, rows, model, vocab):
               ("ctx_bo", C.onehot(np.where(bo > 0, bo, -1), 24), "fixed"),
               ("ctx_sd", C.onehot(np.where(d["sd"][rows] > 0, d["sd"][rows], -1), 3), "fixed"),
               ("ctx_lt", C.dense_cols(d["lt"][rows].astype(float)), "fixed")]
-    if model == "B":
+    if model in ("B", "B3"):
         pi = vocab["pid"].get_indexer(d["pid"][rows])
         bi = vocab["bid"].get_indexer(d["bid"][rows])
         blocks += [("pitcher", C.onehot(pi, len(vocab["pid"])), "random"),
                    ("batter", C.onehot(bi, len(vocab["bid"])), "random")]
+    if model == "B3":                   # job 6: the game's own variance component
+        gi = vocab["game"].get_indexer(d["game"][rows])
+        blocks.append(("game", C.onehot(gi, len(vocab["game"])), "random"))
     return C.Design(blocks)
 
 
 def vocab_of(d, m):
     import pandas as pd
     return {"pid": pd.Index(np.unique(d["pid"][m & (d["pid"] != 0)])),
-            "bid": pd.Index(np.unique(d["bid"][m & (d["bid"] != 0)]))}
+            "bid": pd.Index(np.unique(d["bid"][m & (d["bid"] != 0)])),
+            "game": pd.Index(np.unique(d["game"][m]))}
 
 
 def panel(d, m):
@@ -76,18 +80,18 @@ def panel(d, m):
 def task(spec):
     level, model, fit_s, node, test_s = spec
     t0 = time.time()
-    d = load(level)
+    d = load(level) if model != "B3" else load(level, tuple(fit_s) + tuple(test_s))
     fm = np.isin(d["season"], fit_s)
-    vocab = vocab_of(d, fm) if model == "B" else None
+    vocab = vocab_of(d, fm) if model in ("B", "B3") else None
     nm, yv = node_rows(d["y"], node)
     rows = np.nonzero(fm & nm)[0]
     D = design(d, rows, model, vocab)
-    res = C.fit_logit(D, yv[rows].astype(float), em_iter=4 if model == "B" else 1)
+    res = C.fit_logit(D, yv[rows].astype(float), em_iter=4 if model in ("B", "B3") else 1)
     beta = res["beta"]
     s = D.sl("count")
     se, _V = C.cluster_sandwich_se(D, beta, yv[rows].astype(float), d["game"][rows], list(range(s.start, s.stop)))
     out = dict(spec=spec, n_fit=len(rows), tau2=res["tau2"], converged=res["converged"], count_se=se.tolist(),
-               coef={n: beta[D.sl(n)].tolist() for n in D.names if n not in ("pitcher", "batter")})
+               coef={n: beta[D.sl(n)].tolist() for n in D.names if n not in ("pitcher", "batter", "game")})
     if test_s:
         tr = np.nonzero(np.isin(d["season"], test_s))[0]
         out["test_p"] = C.predict_logit(design(d, tr, model, vocab), beta).astype(np.float32)
@@ -95,7 +99,7 @@ def task(spec):
     out["panel"] = {}
     for ci, pr in pan.items():
         Dp = design(d, pr, model, vocab)
-        p_avg = C.predict_logit(Dp, beta, zero=("pitcher", "batter"))
+        p_avg = C.predict_logit(Dp, beta, zero=("pitcher", "batter", "game"))
         p_pop = C.predict_logit(Dp, beta)
         out["panel"][ci] = dict(avg=p_avg.astype(np.float32), pop=p_pop.astype(np.float32))
     out["seconds"] = round(time.time() - t0, 1)

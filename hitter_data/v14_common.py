@@ -21,8 +21,11 @@ from scipy.optimize import minimize
 from . import DATA
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(DATA, "fits", "v14")
-CACHE = os.path.join(OUT, "cache")
+CACHE = os.path.join(DATA, "fits", "v14", "cache")
+# job 6: a season-split fit set writes under fits/v14/core3/<set>/ (V14_FIT_OUT), the cache stays shared. (The engine
+# reads a fit set with V14_FITSET: a different variable, so replay / calibration paths are never redirected.)
+FITSET = os.environ.get("V14_FIT_OUT", "")
+OUT = os.path.join(DATA, "fits", "v14", "core3", FITSET) if FITSET else os.path.join(DATA, "fits", "v14")
 MANIFESTS = os.path.join(ROOT, "fits_manifests", "v14")
 STATCAST = os.path.join(DATA, "statcast")
 STATSAPI = os.path.join(DATA, "statsapi")
@@ -145,6 +148,8 @@ def script_commit():
 
 
 def write_manifest(name, sources, seasons, row_counts, seeds, outputs=(), extra=None):
+    if FITSET:
+        name = f"{name}_core3_{FITSET}"
     """sources: [path] (files or directories); seasons: {source: [seasons]}; row_counts: {name: n}; seeds: {name: seed}"""
     ensure_dirs()
     src = []
@@ -228,7 +233,7 @@ def _sig(z):
 
 
 def fit_logit(D, y, w=None, tau2=None, fixed_ridge=1e-4, beta0=None, maxiter=500, em_iter=4, tau2_floor=1e-4,
-              offset=None, log_fn=None):
+              offset=None, log_fn=None, bounds=None):
     """MAP fit of a logistic GLMM (Laplace-style EM for the random-effect variances). Returns dict(beta, tau2, ll, n).
     y in {0,1}; w optional weights; offset optional per-row logit offset."""
     y = np.asarray(y, float)
@@ -266,7 +271,11 @@ def fit_logit(D, y, w=None, tau2=None, fixed_ridge=1e-4, beta0=None, maxiter=500
     hist = []
     for r in range(rounds):
         lam = pen_vec()
-        res = minimize(f, beta, args=(lam,), jac=True, method="L-BFGS-B", options=dict(maxiter=maxiter, gtol=1e-4, maxcor=20))
+        if bounds is not None:
+            beta = np.clip(beta, [b[0] if b[0] is not None else -np.inf for b in bounds],
+                           [b[1] if b[1] is not None else np.inf for b in bounds])
+        res = minimize(f, beta, args=(lam,), jac=True, method="L-BFGS-B", bounds=bounds,
+                       options=dict(maxiter=maxiter, gtol=1e-4, maxcor=20))
         beta = res.x
         if not any(k == "random" for k in D.kinds) or r == rounds - 1:
             hist.append(dict(round=r, obj=float(res.fun), tau2=dict(tau2), iters=int(res.nit)))
