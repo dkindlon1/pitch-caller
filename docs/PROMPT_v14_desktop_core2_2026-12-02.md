@@ -5,7 +5,7 @@ everything below the line.
 
 ---
 
-**Branch:** `feat/v14-partner`. Worktree: `C:/dev/pc-v14`. `git pull` first; you should be at 26abac1 or newer. Set
+**Branch:** `feat/v14-partner`. Worktree: `C:/dev/pc-v14`. `git pull` first; you should be at the commit that adds this line or newer. Set
 `PITCHIQ_DATA=C:\dev\pitchiq-data-final` and `PYTHONUTF8=1`.
 
 **Read first:**
@@ -30,20 +30,27 @@ everything below the line.
 - Short report, in plain words.
 
 ## Stage 2: apply Drew's rulings
-1. **Hitter's counts are about landing a strike today** (2-0, 3-0, 3-1).
-   - Rank the arsenal by **P(strike today)** for each pitch: this pitcher's normal strike rate with that pitch, by count
-     group and level (pitcher-controlled, from the fits; with the per-pitcher learned profile as the prior when one
-     exists), updated by today's landing record, with its uncertainty.
-   - **Strike here means the pitcher landing it** (in the zone, or a called strike from his command). Don't credit
-     hitters taking a breaking ball because they expected a fastball: that's the selection effect behind stage 1's 42%
-     HS fastballs at 3-1.
-   - The call concentrates on the top of today's list, aimed at the zone. A lower pitch gets share only as its strike
-     chance comes close to the top one (smooth).
-   - A different pitch takes the top spot only as today's evidence earns it (≤ 15 points per pitch of evidence).
-   - Drew's 3-0 rule becomes the general hitter's-count rule.
-   - **3-2 is not in this group**: it keeps the normal solve (strike plus putaway). Say how it behaves.
-   - **Show:** HS / college / MLB fastball share at 2-0 / 3-0 / 3-1 on typical days (no landing edge) vs real usage, and
-     on a "slider landing 8 of 9, fastball 4 of 9" day.
+1. **Hitter's counts are about landing a strike today** (2-0, 3-0, 3-1). **Do this in the model, not as an override
+   on the solve's answer** (no special-case rule that replaces the call afterwards; that's the V1.3 patch pattern).
+   1. **Fix the source.** In these counts, value a strike only as **the pitcher landing it**: P(strike) for each pitch =
+      his normal strike rate with that pitch, by count group and level (pitcher-controlled, from the fits; the
+      per-pitcher learned profile as the prior when one exists), updated by today's landing record, with its
+      uncertainty.
+      - Replace the model's take-driven called-strike credit in these counts with that landing-based strike chance.
+      - Hitters taking a breaking ball because they expected a fastball must not count as the pitcher landing it. That
+        is the selection effect behind stage 1's 42% HS fastballs at 3-1.
+      - Damage on contact, ball-in-play outcomes and the hitter stay in the solve as usual.
+   2. **Then let the normal constrained solve decide.** Target the zone in these counts. The evidence step (≤ 15
+      points per pitch) governs how fast a pitch landing well today moves up. Drew's 3-0 rule becomes the general
+      hitter's-count behaviour through this, not as a separate rule.
+   3. **Check Drew's intent, and report it; don't force it.** In these counts:
+      - is the top call the pitch most likely to land for a strike today?
+      - with no evidence, is it his most consistent strike pitch (usually the fastball)?
+
+      List every state where the solve disagrees, and why.
+   4. **3-2 isn't in this group:** the normal solve (strike plus putaway). Say how it behaves.
+   5. **Show:** HS / college / MLB fastball share at 2-0 / 3-0 / 3-1 on typical days (no landing edge) vs real usage,
+      and on a "slider landing 8 of 9, fastball 4 of 9" day.
 2. **Not landing is hard and fast.**
    - Fully blocked once P(not landing) ≥ 80%, with a smooth ramp from 50% to 80%.
    - The 15-point evidence step does **not** apply to hard rules.
