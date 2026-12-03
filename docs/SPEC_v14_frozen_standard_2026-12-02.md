@@ -32,9 +32,10 @@ foundation, don't patch outputs. The engine is not deterministic.
    - Nothing changes the call after the calculation.
    - Nothing inside the calculation measures the call and then shrinks things until a test passes. The three loops that
      do this today (`enforce_taps`, `enforce_group2`, `evidence_scale`) are deleted.
-   - Your rules (one tap ≤ 15 pts, never 60%+, Group 2 ≤ 1.5× each / 2× combined) become **starting assumptions about how
-     much weight that evidence gets**, set before the calculation. They're checked honestly afterward, and any failure
-     is reported, not forced.
+   - **The tap cap is removed (Drew, Dec 2, 23:52).** There is no "one tap ≤ 15 pts / never 60%+" rule. A coach's
+     in-game input counts for exactly as much as the evidence is worth, and nothing more.
+   - Group 2 (≤ 1.5× each / 2× combined) becomes a **starting assumption about how much weight unproven ideas get**,
+     set before the calculation and reported honestly afterward. It is never forced by a loop.
 4. **Every number has a written source.** Each one is fitted from named data, your ruling, or a stated assumption with a
    reason. That list ships with the engine.
    - No hidden switches that can change a call.
@@ -52,7 +53,7 @@ foundation, don't patch outputs. The engine is not deterministic.
 | T3 | Real-game replay (≤ 2024, season held out) | V1.4 vs actual pitchers and vs V1.3. Uses each pitcher's own arsenal; labelled "one pitch, then real play" | Better than V1.3 at every level; **development only, not proof** |
 | T4 | At-bat sims against a hitter who adapts | Walk %, K %, runs per PA, by level and by how well the pitcher commands his breaking ball | Beats V1.3 and "typical pitcher" at every level. **The engine's own world, so not proof** |
 | T5 | Honesty of predictions | Predicted strike / ball / contact rates match reality on a held-out season | 90% intervals cover 85–95% |
-| T6 | Coach sense checks (P1–P7) | Landing order, single tap, cliffs, ranked list, evidence step | Reported honestly; failures explained; **never forced** |
+| T6 | Coach sense checks (P1, P3–P7; P2 tap check removed) | Landing order, cliffs, ranked list, evidence step | Reported honestly; failures explained; **never forced** |
 | T7 | Speed | Worst case on a **real iPad** | ≤ 700 ms |
 
 ## 5. The proof (blind; the only tests that can say "better than real pitchers")
