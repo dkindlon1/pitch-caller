@@ -9,7 +9,8 @@ One count's game (the spike's design, docs/../v14/spike/proto.py):
            within the pitch by softmax(-C / T_loc). One level over all calls would split a pitch's share across its five
            heavily overlapping broad areas (the duplicate-alternatives flaw of a plain logit). T_loc = T / 3, the ratio
            of V1.3's location window to its call window (0.010 / 0.030), borrowed. A call under a limit (weight w < 1)
-           keeps w x its free share and the unlimited calls share the rest (no 2^k re-solve)
+           works as W x u (stage 2): W, the pitch's limit, multiplies the pitch's share; u, the target's own limit,
+           weights the target inside the pitch's logit. Continuous in every weight; no 2^k re-solve
   value    V = pi @ C. At two strikes a foul repeats the count, so M = M0 + F * V: V is part of the fixed point.
 
 The spike solved this by a damped fixed point, which orbits for sharp hitters. Here the equilibrium is found as a root
@@ -52,8 +53,13 @@ class Game:
         g = np.zeros(len(self.idx), dtype=np.int64) if grp is None else np.asarray(grp)[self.idx]
         self.seg = np.flatnonzero(np.r_[True, g[1:] != g[:-1]])     # calls are ordered by pitch: contiguous groups
         self.segid = np.cumsum(np.r_[False, g[1:] != g[:-1]])
-        self.part = self.ws < 1.0
-        self.part_all = bool(self.part.all())
+        # stage 2: a call's weight w = W (its pitch's limit: the largest weight among the pitch's calls) x u (the
+        # target's own limit). W multiplies the pitch's share; u enters inside the pitch's logit (its inclusive cost and
+        # the split over targets), so a target limit going to 0 is the same as the call being absent, and every weight
+        # is continuous (stage 1: a limited call kept w x its free share, which jumped at w = 1 and, with the nested
+        # logit, at w -> 0)
+        self.Wseg = np.maximum.reduceat(self.ws, self.seg)
+        self.u = self.ws / self.Wseg[self.segid]
         self.S = self.Ms.shape[1]
         self.hasV = self.Fs is not None
         self.n = self.S + (1 if self.hasV else 0)
@@ -71,20 +77,13 @@ class Game:
         sg /= sg.sum(axis=1, keepdims=True)
         C = np.einsum("bas,bs->ba", M, sg)
         mg = np.minimum.reduceat(C, self.seg, axis=1)                 # [B, groups]
-        e = np.exp(-(C - mg[:, self.segid]) / self.Tl)
+        e = self.u[None] * np.exp(-(C - mg[:, self.segid]) / self.Tl)
         Z = np.add.reduceat(e, self.seg, axis=1)
         inner = e / Z[:, self.segid]
         inc = mg - self.Tl * np.log(Z)
-        o = np.exp(-(inc - inc.min(axis=1, keepdims=True)) / self.T)
+        o = self.Wseg[None] * np.exp(-(inc - inc.min(axis=1, keepdims=True)) / self.T)
         o /= o.sum(axis=1, keepdims=True)
-        f = o[:, self.segid] * inner
-        if self.part_all:
-            pi = self.ws[None] * f
-            pi /= pi.sum(axis=1, keepdims=True)
-        else:
-            fixed = (self.ws[self.part][None] * f[:, self.part]).sum(axis=1, keepdims=True)
-            free = f[:, ~self.part].sum(axis=1, keepdims=True)
-            pi = np.where(self.part[None], self.ws[None] * f, f * (1.0 - fixed) / free)
+        pi = o[:, self.segid] * inner
         return pi, sg, C, M
 
     def G(self, X):

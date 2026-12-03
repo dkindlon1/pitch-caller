@@ -109,17 +109,37 @@ def apply(P, shifts):
 
 
 # ================================================================================================ count-level items
-def landed_x(rec, kind, L):
-    """V1.4's landed-so-far covariate for a pitch: logit((s + k m) / (n + k)) - logit(m)"""
+def landed_x(rec, kind, L, st_eff=None):
+    """V1.4's landed-so-far covariate for a pitch: logit((s + k m) / (n + k)) - logit(m). st_eff (stage 2): the strike
+    count after the evidence-step limit (call.evidence_scale), used in place of the raw count"""
     if not rec:
         return 0.0, 0.0, 0.0
     st, n = float(rec[0]), float(rec[-1])
+    if st_eff is not None:
+        st = st_eff
     m = L["m"][W.ENGINE_KIND[kind]]
-    return W.logit((st + L["k"] * m) / (n + L["k"])) - W.logit(m), st, n
+    return W.logit(max(1e-9, st + L["k"] * m) / (n + L["k"])) - W.logit(m), st, n
 
 
-def count_items(ctx, b, k):
-    """terms that depend only on the count and today (applied in every table count and at the root)"""
+TWO_K = 3           # landed_so_far_engine group index of "two strikes (x-2)"
+# Drew, Dec 2 (stage 1 ruling 3): no landing-order dip at any count. With two strikes a measured slope is clipped at
+# zero where it makes a pitch that is landing worse for the pitcher: whiff (fewer whiffs), called strike (fewer called
+# third strikes), HBP (more), and swing (more swings: with two strikes a take is a called third strike or a ball, a
+# swing is a whiff, a foul or a ball in play; measured on the engine, the positive two-strike swing slope is what made
+# HS 1-2 dip, e.g. slider 5 -> 6 of 9: 63.9% -> 61.0%). Foul is left as measured (small, either sign).
+AGAINST = {"whiff": -1, "cstrike": -1, "hbp": +1, "swing": +1}
+
+
+def slope(L, node, kn, g):
+    s = L["slope"][node][kn][g]
+    if g == TWO_K and node in AGAINST and s * AGAINST[node] > 0:
+        return 0.0
+    return s
+
+
+def count_items(ctx, b, k, eff=None):
+    """terms that depend only on the count and today (applied in every table count and at the root). eff: {pitch index:
+    effective strike count} from the evidence-step limit"""
     ars, A, level, s = ctx.ars, ctx.A, ctx.level, ctx.s
     out = []
     L = ctx.L
@@ -128,13 +148,13 @@ def count_items(ctx, b, k):
     it = Item("landed_today", "what's landing today", "data", 1 if own else 2, A,
               how="measured at HS (landed_so_far_engine)" if own else f"borrowed from HS x {KAPPA}")
     for i, p in enumerate(ars):
-        x, st, n = landed_x((s.landing_today or {}).get(p.name), p.kind, L)
+        x, st, n = landed_x((s.landing_today or {}).get(p.name), p.kind, L, (eff or {}).get(i))
         if not n:
             continue
         kn = W.ENGINE_KIND[p.kind]
         f = 1.0 if own else KAPPA
         for node in ("swing", "whiff", "foul", "cstrike", "hbp"):
-            sl = L["slope"][node][kn][g]
+            sl = slope(L, node, kn, g)
             v = np.zeros(A)
             v[ctx.pidx == i] = f * sl * x
             it.add(node, v)

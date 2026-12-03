@@ -26,7 +26,7 @@ GOLD = os.path.join(HERE, "golden_v10.json")
 
 
 def load(n):
-    cs = json.load(open(GOLD))
+    cs = json.load(open(GOLD, encoding="utf-8"))     # UTF-8 explicitly (V1.4 stage 2: G6 passes without PYTHONUTF8)
     if n > len(cs):
         sys.exit(f"only {len(cs)} golden cases available, asked for {n}")
     cs = cs[:n]
@@ -89,7 +89,7 @@ def py_side(n):
 
 def js_side(n):
     out = subprocess.run([os.environ.get("NODE", "node"), os.path.join(HERE, "fast.js"), "--emit", str(n)],
-                         capture_output=True, text=True, cwd=ROOT)
+                         capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if out.returncode != 0:
         sys.exit(f"JS side failed (exit {out.returncode}):\n{out.stderr.strip()[:4000]}")
     return json.loads(out.stdout)

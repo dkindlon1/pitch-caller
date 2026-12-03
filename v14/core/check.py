@@ -8,6 +8,11 @@
   python v14/core/check.py usage       3-0 / 2-0 / 3-1 fastball share per level vs real usage (typical days)
   python v14/core/check.py bench       Python speed (serial): the spike's worst states, 4 / 6 / 8 pitches
   python v14/core/check.py rows        the 98 graded rows on V1.3 and V1.4: pass counts and the changed-row list
+  python v14/core/check.py hc          stage 2: the hitter's counts (2-0 / 3-0 / 3-1) on typical days and landing days:
+                                       Drew's intent check (top call = the pitch most likely to land today; with no
+                                       evidence, his most consistent strike pitch) with every disagreement and why, and
+                                       the fastball share vs real usage
+  python v14/core/check.py nl          stage 2: not landing (hard): rows B7 / C7 / E6 / E2 and a ladder of strikes landed
 """
 import json
 import os
@@ -272,14 +277,20 @@ def row_job(i):
     for pr, nm, kd, q in dist:
         pm14[nm] = pm14.get(nm, 0) + pr
     exact = sum(c["prob"] for c in o["mix_all"] if c["target"] in ("up_in", "up_away", "down_in", "down_away"))
-    return dict(id=row["id"], hard=row["hard"], level=s.level, count=f"{s.balls}-{s.strikes}",
+    acc_ex = [x for x in row.get("acceptable", []) + row.get("arguable", [])
+              if x.split(":")[1] in ("corners", "up-in", "up-away", "down-in", "down-away")]
+    return dict(id=row["id"], hard=row["hard"], level=s.level, count=f"{s.balls}-{s.strikes}", situation=row.get("situation"),
+                why_row=row.get("why"), acceptable=row.get("acceptable"), arguable=row.get("arguable"),
+                not_acceptable=row.get("not_acceptable"), asks_exact=acc_ex, inputs=row.get("inputs"),
                 v13=dict(passed=g13["passed"], fails=g13["fails"], shares=g13["shares"], top=g13["calls"][:3],
                          pitch_mix={k: round(v, 3) for k, v in pm13.items()}),
                 v14=dict(passed=g14["passed"], fails=g14["fails"], shares=g14["shares"], pick=o["pick"], alt=o["alt"],
                          why=o["why"]["line"], terms=o["why"]["terms"][:4], decided_by_rule=o["why"]["decided_by_rule"],
                          pitch_mix={k: round(v, 3) for k, v in pm14.items()}, exact_share=round(exact, 4),
                          pick_exact=o["pick"]["target"] in ("up_in", "up_away", "down_in", "down_away"),
-                         converged=o["diag"]["converged"], g2=o["limits"]["group2_odds_on_pick"]),
+                         converged=o["diag"]["converged"], g2=o["limits"]["group2_odds_on_pick"],
+                         zeroed=[z["rule"] for z in o["limits"]["zeroed"]], not_landing=o["limits"]["not_landing"],
+                         landing=o["beliefs"]["landing"]),
                 top_pitch_same=max(pm13, key=pm13.get) == max(pm14, key=pm14.get),
                 pitch_tv=round(0.5 * sum(abs(pm13.get(k, 0) - pm14.get(k, 0)) for k in set(pm13) | set(pm14)), 3))
 
@@ -294,11 +305,164 @@ def rows():
                top_pitch_same=sum(r["top_pitch_same"] for r in res),
                exact_share_mean=round(sum(r["v14"]["exact_share"] for r in res) / n, 4),
                pick_exact=sum(r["v14"]["pick_exact"] for r in res),
+               pick_exact_by_level={lv: dict(rows=sum(1 for r in res if r["level"] == lv),
+                                             pick_exact=sum(1 for r in res if r["level"] == lv and r["v14"]["pick_exact"]))
+                                    for lv in sorted({r["level"] for r in res})},
                wall_s=round(time.time() - t0, 1), results=res)
     dump("rows.json", out)
     print(json.dumps({k: v for k, v in out.items() if k != "results"}, indent=1))
 
 
+# ===================================================================================================== stage 2: hitter's counts
+HC_COUNTS = [(2, 0), (3, 0), (3, 1)]
+HC_LEVELS = ["hs", "college_d3", "college_d2", "college_d1", "mlb"]
+
+
+def day_record(a, day):
+    ars = R().DOC["arsenals"][a]
+    fb = next((p["name"] for p in ars if p["kind"] in ("FB", "SI", "FC")), None)
+    brk = next((p["name"] for p in ars if p["kind"] == "SL"), None) or next((p["name"] for p in ars if p["kind"] == "CB"), None)
+    if day == "typical":
+        return {}
+    if day == "slider_day":                       # Drew's example: slider landing 8 of 9, fastball 4 of 9
+        return {brk: [8, 9], fb: [4, 9]} if (brk and fb) else None
+    if day == "fb_off":                           # only the fastball off today (3 of 9)
+        return {fb: [3, 9]} if fb else None
+
+
+def hc_job(item):
+    import numpy as np
+    from v14.core.adapter import run
+    from v14.core import call as K, calls as CL
+    a, lv, (b, k), same, day = item
+    rec = day_record(a, day)
+    if rec is None:
+        return None
+    inp = typical_inputs(a, lv, b, k, same)
+    if rec:
+        inp["landing_today"] = rec
+    ars, s, ex = build(inp)
+    o = run(ars, s, ex)
+    I = o["_internal"]
+    ctx, root, r = I["ctx"], I["root"], I["r"]
+    share = {p.name: 0.0 for p in ars}
+    for c in o["mix_all"]:
+        share[c["pitch"]] += c["prob"]
+    S = K.hc_land(ctx, (b, k), root.Sm, root.eff)
+    land = {p.name: float(S[i * CL.NT]) for i, p in enumerate(ars)}       # the zone target (aim middle)
+    top = max(share, key=share.get)
+    best = max(land, key=land.get)
+    # with no evidence: his most consistent strike pitch = the highest normal strike chance (no today news)
+    S0 = K.hc_land(ctx, (b, k), root.Sm, root.eff, a_today=0.0)
+    normal = {p.name: float(S0[i * CL.NT]) for i, p in enumerate(ars)}
+    out = dict(arsenal=a, level=lv, count=f"{b}-{k}", same_side=same, day=day,
+               share={n: round(v, 4) for n, v in share.items()},
+               fb_share=round(sum(v for n, v in share.items() if next(p for p in ars if p.name == n).kind in ("FB", "SI", "FC")), 4),
+               strike_chance=land and {n: round(v, 4) for n, v in land.items()}, top=top, most_likely_strike=best,
+               most_consistent=max(normal, key=normal.get), agree=top == best)
+    if top != best:
+        # why: each pitch's best allowed call, its cost split into balls / strikes / contact at the hitter's response
+        sg = r["sigma"]
+        P = r["P"]
+
+        def part(cols):
+            Q = np.zeros_like(P)
+            Q[..., cols] = P[..., cols]
+            M0, _ = K.build_M(ctx, root.ci, Q, root.Vt, root.nextV)
+            return M0 @ sg
+        Cb, Cs, Cc = part([0, 1, 2]), part([3, 4, 5]), part([6, 7, 8])
+        C = Cb + Cs + Cc
+        w = r["w"]
+
+        def best_call(nm):
+            i = [p.name for p in ars].index(nm)
+            cand = [i * CL.NT + t for t in range(CL.NT) if w[i * CL.NT + t] > 0]
+            return min(cand, key=lambda x: C[x]) if cand else None
+        at, ab = best_call(top), best_call(best)
+        sit = {}
+        for kk, (nm, j) in enumerate(ctx.sits):
+            sit[nm] = sit.get(nm, 0.0) + float(sg[kk])
+        if at is not None and ab is not None:
+            d_ball_strike = float((Cb[at] + Cs[at]) - (Cb[ab] + Cs[ab]))
+            d_contact = float(Cc[at] - Cc[ab])
+            out["why"] = dict(top_call=f"{top}|{CL.TGT[at % CL.NT]}", strike_best_call=f"{best}|{CL.TGT[ab % CL.NT]}",
+                              strike_chance_gap=round(land[best] - land[top], 4),
+                              runs_from_balls_and_strikes=round(d_ball_strike, 5), runs_from_contact=round(d_contact, 5),
+                              net_runs=round(d_ball_strike + d_contact, 5), hitter_sitting=
+                              {n: round(v, 3) for n, v in sit.items()}, T=round(ctx.T, 5),
+                              reason=("contact: the top pitch gives up less on contact (whiffs, weaker contact) than "
+                                      "it loses in strikes" if d_contact < 0 and d_ball_strike > 0 else
+                                      "the hitter is sitting on the strike-best pitch" if sit.get(best, 0) > sit.get(top, 0)
+                                      else "the mix: both are close and the hitter's response evens them"))
+    return out
+
+
+def hc():
+    from v14.core import world as W
+    t0 = time.time()
+    items = [(a, lv, ck, same, day) for a in ARS for lv in HC_LEVELS for ck in HC_COUNTS for same in (True, False)
+             for day in ("typical", "slider_day", "fb_off")]
+    res = [x for x in pool(hc_job, items) if x is not None]
+    summ = {}
+    for lv in HC_LEVELS:
+        ref = USE_REF[lv]
+        for day in ("typical", "slider_day", "fb_off"):
+            for b, k in HC_COUNTS:
+                ck = f"{b}-{k}"
+                xs = [x for x in res if x["level"] == lv and x["day"] == day and x["count"] == ck]
+                if not xs:
+                    continue
+                summ.setdefault(lv, {}).setdefault(day, {})[ck] = dict(
+                    v14_fb=round(sum(x["fb_share"] for x in xs) / len(xs), 3), real_fb=round(W.usage_fb_share(ref, ck), 3),
+                    states=len(xs), top_is_most_likely_strike=sum(x["agree"] for x in xs),
+                    top_is_most_consistent=sum(x["top"] == x["most_consistent"] for x in xs) if day == "typical" else None)
+    dis = [x for x in res if not x["agree"]]
+    dis_typ = [x for x in res if x["day"] == "typical" and x["top"] != x["most_consistent"]]
+    out = dict(what="stage 2 hitter's counts: 10 scenario arsenals x 5 levels x 2-0 / 3-0 / 3-1 x both sides x 3 days "
+                    "(typical: no record; slider_day: slider (else curve) 8 of 9, fastball 4 of 9; fb_off: fastball 3 of 9)",
+               summary=summ, states=len(res), disagree_strike=len(dis), disagree_consistent_typical=len(dis_typ),
+               disagreements=dis, typical_not_most_consistent=[dict(arsenal=x["arsenal"], level=x["level"], count=x["count"],
+                                                                   same_side=x["same_side"], top=x["top"],
+                                                                   most_consistent=x["most_consistent"], share=x["share"],
+                                                                   strike_chance=x["strike_chance"]) for x in dis_typ],
+               wall_s=round(time.time() - t0, 1), rows=res)
+    dump("hc.json", out)
+    print(json.dumps({k: v for k, v in out.items() if k in ("summary", "states", "disagree_strike",
+                                                            "disagree_consistent_typical", "wall_s")}, indent=1))
+
+
+def nl_job(item):
+    from v14.core.adapter import run
+    kind, x = item
+    if kind == "row":
+        r = R()
+        row = next(rr for rr in r.DOC["rows"] if rr["id"] == x)
+        ars, s, ex = r.build(r.DOC, row)
+        o = run(ars, s, ex)
+        name = next(iter(row["inputs"]["landing_today"]))
+        tag = dict(row=x, situation=row["situation"], level=s.level, not_acceptable=row["not_acceptable"])
+    else:
+        lv, b, k, st, n = x
+        ars, s, ex = build({"arsenal": "three", "level": lv, "balls": b, "strikes": k, "landing_today": {"Changeup": [st, n]}})
+        o = run(ars, s, ex)
+        name = "Changeup"
+        tag = dict(level=lv, count=f"{b}-{k}", record=f"{st} of {n}")
+    sh = sum(c["prob"] for c in o["mix_all"] if c["pitch"] == name)
+    nl = o["limits"]["not_landing"].get(name, {})
+    return dict(tag, pitch=name, share=round(sh, 4), sure_not_landing=nl.get("sure_not_landing"),
+                blocked=nl.get("blocked"), pick=o["pick"], why=o["why"]["line"])
+
+
+def nl():
+    items = [("row", x) for x in ("B7", "C7", "E6", "E2")]
+    items += [("lad", (lv, b, k, st, 8)) for lv in ("hs", "college_d3") for (b, k) in ((2, 0), (3, 2), (0, 0)) for st in range(0, 9)]
+    res = pool(nl_job, items)
+    dump("not_landing.json", dict(what="not landing is hard (Drew, stage 1 ruling 2): blocked fully at 80%+ sure, smooth "
+                                       "from 50%; ladder = arsenal 'three', changeup st of 8 today", rows=res))
+    for r in res:
+        print(json.dumps({k: v for k, v in r.items() if k not in ("why",)}))
+
+
 if __name__ == "__main__":
     {"selftest": selftest, "solver": solver, "sharpness": sharpness, "usage": usage, "bench": bench,
-     "rows": rows}[sys.argv[1]]()
+     "rows": rows, "hc": hc, "nl": nl}[sys.argv[1]]()

@@ -1,4 +1,4 @@
-"""V1.4 core, stage 1: call_v14(arsenal, situation, opts) -> the output contract (docs/SPEC_v14_output_contract.md).
+"""V1.4 core: call_v14(arsenal, situation, opts) -> the output contract (docs/SPEC_v14_output_contract.md).
 
 Built beside V1.3 (engine.py is never edited; its outcome functions run from a private in-memory copy, v14.core.base).
 
@@ -7,8 +7,17 @@ The call, in order:
      V1.4 world model (base.py / world.py), wild pitches by height x catcher (world.wp_model), each target as aim-point
      interpolation (calls.py: the miss is counted once). Terms that depend only on the count and today (landed so far,
      0-2 HBP) are applied in every count.
+     Stage 2, hitter's counts (2-0 / 3-0 / 3-1, Drew's ruling 1): a strike is valued only as the pitcher landing it
+     (hc_fix): each call's strike chance is his normal strike rate with that pitch in these counts (pitcher-controlled),
+     moved by the target's location and by today's landing record; the hitter's swing at a strike comes from the solve
+     (his sitting), not from the data's kind ratio, which carries hitters taking breaking balls because they expect a
+     fastball. Damage on contact is unchanged.
+     Today's soft evidence (landed so far, today's strike rate) is limited so one more pitch of evidence moves the call
+     at most 15 points (evidence_scale).
   2. limits per count (Drew's hard rules as weights in [0, 1] inside the solve): shake-off, confidence band, not landing
-     (Bayesian, evidence-limited), no chase at 3-0 / 3-1, the 3-0 off-speed lean, exact spots only when clearly better.
+     (hard, a smooth ramp from 50% to 80% sure, not slowed by the evidence step), no chase at 3-0 / 3-1, zone targets in
+     the hitter's counts, exact spots only with a clear margin (they must still beat the broad area if his command is one
+     grade worse than entered).
   3. the at-bat by backward induction over the 12 counts x what the hitter has seen (option b), each count game solved
      exactly (solver.py: Newton on the equilibrium).
   4. the root call at the real count with this pitch's Group 1 / Group 2 terms, then Drew's limits on reads: each
@@ -28,7 +37,7 @@ from . import effects as FX
 from . import solver as SV
 from . import world as W
 
-VERSION = "1.4.0"
+VERSION = "1.4.0-core2"
 E = B.E
 B.apply_v14_world()
 
@@ -41,7 +50,11 @@ W0 = 6.0                    # prior weight of level usage in the hitter's belief
 HUMILITY = 0.010            # the pitcher's humility term, x run scale (V1.3's base temperature; pending G3 / G7)
 LOC_RATIO = 1.0 / 3.0       # target-within-pitch humility / pitch humility (V1.3's location / call window, 0.010 / 0.030)
 K_LAND = 4.0                # today's strike-rate posterior: k pseudo-pitches at the expected rate (B1's k)
-STEP = 0.15                 # Drew: one more pitch of evidence moves a pitch's weight at most this much
+STEP = 0.15                 # Drew: one more pitch of evidence moves the call at most this much (soft effects only)
+KAPPA_EV = 4 * STEP         # evidence-step limit, first order: a cost change d on a pitch moves its share by at most
+#                             d / (4 T) (logit choice, share 1/2), so one pitch of evidence may change any call's cost by
+#                             at most 4 x STEP x T. Measured per pitch and count (evidence_scale); checked by P7.
+HC = ((2, 0), (3, 0), (3, 1))   # Drew's hitter's counts: a strike is the pitcher landing it (stage 1 ruling 1)
 TAP_TV, TAP_TOP = 0.15, 0.60
 G2_EACH, G2_ALL = 1.5, 2.0
 CITE_MIN = 0.0005           # the why line names a term only if it moved the pick-vs-alt gap by at least this (runs)
@@ -100,6 +113,22 @@ class Ctx:
         self.ends = ends(s)
         self.t_fill = 0.0
         self.t_solve = 0.0
+        # today's landing records (soft evidence) and the record the hard rules read (opts rule_landing: the property
+        # test holds the hard rules at one record while the soft evidence moves; default: the same record)
+        self.rec = [today(p, s) for p in ars]
+        rl = opts.get("rule_landing")
+        self.rule_land = s.landing_today if rl is None else rl
+        self.hs = s.level in ("hs", "travel")
+        self.prof = np.array([(W.logit(p.strike_rate) - W.logit(p.strike_ref))
+                              if (p.strike_rate is not None and p.strike_ref is not None) else 0.0 for p in ars])
+        self.hc_k = {}
+        if self.hs:
+            H = W.hc_strike()
+            for (b, k) in HC:
+                ck = f"{b}-{k}"
+                kn = [W.ENGINE_KIND[p.kind] for p in ars]
+                self.hc_k[(b, k)] = np.array([W.logit(H["group"][x]) - W.logit(H["cell"][ck][x]) for x in kn])[self.pidx]
+        self.no_hc_fix = bool(opts.get("no_hc_fix"))        # diagnostic only (the report's before / after)
 
 
 def ends(s):
@@ -151,17 +180,21 @@ def wp_rate(ctx, p, q, sc):
     return r * f
 
 
-def fill_count(ctx, sc, root=False):
-    """one count's outcomes: P [A, S, 9], Vt [A, S, 3] (run value per contact type), each V1.3 cell exactly once"""
+def fill_count(ctx, sc, root=False, lo=False):
+    """one count's outcomes: P [A, S, 9], Vt [A, S, 3] (run value per contact type), each V1.3 cell exactly once.
+    lo: the same in-zone calls with every pitch's command one grade worse than entered (the exact-spot margin); chase
+    calls are left empty"""
     t_0 = time.perf_counter()
     try:
-        return _fill_count(ctx, sc, root)
+        return _fill_count(ctx, sc, root, lo)
     finally:
         ctx.t_fill += time.perf_counter() - t_0
 
 
-def _fill_count(ctx, sc, root=False):
+def _fill_count(ctx, sc, root=False, lo=False):
     ars, n, S = ctx.ars, ctx.n, ctx.S
+    if lo:
+        ars = [replace(p, command=p.command - 1) for p in ars]
     b, k = sc.balls, sc.strikes
     Pg = np.zeros((n, CL.NG, S, 9))
     Vg = np.zeros((n, CL.NG, 3))
@@ -172,7 +205,7 @@ def _fill_count(ctx, sc, root=False):
         for i, p in enumerate(ars):
             for g in range(CL.NG):
                 chase = g >= CL.G_CHASE_UP
-                if chase and (b, k) in NO_CHASE:
+                if chase and ((b, k) in NO_CHASE or lo):
                     continue
                 d = ("up" if g == CL.G_CHASE_UP else "down") if chase else None
                 q = "chase" if chase else CL.GRID[g]
@@ -253,68 +286,26 @@ def sure_beats(ctx, p, fb, s, st_override=None):
     return E.geo_ncdf((ma - mb) / math.sqrt(va + vb))
 
 
-def evidence_point(fn, n):
-    """the (continuous) strike count at which fn(strikes) crosses 0.5 (fn increasing in strikes)"""
-    lo, hi = -n - 20.0, n + 20.0
-    for _ in range(60):
-        mid = 0.5 * (lo + hi)
-        if fn(mid) < 0.5:
-            lo = mid
-        else:
-            hi = mid
-    return 0.5 * (lo + hi)
-
-
-def lean30(ctx, p, s):
-    """Drew's 3-0 off-speed lean: (ramp, evidence, sure). ramp is smooth from 50% sure (0) to 80% sure (1) that today's
-    strike rate beats the fastball's; evidence = strikes beyond the 50%-sure point (moves <= 1 per pitch). The solve caps
-    the lean so one more pitch of evidence moves the mix <= STEP (Drew, Dec 2 18:11): see solve_state."""
-    fb = ctx.primary_fb
-    pr = sure_beats(ctx, p, fb, s)
-    g = smoothstep((pr - 0.5) / 0.3)
-    ta = today(p, s)
-    st, n = (ta[0], ta[2]) if ta else (0.0, 0.0)
-    s50 = evidence_point(lambda x: sure_beats(ctx, p, fb, s, st_override=x), n)
-
-    def env(L):
-        """the largest curve under the ramp that rises at most L per strike of evidence: min over s' in [s50, st] of
-        ramp(s') + L (st - s')"""
-        if st <= s50:
-            return 0.0
-        xs = np.linspace(s50, st, 41)
-        return float(min(smoothstep((sure_beats(ctx, p, fb, s, st_override=x) - 0.5) / 0.3) + L * (st - x) for x in xs))
-    return g, st - s50, pr, env
-
-
 def not_landing(ctx, p, s):
-    """the not-landing block: (ramp, evidence, sure). ramp: Pr[today's strike rate is under his expected rate by
-    LAND_BLOCK_EST or more] from 50% sure (0) to 80% sure (1); evidence = strikes short of the 50%-sure point (moves <= 1
-    per pitch). The solve caps it like the 3-0 lean. None without a record."""
-    t = today(p, s)
-    if t is None or t[2] <= 0:
+    """the not-landing block (Drew's hard rule; stage 1 ruling 2): (ramp, sure). sure = Pr[today's strike rate is under
+    his expected rate by LAND_BLOCK_EST or more] (Beta posterior, K_LAND pseudo-pitches at his expected rate); ramp is
+    smooth from 50% sure (0) to 80% sure (1, fully blocked). Not slowed by the evidence step. None without a record."""
+    rec = (ctx.rule_land or {}).get(p.name)
+    if rec is None:
         return None
-    st, ex, n = t
+    st, ex, n = (float(x) for x in E.landing_triple(p, rec))
+    if n <= 0:
+        return None
     r0 = ex / n if ex else m_kind(ctx, p)
     thr = r0 + E.pol(s.level, "LAND_BLOCK_EST")
-
-    def pr_bad(x):
-        m, v = beta_post(x, n, r0)
-        return E.geo_ncdf((thr - m) / math.sqrt(v))
-    pb = pr_bad(st)
-    g = smoothstep((pb - 0.5) / 0.3)
-    s50 = evidence_point(lambda x: 1.0 - pr_bad(x), n)       # 1 - pr_bad increases with strikes
-
-    def env(L):
-        if st >= s50:
-            return 0.0
-        xs = np.linspace(st, s50, 41)
-        return float(min(smoothstep((pr_bad(x) - 0.5) / 0.3) + L * (x - st) for x in xs))
-    return g, s50 - st, pb, env
+    m, v = beta_post(st, n, r0)
+    pb = E.geo_ncdf((thr - m) / math.sqrt(v))
+    return smoothstep((pb - 0.5) / 0.3), pb
 
 
 def limits(ctx, sc):
     """w [A] in [0, 1] and the record of what each hard rule did"""
-    ars, s = ctx.ars, sc
+    ars = ctx.ars
     b, k = sc.balls, sc.strikes
     rec = []
     wp = [E.band_weight(p, sc) for p in ars]
@@ -323,32 +314,131 @@ def limits(ctx, sc):
         wp = [1.0 if i == best else 0.0 for i in range(ctx.n)]
     if min(wp) < 1.0:
         rec.append(("confidence", [ars[i].name for i in range(ctx.n) if wp[i] < 1.0]))
-    pend = []
-    if sc.landing_today and E.land_block_count(sc):          # behind in the count or 0-0 (V1.3 scope, Drew)
+    nl = {}
+    if ctx.rule_land and E.land_block_count(sc):           # behind in the count or 0-0 (V1.3 scope, Drew)
+        blocked = []
         for i, p in enumerate(ars):
-            nl = not_landing(ctx, p, sc)
-            if nl and nl[0] > 0 and not E.comeback(p, sc) and wp[i] > 0:
-                pend.append((i, "not_landing", nl[0], nl[1], nl[3]))
+            x = not_landing(ctx, p, sc)
+            if x is None or E.comeback(p, sc) or wp[i] <= 0:
+                continue
+            nl[p.name] = {"sure_not_landing": round(x[1], 4), "blocked": round(x[0], 4)}
+            if x[0] > 0:
+                keep = [wp[j] * (1.0 - x[0]) if j == i else wp[j] for j in range(ctx.n)]
+                if max(keep) > 0.0:                         # never block the last allowed pitch
+                    wp = keep
+                    blocked.append(p.name)
+        if blocked:
+            rec.append(("not_landing", blocked))
     ex = E.shaken_names(ctx.exclude)
     if ex:
         nw = [0.0 if p.name in ex else wp[i] for i, p in enumerate(ars)]
         if max(nw) > 0.0:
             wp = nw
             rec.append(("shake_off", sorted(ex)))
-    lean = {}
-    fb_ok = any(wp[i] > 0 and ctx.cls[i] == 0 for i in range(ctx.n))
-    if (b, k) == (3, 0) and ctx.primary_fb is not None and fb_ok:   # (no fastball allowed: the rule has no reference)
-        for i, p in enumerate(ars):
-            if ctx.cls[i] != 0 and wp[i] > 0:
-                g, ev, pr, env = lean30(ctx, p, sc)
-                lean[p.name] = (pr, g)
-                pend.append((i, "lean_3_0", g, ev, env))
     w = np.repeat(np.array(wp, float), CL.NT)
     if (b, k) in NO_CHASE:
         for t in CL.T_CHASE:
             w[ctx.tidx == t] = 0.0
         rec.append(("no_chase_3_0_3_1", ["chase"]))
-    return w, rec, lean, pend
+    if (b, k) in HC:                                        # Drew: in the hitter's counts the target is the zone
+        for t in CL.T_EXACT + CL.T_CHASE:
+            w[ctx.tidx == t] = 0.0
+        rec.append(("zone_hc", ["exact spots", "chase"]))
+    return w, rec, nl
+
+
+# ===================================================================================================== hitter's counts
+def today_shift(ctx, i, st_eff):
+    """today's strike-rate news on pitch i, logit: posterior mean (K_LAND pseudo-pitches at his expected rate on those
+    calls) vs that expected rate"""
+    t = ctx.rec[i]
+    if t is None or t[2] <= 0:
+        return 0.0
+    st, ex, n = t
+    r0 = ex / n if ex else m_kind(ctx, ctx.ars[i])
+    m, _ = beta_post(st if st_eff is None else st_eff, n, r0)
+    return W.logit(m) - W.logit(r0)
+
+
+def strike_of(P):
+    return 1.0 - P[..., 0] - P[..., 1] - P[..., 2]
+
+
+def hc_land(ctx, bk, Sm, eff, a_today=1.0):
+    """each call's landing-based strike chance in a hitter's count: logit = the model's own strike rate for this pitch at
+    this target (location, his command; pitcher-controlled) + [HS] the move from the count cell to his normal rate with
+    that kind over the hitter's counts (V1.4 model C) + his learned profile (strike_rate vs strike_ref, when served) +
+    today's news (evidence-limited)"""
+    z = np.log(np.clip(Sm, 1e-9, 1 - 1e-9) / np.clip(1 - Sm, 1e-9, 1))
+    if ctx.hs:
+        z = z + ctx.hc_k[bk]
+    tdy = np.array([today_shift(ctx, i, (eff or {}).get(i)) for i in range(ctx.n)])
+    z = z + (ctx.prof + a_today * tdy)[ctx.pidx]
+    return 1.0 / (1.0 + np.exp(-z))
+
+
+def hc_fix(ctx, bk, P, Sm, eff, a_today=1.0):
+    """stage 2, hitter's counts: value a strike only as the pitcher landing it. Each call's strike total (anything but a
+    ball or HBP) becomes its landing-based chance (hc_land), whatever the hitter does: the take-driven called-strike
+    credit (hitters taking a breaking ball because they expect a fastball) no longer adds strikes. A called strike is
+    the landed strike he didn't swing at. His swings, damage on contact and balls in play stay as the solve has them;
+    balls take the rest."""
+    if bk not in HC or ctx.no_hc_fix:
+        return P
+    P = P.copy()
+    St = hc_land(ctx, bk, Sm, eff, a_today)[:, None]
+    sw = P[..., 4:9].sum(axis=-1)
+    cs = np.clip(St - sw, 0.0, 1.0 - sw)
+    bl = 1.0 - sw - cs
+    old = P[..., 0] + P[..., 1] + P[..., 2]
+    live = P.sum(axis=-1) > 0                              # calls with no outcomes (chase at 3-0 / 3-1) stay empty
+    f = np.where(old > 1e-15, bl / np.maximum(old, 1e-15), 0.0)
+    for j in (0, 1, 2):
+        P[..., j] = np.where(live, P[..., j] * f, 0.0)
+    P[..., 0] = np.where(live & (old <= 1e-15), bl, P[..., 0])
+    P[..., 3] = np.where(live, cs, 0.0)
+    return P
+
+
+# ===================================================================================================== evidence step
+def evidence_scale(ctx, ci, Praw, Sm, nextV, w):
+    """Drew (Dec 2, 18:11): one more pitch of evidence moves the call at most STEP. Today's soft evidence on pitch i
+    (landed so far; today's strike rate in the hitter's counts) enters at an effective strike count
+    s0 + lam (strikes - s0), s0 = his expected strikes on those pitches. lam = min(1, KAPPA_EV T / d), d = the largest
+    change in any of the pitch's allowed calls' cost (any hitter sit) from one strike more or less: a uniform slope, so
+    the same limit holds at every step of a ladder. Hard rules are not limited (not landing reads the raw record)."""
+    b, k = COUNTS[ci]
+    eff, lam = {}, {}
+    idx = [i for i in range(ctx.n) if ctx.rec[i] is not None and ctx.rec[i][2] > 0]
+    if not idx:
+        return eff, lam
+
+    def Pof(e):
+        P = apply_items(Praw, FX.count_items(ctx, b, k, e))
+        return hc_fix(ctx, (b, k), P, Sm, e)
+
+    def Mof(P):
+        M0, F = build_M(ctx, ci, P, ctx.Vtt[ci], nextV)
+        if F is not None:
+            M0 = M0 + F * float(np.median(M0[w > 0]))
+        return M0
+    st0 = {i: ctx.rec[i][0] for i in idx}
+    M_0 = Mof(Pof(st0))
+    for i in idx:
+        sl = slice(i * CL.NT, (i + 1) * CL.NT)
+        ok = w[sl] > 0
+        if not ok.any():
+            eff[i], lam[i] = st0[i], 1.0
+            continue
+        d = 0.0
+        for dd in (1.0, -1.0):
+            e = dict(st0)
+            e[i] = st0[i] + dd
+            d = max(d, float(np.abs(Mof(Pof(e))[sl][ok] - M_0[sl][ok]).max()))
+        L = 1.0 if d <= 0 else min(1.0, KAPPA_EV * ctx.T / d)
+        s0 = ctx.rec[i][1] if ctx.rec[i][1] else ctx.rec[i][2] * m_kind(ctx, ctx.ars[i])
+        eff[i], lam[i] = s0 + L * (st0[i] - s0), L
+    return eff, lam
 
 
 # ===================================================================================================== the count game
@@ -393,7 +483,9 @@ def project(seen, n, present, prior=None):
     return tuple(v)
 
 
-def build_M(ctx, ci, P, Vt, nextV):
+def build_M(ctx, ci, P, Vt, nextV, linear=False):
+    """the cost of each call against each hitter sit; linear in P (every term is an outcome chance x a value), so it
+    also maps an outcome difference to a cost difference (linear=True only documents that use)"""
     b, k = COUNTS[ci]
     E_ = ctx.ends
     A = ctx.A
@@ -417,46 +509,27 @@ def build_M(ctx, ci, P, Vt, nextV):
     return M0, P[:, :, 5].copy()
 
 
-def solve_state(ctx, M0, F, w, bc, x0=None, pend=None):
-    """the count game with Drew's evidence-driven limits (not landing, the 3-0 lean). Each limit is its ramp (50% -> 80%
-    sure), capped so one more pitch of evidence moves the mix at most STEP: a limited pitch keeps (weight x its free
-    share), so its weight may move STEP / (its unrestricted share) per pitch of evidence beyond the 50%-sure point. The
-    unrestricted share comes from a first solve with those pitches unlimited."""
+def solve_state(ctx, M0, F, w, bc, x0=None, dlo=None):
     t_0 = time.perf_counter()
     try:
-        live = [x for x in (pend or ()) if x[2] > 0 and x[3] > 0]
-        applied = {}
-        w2 = w.copy()
-        for x in (pend or ()):
-            if x not in live and x[1] == "lean_3_0":
-                w2[x[0] * CL.NT:(x[0] + 1) * CL.NT] *= 0.0
-                applied[(x[0], x[1])] = (0.0, None)
-        if live:
-            r0 = _solve_state(ctx, M0, F, w, bc, x0)
-            x0 = r0["x"]
-            for (i, rule, g, ev, env) in live:
-                sl = slice(i * CL.NT, (i + 1) * CL.NT)
-                sf = float(r0["pi"][sl].sum())
-                lim = min(g, env(STEP / max(sf, 1e-9)))
-                w2[sl] *= (1.0 - lim) if rule == "not_landing" else lim
-                applied[(i, rule)] = (lim, sf)
-            if w2.max() <= 0:                                  # everything limited away: keep what not-landing removed
-                w2 = w.copy()
-                for (i, rule), (lim, _) in applied.items():
-                    if rule == "lean_3_0":
-                        w2[i * CL.NT:(i + 1) * CL.NT] *= lim
-        r = _solve_state(ctx, M0, F, w2, bc, x0)
-        r["applied"] = applied
-        return r
+        return _solve_state(ctx, M0, F, w, bc, x0, dlo)
     finally:
         ctx.t_solve += time.perf_counter() - t_0
 
 
-def _solve_state(ctx, M0, F, w, bc, x0=None):
-    """two passes: the game with every allowed call, then exact spots kept only where they clearly beat (by one humility
-    unit) every broad area that contains them (Drew's location ruling, a limit inside the solve)"""
+def _solve_state(ctx, M0, F, w, bc, x0=None, dlo=None):
+    """two passes: the game with every allowed call, then exact spots kept only with a clear margin (Drew, stage 1
+    ruling 4): an exact spot's advantage over the best broad area that contains it must exceed the model's own
+    uncertainty for this pitcher's command, i.e. how much of that advantage he loses if his command is one grade (one
+    between-pitcher SD, V1.3's calibration) worse than entered. Equivalently: it must still beat the broad area at one
+    grade worse. The weight ramps from 0 to 1 over one location-humility unit past that margin (no cliff).
+    dlo(sigma, V) -> each call's cost change at one grade worse command (None: no exact spots allowed here)."""
     r1 = SV.solve(M0, F, w, ctx.cls_call, bc, ctx.lam, ctx.T, x0, ctx.pidx, ctx.T * LOC_RATIO)
     C = r1["C"]
+    if dlo is None or not any(w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT):
+        r1["w"], r1["gates"], r1["passes"] = w, {}, 1
+        return r1
+    D = dlo(r1["sigma"], r1["V"])
     cont = CL.contains(ctx.s.same_side)
     w2 = w.copy()
     gates = {}
@@ -465,13 +538,16 @@ def _solve_state(ctx, M0, F, w, bc, x0=None):
             a = i * CL.NT + t
             if w[a] <= 0 or np.isnan(C[a]):
                 continue
-            bro = [C[i * CL.NT + tb] for tb in cont[t] if not np.isnan(C[i * CL.NT + tb])]
+            bro = [i * CL.NT + tb for tb in cont[t] if not np.isnan(C[i * CL.NT + tb])]
             if not bro:
                 continue
-            g = min(1.0, max(0.0, (min(bro) - C[a]) / (ctx.T * LOC_RATIO)))
+            ab = min(bro, key=lambda x: C[x])
+            gap = C[ab] - C[a]                                # > 0: the exact spot is better
+            margin = max(0.0, D[a] - D[ab])                   # what he'd lose of that at one grade worse command
+            g = min(1.0, max(0.0, (gap - margin) / (ctx.T * LOC_RATIO)))
             if g < 1.0:
                 w2[a] = w[a] * g
-                gates[a] = g
+                gates[a] = (g, gap, margin)
     if not gates:
         r1["w"], r1["gates"], r1["passes"] = w, gates, 1
         return r1
@@ -482,6 +558,18 @@ def _solve_state(ctx, M0, F, w, bc, x0=None):
     r2["w"], r2["gates"], r2["passes"] = w2, gates, 2
     r2["conv"] = r2["conv"] and r1["conv"]
     return r2
+
+
+def dlo_fn(ctx, ci, dP, Vt, nextV):
+    """the cost change of every call at one grade worse command, at the hitter's response (build_M is linear in P)"""
+    if dP is None:
+        return None
+    dM0, dF = build_M(ctx, ci, dP, Vt, nextV, linear=True)
+
+    def f(sg, V):
+        M = dM0 if dF is None else dM0 + dF * V
+        return M @ sg
+    return f
 
 
 def l9_cost(ctx, r):
@@ -510,39 +598,49 @@ def l9_cost(ctx, r):
 
 def solve_table(ctx, warm=None):
     V, PI, X, stats = {}, {}, {}, []
-    ctx.Wcount, ctx.lim_rec, ctx.lean, ctx.pend = [], [], [], []
-    ctx.Pt, ctx.Vtt = [], []
+    ctx.Wcount, ctx.lim_rec, ctx.nl = [], [], []
+    ctx.Praw, ctx.Sm, ctx.dPlo, ctx.Vtt = [], [], [], []
+    ctx.Pt, ctx.eff, ctx.lam_ev = [None] * 12, [None] * 12, [None] * 12
     for ci, (b, k) in enumerate(COUNTS):
         sc = table_sit(ctx.s, b, k)
-        sc_l = replace(sc, landing_today=ctx.s.landing_today)      # limits see today's record
-        w, rec, lean, pend = limits(ctx, sc_l)
+        w, rec, nl = limits(ctx, sc)
         ctx.Wcount.append(w)
-        ctx.pend.append(pend)
         ctx.lim_rec.append(rec)
-        ctx.lean.append(lean)
+        ctx.nl.append(nl)
         P, Vt = fill_count(ctx, sc)
-        its = FX.count_items(ctx, b, k)
-        ctx.Pt.append(apply_items(P, its))
+        ctx.Praw.append(P)
         ctx.Vtt.append(Vt)
-    ctx.count_items_by_ci = {ci: FX.count_items(ctx, *COUNTS[ci]) for ci in range(12)}
+        ctx.Sm.append(strike_of(P).mean(axis=1))
+        exact_ok = any(w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
+        ctx.dPlo.append(fill_count(ctx, sc, lo=True)[0] - P if exact_ok else None)
     ctx.l9 = None
     for ci in ORDER:
         b, k = COUNTS[ci]
+        k0 = project([0, 0, 0], b + k, ctx.present, ctx.prior[ci])
+
+        def nextV0(ci2, c, st=k0):
+            v = list(st)
+            v[c] += 1
+            return V[(ci2, tuple(v))]
+        eff, lam = evidence_scale(ctx, ci, ctx.Praw[ci], ctx.Sm[ci], nextV0, ctx.Wcount[ci])
+        ctx.eff[ci], ctx.lam_ev[ci] = eff, lam
+        ctx.Pt[ci] = hc_fix(ctx, (b, k), apply_items(ctx.Praw[ci], FX.count_items(ctx, b, k, eff)), ctx.Sm[ci], eff)
         for st in compositions(b + k, ctx.present):
             def nextV(ci2, c, st=st):
                 v = list(st)
                 v[c] += 1
                 return V[(ci2, tuple(v))]
             M0, F = build_M(ctx, ci, ctx.Pt[ci], ctx.Vtt[ci], nextV)
+            dlo = dlo_fn(ctx, ci, ctx.dPlo[ci], ctx.Vtt[ci], nextV)
             bc = belief(ctx.prior[ci], st)
             x0 = (warm or {}).get((ci, st))
             if (b, k) == (2, 2):
                 if ctx.l9 is None:
-                    r0 = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, ctx.pend[ci])
+                    r0 = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, dlo)
                     ctx.l9 = l9_cost(ctx, r0) or False
                 if ctx.l9:
                     M0 = M0 + ctx.l9.cost[:, None]
-            r = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, ctx.pend[ci])
+            r = solve_state(ctx, M0, F, ctx.Wcount[ci], bc, x0, dlo)
             V[(ci, st)], PI[(ci, st)], X[(ci, st)] = r["V"], r["pi"], r["x"]
             stats.append((ci, st, r["it"], r["conv"], r["resid"]))
     return {"V": V, "PI": PI, "X": X, "stats": stats}
@@ -580,21 +678,28 @@ class Root:
         self.seen = seen_from_log(ctx.ars, s.pa_log)
         self.key = project(list(self.seen), b + k, ctx.present, ctx.prior[self.ci])
         self.bc = belief(ctx.prior[self.ci], self.seen)
-        self.w, self.rec, self.lean, self.pend = limits(ctx, s)
+        self.w, self.rec, self.nl = limits(ctx, s)
         t0 = time.perf_counter()
         self.reads_base = [r for r in ("matchup", "tag_approach") if self._has(r)]
         self.Pfull, self.Vt = fill_count(ctx, root_sit(s), root=True)
+        self.Sm = strike_of(self.Pfull).mean(axis=1)
+        exact_ok = any(self.w[i * CL.NT + t] > 0 for i in range(ctx.n) for t in CL.T_EXACT)
+        self.dPlo = (fill_count(ctx, root_sit(s), lo=True)[0] - self.Pfull) if exact_ok else None
         self.Pdrop = {}
         for r in self.reads_base:
             self.Pdrop[r], _ = fill_count(ctx, root_sit(s, drop=(r,)))
         self.fill_ms = (time.perf_counter() - t0) * 1000
-        self.items = FX.count_items(ctx, b, k) + FX.root_items(ctx)
+        self.eff = ctx.eff[self.ci]
+        self.items = FX.count_items(ctx, b, k, self.eff) + FX.root_items(ctx)
         if (b, k) == (2, 2) and ctx.l9:
             self.items.append(ctx.l9)
         cap = self.pitch_cap_item()
         if cap is not None:
             self.items.append(cap)
         self.scales = {it.id: 1.0 for it in self.items}
+        self.hc_today = (b, k) in HC and any(t is not None and t[2] > 0 for t in ctx.rec)
+        if self.hc_today:
+            self.scales["land_hc_today"] = 1.0
         self.base_scale = {r: 1.0 for r in self.reads_base}
         self.x0 = tab["X"].get((self.ci, self.key))
         self.solves = 0
@@ -634,15 +739,20 @@ class Root:
                 P = self.Pdrop[r] + a * (P - self.Pdrop[r])
         return P
 
+    def finish(self, P, scales):
+        """the hitter's-count landing fix on the root's outcomes (today's part scaled like a term, for the why line)"""
+        return hc_fix(self.ctx, (self.ctx.s.balls, self.ctx.s.strikes), P, self.Sm, self.eff,
+                      a_today=scales.get("land_hc_today", 1.0))
+
     def solve(self, scales=None, base_scale=None, items=None):
         scales = self.scales if scales is None else scales
         base_scale = self.base_scale if base_scale is None else base_scale
         items = self.items if items is None else items
-        P = apply_items(self.P_at(base_scale), items, scales)
+        P = self.finish(apply_items(self.P_at(base_scale), items, scales), scales)
         M0, F = build_M(self.ctx, self.ci, P, self.Vt, self.nextV)
         M0 = M0 + item_cost(items, self.ctx.A, scales)[:, None]
         self.solves += 1
-        r = solve_state(self.ctx, M0, F, self.w, self.bc, self.x0, self.pend)
+        r = solve_state(self.ctx, M0, F, self.w, self.bc, self.x0, dlo_fn(self.ctx, self.ci, self.dPlo, self.Vt, self.nextV))
         r["M0"], r["F"], r["P"] = M0, F, P
         return r
 
@@ -756,7 +866,7 @@ def why_terms(ctx, root, r, a_pick, a_alt):
 
     def sg_full(x):
         return x if len(x) == S else x
-    P_all = apply_items(root.P_at(root.base_scale), root.items, root.scales)
+    P_all = root.finish(apply_items(root.P_at(root.base_scale), root.items, root.scales), root.scales)
     c_all = costs(P_all, item_cost(root.items, ctx.A, root.scales))
     gap_all = c_all[a_alt] - c_all[a_pick]
     terms = []
@@ -765,16 +875,26 @@ def why_terms(ctx, root, r, a_pick, a_alt):
             continue
         sc = dict(root.scales)
         sc[it.id] = 0.0
-        P0 = apply_items(root.P_at(root.base_scale), root.items, sc)
+        P0 = root.finish(apply_items(root.P_at(root.base_scale), root.items, sc), sc)
         c0 = costs(P0, item_cost(root.items, ctx.A, sc))
         d = gap_all - (c0[a_alt] - c0[a_pick])
         if abs(d) > 1e-6:
             terms.append(dict(id=it.id, label=it.label, source=it.source, group=it.group, effect_runs=round(float(d), 4),
                               how=it.how))
+    if root.hc_today:
+        sc = dict(root.scales)
+        sc["land_hc_today"] = 0.0
+        P0 = root.finish(apply_items(root.P_at(root.base_scale), root.items, sc), sc)
+        c0 = costs(P0, item_cost(root.items, ctx.A, sc))
+        d = gap_all - (c0[a_alt] - c0[a_pick])
+        if abs(d) > 1e-6:
+            terms.append(dict(id="land_hc_today", label="which pitch is landing for strikes today", source="data",
+                              group=1, effect_runs=round(float(d), 4),
+                              how="today's strike rate (Beta posterior), evidence-limited; hitter's counts"))
     for rr in root.reads_base:
         bs = dict(root.base_scale)
         bs[rr] = 0.0
-        P0 = apply_items(root.P_at(bs), root.items, root.scales)
+        P0 = root.finish(apply_items(root.P_at(bs), root.items, root.scales), root.scales)
         c0 = costs(P0, item_cost(root.items, ctx.A, root.scales))
         d = gap_all - (c0[a_alt] - c0[a_pick])
         if abs(d) > 1e-6:
@@ -782,7 +902,8 @@ def why_terms(ctx, root, r, a_pick, a_alt):
                    "tag_approach": "his approach (aggressive / patient)"}[rr]
             terms.append(dict(id=rr, label=lab, source="data", group=1, effect_runs=round(float(d), 4),
                               how="V1.3's fitted term (kept)"))
-    P_none = root.P_at({k: 0.0 for k in root.reads_base})
+    sc0 = {k: 0.0 for k in root.scales}
+    P_none = root.finish(root.P_at({k: 0.0 for k in root.reads_base}), sc0)
     c_none = costs(P_none, np.zeros(ctx.A))
     terms.append(dict(id="world_model", label="the outcome model for this count, pitch and spot", source="data",
                       group=None, effect_runs=round(float(c_none[a_alt] - c_none[a_pick]), 4),
@@ -796,8 +917,8 @@ def plain_rule(rule, names):
     return {"confidence": f"his trust in the {nm} is under the cutoff today",
             "not_landing": f"the {nm} isn't landing today",
             "shake_off": f"he shook off the {nm}",
-            "lean_3_0": f"at 3-0 the {nm} needs clear evidence it's landing better than the fastball today",
             "no_chase_3_0_3_1": "no chase at 3-0 or 3-1",
+            "zone_hc": "in a hitter's count the target is the zone",
             "exact_spot": "an exact spot only when it clearly beats the broad area"}.get(rule, rule)
 
 
@@ -850,16 +971,12 @@ def call_v14(arsenal, situation, opts=None):
     targets = {t: {"kind": CL.KIND[t], "label": CL.LABEL[t], "center_in": CL.center_in(t, ctx.s.same_side),
                    "size_in": [round(2 * sx, 1), round(2 * sz, 1)], "size_label": "inferred (+-1 SD of the fitted miss)"}
                for t in used}
-    # limits record (the evidence limits as applied in the final solve)
-    extra = {}
-    for (i, rule), (lim, _sf) in (r.get("applied") or {}).items():
-        if (rule == "not_landing" and lim > 0) or (rule == "lean_3_0" and lim < 1):
-            extra.setdefault(rule, []).append(ars[i].name)
-    root.rec = root.rec + sorted(extra.items())
     zeroed = []
     for rule, names in root.rec:
         if rule == "no_chase_3_0_3_1":
             calls = [f"{p.name}|{CL.TGT[t]}" for p in ars for t in CL.T_CHASE]
+        elif rule == "zone_hc":
+            calls = [f"{p.name}|{CL.TGT[t]}" for p in ars for t in CL.T_EXACT + CL.T_CHASE]
         else:
             calls = [f"{nm}|*" for nm in names if r["w"][[p.name for p in ars].index(nm) * CL.NT] == 0.0]
         if calls:
@@ -880,7 +997,7 @@ def call_v14(arsenal, situation, opts=None):
     if r["w"][a_best] < 1.0 and a_best // CL.NT != a_pick // CL.NT and C_pick - C_all[a_best] > ctx.T:
         nm = ars[a_best // CL.NT].name
         for rule, names in root.rec:
-            if rule != "no_chase_3_0_3_1" and nm in names:
+            if rule not in ("no_chase_3_0_3_1", "zone_hc") and nm in names:
                 decided = rule
                 break
     mixing = bool(pi[a_pick] < 0.6)
@@ -888,14 +1005,24 @@ def call_v14(arsenal, situation, opts=None):
     # beliefs
     land = {}
     fb = ctx.primary_fb
-    for p in ars:
-        t = today(p, ctx.s)
-        if t is None:
-            continue
-        m, _ = beta_post(t[0], t[2], m_kind(ctx, p))
-        land[p.name] = {"strike_rate_today": round(m, 3), "n_today": int(t[2]),
-                        "sure_better_than_fb": (round(sure_beats(ctx, p, fb, ctx.s), 3) if fb is not None and p is not fb
-                                                and cls3(p.kind) != 0 else None)}
+    bk = (ctx.s.balls, ctx.s.strikes)
+    S_hc = hc_land(ctx, bk, root.Sm, root.eff) if bk in HC else None
+    for i, p in enumerate(ars):
+        t = ctx.rec[i]
+        d = {}
+        if t is not None and t[2] > 0:
+            r0 = t[1] / t[2] if t[1] else m_kind(ctx, p)
+            m, v = beta_post(t[0], t[2], r0)
+            d = {"strike_rate_today": round(m, 3), "sd": round(math.sqrt(v), 3), "expected": round(r0, 3),
+                 "n_today": int(t[2]), "evidence_scale": round((ctx.lam_ev[root.ci] or {}).get(i, 1.0), 3),
+                 "sure_better_than_fb": (round(sure_beats(ctx, p, fb, ctx.s), 3) if fb is not None and p is not fb
+                                         and cls3(p.kind) != 0 else None)}
+            if p.name in root.nl:
+                d["sure_not_landing"] = root.nl[p.name]["sure_not_landing"]
+        if S_hc is not None:
+            d["strike_chance_zone"] = round(float(S_hc[i * CL.NT + 0]), 4)
+        if d:
+            land[p.name] = d
     sg = r["sigma"]
     sit = {c: 0.0 for c in CLASS_NAMES}
     for kk, (nm, j) in enumerate(ctx.sits):
@@ -913,8 +1040,10 @@ def call_v14(arsenal, situation, opts=None):
         "why": {"line": line, "mixing": mixing, "decided_by_rule": decided,
                 "terms": [{k: v for k, v in t.items() if k != "how"} | {"how": t.get("how", "")} for t in terms]},
         "limits": {"zeroed": zeroed, "group2_odds_on_pick": round(g2_odds, 4),
-                   "evidence": {f"{ars[i].name}|{rule}": {"applied": round(lim, 4), "free_share": (round(sf, 4) if sf is not None else None)}
-                                for (i, rule), (lim, sf) in (r.get("applied") or {}).items()},
+                   "not_landing": root.nl,
+                   "evidence_scale": {ars[i].name: round(v, 4) for i, v in (ctx.lam_ev[root.ci] or {}).items()},
+                   "exact_gates": {f"{ars[a // CL.NT].name}|{CL.TGT[a % CL.NT]}": [round(float(x), 5) for x in g]
+                                   for a, g in (r.get("gates") or {}).items()},
                    "group2_scales": {it.id: round(root.scales[it.id], 4) for it in root.items if it.group == 2 and it.active()},
                    "tap_scales": {k: round(v, 4) for k, v in taps.items()}},
         "beliefs": {"landing": land, "hitter": {"sitting": {k: round(v, 4) for k, v in sit.items()},
@@ -945,7 +1074,7 @@ def why_line(ctx, root, a_pick, a_alt, pi, terms, mixing, decided):
         reasons.insert(0, plain_rule(decided, names) + " (rule)")
         reasons = reasons[:2]
     if not reasons and a_alt is None:
-        gone = [(r_, n) for r_, n in root.rec if r_ in ("lean_3_0", "not_landing", "shake_off", "confidence")]
+        gone = [(r_, n) for r_, n in root.rec if r_ in ("not_landing", "shake_off", "confidence")]
         if gone:
             reasons.append(plain_rule(*gone[0]) + " (rule)")
     if not reasons:

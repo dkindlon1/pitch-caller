@@ -107,6 +107,9 @@ try:
               "taps": P["P2_single_tap"]["taps"], "cliffs": len(P["P3_cliffs"]["cliffs"]),
               "cliff_worst_move": P["P3_cliffs"]["worst_move"], "hard_rules": P["P4_hard_rules"]["ok"],
               "ranked_list": P.get("P6_ranked_list", {}).get("ok"),
+              "evidence_step": P.get("P7_evidence_step", {}).get("ok"),
+              "evidence_worst_soft_move": P.get("P7_evidence_step", {}).get("worst_soft_move"),
+              "exact_spot_picks": P.get("exact_spot_picks"),
               "well_formed": P["P5_well_formed"]["ok"], "python_call_cpu_s": P["python_call_cpu_s"],
               "thresholds": P["thresholds"]}
 except Exception as ex:

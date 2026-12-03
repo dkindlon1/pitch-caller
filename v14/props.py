@@ -10,6 +10,11 @@ check rules that must hold in every one of them. Run on the Python reference eng
   P4 hard rules       no chase at 3-0, 3-1 or 2-2 in any state swept; a shaken-off call never comes back
   P5 well-formed      every call mix sums to 1, has no negative or NaN share, uses only the arsenal's pitches, and the
                       same state gives the same answer twice
+  P6 ranked list      at 2-0 / 3-0 / 3-1 a non-fastball landing clearly better today than the fastball gains share
+  P7 evidence step    one more strike landed today moves the call mix at most EVID_TV through the SOFT effects (Drew,
+                      Dec 2: the step does not apply to hard rules). V1.4: each ladder step is split in two, the soft
+                      move (the hard rules held at the previous record: opts rule_landing) and the hard-rule move (the
+                      not-landing ramp), reported separately. V1.3: the whole move.
 
 The thresholds are Claude's proposals, not Drew's rulings; they are printed with every run so they can be changed.
 usage: python3 v14/props.py [--json PATH] [--workers N] [--quick] [--engine v13|v14]
@@ -45,6 +50,7 @@ DOC, _ = R.load()
 ARS3 = ["three", "four", "hs_two"] if not QUICK else ["three"]
 LEVELS = ["hs", "college_d3", "college_d1"] if not QUICK else ["hs", "college_d3"]
 COUNTS = [(0, 0), (3, 0), (3, 1), (2, 2), (1, 2)] if not QUICK else [(0, 0), (3, 1)]
+LAND_COUNTS = [(0, 0), (2, 0), (3, 0), (3, 1), (1, 2)] if not QUICK else [(0, 0), (3, 1)]   # 3-0 added in V1.4 stage 2
 
 
 def offspeed(ars_key):
@@ -60,7 +66,7 @@ def dist(spec):
     ars, s, ex = R.build(DOC, row)
     if ENGINE == "v14":
         from v14.core.adapter import dist_ids
-        return dist_ids(ars, s, ex)[0]
+        return dist_ids(ars, s, ex, **spec.get("opts", {}))[0]
     d = R.call_dist("v09", ars, s, ex)
     m = {}
     for pr, name, kind, q in d:
@@ -100,9 +106,12 @@ def plan():
     for a in ARS3:
         os_name = offspeed(a)
         for lv in LEVELS[:2]:
-            for b, k in [(0, 0), (2, 0), (3, 1), (1, 2)]:
+            for b, k in LAND_COUNTS:
                 for st in range(2, 9):
                     jobs.append((("land", a, lv, b, k, st), {"inputs": base(a, lv, b, k, landing_today={os_name: [st, 9]})}))
+                    if ENGINE == "v14" and st > 2:      # P7: the soft move alone (hard rules held at st - 1)
+                        jobs.append((("landhold", a, lv, b, k, st), {"inputs": base(a, lv, b, k, landing_today={os_name: [st, 9]}),
+                                                                     "opts": {"rule_landing": {os_name: [st - 1, 9]}}}))
     # P2 / P4: single taps on clean states
     taps = {"none": ({}, []), "late_fb": ({"timing": {"FB": 0.6}}, []), "early_fb": ({"timing": {"FB": -0.6}}, []),
             "early_os": ({"timing": {"OS": -0.6}}, []), "crowding": ({"crowding": True}, []),
@@ -180,28 +189,46 @@ def main():
     out["P5_well_formed"] = dict(checked=len(D), bad=bad[:20], n_bad=len(bad), determinism_checked=len(redo),
                                  nondeterministic=nondet, errors=len(errors), ok=not bad and not nondet and not errors)
 
-    # P1 landing order and P3a landing cliffs
+    # P1 landing order and P7 evidence step
     viol, cliffs, worst_dip, worst_jump = [], [], 0.0, 0.0
+    ev_bad, ev_worst, hard_moves, ev_steps = [], 0.0, [], 0
     for a in ARS3:
         os_name = offspeed(a)
         for lv in LEVELS[:2]:
-            for b, k in [(0, 0), (2, 0), (3, 1), (1, 2)]:
+            for b, k in LAND_COUNTS:
                 lad = [D.get(("land", a, lv, b, k, st)) for st in range(2, 9)]
                 if None in lad:
                     continue
                 sh = [share(m, os_name) for m in lad]
                 for i in range(1, len(sh)):
+                    st = i + 2
                     dip = sh[i - 1] - sh[i]
                     worst_dip = max(worst_dip, dip)
                     if dip > TOL_MONO:
                         viol.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", pitch=os_name,
-                                         strikes=f"{i + 1}->{i + 2} of 9", share=[round(sh[i - 1], 3), round(sh[i], 3)]))
-                    j = tv(lad[i - 1], lad[i])
-                    worst_jump = max(worst_jump, j)
-                    if j > EVID_TV:
-                        cliffs.append(dict(nudge="landing +1 strike (P7, 15-pt limit)", arsenal=a, level=lv, count=f"{b}-{k}",
-                                           at=f"{i + 1}->{i + 2} of 9", move=round(j, 3)))
-    out["P1_landing_order"] = dict(ladders=len(ARS3) * 2 * 4, violations=viol, worst_dip=round(worst_dip, 4), ok=not viol)
+                                         strikes=f"{st - 1}->{st} of 9", share=[round(sh[i - 1], 3), round(sh[i], 3)]))
+                    hold = D.get(("landhold", a, lv, b, k, st))
+                    if ENGINE == "v14" and hold is not None:
+                        soft, hard = tv(lad[i - 1], hold), tv(hold, lad[i])
+                    else:
+                        soft, hard = tv(lad[i - 1], lad[i]), 0.0
+                    ev_steps += 1
+                    ev_worst = max(ev_worst, soft)
+                    if hard > 1e-6:
+                        hard_moves.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", at=f"{st - 1}->{st} of 9",
+                                               hard_rule_move=round(hard, 3), soft_move=round(soft, 3),
+                                               total=round(tv(lad[i - 1], lad[i]), 3)))
+                    if soft > EVID_TV:
+                        ev_bad.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", at=f"{st - 1}->{st} of 9",
+                                           soft_move=round(soft, 3), total=round(tv(lad[i - 1], lad[i]), 3)))
+    out["P1_landing_order"] = dict(ladders=len(ARS3) * 2 * len(LAND_COUNTS), counts=[f"{b}-{k}" for b, k in LAND_COUNTS],
+                                   violations=viol, worst_dip=round(worst_dip, 4), ok=not viol)
+    out["P7_evidence_step"] = dict(steps=ev_steps, limit=EVID_TV, worst_soft_move=round(ev_worst, 4),
+                                   violations=sorted(ev_bad, key=lambda r: -r["soft_move"]),
+                                   hard_rule_moves=sorted(hard_moves, key=lambda r: -r["hard_rule_move"]),
+                                   note="soft = landed so far + today's strike rate (hard rules held at the previous "
+                                        "record); hard = the not-landing ramp (Drew: not slowed by the evidence step)",
+                                   ok=not ev_bad)
 
     # P2 single tap
     tv_bad, worst_tv, tap_rows = [], 0.0, 0
@@ -284,6 +311,16 @@ def main():
                 if s1 <= s0 + 1e-9:
                     rank_bad.append(dict(arsenal=a, level=lv, count=f"{b}-{k}", pitch=os_name, even=round(s0, 3), os_better=round(s1, 3)))
     out["P6_ranked_list"] = dict(checked=len(ARS3) * 2 * 3, violations=rank_bad, ok=not rank_bad)
+    # exact spots: how often an exact spot is the top call in the sweep, by level (V1.4 target ids only)
+    ex_by = {}
+    for key, m in D.items():
+        if ENGINE != "v14" or not m:
+            break
+        tk = top(m)[0].split("|")[1]
+        d = ex_by.setdefault(key[2], [0, 0])
+        d[1] += 1
+        d[0] += tk in ("up_in", "up_away", "down_in", "down_away")
+    out["exact_spot_picks"] = {lv: dict(states=v[1], exact_pick=v[0], share=round(v[0] / v[1], 4)) for lv, v in ex_by.items()}
     cpu_sorted = sorted(cpu)
     out["python_call_cpu_s"] = dict(median=round(cpu_sorted[len(cpu) // 2], 3), worst=round(cpu_sorted[-1], 3))
     out["ok"] = all(out[k]["ok"] for k in out if k.startswith("P"))

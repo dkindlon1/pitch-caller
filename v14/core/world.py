@@ -339,6 +339,32 @@ def landed():
                 group={ck: gi[g] for ck, g in L["group_of_count"].items()})
 
 
+# ===================================================================================================== hitter's counts
+HC_COUNTS = ("2-0", "3-0", "3-1")       # Drew's hitter's counts (rulings on stage 1, Dec 2)
+
+
+def hc_strike():
+    """HS, V1.4 model C at the average pitcher (pitcher-controlled): per kind, the strike rate (not a ball or HBP) pooled
+    over Drew's hitter's counts with real HS pitches of that kind in each count as weights ('his normal strike rate with
+    that pitch in these counts'); the same per count cell."""
+    if "hc" in _CACHE:
+        return _CACHE["hc"]
+    t = fit("hs_outcome_v14.json")["table"]["p6_average_pitcher"]
+    H = fit("usage_by_count_v14.json")["levels"]["HS"]["all"]
+    grp, cell = {}, {}
+    for k in KINDS4:
+        num = den = 0.0
+        for ck in HC_COUNTS:
+            w = H[ck]["n"] * H[ck]["kind_share"][k]
+            num += w * (1 - t[ck][k]["ball"] - t[ck][k]["hbp"])
+            den += w
+        grp[k] = num / den
+    for ck in HC_COUNTS:
+        cell[ck] = {k: 1 - t[ck][k]["ball"] - t[ck][k]["hbp"] for k in KINDS4}
+    _CACHE["hc"] = dict(group=grp, cell=cell)
+    return _CACHE["hc"]
+
+
 # ===================================================================================================== wild pitches
 WP_BANDS = ("dirt (<= -1.0 ft below zone)", "very low (-1.0 to -0.5)", "low (-0.5 to bottom)", "zone lower half",
             "zone upper half", "above zone")

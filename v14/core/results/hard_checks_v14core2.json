@@ -1,0 +1,214 @@
+{
+ "engine": {
+  "zone": "v13",
+  "count": "v13core",
+  "run": "v13core",
+  "mp": "v13"
+ },
+ "hanger_gate": 0.0,
+ "hard_foul": {
+  "tv": 0.0033,
+  "limit": 0.01,
+  "ok": true,
+  "top_hard": [
+   "Fastball down-away",
+   0.3036
+  ],
+  "top_plain": [
+   "Fastball down-away",
+   0.3018
+  ]
+ },
+ "hit_hard": {
+  "base_fb_upin": 0.0083,
+  "once_fb_upin": 0.008,
+  "twice_fb_upin": 0.0078,
+  "once_drop": 0.0003,
+  "once_max_other_move": 0.0002,
+  "tv_once": 0.0008,
+  "once_ok": true,
+  "twice_ok": true,
+  "top_base": [
+   "Fastball middle",
+   0.3922
+  ],
+  "top_once": [
+   "Fastball middle",
+   0.3924
+  ],
+  "top_twice": [
+   "Fastball middle",
+   0.391
+  ]
+ },
+ "no_chase_30_31": {
+  "cells": 180,
+  "worst_chase": 0.0,
+  "ok": true,
+  "h13_30_top": [
+   "Fastball middle",
+   0.5421
+  ],
+  "h13_30_chase": 0
+ },
+ "no_scouting": {
+  "h13_28_top": [
+   "Fastball middle",
+   0.3247
+  ],
+  "h13_28_chase": 0.0001,
+  "h13_29_top": [
+   "Curveball middle",
+   0.3883
+  ],
+  "h13_29_chase": 0.0006
+ },
+ "robustness": {
+  "2-2": {
+   "no_history_top": "Slider middle",
+   "no_history_share": 0.431,
+   "by_n": [
+    {
+     "n": 0,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    },
+    {
+     "n": 1,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    },
+    {
+     "n": 2,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    },
+    {
+     "n": 3,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    },
+    {
+     "n": 4,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    },
+    {
+     "n": 5,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    },
+    {
+     "n": 6,
+     "share": 0.431,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.431
+     ]
+    }
+   ],
+   "move_at_3": 0.0,
+   "max_move": 0.0,
+   "ok_at_3": true,
+   "ok_all": true
+  },
+  "3-2": {
+   "no_history_top": "Slider middle",
+   "no_history_share": 0.5751,
+   "by_n": [
+    {
+     "n": 0,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    },
+    {
+     "n": 1,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    },
+    {
+     "n": 2,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    },
+    {
+     "n": 3,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    },
+    {
+     "n": 4,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    },
+    {
+     "n": 5,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    },
+    {
+     "n": 6,
+     "share": 0.5751,
+     "move": 0.0,
+     "top": [
+      "Slider middle",
+      0.5751
+     ]
+    }
+   ],
+   "move_at_3": 0.0,
+   "max_move": 0.0,
+   "ok_at_3": true,
+   "ok_all": true
+  }
+ }
+}

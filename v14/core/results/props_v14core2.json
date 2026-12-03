@@ -1,0 +1,666 @@
+{
+ "engine": "v14",
+ "thresholds": {
+  "TOL_MONO": 0.02,
+  "TAP_TV": 0.15,
+  "TAP_TOP": 0.6,
+  "CLIFF_TV": 0.2,
+  "EVID_TV": 0.15,
+  "set_by": "TAP_TV / TAP_TOP / EVID_TV: Drew (Dec 2); TOL_MONO / CLIFF_TV: Claude"
+ },
+ "states": 1018,
+ "errors": [],
+ "P5_well_formed": {
+  "checked": 1018,
+  "bad": [],
+  "n_bad": 0,
+  "determinism_checked": 13,
+  "nondeterministic": [],
+  "errors": 0,
+  "ok": true
+ },
+ "P1_landing_order": {
+  "ladders": 30,
+  "counts": [
+   "0-0",
+   "2-0",
+   "3-0",
+   "3-1",
+   "1-2"
+  ],
+  "violations": [],
+  "worst_dip": 0.0074,
+  "ok": true
+ },
+ "P7_evidence_step": {
+  "steps": 180,
+  "limit": 0.15,
+  "worst_soft_move": 0.1444,
+  "violations": [],
+  "hard_rule_moves": [
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.458,
+    "soft_move": 0.001,
+    "total": 0.459
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.345,
+    "soft_move": 0.002,
+    "total": 0.346
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.289,
+    "soft_move": 0.0,
+    "total": 0.29
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.252,
+    "soft_move": 0.002,
+    "total": 0.254
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.242,
+    "soft_move": 0.001,
+    "total": 0.242
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.22,
+    "soft_move": 0.001,
+    "total": 0.221
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.204,
+    "soft_move": 0.001,
+    "total": 0.206
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.2,
+    "soft_move": 0.001,
+    "total": 0.202
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.19,
+    "soft_move": 0.001,
+    "total": 0.19
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.157,
+    "soft_move": 0.002,
+    "total": 0.158
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.155,
+    "soft_move": 0.0,
+    "total": 0.156
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.153,
+    "soft_move": 0.001,
+    "total": 0.153
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.084,
+    "soft_move": 0.001,
+    "total": 0.085
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.055,
+    "soft_move": 0.0,
+    "total": 0.056
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.049,
+    "soft_move": 0.0,
+    "total": 0.05
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.048,
+    "soft_move": 0.0,
+    "total": 0.048
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.046,
+    "soft_move": 0.001,
+    "total": 0.046
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.042,
+    "soft_move": 0.0,
+    "total": 0.043
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.042,
+    "soft_move": 0.0,
+    "total": 0.043
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.035,
+    "soft_move": 0.0,
+    "total": 0.035
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.034,
+    "soft_move": 0.0,
+    "total": 0.034
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.031,
+    "soft_move": 0.0,
+    "total": 0.031
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.031,
+    "soft_move": 0.003,
+    "total": 0.032
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.03,
+    "soft_move": 0.023,
+    "total": 0.053
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.029,
+    "soft_move": 0.025,
+    "total": 0.054
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "1-2",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.029,
+    "soft_move": 0.016,
+    "total": 0.032
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-1",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.029,
+    "soft_move": 0.118,
+    "total": 0.146
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.028,
+    "soft_move": 0.107,
+    "total": 0.134
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "2-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.026,
+    "soft_move": 0.104,
+    "total": 0.13
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "3-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.026,
+    "soft_move": 0.102,
+    "total": 0.129
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.026,
+    "soft_move": 0.0,
+    "total": 0.026
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.025,
+    "soft_move": 0.014,
+    "total": 0.04
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.024,
+    "soft_move": 0.016,
+    "total": 0.04
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "2-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.023,
+    "soft_move": 0.086,
+    "total": 0.109
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.022,
+    "soft_move": 0.08,
+    "total": 0.102
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.02,
+    "soft_move": 0.014,
+    "total": 0.034
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "0-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.018,
+    "soft_move": 0.014,
+    "total": 0.032
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-1",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.015,
+    "soft_move": 0.058,
+    "total": 0.074
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "2-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.011,
+    "soft_move": 0.04,
+    "total": 0.051
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.01,
+    "soft_move": 0.037,
+    "total": 0.047
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.01,
+    "soft_move": 0.037,
+    "total": 0.047
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.01,
+    "soft_move": 0.036,
+    "total": 0.046
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.01,
+    "soft_move": 0.0,
+    "total": 0.01
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.009,
+    "soft_move": 0.032,
+    "total": 0.041
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.009,
+    "soft_move": 0.034,
+    "total": 0.043
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "3-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.008,
+    "soft_move": 0.029,
+    "total": 0.037
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.008,
+    "soft_move": 0.007,
+    "total": 0.012
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.008,
+    "soft_move": 0.004,
+    "total": 0.012
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "3-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.007,
+    "soft_move": 0.026,
+    "total": 0.033
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.007,
+    "soft_move": 0.029,
+    "total": 0.036
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.006,
+    "soft_move": 0.008,
+    "total": 0.011
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "2-0",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.006,
+    "soft_move": 0.022,
+    "total": 0.028
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.006,
+    "soft_move": 0.004,
+    "total": 0.01
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "1-2",
+    "at": "2->3 of 9",
+    "hard_rule_move": 0.002,
+    "soft_move": 0.012,
+    "total": 0.012
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "college_d3",
+    "count": "3-1",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.002,
+    "soft_move": 0.009,
+    "total": 0.011
+   },
+   {
+    "arsenal": "three",
+    "level": "hs",
+    "count": "1-2",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.001,
+    "soft_move": 0.015,
+    "total": 0.016
+   },
+   {
+    "arsenal": "four",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.001,
+    "soft_move": 0.007,
+    "total": 0.007
+   },
+   {
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.001,
+    "soft_move": 0.003,
+    "total": 0.003
+   },
+   {
+    "arsenal": "three",
+    "level": "college_d3",
+    "count": "1-2",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.0,
+    "soft_move": 0.008,
+    "total": 0.008
+   },
+   {
+    "arsenal": "four",
+    "level": "hs",
+    "count": "1-2",
+    "at": "3->4 of 9",
+    "hard_rule_move": 0.0,
+    "soft_move": 0.011,
+    "total": 0.011
+   }
+  ],
+  "note": "soft = landed so far + today's strike rate (hard rules held at the previous record); hard = the not-landing ramp (Drew: not slowed by the evidence step)",
+  "ok": true
+ },
+ "P2_single_tap": {
+  "taps": 270,
+  "n_over_move": 0,
+  "n_scripted": 0,
+  "violations": [],
+  "worst_move": 0.1151,
+  "ok": true
+ },
+ "P3_cliffs": {
+  "cliffs": [
+   {
+    "nudge": "score +1 run",
+    "arsenal": "four",
+    "level": "hs",
+    "count": "3-1",
+    "at": "1->2",
+    "move": 0.229,
+    "top_before": "Fastball|zone",
+    "top_after": "Fastball|zone"
+   },
+   {
+    "nudge": "score +1 run",
+    "arsenal": "three",
+    "level": "hs",
+    "count": "3-1",
+    "at": "1->2",
+    "move": 0.223,
+    "top_before": "Slider|zone",
+    "top_after": "Slider|zone"
+   },
+   {
+    "nudge": "confidence +0.02",
+    "arsenal": "hs_two",
+    "level": "hs",
+    "count": "1-2",
+    "at": "0.4->0.42",
+    "move": 0.217,
+    "top_before": "Fastball|down_away",
+    "top_after": "Fastball|down_away"
+   }
+  ],
+  "worst_move": 0.2286,
+  "ok": false
+ },
+ "P4_hard_rules": {
+  "chase_2_2_max_soft": 0.0019,
+  "rule": "no chase at 3-0 / 3-1 (hard); 2-2 reported, not judged (Drew, Dec 2)",
+  "chase_states": 440,
+  "chase_violations": [],
+  "shakeoff_checked": 45,
+  "shakeoff_returns": [],
+  "ok": true
+ },
+ "P6_ranked_list": {
+  "checked": 18,
+  "violations": [],
+  "ok": true
+ },
+ "exact_spot_picks": {
+  "hs": {
+   "states": 449,
+   "exact_pick": 41,
+   "share": 0.0913
+  },
+  "college_d3": {
+   "states": 449,
+   "exact_pick": 87,
+   "share": 0.1938
+  },
+  "college_d1": {
+   "states": 120,
+   "exact_pick": 24,
+   "share": 0.2
+  }
+ },
+ "python_call_cpu_s": {
+  "median": 0.219,
+  "worst": 0.453
+ },
+ "ok": false,
+ "wall_s": 19.9
+}

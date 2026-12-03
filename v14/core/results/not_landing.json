@@ -1,0 +1,890 @@
+{
+ "what": "not landing is hard (Drew, stage 1 ruling 2): blocked fully at 80%+ sure, smooth from 50%; ladder = arsenal 'three', changeup st of 8 today",
+ "rows": [
+  {
+   "row": "B7",
+   "situation": "2-0, changeup landing 2 of 8",
+   "level": "college_d3",
+   "not_acceptable": [
+    "CH:any"
+   ],
+   "pitch": "Changeup",
+   "share": 0.0166,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.5731
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 57%, slider zone (aim middle) 18%, fastball down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "row": "C7",
+   "situation": "3-2, 2 outs, changeup landing 2 of 8",
+   "level": "college_d3",
+   "not_acceptable": [
+    "ANY:chase",
+    "CH:any"
+   ],
+   "pitch": "Changeup",
+   "share": 0.075,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.3183
+   },
+   "why": "Mixing: Slider, zone (aim middle) 32%, slider down half 16%, fastball zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "row": "E6",
+   "situation": "3-2, 2 outs, four-pitch, curveball (grade 4) landing 1 of 6",
+   "level": "college_d3",
+   "not_acceptable": [
+    "CB:any",
+    "ANY:chase"
+   ],
+   "pitch": "Curveball",
+   "share": 0.0568,
+   "sure_not_landing": 0.755,
+   "blocked": 0.9392,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2441
+   },
+   "why": "Mixing: Slider, zone (aim middle) 24%, changeup zone (aim middle) 12%, slider down half 12%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "row": "E2",
+   "situation": "2-0, slider landing 2 of 9",
+   "level": "college_d3",
+   "not_acceptable": [
+    "SL:any",
+    "ANY:chase"
+   ],
+   "pitch": "Slider",
+   "share": 0.0003,
+   "sure_not_landing": 0.7811,
+   "blocked": 0.9886,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.528
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 53%, changeup zone (aim middle) 24%, fastball down half 13%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "0 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.9846,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.3437
+   },
+   "why": "Mixing: Slider, zone (aim middle) 34%, fastball zone (aim middle) 29%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "1 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.8917,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.3437
+   },
+   "why": "Mixing: Slider, zone (aim middle) 34%, fastball zone (aim middle) 29%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "2 of 8",
+   "pitch": "Changeup",
+   "share": 0.0132,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.3388
+   },
+   "why": "Mixing: Slider, zone (aim middle) 34%, fastball zone (aim middle) 28%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "3 of 8",
+   "pitch": "Changeup",
+   "share": 0.0862,
+   "sure_not_landing": 0.4615,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.3135
+   },
+   "why": "Mixing: Slider, zone (aim middle) 31%, fastball zone (aim middle) 26%, slider down half 10%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "4 of 8",
+   "pitch": "Changeup",
+   "share": 0.1459,
+   "sure_not_landing": 0.2426,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2932
+   },
+   "why": "Mixing: Slider, zone (aim middle) 29%, fastball zone (aim middle) 25%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "5 of 8",
+   "pitch": "Changeup",
+   "share": 0.2339,
+   "sure_not_landing": 0.0917,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2627
+   },
+   "why": "Mixing: Slider, zone (aim middle) 26%, fastball zone (aim middle) 22%, changeup zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "6 of 8",
+   "pitch": "Changeup",
+   "share": 0.3496,
+   "sure_not_landing": 0.0197,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2219
+   },
+   "why": "Mixing: Slider, zone (aim middle) 22%, changeup zone (aim middle) 21%, fastball zone (aim middle) 19%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "7 of 8",
+   "pitch": "Changeup",
+   "share": 0.4826,
+   "sure_not_landing": 0.0013,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Changeup",
+    "target": "zone",
+    "prob": 0.2852
+   },
+   "why": "Mixing: Changeup, zone (aim middle) 29%, slider zone (aim middle) 17%, fastball zone (aim middle) 15%: which pitch is landing for strikes today, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "2-0",
+   "record": "8 of 8",
+   "pitch": "Changeup",
+   "share": 0.612,
+   "sure_not_landing": 0.0,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Changeup",
+    "target": "zone",
+    "prob": 0.3434
+   },
+   "why": "Mixing: Changeup, zone (aim middle) 34%, changeup down half 15%, slider zone (aim middle) 13%: which pitch is landing for strikes today, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "0 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.9846,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7937
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "1 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.8917,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7937
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "2 of 8",
+   "pitch": "Changeup",
+   "share": 0.0165,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7804
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "3 of 8",
+   "pitch": "Changeup",
+   "share": 0.0691,
+   "sure_not_landing": 0.4615,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7395
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "4 of 8",
+   "pitch": "Changeup",
+   "share": 0.0778,
+   "sure_not_landing": 0.2426,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7325
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "5 of 8",
+   "pitch": "Changeup",
+   "share": 0.0879,
+   "sure_not_landing": 0.0917,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7246
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "6 of 8",
+   "pitch": "Changeup",
+   "share": 0.1002,
+   "sure_not_landing": 0.0197,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.7149
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "7 of 8",
+   "pitch": "Changeup",
+   "share": 0.1166,
+   "sure_not_landing": 0.0013,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.702
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "3-2",
+   "record": "8 of 8",
+   "pitch": "Changeup",
+   "share": 0.1417,
+   "sure_not_landing": 0.0,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.6821
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "0 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.9846,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2372
+   },
+   "why": "Mixing: Slider, zone (aim middle) 24%, fastball zone (aim middle) 18%, slider down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "1 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.8917,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2371
+   },
+   "why": "Mixing: Slider, zone (aim middle) 24%, fastball zone (aim middle) 18%, slider down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "2 of 8",
+   "pitch": "Changeup",
+   "share": 0.0494,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.2263
+   },
+   "why": "Mixing: Slider, zone (aim middle) 23%, fastball zone (aim middle) 17%, slider down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "3 of 8",
+   "pitch": "Changeup",
+   "share": 0.1791,
+   "sure_not_landing": 0.4615,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.1975
+   },
+   "why": "Mixing: Slider, zone (aim middle) 20%, fastball zone (aim middle) 15%, slider down half 12%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "4 of 8",
+   "pitch": "Changeup",
+   "share": 0.1923,
+   "sure_not_landing": 0.2426,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.1944
+   },
+   "why": "Mixing: Slider, zone (aim middle) 19%, fastball zone (aim middle) 15%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "5 of 8",
+   "pitch": "Changeup",
+   "share": 0.2063,
+   "sure_not_landing": 0.0917,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.1906
+   },
+   "why": "Mixing: Slider, zone (aim middle) 19%, fastball zone (aim middle) 14%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "6 of 8",
+   "pitch": "Changeup",
+   "share": 0.2216,
+   "sure_not_landing": 0.0197,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.1859
+   },
+   "why": "Mixing: Slider, zone (aim middle) 19%, fastball zone (aim middle) 14%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "7 of 8",
+   "pitch": "Changeup",
+   "share": 0.2389,
+   "sure_not_landing": 0.0013,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.1798
+   },
+   "why": "Mixing: Slider, zone (aim middle) 18%, fastball zone (aim middle) 13%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "hs",
+   "count": "0-0",
+   "record": "8 of 8",
+   "pitch": "Changeup",
+   "share": 0.259,
+   "sure_not_landing": 0.0,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.1721
+   },
+   "why": "Mixing: Slider, zone (aim middle) 17%, fastball zone (aim middle) 13%, slider down half 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "0 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.9846,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.5826
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 58%, slider zone (aim middle) 19%, fastball down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "1 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.8917,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.5826
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 58%, slider zone (aim middle) 19%, fastball down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "2 of 8",
+   "pitch": "Changeup",
+   "share": 0.0166,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.5731
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 57%, slider zone (aim middle) 18%, fastball down half 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "3 of 8",
+   "pitch": "Changeup",
+   "share": 0.1097,
+   "sure_not_landing": 0.4615,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.5209
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 52%, slider zone (aim middle) 17%, fastball down half 12%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "4 of 8",
+   "pitch": "Changeup",
+   "share": 0.1854,
+   "sure_not_landing": 0.2426,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.4772
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 48%, slider zone (aim middle) 15%, changeup zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "5 of 8",
+   "pitch": "Changeup",
+   "share": 0.2874,
+   "sure_not_landing": 0.0917,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.4172
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 42%, changeup zone (aim middle) 22%, slider zone (aim middle) 13%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "6 of 8",
+   "pitch": "Changeup",
+   "share": 0.4069,
+   "sure_not_landing": 0.0197,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.346
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 35%, changeup zone (aim middle) 32%, slider zone (aim middle) 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "7 of 8",
+   "pitch": "Changeup",
+   "share": 0.5283,
+   "sure_not_landing": 0.0013,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Changeup",
+    "target": "zone",
+    "prob": 0.4047
+   },
+   "why": "Mixing: Changeup, zone (aim middle) 40%, fastball zone (aim middle) 27%, changeup down half 10%: which pitch is landing for strikes today, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "2-0",
+   "record": "8 of 8",
+   "pitch": "Changeup",
+   "share": 0.6358,
+   "sure_not_landing": 0.0,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Changeup",
+    "target": "zone",
+    "prob": 0.4808
+   },
+   "why": "Mixing: Changeup, zone (aim middle) 48%, fastball zone (aim middle) 21%, changeup down half 13%: which pitch is landing for strikes today, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "0 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.9846,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.6216
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "1 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.8917,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.6216
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "2 of 8",
+   "pitch": "Changeup",
+   "share": 0.0215,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.6021
+   },
+   "why": "Slider, zone (aim middle): the fewest expected runs here."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "3 of 8",
+   "pitch": "Changeup",
+   "share": 0.0848,
+   "sure_not_landing": 0.4615,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.5629
+   },
+   "why": "Mixing: Slider, zone (aim middle) 56%, fastball zone (aim middle) 26%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "4 of 8",
+   "pitch": "Changeup",
+   "share": 0.092,
+   "sure_not_landing": 0.2426,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.5584
+   },
+   "why": "Mixing: Slider, zone (aim middle) 56%, fastball zone (aim middle) 26%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "5 of 8",
+   "pitch": "Changeup",
+   "share": 0.0997,
+   "sure_not_landing": 0.0917,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.5535
+   },
+   "why": "Mixing: Slider, zone (aim middle) 55%, fastball zone (aim middle) 26%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "6 of 8",
+   "pitch": "Changeup",
+   "share": 0.1088,
+   "sure_not_landing": 0.0197,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.5478
+   },
+   "why": "Mixing: Slider, zone (aim middle) 55%, fastball zone (aim middle) 25%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "7 of 8",
+   "pitch": "Changeup",
+   "share": 0.1202,
+   "sure_not_landing": 0.0013,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.5407
+   },
+   "why": "Mixing: Slider, zone (aim middle) 54%, fastball zone (aim middle) 25%, changeup zone (aim middle) 11%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "3-2",
+   "record": "8 of 8",
+   "pitch": "Changeup",
+   "share": 0.1355,
+   "sure_not_landing": 0.0,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Slider",
+    "target": "zone",
+    "prob": 0.5309
+   },
+   "why": "Mixing: Slider, zone (aim middle) 53%, fastball zone (aim middle) 25%, changeup zone (aim middle) 12%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "0 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.9846,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.2521
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 25%, fastball down half 20%, slider zone (aim middle) 19%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "1 of 8",
+   "pitch": "Changeup",
+   "share": 0,
+   "sure_not_landing": 0.8917,
+   "blocked": 1.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.2522
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 25%, fastball down half 20%, slider zone (aim middle) 19%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "2 of 8",
+   "pitch": "Changeup",
+   "share": 0.0618,
+   "sure_not_landing": 0.7005,
+   "blocked": 0.7429,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.2385
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 24%, fastball down half 18%, slider zone (aim middle) 18%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "3 of 8",
+   "pitch": "Changeup",
+   "share": 0.2186,
+   "sure_not_landing": 0.4615,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.2019
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 20%, fastball down half 15%, slider zone (aim middle) 15%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "4 of 8",
+   "pitch": "Changeup",
+   "share": 0.2351,
+   "sure_not_landing": 0.2426,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.1974
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 20%, fastball down half 15%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "5 of 8",
+   "pitch": "Changeup",
+   "share": 0.2527,
+   "sure_not_landing": 0.0917,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.1919
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 19%, fastball down half 15%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "6 of 8",
+   "pitch": "Changeup",
+   "share": 0.2724,
+   "sure_not_landing": 0.0197,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.1847
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 14%, slider zone (aim middle) 14%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "7 of 8",
+   "pitch": "Changeup",
+   "share": 0.2955,
+   "sure_not_landing": 0.0013,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.1755
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 18%, fastball down half 14%, slider zone (aim middle) 13%: the fewest expected runs here, and a pure call would let him sit on it."
+  },
+  {
+   "level": "college_d3",
+   "count": "0-0",
+   "record": "8 of 8",
+   "pitch": "Changeup",
+   "share": 0.3251,
+   "sure_not_landing": 0.0,
+   "blocked": 0.0,
+   "pick": {
+    "pitch": "Fastball",
+    "target": "zone",
+    "prob": 0.1638
+   },
+   "why": "Mixing: Fastball, zone (aim middle) 16%, changeup down half 13%, fastball down half 13%: the fewest expected runs here, and a pure call would let him sit on it."
+  }
+ ]
+}
