@@ -1,7 +1,7 @@
 // V1.4 gate G5 (pace): engine CPU time per call in node, on worst-case game states: 4 / 6 / 8 pitches, every pitch with
 // a landing record near the not-landing line, half the pitches near the confidence cutoff, and a hitter read active.
 // Reports, per arsenal size: the PA table solve, the first root call, and the repeat call (ms of process CPU time).
-// Gate: the worst first call (solve + call) <= 200 ms CPU. usage: node v14/pace.js [--json]
+// Gate: the worst first call (solve + call) <= 700 ms CPU (Drew, Dec 2: quality over speed; 0.67 s was fine). usage: node v14/pace.js [--json]
 const E = require("../app/engine.js");
 E.init(JSON.parse(require("fs").readFileSync(__dirname + "/../app/engine_data.json", "utf8")));
 const V = E.v08, P = E.Pitch;
@@ -34,7 +34,7 @@ for (const n of [4, 6, 8]) {
   }
 }
 const worst = Math.max(...rows.map((r) => r.first_total_ms));
-const out = { gate: "G5 pace", limit_ms: 200, worst_first_total_ms: +worst.toFixed(1), pass: worst <= 200, rows };
+const out = { gate: "G5 pace", limit_ms: 700, worst_first_total_ms: +worst.toFixed(1), pass: worst <= 700, rows };
 if (process.argv.includes("--json")) console.log(JSON.stringify(out));
-else { console.table(rows); console.log(`worst first call (solve + call): ${worst.toFixed(1)} ms CPU, limit 200: ${out.pass ? "PASS" : "FAIL"}`); }
+else { console.table(rows); console.log(`worst first call (solve + call): ${worst.toFixed(1)} ms CPU, limit 700: ${out.pass ? "PASS" : "FAIL"}`); }
 process.exitCode = out.pass ? 0 : 1;

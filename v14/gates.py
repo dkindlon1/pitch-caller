@@ -11,7 +11,7 @@ It never changes engine files; results go to v14/results/scoreboard_<label>.json
   G7 replay         the real-data replay (off-policy, doubly robust) on 2025: v14/replay.py confirm; g7_<label>.json
   G4 logic x stats  the 198-call sheet regenerated on this engine; labels from v14/g4/labels_<label>.json if present
                     (target: no call "neither"; "logical only" and "statistical only" each under 10%)
-  G5 pace           v14/pace.js: worst first call (solve + call) <= 200 ms CPU in node
+  G5 pace           v14/pace.js: worst first call (solve + call) <= 700 ms CPU in node (Drew, Dec 2)
   G6 engineering    Python = JS (golden/fast.py at four levels), app/engine_data.json matches the Python tables,
                     web/lib copies match app/, and a version bump whenever calls change (frozen golden v13core differs
                     -> app/engine.js VERSION must differ from the baseline's)

@@ -105,6 +105,23 @@ engine's behaviour on average across days, not as a cap on a clear day. Checked 
 - the final 2025 replay is reported as "seen once before", not fully blind;
 - the method and k are fixed in writing before 2025 is opened again.
 
+**Drew's rulings on job 6 (Dec 2, ~23:05):**
+1. **Same-pitcher pitch-type effects in the outcome model.**
+   - Judge each pitch type against that pitcher's own fastball (within-pitcher), not across all pitchers. A pitcher
+     throws his best pitch most, so a pooled comparison flatters off-speed.
+   - This matches Part A and the ranked list.
+2. **The real miss size for every target** (the inferred spread, about 9–12 in at MLB and wider below), so an exact corner
+   wins only when it's truly worth the risk. Job 6's exact spots went 34 → 59 of 98, against the location ruling.
+3. **Quality over speed.**
+   - Keep the cautious decision (k = 1) at full cost.
+   - **G5 becomes ≤ 700 ms** worst first call in node (Drew: "0.67 wasn't that bad"). It was 200 ms.
+4. **MLB's strict G3 fail stays on record.** No rule change after seeing results; MLB is a comparison level.
+
+**2025 from here:** it was opened in job 5 and job 6, so it's no longer a blind test.
+- Development decisions use 2024.
+- 2025 is re-run only once more, at the end of the V1.4 work, labelled "seen twice".
+- **The blind evidence will come from G2 sims and shadow mode in real games.**
+
 **New property test (P6), the ranked list:** at 2-0 / 3-0 / 3-1, when a non-fastball is landing clearly better today
 than the fastball, its share goes up. The hitter's-count pitch follows today's best strike pitch.
 
@@ -402,7 +419,7 @@ V1.4 ships only when every gate passes, per level. All run with `python3 v14/gat
 | G3 Calibration | Held-out 2025 per level: predicted vs real swing / whiff / ball / in-play within error, by count × kind | pending |
 | **G7 Real-data replay (new)** | On real 2025 at-bats the engine never trained on, estimate the runs a pitcher would have allowed following the engine instead of what he threw. Off-policy evaluation: the model's estimate, corrected where the engine's mix overlaps what pitchers actually threw. | not built yet |
 | G4 Logic × statistics | 198 fixed calls labelled by a coach (logical?) and a stats reviewer (sound?): none "neither", each one-sided bucket under 10% | pending |
-| G5 Pace | ≤ 200 ms worst case in node | FAIL (1,253 ms) |
+| G5 Pace | ≤ 700 ms worst case in node (Drew, Dec 2: quality over speed; was 200) | FAIL (1,253 ms) |
 | G6 Engineering | Python = JS; export check; version bump; CI must-pass | PASS |
 
 **G7 is the cutting-edge test.** Simulations only prove the engine beats its own idea of baseball. The replay asks
