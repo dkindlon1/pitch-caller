@@ -1,111 +1,60 @@
-# V1.4 plan: the partner engine (2026-12-02)
+# V1.4 plan
 
-**Drew's direction (Dec 2):**
-- Rebuild the HS model from the ground up.
-- Redo the college math and weights.
-- Fix the blind spots.
-- The engine shouldn't just respect the rules; it should work with the rules to make the best logical and statistical
-  call.
-- Hold V1.3 (nothing ships until V1.4). Hard rules stay hard; tuning rules become tradeable. Deadline: as soon as possible.
+**Status: DRAFT, revision 8 (Dec 5, 2026, evening).** It follows `SPEC_v14_frozen_standard_2026-12-02.md` revision 8 and
+`SPEC_v14_output_contract.md` revision 6. Where they differ, the spec and Drew's most recent ruling win.
 
-**Why:** the fresh V1.3 audit (docs at /home/claude/fresh, Dec 2). Seven of nine lenses said NO.
-- At HS the floor makes the call in 58 of 60 count cells, over a model that thinks off-speed lands easier than the
-  fastball.
-- College over-mixes against its own model.
-- Flat bonuses script at-bats.
-- Rules overwrite the optimizer after the fact, so the why line can't explain calls.
-- No evidence the calls beat an average staff.
+**Direction (Drew, Dec 3):** build around the research and the theory first, then blend the data in. Best pitch for the
+pitch, the at-bat and the game. Not predictable. Keep it simple. HS / travel only. Nothing ships without his go.
+**Dec 5:** finish V1.4 and stop there.
 
-## The design change
+## Steps
+Each step has one prompt, checked by a fresh reviewer before Drew runs it. Heavy work runs on Drew's desktop.
 
-**Today:** the optimizer picks a mix against a hitter who barely guesses. Then floors, caps, blocks and bonuses overwrite
-it.
+**1. Job 1: measure. DONE (Dec 4).** Pieces 2 and 4 passed; 3, 5, 6, 9 failed; 7, 8, 10, 11 not testable (spec 7a).
 
-**V1.4:** one solve.
-- **Hard rules are constraints** the solve must satisfy. They come from ruling 16 plus the Nov 28 rulings:
-  - shake-offs and coach bans;
-  - the confidence cutoff;
-  - not landing today;
-  - no chase at 3-0 / 3-1;
-  - the zone at 2-2;
-  - mashed;
-  - fatigue and injury limits;
-  - the HS / travel 72% fastball at 2-0 / 3-1 (with the ramp);
-  - the read and hot caps.
-- **Soft rules become priced terms.** These are the HS fastball floor table, the college 50% off-speed floor, the coaching
-  credits, the never-pick windows and the temperature. Each one is either:
-  - fit from data;
-  - kept as a penalty whose weight is validated on the gates below; or
-  - dropped, if the data and the gates don't support it.
-- **The hitter adapts.** His guess is a noisy best response to what the pitcher throws, so predictability has a price,
-  and the mix comes out of the game instead of a hand-set temperature.
-- **The why line** is built from the terms that actually decided the call: constraint, data term or priced rule.
+**2. Write the contract. Written (Dec 5), reviewed, then revision 6 the same evening** (win chance; the other team's
+hitters, Drew's calls). `SPEC_v14_output_contract.md` revision 6.
+*Exit:* Drew has read the coach-facing parts (sections 2.2, 4.1, 4.3, 6.1).
 
-## Ship gates (V1.4 ships only when all pass, per level)
+**3. Job 2: data checks, then the bundle** (`PROMPT_v14_desktop_job2_2026-12-05.md`). It first commits the
+current spec, contract and plan into the repository's `docs/`, because the copies there are old. Checks that one player id is
+one person and that at-bats are in game order (both gates), and reports lineup-spot coverage; if the gates pass, builds the engine's data file from HS 2022–2023 plus
+borrowed pro tables. *Exit:* both checks pass and the bundle loads with its hash.
 
-- **G1. Rules.**
-  - Hard rules 100% (hard_checks, the H13 rows).
-  - Drew's graded read-through at least as good as V1.3 (96/98); every changed row goes to Drew.
-- **G2. Edge (ruling 17).**
-  - Paired sims against the reference staff, with an **adaptive hitter**, at every level.
-  - Runs allowed not higher than the reference at 2 SE; walks within the ruled band.
-  - Run on the desktop (64 GB).
-- **G3. Calibration.** The outcome model is held out on 2025 per level, with count × kind calibration error reported.
-  2026 stays untouched.
-- **G4. Logic × statistics.**
-  - 198 fixed calls (the Dec 2 sheet) are labelled independently by a coach (logical?) and a stats reviewer
-    (statistically sound?).
-  - Target: no call labelled neither; "logical only" and "statistical only" each under 10%, each one explained.
-- **G5. Pace.** Worst-case call (8 pitches, every band active) ≤ 200 ms CPU in node. The solve runs in the worker; the UI
-  never blocks.
-- **G6. Engineering.**
-  - Python = JS (golden plus stress states).
-  - CI must-pass on everything except named known-red checks (per-check allowlist).
-  - Export check in CI.
-  - Version bump on every call change.
+**4. Job 3: tests first, then the engine** (`PROMPT_v14_desktop_job3_2026-12-05.md`). Tests written and shown failing,
+then `app/engine_v14.js` built until every test passes. Also a read-through page of 30 situations for Drew to grade, a
+bench page for his iPad, and a list of old V1.4 code nothing uses (nothing deleted). *Exit:* tests pass with output shown.
 
-## Work, in two parallel tracks
+**5. One check on 2024.** Prediction of pitch outcomes with tables fitted on 2022–2023. One run, written down before it runs.
+*Exit:* reported as it is. If it predicts worse than the plain table, stop and tell Drew.
 
-**Track A: here (engine and app).**
-1. **The scoreboard first:**
-   - the G1–G6 harness in one command (`python3 v14/gates.py`), CI-wired;
-   - V1.3 (f799d0a) recorded as the baseline;
-   - the G4 call sheet and labelling protocol fixed.
-2. **The constrained solve:**
-   - hard rules as constraints inside the game solve (Python reference first, then JS);
-   - the adaptive hitter;
-   - no exponential blends (constraints replace the fade-mask enumeration);
-   - the solve in the worker.
-3. **Soft rules priced:** each tuning rule becomes a fitted or validated term; the plus-pitch bonus (Drew's Dec 2 ruling:
-   two strikes only until it's fitted).
-4. **Blind spots:**
-   - fastballs inside without a crowding read;
-   - the not-landing block counts misses (Drew, Dec 2);
-   - not-landing off-speed kept out of the middle (data-sized hanger, or a validated priced term);
-   - wild-pitch risk by height × catcher block (from desktop data);
-   - the why line from the deciding terms.
-5. **Game-day fixes** (from the audit, already tested):
-   - the double-tap guard and busy feedback;
-   - the mix list includes the call;
-   - the importer locale and range checks;
-   - clear errors instead of empty calls.
+**6. Drew's blind set.** Alone, 40 situations, V1.4 against V1.3 and against the pitch really thrown, 26 of 40. Reported.
 
-**Track B: the desktop (Claude Code, data).**
-1. **HS outcome model, ground up:** a pitch-type × velocity × location fit with pitcher controls (random effects), so
-   selection (good pitchers throw more off-speed) isn't read as cause. Then a leave-one-season-out fit through 2025.
-2. **College refit check:** the same pitcher-controlled fit at D1 / D2 / D3. Report where V1.3's tables differ.
-3. **Wild pitches and passed balls by target height × catcher block,** per level.
-4. **Real pitch-usage tables by count and level** (the reference staff for G2, and a sanity check for the soft terms).
-5. **G2 paired sims** on the Track A candidate, with the adaptive hitter.
+**7. Screens and logging.** Pitch, intent, suggested spot, reason line; the pitch log with odds and seed; optional taps;
+history summaries stored per pitcher and hitter. Old unused code deleted on Drew's go.
 
-## Order and checkpoints
+**8. Ship,** only on Drew's go, labelled "not yet shown to beat a coach's calling."
 
-- **Day 1–2:**
-  - A1 (scoreboard plus baseline) and A5 (game-day fixes);
-  - B1–B4 start on the desktop (prompt in docs/PROMPT_v14_desktop_data_2026-12-02.md).
-- **Then:** A2 (constrained solve) on the Python reference, gated by G1 and G4 at each step. Drew sees each changed graded
-  row.
-- **When B1–B3 land:** A3 and A4 use the new fits; the JS twin follows; G5 and G6.
-- **Last:** B5 (G2 sims), a fresh 9-lens audit on the candidate, and the final G4 labels. Then YES/NO.
+**9. After shipping:** logged games with logged odds are the evidence. Review them with Drew at set points (first 20 games, then each month).
 
-**Not in scope:** 2026 data (spent), Step 6, production, until Drew's go.
+## What Drew still owes
+- Read the coach-facing parts of the contract.
+- Sign the grade-to-group pairing (contract 2.1a), using the app's 1–5 grades with 3 = not graded: contact 4–5 / 1–2 → the
+  batting group that whiffs least / most; power → the group whose balls in play are worth most / least; and say whether
+  **eye** should move his ball chances the same way.
+- Sign the decided-game rule: when one run moves the winning chance by less than 0.0001, rank by expected runs.
+- One question (spec 2.4): does the 1-point bar keep piece 6 (late on the fastball) out, or does it go in at its measured size?
+- Name the test iPad (or just open the bench page on whatever iPad he has).
+- The secret phrase for the blind set (step 6).
+- Optional: overrule any *proposed* item in spec sections 2.2, 3 (pieces 5 and 9) and 8.
+
+## What this plan will not do
+Prove an edge before games are logged. Open 2026. Build college or pro levels. Keep a Python copy of the engine.
+
+## Change log
+- Dec 2 to Dec 3 (revisions 1–6): see project history.
+- **Dec 5 (revision 7):** job 1 marked done; contract written; steps 3 and 4 became jobs 2 and 3 with prompts; one fresh
+  review of all of it, findings applied.
+- **Dec 5 evening (revision 8):** reward = chance of winning; hitter lineup spot, opponent grades, past record and the
+  on-deck hitter added (Drew: "add all 4"); a second fresh review's fixes applied (simpler value tables, the app's 1–5
+  grades, decided games, data checks that can actually fail).
