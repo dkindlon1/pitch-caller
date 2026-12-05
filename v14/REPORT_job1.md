@@ -4,8 +4,8 @@
 **"Passed" means "it forecasts better." It does not mean "calling it gains runs."** This job measured forecasts of
 what happens on a pitch. It did not measure what a pitch call is worth.
 
-No engine code was changed. Nothing was shipped. Nothing touched production, main or tags. Section 0 (the choices,
-bottom of the answers) was committed in 56a3f46 before any result was computed. It is reproduced unchanged.
+No engine code was changed. Nothing was shipped. Nothing touched production, main or tags. Section 0 (the choices, placed
+below the answers) was committed in 56a3f46 before any result was computed. It is reproduced unchanged.
 
 ## Answers
 
