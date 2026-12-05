@@ -1,7 +1,168 @@
 # V1.4 job 2: data checks, then the engine's data file (the bundle)
 
-*(Answers go here once the checks have run. Sections 0 and A-bars were written and committed before any check or
-fit was run.)*
+**A1 failed its bar, so the job stopped there. No bundle was built (Part B did not run).** A2 passed. A3: 98.8% of
+pitches have a lineup spot.
+
+Sections 0 and A (the choices and the bars) were committed in 8233ff6 before any check ran. The results below came after.
+
+## 1. The answers
+
+**A1, one id = one person: FAILED, on one measure out of seven.**
+- 3.48% of pitchers seen in both seasons changed their mean fastball velocity by more than 8 mph (102 of 2,935
+  pitchers with at least 20 fastball velocities each season). The bar was at most 3%.
+- 101 of those 102 threw *harder* in 2023, and only one threw more than 8 mph slower. The average pitcher gained 2.9 mph
+  (spread 2.7 mph). The 1st to 99th percentile runs from −3.2 to +9.6 mph; the largest drop was −10.0 and the largest
+  gain +15.9. This looks like teenagers getting stronger between seasons, not two people sharing an id. But the bar
+  counted changes in both directions and was fixed beforehand, and the prompt says not to tune after a result. So
+  this is a fail, and the call is Drew's (section 3).
+- Every other A1 measure passed by a wide margin:
+
+| Measure | 2022 | 2023 | Bar |
+|---|---|---|---|
+| Pitcher ids with two throwing hands | 0 of 12,247 (0%) | 1 of 12,826 (0.008%) | under 1% |
+| Hitter ids with both L and R, not marked switch, not both in one game | 0 of 17,939 (0%) | 0 of 19,065 (0%) | under 1% |
+| (for information) hitter ids marked switch | 672 | 676 | none |
+| (for information) hitter ids with both L and R in one game | 0 | 0 | none |
+| Pitcher ids pitching for both teams in one game | 1 of 12,543 (0.008%) | 1 of 13,209 (0.008%) | under 1% |
+
+| Across 2022 → 2023 | Result | Bar |
+|---|---|---|
+| Throwing hand matches (3,663 pitchers in both seasons) | 100% | at least 97% |
+| Batting side matches (6,110 hitters in both seasons) | 99.98% (the same without the S-matches-anything rule) | at least 97% |
+| Fastball velocity change over 8 mph (2,935 pitchers) | **3.48%** | **at most 3%: fails** |
+| (for information) fielding team appears in both seasons | 18.4% of 3,786 pitchers | no bar |
+
+- These checks catch only gross id mix-ups: two different pitchers share a throwing hand most of the time. They are
+  weaker than they look. Exactly zero hitters have both L and R in a season, and pitcher hands match 100% across
+  seasons. That suggests hand and side are stored once per player id (from a roster or profile), not written down per
+  game, so a hand check can hardly fail even if an id were shared. The velocity check is the only one here that looks
+  at what the player actually did.
+
+**A2, at-bats in game order: PASSED, all three tests.**
+- Test 1 (inning and half never go backwards across the game): 8,954 of 8,955 games pass (99.99%; bar 99.5%). The one
+  failure is game 883869 (2023).
+- Test 2 (batting order cycles): 473,139 of 476,521 slot steps are in order (99.29%; bar 97%): 99.26% in 2022 and
+  99.32% in 2023. 18 repeats after a caught stealing or pickoff ending were counted as in order. The commonest
+  out-of-order step skips one spot (+2: 1,139 steps); then a repeat of the same spot (417) and a step back of one
+  (267). Bad steps are spread thinly: 1,301 games have at least one, 14.7% of 2022 games and 14.3% of 2023 games, and
+  no event stands out against its size (the top events are simply the biggest ones).
+- Test 3 (the parser's own outs check): 306,894 of 309,737 checked PAs agree (99.08%; bar 97%). Failures **do bunch by
+  season**: 98.43% agree in 2022 against 99.74% in 2023, and 38% of 2022 games have at least one disagreement against
+  8% of 2023 games. Within 2022 they spread across the big WWBA events in proportion to their size (about 35 to 40% of
+  each event's games). Most failing games miss only one or two of about 40 checks.
+
+**A3, lineup spots (reported, not a gate):** 98.77% of the 1,863,724 bundle pitches have a lineup spot (98.73% in 2022,
+98.80% in 2023), and so do 98.81% of the 505,503 PAs with a result. A side's highest spot is 9 in 18.1% of
+games, 10 in 49.4%, 11 or more in 32.4%, 8 or less in 0.07% (none in 0.02%). So the "bottom" group (spot 6 and later)
+usually holds five or six hitters.
+
+**2. Part B did not run**, so there is no bundle, no hash and no B1–B7 results.
+
+**3. What Drew needs to decide, and what I found that will block the next run**
+- **The velocity bar.** The options are: keep it as written (then the data fails, and the V1.4 bundle needs another
+  identity check or another source), or make it one-sided (a drop of more than 8 mph; 1 of 2,935 pitchers = 0.03%, which
+  would pass), or move the threshold for gains. Changing it after seeing the result is Drew's call, not mine.
+- **A conflict that would have stopped B8 anyway.** Contract section 4.3 says the engine reads "the bundle's spot
+  table" (pro gain of up / down / in / away by app kind, count group and same or opposite side), and B7 builds it. But
+  contract section 5 (the bundle's exact fields, which B8 must follow "exactly") has **no field for it**. Before the
+  next run, the contract needs a field (for example `spot: { "<FB|SI|FC|SL|CB|CH>": { "<count group>": { "<same|opp>":
+  { "<up|down|in|away>": [gain_runs, se] } } } }`), or B7 has to be dropped. I saw this while reading, before any check
+  ran. Under "if this prompt and the contract disagree, stop and report", I would have stopped at B8.
+- **A smaller mismatch, which I would have followed the prompt on:** spec section 8 says the runs table pulls thin
+  cells with 200 pseudo-pitches, while this prompt (B4) says 50 PAs. They are about the same at roughly 4 pitches per PA,
+  but the words differ.
+- Choices I made that the prompt left open are all in section 0, committed before the checks. What I could not check:
+  whether two players ever share one id when they also share a hand. Nothing in this data can show that apart from
+  the velocity check.
+
+## Commands and output
+
+Setup: `git pull` (already up to date on `feat/v14-partner`), `PITCHIQ_DATA=C:\dev\pitchiq-data-final`.
+
+Step 0: docs committed in 06bab1d ("docs: V1.4 spec rev 8, contract rev 6, plan rev 8"). Check of the first lines:
+```
+$ head -3 docs/SPEC_v14_frozen_standard_2026-12-02.md | grep -o "revision 8"
+revision 8
+$ head -3 docs/SPEC_v14_output_contract.md | grep -o "revision 6"
+revision 6
+```
+
+The 2026 guard (run first):
+```
+$ python tests_guard_2026.py
+  ok   clean int seasons pass
+  ok   one 2026 int season raises
+  ok   2027 raises
+  ok   string seasons: '2026' raises
+  ok   float seasons with NaN: 2026.0 raises
+  ok   dates: a 2026 date raises
+  ok   dates: 2025 dates pass
+  ok   unreadable season raises
+  ok   empty passes
+  ok   check_season 2026 raises
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+```
+
+The checks (log at `$PITCHIQ_DATA/fits/v14/bundle_checks.log`, full numbers in `$PITCHIQ_DATA/fits/v14/bundle/parts/A.json`):
+```
+$ python -m v14.bundle.checks
+SEASON ASSERTION (A3 cache pitches): seasons = [2022, 2023]; rows by season = {2022: 923681, 2023: 940043}: OK
+SEASON ASSERTION (A3 hs_pa): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+SEASON ASSERTION (A1 hs_pa): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+SEASON ASSERTION (A2 hs_pa): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+SEASON ASSERTION (A2 hs_game_qc): seasons = [2022, 2023]; rows by season = {2022: 4483, 2023: 4472}; guard_2026.check_rows: 8955 rows, none 2026+: OK
+SEASON ASSERTION (A1 hs_pitch fastball velocities): seasons = [2022, 2023]; rows by season = {2022: 640036, 2023: 666710}; guard_2026.check_rows: 1306746 rows, none 2026+: OK
+...
+[18:50:14] A1 passed: False; A2 passed: True; A3 pitch spot share 0.9877
+```
+
+A1 (from A.json):
+```
+within 2022: pitcher_ids 12543, with_hand 12247, two_hands 0 (0.0), ids_with_B 12, two_fld_teams_one_game 1 (0.0000797),
+             hitter_ids_with_side 17939, both_LR 0, marked_switch 672, both_in_one_game 0, unexplained 0 (0.0)
+within 2023: pitcher_ids 13209, with_hand 12826, two_hands 1 (0.0000780), ids_with_B 15, two_fld_teams_one_game 1 (0.0000757),
+             hitter_ids_with_side 19065, both_LR 0, marked_switch 676, both_in_one_game 0, unexplained 0 (0.0)
+crossing:    pitchers 3663, hand_match 1.0; hitters 6110, side_match 0.99984 (strict 0.99984);
+             velo_pitchers 2935, change mean +2.888, sd 2.708, |change| > 8: 102 (0.03475);
+             percentiles 1% -3.21, 5% -1.34, 25% +1.12, 50% +2.80, 75% +4.59, 95% +7.54, 99% +9.61;
+             fld team in both seasons (info) 0.184 of 3786
+passed: false
+detail (same data, afterwards, for the report only): gain > 8 mph 101, drop > 8 mph 1, min -10.03, max +15.93
+```
+
+A2 (from A.json):
+```
+t1: games 8955, fail 1, pass_share 0.99989, examples ['883869']; by season 2022 0 / 4483, 2023 1 / 4472
+t2: steps 476521, in_order 473139, share 0.99290 (2022 0.99261, 2023 0.99319); repeats after CS / pickoff counted in order 18;
+    bad step sizes: +2: 1139, 0: 417, -1: 267, +3: 203, -2: 184, -8: 179, -9: 136, +4: 129, -3: 103, -4: 101;
+    games with any bad step 1301 (2022 661 / 4483 = 0.147, 2023 640 / 4472 = 0.143)
+    first 20 bad steps (game, prev idx -> idx, prev slot -> slot): 531303 26->28 6->8; 531316 29->33 7->7; 531316 37->38 2->4;
+    531354 37->38 8->7; 531354 38->39 7->1; 531356 7->8 3->3; 531356 16->17 8->1; 531356 19->20 3->3; 531398 35->44 8->1;
+    531458 2->3 3->5; 531458 11->15 9->9; 531460 48->55 3->5; 535946 3->4 4->7; 535946 4->5 7->6; 535946 5->6 6->5;
+    535946 6->7 5->8; 535947 43->48 7->9; 535955 3->4 4->11; 535955 4->10 11->6; 535955 11->12 7->5
+    top events by games with a bad step: 2022 WWBA 15U 232 / 1273; 2022 WWBA 17U 183 / 1335; 2023 WWBA 16U 178 / 1325;
+    2022 WWBA 16U 164 / 1186; 2023 WWBA 15U 163 / 1085; 2023 WWBA 17U 151 / 1179; 2023 WWBA Underclass WC 63 / 338;
+    2023 WWBA WC 41 / 236; 2022 WWBA 18U 35 / 236; 2022 WWBA WC 22 / 239
+t3: checked 309737, agree 306894, share 0.99082 (2022 0.98425, 2023 0.99739); games with a disagreement 2079
+    (2022 1700 / 4483 = 0.379, 2023 379 / 4472 = 0.085)
+    first 20 games (checked / agree): 531291 39/37; 531293 38/37; 531294 38/37; 531295 26/25; 531297 49/47; 531298 40/38;
+    531302 50/48; 531304 41/40; 531307 40/38; 531308 38/37; 531311 35/32; 531314 41/40; 531321 37/35; 531323 40/38;
+    531332 36/33; 531335 38/37; 531337 38/37; 531348 52/51; 531354 38/37; 531355 40/38
+    top events: 2022 WWBA 15U 498 / 1273; 2022 WWBA 17U 470 / 1335; 2022 WWBA 16U 455 / 1186; 2023 WWBA 15U 103 / 1085;
+    2023 WWBA 17U 99 / 1179; 2022 WWBA 18U 96 / 236; 2022 WWBA WC 90 / 239; 2023 WWBA 16U 87 / 1325;
+    2022 PG HS Showdown 40 / 84; 2023 WWBA Underclass WC 39 / 338
+passed: true
+```
+
+A3 (from A.json):
+```
+pitches 1863724, with a spot 0.98769 (2022 0.98732, 2023 0.98805); PAs with a result 505503, with a spot 0.98807;
+sides 17910, highest spot <= 8: 0.0007, 9: 0.1808, 10: 0.4939, >= 11: 0.3244, none: 0.0002; under 80%: no
+```
+
+Not run (A1 failed): Part B (B1–B8), the win-table checks and the bundle loader test.
 
 ## 0. Choices this prompt leaves open, fixed before any result was looked at
 
