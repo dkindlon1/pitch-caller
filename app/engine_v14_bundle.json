@@ -1147,7 +1147,7 @@
    }
   }
  },
- "code_commit": "d2bc3efd485f088d74ecbe3586361cb19c564efa",
+ "code_commit": "c50af07e63dbb61d7b7ee73d8645bc350496d9a8",
  "count_groups": {
   "0-0": "first",
   "0-1": "ahead",
@@ -1191,18 +1191,18 @@
  "grades": {
   "center": 5.5,
   "g_ball": {
-   "Change-Up": 0.0,
-   "Curveball": 0.0,
-   "Fastball": 0.01158411919812566,
-   "Slider": 0.0,
-   "other": 0.026624394191074943
+   "Change-Up": 0.09322569621627608,
+   "Curveball": 0.08593550634987476,
+   "Fastball": 0.06974688096651106,
+   "Slider": 0.09770835359505964,
+   "other": 0.06473197051874062
   },
   "g_miss": {
-   "Change-Up": 0.0,
-   "Curveball": 0.08028648376395066,
-   "Fastball": 0.14734348124340305,
-   "Slider": 0.0,
-   "other": 0.13168072313497062
+   "Change-Up": 0.16073466231555325,
+   "Curveball": 0.1671036723428123,
+   "Fastball": 0.16340896465674284,
+   "Slider": 0.1763414043516364,
+   "other": 0.14514553449736603
   }
  },
  "groups": {
@@ -1210,7 +1210,7 @@
   "contact_low": "bottom",
   "eye_high": "top",
   "eye_low": "bottom",
-  "power_high": "top",
+  "power_high": "heart",
   "power_low": "bottom",
   "ratio": {
    "any": [
@@ -1247,7 +1247,7 @@
    ]
   }
  },
- "hash": "da10cea08fcbc819b685c0d015af8a8220674bd467b635070633870003838308",
+ "hash": "4b3248c25b00b708707c22a8a3e6b332ac7b993c31feab8d56b6dcb6b93752e4",
  "inplay_adj": {
   "Change-Up": {
    "chase_away": -0.0588628313606416,

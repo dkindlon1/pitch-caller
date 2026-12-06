@@ -14,6 +14,34 @@ only how many pitchers qualified at each cutoff, not any spread or g value.
 Bundle: `$PITCHIQ_DATA/fits/v14/bundle/bundle_v14.json` (215,155 bytes), copy at `app/engine_v14_bundle.json`,
 built at commit d2bc3ef. Sources of every number: `v14/bundle/SOURCES.md`. Every table: the appendix at the end.
 
+## Bundle rebuild (job 3, Part 0, Dec 5 night)
+
+Two fixes from job 3's prompt (version 4), code commit `c50af07` (build.py only), then the same build in parallel and one
+task at a time. **New hash `4b3248c25b00b708707c22a8a3e6b332ac7b993c31feab8d56b6dcb6b93752e4`** (both runs; 215,234
+bytes); loader test 0 failures; copied to `app/engine_v14_bundle.json`. Nothing else in the bundle moved (B1 A sha256,
+cross-fitted chances and betas are the same as above).
+
+1. **B3 noise term** is now the E-weighted mean of (1 − p)/E, p = the base table's chance of that outcome for his
+   pitches, E-weighted (Σp² / Σp per pitcher-season); it was 1/E. Old → new g:
+
+   | Kind | g_ball old → new | g_miss old → new |
+   |---|---|---|
+   | Fastball | 0.0116 → 0.0697 | 0.147 → 0.1634 |
+   | Curveball | 0 → 0.0859 | 0.080 → 0.1671 |
+   | Slider | 0 → 0.0977 | 0 → 0.1763 |
+   | Change-Up | 0 → 0.0932 | 0 → 0.1607 |
+   | other (all kinds) | 0.0266 → 0.0647 | 0.132 → 0.1451 |
+
+   **No kind's spread is 0 after the fix, so no kind uses the all-kinds value** (only "other", as before). Unfloored
+   spreads, ball / whiff: Fastball 0.0195 / 0.1068, Curveball 0.0295 / 0.1117, Slider 0.0382 / 0.1244, Change-Up
+   0.0348 / 0.1033, all kinds 0.0168 / 0.0843.
+2. **Power groups (contract 2.1a rev 8)**: share of balls in play that went for extra bases (2B, 3B, HR in `hs_pa`
+   results; the same in-play set as `Dinplay`: in play, no bunts, 2022–2023). Top 0.0853 (5,844 of 68,537), **heart
+   0.0973** (9,344 of 95,994), **bottom 0.0702** (8,957 of 127,605). So **`power_high` = heart, `power_low` = bottom**
+   (was top / bottom). The other four names are unchanged (contact and eye: top high, bottom low).
+
+Logs: `$PITCHIQ_DATA/fits/v14/bundle_build_job3.log`, `bundle_build_serial_job3.log`.
+
 ## 2. Part B, one line each
 
 - **B1, base table and pull strength.** Model A on 1,863,724 HS pitches (2022: 923,681; 2023: 940,043), 12 counts × 5
