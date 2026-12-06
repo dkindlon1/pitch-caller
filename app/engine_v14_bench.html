@@ -20766,7 +20766,7 @@
 }
 </script>
 <script>
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 8). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 11). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -20783,7 +20783,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job4 (contract rev 9)';
+var CODE_VERSION = 'engine_v14 job6 (contract rev 11)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -21254,7 +21254,8 @@ function win_context(s, b) {
   var half = s.we_are_home ? 'top' : 'bottom';
   var W = [];
   for (var m = -15; m <= 15; m++) W.push(b.win.E[inn + '|' + half + '|' + m]);
-  return { W: W, lead: s.score_diff };
+  // last / bottom: words for the walk option's reasons (4.4a) only; no value reads them
+  return { W: W, lead: s.score_diff, last: s.inning >= b.win.innings, bottom: !s.we_are_home };
 }
 
 function win_at(ctx, m) { return ctx.W[Math.max(-15, Math.min(15, m)) + 15]; }
@@ -21418,6 +21419,53 @@ function strike_spot(b, a, s, cnt) {
   return null;
 }
 
+// =================================================================================================== 4.4a walk option
+// Information only: worked out after the call, the draw and the runner-up are fixed, and it changes none of them.
+// "Weaker hitter" uses the order contract 4.4a writes out (heart > top > bottom > any). The bundle's expected runs by
+// group (Dpa, D and Dinplay means) give another order, because they mostly measure who bats after the group: see
+// v14/REPORT_job6.md.
+var GROUP_STRENGTH = { heart: 3, top: 2, bottom: 1, any: 0 };
+var WALK_REASONS = {
+  loads: 'Loads the bases: a force at every base',
+  double_play: 'Sets up a double play',
+  weaker: 'Brings up a weaker hitter',
+  third: "Winning (or tying) run is already on third: the walk's runner doesn't matter",
+};
+
+function pct(x) { return (100 * x).toFixed(1) + '%'; }
+
+function walk_option(prep, s, b, lc, vals, bi) {
+  var decided = prep.decided;
+  var walkV = prep.wv.hbp;                                                    // the walk outcome of 3.4 (hbp = walk)
+  var bestV = vals[bi];
+  var margin = decided ? b.settings.close_runs : b.settings.close_runs * prep.win.L;
+  var behind = decided ? walkV - bestV : bestV - walkV;                        // how much worse the walk is (> 0 = worse)
+  if (!(behind <= margin)) return null;                                       // at least the best value minus the close margin
+  var bs = [s.bases.first, s.bases.second, s.bases.third];
+  var w = walk(bs);
+  var ctx = prep.ctx;
+  var reasons = [];
+  if (w.b[0] && w.b[1] && w.b[2] && !(bs[0] && bs[1] && bs[2])) reasons.push(WALK_REASONS.loads);
+  if (s.outs < 2 && !bs[0]) reasons.push(WALK_REASONS.double_play);
+  if (GROUP_STRENGTH[prep.groups.on_deck] < GROUP_STRENGTH[prep.groups.value]) reasons.push(WALK_REASONS.weaker);
+  // the runner on third scores first: he is the winning run when the score is tied and the tying run when we lead by 1
+  if (ctx.last && ctx.bottom && bs[2] && (ctx.lead === 0 || ctx.lead === 1)) reasons.push(WALK_REASONS.third);
+  // the two winning chances for the line (in a decided game the ranking is by runs, so the best call's chance is worked out)
+  var best = lc.calls[bi];
+  var bestWin = bestV;
+  if (decided) {
+    var pc = prep.pcs[best.i];
+    bestWin = call_value(intent_chances(pc, best.intent, prep.cnt, b), pc.kind, best.intent, prep.win, b).value;
+  }
+  var walkWin = prep.win.hbp;
+  return {
+    better_by: decided ? -behind : 100 * (walkV - bestV),                     // winning-chance points (runs in a decided game)
+    reasons: reasons,
+    line: 'Option: walk him. ' + reasons.map(function (r) { return r + '.'; }).join(' ') +
+      (reasons.length ? ' ' : '') + 'Win chance ' + pct(walkWin) + ' if walked vs ' + pct(bestWin) + ' pitching to him.',
+  };
+}
+
 // =================================================================================================== 6.1 reason line
 var INTENT_WORDS = { strike: '', chase_up: ' (chase up)', chase_down: ' (chase down)', chase_away: ' (chase away)' };
 var GROUP_WORDS = { top: 'Top of the order', heart: 'Heart of the order', bottom: 'Bottom of the order', any: 'An unknown hitter' };
@@ -21507,6 +21555,8 @@ function call_v14(situation, b, seed, coachIn) {
   });
   var runnerUp = ru < 0 ? null : { pitch: lc.calls[ru].pitch, intent: lc.calls[ru].intent,
     runs_behind: decided ? vals[ru] - vals[bi] : (vals[bi] - vals[ru]) / prep.win.L };
+  // the walk option (4.4a): after the call, draw and runner-up are fixed; it changes none of them
+  var walkOpt = walk_option(prep, s, b, lc, vals, bi);
   // rules: only when a rule removed the best call
   var rules = [];
   var pre = [];
@@ -21555,6 +21605,7 @@ function call_v14(situation, b, seed, coachIn) {
     call: { pitch: chosen.pitch, kind: a.kind, intent: chosen.intent, spot: spot, spot_source: spotSource },
     draw: { seed: seed, u: u, close: closeOut },
     runner_up: runnerUp,
+    walk_option: walkOpt,
     why: {
       line: line,
       mixed: close.length > 1,

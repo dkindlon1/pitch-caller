@@ -1,5 +1,6 @@
 // V1.4 job 3, Part A: tests for app/engine_v14.js (contract revision 8). Written before the engine.
 // Job 4: contract revision 9 (D keyed by the hitter's lineup group; decided_run_worth 0.01) and test 19 (coach-logic checks).
+// Job 6: contract revision 11 (the walk option, 4.4a): test 19 checks 7 and 10 per Drew's Dec 5 rulings after job 5; test 20.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -896,6 +897,8 @@ test('18 batting groups', () => {
 });
 
 // 19 ------------------------------------------------------------------------------------------------
+// Job 6 (spec rev 13, Drew after job 5): check 7 accepted within the close margin (inplay_adj <= +0.010 runs); check 10 =
+// wherever a walk beats the best call, the result shows the walk option with at least one reason (the list is reported).
 // Job 5 (spec rev 12): check 7 = chase pitches don't get hit harder (inplay_adj <= 0); check 10 reports, and does not
 // check, the last-inning intentional-walk spots (Drew, Dec 5). Nothing else changed.
 // Job 4, Part 5: coach-logic checks (spec 7, rev 11). Checks, not rules: when one fails, the cause is found in the data
@@ -969,15 +972,14 @@ test('19 coach-logic checks', () => {
       }
     }
   }
-  // 7 (Drew, Dec 5, spec rev 12): chase pitches don't get hit harder. For every count and pitch, a chase call's ball in
-  // play is worth no more to the hitter than the strike call's. In the engine's own terms (contract 3.4): the chase
-  // call's in-play term is Dinplay minus inplay_adj x L, the strike call's is Dinplay, so inplay_adj <= 0 for every kind
-  // and chase intent (the same for every count and every pitch of that kind).
+  // 7 (Drew, Dec 5, spec rev 12; accepted after job 5, spec rev 13): no chase pitch is hit meaningfully harder. In the
+  // engine's own terms (contract 3.4): the chase call's in-play term is Dinplay minus inplay_adj x L, the strike call's is
+  // Dinplay, so inplay_adj <= +0.010 runs (the close margin) for every kind and chase intent.
   for (const kn of B.kinds) {
     for (const it of CHASE) {
       n7++;
       const adj = B.inplay_adj[kn][it];
-      check(7, adj <= 0, `${kn} ${it}: inplay_adj ${adj >= 0 ? '+' : ''}${adj.toFixed(4)} runs (a ball in play off this chase call is worth more to the hitter than off the strike call)`);
+      check(7, adj <= B.settings.close_runs, `${kn} ${it}: inplay_adj ${adj >= 0 ? '+' : ''}${adj.toFixed(4)} runs, above the ${B.settings.close_runs}-run close margin (a ball in play off this chase call is hit meaningfully harder)`);
     }
   }
   report(`19.7 inplay_adj (runs): ${B.kinds.map((kn) => kn + ' ' + CHASE.map((it) => it.replace('chase_', '') + ' ' + B.inplay_adj[kn][it].toFixed(4)).join(' ')).join('; ')}`);
@@ -989,9 +991,11 @@ test('19 coach-logic checks', () => {
       game_log: today('Fastball', 'FB', 3, 7).concat(today('Slider', 'SL', 8, 1), today('Changeup', 'CH', 2, 2)) }), B, 1, noCoach());
     report(`19.9 3-1, SL 8 of 9, FB 3 of 10: best ${best(r).pitch} ${best(r).intent}; close: ${closeTxt(r)}`);
     check(9, best(r).pitch === 'Slider', `best is ${best(r).pitch}, not the slider`); }
-  // 10: heart hitter up (3-hole), heart on deck (4-hole), first base open: a walk never beats the best strike call
+  // 10 (Drew after job 5, spec rev 13 / contract rev 11): heart hitter up (3-hole), heart on deck (4-hole), first base
+  // open. The intentional-walk spots are correct baseball, and the engine never calls a walk; wherever the walk beats the
+  // best call, the result shows the walk option (4.4a) with at least one reason. The list of such states is reported.
   let n10 = 0, worst10 = null;
-  const r10 = [];
+  const ahead10 = [];
   for (const c of [cnt(3, 0), cnt(3, 1), cnt(3, 2)]) {
     for (const base of [bs(false, false, false), bs(false, true, false), bs(false, false, true), bs(false, true, true)]) {
       for (let outs = 0; outs <= 2; outs++) {
@@ -1000,28 +1004,28 @@ test('19 coach-logic checks', () => {
             for (let sd = -3; sd <= 3; sd++) {
               if (!home && inn >= 7 && sd < 0) continue;                              // game over
               const s = S({ count: c, outs, bases: base, inning: inn, we_are_home: home, score_diff: sd, hitter: { lineup_slot: 3 }, on_deck: { lineup_slot: 4, opp_grades: {} } });
-              const vals = ['Fastball', 'Curveball', 'Changeup'].map((nm) => E.explain(s, B, nm, 'strike'));
-              const dec = vals[0].decided;
-              const bestStrike = dec ? Math.min(...vals.map((v) => v.value)) : Math.max(...vals.map((v) => v.value));
-              const walk = vals[0].after.ball;                                        // ball four at 3-x = the walk
-              const gain = dec ? bestStrike - walk : walk - bestStrike;               // > 0: the walk is better for us
+              const r = E.call_v14(s, B, 1, noCoach());
+              const dec = r.why.game.decided;
+              const walk = E.explain(s, B, 'Fastball', 'strike').after.ball;          // ball four at 3-x = the walk
+              const bv = best(r).value;                                              // the best legal call
+              const gain = dec ? bv - walk : walk - bv;                               // > 0: the walk is better for us
               const txt = `${c.balls}-${c.strikes}, ${outs} out, bases ${base.first ? 1 : 0}${base.second ? 1 : 0}${base.third ? 1 : 0}, inning ${inn} ${home ? 'home' : 'away'}, diff ${sd}`;
-              // Drew, Dec 5 (spec rev 12): the last-inning intentional-walk spots are correct baseball: bottom of the 7th or
-              // later (we are away), the winning run on third (tie game, runner on third), fewer than two outs, first base
-              // open (every state here has first open). A walk may come out ahead there: reported, not checked.
-              if (!home && inn >= 7 && sd === 0 && base.third && outs < 2) { r10.push({ txt, gain }); continue; }
               n10++;
               if (!worst10 || gain > worst10.gain) worst10 = { gain, txt };
-              check(10, gain <= 0, `walk beats the best strike by ${gain.toExponential(2)} at ${txt}`);
+              if (gain > 0) {
+                const wo = r.walk_option;
+                ahead10.push({ txt, wo });
+                check(10, !!wo && Array.isArray(wo.reasons) && wo.reasons.length >= 1, `walk beats the best call by ${gain.toExponential(2)} at ${txt}, but ${wo ? 'the walk option has no reason' : 'no walk option is shown'}`);
+              }
             }
           }
         }
       }
     }
   }
-  report(`19.10 ${n10} states checked; walk minus best strike, largest: ${worst10.gain.toExponential(3)} (${worst10.txt})`);
-  { const ahead = r10.filter((x) => x.gain > 0);
-    report(`19.10 REPORT last-inning walk spots (Drew's ruling 3; reported, not checked): ${r10.length} states; the walk comes out ahead in ${ahead.length}${ahead.length ? ': ' + ahead.map((x) => `${x.txt} (by ${x.gain.toExponential(2)})`).join('; ') : ''}`); }
+  report(`19.10 ${n10} states; walk minus best call, largest: ${worst10.gain.toExponential(3)} (${worst10.txt})`);
+  report(`19.10 the walk beats the best call in ${ahead10.length} state(s)${ahead10.length ? ':' : ''}`);
+  for (const x of ahead10) report(`19.10   ${x.txt}: better_by ${x.wo ? x.wo.better_by.toFixed(3) : 'n/a'}; reasons: ${x.wo ? x.wo.reasons.join(' | ') : 'none'}`);
   // 11: up 11 in the 7th: decided; close list of 4 or fewer; no chase drawn at 1-1 unless it is also the best by expected runs
   { const s = S({ count: cnt(1, 1), outs: 1, bases: bs(true, false, false), inning: 7, score_diff: 11 });
     const r = E.call_v14(s, B, 1, noCoach());
@@ -1047,7 +1051,87 @@ test('19 coach-logic checks', () => {
     for (const n of Object.keys(byN)) for (const f of byN[n].slice(0, 6)) report(`19 FAILED CHECK ${f}${byN[n].length > 6 && f === byN[n][5] ? ` (+${byN[n].length - 6} more)` : ''}`);
     throw new Error(`coach-logic checks failed: ${Object.keys(byN).map((n) => `${n} (${byN[n].length})`).join(', ')}`);
   }
-  return `12 checks: ${n6} three-ball chase/strike pairs, ${n7} kind x chase-intent in-play adjustments, ${n10} walk states (+${r10.length} reported)`;
+  return `12 checks: ${n6} three-ball chase/strike pairs, ${n7} kind x chase-intent in-play adjustments, ${n10} walk states (${ahead10.length} with the walk ahead, each showing the walk option)`;
+});
+
+// 20 ------------------------------------------------------------------------------------------------
+// Job 6 (contract rev 11, 4.4a): the walk option. Shown when putting the hitter on is worth at least the best call minus
+// the close margin; information only, never the call.
+test('20 the walk option', () => {
+  const P = (name, kind, sg, cg) => ({ name, kind, shape: null, velo: null, strike_grade: sg, confidence_grade: cg });
+  // the set-up of test 19's check 10: heart hitter up (3-hole), heart on deck (4-hole), job 3's default arsenal and log
+  const lg = (name, kind, result) => ({ pitcher_id: 'p1', hitter_id: 'h-earlier', pitch: name, kind, result, source: 'engine', shaken_off: [] });
+  const today = (name, kind, strikes, balls) => {
+    const out = [];
+    for (let i = 0; i < strikes; i++) out.push(lg(name, kind, ['called', 'foul', 'whiff', 'inplay'][i % 4]));
+    for (let i = 0; i < balls; i++) out.push(lg(name, kind, 'ball'));
+    return out;
+  };
+  const S = (o) => Object.assign({
+    count: { balls: 0, strikes: 0 }, outs: 0, bases: { first: false, second: false, third: false }, inning: 3, we_are_home: true, score_diff: 0,
+    hitter: { id: 'h1', hand: 'R', lineup_slot: 3, opp_grades: { contact: null, power: null, eye: null }, history: null,
+      taps: { late_fastball: false, out_front_offspeed: false, crowds_plate: false } },
+    on_deck: { lineup_slot: 4, opp_grades: { contact: null, power: null, eye: null } },
+    pitcher: { id: 'p1', hand: 'R', arsenal: [P('Fastball', 'FB', 6, 5), P('Curveball', 'CB', 5, 6), P('Changeup', 'CH', 5, 5)], history: null },
+    game_log: today('Fastball', 'FB', 9, 6).concat(today('Curveball', 'CB', 3, 3), today('Changeup', 'CH', 2, 2)),
+    shaken_off_now: [],
+  }, o);
+  const bestLegal = (r) => r.values.filter((v) => v.legal).reduce((a, v) => ((r.why.game.decided ? v.value < a.value : v.value > a.value) ? v : a));
+  const LINE = /Win chance (\d+\.\d)% if walked vs (\d+\.\d)% pitching to him\./;
+  const lineOk = (wo) => LINE.test(wo.line) && wo.reasons.length >= 1 && wo.reasons.every((x) => wo.line.includes(x));
+  const msgs = [];
+  const shown = [];
+  // 1-2: the two last-inning spots from job 5
+  const spot = (n, label, s, mustReason) => {
+    const r = E.call_v14(s, B, 1, noCoach());
+    const wo = r.walk_option;
+    assert(wo, `20.${n} ${label}: no walk option`);
+    assert(wo.reasons.some((x) => x.startsWith(mustReason)), `20.${n} ${label}: reasons ${JSON.stringify(wo.reasons)} lack "${mustReason}"`);
+    // the two win chances in the line are the walk's and the best call's (contract 3.4 walk outcome; 4.2 best)
+    const x = E.explain(s, B, 'Fastball', 'strike');
+    const m = LINE.exec(wo.line);
+    assert(m && m[1] === (100 * x.after.hbp).toFixed(1) && m[2] === (100 * bestLegal(r).value).toFixed(1), `20.${n} win chances in the line: "${wo.line}"`);
+    assert(Math.abs(wo.better_by - 100 * (x.after.hbp - bestLegal(r).value)) < 1e-12, `20.${n} better_by ${wo.better_by}`);
+    shown.push(wo);
+    report(`20.${n} ${label}: call ${r.call.pitch} ${r.call.intent}; better_by ${wo.better_by.toFixed(3)} points; "${wo.line}"`);
+  };
+  spot(1, 'bottom 7th, away, tie, runner on 3rd, 0 out, 3-0', S({ count: { balls: 3, strikes: 0 }, bases: { first: false, second: false, third: true }, inning: 7, we_are_home: false, score_diff: 0 }), 'Winning (or tying) run is already on third');
+  spot(2, 'bottom 7th, away, up 1, runners on 2nd and 3rd, 0 out, 3-0', S({ count: { balls: 3, strikes: 0 }, bases: { first: false, second: true, third: true }, inning: 7, we_are_home: false, score_diff: 1 }), 'Loads the bases');
+  // 3: 3rd inning, tie, nobody on, 0-0: no walk option
+  { const r = E.call_v14(S({}), B, 1, noCoach());
+    assert(r.walk_option === null, `20.3 3rd inning, tie, nobody on, 0-0: walk option ${JSON.stringify(r.walk_option)}`); }
+  // 4: the walk option never changes call, draw or runner_up. A test-only copy of the engine with the option switched off.
+  const src = fs.readFileSync(ENGINE_PATH, 'utf8');
+  const ON = 'var walkOpt = walk_option(prep, s, b, lc, vals, bi);';
+  assert(src.split(ON).length === 2, 'test-only copy: the walk option line was not found exactly once');
+  const mod = { exports: {} };
+  new Function('module', 'exports', src.replace(ON, 'var walkOpt = null;'))(mod, mod.exports);
+  const Eoff = mod.exports, Boff = Eoff.load_bundle(BTEXT);
+  const r = rngFrom(20261205);                                     // test 1's 20,000 random situations
+  let compared = 0, withOpt = 0, decidedOpt = 0;
+  const reasonCount = {};
+  for (let i = 0; i < 20000; i++) {
+    const { s, coach, seed } = randomSituation(r);
+    if (gameOver(s)) continue;
+    if (coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(cnt(s)) && !(coach.pitch_around && !s.bases.first)) continue;
+    const on = E.call_v14(s, B, seed, coach), off = Eoff.call_v14(s, Boff, seed, coach);
+    assert(off.walk_option === null, 'test-only copy still shows a walk option');
+    for (const k of ['call', 'draw', 'runner_up', 'values']) assert(JSON.stringify(on[k]) === JSON.stringify(off[k]), `the walk option changed ${k} (case ${i})`);
+    compared++;
+    if (on.walk_option) {
+      withOpt++;
+      if (on.why.game.decided) decidedOpt++;
+      shown.push(on.walk_option);
+      for (const x of on.walk_option.reasons) reasonCount[x] = (reasonCount[x] || 0) + 1;
+      if (!on.walk_option.reasons.length) reasonCount['(no reason)'] = (reasonCount['(no reason)'] || 0) + 1;
+    }
+  }
+  report(`20.4 ${compared} situations compared; call, draw, runner_up and values identical with the option off. Walk option shown in ${withOpt} (${decidedOpt} in decided games); reasons: ${Object.keys(reasonCount).map((k) => `${k.split(':')[0]} ${reasonCount[k]}`).join('; ') || 'none'}`);
+  // 5: every line names both win chances and at least one reason
+  const bad = shown.filter((wo) => !lineOk(wo));
+  assert(bad.length === 0, `${bad.length} of ${shown.length} walk-option lines lack both win chances or a reason, e.g. "${bad.length ? bad[0].line : ''}"`);
+  msgs.push(`2 spots shown, 3rd-inning 0-0 absent, ${compared} compared, ${withOpt} with the option, ${shown.length} lines checked`);
+  return msgs.join('; ');
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
