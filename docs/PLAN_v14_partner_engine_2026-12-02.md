@@ -1,7 +1,7 @@
 # V1.4 plan
 
-**Status: DRAFT, revision 8 (Dec 5, 2026, evening).** It follows `SPEC_v14_frozen_standard_2026-12-02.md` revision 8 and
-`SPEC_v14_output_contract.md` revision 6. Where they differ, the spec and Drew's most recent ruling win.
+**Status: DRAFT, revision 8 (Dec 5, 2026, evening).** It follows `SPEC_v14_frozen_standard_2026-12-02.md` revision 9 and
+`SPEC_v14_output_contract.md` revision 7. Where they differ, the spec and Drew's most recent ruling win.
 
 **Direction (Drew, Dec 3):** build around the research and the theory first, then blend the data in. Best pitch for the
 pitch, the at-bat and the game. Not predictable. Keep it simple. HS / travel only. Nothing ships without his go.
@@ -16,7 +16,9 @@ Each step has one prompt, checked by a fresh reviewer before Drew runs it. Heavy
 hitters, Drew's calls). `SPEC_v14_output_contract.md` revision 6.
 *Exit:* Drew has read the coach-facing parts (sections 2.2, 4.1, 4.3, 6.1).
 
-**3. Job 2: data checks, then the bundle** (`PROMPT_v14_desktop_job2_2026-12-05.md`). It first commits the
+**3. Job 2: data checks, then the bundle. Data checks ran Dec 5:** A2 passed; A3 98.8% of pitches have a lineup spot;
+A1 failed only the fastball-speed bar (101 of 102 big changes were gains). Drew ruled (Dec 5, 19:10) that the speed
+measure counts only drops of more than 8 mph (1 of 2,935), so A1 passes; no pitcher is removed. Part B runs next. (`PROMPT_v14_desktop_job2_2026-12-05.md`). It first commits the
 current spec, contract and plan into the repository's `docs/`, because the copies there are old. Checks that one player id is
 one person and that at-bats are in game order (both gates), and reports lineup-spot coverage; if the gates pass, builds the engine's data file from HS 2022–2023 plus
 borrowed pro tables. *Exit:* both checks pass and the bundle loads with its hash.

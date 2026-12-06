@@ -1,7 +1,7 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 6 (Dec 5, 2026, evening). Not frozen. Nothing built from it.** It goes with
-`SPEC_v14_frozen_standard_2026-12-02.md` **revision 8** and the job 1 result (spec 7a). This contract is the detailed
+**Status: DRAFT, revision 7 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
+`SPEC_v14_frozen_standard_2026-12-02.md` **revision 9** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
 the spec and Drew's most recent ruling win. Revision 6 adds what Drew asked for on Dec 5: the value is the chance of
 winning the game, and the engine knows the hitter's lineup spot, his opponent-database grades, his past results, and who
@@ -261,6 +261,8 @@ In and away are relative to the hitter, everywhere.
                  E: { "<inning>|<top|bottom>|<lead>": chance } },   // fielding team's winning chance when that half ends with that lead (-15..15; innings 1..13)
   groups:      { ratio: { "<group>": [6] },                        // hitter O/E by batting group against the base table (any = all 1)
                  contact_high, contact_low, eye_high, eye_low, power_high, power_low },   // each a group name
+  spots:       { "<app kind>|<count group>|<same|opp>": { up: [gain, se], down: [gain, se], in: [gain, se], away: [gain, se] } },
+               // borrowed, Single-A; gain in runs over "anywhere in the zone" (positive = better for us), se = its standard error
   settings:    { close_runs: 0.010, spot_margin_runs: 0.010, spot_min_se: 2, shake_off_pitches: 10, today_pseudo: 4,
                  decided_run_worth: 0.0001, slot_groups: { top: [1, 2], heart: [3, 4, 5], bottom: "6+" } }
 }
@@ -306,6 +308,7 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 5 night (revision 7):** the `spots` field, dropped by mistake in revision 6, is back in section 5 (job 2 found the gap).
 - **Dec 5 night (revision 6, after a second fresh review):** grades are the app's 1–5 contact / power / eye (3 = not
   graded); value tables simplified to D by count, outs and bases, Dpa by the group coming up, Dinplay by the hitter's
   value group; chase ratios against all pitches; wild-pitch chance per chase-down pitch; decided games rank by expected
