@@ -1,11 +1,11 @@
 # V1.4 standard: a blend of pitching logic and data
 
-**Status: DRAFT, revision 10 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
+**Status: DRAFT, revision 11 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
 the contract needs. One fresh reviewer checked it with the contract and the job 2 and job 3 prompts on Dec 5; its findings
 are applied. The fixed text has not been re-reviewed. Decisions marked *proposed* were made by the planner on Drew's
 instruction (Dec 3, 23:38: "I gave you a direction and goals so do it"; Dec 5: "yes do all of that"); Drew can overrule any of them.
 
-The output contract (`SPEC_v14_output_contract.md`, revision 8) is the detailed version of sections 2 to 5. The old
+The output contract (`SPEC_v14_output_contract.md`, revision 9) is the detailed version of sections 2 to 5. The old
 core4 prompt is out of date and is not used.
 
 ## 1. The goal (Drew, Dec 3)
@@ -39,7 +39,7 @@ as it grows. Thin evidence is pulled gradually; there is no cutoff.
   eye used; power moves what his ball in play is worth); his own logged record against us takes over as it grows.
 - **The on-deck hitter:** his group changes what the situation is worth once this at-bat ends, so walking a dangerous
   hitter costs less with the 9-hole hitter up next. The coach's pitch-around button stays as the override.
-- **A decided game** (one run moves the winning chance by less than 0.0001) ranks pitches by expected runs instead, so a
+- **A decided game** (one run moves the winning chance by less than 1 point) ranks pitches by expected runs instead, so a
   blowout doesn't turn into random calls (*proposed*).
 - *Proposed:* the **strike grade** sets where his ball rate with that pitch starts, and the **confidence grade** sets where
   his swing-and-miss rate starts. One grade point = half the real spread between HS pitchers with that pitch, measured in
@@ -137,6 +137,10 @@ One engine, written once in JavaScript (`app/engine_v14.js`). Desktop tests run 
 - Tests are written before the engine. Each job prompt is checked by a fresh reviewer before Drew runs it.
 - 2026 stays sealed. 2024 and 2025 HS have been looked at before; 2024 is used once more, in plan step 5.
 - Old-game replays cannot prove the engine is better and are not used as proof.
+- **Coach-logic checks (Drew, Dec 5: "the number one thing is logic and how a pitching coach thinks"):** a fixed set of
+  situations where any good pitching coach knows the answer (for example, never a chase pitch at 3-2 with the bases loaded
+  in a close game). They are checks, not rules: when one fails, the cause is found and fixed in the data or math, or
+  reported to Drew. A rule is never added to force the answer.
 - What can show it: logged games with logged odds (2.6), over many games.
 - The product says "not yet shown to beat a coach's calling" until the logs show it.
 - Drew's blind set (alone, 26 of 40) is reported as a check that he agrees with the calls.
@@ -167,7 +171,7 @@ Source: `v14/REPORT_job1.md` (commit 1f955f3), read by the planner on Dec 5.
 Research size worth 5,000 pitches; "held up" = same direction and at least half the size; close = within 0.010 runs; a
 spot needs more than 0.010 runs and 2 standard errors; grade 5.5 = average, one point = half the real spread; today blended
 with 4 average pitches; a shake-off counts as one non-strike for 10 pitches; chase = within 1 ft above or beside the zone, or anywhere below it, in pro
-data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+; the grade-to-group pairing (contract 2.1a); a decided game below 0.0001 per run;
+data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+; the grade-to-group pairing (contract 2.1a); a decided game below 1 point of winning chance per run;
 7-inning games with plain extras; thin cells pulled with 50 plate appearances (run tables) or 300 pseudo-pitches (pro tables); job 2's data-check bars.
 
 ## 9. Known limits
@@ -179,13 +183,15 @@ data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+
 - Pitchers choose pitches for reasons the data does not record, so every measured size carries that bias.
 - The win table assumes two average HS teams; it does not know your team or theirs beyond the batting groups. HS
   extra-inning rules (runner on second) and run rules are not in it.
-- The on-deck hitter is known only by his group and matters only once this at-bat ends; while the at-bat goes on, the
-  worth of each count is the HS average. The hitter after the on-deck hitter is treated as average.
+- The on-deck hitter is known only by his group and matters once this at-bat ends; while the at-bat goes on, the worth
+  of each count uses this hitter's lineup group. The hitter after the on-deck hitter is treated as average.
 - Many HS showcase games end early on a time limit; the win table assumes a full 7 innings.
 - Nothing here can prove an edge before games are logged.
 
 ## Change log
 - Dec 3, revisions 1–6: see project history.
+- **Dec 5 night (revision 11, after job 3's read-through):** coach-logic checks added to section 7; decided game = a run worth
+  less than 1 point of winning chance; counts valued with this hitter at the plate.
 - **Dec 5 night (revision 10):** the contract is revision 8 (power groups by extra-base hits); job 3 starts with a short
   bundle rebuild that also corrects the grade-slope noise formula.
 - **Dec 5 night (revision 9):** run-table smoothing written as 50 plate appearances, matching job 2 (job 2 found the mismatch).

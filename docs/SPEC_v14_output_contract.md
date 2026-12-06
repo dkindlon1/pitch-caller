@@ -1,7 +1,7 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 8 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
-`SPEC_v14_frozen_standard_2026-12-02.md` **revision 10** and the job 1 result (spec 7a). This contract is the detailed
+**Status: DRAFT, revision 9 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
+`SPEC_v14_frozen_standard_2026-12-02.md` **revision 11** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
 the spec and Drew's most recent ruling win. Revision 6 adds what Drew asked for on Dec 5: the value is the chance of
 winning the game, and the engine knows the hitter's lineup spot, his opponent-database grades, his past results, and who
@@ -20,8 +20,8 @@ value tables. The fixed text has not been re-reviewed. **Higher is better.**
 - **Close** = a legal call whose value is within 0.010 × L of the best legal call (the same as 0.010 runs at this moment).
 - **Batting group** = where a hitter plays like he bats: `top` (spots 1–2), `heart` (3–5), `bottom` (6 and later),
   or `any` (unknown).
-- **Decided game** = one run changes our winning chance by less than 0.0001. Then the engine ranks by expected runs
-  instead (3.4).
+- **Decided game** = one run changes our winning chance by less than 1 point (0.01): the game is out of reach either
+  way. Then the engine ranks by expected runs instead (3.4), like a coach who just pitches for outs.
 - **Bundle** = the one data file the engine reads (section 5), built on the desktop in Python. The engine is JavaScript.
 - **Borrowed** = the number comes from pro data or research, not HS data. The coach screen labels it.
 - **Outcome order, everywhere** (the same as job 1's code `v14/job1/run.py: OUTC`): `ball, hbp, called, whiff, foul, inplay`.
@@ -160,7 +160,8 @@ For pitch *p* (HS kind *t*), intent *i*, count *c*. "Rescale" = divide the six n
 HS data, in three small tables, and a win table: the fielding team's winning chance when a half-inning ends with a given
 lead. `WE = sum over r of P(r more runs) × win table(inning, half, our lead − r)`. Leads are held to −15…+15 and innings
 above 13 use 13.
-- `D[count | outs | bases]`: while this at-bat goes on (every hitter, every on-deck hitter);
+- `D[count | outs | bases | lineup group of this hitter]`: while this at-bat goes on, valued with **this** hitter at the
+  plate (so continuing the at-bat and walking him are compared fairly);
 - `Dpa[outs | bases | group of the hitter coming up]`: once this at-bat has ended. **The hitter coming up is the on-deck
   hitter**, so this is where he matters: walk this man and the 9-hole hitter bats next;
 - `Dinplay[outs | bases | value group of this hitter]`: for a ball in play, including runs scored on it. His power grade
@@ -182,7 +183,7 @@ A missing group is `any`.
 `value = sum over o of chance(o) × WE(after o)`. **Higher is better.**
 
 **One run's worth, L** = `WE(now, our lead) − WE(now, our lead − 1)`, using `D` at the current situation.
-**Decided game (proposed):** if L < 0.0001, every call is ranked instead by expected runs allowed in the rest of the
+**Decided game (proposed):** if L < 0.01, every call is ranked instead by expected runs allowed in the rest of the
 half-inning (the same three tables, means instead of the win table; lower is better) with the 0.010-run close rule,
 and the result says `decided: true`. This keeps sensible pitch choices in a blowout instead of drawing at random.
 
@@ -254,7 +255,7 @@ In and away are relative to the hitter, everywhere.
   chase:       { "<kind>": { "<chase intent>": { "<count group>": [6 ratios] } } },   // borrowed, Single-A
   inplay_adj:  { "<kind>": { "<chase intent>": runs } },                              // borrowed, Single-A
   wp:          { "<kind>": p },                                                        // borrowed (MLB), per chase_down pitch with a runner on
-  runs:        { D: { "<b>-<s>|<outs>|<bases>": [11 chances, 0..10+ runs] },          // HS 2022 + 2023, per-pitch states
+  runs:        { D: { "<b>-<s>|<outs>|<bases>|<lineup group of this hitter>": [11 chances, 0..10+ runs] },   // HS 2022 + 2023, per-pitch states
                  Dpa: { "<outs>|<bases>|<group of hitter coming up>": [11] },
                  Dinplay: { "<outs>|<bases>|<value group of this hitter>": [11] } },
   win:         { innings: 7, extras_runner: false,
@@ -264,7 +265,7 @@ In and away are relative to the hitter, everywhere.
   spots:       { "<app kind>|<count group>|<same|opp>": { up: [gain, se], down: [gain, se], in: [gain, se], away: [gain, se] } },
                // borrowed, Single-A; gain in runs over "anywhere in the zone" (positive = better for us), se = its standard error
   settings:    { close_runs: 0.010, spot_margin_runs: 0.010, spot_min_se: 2, shake_off_pitches: 10, today_pseudo: 4,
-                 decided_run_worth: 0.0001, slot_groups: { top: [1, 2], heart: [3, 4, 5], bottom: "6+" } }
+                 decided_run_worth: 0.01, slot_groups: { top: [1, 2], heart: [3, 4, 5], bottom: "6+" } }
 }
 ```
 `<bases>` is three characters, first/second/third, `1` or `0` (for example `101`). Every number the engine uses is in
@@ -308,6 +309,8 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 5 night (revision 9, after job 3's read-through):** `D` is keyed by this hitter's lineup group, so a walk is no
+  longer compared against an average hitter; a decided game is one where a run is worth less than 1 point of winning chance.
 - **Dec 5 night (revision 8):** power groups judged by extra-base hits per ball in play (job 2's runs-based choice picked
   1–2 hitters because the heart of the order bats after them).
 - **Dec 5 night (revision 7):** the `spots` field, dropped by mistake in revision 6, is back in section 5 (job 2 found the gap).
