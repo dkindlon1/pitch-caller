@@ -1,11 +1,11 @@
 # V1.4 standard: a blend of pitching logic and data
 
-**Status: DRAFT, revision 12 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
+**Status: DRAFT, revision 13 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
 the contract needs. One fresh reviewer checked it with the contract and the job 2 and job 3 prompts on Dec 5; its findings
 are applied. The fixed text has not been re-reviewed. Decisions marked *proposed* were made by the planner on Drew's
 instruction (Dec 3, 23:38: "I gave you a direction and goals so do it"; Dec 5: "yes do all of that"); Drew can overrule any of them.
 
-The output contract (`SPEC_v14_output_contract.md`, revision 10) is the detailed version of sections 2 to 5. The old
+The output contract (`SPEC_v14_output_contract.md`, revision 11) is the detailed version of sections 2 to 5. The old
 core4 prompt is out of date and is not used.
 
 ## 1. The goal (Drew, Dec 3)
@@ -39,6 +39,9 @@ as it grows. Thin evidence is pulled gradually; there is no cutoff.
   eye used; power moves what his ball in play is worth); his own logged record against us takes over as it grows.
 - **The on-deck hitter:** his group changes what the situation is worth once this at-bat ends, so walking a dangerous
   hitter costs less with the 9-hole hitter up next. The coach's pitch-around button stays as the override.
+- **The walk option (Drew, Dec 5):** when putting the hitter on is worth as much as the best pitch, the screen shows "walk
+  him" as an option with the reason (for example, loads the bases for a force at every base). The engine never calls it;
+  the coach decides, like pitch-around.
 - **A decided game** (one run moves the winning chance by less than 1 point) ranks pitches by expected runs instead, so a
   blowout doesn't turn into random calls (*proposed*).
 - *Proposed:* the **strike grade** sets where his ball rate with that pitch starts, and the **confidence grade** sets where
@@ -192,6 +195,8 @@ data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+
 
 ## Change log
 - Dec 3, revisions 1–6: see project history.
+- **Dec 5 night (revision 13, Drew after job 5):** check 7 accepted (low pitches put in play cost 0.003–0.006 runs, under the
+  close margin); intentional-walk spots count as correct, shown to the coach as a walk option with its reasons.
 - **Dec 5 night (revision 12):** chase calls judged as aimed with normal misses; coach-logic check 7 is "chase pitches don't
   get hit harder"; the last-inning intentional-walk spots count as correct (Drew).
 - **Dec 5 night (revision 11, after job 3's read-through):** coach-logic checks added to section 7; decided game = a run worth

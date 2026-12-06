@@ -1,7 +1,7 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 10 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
-`SPEC_v14_frozen_standard_2026-12-02.md` **revision 12** and the job 1 result (spec 7a). This contract is the detailed
+**Status: DRAFT, revision 11 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
+`SPEC_v14_frozen_standard_2026-12-02.md` **revision 13** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
 the spec and Drew's most recent ruling win. Revision 6 adds what Drew asked for on Dec 5: the value is the chance of
 winning the game, and the engine knows the hitter's lineup spot, his opponent-database grades, his past results, and who
@@ -233,6 +233,23 @@ After the call is picked, for intent `strike` only, never at 2-0, 3-0 or 3-1, an
 ### 4.4 The spot for a chase call
 The intent names it (`chase_up`, `chase_down`, `chase_away`).
 
+### 4.4a The walk option (Drew, Dec 5)
+The engine never calls an intentional walk; walking a hitter stays the coach's choice, like pitch-around. But it works out
+the value of putting him on (the walk outcome in 3.4: forced runners move up, then `Dpa` with the on-deck hitter up). If
+that value is **at least the best call's value minus the close margin** (0.010 × L, or 0.010 runs in a decided game), the
+result carries `walk_option`, shown to the coach as an option with its reason:
+- `better_by`: the walk's value minus the best call's (winning-chance points; negative = slightly worse but close);
+- `reasons`: every one that applies, in this order:
+  - "Loads the bases: a force at every base" (the walk fills the bases);
+  - "Sets up a double play" (fewer than two outs and first base was open);
+  - "Brings up a weaker hitter" (the on-deck group is lower than this hitter's: heart > top > bottom > any, by the
+    bundle's expected runs for each group);
+  - "Winning (or tying) run is already on third: the walk's runner doesn't matter" (last inning or later, we are in the
+    field in the bottom half, and the runner on third is the winning or tying run);
+- `line`: one plain sentence, for example "Option: walk him. Loads the bases for a force at every base. Win chance 61.2%
+  if walked vs 61.1% pitching to him."
+It never changes `call`.
+
 ### 4.5 Coach taps (notes only)
 `late_fastball`, `out_front_offspeed` and `crowds_plate` move no number (spec 7a). When set, the result carries a short
 note, for example "Late on the fastball: staying hard is reasonable."
@@ -289,6 +306,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
             spot: location | null, spot_source: "pro data" | "coach" | null },
   draw:   { seed, u, close: [ { pitch, intent, value, weight } ] },
   runner_up: { pitch, intent, runs_behind } | null,       // the best legal call with a different pitch
+  walk_option: { better_by, reasons: [text], line } | null,   // 4.4a; information only, never the call
   why: {
     line: text,
     mixed: bool,
@@ -319,6 +337,9 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 5 night (revision 11, Drew after job 5):** the walk option (4.4a): shown with its reasons when putting the hitter on
+  is as good as the best pitch; never the call. Coach check 7 accepted within the close margin; the last-inning
+  intentional-walk spots, including the winning run on second with the tying run on third, count as correct.
 - **Dec 5 night (revision 10, Drew's answers after job 4):** chase and spot numbers come from pitches **aimed** at a point
   with a pitcher's normal misses, not from where pitches landed; a chase pitch is meant to miss the zone; a high fastball
   for a strike stays a strike call with spot `up`.
