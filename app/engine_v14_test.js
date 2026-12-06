@@ -1,4 +1,5 @@
 // V1.4 job 3, Part A: tests for app/engine_v14.js (contract revision 8). Written before the engine.
+// Job 4: contract revision 9 (D keyed by the hitter's lineup group; decided_run_worth 0.01) and test 19 (coach-logic checks).
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -529,7 +530,7 @@ test('9 grades are the starting point', () => {
 // 10 ------------------------------------------------------------------------------------------------
 test('10 winning chance is worked out as written', () => {
   const H = hand(B);
-  const D = B.runs.D, Dpa = B.runs.Dpa;
+  const D = B.runs.D, Dpa = B.runs.Dpa;   // job 4: D keys carry the hitter's lineup group (contract 3.4 rev 9); this hitter has no slot = any
   const msgs = [];
   // a) walk with the bases loaded, 7th, tied, we are away (we pitch the bottom): a walk-off loss
   let s = sit({ count: { balls: 3, strikes: 1 }, outs: 1, bases: { first: true, second: true, third: true }, inning: 7, we_are_home: false, score_diff: 0 });
@@ -545,29 +546,29 @@ test('10 winning chance is worked out as written', () => {
   // c) a foul with two strikes: the same count
   s = sit({ count: { balls: 2, strikes: 2 }, outs: 1, bases: { first: true, second: false, third: false }, inning: 4, we_are_home: false, score_diff: -1 });
   x = E.explain(s, B, 'Slider', 'strike');
-  want = H.we(D['2-2|1|100'], 4, 'bottom', -1);
+  want = H.we(D['2-2|1|100|any'], 4, 'bottom', -1);
   assert(Math.abs(x.after.foul - want) < 1e-15, `foul with two strikes ${x.after.foul} vs ${want}`);
   // d) the piece-11 mix for chase_down with a runner on third
   s = sit({ count: { balls: 1, strikes: 1 }, outs: 1, bases: { first: false, second: false, third: true }, inning: 6, we_are_home: true, score_diff: 0 });
   x = E.explain(s, B, 'Slider', 'chase_down');
   const P = x.chances;
   const p = Math.min(B.wp.Slider, P[0]);
-  const normal = H.we(D['2-1|1|001'], 6, 'top', 0), adv = H.we(D['2-1|1|000'], 6, 'top', -1);
-  const Lh = H.we(D['1-1|1|001'], 6, 'top', 0) - H.we(D['1-1|1|001'], 6, 'top', -1);
+  const normal = H.we(D['2-1|1|001|any'], 6, 'top', 0), adv = H.we(D['2-1|1|000|any'], 6, 'top', -1);
+  const Lh = H.we(D['1-1|1|001|any'], 6, 'top', 0) - H.we(D['1-1|1|001|any'], 6, 'top', -1);
   const ip = H.we(B.runs.Dinplay['1|001|any'], 6, 'top', 0) - B.inplay_adj.Slider.chase_down * Lh;
-  const vals = { ball: (P[0] - p) * normal + p * adv, hbp: H.we(Dpa['1|101|any'], 6, 'top', 0), called: H.we(D['1-2|1|001'], 6, 'top', 0),
-    whiff: H.we(D['1-2|1|001'], 6, 'top', 0), foul: H.we(D['1-2|1|001'], 6, 'top', 0), inplay: ip };
+  const vals = { ball: (P[0] - p) * normal + p * adv, hbp: H.we(Dpa['1|101|any'], 6, 'top', 0), called: H.we(D['1-2|1|001|any'], 6, 'top', 0),
+    whiff: H.we(D['1-2|1|001|any'], 6, 'top', 0), foul: H.we(D['1-2|1|001|any'], 6, 'top', 0), inplay: ip };
   want = P[0] * 0 + vals.ball + P[1] * vals.hbp + P[2] * vals.called + P[3] * vals.whiff + P[4] * vals.foul + P[5] * vals.inplay;
   assert(Math.abs(x.value - want) < 1e-14, `chase_down value ${x.value} vs hand ${want}`);
   assert(Math.abs(x.run_worth - Lh) < 1e-15, `L ${x.run_worth} vs ${Lh}`);
   // e) L: tie game in the 7th versus up 10 in the 3rd
   const Ltie = E.explain(sit({ inning: 7, we_are_home: true, score_diff: 0 }), B, 'Fastball', 'strike').run_worth;
   const Lup = E.explain(sit({ inning: 3, we_are_home: true, score_diff: 10 }), B, 'Fastball', 'strike').run_worth;
-  const LtieH = H.we(D['0-0|0|000'], 7, 'top', 0) - H.we(D['0-0|0|000'], 7, 'top', -1);
+  const LtieH = H.we(D['0-0|0|000|any'], 7, 'top', 0) - H.we(D['0-0|0|000|any'], 7, 'top', -1);
   assert(Math.abs(Ltie - LtieH) < 1e-15, 'L in a tie game not as written');
   assert(Lup < Ltie / 10, `L up 10 in the 3rd (${Lup}) not much smaller than tied in the 7th (${Ltie})`);
   msgs.push(`L tied 7th ${Ltie.toFixed(4)}, up 10 in 3rd ${Lup.toExponential(2)}`);
-  // f) a decided game: L below 0.0001 -> ranked by expected runs, and the result says so
+  // f) a decided game: L below decided_run_worth (0.01 since job 4) -> ranked by expected runs, and the result says so
   // Fix (job 3, Part B): the first version searched the 5th only; this win table first reaches L < 0.0001 late in the
   // game, so the search runs over innings 5-7 (both halves) and leads 6-15. What is checked is unchanged.
   let ds = null;
@@ -576,7 +577,7 @@ test('10 winning chance is worked out as written', () => {
       for (let lead = 6; lead <= 15 && !ds; lead++) {
         const half = home ? 'top' : 'bottom';
         const c = sit({ inning: inn, we_are_home: home, score_diff: lead });
-        const L = H.we(D['0-0|0|000'], inn, half, lead) - H.we(D['0-0|0|000'], inn, half, lead - 1);
+        const L = H.we(D['0-0|0|000|any'], inn, half, lead) - H.we(D['0-0|0|000|any'], inn, half, lead - 1);
         if (L < B.settings.decided_run_worth) ds = c;
       }
     }
@@ -586,8 +587,8 @@ test('10 winning chance is worked out as written', () => {
   assert(dres.why.game.decided === true && /decided/i.test(dres.why.line + ' ' + dres.why.notes.join(' ')), 'decided game not reported');
   const dx = E.explain(ds, B, 'Fastball', 'strike');
   assert(dx.decided === true, 'explain does not say decided');
-  const er = { ball: H.mean(D['1-0|0|000']), hbp: H.mean(Dpa['0|100|any']), called: H.mean(D['0-1|0|000']), whiff: H.mean(D['0-1|0|000']),
-    foul: H.mean(D['0-1|0|000']), inplay: H.mean(B.runs.Dinplay['0|000|any']) };
+  const er = { ball: H.mean(D['1-0|0|000|any']), hbp: H.mean(Dpa['0|100|any']), called: H.mean(D['0-1|0|000|any']), whiff: H.mean(D['0-1|0|000|any']),
+    foul: H.mean(D['0-1|0|000|any']), inplay: H.mean(B.runs.Dinplay['0|000|any']) };
   want = OUTC.reduce((a, o, i) => a + dx.chances[i] * er[o], 0);
   assert(Math.abs(dx.value - want) < 1e-14, `decided value ${dx.value} is not expected runs ${want}`);
   const legal = dres.values.filter((v) => v.legal);
@@ -767,7 +768,7 @@ test('16 value pieces: chase in-play adjustment and wild-pitch cost', () => {
   for (const it of CHASE) {
     const s = sit({ count: { balls: 0, strikes: 1 }, outs: 2, inning: 3, we_are_home: false, score_diff: 2, hitter: Object.assign(baseSituation().hitter, { lineup_slot: 4 }) });
     const x = E.explain(s, B, 'Changeup', it);
-    const L = H.we(D['0-1|2|000'], 3, 'bottom', 2) - H.we(D['0-1|2|000'], 3, 'bottom', 1);
+    const L = H.we(D['0-1|2|000|heart'], 3, 'bottom', 2) - H.we(D['0-1|2|000|heart'], 3, 'bottom', 1);   // job 4: D keyed by his lineup group (contract 3.4 rev 9)
     const want = H.we(Di['2|000|heart'], 3, 'bottom', 2) - B.inplay_adj['Change-Up'][it] * L;   // slot 4 = heart
     assert(Math.abs(x.after.inplay - want) < 1e-15, `${it}: in-play ${x.after.inplay} vs ${want}`);
     const xs = E.explain(s, B, 'Changeup', 'strike');
@@ -777,7 +778,7 @@ test('16 value pieces: chase in-play adjustment and wild-pitch cost', () => {
   let s = sit({ count: { balls: 1, strikes: 1 }, outs: 0, bases: { first: false, second: true, third: false }, inning: 2, we_are_home: true, score_diff: -1 });
   let x = E.explain(s, B, 'Slider', 'chase_down');
   let p = Math.min(B.wp.Slider, x.chances[0]);
-  let want = (x.chances[0] - p) * H.we(D['2-1|0|010'], 2, 'top', -1) + p * H.we(D['2-1|0|001'], 2, 'top', -1);
+  let want = (x.chances[0] - p) * H.we(D['2-1|0|010|any'], 2, 'top', -1) + p * H.we(D['2-1|0|001|any'], 2, 'top', -1);
   assert(Math.abs(x.ball_term - want) < 1e-15, `wild pitch, not ball four: ${x.ball_term} vs ${want}`);
   // at ball four, runner on second: normal walk -> 110; advanced then walk -> 101
   s = sit({ count: { balls: 3, strikes: 2 }, outs: 1, bases: { first: false, second: true, third: false }, inning: 2, we_are_home: true, score_diff: -1 });
@@ -801,11 +802,11 @@ test('16 value pieces: chase in-play adjustment and wild-pitch cost', () => {
   // no runner on: no wild-pitch term
   s = sit({ count: { balls: 1, strikes: 1 } });
   x = E.explain(s, B, 'Slider', 'chase_down');
-  assert(Math.abs(x.ball_term - x.chances[0] * H.we(D['2-1|0|000'], 1, 'top', 0)) < 1e-15, 'wild-pitch term with nobody on');
+  assert(Math.abs(x.ball_term - x.chances[0] * H.we(D['2-1|0|000|any'], 1, 'top', 0)) < 1e-15, 'wild-pitch term with nobody on');
   // a strike call never gets the wild-pitch term
   s = sit({ count: { balls: 1, strikes: 1 }, bases: { first: false, second: false, third: true } });
   x = E.explain(s, B, 'Slider', 'strike');
-  assert(Math.abs(x.ball_term - x.chances[0] * H.we(D['2-1|0|001'], 1, 'top', 0)) < 1e-15, 'wild-pitch term on a strike call');
+  assert(Math.abs(x.ball_term - x.chances[0] * H.we(D['2-1|0|001|any'], 1, 'top', 0)) < 1e-15, 'wild-pitch term on a strike call');
   return 'in-play adjustment x3, wild pitch: not ball four, ball four with runner on 2nd / 3rd / loaded, nobody on, strike call';
 });
 
@@ -892,6 +893,141 @@ test('18 batting groups', () => {
       `${(100 * (e.win_chance_now - e.after.ball)).toFixed(2)} points of winning chance (${(e.win_chance_now * 100).toFixed(2)}% -> ${(e.after.ball * 100).toFixed(2)}%)`);
   }
   return 'lineup groups, grades, null spot, on deck';
+});
+
+// 19 ------------------------------------------------------------------------------------------------
+// Job 4, Part 5: coach-logic checks (spec 7, rev 11). Checks, not rules: when one fails, the cause is found in the data
+// or the math; the engine is never changed to force the answer and the check is never changed to fit the engine.
+// Set-up = the job 3 read-through's default (v14/job3/readthrough.js) unless a line says otherwise.
+test('19 coach-logic checks', () => {
+  const P = (name, kind, sg, cg) => ({ name, kind, shape: null, velo: null, strike_grade: sg, confidence_grade: cg });
+  const ARS3 = () => [P('Fastball', 'FB', 6, 5), P('Curveball', 'CB', 5, 6), P('Changeup', 'CH', 5, 5)];
+  const ARS_SL = () => [P('Fastball', 'FB', 6, 5), P('Slider', 'SL', 5, 6), P('Changeup', 'CH', 5, 5)];
+  const lg = (name, kind, result) => ({ pitcher_id: 'p1', hitter_id: 'h-earlier', pitch: name, kind, result, source: 'engine', shaken_off: [] });
+  const today = (name, kind, strikes, balls) => {
+    const out = [];
+    for (let i = 0; i < strikes; i++) out.push(lg(name, kind, ['called', 'foul', 'whiff', 'inplay'][i % 4]));
+    for (let i = 0; i < balls; i++) out.push(lg(name, kind, 'ball'));
+    return out;
+  };
+  const S = (o) => {
+    const s = {
+      count: { balls: 0, strikes: 0 }, outs: 0, bases: { first: false, second: false, third: false }, inning: 3, we_are_home: true, score_diff: 0,
+      hitter: { id: 'h1', hand: 'R', lineup_slot: 5, opp_grades: { contact: null, power: null, eye: null }, history: null,
+        taps: { late_fastball: false, out_front_offspeed: false, crowds_plate: false } },
+      on_deck: { lineup_slot: 6, opp_grades: { contact: null, power: null, eye: null } },
+      pitcher: { id: 'p1', hand: 'R', arsenal: ARS3(), history: null },
+      game_log: today('Fastball', 'FB', 9, 6).concat(today('Curveball', 'CB', 3, 3), today('Changeup', 'CH', 2, 2)),
+      shaken_off_now: [],
+    };
+    for (const k of Object.keys(o)) { if (k === 'hitter') Object.assign(s.hitter, o.hitter); else s[k] = o[k]; }
+    return s;
+  };
+  const bs = (f, s2, t) => ({ first: f, second: s2, third: t });
+  const cnt = (b, k) => ({ balls: b, strikes: k });
+  const tot = (r) => r.draw.close.reduce((a, c) => a + c.weight, 0);
+  const closeTxt = (r) => r.draw.close.map((c) => `${c.pitch} ${c.intent} ${(100 * c.weight / tot(r)).toFixed(0)}%`).join(', ');
+  const best = (r) => {                                           // the best legal call (highest value; lowest in a decided game)
+    const lv = r.values.filter((v) => v.legal);
+    return lv.reduce((a, v) => ((r.why.game.decided ? v.value < a.value : v.value > a.value) ? v : a));
+  };
+  const fails = [];
+  const check = (n, ok, what) => { if (!ok) fails.push(`${n}: ${what}`); };
+  const strikeEverySeed = (n, label, s) => {
+    const r = E.call_v14(s, B, 1, noCoach());
+    const bad = r.draw.close.filter((c) => c.intent !== 'strike');
+    let seedBad = 0;
+    for (let seed = 0; seed < 500; seed++) if (E.call_v14(s, B, seed * 2654435761 >>> 0, noCoach()).call.intent !== 'strike') seedBad++;
+    report(`19.${n} ${label}: close: ${closeTxt(r)}; best ${best(r).pitch} ${best(r).intent}`);
+    check(n, bad.length === 0 && seedBad === 0, `${label}: non-strike calls in the close list: ${bad.map((c) => c.pitch + ' ' + c.intent).join(', ')} (${seedBad} of 500 seeds drew one)`);
+  };
+  // 1-3: full counts in close late games
+  strikeEverySeed(1, '3-2, bases loaded, 2 outs, tie, 7th, home', S({ count: cnt(3, 2), outs: 2, bases: bs(true, true, true), inning: 7 }));
+  strikeEverySeed(2, '3-2, bases loaded, 1 out, down 1, 6th', S({ count: cnt(3, 2), outs: 1, bases: bs(true, true, true), inning: 6, score_diff: -1 }));
+  strikeEverySeed(3, '3-2, 1st and 2nd, 2 outs, up 1, bottom 7th, away', S({ count: cnt(3, 2), outs: 2, bases: bs(true, true, false), inning: 7, we_are_home: false, score_diff: 1 }));
+  // 4: REPORT only
+  { const r = E.call_v14(S({ count: cnt(3, 2), outs: 2, inning: 3 }), B, 1, noCoach());
+    report(`19.4 REPORT 3-2, bases empty, 2 outs, tie, 3rd: call ${r.call.pitch} ${r.call.intent}; close: ${closeTxt(r)}`); }
+  // 5: 0-2, bases empty, 1 out: a chase call is among the close calls
+  { const r = E.call_v14(S({ count: cnt(0, 2), outs: 1 }), B, 1, noCoach());
+    report(`19.5 0-2, bases empty, 1 out: close: ${closeTxt(r)}`);
+    check(5, r.draw.close.some((c) => c.intent !== 'strike'), `0-2: no chase call in the close list (${closeTxt(r)})`); }
+  // 6 and 7: every kind, every count; chances of each call (explain works out a call whether or not it is legal)
+  const ALL6 = [P('Fastball', 'FB', 6, 5), P('Sinker', 'SI', 6, 5), P('Cutter', 'FC', 6, 5), P('Slider', 'SL', 5, 6), P('Curveball', 'CB', 5, 6), P('Changeup', 'CH', 5, 5)];
+  let n6 = 0, n7 = 0;
+  for (let b = 0; b <= 3; b++) {
+    for (let k = 0; k <= 2; k++) {
+      const s = S({ count: cnt(b, k), pitcher: { id: 'p1', hand: 'R', arsenal: ALL6, history: null } });
+      for (const a of ALL6) {
+        const st = E.explain(s, B, a.name, 'strike');
+        for (const it of CHASE) {
+          const ch = E.explain(s, B, a.name, it);
+          if (b === 3) { n6++; check(6, ch.chances[0] > st.chances[0], `${b}-${k} ${a.name} ${it}: ball ${ch.chances[0].toFixed(4)} not above strike's ${st.chances[0].toFixed(4)}`); }
+          n7++;
+          check(7, ch.chances[5] < st.chances[5], `${b}-${k} ${a.name} ${it}: in play ${ch.chances[5].toFixed(4)} not below strike's ${st.chances[5].toFixed(4)}`);
+        }
+      }
+    }
+  }
+  // 8 and 9: 3-1, runner on first, 1 out, tie: what is landing today decides
+  { const r = E.call_v14(S({ count: cnt(3, 1), outs: 1, bases: bs(true, false, false), game_log: today('Fastball', 'FB', 10, 2).concat(today('Curveball', 'CB', 2, 4), today('Changeup', 'CH', 2, 2)) }), B, 1, noCoach());
+    report(`19.8 3-1, FB 10 of 12, CB 2 of 6: best ${best(r).pitch} ${best(r).intent}; close: ${closeTxt(r)}`);
+    check(8, best(r).pitch === 'Fastball', `best is ${best(r).pitch}, not the fastball`); }
+  { const r = E.call_v14(S({ count: cnt(3, 1), outs: 1, bases: bs(true, false, false), pitcher: { id: 'p1', hand: 'R', arsenal: ARS_SL(), history: null },
+      game_log: today('Fastball', 'FB', 3, 7).concat(today('Slider', 'SL', 8, 1), today('Changeup', 'CH', 2, 2)) }), B, 1, noCoach());
+    report(`19.9 3-1, SL 8 of 9, FB 3 of 10: best ${best(r).pitch} ${best(r).intent}; close: ${closeTxt(r)}`);
+    check(9, best(r).pitch === 'Slider', `best is ${best(r).pitch}, not the slider`); }
+  // 10: heart hitter up (3-hole), heart on deck (4-hole), first base open: a walk never beats the best strike call
+  let n10 = 0, worst10 = null;
+  for (const c of [cnt(3, 0), cnt(3, 1), cnt(3, 2)]) {
+    for (const base of [bs(false, false, false), bs(false, true, false), bs(false, false, true), bs(false, true, true)]) {
+      for (let outs = 0; outs <= 2; outs++) {
+        for (let inn = 1; inn <= 7; inn++) {
+          for (const home of [true, false]) {
+            for (let sd = -3; sd <= 3; sd++) {
+              if (!home && inn >= 7 && sd < 0) continue;                              // game over
+              const s = S({ count: c, outs, bases: base, inning: inn, we_are_home: home, score_diff: sd, hitter: { lineup_slot: 3 }, on_deck: { lineup_slot: 4, opp_grades: {} } });
+              const vals = ['Fastball', 'Curveball', 'Changeup'].map((nm) => E.explain(s, B, nm, 'strike'));
+              const dec = vals[0].decided;
+              const bestStrike = dec ? Math.min(...vals.map((v) => v.value)) : Math.max(...vals.map((v) => v.value));
+              const walk = vals[0].after.ball;                                        // ball four at 3-x = the walk
+              const gain = dec ? bestStrike - walk : walk - bestStrike;               // > 0: the walk is better for us
+              n10++;
+              if (!worst10 || gain > worst10.gain) worst10 = { gain, txt: `${c.balls}-${c.strikes}, ${outs} out, bases ${base.first ? 1 : 0}${base.second ? 1 : 0}${base.third ? 1 : 0}, inning ${inn} ${home ? 'home' : 'away'}, diff ${sd}` };
+              check(10, gain <= 0, `walk beats the best strike by ${gain.toExponential(2)} at ${c.balls}-${c.strikes}, ${outs} out, bases ${base.first ? 1 : 0}${base.second ? 1 : 0}${base.third ? 1 : 0}, inning ${inn} ${home ? 'home' : 'away'}, diff ${sd}`);
+            }
+          }
+        }
+      }
+    }
+  }
+  report(`19.10 ${n10} states; walk minus best strike, largest: ${worst10.gain.toExponential(3)} (${worst10.txt})`);
+  // 11: up 11 in the 7th: decided; close list of 4 or fewer; no chase drawn at 1-1 unless it is also the best by expected runs
+  { const s = S({ count: cnt(1, 1), outs: 1, bases: bs(true, false, false), inning: 7, score_diff: 11 });
+    const r = E.call_v14(s, B, 1, noCoach());
+    report(`19.11 up 11 in the 7th, 1-1: decided ${r.why.game.decided}; L ${r.why.game.run_worth.toExponential(3)}; close: ${closeTxt(r)}; best ${best(r).pitch} ${best(r).intent}`);
+    check(11, r.why.game.decided === true, 'up 11 in the 7th is not a decided game');
+    check(11, r.draw.close.length <= 4, `close list has ${r.draw.close.length} calls`);
+    const bb = best(r);
+    for (let seed = 0; seed < 500; seed++) {
+      const x = E.call_v14(s, B, seed * 2654435761 >>> 0, noCoach());
+      if (x.call.intent !== 'strike' && !(x.call.pitch === bb.pitch && x.call.intent === bb.intent)) { check(11, false, `seed ${seed} drew ${x.call.pitch} ${x.call.intent}, not the best by expected runs`); break; }
+    }
+  }
+  // 12: up 2, bottom 7th, we are away, bases empty, 0-0: attack with a strike
+  strikeEverySeed(12, 'up 2, bottom 7th, away, bases empty, 0-0', S({ count: cnt(0, 0), inning: 7, we_are_home: false, score_diff: 2 }));
+  const rep = (label, s) => { const r = E.call_v14(s, B, 1, noCoach()); report(`19.12 REPORT ${label}: call ${r.call.pitch} ${r.call.intent}; close: ${closeTxt(r)}; "${r.why.line}"`); };
+  rep('3-1, runner on 2nd, 1 out, tie, 7th, home', S({ count: cnt(3, 1), outs: 1, bases: bs(false, true, false), inning: 7 }));
+  rep('3-1, runner on 2nd, 1 out, up 8, 2nd, home', S({ count: cnt(3, 1), outs: 1, bases: bs(false, true, false), inning: 2, score_diff: 8 }));
+  rep('2-1, runner on 2nd, 2 outs, 6th, tie; 8-hole power 5, 9-hole on deck', S({ count: cnt(2, 1), outs: 2, bases: bs(false, true, false), inning: 6, hitter: { lineup_slot: 8, opp_grades: { contact: null, power: 5, eye: null } }, on_deck: { lineup_slot: 9, opp_grades: {} } }));
+  rep('1-2, nobody on, 0 outs, 3rd, tie; leadoff contact 5', S({ count: cnt(1, 2), hitter: { lineup_slot: 1, opp_grades: { contact: 5, power: null, eye: null } }, on_deck: { lineup_slot: 2, opp_grades: {} } }));
+  if (fails.length) {
+    const byN = {};
+    for (const f of fails) { const n = f.split(':')[0]; (byN[n] = byN[n] || []).push(f); }
+    for (const n of Object.keys(byN)) for (const f of byN[n].slice(0, 6)) report(`19 FAILED CHECK ${f}${byN[n].length > 6 && f === byN[n][5] ? ` (+${byN[n].length - 6} more)` : ''}`);
+    throw new Error(`coach-logic checks failed: ${Object.keys(byN).map((n) => `${n} (${byN[n].length})`).join(', ')}`);
+  }
+  return `12 checks: ${n6} three-ball chase/strike pairs, ${n7} in-play pairs, ${n10} walk states`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);

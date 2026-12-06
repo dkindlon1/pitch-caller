@@ -3,7 +3,7 @@
 Uses the build's own constants (v14/bundle/build.py) so the 'as built' numbers equal the bundle's. Pro caches only
 (Single-A and MLB Statcast 2021-2025); no HS data is read here.
 
-    python -m v14.job4.part1     -> $PITCHIQ_DATA/fits/v14/job4/part1.json and v14/job4/part1_tables.md
+    python -m v14.job4.part1     -> $PITCHIQ_DATA/fits/v14/job4/part1.json (tables: python v14/job4/part1_tables.py)
 """
 import os
 

@@ -14,6 +14,222 @@ only how many pitchers qualified at each cutoff, not any spread or g value.
 Bundle: `$PITCHIQ_DATA/fits/v14/bundle/bundle_v14.json` (215,155 bytes), copy at `app/engine_v14_bundle.json`,
 built at commit d2bc3ef. Sources of every number: `v14/bundle/SOURCES.md`. Every table: the appendix at the end.
 
+## Job 4 rebuild (Dec 5 night)
+
+**New hash `9b1a50953c6c370e816dd8801aed8d5227924dadbcce526c6a359493839336e3`**, built at commit 9efa4f6. The parallel
+build and the one-at-a-time build give the same hash; the loader test has 0 failures; copied to
+`app/engine_v14_bundle.json`. Three changes: the chase bands (and the spot table's zone) use the zone as it was called;
+`runs.D` is keyed by the hitter's lineup group (contract 3.4 rev 9); `settings.decided_run_worth` = 0.01 (contract rev 9).
+Nothing else changed: the base table, `k`, the pieces, the grade slopes, `Dpa`, `Dinplay`, the win table and the group ratios are the same numbers as before, and every `D[...|any]` cell equals the old `D` cell (checked field by field against the job 3 bundle). The wild-pitch chances moved slightly because the chase-down band now starts at the called bottom edge.
+
+**What was wrong with the chase numbers.** Read beside the job 4 diagnosis (`v14/job4/part1.py`, `v14/job4/per_count.py`,
+outputs in `$PITCHIQ_DATA/fits/v14/job4/`):
+- *Checked and right:* the outcome mapping from Statcast's `description` (ball / blocked_ball / pitchout → ball,
+  foul_tip / swinging_strike_blocked → whiff, bunts out); the count is the one before the pitch (99.96% of walk rows are
+  at 3 balls, 99.99% of strikeout rows at 2 strikes, in both levels); the away sign (hit-by-pitches fall on the inside
+  half: Single-A 1.2% of pitches there against 0.003% on the away half); the count-group mapping matches the contract;
+  the pull (300 pseudo-pitches) moves no rate in a cell with 1,000 or more band pitches by more than 0.019.
+- *The defect:* the bands started at the **rulebook** zone (half width 17/24 ft + the ball's radius = 0.829 ft;
+  top / bottom = `sz_top` / `sz_bot` ± 0.121). In Single-A the zone **as called** is wider at the sides: half of the
+  taken pitches at zone height are still called strikes at 0.90–0.98 ft from the plate's centre (2022–2024, the
+  league's robot-umpire years, are widest). In 2022–2024 the 0.83–0.93 ft strip just outside the rulebook edge was
+  called a strike on 82–84% of takes. So the first strip of "chase away" was really inside the zone, and it pulled the
+  band's ball rate down and its in-play rate up. The top and bottom edges as called sit within about 0.06 ft of the
+  rulebook lines; MLB's called side edges are 0.77–0.90 ft.
+- *The fix (in `build.py: load_single_a`, `called_edges`):* each of the zone's four edges is measured, per season and
+  batter side, as the line where half of the taken pitches are called strikes (a logistic fit, fixed start, on the
+  takes near that edge). The chase bands start at those edges; the spot table's zone and its thirds use the same zone.
+  The bands' sizes (1 ft beyond the side or top, anywhere below) are unchanged.
+- *What still fails the logic check, kept as the data says:* **change-up, chase away, two strikes**: ball ratio 0.914 →
+  1.155 (now passes), in-play ratio 1.251 → **1.037** (still above 1). In the new band 21.5% of those change-ups are put in
+  play against 20.1% of all change-ups at two strikes (MLB, with its own called zone: 1.20). Hitters protecting the plate
+  reach a change-up just off the away edge; those balls in play are weak (in-play adjustment −0.059 runs). Not edited.
+- *Two-strike counts are pooled* (0-2, 1-2, 2-2, 3-2), and at 0-2 pitchers throw many waste pitches, so the pooled
+  ball ratios are lower than they are at 3-2 (curveball in the dirt: 0.97 at 0-2, 1.12 at 3-2 in Single-A). This is the
+  contract's grouping and was not changed; at 3-2 it is **not** what makes the engine like the curveball in the dirt
+  (3-2-only ratios make that call slightly *better*, because the miss ratio rises too). See REPORT_job4.md.
+
+### Called-zone edges used for the bands and the spot thirds (ft; side edges from the plate's centre, top / bottom beyond `sz_top` / `sz_bot`)
+
+| Season, batter side | inside | away | top | bottom | takes measured (away / top) |
+|---|---|---|---|---|---|
+| 2021|L | 0.848 | 0.903 | +0.156 | +0.100 | 5,768 / 2,054 |
+| 2021|R | 0.892 | 0.901 | +0.148 | +0.100 | 9,254 / 3,677 |
+| 2022|L | 0.913 | 0.977 | +0.185 | +0.127 | 4,582 / 1,671 |
+| 2022|R | 0.948 | 0.967 | +0.157 | +0.131 | 10,305 / 3,865 |
+| 2023|L | 0.909 | 0.955 | +0.165 | +0.134 | 5,904 / 2,238 |
+| 2023|R | 0.936 | 0.957 | +0.156 | +0.131 | 9,161 / 3,791 |
+| 2024|L | 0.923 | 0.938 | +0.156 | +0.132 | 7,473 / 2,558 |
+| 2024|R | 0.929 | 0.951 | +0.136 | +0.128 | 9,259 / 3,692 |
+| 2025|L | 0.885 | 0.909 | +0.175 | +0.129 | 6,250 / 2,388 |
+| 2025|R | 0.904 | 0.938 | +0.146 | +0.125 | 10,574 / 3,983 |
+
+Before: inside and away 0.829 (17/24 ft + the ball's radius), top and bottom +0.121 for every season and side.
+
+### Chase ratios, old → new (every cell changed). Logic check: ball ratio above 1 and in-play ratio below 1
+
+| Kind | Intent | Count group | Band pitches (new bands) | ball | hbp | called | whiff | foul | inplay | check |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fastball | chase_up | first | 13,584 | 1.566 → 1.671 | 0.016 → 0.045 | 0.223 → 0.175 | 1.751 → 1.626 | 0.777 → 0.685 | 0.391 → 0.334 | ok |
+| Fastball | chase_up | ahead | 5,033 | 1.311 → 1.419 | 0.041 → 0.081 | 0.129 → 0.094 | 1.893 → 1.798 | 0.937 → 0.846 | 0.448 → 0.413 | ok |
+| Fastball | chase_up | even | 4,379 | 1.365 → 1.496 | 0.003 → 0.005 | 0.157 → 0.145 | 1.849 → 1.719 | 0.901 → 0.825 | 0.434 → 0.377 | ok |
+| Fastball | chase_up | behind | 15,395 | 1.572 → 1.690 | 0.034 → 0.098 | 0.256 → 0.200 | 1.729 → 1.618 | 0.786 → 0.724 | 0.413 → 0.359 | ok |
+| Fastball | chase_up | two_strikes | 16,342 | 1.016 → 1.134 | 0.060 → 0.106 | 0.086 → 0.068 | 1.925 → 1.849 | 1.044 → 0.969 | 0.572 → 0.530 | ok |
+| Fastball | chase_down | first | 11,630 | 1.987 → 2.002 | 0.000 → 0.000 | 0.171 → 0.168 | 0.750 → 0.750 | 0.318 → 0.304 | 0.364 → 0.338 | ok |
+| Fastball | chase_down | ahead | 4,282 | 1.952 → 1.976 | 0.000 → 0.000 | 0.192 → 0.181 | 0.854 → 0.859 | 0.349 → 0.332 | 0.436 → 0.407 | ok |
+| Fastball | chase_down | even | 3,643 | 2.051 → 2.085 | 0.000 → 0.000 | 0.217 → 0.198 | 0.780 → 0.778 | 0.392 → 0.374 | 0.452 → 0.425 | ok |
+| Fastball | chase_down | behind | 13,486 | 2.068 → 2.094 | 0.000 → 0.000 | 0.206 → 0.199 | 0.793 → 0.792 | 0.368 → 0.347 | 0.441 → 0.416 | ok |
+| Fastball | chase_down | two_strikes | 8,105 | 1.871 → 1.906 | 0.000 → 0.000 | 0.220 → 0.223 | 0.875 → 0.872 | 0.481 → 0.459 | 0.581 → 0.552 | ok |
+| Fastball | chase_away | first | 11,451 | 1.653 → 1.980 | 0.000 → 0.000 | 0.792 → 0.377 | 0.641 → 0.536 | 0.385 → 0.278 | 0.281 → 0.198 | ok |
+| Fastball | chase_away | ahead | 4,257 | 1.640 → 1.993 | 0.000 → 0.000 | 0.989 → 0.445 | 0.750 → 0.640 | 0.489 → 0.380 | 0.380 → 0.255 | ok |
+| Fastball | chase_away | even | 3,746 | 1.721 → 2.087 | 0.000 → 0.000 | 1.022 → 0.493 | 0.782 → 0.677 | 0.503 → 0.373 | 0.390 → 0.291 | ok |
+| Fastball | chase_away | behind | 12,848 | 1.734 → 2.108 | 0.000 → 0.000 | 0.878 → 0.429 | 0.750 → 0.618 | 0.449 → 0.346 | 0.349 → 0.240 | ok |
+| Fastball | chase_away | two_strikes | 10,459 | 1.492 → 1.843 | 0.013 → 0.015 | 1.139 → 0.450 | 0.917 → 0.841 | 0.725 → 0.593 | 0.592 → 0.449 | ok |
+| Curveball | chase_up | first | 1,329 | 1.745 → 1.798 | 0.000 → 0.007 | 0.279 → 0.219 | 0.307 → 0.263 | 0.383 → 0.358 | 0.276 → 0.244 | ok |
+| Curveball | chase_up | ahead | 578 | 1.823 → 1.882 | 0.000 → 0.013 | 0.447 → 0.334 | 0.339 → 0.326 | 0.375 → 0.365 | 0.233 → 0.208 | ok |
+| Curveball | chase_up | even | 478 | 1.895 → 1.968 | 0.000 → 0.013 | 0.344 → 0.244 | 0.262 → 0.220 | 0.321 → 0.301 | 0.286 → 0.238 | ok |
+| Curveball | chase_up | behind | 616 | 1.914 → 1.984 | 0.000 → 0.201 | 0.311 → 0.204 | 0.265 → 0.264 | 0.367 → 0.344 | 0.220 → 0.214 | ok |
+| Curveball | chase_up | two_strikes | 1,292 | 1.867 → 1.944 | 0.000 → 0.005 | 0.503 → 0.365 | 0.337 → 0.291 | 0.570 → 0.534 | 0.466 → 0.441 | ok |
+| Curveball | chase_down | first | 2,700 | 1.366 → 1.386 | 0.000 → 0.000 | 0.114 → 0.112 | 2.624 → 2.586 | 0.987 → 0.922 | 0.601 → 0.555 | ok |
+| Curveball | chase_down | ahead | 1,945 | 1.118 → 1.160 | 0.000 → 0.000 | 0.111 → 0.105 | 2.194 → 2.157 | 0.974 → 0.912 | 0.608 → 0.564 | ok |
+| Curveball | chase_down | even | 1,345 | 1.182 → 1.203 | 0.000 → 0.000 | 0.103 → 0.102 | 2.209 → 2.172 | 0.924 → 0.894 | 0.582 → 0.573 | ok |
+| Curveball | chase_down | behind | 1,556 | 1.276 → 1.311 | 0.000 → 0.000 | 0.098 → 0.095 | 2.424 → 2.379 | 1.082 → 1.036 | 0.669 → 0.606 | ok |
+| Curveball | chase_down | two_strikes | 5,390 | 1.013 → 1.045 | 0.000 → 0.000 | 0.061 → 0.060 | 1.929 → 1.907 | 0.886 → 0.865 | 0.605 → 0.579 | ok |
+| Curveball | chase_away | first | 1,496 | 1.393 → 1.659 | 0.000 → 0.000 | 0.626 → 0.289 | 0.769 → 0.674 | 0.634 → 0.442 | 0.480 → 0.392 | ok |
+| Curveball | chase_away | ahead | 927 | 1.384 → 1.633 | 0.000 → 0.000 | 0.751 → 0.327 | 0.881 → 0.795 | 0.536 → 0.438 | 0.599 → 0.512 | ok |
+| Curveball | chase_away | even | 632 | 1.375 → 1.683 | 0.000 → 0.000 | 0.843 → 0.347 | 0.799 → 0.703 | 0.584 → 0.435 | 0.582 → 0.463 | ok |
+| Curveball | chase_away | behind | 784 | 1.481 → 1.752 | 0.000 → 0.000 | 0.616 → 0.301 | 0.774 → 0.712 | 0.477 → 0.371 | 0.658 → 0.483 | ok |
+| Curveball | chase_away | two_strikes | 2,197 | 1.311 → 1.602 | 0.000 → 0.000 | 1.100 → 0.414 | 0.770 → 0.734 | 0.626 → 0.502 | 0.913 → 0.742 | ok |
+| Slider | chase_up | first | 2,326 | 1.863 → 1.946 | 0.006 → 0.005 | 0.334 → 0.240 | 0.333 → 0.308 | 0.457 → 0.369 | 0.173 → 0.156 | ok |
+| Slider | chase_up | ahead | 1,001 | 1.874 → 1.970 | 0.012 → 0.012 | 0.375 → 0.258 | 0.435 → 0.408 | 0.551 → 0.455 | 0.311 → 0.277 | ok |
+| Slider | chase_up | even | 954 | 1.945 → 2.037 | 0.172 → 0.171 | 0.381 → 0.307 | 0.538 → 0.501 | 0.506 → 0.428 | 0.268 → 0.226 | ok |
+| Slider | chase_up | behind | 1,353 | 2.089 → 2.174 | 0.011 → 0.010 | 0.332 → 0.249 | 0.338 → 0.303 | 0.463 → 0.410 | 0.249 → 0.237 | ok |
+| Slider | chase_up | two_strikes | 2,288 | 1.665 → 1.773 | 0.069 → 0.067 | 0.519 → 0.389 | 0.712 → 0.679 | 0.772 → 0.708 | 0.450 → 0.383 | ok |
+| Slider | chase_down | first | 5,871 | 1.390 → 1.413 | 0.000 → 0.000 | 0.155 → 0.148 | 2.073 → 2.057 | 0.610 → 0.568 | 0.421 → 0.385 | ok |
+| Slider | chase_down | ahead | 4,398 | 1.234 → 1.259 | 0.000 → 0.000 | 0.123 → 0.117 | 1.711 → 1.731 | 0.733 → 0.688 | 0.533 → 0.484 | ok |
+| Slider | chase_down | even | 3,097 | 1.278 → 1.300 | 0.000 → 0.000 | 0.124 → 0.120 | 1.772 → 1.796 | 0.664 → 0.625 | 0.575 → 0.532 | ok |
+| Slider | chase_down | behind | 4,076 | 1.404 → 1.419 | 0.000 → 0.000 | 0.140 → 0.135 | 1.871 → 1.903 | 0.651 → 0.610 | 0.530 → 0.482 | ok |
+| Slider | chase_down | two_strikes | 10,628 | 1.109 → 1.141 | 0.000 → 0.000 | 0.073 → 0.072 | 1.615 → 1.624 | 0.783 → 0.742 | 0.659 → 0.628 | ok |
+| Slider | chase_away | first | 3,922 | 1.418 → 1.698 | 0.000 → 0.000 | 0.654 → 0.311 | 0.974 → 0.909 | 0.501 → 0.363 | 0.464 → 0.319 | ok |
+| Slider | chase_away | ahead | 2,512 | 1.315 → 1.601 | 0.000 → 0.000 | 0.888 → 0.383 | 0.994 → 0.976 | 0.621 → 0.465 | 0.609 → 0.453 | ok |
+| Slider | chase_away | even | 1,808 | 1.413 → 1.701 | 0.000 → 0.000 | 0.769 → 0.352 | 1.015 → 0.981 | 0.596 → 0.479 | 0.590 → 0.412 | ok |
+| Slider | chase_away | behind | 2,412 | 1.484 → 1.805 | 0.000 → 0.000 | 0.689 → 0.368 | 0.994 → 0.942 | 0.536 → 0.384 | 0.517 → 0.326 | ok |
+| Slider | chase_away | two_strikes | 6,136 | 1.177 → 1.447 | 0.000 → 0.000 | 1.001 → 0.384 | 0.969 → 0.941 | 0.783 → 0.661 | 0.938 → 0.764 | ok |
+| Change-Up | chase_up | first | 986 | 1.642 → 1.735 | 0.025 → 0.048 | 0.495 → 0.352 | 0.323 → 0.299 | 0.609 → 0.533 | 0.412 → 0.364 | ok |
+| Change-Up | chase_up | ahead | 449 | 1.512 → 1.619 | 0.030 → 0.055 | 0.876 → 0.575 | 0.537 → 0.490 | 0.685 → 0.636 | 0.452 → 0.420 | ok |
+| Change-Up | chase_up | even | 430 | 1.670 → 1.754 | 0.035 → 0.066 | 0.774 → 0.667 | 0.429 → 0.396 | 0.652 → 0.601 | 0.432 → 0.363 | ok |
+| Change-Up | chase_up | behind | 642 | 1.839 → 1.957 | 0.028 → 0.052 | 0.535 → 0.416 | 0.379 → 0.320 | 0.502 → 0.446 | 0.446 → 0.373 | ok |
+| Change-Up | chase_up | two_strikes | 886 | 1.455 → 1.564 | 0.180 → 0.352 | 1.031 → 0.813 | 0.615 → 0.599 | 0.867 → 0.790 | 0.635 → 0.549 | ok |
+| Change-Up | chase_down | first | 5,356 | 1.416 → 1.432 | 0.000 → 0.000 | 0.133 → 0.134 | 1.582 → 1.546 | 0.551 → 0.542 | 0.401 → 0.384 | ok |
+| Change-Up | chase_down | ahead | 4,717 | 1.328 → 1.354 | 0.000 → 0.000 | 0.129 → 0.137 | 1.410 → 1.385 | 0.667 → 0.642 | 0.473 → 0.447 | ok |
+| Change-Up | chase_down | even | 3,310 | 1.317 → 1.340 | 0.000 → 0.000 | 0.174 → 0.170 | 1.548 → 1.529 | 0.610 → 0.593 | 0.444 → 0.426 | ok |
+| Change-Up | chase_down | behind | 3,449 | 1.365 → 1.404 | 0.000 → 0.000 | 0.146 → 0.138 | 1.705 → 1.654 | 0.576 → 0.561 | 0.435 → 0.413 | ok |
+| Change-Up | chase_down | two_strikes | 9,105 | 1.306 → 1.339 | 0.000 → 0.000 | 0.092 → 0.094 | 1.419 → 1.395 | 0.664 → 0.636 | 0.521 → 0.504 | ok |
+| Change-Up | chase_away | first | 3,072 | 1.316 → 1.571 | 0.000 → 0.000 | 0.719 → 0.351 | 0.825 → 0.716 | 0.643 → 0.522 | 0.720 → 0.527 | ok |
+| Change-Up | chase_away | ahead | 2,129 | 1.152 → 1.411 | 0.000 → 0.000 | 0.918 → 0.489 | 0.956 → 0.844 | 0.764 → 0.635 | 0.908 → 0.670 | ok |
+| Change-Up | chase_away | even | 1,468 | 1.245 → 1.498 | 0.000 → 0.000 | 0.781 → 0.364 | 0.742 → 0.646 | 0.811 → 0.679 | 0.981 → 0.803 | ok |
+| Change-Up | chase_away | behind | 1,654 | 1.445 → 1.746 | 0.000 → 0.000 | 0.793 → 0.392 | 0.727 → 0.642 | 0.626 → 0.496 | 0.705 → 0.528 | ok |
+| Change-Up | chase_away | two_strikes | 3,739 | 0.914 → 1.155 | 0.000 → 0.000 | 0.900 → 0.419 | 0.970 → 0.906 | 0.983 → 0.879 | 1.251 → 1.037 | **fails** |
+| other | chase_up | first | 49 | 1.234 → 1.325 | 0.000 → 0.000 | 0.276 → 0.240 | 2.172 → 1.894 | 1.701 → 1.464 | 1.090 → 0.913 | ok |
+| other | chase_up | ahead | 25 | 1.359 → 1.451 | 0.000 → 0.000 | 0.618 → 0.552 | 0.830 → 0.727 | 0.777 → 0.678 | 0.541 → 0.466 | ok |
+| other | chase_up | even | 15 | 1.635 → 1.762 | 0.000 → 0.000 | 0.792 → 0.653 | 0.556 → 0.491 | 0.670 → 0.575 | 0.515 → 0.456 | ok |
+| other | chase_up | behind | 56 | 1.346 → 1.436 | 0.000 → 0.000 | 0.423 → 0.357 | 0.856 → 0.729 | 0.796 → 0.727 | 0.850 → 0.752 | ok |
+| other | chase_up | two_strikes | 42 | 1.613 → 1.731 | 0.000 → 0.000 | 1.288 → 1.115 | 0.511 → 0.457 | 0.647 → 0.565 | 0.523 → 0.456 | ok |
+| other | chase_down | first | 38 | 1.128 → 1.202 | 0.000 → 0.000 | 0.040 → 0.037 | 6.244 → 5.672 | 1.359 → 1.275 | 0.651 → 0.532 | ok |
+| other | chase_down | ahead | 27 | 1.221 → 1.296 | 0.000 → 0.000 | 0.104 → 0.099 | 2.356 → 2.146 | 0.580 → 0.552 | 0.304 → 0.264 | ok |
+| other | chase_down | even | 28 | 1.446 → 1.545 | 0.000 → 0.000 | 0.126 → 0.119 | 1.698 → 1.541 | 0.498 → 0.472 | 0.318 → 0.281 | ok |
+| other | chase_down | behind | 51 | 1.164 → 1.253 | 0.000 → 0.000 | 0.076 → 0.072 | 2.799 → 2.489 | 0.593 → 0.563 | 0.540 → 0.482 | ok |
+| other | chase_down | two_strikes | 103 | 1.391 → 1.489 | 0.000 → 0.000 | 0.264 → 0.251 | 1.536 → 1.403 | 0.445 → 0.422 | 0.295 → 0.259 | ok |
+| other | chase_away | first | 42 | 1.230 → 1.417 | 0.000 → 0.000 | 0.402 → 0.192 | 1.615 → 1.348 | 1.423 → 1.475 | 1.132 → 0.768 | ok |
+| other | chase_away | ahead | 25 | 1.353 → 1.546 | 0.000 → 0.000 | 0.850 → 0.436 | 0.663 → 0.558 | 0.604 → 0.621 | 0.660 → 0.437 | ok |
+| other | chase_away | even | 16 | 1.617 → 1.884 | 0.000 → 0.000 | 1.145 → 0.575 | 0.439 → 0.367 | 0.506 → 0.525 | 0.622 → 0.393 | ok |
+| other | chase_away | behind | 48 | 1.369 → 1.562 | 0.000 → 0.000 | 0.524 → 0.251 | 0.709 → 0.593 | 0.596 → 0.610 | 0.935 → 0.616 | ok |
+| other | chase_away | two_strikes | 49 | 1.588 → 1.841 | 0.000 → 0.000 | 1.614 → 0.822 | 0.483 → 0.384 | 0.491 → 0.499 | 0.680 → 0.457 | ok |
+
+Cells failing the logic check after the fix: 1: Change-Up chase_away two_strikes.
+
+### In-play adjustment (runs), wild-pitch chance, old → new
+
+| Kind | chase_up | chase_down | chase_away | wp |
+|---|---|---|---|---|
+| Fastball | -0.0341 → -0.0394 | -0.0144 → -0.0199 | -0.0334 → -0.0402 | 0.0189 → 0.0190 |
+| Curveball | -0.0051 → -0.0030 | -0.0191 → -0.0181 | -0.0494 → -0.0516 | 0.0264 → 0.0268 |
+| Slider | -0.0791 → -0.0675 | -0.0252 → -0.0284 | -0.0516 → -0.0692 | 0.0216 → 0.0221 |
+| Change-Up | -0.0277 → -0.0102 | -0.0344 → -0.0355 | -0.0589 → -0.0572 | 0.0253 → 0.0255 |
+| other | -0.0591 → -0.0451 | -0.1779 → -0.2325 | -0.0425 → +0.0193 | 0.0216 → 0.0219 |
+
+### Spot table
+All 240 gains moved a little (zone pitches and thirds now come from the called zone). Largest change in a gain: 0.0120 runs. Spots that crossed the 'more than 0.010 runs and 2 SE' line: 16
+- CB|ahead|opp in: [+0.0226, 0.0088] → [+0.0156, 0.0086] (no longer suggested)
+- CB|behind|opp up: [+0.0143, 0.0071] → [+0.0093, 0.0068] (no longer suggested)
+- CB|two_strikes|same up: [+0.0155, 0.0084] → [+0.0194, 0.0079] (now suggested)
+- CB|two_strikes|same down: [+0.0119, 0.0056] → [+0.0093, 0.0051] (no longer suggested)
+- CH|ahead|same down: [+0.0152, 0.0073] → [+0.0136, 0.0069] (no longer suggested)
+- CH|first|opp in: [+0.0112, 0.0041] → [+0.0085, 0.0039] (no longer suggested)
+- CH|first|same away: [+0.0126, 0.0066] → [+0.0173, 0.0061] (now suggested)
+- FB|behind|same up: [+0.0103, 0.0023] → [+0.0094, 0.0022] (no longer suggested)
+- FC|ahead|same up: [+0.0240, 0.0113] → [+0.0199, 0.0109] (no longer suggested)
+- FC|behind|opp away: [+0.0207, 0.0071] → [+0.0088, 0.0067] (no longer suggested)
+- FC|two_strikes|same down: [+0.0157, 0.0079] → [+0.0157, 0.0073] (now suggested)
+- FC|two_strikes|same away: [+0.0089, 0.0068] → [+0.0153, 0.0064] (now suggested)
+- SI|even|opp up: [+0.0145, 0.0083] → [+0.0179, 0.0075] (now suggested)
+- SI|even|opp away: [+0.0099, 0.0070] → [+0.0145, 0.0065] (now suggested)
+- SI|two_strikes|opp away: [+0.0102, 0.0050] → [+0.0093, 0.0048] (no longer suggested)
+- SL|first|opp up: [+0.0101, 0.0039] → [+0.0070, 0.0037] (no longer suggested)
+
+### `runs.D` by the hitter's lineup group (Part 2)
+
+Pitch rows by the hitter's group: top 405,885, heart 564,661, bottom 836,867, any 22,326 (`any` = no lineup spot; those rows count only in the `any` cells). Each group cell = (its PAs × its own run chances + 50 × `D[count|outs|bases|any]`) ÷ (its PAs + 50). Effective size of a group cell = its distinct PAs:
+- top: median 453 PAs, smallest 24, 16 cells under 100
+- heart: median 932 PAs, smallest 70, 2 cells under 100
+- bottom: median 1,383 PAs, smallest 82, 1 cells under 100
+
+19 of 1152 cells have under 100 PAs (none of the `any` cells):
+
+| Cell | PAs | pitches |
+|---|---|---|
+| `3-0|0|101|top` | 24 | 24 |
+| `3-2|0|101|top` | 35 | 43 |
+| `3-1|0|101|top` | 39 | 39 |
+| `2-2|0|101|top` | 45 | 54 |
+| `3-0|1|101|top` | 51 | 51 |
+| `0-2|0|011|top` | 54 | 60 |
+| `0-2|0|101|top` | 55 | 65 |
+| `1-2|0|101|top` | 62 | 79 |
+| `3-0|0|111|top` | 64 | 64 |
+| `3-2|1|101|top` | 68 | 86 |
+| `3-0|0|011|top` | 69 | 69 |
+| `0-2|0|001|heart` | 70 | 85 |
+| `2-0|0|101|top` | 71 | 71 |
+| `2-1|0|101|top` | 71 | 71 |
+| `3-0|2|101|top` | 76 | 76 |
+| `3-1|1|101|top` | 77 | 77 |
+| `3-0|0|101|heart` | 81 | 81 |
+| `0-2|0|001|top` | 82 | 101 |
+| `3-0|0|101|bottom` | 82 | 82 |
+
+Expected runs in the rest of the half from `D`, a few cells, by group (any / top / heart / bottom):
+
+- `0-0|0|000`: 0.727 / 0.811 / 0.648 / 0.715
+- `1-1|0|000`: 0.706 / 0.780 / 0.638 / 0.696
+- `3-1|1|010`: 1.114 / 1.268 / 1.100 / 1.090
+- `3-2|2|111`: 1.172 / 1.160 / 1.385 / 1.088
+
+These mostly measure who bats *after* the hitter (a heart hitter leading off an inning has the bottom of the order behind him), the same way `Dpa`'s groups do. That is the contract's definition and it is kept; see REPORT_job4.md.
+
+
+### Commands and output
+```
+python tests_guard_2026.py                      # 0 failures (start of job 4)
+python -m v14.bundle.build                      # Part B start (pool_map, up to 22 workers); code 9efa4f6...
+  ... no player id in the bundle: checked against 75913 HS and Single-A ids: OK
+  ... hash 9b1a50953c6c370e816dd8801aed8d5227924dadbcce526c6a359493839336e3; 23 s
+python -m v14.bundle.build --serial             # hash 9b1a50953c6c370e816dd8801aed8d5227924dadbcce526c6a359493839336e3; 43 s
+python -m v14.bundle.test_bundle                # 0 failures (D now 1,152 cells; decided_run_worth 0.01)
+python -m v14.bundle.fixtures_job3              # test 8's fixtures rebuilt on the new bundle
+node app/engine_v14_bench_build.js              # bench page holds the new engine and bundle
+```
+
 ## Bundle rebuild (job 3, Part 0, Dec 5 night)
 
 Two fixes from job 3's prompt (version 4), code commit `c50af07` (build.py only), then the same build in parallel and one

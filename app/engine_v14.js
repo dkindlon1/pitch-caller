@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job3 (contract rev 8)';
+var CODE_VERSION = 'engine_v14 job4 (contract rev 9)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -526,8 +526,9 @@ function worth(s, b, ctx, mode, groups, onDeck) {
     if (o >= 3) return mode === 'runs' ? runs : win_at(ctx, ctx.lead - runs);
     return dv(R.Dpa[o + '|' + bkey(bases) + '|' + onDeck], runs);
   };
-  var D = function (bb, ss, bases, runs) { return dv(R.D[bb + '-' + ss + '|' + outs + '|' + bkey(bases)], runs); };
-  var curD = R.D[balls + '-' + strikes + '|' + outs + '|' + bkey(bs)];
+  // contract 3.4 rev 9: while this at-bat goes on, D is valued with this hitter (his lineup group) at the plate
+  var D = function (bb, ss, bases, runs) { return dv(R.D[bb + '-' + ss + '|' + outs + '|' + bkey(bases) + '|' + groups.lineup], runs); };
+  var curD = R.D[balls + '-' + strikes + '|' + outs + '|' + bkey(bs) + '|' + groups.lineup];
   var L = we_of(curD, ctx, ctx.lead) - we_of(curD, ctx, ctx.lead - 1);
   var after_ball = function (bases, runs) {
     if (balls < 3) return D(balls + 1, strikes, bases, runs);

@@ -1,0 +1,8 @@
+{
+ "10": "A drawn call both times. The curveball strike was and is the best call; the close list was re-weighted (counts now valued with this 5-hole hitter at the plate, chase numbers rebuilt), so the same seed now lands on the curveball strike.",
+ "13": "The changeup chase away is gone: with the zone measured as it was called, its two-strike ball ratio went from 0.91 to 1.16, so it is no longer close. But a curveball in the dirt is still in the close list (a near tie with the curveball strike; coach-logic check 1 fails). The seed drew the strike.",
+ "18": "A drawn call both times. Counts are now valued with a top-of-the-order hitter at the plate; that widened the fastball strike's lead (its weight went from 37% to 61%), and the same seed now lands on it.",
+ "23": "Up 11 in the 7th is now a decided game (a run is worth 0.02 points, under the new 1-point line), so calls are ranked by runs allowed: 2 close calls instead of all 12.",
+ "24": "Still a decided game. The chase-up fastball now has more balls (1-1 ball ratio 1.37 to 1.50 after the zone fix) and fell out of the close list.",
+ "30": "The chase-up fastball fell out of the close list (more balls after the zone fix: 1-1 ball ratio 1.37 to 1.50), and counts are now valued with this 5-hole hitter at the plate. The fastball strike leads with 84%."
+}

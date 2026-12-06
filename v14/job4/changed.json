@@ -1,0 +1,50 @@
+[
+ {
+  "n": 10,
+  "title": "Runner on third, 1 out",
+  "old": "Fastball, chase up",
+  "now": "Curveball, strike",
+  "oldClose": "Fastball strike 11.2%; Fastball chase up 39.4%; Curveball strike 49.3%",
+  "close": "Fastball chase up 38.3%; Curveball strike 45.4%; Curveball chase down (in the dirt) 14.1%; Changeup strike 2.2%"
+ },
+ {
+  "n": 13,
+  "title": "Bases loaded, full count, late",
+  "old": "Changeup, chase away",
+  "now": "Curveball, strike",
+  "oldClose": "Changeup chase away 100.0%",
+  "close": "Curveball strike 44.1%; Curveball chase down (in the dirt) 55.9%"
+ },
+ {
+  "n": 18,
+  "title": "Every grade blank",
+  "old": "Curveball, strike",
+  "now": "Fastball, strike",
+  "oldClose": "Fastball strike 37.2%; Curveball strike 33.1%; Changeup strike 29.7%",
+  "close": "Fastball strike 61.3%; Curveball strike 14.7%; Changeup strike 24.0%"
+ },
+ {
+  "n": 23,
+  "title": "Up 11 in the 7th (blowout)",
+  "old": "Curveball, chase down (in the dirt)",
+  "now": "Fastball, strike",
+  "oldClose": "Fastball strike 3.3%; Fastball chase up 11.1%; Fastball chase down (in the dirt) 6.5%; Fastball chase away 9.7%; Curveball strike 3.3%; Curveball chase up 3.7%; Curveball chase down (in the dirt) 6.7%; Curveball chase away 11.6%; Changeup strike 3.3%; Changeup chase up 7.4%; Changeup chase down (in the dirt) 9.1%; Changeup chase away 24.3%",
+  "close": "Fastball strike 91.0%; Curveball strike 9.0%"
+ },
+ {
+  "n": 24,
+  "title": "Up 12 in the 7th (decided game)",
+  "old": "Fastball, chase up",
+  "now": "Fastball, strike",
+  "oldClose": "Fastball strike 41.5%; Fastball chase up 25.2%; Curveball strike 24.0%; Changeup strike 9.4%",
+  "close": "Fastball strike 91.0%; Curveball strike 9.0%"
+ },
+ {
+  "n": 30,
+  "title": "Coach tap: late on the fastball",
+  "old": "Fastball, chase up",
+  "now": "Fastball, strike",
+  "oldClose": "Fastball strike 34.3%; Fastball chase up 27.7%; Curveball strike 24.9%; Changeup strike 13.1%",
+  "close": "Fastball strike 84.1%; Curveball strike 15.9%"
+ }
+]

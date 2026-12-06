@@ -1,0 +1,51 @@
+ok   1 hard rules never broken (20,000 random situations) (16902 calls, 2701 game-over errors, 397 chase-spot errors, 1003 pitch-around-ignored)
+ok   2 the draw replays from the log (2,000 situations) (2000 replayed, 300 recomputed identically)
+ok   3 Drew's repeat check: 1,000 draws for 20 situations (56 calls checked, alpha per call 1.79e-5, smallest p 5.70e-2)
+ok   4 weights fall in a straight line to 0 at 0.010 x L (2,000 results)
+ok   5 coach choices act before the values (shake-off checked on 290 situations; came back as the call after in 224)
+ok   6 manual entry builds on like an engine pitch (whiff, called, ball)
+ok   7 pieces 2 and 4 match the contract formulas (hand-worked) (piece 2 (plain, other pitcher, sinker, shake-off inside / outside 10, before any pitch, now), piece 4 (5 cases))
+ok   8 chances match job 1's own code (fixtures from v14/bundle/fixtures_job3.py) (plain 5000 (max diff 1.7e-16), group 200 (1.1e-16), grade 200 (2.2e-16))
+ok   9 grades are the starting point (six kinds x 12 grades; pull from grade 9 toward O/E 1.3 over n = 0..10,000)
+ok   10 winning chance is worked out as written (L tied 7th 0.2978, up 10 in 3rd 8.39e-3; decided at up 9 in the 5th (top))
+ok   11 spot (1154 strike calls, 255 with a pro-data spot)
+ok   12 no hidden inputs (body search clean, 2 processes identical, 12 errors clear, summary ok)
+     speed in Node: median 0.031 ms, slowest 4.287 ms per call (bar: under 2,000 ms on an iPad)
+ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.031 ms, slowest 4.287 ms)
+ok   14 reason lines (905 of 2,000 drawn)
+ok   15 bundle checks on load (real bundle loads; swapped outcomes and a changed number refused)
+ok   16 value pieces: chase in-play adjustment and wild-pitch cost (in-play adjustment x3, wild pitch: not ball four, ball four with runner on 2nd / 3rd / loaded, nobody on, strike call)
+     3-1, 1 out, runner on 2nd, tie game, 7th (we home): call Changeup strike; L 0.2365; close: Fastball strike 25%, Slider strike 31%, Changeup strike 43%; "Fastball, Slider or Changeup: too close to call, mixing so he can't sit on one."
+     3-1, 1 out, runner on 2nd, up 8, 2nd (we home): call Changeup strike; L 0.0239; close: Fastball strike 31%, Changeup strike 69%; "Fastball or Changeup: too close to call, mixing so he can't sit on one."
+     1-2, 1 out, runner on 3rd, tie game, 7th: call Slider chase_down chase_down; L 0.2205; close: Slider chase_down 100%; "Slider (chase down): best pitch here."
+     1-2, 1 out, runner on 3rd, up 8, 2nd: call Slider chase_down chase_down; L 0.0220; close: Slider chase_down 100%; "Slider (chase down): best pitch here."
+ok   17 the game changes the call only through the numbers (REPORT + code search) (score and inning read only in validate_situation, win_context and the reason-line text)
+     walk cost, heart hitter up, 3-1, 1 out, runner on 2nd, tie, 6th, bottom (9-hole) on deck: -0.49 points of winning chance (43.28% -> 43.77%)
+     walk cost, heart hitter up, 3-1, 1 out, runner on 2nd, tie, 6th, heart (4-hole) on deck: 1.88 points of winning chance (43.28% -> 41.39%)
+ok   18 batting groups (lineup groups, grades, null spot, on deck)
+     19.1 3-2, bases loaded, 2 outs, tie, 7th, home: close: Curveball strike 44%, Curveball chase_down 56%; best Curveball chase_down
+     19.2 3-2, bases loaded, 1 out, down 1, 6th: close: Curveball chase_down 100%; best Curveball chase_down
+     19.3 3-2, 1st and 2nd, 2 outs, up 1, bottom 7th, away: close: Curveball chase_down 100%; best Curveball chase_down
+     19.4 REPORT 3-2, bases empty, 2 outs, tie, 3rd: call Curveball chase_down; close: Fastball strike 4%, Fastball chase_up 14%, Curveball strike 22%, Curveball chase_down 31%, Changeup strike 15%, Changeup chase_away 14%
+     19.5 0-2, bases empty, 1 out: close: Fastball chase_up 23%, Curveball chase_down 77%
+     19.8 3-1, FB 10 of 12, CB 2 of 6: best Fastball strike; close: Fastball strike 100%
+     19.9 3-1, SL 8 of 9, FB 3 of 10: best Slider strike; close: Slider strike 100%
+     19.10 3420 states; walk minus best strike, largest: 1.810e-3 (3-0, 0 out, bases 001, inning 7 away, diff 0)
+     19.11 up 11 in the 7th, 1-1: decided true; L 1.747e-4; close: Fastball strike 91%, Curveball strike 9%; best Fastball strike
+     19.12 up 2, bottom 7th, away, bases empty, 0-0: close: Fastball strike 100%; best Fastball strike
+     19.12 REPORT 3-1, runner on 2nd, 1 out, tie, 7th, home: call Curveball strike; close: Fastball strike 22%, Curveball strike 45%, Changeup strike 32%; "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one."
+     19.12 REPORT 3-1, runner on 2nd, 1 out, up 8, 2nd, home: call Curveball strike; close: Fastball strike 38%, Curveball strike 36%, Changeup strike 25%; "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one. Up 8, 2nd: the score and inning change the best pitch here."
+     19.12 REPORT 2-1, runner on 2nd, 2 outs, 6th, tie; 8-hole power 5, 9-hole on deck: call Curveball chase_down; close: Fastball strike 27%, Curveball strike 35%, Curveball chase_down 7%, Changeup strike 31%; "Fastball, Curveball, Curveball (chase down) or Changeup: too close to call, mixing so he can't sit on one. Tie game, 6th: the score and inning change the best pitch here."
+     19.12 REPORT 1-2, nobody on, 0 outs, 3rd, tie; leadoff contact 5: call Curveball chase_down; close: Curveball chase_down 100%; "Curveball (chase down): best pitch here (landing today, 3 of 6 for strikes)."
+     19 FAILED CHECK 1: 3-2, bases loaded, 2 outs, tie, 7th, home: non-strike calls in the close list: Curveball chase_down (287 of 500 seeds drew one)
+     19 FAILED CHECK 2: 3-2, bases loaded, 1 out, down 1, 6th: non-strike calls in the close list: Curveball chase_down (500 of 500 seeds drew one)
+     19 FAILED CHECK 3: 3-2, 1st and 2nd, 2 outs, up 1, bottom 7th, away: non-strike calls in the close list: Curveball chase_down (500 of 500 seeds drew one)
+     19 FAILED CHECK 7: 0-2 Changeup chase_away: in play 0.1803 not below strike's 0.1769
+     19 FAILED CHECK 7: 1-2 Changeup chase_away: in play 0.1908 not below strike's 0.1850
+     19 FAILED CHECK 7: 2-2 Changeup chase_away: in play 0.2056 not below strike's 0.1985
+     19 FAILED CHECK 7: 3-2 Changeup chase_away: in play 0.2085 not below strike's 0.1949
+     19 FAILED CHECK 10: walk beats the best strike by 1.81e-3 at 3-0, 0 out, bases 001, inning 7 away, diff 0
+     19 FAILED CHECK 10: walk beats the best strike by 7.93e-4 at 3-0, 0 out, bases 011, inning 7 away, diff 1
+FAIL 19 coach-logic checks: coach-logic checks failed: 1 (1), 2 (1), 3 (1), 7 (4), 10 (2)
+1 FAILED
+exit 1
