@@ -1,7 +1,7 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 11 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
-`SPEC_v14_frozen_standard_2026-12-02.md` **revision 13** and the job 1 result (spec 7a). This contract is the detailed
+**Status: DRAFT, revision 12 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
+`SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
 the spec and Drew's most recent ruling win. Revision 6 adds what Drew asked for on Dec 5: the value is the chance of
 winning the game, and the engine knows the hitter's lineup spot, his opponent-database grades, his past results, and who
@@ -242,10 +242,12 @@ result carries `walk_option`, shown to the coach as an option with its reason:
 - `reasons`: every one that applies, in this order:
   - "Loads the bases: a force at every base" (the walk fills the bases);
   - "Sets up a double play" (fewer than two outs and first base was open);
-  - "Brings up a weaker hitter" (the on-deck group is lower than this hitter's: heart > top > bottom > any, by the
-    bundle's expected runs for each group);
+  - "Brings up a weaker hitter" (the on-deck hitter's group is lower than this hitter's, in the order heart > top >
+    bottom; **only when both groups are known**, so an unknown hitter never counts as weaker or stronger);
   - "Winning (or tying) run is already on third: the walk's runner doesn't matter" (last inning or later, we are in the
     field in the bottom half, and the runner on third is the winning or tying run);
+  - "Two outs, first base open: puts a force at more bases" (two outs and first base was open);
+  - "Already 3-0 (or 3-1): he walks a lot of the time from here anyway" (three balls);
 - `line`: one plain sentence, for example "Option: walk him. Loads the bases for a force at every base. Win chance 61.2%
   if walked vs 61.1% pitching to him."
 It never changes `call`.
@@ -337,6 +339,8 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 5 night (revision 12, Drew):** two more walk-option reasons (two outs with first base open; three balls); "weaker
+  hitter" uses the order heart > top > bottom and only when both groups are known.
 - **Dec 5 night (revision 11, Drew after job 5):** the walk option (4.4a): shown with its reasons when putting the hitter on
   is as good as the best pitch; never the call. Coach check 7 accepted within the close margin; the last-inning
   intentional-walk spots, including the winning run on second with the tying run on third, count as correct.

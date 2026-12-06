@@ -1,11 +1,11 @@
 # V1.4 standard: a blend of pitching logic and data
 
-**Status: DRAFT, revision 13 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
+**Status: DRAFT, revision 14 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
 the contract needs. One fresh reviewer checked it with the contract and the job 2 and job 3 prompts on Dec 5; its findings
 are applied. The fixed text has not been re-reviewed. Decisions marked *proposed* were made by the planner on Drew's
 instruction (Dec 3, 23:38: "I gave you a direction and goals so do it"; Dec 5: "yes do all of that"); Drew can overrule any of them.
 
-The output contract (`SPEC_v14_output_contract.md`, revision 11) is the detailed version of sections 2 to 5. The old
+The output contract (`SPEC_v14_output_contract.md`, revision 12) is the detailed version of sections 2 to 5. The old
 core4 prompt is out of date and is not used.
 
 ## 1. The goal (Drew, Dec 3)
@@ -195,6 +195,7 @@ data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+
 
 ## Change log
 - Dec 3, revisions 1–6: see project history.
+- **Dec 5 night (revision 14, Drew):** walk-option reasons completed (contract 4.4a); the one 2024 check is job 7.
 - **Dec 5 night (revision 13, Drew after job 5):** check 7 accepted (low pitches put in play cost 0.003–0.006 runs, under the
   close margin); intentional-walk spots count as correct, shown to the coach as a walk option with its reasons.
 - **Dec 5 night (revision 12):** chase calls judged as aimed with normal misses; coach-logic check 7 is "chase pitches don't
