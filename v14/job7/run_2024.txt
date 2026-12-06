@@ -1,0 +1,16 @@
+[22:57:34] workers available 22; memory used 10.1 GB (single process: the work is vectorised)
+SEASON ASSERTION: seasons loaded = [2022, 2023]; rows by season = {2022: 923681, 2023: 940043}; assert set(season) == {2022, 2023}: OK
+guard_2026.check_rows: 1863724 rows checked, none from 2026 or later
+plain table: job 1's fit_A on 2022 + 2023 equals the bundle's base in every cell: OK
+SEASON ASSERTION: HS season loaded = [2024] (905224 pitch rows from hs_2024.parquet); assert set(season) == {2024}: OK; guard_2026.check_rows: 905224 rows, none 2026+
+SEASON ASSERTION (hs_pa slots): seasons = [2024]; 254463 at-bats; guard_2026.check_rows: OK
+rows: 905224 2024 pitches; scored (both can score) 883539; left out 21685 (kinds: {'Fastball': 646988, 'Curveball': 125121, 'Slider': 72620, 'Change-Up': 38810, 'missing': 21036, 'other': 649})
+batting groups of scored pitches: {'bottom': 403355, 'heart': 274062, 'top': 195873, 'any': 10249}
+RESULT: log loss plain table 1.477758, V1.4 1.473658; V1.4 minus plain -0.004100 (90% -0.004351 to -0.003856); PASS = True
+  all: n 883539, A 1.477758, V1.4 1.473658, diff -0.004100 [-0.004351, -0.003856]
+  pitcher seen in 2022-2023: n 339579, A 1.486665, V1.4 1.481507, diff -0.005158 [-0.005653, -0.004684]
+  pitcher not seen: n 543960, A 1.472197, V1.4 1.468757, diff -0.003440 [-0.003664, -0.003191]
+  pitcher and hitter both seen: n 202398, A 1.482506, V1.4 1.476096, diff -0.006409 [-0.007050, -0.005771]
+JS check: 1000 rows, max |Python - explain()| = 1.11e-16, over 1e-12: 0, group mismatches: 0
+{"rows":1000,"max_abs_diff":1.1102230246251565e-16,"over_1e12":0,"group_mismatch":0,"ok":true}
+[22:57:39] results -> C:\dev\pitchiq-data-final\fits\v14\job7/results.json and v14/job7/results.json (5 s)
