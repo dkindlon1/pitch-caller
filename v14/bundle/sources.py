@@ -26,7 +26,7 @@ def main():
          f"File: `$PITCHIQ_DATA/fits/v14/bundle/bundle_v14.json`, copy `app/engine_v14_bundle.json`. Nothing in it is set by",
          "hand except the numbers the job 2 prompt and the contract name (listed under `settings`, `grades.center`,",
          "`win.innings`, `win.extras_runner`, the pull weights 50 PAs / 300 pseudo-pitches and the 5-pitch pull in job 1's",
-         "base table). Choices: `v14/REPORT_job2.md` sections 0 and 0b.",
+         "base table). Choices: `v14/REPORT_job2.md` sections 0, 0b and 0c.",
          "",
          "| Field | Source | Seasons | Rows | How |",
          "|---|---|---|---|---|",

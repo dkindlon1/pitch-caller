@@ -1,12 +1,224 @@
 # V1.4 job 2: data checks, then the engine's data file (the bundle)
 
-**Part A passes under Drew's A1 ruling (A2 passed; A3: 98.8% of pitches have a lineup spot). Part B stopped at B3:
-the grade-slope rule cannot be done as written on HS data, so no bundle was built and there is no hash.**
+**Part A passes (A1 under Drew's Dec 5 ruling: only fastball drops of more than 8 mph count, 1 of 2,935 pitchers; A2
+passed; A3: 98.8% of pitches have a lineup spot). Part B ran with B3 as Drew replaced it, and the bundle is built:
+hash `da10cea08fcbc819b685c0d015af8a8220674bd467b635070633870003838308`. The loader test passes (0 failures). One
+thing Drew should look at first: B3's grade slopes hit the zero floor for 5 of the 8 off-speed measures, so in this
+bundle the strike grade does nothing for curveballs, sliders and change-ups, and the confidence grade does nothing for
+sliders and change-ups (details under B3).**
 
-Sections 0 and A (the choices and the bars) were committed in 8233ff6 before any check ran; section 0b (Part B
-choices) in 1c80d2a before Part B ran. The results below came after.
+Sections 0 and A (choices and bars) were committed in 8233ff6 before any check ran; section 0b in 1c80d2a before Part
+B first ran; section 0c (the replaced B3) in d2bc3ef before this run. Drew removed the 100-pitch cutoff after seeing
+only how many pitchers qualified at each cutoff, not any spread or g value.
 
-## Part B stopped at B3 (Dec 5, 19:26)
+Bundle: `$PITCHIQ_DATA/fits/v14/bundle/bundle_v14.json` (215,155 bytes), copy at `app/engine_v14_bundle.json`,
+built at commit d2bc3ef. Sources of every number: `v14/bundle/SOURCES.md`. Every table: the appendix at the end.
+
+## 2. Part B, one line each
+
+- **B1, base table and pull strength.** Model A on 1,863,724 HS pitches (2022: 923,681; 2023: 940,043), 12 counts × 5
+  kinds. k = ball 200, hbp 500, called 200, whiff 100, **foul 500**, in play 100. Job 1 had foul 200; the rest match.
+  Foul's fit is almost flat between the two: the loss at 500 is 742,981.5 against 743,070.9 at 200, a 0.01% difference.
+- **B2, pieces 2 and 4.** Fitted together on both seasons: `p2_ball` = −0.3752 (job 1: −0.379 and −0.381), `p4_whiff`
+  = +0.2679 (job 1: +0.272 and +0.266). As typical shifts that is 2.56 points fewer balls and 2.38 points more misses
+  (job 1: about 2.6 and 2.5). Same sign, well within half the size: the stop rule did not fire. `strike_rate`:
+  Fastball 0.591, Curveball 0.534, Slider 0.552, Change-Up 0.546, other 0.473.
+- **B3, grade slopes (no cutoff).** Every pitcher-season with at least one pitch of the kind. **g_ball**: Fastball 0.0116,
+  Curveball 0, Slider 0, Change-Up 0, other (all kinds) 0.0266. **g_miss**: Fastball 0.147, Curveball 0.080, Slider 0,
+  Change-Up 0, other 0.132. **The zero floor was hit five times** (table below). For a typical fastball the strike grade
+  moves the ball chance only from 41.3% (grade 1) to 38.8% (grade 10). The confidence grade moves the whiff chance
+  from 5.2% to 17.0%.
+- **B4, run chances and the win table.** 107,387 half-innings. 3.5% were left out (ended early), and 0.49% are
+  walk-offs (205 of the 525 came before the 7th). `D` uses 1,829,739 pitches, `Dpa` 494,122 PA starts and `Dinplay`
+  295,299 balls in play. **No cell is under 100 PAs.** Win-table checks all pass: a tied game starts at 0.500 for the
+  home team, a 10-run home lead after the 5th is 0.998, and the chance never falls as the lead grows. Expected runs
+  come out **lower than `RE_BY_LEVEL['hs']` in 23 of 24 states** (0.73 against 1.07 with 0 outs and the bases empty).
+  `hs_games` final scores confirm the table: 0.73 (2022) and 0.76 (2023) runs per half-inning. These showcase games
+  score less than whatever `RE_BY_LEVEL['hs']` was built from. Count values match `CV_BY_LEVEL['hs']` within 0.06
+  runs (largest gap: 3-0, +0.059).
+- **B4b, batting groups.** 1–2 hitters whiff **15% less** than the base table expects, 3–5 hitters 4% less, and 6+
+  hitters **9% more**. Ball ratios: top 1.018, heart 0.995, bottom 0.994. Balls in play are worth 0.843 runs (top),
+  0.769 (heart) and 0.745 (bottom). So every name goes to top or bottom: `contact_high`, `eye_high` and `power_high` =
+  top; `contact_low`, `eye_low` and `power_low` = bottom. Eye low over heart is a near tie (0.994 against 0.995).
+- **B5, chase ratios and in-play adjustment (Single-A 2021–2025, 814,988 located pitches).** Chase-down off-speed
+  pitches draw 1.4 to 2.6 times the usual whiffs and are rarely called strikes (0.06 to 0.17 times). Chase-up curveballs
+  are mostly balls (1.7 to 1.9 times) with few whiffs (0.3 times). **hbp is 0 in 11 of the 15 kind × band pairs**
+  (all but fastball chase-up and chase-away, slider chase-up and change-up chase-up), because a pitch landing there
+  almost never hits the batter. Every `inplay_adj` is negative: a ball in play from
+  a chase band costs fewer runs than the kind's average ball in play (−0.005 to −0.079 runs for the four named kinds;
+  "other" goes as low as −0.18, on 12 to 20 balls in play). Run values: Statcast `delta_run_exp`, filled on 100% of
+  located rows.
+- **B6, wild pitch on chase-down.** Per chase-down pitch with a runner on: Fastball 0.019, Curveball 0.026, Slider 0.022,
+  Change-Up 0.025, other 0.022. The MLB file groups SV with curveballs; in the Single-A height mix SV counts as a slider
+  (B5's mapping). Only the file's MLB section and `seasons` are kept; the HS section is never read.
+- **B7, spot table (349,192 Single-A zone pitches).** 38 of the 60 cells have a best third that clears the spot rule
+  (gain over 0.010 runs and over 2 standard errors; median SE 0.006). Some of those are `behind` cells, which the engine
+  uses only at 1-0 and 2-1. Worth Drew's eye: **for curveballs "up" wins in 5 cells.** That goes against the "hanging
+  curve" idea, and it may be high curves that Single-A hitters take for called strikes. The table measures where the
+  pitch landed, not where it was aimed.
+
+### B3 in numbers
+
+| Kind | Pitcher-seasons | Median pitches of the kind | ball: weighted var of O/E | noise (mean 1/E) | spread | g_ball | whiff: weighted var | noise | spread | g_miss |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fastball | 25,644 | 48 | 0.0475 | 0.0470 | 0.00054 | 0.0116 | 0.2838 | 0.1970 | 0.0868 | 0.147 |
+| Curveball | 22,468 | 9 | 0.1243 | 0.1734 | **0 (−0.049, floored)** | 0 | 0.7349 | 0.7092 | 0.0258 | 0.080 |
+| Slider | 11,816 | 4 | 0.2030 | 0.2938 | **0 (−0.091, floored)** | 0 | 0.8807 | 0.8904 | **0 (−0.010, floored)** | 0 |
+| Change-Up | 14,507 | 3 | 0.2759 | 0.4373 | **0 (−0.161, floored)** | 0 | 1.2547 | 1.3516 | **0 (−0.097, floored)** | 0 |
+| all kinds (→ other) | 25,739 | 66 | 0.0364 | 0.0335 | 0.00284 | 0.0266 | 0.2053 | 0.1359 | 0.0694 | 0.132 |
+
+The weighted mean of O/E is 0.9995 to 1.0006 in every row. Each kind's base table matches its own pitches, as it
+should.
+
+What the grades do for a pitcher with no history (each grade alone, the kind's HS outcome mix over all counts):
+
+| Kind | Ball chance at strike grade 1 / 3 / 5.5 / 8 / 10 | Whiff chance at confidence grade 1 / 3 / 5.5 / 8 / 10 |
+|---|---|---|
+| Fastball | 41.3 / 40.7 / 40.0 / 39.3 / 38.8% | 5.2 / 6.8 / 9.6 / 13.2 / 17.0% |
+| Curveball | 45.3% at every grade | 8.0 / 9.2 / 11.1 / 13.2 / 15.2% |
+| Slider | 43.8% at every grade | 14.4% at every grade |
+| Change-Up | 44.7% at every grade | 14.4% at every grade |
+| other | 53.4 / 52.1 / 50.4 / 48.7 / 47.4% | 5.9 / 7.5 / 10.1 / 13.6 / 17.0% |
+
+**Why the floors, as far as I can tell (no extra number was computed and nothing was changed).** The noise term the
+prompt names, the E-weighted mean of 1/E, is the sampling noise of a count with no upper limit. A ball count is
+limited by the pitches thrown, and its noise is closer to (1 − p)/E. For balls (p about 0.40 to 0.45) that is roughly
+55 to 60% of 1/E. So for `ball` the term removes more noise than is there, and the ball spreads (and their floors) come
+mostly from it. For whiffs (p about 0.10 to 0.15) the two terms are close, so the slider and change-up whiff floors are
+real: most of those pitchers throw only 3 or 4 of the pitch in a season, and the data cannot separate them. Whether to
+change the noise term is Drew's call. I followed the prompt as written.
+
+## Fixes I made (technical snags, under Drew's Dec 5 rule)
+
+1. **Loader test, chase ratios.** The test (my own, from 1c80d2a) required every chase ratio to be above 0. The hbp
+   ratio is 0 in 55 cells (11 of the 15 kind × band pairs, every count group). A pitch that lands below the zone, above
+   it, or away from the batter does not hit him, and the 300-pitch pull goes toward the kind's own band rate, which is
+   also 0. The contract asks for `[6 ratios]`, not positive ones, and multiply-then-rescale handles a 0. Fix: the test
+   now requires finite ratios ≥ 0. No bundle number changed, and the hash is the same.
+2. **`sources.py` crashed on its last console print** (Windows console code page, the "→" character) after
+   `SOURCES.md` was already written. I reran it with `PYTHONIOENCODING=utf-8`. Its text was also updated to describe
+   the new B3 and to point at section 0c (text only).
+3. **Added before the run (section 0c), not after a result:** B3 refits model A, and the build now asserts that its
+   table is byte-identical to B1's. It was.
+
+## 3. What Drew should know, what was left open, what I could not check
+
+- **The B3 floors** (above). As built, grade 1 and grade 10 give the same chances for sliders and change-ups, and the
+  same ball chance for curveballs. The engine will still run (g = 0 means r = 1).
+- **Expected runs are lower than the existing HS table everywhere** (23 of 24 states flagged; up to 0.59 runs lower
+  with the bases loaded). The final-score check says the bundle is right for these games. Job 3's tests should not
+  expect `RE_BY_LEVEL['hs']` values.
+- **The win table has no home-field edge** (tied start = 0.5000), because both teams use the same run chances. That is
+  what the prompt asked for ("two average HS teams"); it is within the 0.45–0.60 bar.
+- **Group effect example:** 1 out, runner on first: 0.771 expected runs with a 3–5 hitter up against 0.669 with a 6+
+  hitter (+0.10), and 0.825 with a 1–2 hitter. One oddity: 0 outs, bases empty, heart up (0.650) is lower than bottom
+  up (0.717). My guess, not checked: a heart hitter leads off an inning mostly after the top of the order went down quietly.
+  Either way it is the data as it is, and I changed nothing.
+- **Runner moving during the PA:** 25% of PAs with a runner on first only, 36% with first and third, 15% with second
+  only, 7 to 8% with third, second and third, or loaded.
+- Every choice the prompt left open is in sections 0, 0b and 0c, committed before the results they cover.
+- **Not checked:** whether chase landing spots match what HS pitchers aim at (the chase and spot tables assume he hits
+  the spot); how far Single-A and MLB numbers carry over to HS; whether two players with the same hand ever share an
+  id (section 1); whether the 1/E noise term is the one Drew meant (above). Part A was not rerun; its numbers are from
+  190f796.
+
+## Commands and output (this run)
+
+```
+$ git pull                      # feat/v14-partner, already up to date at 90f8976
+$ head -3 docs/SPEC_v14_frozen_standard_2026-12-02.md   -> "revision 9"   (Step 0 done in 74768ef; skipped)
+$ head -3 docs/SPEC_v14_output_contract.md               -> "revision 7"
+$ export PITCHIQ_DATA='C:\dev\pitchiq-data-final'
+
+$ python tests_guard_2026.py
+  ok   clean int seasons pass
+  ok   one 2026 int season raises
+  ok   2027 raises
+  ok   string seasons: '2026' raises
+  ok   float seasons with NaN: 2026.0 raises
+  ok   dates: a 2026 date raises
+  ok   dates: 2025 dates pass
+  ok   unreadable season raises
+  ok   empty passes
+  ok   check_season 2026 raises
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+
+$ python -m v14.bundle.build            # log: $PITCHIQ_DATA/fits/v14/bundle_build_run2.log
+[19:37:53] Part B start (pool_map, up to 22 workers); code d2bc3efd485f088d74ecbe3586361cb19c564efa
+SEASON ASSERTION (Single-A Statcast): seasons = [2021, 2022, 2023, 2024, 2025]; rows by season = {2021: 173901, 2022: 181593, 2023: 192847, 2024: 188527, 2025: 189948}; guard_2026.check_rows(game_date): 926816 rows, none 2026+: OK
+SEASON ASSERTION (B4 hs_pa): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+SEASON ASSERTION (B4 hs_pitch): seasons = [2022, 2023]; rows by season = {2022: 937980, 2023: 954505}; guard_2026.check_rows: 1892485 rows, none 2026+: OK
+SEASON ASSERTION: seasons loaded = [2022, 2023]; rows by season = {2022: 923681, 2023: 940043}; assert set(season) == {2022, 2023}: OK
+guard_2026.check_rows: 1863724 rows checked, none from 2026 or later
+[19:38:15]   B1B2 done in 20 s
+[19:38:15]   B3 done in 1 s
+[19:38:15]   B4 done in 13 s
+[19:38:15]   B5B6 done in 3 s
+[19:38:15]   B7 done in 2 s
+SEASON ASSERTION (B4b cache pitches): seasons = [2022, 2023]; rows by season = {2022: 923681, 2023: 940043}; guard_2026.check_rows: 1863724 rows, none 2026+: OK
+SEASON ASSERTION (B4b hs_pa slots): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+[19:38:17] no player id in the bundle: checked against 75913 HS and Single-A ids: OK
+[19:38:17] bundle -> C:\dev\pitchiq-data-final\fits\v14\bundle\bundle_v14.json (215,155 bytes); hash da10cea08fcbc819b685c0d015af8a8220674bd467b635070633870003838308; 23 s
+B1 k = {'ball': 200.0, 'hbp': 500.0, 'called': 200.0, 'whiff': 100.0, 'foul': 500.0, 'inplay': 100.0} (job 1: {... 'foul': 200.0 ...})
+B1 A sha256 f6a7fdf1fe0954d0bec9c594d89b131da794dedb588f19073d1ce9cef8f7c93b; Bcf sha256 f165a04734aec432021fbf95b504d5d0895a749974926e923b67881b834330e3
+B2 beta p2_ball -0.3752315510018903, p4_whiff 0.2679126647121962
+
+$ python -m v14.bundle.build --serial   # every task in one process, one after another; log bundle_build_serial_run2.log
+[19:39:01] bundle -> ...\bundle_v14_serial.json (215,155 bytes); hash da10cea08fcbc819b685c0d015af8a8220674bd467b635070633870003838308; 39 s
+B1 A sha256 f6a7fdf1fe0954d0bec9c594d89b131da794dedb588f19073d1ce9cef8f7c93b; Bcf sha256 f165a04734aec432021fbf95b504d5d0895a749974926e923b67881b834330e3
+B2 beta p2_ball -0.3752315510018903, p4_whiff 0.2679126647121962
+-> parallel and one-at-a-time give the same B1 table, the same cross-fitted chances, the same betas and the same hash.
+
+Win-table checks (parts/B.json, B4.win_checks):
+  home team at the start of a tied game   0.5000006   (bar 0.45 to 0.60)      pass
+  home leading by 10 after the 5th        0.9977482   (bar above 0.99)        pass   (away leading by 10: home 0.0022525)
+  never falls as the lead grows           true        (every stored win.E cell) pass
+
+$ python -m v14.bundle.test_bundle      # app/engine_v14_bundle.json; the same result on the $PITCHIQ_DATA copy
+  ok   hash recomputed da10cea08fcbc819b685c0d015af8a8220674bd467b635070633870003838308 == stored da10cea08fcbc819b685c0d015af8a8220674bd467b635070633870003838308
+  ok   outcome order ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay']
+  ok   top-level fields exactly contract section 5 (extra [], missing [])
+  ok   version v14-bundle-1
+  ok   code_commit is a commit id (d2bc3efd485f088d74ecbe3586361cb19c564efa)
+  ok   fit_seasons {'hs': [2022, 2023], 'pro': {'level': 'A', 'seasons': [2021, 2022, 2023, 2024, 2025]}, 'wp': {'level': 'MLB', 'seasons': [2021, 2022, 2023, 2024, 2025]}}
+  ok   kinds in contract order
+  ok   count_groups as in the contract
+  ok   base: 12 counts x 5 kinds x 6 chances, each summing to 1
+  ok   k: 6 positive numbers [200.0, 500.0, 200.0, 100.0, 500.0, 100.0]
+  ok   strike_rate: 5 kinds in (0, 1)
+  ok   pieces {'p2_ball': -0.3752315510018903, 'p4_whiff': 0.2679126647121962}
+  ok   grades: g_ball, g_miss for 5 kinds (>= 0), center 5.5
+  ok   chase: 5 kinds x 3 intents x 5 count groups x 6 ratios >= 0 (hbp is 0 where a band cannot hit the batter)
+  ok   inplay_adj: 5 kinds x 3 intents
+  ok   wp: 5 kinds in [0, 1]
+  ok   runs: D, Dpa, Dinplay
+  ok   runs.D: 288 cells (count|outs|bases) x 11 chances summing to 1
+  ok   runs.Dpa: 96 cells (outs|bases|group) x 11 chances summing to 1
+  ok   runs.Dinplay: 96 cells (outs|bases|group) x 11 chances summing to 1
+  ok   win: innings 7, extras_runner false, E for innings 1-13 x top/bottom x leads -15..15 in [0, 1]
+  ok   groups: ratio for 4 groups (any = all 1) and six group names ['top', 'bottom', 'top', 'bottom', 'top', 'bottom']
+  ok   spots: 6 app kinds x 5 count groups x same/opp, each up/down/in/away = [gain, se >= 0]
+  ok   settings as in the contract
+SEASON ASSERTION (bundle test hs_pa ids): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+  ok   no player id in the bundle (checked 75,913 HS and Single-A ids against every key, string and integer)
+0 failures
+(The first run of this test, before fix 1, had 1 failure: the chase line.)
+
+Runs-per-half cross-check (read-only, hs_games joined to hs_game_qc, season IN (2022, 2023)):
+SEASON ASSERTION: seasons = [2022, 2023]
+2022 final runs 39154 games 4483 halves 53629 runs per half 0.73
+2023 final runs 40922 games 4472 halves 53758 runs per half 0.761
+```
+
+A1, A2 and A3 commands and output are under "Commands and output (Part A)" below, unchanged from 190f796.
+
+---
+
+# History and Part A
+
+## The first Part B run stopped at B3 (Dec 5, 19:26; superseded by the run above)
 
 **What happened.** B3 says: among HS pitchers with **at least 100 pitches of that kind in a season**, measure the spread
 of log(O/E) between pitchers. HS showcase pitchers throw few off-speed pitches in a season, so almost nobody qualifies:
@@ -119,13 +331,13 @@ The bar in section A below is left as it was written before the check; this sect
 games, 10 in 49.4%, 11 or more in 32.4%, 8 or less in 0.07% (none in 0.02%). So the "bottom" group (spot 6 and later)
 usually holds five or six hitters.
 
-**2. Part B did not run**, so there is no bundle, no hash and no B1–B7 results.
+**2. (First run) Part B did not run then.** It has run since: see the top of this report.
 
 **3. What Drew needs to decide, and what I found that will block the next run**
 - **The velocity bar.** The options are: keep it as written (then the data fails, and the V1.4 bundle needs another
   identity check or another source), or make it one-sided (a drop of more than 8 mph; 1 of 2,935 pitchers = 0.03%, which
   would pass), or move the threshold for gains. Changing it after seeing the result is Drew's call, not mine.
-- **A conflict that would have stopped B8 anyway.** Contract section 4.3 says the engine reads "the bundle's spot
+- **(Resolved: contract revision 7 restored `spots`.) A conflict that would have stopped B8 anyway.** Contract section 4.3 says the engine reads "the bundle's spot
   table" (pro gain of up / down / in / away by app kind, count group and same or opposite side), and B7 builds it. But
   contract section 5 (the bundle's exact fields, which B8 must follow "exactly") has **no field for it**. Before the
   next run, the contract needs a field (for example `spot: { "<FB|SI|FC|SL|CB|CH>": { "<count group>": { "<same|opp>":
@@ -138,7 +350,7 @@ usually holds five or six hitters.
   whether two players ever share one id when they also share a hand. Nothing in this data can show that apart from
   the velocity check.
 
-## Commands and output
+## Commands and output (Part A)
 
 Setup: `git pull` (already up to date on `feat/v14-partner`), `PITCHIQ_DATA=C:\dev\pitchiq-data-final`.
 
@@ -225,7 +437,7 @@ pitches 1863724, with a spot 0.98769 (2022 0.98732, 2023 0.98805); PAs with a re
 sides 17910, highest spot <= 8: 0.0007, 9: 0.1808, 10: 0.4939, >= 11: 0.3244, none: 0.0002; under 80%: no
 ```
 
-Not run (A1 failed): Part B (B1–B8), the win-table checks and the bundle loader test.
+Not run then (A1 had failed): Part B, the win-table checks and the bundle loader test. They ran later; see the top.
 
 ## 0. Choices this prompt leaves open, fixed before any result was looked at
 
@@ -449,3 +661,416 @@ above), not any g value or spread. This section replaces the B3 part of section 
 - **A2 (gate):** at least 99.5% of games pass test 1; at least 97% of slot steps in order (test 2); the outs check
   agrees for at least 97% of checked PAs (test 3).
 - **A3 (reported, not a gate):** if fewer than 80% of pitches have a lineup spot, the report's first line says so.
+
+## Appendix: every Part B table (generated by `python -m v14.bundle.report_tables` from the bundle and `parts/B.json`)
+
+Outcome order everywhere: ball, hbp, called, whiff, foul, inplay.
+
+### B1 base table (`base`): chances by count and kind
+
+| Count | Kind | ball | hbp | called | whiff | foul | inplay |
+|---|---|---|---|---|---|---|---|
+| 0-0 | Fastball | 0.432 | 0.009 | 0.214 | 0.074 | 0.127 | 0.144 |
+| 0-0 | Curveball | 0.491 | 0.013 | 0.308 | 0.067 | 0.056 | 0.065 |
+| 0-0 | Slider | 0.470 | 0.009 | 0.286 | 0.101 | 0.065 | 0.069 |
+| 0-0 | Change-Up | 0.482 | 0.006 | 0.205 | 0.111 | 0.095 | 0.101 |
+| 0-0 | other | 0.543 | 0.042 | 0.225 | 0.044 | 0.065 | 0.081 |
+| 0-1 | Fastball | 0.399 | 0.008 | 0.144 | 0.103 | 0.164 | 0.182 |
+| 0-1 | Curveball | 0.470 | 0.014 | 0.204 | 0.107 | 0.093 | 0.113 |
+| 0-1 | Slider | 0.464 | 0.009 | 0.183 | 0.143 | 0.096 | 0.105 |
+| 0-1 | Change-Up | 0.474 | 0.008 | 0.121 | 0.148 | 0.118 | 0.132 |
+| 0-1 | other | 0.581 | 0.019 | 0.101 | 0.117 | 0.053 | 0.129 |
+| 0-2 | Fastball | 0.415 | 0.008 | 0.076 | 0.136 | 0.172 | 0.194 |
+| 0-2 | Curveball | 0.436 | 0.015 | 0.090 | 0.155 | 0.137 | 0.166 |
+| 0-2 | Slider | 0.441 | 0.011 | 0.085 | 0.190 | 0.127 | 0.146 |
+| 0-2 | Change-Up | 0.460 | 0.008 | 0.044 | 0.174 | 0.145 | 0.170 |
+| 0-2 | other | 0.494 | 0.001 | 0.052 | 0.150 | 0.120 | 0.183 |
+| 1-0 | Fastball | 0.404 | 0.008 | 0.193 | 0.081 | 0.143 | 0.172 |
+| 1-0 | Curveball | 0.472 | 0.012 | 0.277 | 0.081 | 0.069 | 0.090 |
+| 1-0 | Slider | 0.453 | 0.007 | 0.255 | 0.112 | 0.080 | 0.094 |
+| 1-0 | Change-Up | 0.455 | 0.009 | 0.176 | 0.125 | 0.113 | 0.121 |
+| 1-0 | other | 0.440 | 0.000 | 0.207 | 0.103 | 0.069 | 0.181 |
+| 1-1 | Fastball | 0.386 | 0.008 | 0.137 | 0.105 | 0.169 | 0.194 |
+| 1-1 | Curveball | 0.453 | 0.012 | 0.212 | 0.107 | 0.098 | 0.118 |
+| 1-1 | Slider | 0.430 | 0.010 | 0.191 | 0.143 | 0.106 | 0.120 |
+| 1-1 | Change-Up | 0.445 | 0.008 | 0.123 | 0.145 | 0.133 | 0.146 |
+| 1-1 | other | 0.553 | 0.011 | 0.136 | 0.070 | 0.072 | 0.158 |
+| 1-2 | Fastball | 0.382 | 0.009 | 0.074 | 0.140 | 0.182 | 0.213 |
+| 1-2 | Curveball | 0.423 | 0.014 | 0.100 | 0.159 | 0.138 | 0.166 |
+| 1-2 | Slider | 0.412 | 0.010 | 0.094 | 0.192 | 0.135 | 0.156 |
+| 1-2 | Change-Up | 0.426 | 0.008 | 0.053 | 0.183 | 0.152 | 0.178 |
+| 1-2 | other | 0.461 | 0.001 | 0.117 | 0.155 | 0.144 | 0.123 |
+| 2-0 | Fastball | 0.404 | 0.008 | 0.226 | 0.077 | 0.129 | 0.156 |
+| 2-0 | Curveball | 0.462 | 0.014 | 0.305 | 0.070 | 0.069 | 0.079 |
+| 2-0 | Slider | 0.434 | 0.011 | 0.276 | 0.111 | 0.083 | 0.086 |
+| 2-0 | Change-Up | 0.422 | 0.007 | 0.227 | 0.117 | 0.120 | 0.106 |
+| 2-0 | other | 0.535 | 0.001 | 0.172 | 0.113 | 0.121 | 0.058 |
+| 2-1 | Fastball | 0.377 | 0.008 | 0.140 | 0.103 | 0.174 | 0.198 |
+| 2-1 | Curveball | 0.441 | 0.013 | 0.217 | 0.105 | 0.101 | 0.123 |
+| 2-1 | Slider | 0.419 | 0.009 | 0.196 | 0.128 | 0.123 | 0.125 |
+| 2-1 | Change-Up | 0.406 | 0.007 | 0.137 | 0.136 | 0.161 | 0.153 |
+| 2-1 | other | 0.460 | 0.020 | 0.149 | 0.106 | 0.112 | 0.153 |
+| 2-2 | Fastball | 0.354 | 0.010 | 0.074 | 0.139 | 0.192 | 0.231 |
+| 2-2 | Curveball | 0.409 | 0.016 | 0.111 | 0.154 | 0.139 | 0.171 |
+| 2-2 | Slider | 0.390 | 0.014 | 0.104 | 0.190 | 0.140 | 0.162 |
+| 2-2 | Change-Up | 0.405 | 0.008 | 0.054 | 0.186 | 0.156 | 0.190 |
+| 2-2 | other | 0.440 | 0.017 | 0.089 | 0.192 | 0.080 | 0.181 |
+| 3-0 | Fastball | 0.438 | 0.007 | 0.442 | 0.025 | 0.040 | 0.050 |
+| 3-0 | Curveball | 0.415 | 0.006 | 0.441 | 0.044 | 0.045 | 0.048 |
+| 3-0 | Slider | 0.407 | 0.004 | 0.458 | 0.037 | 0.048 | 0.046 |
+| 3-0 | Change-Up | 0.413 | 0.010 | 0.465 | 0.031 | 0.043 | 0.037 |
+| 3-0 | other | 0.589 | 0.002 | 0.326 | 0.007 | 0.063 | 0.013 |
+| 3-1 | Fastball | 0.386 | 0.008 | 0.168 | 0.092 | 0.161 | 0.185 |
+| 3-1 | Curveball | 0.367 | 0.014 | 0.260 | 0.103 | 0.129 | 0.126 |
+| 3-1 | Slider | 0.398 | 0.007 | 0.236 | 0.109 | 0.124 | 0.125 |
+| 3-1 | Change-Up | 0.373 | 0.007 | 0.171 | 0.126 | 0.169 | 0.153 |
+| 3-1 | other | 0.330 | 0.002 | 0.203 | 0.103 | 0.200 | 0.163 |
+| 3-2 | Fastball | 0.333 | 0.009 | 0.079 | 0.127 | 0.211 | 0.241 |
+| 3-2 | Curveball | 0.369 | 0.016 | 0.142 | 0.150 | 0.150 | 0.173 |
+| 3-2 | Slider | 0.356 | 0.011 | 0.124 | 0.185 | 0.152 | 0.172 |
+| 3-2 | Change-Up | 0.331 | 0.010 | 0.076 | 0.197 | 0.200 | 0.186 |
+| 3-2 | other | 0.385 | 0.001 | 0.074 | 0.111 | 0.152 | 0.277 |
+
+### B4 cell sizes (distinct PAs / distinct half-innings); no cell is under 100 PAs
+
+`D` (count | outs | bases): PAs / halves
+
+| Count | Outs | 000 | 100 | 010 | 001 | 110 | 101 | 011 | 111 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-0 | 0 | 104,453 / 103,481 | 37,223 / 35,859 | 5,740 / 5,389 | 1,233 / 1,203 | 11,858 / 11,164 | 4,495 / 3,952 | 1,486 / 1,430 | 5,988 / 4,024 |
+| 0-0 | 1 | 64,757 / 64,182 | 37,416 / 35,914 | 12,714 / 11,955 | 5,204 / 5,100 | 17,276 / 16,246 | 8,363 / 7,478 | 4,973 / 4,810 | 12,106 / 8,344 |
+| 0-0 | 2 | 46,862 / 46,454 | 36,291 / 34,351 | 15,764 / 14,757 | 9,318 / 9,192 | 18,834 / 17,596 | 10,801 / 9,824 | 6,338 / 6,238 | 13,719 / 10,043 |
+| 0-1 | 0 | 43,910 / 43,778 | 14,037 / 13,874 | 2,763 / 2,693 | 591 / 583 | 4,529 / 4,440 | 1,481 / 1,426 | 876 / 862 | 2,413 / 2,099 |
+| 0-1 | 1 | 28,854 / 28,762 | 14,359 / 14,192 | 5,728 / 5,584 | 2,193 / 2,176 | 6,934 / 6,804 | 2,806 / 2,698 | 2,460 / 2,403 | 4,981 / 4,371 |
+| 0-1 | 2 | 20,746 / 20,685 | 13,832 / 13,587 | 7,034 / 6,852 | 4,037 / 4,004 | 7,542 / 7,368 | 3,706 / 3,582 | 3,011 / 2,986 | 5,720 / 5,169 |
+| 0-2 | 0 | 18,005 / 17,988 | 5,071 / 5,056 | 1,335 / 1,322 | 257 / 257 | 1,678 / 1,669 | 505 / 496 | 431 / 426 | 910 / 863 |
+| 0-2 | 1 | 12,544 / 12,532 | 5,339 / 5,324 | 2,565 / 2,545 | 925 / 922 | 2,806 / 2,787 | 965 / 957 | 1,139 / 1,130 | 2,013 / 1,932 |
+| 0-2 | 2 | 8,773 / 8,762 | 5,127 / 5,100 | 3,081 / 3,054 | 1,707 / 1,702 | 2,949 / 2,922 | 1,312 / 1,295 | 1,368 / 1,361 | 2,271 / 2,204 |
+| 1-0 | 0 | 45,282 / 45,068 | 14,335 / 14,147 | 4,378 / 4,215 | 881 / 867 | 4,422 / 4,289 | 1,538 / 1,465 | 1,507 / 1,426 | 2,606 / 2,064 |
+| 1-0 | 1 | 28,216 / 28,064 | 14,542 / 14,303 | 7,430 / 7,161 | 3,046 / 2,995 | 6,842 / 6,691 | 2,844 / 2,735 | 3,643 / 3,485 | 5,193 / 4,118 |
+| 1-0 | 2 | 20,758 / 20,648 | 14,008 / 13,703 | 8,762 / 8,401 | 4,830 / 4,778 | 7,665 / 7,427 | 3,938 / 3,795 | 4,228 / 4,096 | 5,857 / 4,779 |
+| 1-1 | 0 | 37,971 / 37,869 | 10,286 / 10,203 | 3,921 / 3,793 | 859 / 846 | 3,316 / 3,260 | 1,048 / 1,007 | 1,322 / 1,283 | 2,087 / 1,784 |
+| 1-1 | 1 | 24,330 / 24,266 | 10,553 / 10,459 | 6,338 / 6,176 | 2,611 / 2,580 | 5,339 / 5,256 | 1,886 / 1,841 | 3,210 / 3,102 | 4,134 / 3,599 |
+| 1-1 | 2 | 18,015 / 17,957 | 10,311 / 10,177 | 7,456 / 7,233 | 4,092 / 4,051 | 5,860 / 5,754 | 2,704 / 2,647 | 3,773 / 3,687 | 4,828 / 4,270 |
+| 1-2 | 0 | 25,143 / 25,098 | 5,831 / 5,818 | 2,700 / 2,677 | 596 / 588 | 2,019 / 2,007 | 580 / 573 | 927 / 909 | 1,260 / 1,169 |
+| 1-2 | 1 | 16,944 / 16,923 | 6,219 / 6,197 | 4,310 / 4,257 | 1,709 / 1,696 | 3,304 / 3,272 | 1,040 / 1,032 | 2,202 / 2,164 | 2,667 / 2,508 |
+| 1-2 | 2 | 12,397 / 12,376 | 5,936 / 5,887 | 4,970 / 4,901 | 2,780 / 2,765 | 3,571 / 3,535 | 1,457 / 1,447 | 2,686 / 2,663 | 3,108 / 2,939 |
+| 2-0 | 0 | 18,068 / 18,014 | 5,201 / 5,166 | 2,434 / 2,399 | 638 / 625 | 1,625 / 1,600 | 531 / 523 | 894 / 851 | 1,035 / 880 |
+| 2-0 | 1 | 11,387 / 11,352 | 5,276 / 5,232 | 3,705 / 3,645 | 1,629 / 1,604 | 2,546 / 2,524 | 968 / 956 | 1,913 / 1,862 | 2,102 / 1,802 |
+| 2-0 | 2 | 8,507 / 8,490 | 4,972 / 4,924 | 4,102 / 4,034 | 2,459 / 2,434 | 2,980 / 2,936 | 1,344 / 1,326 | 2,188 / 2,130 | 2,306 / 2,036 |
+| 2-1 | 0 | 23,187 / 23,126 | 5,620 / 5,594 | 3,081 / 3,027 | 849 / 832 | 1,790 / 1,762 | 547 / 536 | 1,115 / 1,074 | 1,252 / 1,097 |
+| 2-1 | 1 | 15,073 / 15,036 | 5,780 / 5,755 | 4,511 / 4,431 | 2,129 / 2,095 | 2,960 / 2,930 | 1,010 / 997 | 2,432 / 2,359 | 2,422 / 2,142 |
+| 2-1 | 2 | 11,172 / 11,140 | 5,573 / 5,538 | 5,098 / 5,004 | 3,120 / 3,090 | 3,364 / 3,317 | 1,453 / 1,434 | 2,813 / 2,745 | 2,888 / 2,580 |
+| 2-2 | 0 | 21,925 / 21,880 | 4,444 / 4,430 | 2,951 / 2,920 | 863 / 853 | 1,471 / 1,458 | 401 / 398 | 1,060 / 1,023 | 1,083 / 1,003 |
+| 2-2 | 1 | 14,639 / 14,615 | 4,768 / 4,749 | 4,193 / 4,132 | 1,948 / 1,927 | 2,599 / 2,576 | 791 / 786 | 2,302 / 2,255 | 2,200 / 2,033 |
+| 2-2 | 2 | 10,942 / 10,917 | 4,450 / 4,428 | 4,740 / 4,669 | 2,990 / 2,964 | 2,868 / 2,846 | 1,080 / 1,070 | 2,744 / 2,706 | 2,642 / 2,485 |
+| 3-0 | 0 | 7,208 / 7,198 | 1,889 / 1,885 | 1,148 / 1,140 | 397 / 393 | 634 / 631 | 188 / 188 | 465 / 452 | 405 / 367 |
+| 3-0 | 1 | 4,449 / 4,438 | 1,938 / 1,934 | 1,590 / 1,579 | 867 / 852 | 913 / 911 | 367 / 367 | 908 / 891 | 879 / 795 |
+| 3-0 | 2 | 3,447 / 3,441 | 1,778 / 1,771 | 1,802 / 1,785 | 1,138 / 1,128 | 1,114 / 1,109 | 499 / 496 | 1,043 / 1,023 | 943 / 865 |
+| 3-1 | 0 | 12,477 / 12,448 | 2,798 / 2,791 | 1,932 / 1,916 | 676 / 665 | 966 / 956 | 265 / 264 | 755 / 735 | 647 / 579 |
+| 3-1 | 1 | 8,149 / 8,131 | 2,871 / 2,864 | 2,669 / 2,649 | 1,471 / 1,442 | 1,491 / 1,485 | 513 / 511 | 1,514 / 1,472 | 1,329 / 1,190 |
+| 3-1 | 2 | 6,104 / 6,088 | 2,711 / 2,702 | 3,017 / 2,984 | 1,974 / 1,949 | 1,784 / 1,768 | 771 / 765 | 1,745 / 1,706 | 1,558 / 1,416 |
+| 3-2 | 0 | 15,230 / 15,192 | 2,763 / 2,758 | 2,336 / 2,317 | 885 / 868 | 933 / 928 | 258 / 256 | 907 / 880 | 725 / 667 |
+| 3-2 | 1 | 10,169 / 10,140 | 2,942 / 2,934 | 3,044 / 3,016 | 1,764 / 1,744 | 1,625 / 1,617 | 476 / 475 | 1,863 / 1,820 | 1,511 / 1,379 |
+| 3-2 | 2 | 7,810 / 7,787 | 2,789 / 2,781 | 3,446 / 3,415 | 2,559 / 2,525 | 1,852 / 1,839 | 694 / 690 | 2,210 / 2,176 | 1,784 / 1,638 |
+
+`Dpa` (outs | bases | group): PAs / halves
+
+| Outs | Group | 000 | 100 | 010 | 001 | 110 | 101 | 011 | 111 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | top | 31,915 / 31,773 | 11,998 / 11,953 | 1,329 / 1,312 | 348 / 348 | 1,802 / 1,781 | 624 / 592 | 188 / 186 | 965 / 800 |
+| 0 | heart | 27,899 / 27,730 | 9,388 / 9,204 | 1,783 / 1,710 | 368 / 363 | 4,685 / 4,507 | 2,015 / 1,835 | 583 / 577 | 2,211 / 1,767 |
+| 0 | bottom | 43,569 / 43,348 | 16,048 / 15,671 | 2,190 / 2,116 | 395 / 390 | 5,440 / 5,225 | 1,959 / 1,791 | 558 / 545 | 2,767 / 2,063 |
+| 0 | any | 104,618 / 103,646 | 37,846 / 36,388 | 5,369 / 5,058 | 1,125 / 1,100 | 12,067 / 11,317 | 4,647 / 4,061 | 1,342 / 1,295 | 6,022 / 4,037 |
+| 1 | top | 19,805 / 19,780 | 5,891 / 5,824 | 1,774 / 1,730 | 662 / 658 | 2,765 / 2,726 | 1,292 / 1,252 | 731 / 726 | 2,100 / 1,788 |
+| 1 | heart | 15,152 / 15,063 | 14,039 / 13,598 | 4,855 / 4,633 | 2,184 / 2,164 | 6,382 / 6,171 | 3,304 / 3,113 | 1,751 / 1,737 | 3,641 / 3,081 |
+| 1 | bottom | 28,895 / 28,764 | 17,648 / 17,233 | 5,485 / 5,291 | 2,088 / 2,056 | 8,111 / 7,805 | 3,880 / 3,577 | 2,296 / 2,253 | 6,131 / 4,605 |
+| 1 | any | 64,521 / 63,954 | 38,015 / 36,403 | 12,243 / 11,570 | 4,998 / 4,902 | 17,481 / 16,396 | 8,587 / 7,633 | 4,844 / 4,684 | 12,033 / 8,275 |
+| 2 | top | 7,461 / 7,445 | 6,077 / 5,979 | 2,332 / 2,273 | 1,309 / 1,305 | 3,280 / 3,212 | 1,878 / 1,812 | 1,037 / 1,035 | 2,590 / 2,283 |
+| 2 | heart | 16,593 / 16,469 | 13,258 / 12,835 | 5,634 / 5,420 | 3,530 / 3,509 | 6,011 / 5,830 | 3,414 / 3,282 | 1,904 / 1,897 | 3,309 / 2,747 |
+| 2 | bottom | 22,082 / 21,989 | 17,345 / 16,735 | 7,129 / 6,859 | 4,154 / 4,124 | 9,544 / 9,137 | 5,632 / 5,261 | 3,148 / 3,121 | 7,751 / 6,098 |
+| 2 | any | 46,675 / 46,276 | 37,107 / 35,012 | 15,291 / 14,404 | 9,111 / 8,994 | 19,110 / 17,817 | 11,072 / 10,052 | 6,165 / 6,079 | 13,833 / 10,111 |
+
+`Dinplay` (outs | bases | group): PAs / halves
+
+| Outs | Group | 000 | 100 | 010 | 001 | 110 | 101 | 011 | 111 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | top | 19,993 / 19,904 | 5,148 / 5,145 | 1,962 / 1,936 | 551 / 546 | 828 / 822 | 264 / 255 | 333 / 322 | 599 / 545 |
+| 0 | heart | 17,644 / 17,547 | 4,722 / 4,686 | 1,934 / 1,840 | 547 / 534 | 2,319 / 2,264 | 874 / 836 | 1,082 / 1,053 | 1,323 / 1,212 |
+| 0 | bottom | 25,591 / 25,465 | 6,801 / 6,730 | 2,300 / 2,201 | 587 / 573 | 2,171 / 2,113 | 825 / 793 | 945 / 911 | 1,506 / 1,333 |
+| 0 | any | 63,921 / 63,398 | 16,830 / 16,566 | 6,275 / 5,852 | 1,710 / 1,648 | 5,362 / 5,161 | 1,987 / 1,860 | 2,379 / 2,229 | 3,465 / 2,857 |
+| 1 | top | 12,528 / 12,507 | 3,017 / 3,009 | 1,748 / 1,717 | 771 / 762 | 1,586 / 1,573 | 586 / 578 | 868 / 852 | 1,319 / 1,226 |
+| 1 | heart | 9,860 / 9,801 | 6,948 / 6,873 | 4,423 / 4,168 | 2,226 / 2,183 | 3,452 / 3,363 | 1,489 / 1,446 | 1,985 / 1,934 | 2,183 / 2,033 |
+| 1 | bottom | 16,832 / 16,757 | 8,578 / 8,504 | 4,633 / 4,437 | 1,944 / 1,905 | 4,039 / 3,927 | 1,609 / 1,550 | 2,298 / 2,228 | 3,341 / 2,985 |
+| 1 | any | 39,589 / 39,260 | 18,731 / 18,421 | 10,898 / 10,201 | 4,990 / 4,851 | 9,191 / 8,810 | 3,729 / 3,524 | 5,213 / 4,935 | 6,937 / 5,824 |
+| 2 | top | 4,812 / 4,795 | 2,942 / 2,931 | 2,141 / 2,067 | 1,197 / 1,180 | 1,845 / 1,814 | 833 / 818 | 1,089 / 1,076 | 1,577 / 1,533 |
+| 2 | heart | 10,639 / 10,554 | 6,490 / 6,409 | 4,439 / 4,229 | 2,850 / 2,822 | 3,188 / 3,115 | 1,621 / 1,587 | 1,843 / 1,830 | 1,913 / 1,821 |
+| 2 | bottom | 12,774 / 12,717 | 8,213 / 8,071 | 5,371 / 5,116 | 3,132 / 3,093 | 4,796 / 4,654 | 2,334 / 2,240 | 2,930 / 2,886 | 4,055 / 3,776 |
+| 2 | any | 28,509 / 28,253 | 17,837 / 17,357 | 12,097 / 11,262 | 7,270 / 7,117 | 9,962 / 9,493 | 4,853 / 4,614 | 5,926 / 5,749 | 7,638 / 6,859 |
+
+### B4 expected runs from `Dpa[outs|bases|any]` beside `RE_BY_LEVEL['hs']` (flag = differs by more than 0.10)
+
+| State | Ours | RE_BY_LEVEL['hs'] | Difference | Flag |
+|---|---|---|---|---|
+| 0|000 | 0.729 | 1.069 | -0.340 | yes |
+| 0|100 | 1.281 | 1.664 | -0.383 | yes |
+| 0|010 | 1.586 | 1.876 | -0.290 | yes |
+| 0|001 | 1.670 | 2.038 | -0.368 | yes |
+| 0|110 | 2.003 | 2.531 | -0.528 | yes |
+| 0|101 | 2.379 | 2.603 | -0.224 | yes |
+| 0|011 | 2.428 | 2.828 | -0.400 | yes |
+| 0|111 | 2.937 | 3.528 | -0.591 | yes |
+| 1|000 | 0.352 | 0.555 | -0.203 | yes |
+| 1|100 | 0.731 | 0.968 | -0.237 | yes |
+| 1|010 | 0.909 | 1.135 | -0.226 | yes |
+| 1|001 | 1.237 | 1.358 | -0.121 | yes |
+| 1|110 | 1.216 | 1.600 | -0.384 | yes |
+| 1|101 | 1.607 | 1.732 | -0.125 | yes |
+| 1|011 | 1.690 | 1.953 | -0.263 | yes |
+| 1|111 | 1.974 | 2.470 | -0.496 | yes |
+| 2|000 | 0.117 | 0.191 | -0.074 |  |
+| 2|100 | 0.289 | 0.399 | -0.110 | yes |
+| 2|010 | 0.384 | 0.496 | -0.112 | yes |
+| 2|001 | 0.491 | 0.620 | -0.129 | yes |
+| 2|110 | 0.533 | 0.735 | -0.202 | yes |
+| 2|101 | 0.699 | 0.810 | -0.111 | yes |
+| 2|011 | 0.738 | 0.948 | -0.210 | yes |
+| 2|111 | 0.984 | 1.282 | -0.298 | yes |
+
+### B4 expected runs by count minus 0-0 (0 outs, bases empty, from `D`) beside `CV_BY_LEVEL['hs']`
+
+| Count | Ours | CV_BY_LEVEL['hs'] | Difference |
+|---|---|---|---|
+| 0-0 | +0.000 | +0.000 | +0.000 |
+| 0-1 | -0.096 | -0.085 | -0.011 |
+| 0-2 | -0.208 | -0.206 | -0.002 |
+| 1-0 | +0.091 | +0.074 | +0.017 |
+| 1-1 | -0.021 | -0.021 | +0.000 |
+| 1-2 | -0.155 | -0.149 | -0.006 |
+| 2-0 | +0.247 | +0.202 | +0.045 |
+| 2-1 | +0.109 | +0.095 | +0.014 |
+| 2-2 | -0.067 | -0.076 | +0.009 |
+| 3-0 | +0.474 | +0.415 | +0.059 |
+| 3-1 | +0.318 | +0.314 | +0.004 |
+| 3-2 | +0.121 | +0.114 | +0.007 |
+
+### B4 the group of the hitter coming up: expected runs from `Dpa`
+
+| State | top | heart | bottom | any | heart − bottom | top − bottom |
+|---|---|---|---|---|---|---|
+| 0|000 | 0.813 | 0.650 | 0.717 | 0.729 | -0.067 | +0.096 |
+| 0|100 | 1.403 | 1.228 | 1.222 | 1.281 | +0.007 | +0.181 |
+| 0|010 | 1.706 | 1.511 | 1.568 | 1.586 | -0.057 | +0.137 |
+| 0|001 | 1.670 | 1.645 | 1.705 | 1.670 | -0.060 | -0.035 |
+| 0|110 | 2.117 | 2.041 | 1.938 | 2.003 | +0.103 | +0.178 |
+| 0|101 | 2.528 | 2.370 | 2.338 | 2.379 | +0.032 | +0.190 |
+| 0|011 | 2.724 | 2.388 | 2.349 | 2.428 | +0.038 | +0.375 |
+| 0|111 | 3.171 | 2.907 | 2.884 | 2.937 | +0.023 | +0.287 |
+| 1|000 | 0.398 | 0.329 | 0.331 | 0.352 | -0.002 | +0.067 |
+| 1|100 | 0.825 | 0.771 | 0.669 | 0.731 | +0.101 | +0.156 |
+| 1|010 | 1.010 | 0.939 | 0.851 | 0.909 | +0.087 | +0.159 |
+| 1|001 | 1.312 | 1.239 | 1.213 | 1.237 | +0.026 | +0.098 |
+| 1|110 | 1.359 | 1.256 | 1.131 | 1.216 | +0.125 | +0.228 |
+| 1|101 | 1.827 | 1.598 | 1.546 | 1.607 | +0.051 | +0.281 |
+| 1|011 | 1.843 | 1.717 | 1.626 | 1.690 | +0.092 | +0.218 |
+| 1|111 | 2.168 | 1.953 | 1.913 | 1.974 | +0.040 | +0.255 |
+| 2|000 | 0.152 | 0.125 | 0.100 | 0.117 | +0.025 | +0.052 |
+| 2|100 | 0.352 | 0.299 | 0.258 | 0.289 | +0.041 | +0.094 |
+| 2|010 | 0.428 | 0.398 | 0.359 | 0.384 | +0.039 | +0.069 |
+| 2|001 | 0.568 | 0.502 | 0.458 | 0.491 | +0.044 | +0.109 |
+| 2|110 | 0.579 | 0.570 | 0.493 | 0.533 | +0.076 | +0.085 |
+| 2|101 | 0.783 | 0.710 | 0.665 | 0.699 | +0.045 | +0.117 |
+| 2|011 | 0.832 | 0.756 | 0.694 | 0.738 | +0.062 | +0.139 |
+| 2|111 | 1.064 | 1.074 | 0.919 | 0.984 | +0.155 | +0.145 |
+
+### B4 PAs with a runner moving during the PA, by starting bases
+
+| Bases | PAs | Share with a runner moving |
+|---|---|---|
+| 000 | 215,763 | 0.1% |
+| 100 | 112,677 | 25.1% |
+| 010 | 32,811 | 15.2% |
+| 001 | 15,193 | 7.1% |
+| 110 | 48,562 | 16.9% |
+| 101 | 24,134 | 36.5% |
+| 011 | 12,261 | 7.9% |
+| 111 | 31,847 | 7.2% |
+
+### B4b batting-group ratios (`groups.ratio`, O/E against the base table)
+
+| Group | Pitches | ball | hbp | called | whiff | foul | inplay |
+|---|---|---|---|---|---|---|---|
+| top | 412,817 | 1.018 | 0.991 | 1.007 | 0.852 | 0.995 | 1.045 |
+| heart | 576,373 | 0.995 | 1.033 | 0.949 | 0.964 | 1.031 | 1.063 |
+| bottom | 851,594 | 0.994 | 0.980 | 1.030 | 1.093 | 0.983 | 0.940 |
+| any | (all) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+
+Pitches with no lineup spot (in no group): 22,940. Expected runs of a ball in play (`Dinplay`, averaged over the HS mix of states): top 0.843, heart 0.769, bottom 0.745, any 0.777.
+
+### B5 chase ratios (`chase`): band rate ÷ rate over all pitches of the kind and count group (Single-A 2021–2025)
+
+| Kind | Intent | Count group | Band pitches | All pitches | ball | hbp | called | whiff | foul | inplay |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fastball | chase_up | first | 13,092 | 126,890 | 1.566 | 0.016 | 0.223 | 1.751 | 0.777 | 0.391 |
+| Fastball | chase_up | ahead | 4,921 | 45,251 | 1.311 | 0.041 | 0.129 | 1.893 | 0.937 | 0.448 |
+| Fastball | chase_up | even | 4,278 | 40,812 | 1.365 | 0.003 | 0.157 | 1.849 | 0.901 | 0.434 |
+| Fastball | chase_up | behind | 15,053 | 149,444 | 1.572 | 0.034 | 0.256 | 1.729 | 0.786 | 0.413 |
+| Fastball | chase_up | two_strikes | 15,724 | 111,648 | 1.016 | 0.060 | 0.086 | 1.925 | 1.044 | 0.572 |
+| Fastball | chase_down | first | 10,735 | 126,890 | 1.987 | 0.000 | 0.171 | 0.750 | 0.318 | 0.364 |
+| Fastball | chase_down | ahead | 3,959 | 45,251 | 1.952 | 0.000 | 0.192 | 0.854 | 0.349 | 0.436 |
+| Fastball | chase_down | even | 3,349 | 40,812 | 2.051 | 0.000 | 0.217 | 0.780 | 0.392 | 0.452 |
+| Fastball | chase_down | behind | 12,546 | 149,444 | 2.068 | 0.000 | 0.206 | 0.793 | 0.368 | 0.441 |
+| Fastball | chase_down | two_strikes | 7,442 | 111,648 | 1.871 | 0.000 | 0.220 | 0.875 | 0.481 | 0.581 |
+| Fastball | chase_away | first | 13,736 | 126,890 | 1.653 | 0.000 | 0.792 | 0.641 | 0.385 | 0.281 |
+| Fastball | chase_away | ahead | 5,064 | 45,251 | 1.640 | 0.000 | 0.989 | 0.750 | 0.489 | 0.380 |
+| Fastball | chase_away | even | 4,515 | 40,812 | 1.721 | 0.000 | 1.022 | 0.782 | 0.503 | 0.390 |
+| Fastball | chase_away | behind | 15,498 | 149,444 | 1.734 | 0.000 | 0.878 | 0.750 | 0.449 | 0.349 |
+| Fastball | chase_away | two_strikes | 12,402 | 111,648 | 1.492 | 0.013 | 1.139 | 0.917 | 0.725 | 0.592 |
+| Curveball | chase_up | first | 1,266 | 17,545 | 1.745 | 0.000 | 0.279 | 0.307 | 0.383 | 0.276 |
+| Curveball | chase_up | ahead | 551 | 10,241 | 1.823 | 0.000 | 0.447 | 0.339 | 0.375 | 0.233 |
+| Curveball | chase_up | even | 453 | 7,733 | 1.895 | 0.000 | 0.344 | 0.262 | 0.321 | 0.286 |
+| Curveball | chase_up | behind | 588 | 9,479 | 1.914 | 0.000 | 0.311 | 0.265 | 0.367 | 0.220 |
+| Curveball | chase_up | two_strikes | 1,243 | 25,777 | 1.867 | 0.000 | 0.503 | 0.337 | 0.570 | 0.466 |
+| Curveball | chase_down | first | 2,447 | 17,545 | 1.366 | 0.000 | 0.114 | 2.624 | 0.987 | 0.601 |
+| Curveball | chase_down | ahead | 1,786 | 10,241 | 1.118 | 0.000 | 0.111 | 2.194 | 0.974 | 0.608 |
+| Curveball | chase_down | even | 1,229 | 7,733 | 1.182 | 0.000 | 0.103 | 2.209 | 0.924 | 0.582 |
+| Curveball | chase_down | behind | 1,433 | 9,479 | 1.276 | 0.000 | 0.098 | 2.424 | 1.082 | 0.669 |
+| Curveball | chase_down | two_strikes | 4,889 | 25,777 | 1.013 | 0.000 | 0.061 | 1.929 | 0.886 | 0.605 |
+| Curveball | chase_away | first | 1,780 | 17,545 | 1.393 | 0.000 | 0.626 | 0.769 | 0.634 | 0.480 |
+| Curveball | chase_away | ahead | 1,097 | 10,241 | 1.384 | 0.000 | 0.751 | 0.881 | 0.536 | 0.599 |
+| Curveball | chase_away | even | 763 | 7,733 | 1.375 | 0.000 | 0.843 | 0.799 | 0.584 | 0.582 |
+| Curveball | chase_away | behind | 914 | 9,479 | 1.481 | 0.000 | 0.616 | 0.774 | 0.477 | 0.658 |
+| Curveball | chase_away | two_strikes | 2,586 | 25,777 | 1.311 | 0.000 | 1.100 | 0.770 | 0.626 | 0.913 |
+| Slider | chase_up | first | 2,257 | 38,605 | 1.863 | 0.006 | 0.334 | 0.333 | 0.457 | 0.173 |
+| Slider | chase_up | ahead | 965 | 24,077 | 1.874 | 0.012 | 0.375 | 0.435 | 0.551 | 0.311 |
+| Slider | chase_up | even | 948 | 18,508 | 1.945 | 0.172 | 0.381 | 0.538 | 0.506 | 0.268 |
+| Slider | chase_up | behind | 1,337 | 26,226 | 2.089 | 0.011 | 0.332 | 0.338 | 0.463 | 0.249 |
+| Slider | chase_up | two_strikes | 2,222 | 57,254 | 1.665 | 0.069 | 0.519 | 0.712 | 0.772 | 0.450 |
+| Slider | chase_down | first | 5,311 | 38,605 | 1.390 | 0.000 | 0.155 | 2.073 | 0.610 | 0.421 |
+| Slider | chase_down | ahead | 3,947 | 24,077 | 1.234 | 0.000 | 0.123 | 1.711 | 0.733 | 0.533 |
+| Slider | chase_down | even | 2,781 | 18,508 | 1.278 | 0.000 | 0.124 | 1.772 | 0.664 | 0.575 |
+| Slider | chase_down | behind | 3,727 | 26,226 | 1.404 | 0.000 | 0.140 | 1.871 | 0.651 | 0.530 |
+| Slider | chase_down | two_strikes | 9,480 | 57,254 | 1.109 | 0.000 | 0.073 | 1.615 | 0.783 | 0.659 |
+| Slider | chase_away | first | 4,613 | 38,605 | 1.418 | 0.000 | 0.654 | 0.974 | 0.501 | 0.464 |
+| Slider | chase_away | ahead | 3,004 | 24,077 | 1.315 | 0.000 | 0.888 | 0.994 | 0.621 | 0.609 |
+| Slider | chase_away | even | 2,134 | 18,508 | 1.413 | 0.000 | 0.769 | 1.015 | 0.596 | 0.590 |
+| Slider | chase_away | behind | 2,897 | 26,226 | 1.484 | 0.000 | 0.689 | 0.994 | 0.536 | 0.517 |
+| Slider | chase_away | two_strikes | 7,143 | 57,254 | 1.177 | 0.000 | 1.001 | 0.969 | 0.783 | 0.938 |
+| Change-Up | chase_up | first | 972 | 25,103 | 1.642 | 0.025 | 0.495 | 0.323 | 0.609 | 0.412 |
+| Change-Up | chase_up | ahead | 424 | 17,515 | 1.512 | 0.030 | 0.876 | 0.537 | 0.685 | 0.452 |
+| Change-Up | chase_up | even | 410 | 13,073 | 1.670 | 0.035 | 0.774 | 0.429 | 0.652 | 0.432 |
+| Change-Up | chase_up | behind | 610 | 16,017 | 1.839 | 0.028 | 0.535 | 0.379 | 0.502 | 0.446 |
+| Change-Up | chase_up | two_strikes | 860 | 31,839 | 1.455 | 0.180 | 1.031 | 0.615 | 0.867 | 0.635 |
+| Change-Up | chase_down | first | 4,997 | 25,103 | 1.416 | 0.000 | 0.133 | 1.582 | 0.551 | 0.401 |
+| Change-Up | chase_down | ahead | 4,400 | 17,515 | 1.328 | 0.000 | 0.129 | 1.410 | 0.667 | 0.473 |
+| Change-Up | chase_down | even | 3,105 | 13,073 | 1.317 | 0.000 | 0.174 | 1.548 | 0.610 | 0.444 |
+| Change-Up | chase_down | behind | 3,212 | 16,017 | 1.365 | 0.000 | 0.146 | 1.705 | 0.576 | 0.435 |
+| Change-Up | chase_down | two_strikes | 8,410 | 31,839 | 1.306 | 0.000 | 0.092 | 1.419 | 0.664 | 0.521 |
+| Change-Up | chase_away | first | 3,500 | 25,103 | 1.316 | 0.000 | 0.719 | 0.825 | 0.643 | 0.720 |
+| Change-Up | chase_away | ahead | 2,436 | 17,515 | 1.152 | 0.000 | 0.918 | 0.956 | 0.764 | 0.908 |
+| Change-Up | chase_away | even | 1,695 | 13,073 | 1.245 | 0.000 | 0.781 | 0.742 | 0.811 | 0.981 |
+| Change-Up | chase_away | behind | 1,929 | 16,017 | 1.445 | 0.000 | 0.793 | 0.727 | 0.626 | 0.705 |
+| Change-Up | chase_away | two_strikes | 4,183 | 31,839 | 0.914 | 0.000 | 0.900 | 0.970 | 0.983 | 1.251 |
+| other | chase_up | first | 43 | 438 | 1.234 | 0.000 | 0.276 | 2.172 | 1.701 | 1.090 |
+| other | chase_up | ahead | 21 | 239 | 1.359 | 0.000 | 0.618 | 0.830 | 0.777 | 0.541 |
+| other | chase_up | even | 16 | 203 | 1.635 | 0.000 | 0.792 | 0.556 | 0.670 | 0.515 |
+| other | chase_up | behind | 54 | 497 | 1.346 | 0.000 | 0.423 | 0.856 | 0.796 | 0.850 |
+| other | chase_up | two_strikes | 40 | 574 | 1.613 | 0.000 | 1.288 | 0.511 | 0.647 | 0.523 |
+| other | chase_down | first | 34 | 438 | 1.128 | 0.000 | 0.040 | 6.244 | 1.359 | 0.651 |
+| other | chase_down | ahead | 27 | 239 | 1.221 | 0.000 | 0.104 | 2.356 | 0.580 | 0.304 |
+| other | chase_down | even | 26 | 203 | 1.446 | 0.000 | 0.126 | 1.698 | 0.498 | 0.318 |
+| other | chase_down | behind | 50 | 497 | 1.164 | 0.000 | 0.076 | 2.799 | 0.593 | 0.540 |
+| other | chase_down | two_strikes | 97 | 574 | 1.391 | 0.000 | 0.264 | 1.536 | 0.445 | 0.295 |
+| other | chase_away | first | 46 | 438 | 1.230 | 0.000 | 0.402 | 1.615 | 1.423 | 1.132 |
+| other | chase_away | ahead | 26 | 239 | 1.353 | 0.000 | 0.850 | 0.663 | 0.604 | 0.660 |
+| other | chase_away | even | 20 | 203 | 1.617 | 0.000 | 1.145 | 0.439 | 0.506 | 0.622 |
+| other | chase_away | behind | 47 | 497 | 1.369 | 0.000 | 0.524 | 0.709 | 0.596 | 0.935 |
+| other | chase_away | two_strikes | 59 | 574 | 1.588 | 0.000 | 1.614 | 0.483 | 0.491 | 0.680 |
+
+### B5 in-play adjustment (`inplay_adj`, runs allowed: band balls in play minus all, Statcast `delta_run_exp`)
+
+| Kind | chase_up | chase_down | chase_away | Band balls in play (up / down / away) |
+|---|---|---|---|---|
+| Fastball | -0.0341 | -0.0144 | -0.0334 | 4,264 / 2,889 / 3,568 |
+| Curveball | -0.0051 | -0.0191 | -0.0494 | 163 / 915 / 647 |
+| Slider | -0.0791 | -0.0252 | -0.0516 | 338 / 2,118 / 2,044 |
+| Change-Up | -0.0277 | -0.0344 | -0.0589 | 252 / 1,858 / 2,144 |
+| other | -0.0591 | -0.1779 | -0.0425 | 15 / 12 / 20 |
+
+### B6 wild pitch + passed ball per `chase_down` pitch with a runner on (`wp`)
+
+| Kind | wp | Single-A chase_down pitches | Height share (dirt / very low / low) | MLB rate by height | MLB pitches by height |
+|---|---|---|---|---|---|
+| Fastball | 0.0189 | 38,031 | 0.137 / 0.320 / 0.543 | 0.0809 / 0.0162 / 0.0047 | 7,790 / 21,863 / 62,150 |
+| Curveball | 0.0264 | 11,784 | 0.257 / 0.335 / 0.409 | 0.0848 / 0.0118 / 0.0016 | 14,594 / 15,627 / 23,149 |
+| Slider | 0.0216 | 25,246 | 0.216 / 0.341 / 0.443 | 0.0751 / 0.0123 / 0.0027 | 23,668 / 34,447 / 58,657 |
+| Change-Up | 0.0253 | 24,124 | 0.271 / 0.343 / 0.386 | 0.0839 / 0.0056 / 0.0016 | 16,313 / 24,503 / 39,388 |
+| other | 0.0216 | 99,419 | 0.204 / 0.333 / 0.463 | 0.0804 / 0.0114 / 0.0030 | 62,365 / 96,440 / 183,344 |
+
+### B7 spot table (`spots`): gain in runs over all zone pitches in the cell (positive = fewer runs), [gain, SE]
+
+Passes the spot rule (contract 4.3) = the best of the four has gain > 0.010 and > 2 SE.
+
+| Cell | Zone pitches | Games | up | down | in | away | Spot rule |
+|---|---|---|---|---|---|---|---|
+| CB|ahead|opp | 1,349 | 985 | +0.0106 (0.0086; n 301) | -0.0046 (0.0067; n 604) | +0.0226 (0.0088; n 352) | -0.0005 (0.0079; n 484) | in |
+| CB|ahead|same | 2,477 | 1,438 | +0.0352 (0.0078; n 608) | -0.0113 (0.0072; n 921) | +0.0009 (0.0086; n 667) | +0.0246 (0.0071; n 854) | up |
+| CB|behind|opp | 1,539 | 961 | +0.0143 (0.0071; n 408) | -0.0035 (0.0073; n 540) | +0.0106 (0.0076; n 432) | +0.0087 (0.0065; n 522) | up |
+| CB|behind|same | 2,328 | 1,319 | -0.0009 (0.0077; n 595) | -0.0107 (0.0068; n 828) | -0.0111 (0.0088; n 633) | +0.0082 (0.0067; n 780) | — |
+| CB|even|opp | 1,151 | 869 | +0.0267 (0.0086; n 318) | +0.0066 (0.0090; n 427) | -0.0097 (0.0119; n 328) | +0.0167 (0.0087; n 367) | up |
+| CB|even|same | 1,842 | 1,234 | +0.0221 (0.0082; n 445) | +0.0027 (0.0073; n 673) | -0.0051 (0.0090; n 489) | +0.0046 (0.0075; n 625) | up |
+| CB|first|opp | 2,476 | 1,379 | +0.0074 (0.0035; n 630) | -0.0024 (0.0040; n 904) | +0.0043 (0.0042; n 699) | +0.0044 (0.0036; n 822) | — |
+| CB|first|same | 4,415 | 1,889 | +0.0055 (0.0039; n 1,229) | -0.0069 (0.0042; n 1,516) | -0.0005 (0.0045; n 1,250) | +0.0085 (0.0035; n 1,498) | — |
+| CB|two_strikes|opp | 3,749 | 1,740 | +0.0340 (0.0076; n 887) | -0.0090 (0.0054; n 1,543) | -0.0089 (0.0072; n 1,060) | +0.0202 (0.0062; n 1,283) | up |
+| CB|two_strikes|same | 5,155 | 2,024 | +0.0155 (0.0084; n 1,196) | +0.0119 (0.0056; n 2,028) | +0.0054 (0.0080; n 1,297) | +0.0160 (0.0058; n 1,868) | away |
+| CH|ahead|opp | 4,504 | 2,114 | +0.0117 (0.0091; n 734) | +0.0077 (0.0044; n 2,197) | +0.0017 (0.0083; n 826) | +0.0087 (0.0046; n 2,052) | — |
+| CH|ahead|same | 1,513 | 1,045 | -0.0265 (0.0147; n 293) | +0.0152 (0.0073; n 701) | -0.0041 (0.0095; n 544) | +0.0216 (0.0093; n 414) | away |
+| CH|behind|opp | 4,690 | 1,972 | +0.0020 (0.0075; n 919) | +0.0041 (0.0042; n 2,007) | -0.0066 (0.0067; n 1,049) | +0.0040 (0.0048; n 1,875) | — |
+| CH|behind|same | 1,974 | 1,113 | +0.0026 (0.0102; n 431) | +0.0051 (0.0069; n 766) | -0.0073 (0.0082; n 673) | +0.0146 (0.0077; n 531) | — |
+| CH|even|opp | 3,443 | 1,887 | -0.0130 (0.0108; n 579) | +0.0041 (0.0047; n 1,629) | -0.0021 (0.0085; n 700) | +0.0121 (0.0051; n 1,490) | away |
+| CH|even|same | 1,313 | 946 | -0.0226 (0.0186; n 261) | +0.0188 (0.0085; n 603) | -0.0210 (0.0113; n 471) | +0.0257 (0.0104; n 365) | away |
+| CH|first|opp | 7,299 | 2,447 | +0.0004 (0.0055; n 1,407) | +0.0063 (0.0030; n 3,155) | +0.0112 (0.0041; n 1,579) | +0.0028 (0.0032; n 3,074) | in |
+| CH|first|same | 2,374 | 1,309 | -0.0170 (0.0105; n 520) | +0.0110 (0.0056; n 926) | -0.0027 (0.0072; n 816) | +0.0126 (0.0066; n 647) | — |
+| CH|two_strikes|opp | 6,788 | 2,392 | +0.0066 (0.0093; n 1,122) | +0.0165 (0.0042; n 3,303) | +0.0245 (0.0085; n 1,197) | +0.0053 (0.0043; n 3,126) | in |
+| CH|two_strikes|same | 3,360 | 1,641 | -0.0016 (0.0124; n 576) | +0.0163 (0.0059; n 1,579) | -0.0133 (0.0085; n 1,135) | +0.0265 (0.0088; n 942) | away |
+| FB|ahead|opp | 5,567 | 2,240 | +0.0068 (0.0041; n 2,034) | -0.0043 (0.0050; n 1,515) | -0.0025 (0.0051; n 1,650) | +0.0027 (0.0041; n 1,809) | — |
+| FB|ahead|same | 6,182 | 2,359 | +0.0120 (0.0037; n 2,299) | -0.0153 (0.0053; n 1,561) | -0.0107 (0.0053; n 1,638) | +0.0103 (0.0038; n 2,139) | up |
+| FB|behind|opp | 22,672 | 2,764 | +0.0093 (0.0024; n 7,602) | -0.0050 (0.0029; n 6,124) | -0.0028 (0.0030; n 6,382) | +0.0084 (0.0023; n 7,288) | — |
+| FB|behind|same | 22,978 | 2,774 | +0.0103 (0.0023; n 7,693) | -0.0060 (0.0027; n 6,373) | -0.0053 (0.0030; n 6,467) | +0.0082 (0.0022; n 7,560) | up |
+| FB|even|opp | 5,387 | 2,269 | +0.0138 (0.0047; n 1,922) | +0.0005 (0.0059; n 1,380) | +0.0075 (0.0057; n 1,555) | +0.0052 (0.0054; n 1,742) | up |
+| FB|even|same | 5,991 | 2,363 | +0.0038 (0.0048; n 2,093) | -0.0017 (0.0057; n 1,543) | -0.0068 (0.0069; n 1,595) | +0.0153 (0.0041; n 2,072) | away |
+| FB|first|opp | 17,170 | 2,745 | +0.0043 (0.0023; n 5,841) | -0.0024 (0.0027; n 4,632) | -0.0014 (0.0030; n 4,613) | +0.0079 (0.0022; n 5,804) | — |
+| FB|first|same | 17,876 | 2,760 | +0.0048 (0.0022; n 6,279) | +0.0004 (0.0026; n 4,654) | -0.0033 (0.0028; n 5,107) | +0.0080 (0.0020; n 5,896) | — |
+| FB|two_strikes|opp | 14,609 | 2,709 | +0.0041 (0.0030; n 5,811) | +0.0129 (0.0047; n 3,270) | +0.0051 (0.0041; n 4,034) | +0.0123 (0.0034; n 4,880) | down |
+| FB|two_strikes|same | 15,170 | 2,728 | +0.0023 (0.0031; n 6,075) | +0.0254 (0.0045; n 3,444) | -0.0210 (0.0047; n 3,852) | +0.0275 (0.0032; n 5,382) | away |
+| FC|ahead|opp | 884 | 648 | +0.0125 (0.0139; n 224) | -0.0025 (0.0114; n 329) | +0.0181 (0.0125; n 289) | +0.0006 (0.0140; n 225) | — |
+| FC|ahead|same | 1,431 | 924 | +0.0240 (0.0113; n 378) | -0.0010 (0.0093; n 502) | -0.0072 (0.0135; n 318) | +0.0028 (0.0083; n 581) | up |
+| FC|behind|opp | 1,731 | 926 | -0.0096 (0.0083; n 526) | -0.0131 (0.0078; n 569) | -0.0037 (0.0080; n 599) | +0.0207 (0.0071; n 435) | away |
+| FC|behind|same | 2,559 | 1,190 | +0.0023 (0.0087; n 710) | +0.0084 (0.0078; n 809) | -0.0112 (0.0113; n 553) | +0.0109 (0.0066; n 989) | — |
+| FC|even|opp | 801 | 624 | +0.0154 (0.0135; n 246) | -0.0077 (0.0161; n 253) | -0.0207 (0.0147; n 280) | +0.0523 (0.0137; n 207) | away |
+| FC|even|same | 1,220 | 810 | +0.0196 (0.0118; n 323) | +0.0004 (0.0110; n 414) | -0.0106 (0.0156; n 253) | +0.0073 (0.0086; n 515) | — |
+| FC|first|opp | 1,725 | 951 | +0.0052 (0.0062; n 508) | +0.0009 (0.0065; n 586) | -0.0074 (0.0072; n 616) | -0.0023 (0.0070; n 433) | — |
+| FC|first|same | 2,880 | 1,336 | +0.0008 (0.0066; n 815) | -0.0014 (0.0055; n 973) | -0.0063 (0.0080; n 609) | +0.0147 (0.0046; n 1,167) | away |
+| FC|two_strikes|opp | 1,750 | 991 | +0.0151 (0.0136; n 446) | +0.0124 (0.0096; n 646) | -0.0107 (0.0110; n 599) | +0.0446 (0.0116; n 477) | away |
+| FC|two_strikes|same | 2,687 | 1,288 | +0.0097 (0.0093; n 740) | +0.0157 (0.0079; n 891) | -0.0039 (0.0119; n 534) | +0.0089 (0.0068; n 1,173) | — |
+| SI|ahead|opp | 2,932 | 1,640 | +0.0089 (0.0074; n 921) | -0.0091 (0.0072; n 914) | +0.0229 (0.0071; n 788) | +0.0045 (0.0069; n 1,005) | in |
+| SI|ahead|same | 3,823 | 1,819 | +0.0160 (0.0058; n 1,176) | +0.0087 (0.0056; n 1,188) | -0.0031 (0.0062; n 1,224) | +0.0136 (0.0055; n 1,150) | up |
+| SI|behind|opp | 11,069 | 2,503 | +0.0096 (0.0037; n 3,319) | -0.0038 (0.0038; n 3,447) | -0.0061 (0.0043; n 2,985) | +0.0142 (0.0032; n 3,835) | away |
+| SI|behind|same | 12,604 | 2,538 | +0.0029 (0.0037; n 3,652) | -0.0029 (0.0034; n 3,993) | +0.0082 (0.0037; n 3,981) | -0.0024 (0.0032; n 3,679) | — |
+| SI|even|opp | 2,797 | 1,587 | +0.0145 (0.0083; n 837) | +0.0027 (0.0077; n 822) | +0.0034 (0.0092; n 760) | +0.0099 (0.0070; n 971) | — |
+| SI|even|same | 3,437 | 1,793 | +0.0019 (0.0074; n 964) | +0.0004 (0.0063; n 1,090) | -0.0138 (0.0072; n 1,099) | +0.0157 (0.0057; n 1,026) | away |
+| SI|first|opp | 9,004 | 2,470 | +0.0078 (0.0037; n 2,583) | +0.0004 (0.0036; n 2,909) | +0.0008 (0.0040; n 2,340) | +0.0047 (0.0033; n 3,264) | — |
+| SI|first|same | 10,830 | 2,524 | +0.0003 (0.0034; n 3,134) | +0.0082 (0.0030; n 3,341) | +0.0024 (0.0035; n 3,468) | +0.0095 (0.0027; n 3,192) | — |
+| SI|two_strikes|opp | 6,643 | 2,146 | +0.0024 (0.0052; n 2,316) | +0.0180 (0.0067; n 1,731) | +0.0236 (0.0063; n 1,796) | +0.0102 (0.0050; n 2,291) | in |
+| SI|two_strikes|same | 7,052 | 2,206 | +0.0013 (0.0050; n 2,402) | +0.0276 (0.0056; n 1,923) | +0.0012 (0.0054; n 2,040) | +0.0227 (0.0049; n 2,323) | down |
+| SL|ahead|opp | 2,695 | 1,580 | +0.0082 (0.0088; n 557) | -0.0019 (0.0060; n 1,131) | -0.0145 (0.0084; n 848) | +0.0153 (0.0061; n 822) | away |
+| SL|ahead|same | 6,437 | 2,446 | +0.0147 (0.0055; n 1,462) | +0.0039 (0.0040; n 2,542) | +0.0033 (0.0060; n 1,356) | +0.0153 (0.0039; n 2,578) | away |
+| SL|behind|opp | 4,233 | 1,853 | -0.0009 (0.0056; n 1,000) | -0.0119 (0.0044; n 1,605) | +0.0041 (0.0052; n 1,328) | +0.0054 (0.0046; n 1,230) | — |
+| SL|behind|same | 7,194 | 2,363 | +0.0005 (0.0044; n 1,710) | +0.0006 (0.0036; n 2,670) | -0.0025 (0.0048; n 1,699) | +0.0153 (0.0033; n 2,732) | away |
+| SL|even|opp | 2,654 | 1,578 | +0.0226 (0.0078; n 610) | -0.0100 (0.0066; n 1,052) | -0.0051 (0.0079; n 853) | +0.0165 (0.0069; n 801) | up |
+| SL|even|same | 4,863 | 2,189 | +0.0042 (0.0073; n 1,179) | +0.0042 (0.0052; n 1,813) | -0.0035 (0.0077; n 1,114) | +0.0148 (0.0051; n 1,873) | away |
+| SL|first|opp | 4,835 | 2,038 | +0.0101 (0.0039; n 1,205) | -0.0026 (0.0037; n 1,805) | +0.0004 (0.0041; n 1,530) | +0.0094 (0.0038; n 1,396) | up |
+| SL|first|same | 11,008 | 2,664 | +0.0090 (0.0028; n 2,915) | -0.0033 (0.0027; n 3,877) | -0.0006 (0.0034; n 2,568) | +0.0071 (0.0024; n 4,184) | — |
+| SL|two_strikes|opp | 7,759 | 2,408 | +0.0426 (0.0060; n 1,596) | -0.0001 (0.0038; n 3,317) | -0.0139 (0.0051; n 2,412) | +0.0382 (0.0047; n 2,333) | up |
+| SL|two_strikes|same | 12,314 | 2,680 | +0.0188 (0.0055; n 2,735) | +0.0066 (0.0035; n 4,952) | +0.0084 (0.0059; n 2,520) | +0.0123 (0.0033; n 5,288) | up |
+

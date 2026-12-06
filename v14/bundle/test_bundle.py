@@ -125,8 +125,8 @@ def main(path):
     ch = b["chase"]
     check(set(ch) == set(KINDS) and all(set(ch[k]) == set(INTENTS) for k in KINDS)
           and all(set(ch[k][i]) == set(CGROUPS) for k in KINDS for i in INTENTS)
-          and all(vec(ch[k][i][c], 6, 0) and all(x > 0 for x in ch[k][i][c]) for k in KINDS for i in INTENTS for c in CGROUPS),
-          "chase: 5 kinds x 3 intents x 5 count groups x 6 positive ratios")
+          and all(vec(ch[k][i][c], 6, 0) and all(x >= 0 for x in ch[k][i][c]) for k in KINDS for i in INTENTS for c in CGROUPS),
+          "chase: 5 kinds x 3 intents x 5 count groups x 6 ratios >= 0 (hbp is 0 where a band cannot hit the batter)")
     ia = b["inplay_adj"]
     check(set(ia) == set(KINDS) and all(set(ia[k]) == set(INTENTS) and all(num(v) for v in ia[k].values()) for k in KINDS),
           "inplay_adj: 5 kinds x 3 intents")
