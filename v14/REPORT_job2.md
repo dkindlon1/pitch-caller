@@ -5,6 +5,21 @@ pitches have a lineup spot.
 
 Sections 0 and A (the choices and the bars) were committed in 8233ff6 before any check ran. The results below came after.
 
+## A1 ruling (Drew, Dec 5)
+
+**Drew changed the fastball-speed bar after he had seen the result.** His ruling (Dec 5, 19:10): the fastball-speed
+measure counts only drops of more than 8 mph. His reasons: a shared id would show up as big drops about as often as big
+gains, and HS pitchers gain speed between seasons. No pitcher is removed from the data.
+
+Recount from the existing check output (nothing was rerun):
+- `A.json`, A1 crossing: `velo_pitchers 2935`, `velo_abs_over_8 102`.
+- The A1 detail line in this report (same data, written after the check): `gain > 8 mph 101, drop > 8 mph 1`
+  (101 + 1 = 102, matching `A.json`).
+- Under the ruling: 1 of 2,935 pitchers dropped more than 8 mph = **0.034%**, under the 3% bar.
+
+Every other A1 measure passed as written (section 1). **So A1 passes under Drew's ruling, A2 passed, and Part B runs.**
+The bar in section A below is left as it was written before the check; this section records the change.
+
 ## 1. The answers
 
 **A1, one id = one person: FAILED, on one measure out of seven.**
