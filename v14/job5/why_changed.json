@@ -1,0 +1,13 @@
+{
+ "9": "The curveball in the dirt is now judged with normal misses: at two strikes it gets 1.41 times the misses of a curveball aimed in the zone (job 4: 1.91) and 1.20 times the balls (job 4: 1.05). At 3-2 that costs more than it gains, so it left the close list and the curveball strike is the only close call",
+ "10": "Same pitch and intent; the `up` spot is gone (with a foot of normal miss no spot gains 0.010 runs). The fastball chase up and the curveball in the dirt left the close list: judged with misses, both get fewer swings and misses than before and still more balls than a strike",
+ "13": "Same pitch and intent; the `up` spot is gone (same reason as #10). The curveball in the dirt, drawn 56% of the time in job 4, is out of the close list: this is check 1, which now passes",
+ "14": "Drawn both times. The curveball in the dirt lost most of its weight (22% to 7%) once its misses and balls were counted, and the changeup strike moved up; the same seed now lands on the curveball strike",
+ "15": "Same pitch and intent; the `away` spot is gone: aiming at a third with a foot of normal miss gains at most 0.0095 runs, under the 0.010 line",
+ "17": "Same pitch and intent; the `away` spot is gone (same reason as #15)",
+ "23": "Same pitch and intent; the `away` spot is gone (same reason as #15)",
+ "24": "Same pitch and intent; the `away` spot is gone (same reason as #15)",
+ "27": "Same pitch and intent; the `away` spot is gone (same reason as #15). The fastball chase up left the close list",
+ "29": "Same pitch and intent; the `up` spot is gone (same reason as #15)",
+ "30": "Same pitch and intent; the `away` spot is gone (same reason as #15)"
+}
