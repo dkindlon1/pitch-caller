@@ -1,7 +1,7 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 7 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
-`SPEC_v14_frozen_standard_2026-12-02.md` **revision 9** and the job 1 result (spec 7a). This contract is the detailed
+**Status: DRAFT, revision 8 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
+`SPEC_v14_frozen_standard_2026-12-02.md` **revision 10** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
 the spec and Drew's most recent ruling win. Revision 6 adds what Drew asked for on Dec 5: the value is the chance of
 winning the game, and the engine knows the hitter's lineup spot, his opponent-database grades, his past results, and who
@@ -79,8 +79,8 @@ situation: {
     in HS data), 1–2 use `contact_low` (the group that whiffs most);
   - **Eye** → his ball and hit-by-pitch chances: 4–5 use `eye_high` (the group that takes the most balls), 1–2 use
     `eye_low` (the fewest). *Drew decides whether Eye is used at all;*
-  - **Power** → what his ball in play is worth: 4–5 use `power_high` (the group whose balls in play lead to the most runs),
-    1–2 use `power_low`.
+  - **Power** → what his ball in play is worth: 4–5 use `power_high` (the group whose balls in play go for extra bases most
+    often), 1–2 use `power_low` (least often). Not "runs after the ball in play," which mostly measures who bats next.
 - Job 2 measures which group is which. This borrows the measured size of lineup spots for a coach's grade, because HS
   data has no grades.
 - **On deck:** his lineup spot sets his group, and his power grade moves it the same way. It is used for one thing only:
@@ -308,6 +308,8 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 5 night (revision 8):** power groups judged by extra-base hits per ball in play (job 2's runs-based choice picked
+  1–2 hitters because the heart of the order bats after them).
 - **Dec 5 night (revision 7):** the `spots` field, dropped by mistake in revision 6, is back in section 5 (job 2 found the gap).
 - **Dec 5 night (revision 6, after a second fresh review):** grades are the app's 1–5 contact / power / eye (3 = not
   graded); value tables simplified to D by count, outs and bases, Dpa by the group coming up, Dinplay by the hitter's

@@ -1,11 +1,11 @@
 # V1.4 standard: a blend of pitching logic and data
 
-**Status: DRAFT, revision 9 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
+**Status: DRAFT, revision 10 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
 the contract needs. One fresh reviewer checked it with the contract and the job 2 and job 3 prompts on Dec 5; its findings
 are applied. The fixed text has not been re-reviewed. Decisions marked *proposed* were made by the planner on Drew's
 instruction (Dec 3, 23:38: "I gave you a direction and goals so do it"; Dec 5: "yes do all of that"); Drew can overrule any of them.
 
-The output contract (`SPEC_v14_output_contract.md`, revision 7) is the detailed version of sections 2 to 5. The old
+The output contract (`SPEC_v14_output_contract.md`, revision 8) is the detailed version of sections 2 to 5. The old
 core4 prompt is out of date and is not used.
 
 ## 1. The goal (Drew, Dec 3)
@@ -186,6 +186,8 @@ data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+
 
 ## Change log
 - Dec 3, revisions 1–6: see project history.
+- **Dec 5 night (revision 10):** the contract is revision 8 (power groups by extra-base hits); job 3 starts with a short
+  bundle rebuild that also corrects the grade-slope noise formula.
 - **Dec 5 night (revision 9):** run-table smoothing written as 50 plate appearances, matching job 2 (job 2 found the mismatch).
 - **Dec 5 evening (revision 8, Drew: "add all 4"):** the reward is the chance of winning the game; the hitter's lineup spot,
   opponent grades and past record, and the on-deck hitter's group, are in. Not yet reviewed.
