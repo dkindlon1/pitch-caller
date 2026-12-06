@@ -46,7 +46,7 @@ RUN_PSEUDO_PA = 50
 PRO_PSEUDO = 300
 PRO_SEASONS = (2021, 2022, 2023, 2024, 2025)
 SETTINGS = dict(close_runs=0.010, spot_margin_runs=0.010, spot_min_se=2, shake_off_pitches=10, today_pseudo=4,
-                decided_run_worth=0.0001, slot_groups=dict(top=[1, 2], heart=[3, 4, 5], bottom="6+"))
+                decided_run_worth=0.01, slot_groups=dict(top=[1, 2], heart=[3, 4, 5], bottom="6+"))
 GRADE_CENTER = 5.5
 JOB1 = dict(k={"ball": 200.0, "hbp": 500.0, "called": 200.0, "whiff": 100.0, "foul": 200.0, "inplay": 100.0},
             beta={1: (-0.379, 0.272), 2: (-0.381, 0.266)})                 # REPORT_job1.md, C-all joint fit
@@ -62,6 +62,11 @@ SC_OUT = {"ball": 0, "blocked_ball": 0, "pitchout": 0, "hit_by_pitch": 1, "calle
           "swinging_strike_blocked": 3, "foul_tip": 3, "foul": 4, "hit_into_play": 5}
 BALL_R = 0.121                    # ball radius, ft
 HALF_W = 17.0 / 24.0 + BALL_R     # rulebook zone half width with the ball touching the plate
+# Job 4, Part 1: "the zone" for the chase bands and the spot table is the zone as called in the same Single-A data,
+# measured per season and batter side: each edge is where half of the taken pitches (ball or called strike) are called
+# strikes. The rulebook edges above only pick which pitches each edge is measured on. Was the rulebook zone, whose side
+# edges sit 0.07-0.15 ft inside the called zone in Single-A, so the first strip of "chase_away" was mostly called strikes.
+EDGE_FIT = dict(side=(0.5, 1.5), vert=(-0.5, 0.5), centre=0.5)
 WP_BANDS = ("dirt (<= -1.0 ft below zone)", "very low (-1.0 to -0.5)", "low (-0.5 to bottom)")
 WP_KIND = {"Fastball": "FB", "Curveball": "CB", "Slider": "SL", "Change-Up": "CH"}
 
@@ -341,12 +346,20 @@ def task_b4(_=None):
     T["pak"] = T["game_id"].astype(str) + ":" + T["pa_idx"].astype(str)
     raw_d = _raw_cells(list(zip(T["balls"].astype(int), T["strikes"].astype(int), T["outs_before"].astype(int),
                                 T["bases_before"])), T["runs_rest_inning"], T["pak"], T["hf"])
+    # Job 4, Part 2 (contract 3.4 rev 9): D also by the lineup group of the hitter at the plate. Each group cell is
+    # mixed toward D[count|outs|bases|any] with 50 PAs, as Dpa's groups are mixed toward Dpa's any.
+    slot_grp = pa.set_index(["game_id", "idx"])["grp"]
+    T["grp"] = slot_grp.reindex(pd.MultiIndex.from_arrays([T["game_id"], T["pa_idx"]])).fillna("any").to_numpy()
+    gmt = (T["grp"] != "any").to_numpy()
+    raw_dg = _raw_cells(list(zip(T["balls"][gmt].astype(int), T["strikes"][gmt].astype(int),
+                                 T["outs_before"][gmt].astype(int), T["bases_before"][gmt], T["grp"][gmt])),
+                        T["runs_rest_inning"][gmt], T["pak"][gmt], T["hf"][gmt])
     D, sizes_d = {}, {}
     for (b, s) in COUNTS:
         for o in range(3):
             for bb in BASES:
                 tgt = Dpa[f"{o}|{bb}|any"]
-                key = f"{b}-{s}|{o}|{bb}"
+                key = f"{b}-{s}|{o}|{bb}|any"
                 if (b, s, o, bb) in raw_d:
                     rd, n_rows, npa, nh = raw_d[(b, s, o, bb)]
                     D[key] = _mix(rd, npa, tgt)
@@ -354,6 +367,16 @@ def task_b4(_=None):
                 else:
                     D[key] = np.asarray(tgt)
                     sizes_d[key] = dict(pitches=0, pa=0, halves=0)
+                for g in ("top", "heart", "bottom"):
+                    gk = f"{b}-{s}|{o}|{bb}|{g}"
+                    if (b, s, o, bb, g) in raw_dg:
+                        rg, n_rows, npa, nh = raw_dg[(b, s, o, bb, g)]
+                        D[gk] = _mix(rg, npa, D[key])
+                        sizes_d[gk] = dict(pitches=n_rows, pa=npa, halves=nh)
+                    else:
+                        D[gk] = np.asarray(D[key])
+                        sizes_d[gk] = dict(pitches=0, pa=0, halves=0)
+    res["D_group_rows"] = {g: int((T["grp"] == g).sum()) for g in GROUPS}
 
     # ---------------------------------------------------------------- Dinplay
     lastp = T.sort_values(["game_id", "pa_idx", "pitch_no"], kind="stable").groupby(["game_id", "pa_idx"]).tail(1)
@@ -414,9 +437,9 @@ def task_b4(_=None):
             old = RE_BY_LEVEL["hs"][(o, rmap[b])]
             re_cmp[f"{o}|{b}"] = dict(ours=ours, re_by_level_hs=old, diff=ours - old, flag=bool(abs(ours - old) > 0.10))
     cv_cmp = {}
-    d00 = dist_mean(D["0-0|0|000"])
+    d00 = dist_mean(D["0-0|0|000|any"])
     for (b, s) in COUNTS:
-        ours = dist_mean(D[f"{b}-{s}|0|000"]) - d00
+        ours = dist_mean(D[f"{b}-{s}|0|000|any"]) - d00
         old = CV_BY_LEVEL["hs"][(b, s)]
         cv_cmp[f"{b}-{s}"] = dict(ours=ours, cv_by_level_hs=old, diff=ours - old)
     grp_eff = {}
@@ -519,16 +542,63 @@ def load_single_a():
     x, z = d["plate_x"].to_numpy(float), d["plate_z"].to_numpy(float)
     top, bot = d["sz_top"].to_numpy(float), d["sz_bot"].to_numpy(float)
     xa = np.where(d["stand"].to_numpy() == "R", x, -x)
-    lo, hi = bot - BALL_R, top + BALL_R
-    inx = np.abs(x) <= HALF_W
+    d["xa"] = xa
+    edges = called_edges(d)
+    key = d["season"].astype(int).astype(str) + "|" + d["stand"].astype(str)
+    e_in, e_away, e_top, e_bot = (key.map({k: v[n] for k, v in edges.items()}).to_numpy(float)
+                                  for n in ("in", "away", "top", "bottom"))
+    lo, hi = bot - e_bot, top + e_top
+    inx = (xa >= -e_in) & (xa <= e_away)
     inz = (z >= lo) & (z <= hi)
     d["zone"] = inx & inz
-    d["band"] = np.select([inx & (z < lo), inx & (z > hi) & (z <= hi + 1.0), inz & (xa > HALF_W) & (xa <= HALF_W + 1.0)],
+    d["band"] = np.select([inx & (z < lo), inx & (z > hi) & (z <= hi + 1.0), inz & (xa > e_away) & (xa <= e_away + 1.0)],
                           ["chase_down", "chase_up", "chase_away"], "")
-    d["xa"] = xa
     d["dz_bot"] = z - bot
     d["zh0"], d["zh1"] = lo, hi
+    d["e_in"], d["e_away"] = e_in, e_away
+    d.attrs["called_edges"] = edges
     return d, ids
+
+
+def _half_point(u, called):
+    """logistic fit of P(called strike) on u (fixed start, BFGS); the u where it is 0.5"""
+    from scipy.optimize import minimize
+    yy = called.astype(float)
+
+    def nll(p):
+        eta = p[0] + p[1] * (u - 1.0)
+        return float(np.sum(np.logaddexp(0.0, eta) - yy * eta))
+
+    def grad(p):
+        r = 1.0 / (1.0 + np.exp(-(p[0] + p[1] * (u - 1.0)))) - yy
+        return np.array([r.sum(), (r * (u - 1.0)).sum()])
+    p = minimize(nll, np.array([0.0, -10.0]), jac=grad, method="BFGS", options=dict(gtol=1e-10, maxiter=500)).x
+    return float(1.0 - p[0] / p[1])
+
+
+def called_edges(d):
+    """per 'season|stand': the four edges of the zone as called (ft). Side edges: |x_away| from the plate's centre, on
+    taken pitches at rulebook height, over 0.5..1.5 ft. Top / bottom: how far beyond sz_top / sz_bot, on taken pitches
+    within 0.5 ft of the plate's centre line, over -0.5..+0.5 ft. Each = where half the takes are called strikes."""
+    t = d[d["description"].isin(["ball", "blocked_ball", "called_strike"])]
+    out = {}
+    for (s, st), g in t.groupby([t["season"].astype(int), t["stand"]], sort=True):
+        xa, z = g["xa"].to_numpy(float), g["plate_z"].to_numpy(float)
+        top, bot = g["sz_top"].to_numpy(float), g["sz_bot"].to_numpy(float)
+        cs = (g["description"] == "called_strike").to_numpy()
+        at_h = (z >= bot - BALL_R) & (z <= top + BALL_R)
+        mid = np.abs(xa) <= EDGE_FIT["centre"]
+        res = {}
+        for name, u, m in (("away", xa, at_h), ("in", -xa, at_h)):
+            m = m & (u >= EDGE_FIT["side"][0]) & (u <= EDGE_FIT["side"][1])
+            res[name] = _half_point(u[m], cs[m])
+            res[name + "_takes"] = int(m.sum())
+        for name, u in (("top", z - top), ("bottom", bot - z)):
+            m = mid & (u >= EDGE_FIT["vert"][0]) & (u <= EDGE_FIT["vert"][1])
+            res[name] = _half_point(u[m] + 1.0, cs[m]) - 1.0       # the fit centres at 1; shift so 0 = the sz edge
+            res[name + "_takes"] = int(m.sum())
+        out[f"{int(s)}|{st}"] = res
+    return out
 
 
 # ============================================================================================ B5 + B6
@@ -541,7 +611,7 @@ def task_b5b6(_=None):
                dre_filled_share=float(dre_ok.mean()), dre_home_run_mean=hr_mean,
                kind_rows={k: int((d["hs_kind"] == k).sum()) for k in KINDS},
                band_rows={b: int((d["band"] == b).sum()) for b in INTENTS}, chase={}, inplay_adj={}, cells={},
-               inplay_cells={})
+               inplay_cells={}, called_edges=d.attrs["called_edges"], rates={})
     y = d["y"].to_numpy()
     for kn in KINDS:
         dk = d[d["hs_kind"] == kn]
@@ -566,6 +636,8 @@ def task_b5b6(_=None):
                 c = np.bincount(bc["y"].to_numpy(), minlength=6).astype(float)
                 pulled = (c + PRO_PSEUDO * R) / (c.sum() + PRO_PSEUDO)
                 out["chase"][kn][it][cg] = (pulled / rate_all).tolist()
+                out["rates"][f"{kn}|{it}|{cg}"] = dict(raw=(c / max(c.sum(), 1)).tolist(), pulled=pulled.tolist(),
+                                                      all=rate_all.tolist())
                 out["cells"][kn][it][cg] = dict(band_pitches=int(c.sum()), all_pitches=int(ca.sum()))
                 ipa = allc[(allc["y"] == 5) & allc["delta_run_exp"].notna()]
                 ipb = bc[(bc["y"] == 5) & bc["delta_run_exp"].notna()]
@@ -587,8 +659,7 @@ def task_b5b6(_=None):
     del W                                                      # only the MLB section and its seasons are used
     cd = d[d["band"] == "chase_down"]
     dz = cd["dz_bot"].to_numpy()
-    hb = np.select([dz <= -1.0, dz <= -0.5, dz <= 0], [0, 1, 2], -1)
-    assert (hb >= 0).all()
+    hb = np.select([dz <= -1.0, dz <= -0.5], [0, 1], 2)          # job 4: the rest of chase_down is "low"
     cd = cd.assign(hb=hb)
     wp, wp_detail = {}, {}
     for kn in KINDS:
@@ -638,8 +709,9 @@ def task_b7(_=None):
     xa = z["xa"].to_numpy(float)
     z["up"] = zz > h0 + 2 * H3
     z["down"] = zz < h0 + H3
-    z["in"] = xa < -HALF_W / 3.0
-    z["away"] = xa > HALF_W / 3.0
+    w3 = (z["e_in"].to_numpy() + z["e_away"].to_numpy()) / 3.0            # job 4: thirds of the called zone's width
+    z["in"] = xa < -z["e_in"].to_numpy() + w3
+    z["away"] = xa > z["e_away"].to_numpy() - w3
     spots, cells = {}, {}
     for ak in APP_KINDS:
         for cg in CGROUPS:

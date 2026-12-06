@@ -38,7 +38,7 @@ def main():
     for bb, s in COUNTS:
         for out in range(3):
             w(f"| {bb}-{s} | {out} | " + " | ".join(
-                f"{sz['D'][f'{bb}-{s}|{out}|{x}']['pa']:,} / {sz['D'][f'{bb}-{s}|{out}|{x}']['halves']:,}" for x in BASES) + " |")
+                f"{sz['D'][f'{bb}-{s}|{out}|{x}|any']['pa']:,} / {sz['D'][f'{bb}-{s}|{out}|{x}|any']['halves']:,}" for x in BASES) + " |")
     w("")
     for t in ("Dpa", "Dinplay"):
         w(f"`{t}` (outs | bases | group): PAs / halves\n")

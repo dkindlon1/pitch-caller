@@ -32,7 +32,7 @@ APP_KINDS = ["FB", "SI", "FC", "SL", "CB", "CH"]
 BASES = [f"{a}{b}{c}" for a in "01" for b in "01" for c in "01"]
 COUNTS = [f"{b}-{s}" for b in range(4) for s in range(3)]
 SETTINGS = {"close_runs": 0.010, "spot_margin_runs": 0.010, "spot_min_se": 2, "shake_off_pitches": 10, "today_pseudo": 4,
-            "decided_run_worth": 0.0001, "slot_groups": {"top": [1, 2], "heart": [3, 4, 5], "bottom": "6+"}}
+            "decided_run_worth": 0.01, "slot_groups": {"top": [1, 2], "heart": [3, 4, 5], "bottom": "6+"}}
 TOP = {"version", "code_commit", "hash", "outcomes", "fit_seasons", "kinds", "count_groups", "base", "k", "strike_rate",
        "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings"}
 
@@ -132,11 +132,11 @@ def main(path):
           "inplay_adj: 5 kinds x 3 intents")
     check(set(b["wp"]) == set(KINDS) and all(num(v) and 0 <= v <= 1 for v in b["wp"].values()), "wp: 5 kinds in [0, 1]")
     r = b["runs"]
-    dk = {f"{c}|{o}|{bb}" for c in COUNTS for o in range(3) for bb in BASES}
+    dk = {f"{c}|{o}|{bb}|{gr}" for c in COUNTS for o in range(3) for bb in BASES for gr in GROUPS}   # contract 3.4 rev 9
     gk = {f"{o}|{bb}|{gr}" for o in range(3) for bb in BASES for gr in GROUPS}
     check(set(r) == {"D", "Dpa", "Dinplay"}, "runs: D, Dpa, Dinplay")
     check(set(r["D"]) == dk and all(vec(v, 11, 0, 1, 1.0) for v in r["D"].values()),
-          "runs.D: 288 cells (count|outs|bases) x 11 chances summing to 1")
+          "runs.D: 1,152 cells (count|outs|bases|lineup group) x 11 chances summing to 1")
     for t in ("Dpa", "Dinplay"):
         check(set(r[t]) == gk and all(vec(v, 11, 0, 1, 1.0) for v in r[t].values()),
               f"runs.{t}: 96 cells (outs|bases|group) x 11 chances summing to 1")
