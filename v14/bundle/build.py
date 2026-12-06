@@ -1,4 +1,4 @@
-"""V1.4 job 2, Part B: build the engine's data file (contract section 5, revision 7).
+"""V1.4 job 2, Part B: build the engine's data file (contract section 5, revision 7; job 5: revision 10, aimed chase and spots).
 Choices: v14/REPORT_job2.md sections 0 and 0b (committed before any Part B result was looked at).
 HS 2022 and 2023 only (cache files for those two seasons; hs.sqlite3 read-only, every query joined to hs_games with
 season IN (2022, 2023)). Single-A Statcast 2021-2025. MLB wild-pitch rates: the MLB section of wp_by_height_v14.json.
@@ -67,7 +67,6 @@ HALF_W = 17.0 / 24.0 + BALL_R     # rulebook zone half width with the ball touch
 # strikes. The rulebook edges above only pick which pitches each edge is measured on. Was the rulebook zone, whose side
 # edges sit 0.07-0.15 ft inside the called zone in Single-A, so the first strip of "chase_away" was mostly called strikes.
 EDGE_FIT = dict(side=(0.5, 1.5), vert=(-0.5, 0.5), centre=0.5)
-WP_BANDS = ("dirt (<= -1.0 ft below zone)", "very low (-1.0 to -0.5)", "low (-0.5 to bottom)")
 WP_KIND = {"Fastball": "FB", "Curveball": "CB", "Slider": "SL", "Change-Up": "CH"}
 
 
@@ -601,134 +600,254 @@ def called_edges(d):
     return out
 
 
-# ============================================================================================ B5 + B6
+# ============================================================================================ B5 + B6 + B7 (job 5)
+# Job 5 (spec rev 12, contract rev 10, Drew Dec 5): chase calls and spots are judged as pitches AIMED at a point, with a
+# pitcher's normal misses around it. Part 1: every Single-A pitch on a grid by where it landed. x = feet toward the
+# batter's far side (away positive) from the plate's centre; z = height relative to the called zone (job 4), scaled to a
+# 1.9 ft zone (as hitter_data/v14_miss_spread.py scales), 0 = the called bottom, 1.9 = the called top. Cells 2 inches.
+# The outer rows and columns are open-ended (they hold every pitch beyond the grid; the normal's mass beyond the grid is
+# put in them too). Part 2: an aimed pitch = the grid averaged over a 2-D normal centred on the aim, with the Single-A
+# low-command (sx, sz) of that kind from fits/v14/miss_spread_inferred_v14.json.
+GRID_H = 1.0 / 6.0
+GRID_X0, GRID_NX = -2.5, 30                      # -2.5 .. +2.5 ft
+GRID_Z0, GRID_NZ = -2.5, 39                      # -2.5 .. +4.0 (the prompt's +2.0 above the top, 3.9, lies in the last row)
+NCELL = GRID_NX * GRID_NZ
+ZH = 1.9
+MISS_FILE = os.path.join(DATA, "fits", "v14", "miss_spread_inferred_v14.json")
+MISS_LEVEL, MISS_TIER, MISS_FALLBACK = "A", "low command", "mid command"
+MISS_KIND = {"Fastball": "FB", "Curveball": "CB", "Slider": "SL", "Change-Up": "CH"}
+APP_MISS = {"FB": "FB", "SI": "FB", "FC": "FB", "SL": "SL", "CB": "CB", "CH": "CH"}
+SPOTS = ("up", "down", "in", "away")
+BOOT_B = 1000                                    # game bootstrap replicates for the spot table's standard errors
+ADJ_BOOT_B = 200                                 # game bootstrap replicates for inplay_adj's standard error (report only)
+BOOT_SEED = 20261205
+WP_HEIGHTS = ("dirt (<= -1.0 ft below zone)", "very low (-1.0 to -0.5)", "low (-0.5 to bottom)", "zone lower half",
+              "zone upper half", "above zone")   # hitter_data/v14_wp.py: height_band, on raw feet from sz_bot
+
+
+def grid_cells(d):
+    """cell index ix * GRID_NZ + iz for every row (outer cells open-ended)"""
+    zr = (d["plate_z"].to_numpy(float) - d["zh0"].to_numpy(float)) / (d["zh1"].to_numpy(float) - d["zh0"].to_numpy(float)) * ZH
+    ix = np.clip(np.floor((d["xa"].to_numpy(float) - GRID_X0) / GRID_H), 0, GRID_NX - 1).astype(np.int64)
+    iz = np.clip(np.floor((zr - GRID_Z0) / GRID_H), 0, GRID_NZ - 1).astype(np.int64)
+    return ix * GRID_NZ + iz
+
+
+def cell_probs(aim, sx, sz):
+    """chance that a pitch aimed at aim = (x, z) lands in each cell, misses ~ N(0, diag(sx^2, sz^2)); sums to 1"""
+    from scipy.special import ndtr
+    ex = np.concatenate([[-np.inf], GRID_X0 + GRID_H * np.arange(1, GRID_NX), [np.inf]])
+    ez = np.concatenate([[-np.inf], GRID_Z0 + GRID_H * np.arange(1, GRID_NZ), [np.inf]])
+    px = np.diff(ndtr((ex - aim[0]) / sx))
+    pz = np.diff(ndtr((ez - aim[1]) / sz))
+    return np.outer(px, pz).ravel()
+
+
+def zone_geometry(d):
+    """the called zone's side edges, pitch-weighted over the seasons and batter sides in the grid; the aim points"""
+    e_in, e_away = float(d["e_in"].mean()), float(d["e_away"].mean())
+    W = e_in + e_away
+    xc = (e_away - e_in) / 2.0
+    zone = [[-e_in + (i + 0.5) * W / 5.0, (j + 0.5) * ZH / 5.0] for i in range(5) for j in range(5)]
+    aims = dict(chase_down=[0.0, -0.5], chase_up=[0.0, ZH + 0.4], chase_away=[e_away + 0.5, ZH / 2.0])
+    thirds = dict(up=[xc, ZH * 5.0 / 6.0], down=[xc, ZH / 6.0], **{"in": [-e_in + W / 6.0, ZH / 2.0]},
+                  away=[e_away - W / 6.0, ZH / 2.0])
+    return dict(e_in=e_in, e_away=e_away, width=W, zone_aims=zone, chase_aims=aims, third_aims=thirds)
+
+
+def load_miss():
+    if not os.path.exists(MISS_FILE):
+        raise SystemExit(f"STOP: {MISS_FILE} is missing. The job says not to run v14_miss_spread.py; report it.")
+    M = json.load(open(MISS_FILE, encoding="utf-8"))
+    cells = {(c["level"], c["kind"], c["tier"]): c for c in M["cells"]}
+    miss, notes = {}, []
+    for k in ("FB", "CB", "SL", "CH"):
+        c = cells.get((MISS_LEVEL, k, MISS_TIER))
+        if c is None:
+            c = cells[(MISS_LEVEL, k, MISS_FALLBACK)]
+            notes.append(f"{k}: Single-A {MISS_TIER} missing, used {MISS_FALLBACK}")
+        miss[k] = (c["sx_in"] / 12.0, c["sz_in"] / 12.0, int(c["n"]))
+    return miss, notes
+
+
+def pulled_rates(C):
+    """C [K, G, NCELL, m] counts -> rates [K, G, NCELL, m]: each kind x count-group cell pulled toward the kind's cell over
+    all count groups with PRO_PSEUDO pseudo-pitches, and that toward the all-kinds cell (all count groups, raw)"""
+    C0 = C.sum((0, 1))
+    n0 = C0.sum(-1, keepdims=True)
+    assert (n0 > 0).all(), "an all-kinds cell is empty"
+    R0 = C0 / n0
+    C1 = C.sum(1)
+    R1 = (C1 + PRO_PSEUDO * R0[None]) / (C1.sum(-1, keepdims=True) + PRO_PSEUDO)
+    R2 = (C + PRO_PSEUDO * R1[:, None]) / (C.sum(-1, keepdims=True) + PRO_PSEUDO)
+    return R2
+
+
+def pulled_means(S, N, fallback):
+    """S, N [K, G, NCELL]: means pulled the same way (kind x group -> kind -> all kinds). An all-kinds cell with no rows
+    takes `fallback` (the mean over every row)."""
+    S0, N0 = S.sum((0, 1)), N.sum((0, 1))
+    V0 = np.where(N0 > 0, S0 / np.maximum(N0, 1e-300), fallback)
+    S1, N1 = S.sum(1), N.sum(1)
+    V1 = (S1 + PRO_PSEUDO * V0[None]) / (N1 + PRO_PSEUDO)
+    V2 = (S + PRO_PSEUDO * V1[:, None]) / (N + PRO_PSEUDO)
+    return V2, int((N0 == 0).sum())
+
+
 def task_b5b6(_=None):
     d, ids = load_single_a()
     dre_ok = d["delta_run_exp"].notna()
     hr_mean = float(d.loc[(d["events"] == "home_run") & dre_ok, "delta_run_exp"].mean())
     assert hr_mean > 0, f"delta_run_exp sign: home runs average {hr_mean}"
+    geo = zone_geometry(d)
+    miss, miss_notes = load_miss()
+    tot = {k: int((d["hs_kind"] == k).sum()) for k in MISS_KIND}
+    o_sx = sum(miss[MISS_KIND[k]][0] * tot[k] for k in MISS_KIND) / sum(tot.values())
+    o_sz = sum(miss[MISS_KIND[k]][1] * tot[k] for k in MISS_KIND) / sum(tot.values())
+    kmiss = {kn: (miss[MISS_KIND[kn]][0], miss[MISS_KIND[kn]][1]) for kn in MISS_KIND}
+    kmiss["other"] = (o_sx, o_sz)                    # no spread for "other": the four kinds' spread, pitch-weighted
+    cell = grid_cells(d)
+    ki = d["hs_kind"].map({k: i for i, k in enumerate(KINDS)}).to_numpy(np.int64)
+    gi = d["cg"].map({g: i for i, g in enumerate(CGROUPS)}).to_numpy(np.int64)
+    y = d["y"].to_numpy(np.int64)
+    K, G = len(KINDS), len(CGROUPS)
+    flat = (ki * G + gi) * NCELL + cell
+    ip = (y == 5) & dre_ok.to_numpy()
+    dre = d["delta_run_exp"].fillna(0.0).to_numpy(float)
+    bip_mean = float(dre[ip].mean())
+    Pz = {kn: np.mean([cell_probs(a, *kmiss[kn]) for a in geo["zone_aims"]], axis=0) for kn in KINDS}
+    Pc = {(kn, it): cell_probs(geo["chase_aims"][it], *kmiss[kn]) for kn in KINDS for it in INTENTS}
+
+    def chase_numbers(w):
+        """row weights w (1 = the data; a game bootstrap draw otherwise) -> chase ratios, inplay_adj, details"""
+        C = np.bincount(flat * 6 + y, weights=w, minlength=K * G * NCELL * 6).reshape(K, G, NCELL, 6)
+        R = pulled_rates(C)
+        S = np.bincount(flat[ip], weights=dre[ip] * w[ip], minlength=K * G * NCELL).reshape(K, G, NCELL)
+        N = np.bincount(flat[ip], weights=w[ip], minlength=K * G * NCELL).reshape(K, G, NCELL)
+        V, v_empty = pulled_means(S, N, bip_mean)
+        nk = np.bincount(ki * G + gi, weights=w, minlength=K * G).reshape(K, G)
+        chase, adj, rates, cells = {}, {}, {}, {}
+        for k, kn in enumerate(KINDS):
+            chase[kn], adj[kn], cells[kn] = {}, {}, {}
+            for it in INTENTS:
+                chase[kn][it], cells[kn][it] = {}, {}
+                num = den = 0.0
+                for g, cg in enumerate(CGROUPS):
+                    pc, pz = Pc[(kn, it)], Pz[kn]
+                    rc, rz = pc @ R[k, g], pz @ R[k, g]
+                    chase[kn][it][cg] = (rc / rz).tolist()
+                    vc = float((pc * R[k, g, :, 5] * V[k, g]).sum() / (pc * R[k, g, :, 5]).sum())
+                    vz = float((pz * R[k, g, :, 5] * V[k, g]).sum() / (pz * R[k, g, :, 5]).sum())
+                    wt = float(nk[k, g] * rc[5])           # expected balls in play of the chase aim in this count group
+                    num += wt * (vc - vz)
+                    den += wt
+                    rates[f"{kn}|{it}|{cg}"] = dict(chase_aim=rc.tolist(), zone_aim=rz.tolist(), pitches=int(round(nk[k, g])))
+                    cells[kn][it][cg] = dict(chase_bip_value=vc, zone_bip_value=vz, diff=vc - vz, weight=wt)
+                adj[kn][it] = float(num / den)
+        return dict(chase=chase, inplay_adj=adj, rates=rates, inplay_cells=cells, C=C, v_empty=v_empty)
+    main = chase_numbers(np.ones(len(d)))
+    C = main["C"]
+    games, gix = np.unique(d["game_pk"].to_numpy(), return_inverse=True)
+    adj_reps = []
+    for b in range(ADJ_BOOT_B):
+        rng = np.random.default_rng([BOOT_SEED, 1, b])
+        wg = np.bincount(rng.integers(0, len(games), len(games)), minlength=len(games)).astype(float)
+        r = chase_numbers(wg[gix])["inplay_adj"]
+        adj_reps.append([[r[kn][it] for it in INTENTS] for kn in KINDS])
+    adj_se = np.std(np.array(adj_reps), axis=0, ddof=1)
     out = dict(rows_located=int(len(d)), rows_by_season={int(s): int(n) for s, n in d["season"].value_counts().sort_index().items()},
-               dre_filled_share=float(dre_ok.mean()), dre_home_run_mean=hr_mean,
-               kind_rows={k: int((d["hs_kind"] == k).sum()) for k in KINDS},
-               band_rows={b: int((d["band"] == b).sum()) for b in INTENTS}, chase={}, inplay_adj={}, cells={},
-               inplay_cells={}, called_edges=d.attrs["called_edges"], rates={})
-    y = d["y"].to_numpy()
-    for kn in KINDS:
-        dk = d[d["hs_kind"] == kn]
-        out["chase"][kn], out["inplay_adj"][kn], out["cells"][kn], out["inplay_cells"][kn] = {}, {}, {}, {}
-        ck = np.bincount(dk["y"].to_numpy(), minlength=6).astype(float)
-        Rk = ck / ck.sum()                                                        # the kind's all-pitch rate, all counts
-        for it in INTENTS:
-            band = dk[dk["band"] == it]
-            cb = np.bincount(band["y"].to_numpy(), minlength=6).astype(float)
-            R = cb / max(cb.sum(), 1)                                             # the kind's band rate over all counts
-            out["chase"][kn][it], out["cells"][kn][it] = {}, {}
-            num = den = 0.0
-            ipcells = {}
-            for cg in CGROUPS:
-                allc = dk[dk["cg"] == cg]
-                bc = band[band["cg"] == cg]
-                ca = np.bincount(allc["y"].to_numpy(), minlength=6).astype(float)
-                rate_all = ca / ca.sum()
-                if (ca == 0).any():                                               # section 0b: pull a zero denominator
-                    rate_all = (ca + PRO_PSEUDO * Rk) / (ca.sum() + PRO_PSEUDO)
-                    out.setdefault("zero_denominator_pulled", []).append(f"{kn}|{it}|{cg}")
-                c = np.bincount(bc["y"].to_numpy(), minlength=6).astype(float)
-                pulled = (c + PRO_PSEUDO * R) / (c.sum() + PRO_PSEUDO)
-                out["chase"][kn][it][cg] = (pulled / rate_all).tolist()
-                out["rates"][f"{kn}|{it}|{cg}"] = dict(raw=(c / max(c.sum(), 1)).tolist(), pulled=pulled.tolist(),
-                                                      all=rate_all.tolist())
-                out["cells"][kn][it][cg] = dict(band_pitches=int(c.sum()), all_pitches=int(ca.sum()))
-                ipa = allc[(allc["y"] == 5) & allc["delta_run_exp"].notna()]
-                ipb = bc[(bc["y"] == 5) & bc["delta_run_exp"].notna()]
-                if len(ipb) and len(ipa):
-                    diff = float(ipb["delta_run_exp"].mean() - ipa["delta_run_exp"].mean())
-                    num += len(ipb) * diff
-                    den += len(ipb)
-                    ipcells[cg] = dict(band_bip=int(len(ipb)), all_bip=int(len(ipa)), diff=diff)
-                else:
-                    ipcells[cg] = dict(band_bip=int(len(ipb)), all_bip=int(len(ipa)), diff=None)
-            out["inplay_adj"][kn][it] = float(num / den) if den else 0.0          # section 0b: none -> 0, reported
-            if not den:
-                out.setdefault("inplay_adj_no_rows", []).append(f"{kn}|{it}")
-            out["inplay_cells"][kn][it] = dict(by_count_group=ipcells, band_bip=int(den))
+               dre_filled_share=float(dre_ok.mean()), dre_home_run_mean=hr_mean, called_edges=d.attrs["called_edges"],
+               kind_rows={k: int((d["hs_kind"] == k).sum()) for k in KINDS}, geometry=geo,
+               miss={k: [float(v[0]), float(v[1])] for k, v in kmiss.items()}, miss_notes=miss_notes,
+               grid=dict(x0=GRID_X0, nx=GRID_NX, z0=GRID_Z0, nz=GRID_NZ, cell_ft=GRID_H, zone_height=ZH, open_edges=True,
+                         all_kinds_cell_min=int(C.sum((0, 1, 3)).min()),
+                         kind_group_cells_under_30={f"{KINDS[k]}|{CGROUPS[g]}": int((C[k, g].sum(-1) < 30).sum())
+                                                    for k in range(K) for g in range(G)},
+                         bip_all_kinds_cells_empty=main["v_empty"]),
+               chase=main["chase"], inplay_adj=main["inplay_adj"], rates=main["rates"], inplay_cells=main["inplay_cells"],
+               inplay_adj_se={kn: {it: float(adj_se[k, i]) for i, it in enumerate(INTENTS)} for k, kn in enumerate(KINDS)},
+               inplay_adj_boot=dict(B=ADJ_BOOT_B, seed=[BOOT_SEED, 1], games=int(len(games))))
     # ---------------------------------------------------------------- B6 wild pitch for chase_down
     W = json.load(open(WP_FILE, encoding="utf-8"))
     wp_seasons = list(W["seasons"])
     mlb = W["MLB"]["rates_by_height_kind"]
     del W                                                      # only the MLB section and its seasons are used
-    cd = d[d["band"] == "chase_down"]
-    dz = cd["dz_bot"].to_numpy()
-    hb = np.select([dz <= -1.0, dz <= -0.5], [0, 1], 2)          # job 4: the rest of chase_down is "low"
-    cd = cd.assign(hb=hb)
+    dz = (d["plate_z"] - d["sz_bot"]).to_numpy(float)
+    h = (d["sz_top"] - d["sz_bot"]).to_numpy(float)
+    hb = np.select([dz <= -1.0, dz <= -0.5, dz <= 0, dz <= h / 2, dz <= h], [0, 1, 2, 3, 4], 5)
+    Hc = np.bincount(cell * 6 + hb, minlength=NCELL * 6).astype(float).reshape(NCELL, 6)
+    Hs = Hc / Hc.sum(-1, keepdims=True)                        # where in MLB's height bands each cell's pitches are
     wp, wp_detail = {}, {}
     for kn in KINDS:
-        sub = cd if kn == "other" else cd[cd["hs_kind"] == kn]
-        share = np.bincount(sub["hb"].to_numpy(), minlength=3).astype(float)
-        share /= share.sum()
-        rates = []
-        for bi, bname in enumerate(WP_BANDS):
-            if kn == "other":
-                ev = sum(mlb[bname][k]["any"]["events"] for k in ("FB", "CB", "SL", "CH"))
-                nn = sum(mlb[bname][k]["n"] for k in ("FB", "CB", "SL", "CH"))
-                rates.append(ev / nn)
-            else:
-                rates.append(mlb[bname][WP_KIND[kn]]["any"]["rate"])
+        sx, sz = kmiss[kn]
+        share = cell_probs(geo["chase_aims"]["chase_down"], sx, sz) @ Hs
+        if kn == "other":
+            rates = [sum(mlb[b][k]["any"]["events"] for k in ("FB", "CB", "SL", "CH")) /
+                     sum(mlb[b][k]["n"] for k in ("FB", "CB", "SL", "CH")) for b in WP_HEIGHTS]
+        else:
+            rates = [mlb[b][WP_KIND[kn]]["any"]["rate"] for b in WP_HEIGHTS]
         wp[kn] = float(np.dot(share, rates))
-        wp_detail[kn] = dict(single_a_chase_down_pitches=int(len(sub)), height_share=share.tolist(), mlb_rates=rates,
-                             mlb_n=[(sum(mlb[b][k]["n"] for k in ("FB", "CB", "SL", "CH")) if kn == "other"
-                                     else mlb[b][WP_KIND[kn]]["n"]) for b in WP_BANDS])
+        wp_detail[kn] = dict(height_share=share.tolist(), mlb_rates=rates, bands=list(WP_HEIGHTS))
     out["wp"], out["wp_detail"], out["wp_seasons"] = wp, wp_detail, wp_seasons
+    out["chase_model"] = dict(aims={k: [float(v[0]), float(v[1])] for k, v in geo["chase_aims"].items()},
+                              miss={k: [float(v[0]), float(v[1])] for k, v in kmiss.items()},
+                              zone="called zone, job 4", source="Single-A low command (inferred)")
     out["ids"] = sorted(ids)
     return out
 
 
-# ============================================================================================ B7 spot table
-def gain_se(v, in_third, game):
-    """gain = mean(all) - mean(third); SE clustered by game (linearised, G / (G - 1))"""
-    nA, nT = len(v), int(in_third.sum())
-    if nT == 0 or nA == 0:
-        return None
-    mA, mT = v.mean(), v[in_third].mean()
-    infl = (v - mA) / nA
-    infl[in_third] -= (v[in_third] - mT) / nT
-    u, gi = np.unique(game, return_inverse=True)
-    s = np.bincount(gi, weights=infl)
-    G = len(u)
-    se = float(np.sqrt(G / (G - 1) * (s ** 2).sum())) if G > 1 else float("nan")
-    return float(mA - mT), se, nT
+# ============================================================================================ B7 spot table (job 5)
+def _spot_gains(S, N, fallback, Pz, Pt):
+    """S, N [A*2 (app kind x side), G, NCELL] -> gains [A*2, G, 4]: E[run value] aimed anywhere in the zone minus aimed at
+    the third. Pull: kind x side x count group -> kind x side (all count groups) -> all kinds and sides."""
+    V, _ = pulled_means(S, N, fallback)
+    vz = np.einsum("ac,agc->ag", Pz, V)
+    vt = np.einsum("alc,agc->agl", Pt, V)
+    return vz[:, :, None] - vt
 
 
 def task_b7(_=None):
     d, _ids = load_single_a()
-    z = d[d["zone"] & d["app_kind"].notna() & d["delta_run_exp"].notna()].copy()
-    z["side"] = np.where(z["stand"].to_numpy() == z["p_throws"].to_numpy(), "same", "opp")
-    h0, h1 = z["zh0"].to_numpy(), z["zh1"].to_numpy()
-    H3 = (h1 - h0) / 3.0
-    zz = z["plate_z"].to_numpy(float)
-    xa = z["xa"].to_numpy(float)
-    z["up"] = zz > h0 + 2 * H3
-    z["down"] = zz < h0 + H3
-    w3 = (z["e_in"].to_numpy() + z["e_away"].to_numpy()) / 3.0            # job 4: thirds of the called zone's width
-    z["in"] = xa < -z["e_in"].to_numpy() + w3
-    z["away"] = xa > z["e_away"].to_numpy() - w3
+    geo = zone_geometry(d)                                    # the same zone and aims as B5 (all located pitches)
+    d = d[d["app_kind"].notna() & d["delta_run_exp"].notna()].copy()
+    miss, _notes = load_miss()
+    cell = grid_cells(d)
+    A, G = len(APP_KINDS), len(CGROUPS)
+    ai = d["app_kind"].map({k: i for i, k in enumerate(APP_KINDS)}).to_numpy(np.int64)
+    gi = d["cg"].map({g: i for i, g in enumerate(CGROUPS)}).to_numpy(np.int64)
+    si = (d["stand"].to_numpy() != d["p_throws"].to_numpy()).astype(np.int64)      # 0 same, 1 opp
+    flat = ((ai * 2 + si) * G + gi) * NCELL + cell
+    v = d["delta_run_exp"].to_numpy(float)
+    fallback = float(v.mean())
+    Pz = np.stack([np.mean([cell_probs(a, miss[APP_MISS[k]][0], miss[APP_MISS[k]][1]) for a in geo["zone_aims"]], axis=0)
+                   for k in APP_KINDS for _side in (0, 1)])
+    Pt = np.stack([np.stack([cell_probs(geo["third_aims"][s], miss[APP_MISS[k]][0], miss[APP_MISS[k]][1]) for s in SPOTS])
+                   for k in APP_KINDS for _side in (0, 1)])
+    M = A * G * 2 * NCELL
+
+    def gains(w):
+        S = np.bincount(flat, weights=v * w, minlength=M).reshape(A * 2, G, NCELL)
+        N = np.bincount(flat, weights=w, minlength=M).reshape(A * 2, G, NCELL)
+        return _spot_gains(S, N, fallback, Pz, Pt)
+    g0 = gains(np.ones(len(d)))
+    games, gix = np.unique(d["game_pk"].to_numpy(), return_inverse=True)
+    reps = []
+    for b in range(BOOT_B):
+        rng = np.random.default_rng([BOOT_SEED, b])
+        wg = np.bincount(rng.integers(0, len(games), len(games)), minlength=len(games)).astype(float)
+        reps.append(gains(wg[gix]))
+    se = np.std(np.stack(reps), axis=0, ddof=1)
     spots, cells = {}, {}
-    for ak in APP_KINDS:
-        for cg in CGROUPS:
-            for side in ("same", "opp"):
-                c = z[(z["app_kind"] == ak) & (z["cg"] == cg) & (z["side"] == side)]
-                v = c["delta_run_exp"].to_numpy(float)
-                g = c["game_pk"].to_numpy()
+    n_cell = np.bincount(flat // NCELL, minlength=A * 2 * G).reshape(A, 2, G)
+    for a, ak in enumerate(APP_KINDS):
+        for g, cg in enumerate(CGROUPS):
+            for s, side in enumerate(("same", "opp")):
                 key = f"{ak}|{cg}|{side}"
-                spots[key], cells[key] = {}, dict(zone_pitches=int(len(c)), games=int(len(np.unique(g))))
-                for loc in ("up", "down", "in", "away"):
-                    r = gain_se(v, c[loc].to_numpy(), g)
-                    if r is None:
-                        raise RuntimeError(f"empty spot cell {key} {loc}")
-                    spots[key][loc] = [r[0], r[1]]
-                    cells[key][loc] = r[2]
-    return dict(spots=spots, cells=cells, rows=int(len(z)),
-                rows_by_season={int(s): int(n) for s, n in z["season"].value_counts().sort_index().items()})
+                spots[key] = {loc: [float(g0[a * 2 + s, g, l]), float(se[a * 2 + s, g, l])] for l, loc in enumerate(SPOTS)}
+                cells[key] = dict(pitches=int(n_cell[a, s, g]))
+    return dict(spots=spots, cells=cells, rows=int(len(d)), boot=dict(B=BOOT_B, seed=BOOT_SEED, games=int(len(games))),
+                third_aims=geo["third_aims"], miss={k: [miss[APP_MISS[k]][0], miss[APP_MISS[k]][1]] for k in APP_KINDS},
+                rows_by_season={int(s): int(n) for s, n in d["season"].value_counts().sort_index().items()})
 
 
 # ============================================================================================ assembly
@@ -777,7 +896,7 @@ def assemble(r12, r3, r4, r4b, r56, r7, commit):
         pieces=dict(p2_ball=float(r12["beta"][0]), p4_whiff=float(r12["beta"][1])),
         grades=dict(g_ball={k: float(r3["g_ball"][k]) for k in KINDS}, g_miss={k: float(r3["g_miss"][k]) for k in KINDS},
                     center=GRADE_CENTER),
-        chase=r56["chase"], inplay_adj=r56["inplay_adj"], wp=r56["wp"],
+        chase=r56["chase"], inplay_adj=r56["inplay_adj"], wp=r56["wp"], chase_model=r56["chase_model"],
         runs=r4["tables"],
         win=dict(innings=N_INN, extras_runner=False, E=r4["win_E"]),
         groups=dict(ratio=r4b["ratio"], **r4b["names"]),

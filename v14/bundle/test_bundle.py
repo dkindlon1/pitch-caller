@@ -34,7 +34,8 @@ COUNTS = [f"{b}-{s}" for b in range(4) for s in range(3)]
 SETTINGS = {"close_runs": 0.010, "spot_margin_runs": 0.010, "spot_min_se": 2, "shake_off_pitches": 10, "today_pseudo": 4,
             "decided_run_worth": 0.01, "slot_groups": {"top": [1, 2], "heart": [3, 4, 5], "bottom": "6+"}}
 TOP = {"version", "code_commit", "hash", "outcomes", "fit_seasons", "kinds", "count_groups", "base", "k", "strike_rate",
-       "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings"}
+       "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings",
+       "chase_model"}                                                                       # contract rev 10 (job 5)
 
 FAIL = []
 
@@ -131,6 +132,12 @@ def main(path):
     check(set(ia) == set(KINDS) and all(set(ia[k]) == set(INTENTS) and all(num(v) for v in ia[k].values()) for k in KINDS),
           "inplay_adj: 5 kinds x 3 intents")
     check(set(b["wp"]) == set(KINDS) and all(num(v) and 0 <= v <= 1 for v in b["wp"].values()), "wp: 5 kinds in [0, 1]")
+    cm = b["chase_model"]
+    check(set(cm) == {"aims", "miss", "zone", "source"} and set(cm["aims"]) == set(INTENTS)
+          and all(vec(cm["aims"][i], 2) for i in INTENTS) and set(cm["miss"]) == set(KINDS)
+          and all(vec(cm["miss"][k], 2) and min(cm["miss"][k]) > 0 for k in KINDS)
+          and cm["zone"] == "called zone, job 4" and cm["source"] == "Single-A low command (inferred)",
+          "chase_model: aims for 3 chase intents [x, z], miss [sx, sz > 0] for 5 kinds, zone and source labels (contract rev 10)")
     r = b["runs"]
     dk = {f"{c}|{o}|{bb}|{gr}" for c in COUNTS for o in range(3) for bb in BASES for gr in GROUPS}   # contract 3.4 rev 9
     gk = {f"{o}|{bb}|{gr}" for o in range(3) for bb in BASES for gr in GROUPS}
