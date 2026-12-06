@@ -1,11 +1,11 @@
 # V1.4 standard: a blend of pitching logic and data
 
-**Status: DRAFT, revision 11 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
+**Status: DRAFT, revision 12 (Dec 5, 2026, night). Not frozen. Nothing built.** Revision 8 adds Drew's Dec 5 evening calls (win chance; the other team's hitters). Before that: Revision 7 adds the job 1 result and the details
 the contract needs. One fresh reviewer checked it with the contract and the job 2 and job 3 prompts on Dec 5; its findings
 are applied. The fixed text has not been re-reviewed. Decisions marked *proposed* were made by the planner on Drew's
 instruction (Dec 3, 23:38: "I gave you a direction and goals so do it"; Dec 5: "yes do all of that"); Drew can overrule any of them.
 
-The output contract (`SPEC_v14_output_contract.md`, revision 9) is the detailed version of sections 2 to 5. The old
+The output contract (`SPEC_v14_output_contract.md`, revision 10) is the detailed version of sections 2 to 5. The old
 core4 prompt is out of date and is not used.
 
 ## 1. The goal (Drew, Dec 3)
@@ -65,9 +65,11 @@ shift that is not on the list.
 1. Coach choices narrow the options first: pitch-around with first base open, a picked spot, "off today," shake-off (not
    the very next call). A manual entry is logged and built on. Then the engine works out the call. Nothing changes it afterwards.
 2. **Pitch and intent are chosen together.** Intent is **strike**, or a **chase up, down or away** (Drew's three HS
-   chase targets), because a chase slider and a strike slider have different chances. *Proposed:* a strike call uses the HS
-   chances as they are (HS pitchers mostly trying to throw strikes); a chase call changes them by pro chase-versus-zone
-   ratios, which assume he hits the chase spot, and is labelled borrowed.
+   chase targets), because a chase slider and a strike slider have different chances. A chase pitch is meant to miss the zone
+   (Drew); it is judged on the misses it gets against the balls it risks. A strike call uses the HS chances as they are; a
+   chase call changes them by pro numbers for pitches **aimed** at the chase spot with a pitcher's normal misses, against
+   pitches aimed in the zone with the same misses (Drew, Dec 5), labelled borrowed. A high fastball meant for a strike is a
+   strike call with spot "up," not a chase.
 3. **Hard rules (Drew): no chase at 3-0 or 3-1; at 2-0, 3-0 and 3-1 the intent is strike, no spot.** Pitch-around with
    first base open overrides both (Drew: coach's choice wins), and then only chase calls are made. A coach-picked spot in
    the zone is allowed at those counts; a coach-picked chase spot there needs pitch-around.
@@ -190,6 +192,8 @@ data; a strike call uses HS chances unchanged; batting groups 1–2 / 3–5 / 6+
 
 ## Change log
 - Dec 3, revisions 1–6: see project history.
+- **Dec 5 night (revision 12):** chase calls judged as aimed with normal misses; coach-logic check 7 is "chase pitches don't
+  get hit harder"; the last-inning intentional-walk spots count as correct (Drew).
 - **Dec 5 night (revision 11, after job 3's read-through):** coach-logic checks added to section 7; decided game = a run worth
   less than 1 point of winning chance; counts valued with this hitter at the plate.
 - **Dec 5 night (revision 10):** the contract is revision 8 (power groups by extra-base hits); job 3 starts with a short

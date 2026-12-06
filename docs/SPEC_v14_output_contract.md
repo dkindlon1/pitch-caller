@@ -1,7 +1,7 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 9 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
-`SPEC_v14_frozen_standard_2026-12-02.md` **revision 11** and the job 1 result (spec 7a). This contract is the detailed
+**Status: DRAFT, revision 10 (Dec 5, 2026, night). Not frozen. Nothing built from it.** It goes with
+`SPEC_v14_frozen_standard_2026-12-02.md` **revision 12** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
 the spec and Drew's most recent ruling win. Revision 6 adds what Drew asked for on Dec 5: the value is the chance of
 winning the game, and the engine knows the hitter's lineup spot, his opponent-database grades, his past results, and who
@@ -140,11 +140,19 @@ For pitch *p* (HS kind *t*), intent *i*, count *c*. "Rescale" = divide the six n
      pitch of kind *t* has been thrown yet.
    - **Piece 4, back to the pitch he missed:** x_4 = 1 if this hitter whiffed at a pitch of kind *t* earlier in this game,
      from any of our pitchers; else 0.
-4. **Chase intent (pieces 10 and 11, borrowed):** `strike` changes nothing (*proposed*: the HS base table is HS pitchers
-   mostly trying to throw strikes). For a chase intent, multiply each outcome by the bundle's ratio for
-   (kind *t*, intent, count group), then rescale. The ratio is (outcome rate on pro pitches that landed in that chase band)
-   ÷ (outcome rate on **all** pro pitches of that kind and count group), matching the HS base, which covers every location.
-   **This assumes he hits the chase spot**, so every chase call is labelled borrowed.
+4. **Chase intent (pieces 10 and 11, borrowed):** `strike` changes nothing (the HS base table is HS pitchers mostly trying
+   to throw strikes, misses included). For a chase intent, multiply each outcome by the bundle's ratio for (kind *t*,
+   intent, count group), then rescale. **A chase pitch is meant to miss the zone (Drew)**: it is judged on the swings and
+   misses it gets against the balls it risks. **Both sides are aimed with normal misses (Drew, Dec 5):**
+   - ratio = (pro outcome rates for pitches **aimed** at the chase point, spread by a pitcher's normal misses) ÷ (pro outcome
+     rates for pitches aimed anywhere in the zone, spread by the same misses), by kind and count group;
+   - aim points (*proposed*): `chase_down` 0.5 ft below the zone's bottom edge, middle of the plate; `chase_up` 0.4 ft above
+     the top edge, middle of the plate; `chase_away` 0.5 ft beyond the away edge, middle height. "Anywhere in the zone" =
+     aim points spread evenly over the zone;
+   - the zone is the **called** zone measured in job 4; the misses are the Single-A low-command spread from
+     `fits/v14/miss_spread_inferred_v14.json` (inferred), standing in for HS command;
+   - a high fastball meant for a strike is a **strike** call with spot `up`, never a chase (Drew).
+   Every chase call is labelled borrowed.
 
 ### 3.3 Grades as the starting point (proposed)
 - **Strike grade:** `r_ball = exp(−g_ball,t × (grade − 5.5))`.
@@ -173,10 +181,10 @@ A missing group is `any`.
 - `hbp` → the same as a walk;
 - `called`, `whiff` → `D` at the next count; strike three → `Dpa` with one more out (three outs → the win table with the half over);
 - `foul` → `D` at the next count, or the same count with two strikes;
-- `inplay` → `Dinplay`; for a chase intent, minus `inplay_adj[kind][intent] × L` (borrowed: pro balls in play from that
-  band, minus all pro balls in play of that kind and count group, in runs);
+- `inplay` → `Dinplay`; for a chase intent, minus `inplay_adj[kind][intent] × L` (borrowed: run value of pro balls in play
+  from pitches aimed at that chase point minus from pitches aimed anywhere in the zone, both with normal misses, in runs);
 - **piece 11, wild pitch on `chase_down` with a runner on (borrowed):** p_wp is the chance per `chase_down` pitch that it
-  gets away (MLB). Take p = min(p_wp, chance of a ball). Replace the `ball` term with
+  gets away (MLB rates by height, mixed over where an aimed chase-down pitch lands). Take p = min(p_wp, chance of a ball). Replace the `ball` term with
   `(chance(ball) − p) × WE(normal ball) + p × WE(ball with every runner up one base)`; a runner on third scores. At ball
   four the advanced state is the walk after the advance.
 
@@ -216,8 +224,8 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
 ### 4.3 The spot for a strike call
 After the call is picked, for intent `strike` only, never at 2-0, 3-0 or 3-1, and never when the coach picked the spot:
 - the bundle's spot table gives, for (app kind FB/SI/FC/SL/CB/CH, count group, same or opposite side), the pro gain of
-  `up`, `down`, `in` and `away` over "anywhere in the zone", in runs, with its standard error (runs, not winning chance,
-  because the margin is in runs too);
+  **aiming** at the middle of the upper, lower, inner or outer third of the called zone over aiming anywhere in the zone,
+  with normal misses, in runs, with its standard error (runs, not winning chance, because the margin is in runs too);
 - the best of the four is suggested only if its gain is **more than 0.010 runs and more than 2 standard errors**
   (Drew: "only with a real statistical advantage"); otherwise the spot is `null` ("just throw a strike");
 - a spot never changes the pitch or intent, and is labelled "from pro data."
@@ -264,6 +272,8 @@ In and away are relative to the hitter, everywhere.
                  contact_high, contact_low, eye_high, eye_low, power_high, power_low },   // each a group name
   spots:       { "<app kind>|<count group>|<same|opp>": { up: [gain, se], down: [gain, se], in: [gain, se], away: [gain, se] } },
                // borrowed, Single-A; gain in runs over "anywhere in the zone" (positive = better for us), se = its standard error
+  chase_model: { aims: { chase_down: [x, z], chase_up: [x, z], chase_away: [x, z] }, miss: { "<kind>": [sx, sz] },
+                 zone: "called zone, job 4", source: "Single-A low command (inferred)" },   // information only; the engine does not read it
   settings:    { close_runs: 0.010, spot_margin_runs: 0.010, spot_min_se: 2, shake_off_pitches: 10, today_pseudo: 4,
                  decided_run_worth: 0.01, slot_groups: { top: [1, 2], heart: [3, 4, 5], bottom: "6+" } }
 }
@@ -309,6 +319,9 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 5 night (revision 10, Drew's answers after job 4):** chase and spot numbers come from pitches **aimed** at a point
+  with a pitcher's normal misses, not from where pitches landed; a chase pitch is meant to miss the zone; a high fastball
+  for a strike stays a strike call with spot `up`.
 - **Dec 5 night (revision 9, after job 3's read-through):** `D` is keyed by this hitter's lineup group, so a walk is no
   longer compared against an average hitter; a decided game is one where a run is worth less than 1 point of winning chance.
 - **Dec 5 night (revision 8):** power groups judged by extra-base hits per ball in play (job 2's runs-based choice picked
