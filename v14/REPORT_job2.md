@@ -1,9 +1,57 @@
 # V1.4 job 2: data checks, then the engine's data file (the bundle)
 
-**A1 failed its bar, so the job stopped there. No bundle was built (Part B did not run).** A2 passed. A3: 98.8% of
-pitches have a lineup spot.
+**Part A passes under Drew's A1 ruling (A2 passed; A3: 98.8% of pitches have a lineup spot). Part B stopped at B3:
+the grade-slope rule cannot be done as written on HS data, so no bundle was built and there is no hash.**
 
-Sections 0 and A (the choices and the bars) were committed in 8233ff6 before any check ran. The results below came after.
+Sections 0 and A (the choices and the bars) were committed in 8233ff6 before any check ran; section 0b (Part B
+choices) in 1c80d2a before Part B ran. The results below came after.
+
+## Part B stopped at B3 (Dec 5, 19:26)
+
+**What happened.** B3 says: among HS pitchers with **at least 100 pitches of that kind in a season**, measure the spread
+of log(O/E) between pitchers. HS showcase pitchers throw few off-speed pitches in a season, so almost nobody qualifies:
+
+| Kind | Pitcher-seasons with 100+ pitches of it | (pitchers with 100+ over both seasons) |
+|---|---|---|
+| Fastball | 2,527 | 3,716 |
+| Curveball | 4 | 21 |
+| Slider | **1** | 4 |
+| Change-Up | 2 | 2 |
+| (all kinds, used for "other") | 5,756 | |
+
+With one slider pitcher there is no spread to measure, so `g_ball["Slider"]` and `g_miss["Slider"]` came out as "not a
+number" and the build refused to write the bundle (the canonical JSON forbids it). Curveball (4 pitchers) and
+change-up (2) did produce numbers, but a spread from 2 to 4 pitchers means nothing. The prompt says "if anything cannot
+be done as written, stop and report. Do not improvise." So I stopped. I did not try another threshold or look at any
+g value.
+
+**What did run, without error, in the same build (`python -m v14.bundle.build`, log
+`$PITCHIQ_DATA/fits/v14/bundle_build_parallel.log`):** the 2026 guard (0 failures), every season assertion, B1 + B2
+(the B2 stop rule did **not** fire: the build got past that check), B4, B4b, B5 + B6, B7. No pre-stated fallback
+fired (no zero denominators in B5, no empty `inplay_adj`). Their numbers are not reported here: they belong with the
+bundle, and the next run rebuilds them in about a minute. Nothing was written: no bundle, no app copy, no `B.json`.
+
+**What Drew needs to decide (the rest is ready).** Counts only, to help choose; no g was computed at any of these:
+
+| Kind | 20+ pitches | 30+ | 50+ | 100+ (as written) |
+|---|---|---|---|---|
+| Fastball | 21,555 | 18,504 | 12,199 | 2,527 |
+| Curveball | 4,926 | 1,987 | 308 | 4 |
+| Slider | 1,156 | 384 | 53 | 1 |
+| Change-Up | 490 | 126 | 12 | 2 |
+
+(pitcher-seasons with at least that many pitches of the kind; pooling both seasons per pitcher adds a little:
+slider 1,290 / 505 / 98 / 4.)
+
+Options, in my order of preference:
+1. **Lower the cut, for example to 20 pitches of the kind in a season.** The method already subtracts each pitcher's
+   sampling noise, which is exactly what makes small samples usable; the cut only keeps the noise term from swamping
+   the spread. At 20 every kind has hundreds of pitcher-seasons.
+2. Keep 100 for fastballs and use the all-kinds values for every other kind (as "other" already does). Simple, but it
+   assumes off-speed spreads equal the fastball-dominated all-kinds spread.
+3. Pool each pitcher's two seasons (still too thin at 100: slider 4, change-up 2).
+
+Whatever Drew picks is a change made after seeing these counts (not after seeing any g), and the report will say so.
 
 ## A1 ruling (Drew, Dec 5)
 
