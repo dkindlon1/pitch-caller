@@ -329,6 +329,51 @@ Not run (A1 failed): Part B (B1–B8), the win-table checks and the bundle loade
 - `v14_common.pool_map`, `WORKERS` = cores − 2, memory guard 48 GB, one math thread per worker (set before numpy
   loads). The only random draw is job 1's fold split (fixed seed); B7 standard errors are analytic, so no bootstrap seeds.
 
+## 0b. Part B choices added Dec 5 (night), fixed before any Part B result was looked at
+
+Section 0 still holds. These add to it, written while coding Part B (`v14/bundle/build.py`) and committed before it ran.
+- **The prompt's rules are contract revision 7.** Its section 5 now has `spots`, so the gap reported in section 3 is
+  closed. Key: `"<app kind>|<count group>|<same|opp>"`, with every count group, including `behind` (1-0, 2-0, 2-1, 3-0,
+  3-1 together; the engine never uses a spot at 2-0, 3-0 or 3-1).
+- **Same numbers one at a time (replaces the B1 + B2-only check in section 0 with a larger one):** the whole build runs
+  twice: once with `pool_map` (five tasks in parallel: B1+B2, B3, B4, B5+B6, B7; then B4b in a worker), once with every
+  task in one process, one after another. The two bundle hashes must match. B1 (A's and the cross-fitted chances'
+  SHA-256 of their bytes, k) and B2 (both betas, full precision) are printed side by side.
+- **B2 stop rule** is checked before anything is written. If it fires, the B1/B2 numbers go to `parts/B_stopped.json`
+  and no bundle is written.
+- **B2, for comparison only:** the typical shift in percentage points computed as job 1 did (`typical_pp`; x2's change =
+  its SD over pitches whose pitcher had thrown that type earlier in the game; x4's = 1), at the pooled overall rates.
+- **B4 `Dinplay`:** "that PA's last pitch" = its highest `pitch_no` among the pitch rows `D` uses (letters B, K, S, F, X,
+  H in a counted half, with a valid count, outs, bases and runs). An in-play PA with no such row is left out (counted
+  in the report). If a `Dinplay` `any` cell were empty it would take `Dpa`'s `any` cell (reported if it happens).
+  `hs_pa` rows without an inning or half belong to no half and are left out. Runs below 0 (none expected) count as 0.
+- **B4 win-table checks:** "a 10-run lead after the 5th" = the home team leading by 10 when the bottom of the 5th ends
+  (home's chance); the away team leading by 10 there is reported too. "Never falls as the lead grows" is checked on every
+  stored `win.E` cell (the fielding team's side, which the engine reads).
+- **B4 group effect:** for every (outs, bases), the expected runs of `Dpa` with `heart` up and with `top` up, minus with
+  `bottom` up.
+- **B5 rows:** Statcast rows with no `pitch_type` are left out (in HS terms they are "missing", which the bundle leaves
+  out), not put in "other". KN, FA, SC, EP, PO, FT and anything else with a type → "other". Chase ratios use every
+  located pitch; `inplay_adj` and B7 use pitches whose `delta_run_exp` is filled. The build asserts that home runs have a
+  positive mean `delta_run_exp` (batting side positive = runs allowed); if not, it stops.
+- **B5 zero denominators:** if an outcome never happens among all pitches of a kind × count group (possible only in thin
+  "other" cells), that cell's denominator is pulled the same way as the band (300 pseudo-pitches toward the kind's
+  all-pitch rate over all counts), so no ratio is infinite. Every cell where this happens is listed in the report. If a
+  kind × intent has no band balls in play with a run value, `inplay_adj` = 0 and it is listed.
+- **B6:** the Single-A `chase_down` height mix uses every `chase_down` pitch of that kind (all counts, runners on or not).
+  `json.load` has to parse the whole wild-pitch file; the code then keeps only `seasons` and the `MLB` section and drops
+  the rest at once. The HS section is never read by any code line.
+- **Hash:** `json.dumps(everything but "hash", sort_keys=True, separators=(",", ":"), allow_nan=False)` (Python writes
+  floats with `repr`; default ASCII escaping), SHA-256 of its UTF-8 bytes. The file on disk is written with sorted keys
+  and an indent of 1; layout does not enter the hash. `code_commit` = `git rev-parse HEAD`; the build refuses to run if
+  `v14/bundle`, `v14/job1`, `hitter_data` or `run_tables.py` have uncommitted changes, so `code_commit` is the commit
+  that holds the code that built it.
+- **No player id:** every key (and each `|`-separated part of a key), string value and whole-number value in the bundle
+  is compared with every HS 2022 / 2023 id (cache `pid` / `bid`, `hs_pa` `pitcher_id` / `batter_id`) and every Single-A
+  2021–2025 `batter` / `pitcher` / `fielder_2` id. Any match stops the build; the loader test repeats the check.
+- **`SOURCES.md`** (`v14/bundle/`): for each bundle field, its source, seasons and row counts, filled in from the build's
+  own output after it runs.
+
 ## A. Bars, written before the checks ran (assumptions Drew can change)
 - **A1 (gate):** each within-season measure (pitcher ids with two throwing hands; hitter ids with both L and R not
   explained by a switch mark or both sides in one game; pitcher ids for two fielding teams in one game) under 1% of
