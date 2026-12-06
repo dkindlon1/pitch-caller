@@ -422,6 +422,24 @@ Section 0 still holds. These add to it, written while coding Part B (`v14/bundle
 - **`SOURCES.md`** (`v14/bundle/`): for each bundle field, its source, seasons and row counts, filled in from the build's
   own output after it runs.
 
+## 0c. B3 as replaced by Drew (Dec 5, night), fixed before any B3 result was looked at
+
+Drew removed the 100-pitch cutoff after seeing only how many pitchers qualified at each cutoff (the counts table
+above), not any g value or spread. This section replaces the B3 part of section 0; everything else in 0 and 0b holds.
+- **Unit:** pitcher-season (pitcher id ≠ 0; id 0 means "not known" in the cache and is not a pitcher) with **at least
+  one** pitch of that kind. O = his pitches of the kind with the outcome; E = sum of B1's base chance (model A, pooled
+  2022 + 2023) over those pitches. E > 0 always (A is a smoothed table), asserted.
+- **Spread:** r = O / E per pitcher-season (a pitcher with O = 0 has r = 0, no adjustment). Weighted mean m = Σ E r / Σ E
+  (= Σ O / Σ E). Weighted variance = Σ E (r − m)² / Σ E (the plain weighted form, no small-sample correction: with
+  thousands of pitcher-seasons it makes no difference). Noise = Σ E (1 / E) / Σ E = (number of pitcher-seasons) / Σ E,
+  as the prompt writes it. Spread = variance − noise; if negative it is set to 0, g = 0, and the report says so.
+- **g** = ½ √spread, for `ball` (→ `g_ball`) and `whiff` (→ `g_miss`).
+- **"other"** = the all-kinds values: each pitcher-season's pitches of every type (missing included, as before), at least
+  one pitch.
+- **Grade effects** reported as in section 0 (the kind's HS outcome mix over all counts, one grade at a time).
+- **Code check added:** B3 refits model A itself (as before); the build now asserts that its table is byte-identical to
+  B1's (SHA-256), so E uses exactly the bundle's base table.
+
 ## A. Bars, written before the checks ran (assumptions Drew can change)
 - **A1 (gate):** each within-season measure (pitcher ids with two throwing hands; hitter ids with both L and R not
   explained by a switch mark or both sides in one game; pitcher ids for two fielding teams in one game) under 1% of

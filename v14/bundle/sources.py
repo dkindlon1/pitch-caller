@@ -37,7 +37,7 @@ def main():
          f"| `pieces` | same | HS 2022 + 2023 | {hs_rows} | job 1's `fit_beta` on the cross-fitted model B chances, x2 → ball and x4 → whiff, fitted together (as C-all) |",
          f"| `grades.g_ball`, `grades.g_miss` | {CACHE} | HS 2022 + 2023 | " +
          "; ".join(f"{k}: {v['pitcher_seasons']:,} pitcher-seasons, {v['pitches']:,} pitches" for k, v in b3["kinds"].items()) +
-         " | half the between-pitcher SD of log(O/E) after removing sampling variance (pitcher-seasons with 100+ pitches of the kind); \"other\" = all kinds |",
+         " | half the square root of the between-pitcher spread of O/E (E-weighted variance of O/E minus the E-weighted mean of 1/E, floored at 0), every pitcher-season with 1+ pitch of the kind (no cutoff, Drew, Dec 5); \"other\" = all kinds |",
          f"| `grades.center` | contract 3.3 | | | 5.5 |",
          f"| `runs.D` | {DB}: `hs_pitch`, `hs_pa`, `hs_games` | HS 2022 + 2023 | {b4['rows']['D_pitches']:,} pitches in {b4['rows']['D_pas']:,} PAs (by season {b4['rows']['D_by_season']}) | runs in the rest of the half from each pitch's state; cells mixed with `Dpa[outs|bases|any]` at 50 PAs |",
          f"| `runs.Dpa` | {DB}: `hs_pa`, `hs_games` | HS 2022 + 2023 | {b4['rows']['Dpa_pas']:,} PA starts (by season {b4['rows']['Dpa_by_season']}) | by the group of the hitter at the plate; groups mixed with `any` at 50 PAs |",

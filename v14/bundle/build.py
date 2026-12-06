@@ -105,15 +105,22 @@ def task_b12(_=None):
 
 
 # ============================================================================================ B3 grade slopes
-def _spread(df):
-    """df: one row per pitcher-season with O, E, V for one outcome -> spread numbers"""
-    lr = np.log((df["O"] + 0.5) / (df["E"] + 0.5))
-    sv = df["V"] / df["E"] ** 2
-    var = float(lr.var(ddof=1))
-    msv = float(sv.mean())
-    real = var - msv
-    return dict(pitchers=int(len(df)), var_logOE=var, mean_sampling_var=msv, real_var=max(real, 0.0),
-                floor_hit=bool(real < 0), sd=float(np.sqrt(max(real, 0.0))), g=float(0.5 * np.sqrt(max(real, 0.0))))
+# Drew, Dec 5 (night): no cutoff. Every pitcher-season with at least one pitch of the kind. Ratio O/E (not its log).
+# spread = E-weighted variance of O/E around its E-weighted mean, minus the E-weighted mean of 1/E; floor 0.
+# g = half the square root of the spread. REPORT_job2.md section 0c.
+def _spread(O, E):
+    O = np.asarray(O, float)
+    E = np.asarray(E, float)
+    assert (E > 0).all()
+    r = O / E
+    W = E.sum()
+    m = float((E * r).sum() / W)
+    wvar = float((E * (r - m) ** 2).sum() / W)
+    noise = float((E * (1.0 / E)).sum() / W)
+    real = wvar - noise
+    return dict(pitcher_seasons=int(len(O)), O=float(O.sum()), E=float(W), weighted_mean_OE=m, weighted_var_OE=wvar,
+                mean_noise=noise, spread=max(real, 0.0), spread_unfloored=real, floor_hit=bool(real < 0),
+                sd=float(np.sqrt(max(real, 0.0))), g=float(0.5 * np.sqrt(max(real, 0.0))))
 
 
 def task_b3(_=None):
@@ -122,21 +129,21 @@ def task_b3(_=None):
     A = J.fit_A(d)
     P = A[d["ci"].to_numpy(), d["t6"].to_numpy()]
     y = d["y"].to_numpy()
-    out = dict(kinds={}, effects={})
+    out = dict(kinds={}, effects={}, A_sha256=hashlib.sha256(np.ascontiguousarray(A).tobytes()).hexdigest())
     base = pd.DataFrame({"season": d["season"].to_numpy(), "pid": d["pid"].to_numpy(), "t6": d["t6"].to_numpy()})
     for o, oname in ((J.BALL, "ball"), (J.WHIFF, "whiff")):
         base[f"O_{oname}"] = (y == o).astype(float)
         base[f"E_{oname}"] = P[:, o]
-        base[f"V_{oname}"] = P[:, o] * (1 - P[:, o])
     known = base[base["pid"] != 0]
     for label, sel in [(KINDS[t - 1], known["t6"] == t) for t in (1, 2, 3, 4)] + [("all kinds", known["t6"] >= 0)]:
         g = known[sel].groupby(["season", "pid"])
         agg = g.sum(numeric_only=True)
         n = g.size()
-        agg = agg[n >= 100]
-        res = dict(pitcher_seasons=int(len(agg)), pitches=int(n[n >= 100].sum()))
+        res = dict(pitcher_seasons=int(len(agg)), pitches=int(n.sum()),
+                   pitches_per_pitcher_season=dict(median=float(n.median()), mean=float(n.mean()),
+                                                   share_under_10=float((n < 10).mean())))
         for oname in ("ball", "whiff"):
-            res[oname] = _spread(pd.DataFrame({"O": agg[f"O_{oname}"], "E": agg[f"E_{oname}"], "V": agg[f"V_{oname}"]}))
+            res[oname] = _spread(agg[f"O_{oname}"].to_numpy(), agg[f"E_{oname}"].to_numpy())
         out["kinds"][label] = res
     g_ball = {KINDS[t - 1]: out["kinds"][KINDS[t - 1]]["ball"]["g"] for t in (1, 2, 3, 4)}
     g_miss = {KINDS[t - 1]: out["kinds"][KINDS[t - 1]]["whiff"]["g"] for t in (1, 2, 3, 4)}
@@ -753,6 +760,7 @@ def main(serial=False):
     secs = {n: s for n, _, s in res}
     for n in names:
         log(f"  {n} done in {secs[n]:.0f} s")
+    assert R["B3"]["A_sha256"] == R["B1B2"]["A_sha256"], "B3's base table differs from B1's"
     why = stop_rule_b2(R["B1B2"]["beta"])
     if why:
         json.dump(dict(B1B2={k: v for k, v in R["B1B2"].items() if k != "pid_ids"}), open(os.path.join(PARTS, "B_stopped.json"), "w"),
