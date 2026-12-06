@@ -896,6 +896,8 @@ test('18 batting groups', () => {
 });
 
 // 19 ------------------------------------------------------------------------------------------------
+// Job 5 (spec rev 12): check 7 = chase pitches don't get hit harder (inplay_adj <= 0); check 10 reports, and does not
+// check, the last-inning intentional-walk spots (Drew, Dec 5). Nothing else changed.
 // Job 4, Part 5: coach-logic checks (spec 7, rev 11). Checks, not rules: when one fails, the cause is found in the data
 // or the math; the engine is never changed to force the answer and the check is never changed to fit the engine.
 // Set-up = the job 3 read-through's default (v14/job3/readthrough.js) unless a line says otherwise.
@@ -963,12 +965,22 @@ test('19 coach-logic checks', () => {
         for (const it of CHASE) {
           const ch = E.explain(s, B, a.name, it);
           if (b === 3) { n6++; check(6, ch.chances[0] > st.chances[0], `${b}-${k} ${a.name} ${it}: ball ${ch.chances[0].toFixed(4)} not above strike's ${st.chances[0].toFixed(4)}`); }
-          n7++;
-          check(7, ch.chances[5] < st.chances[5], `${b}-${k} ${a.name} ${it}: in play ${ch.chances[5].toFixed(4)} not below strike's ${st.chances[5].toFixed(4)}`);
         }
       }
     }
   }
+  // 7 (Drew, Dec 5, spec rev 12): chase pitches don't get hit harder. For every count and pitch, a chase call's ball in
+  // play is worth no more to the hitter than the strike call's. In the engine's own terms (contract 3.4): the chase
+  // call's in-play term is Dinplay minus inplay_adj x L, the strike call's is Dinplay, so inplay_adj <= 0 for every kind
+  // and chase intent (the same for every count and every pitch of that kind).
+  for (const kn of B.kinds) {
+    for (const it of CHASE) {
+      n7++;
+      const adj = B.inplay_adj[kn][it];
+      check(7, adj <= 0, `${kn} ${it}: inplay_adj ${adj >= 0 ? '+' : ''}${adj.toFixed(4)} runs (a ball in play off this chase call is worth more to the hitter than off the strike call)`);
+    }
+  }
+  report(`19.7 inplay_adj (runs): ${B.kinds.map((kn) => kn + ' ' + CHASE.map((it) => it.replace('chase_', '') + ' ' + B.inplay_adj[kn][it].toFixed(4)).join(' ')).join('; ')}`);
   // 8 and 9: 3-1, runner on first, 1 out, tie: what is landing today decides
   { const r = E.call_v14(S({ count: cnt(3, 1), outs: 1, bases: bs(true, false, false), game_log: today('Fastball', 'FB', 10, 2).concat(today('Curveball', 'CB', 2, 4), today('Changeup', 'CH', 2, 2)) }), B, 1, noCoach());
     report(`19.8 3-1, FB 10 of 12, CB 2 of 6: best ${best(r).pitch} ${best(r).intent}; close: ${closeTxt(r)}`);
@@ -979,6 +991,7 @@ test('19 coach-logic checks', () => {
     check(9, best(r).pitch === 'Slider', `best is ${best(r).pitch}, not the slider`); }
   // 10: heart hitter up (3-hole), heart on deck (4-hole), first base open: a walk never beats the best strike call
   let n10 = 0, worst10 = null;
+  const r10 = [];
   for (const c of [cnt(3, 0), cnt(3, 1), cnt(3, 2)]) {
     for (const base of [bs(false, false, false), bs(false, true, false), bs(false, false, true), bs(false, true, true)]) {
       for (let outs = 0; outs <= 2; outs++) {
@@ -992,16 +1005,23 @@ test('19 coach-logic checks', () => {
               const bestStrike = dec ? Math.min(...vals.map((v) => v.value)) : Math.max(...vals.map((v) => v.value));
               const walk = vals[0].after.ball;                                        // ball four at 3-x = the walk
               const gain = dec ? bestStrike - walk : walk - bestStrike;               // > 0: the walk is better for us
+              const txt = `${c.balls}-${c.strikes}, ${outs} out, bases ${base.first ? 1 : 0}${base.second ? 1 : 0}${base.third ? 1 : 0}, inning ${inn} ${home ? 'home' : 'away'}, diff ${sd}`;
+              // Drew, Dec 5 (spec rev 12): the last-inning intentional-walk spots are correct baseball: bottom of the 7th or
+              // later (we are away), the winning run on third (tie game, runner on third), fewer than two outs, first base
+              // open (every state here has first open). A walk may come out ahead there: reported, not checked.
+              if (!home && inn >= 7 && sd === 0 && base.third && outs < 2) { r10.push({ txt, gain }); continue; }
               n10++;
-              if (!worst10 || gain > worst10.gain) worst10 = { gain, txt: `${c.balls}-${c.strikes}, ${outs} out, bases ${base.first ? 1 : 0}${base.second ? 1 : 0}${base.third ? 1 : 0}, inning ${inn} ${home ? 'home' : 'away'}, diff ${sd}` };
-              check(10, gain <= 0, `walk beats the best strike by ${gain.toExponential(2)} at ${c.balls}-${c.strikes}, ${outs} out, bases ${base.first ? 1 : 0}${base.second ? 1 : 0}${base.third ? 1 : 0}, inning ${inn} ${home ? 'home' : 'away'}, diff ${sd}`);
+              if (!worst10 || gain > worst10.gain) worst10 = { gain, txt };
+              check(10, gain <= 0, `walk beats the best strike by ${gain.toExponential(2)} at ${txt}`);
             }
           }
         }
       }
     }
   }
-  report(`19.10 ${n10} states; walk minus best strike, largest: ${worst10.gain.toExponential(3)} (${worst10.txt})`);
+  report(`19.10 ${n10} states checked; walk minus best strike, largest: ${worst10.gain.toExponential(3)} (${worst10.txt})`);
+  { const ahead = r10.filter((x) => x.gain > 0);
+    report(`19.10 REPORT last-inning walk spots (Drew's ruling 3; reported, not checked): ${r10.length} states; the walk comes out ahead in ${ahead.length}${ahead.length ? ': ' + ahead.map((x) => `${x.txt} (by ${x.gain.toExponential(2)})`).join('; ') : ''}`); }
   // 11: up 11 in the 7th: decided; close list of 4 or fewer; no chase drawn at 1-1 unless it is also the best by expected runs
   { const s = S({ count: cnt(1, 1), outs: 1, bases: bs(true, false, false), inning: 7, score_diff: 11 });
     const r = E.call_v14(s, B, 1, noCoach());
@@ -1027,7 +1047,7 @@ test('19 coach-logic checks', () => {
     for (const n of Object.keys(byN)) for (const f of byN[n].slice(0, 6)) report(`19 FAILED CHECK ${f}${byN[n].length > 6 && f === byN[n][5] ? ` (+${byN[n].length - 6} more)` : ''}`);
     throw new Error(`coach-logic checks failed: ${Object.keys(byN).map((n) => `${n} (${byN[n].length})`).join(', ')}`);
   }
-  return `12 checks: ${n6} three-ball chase/strike pairs, ${n7} in-play pairs, ${n10} walk states`;
+  return `12 checks: ${n6} three-ball chase/strike pairs, ${n7} kind x chase-intent in-play adjustments, ${n10} walk states (+${r10.length} reported)`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);

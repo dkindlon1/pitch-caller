@@ -87,43 +87,48 @@ def main():
       "Expected runs of a ball in play (`Dinplay`, averaged over the HS mix of states): " +
       ", ".join(f"{g} {f(v)}" for g, v in P["B4b"]["power_runs"].items()) + ".\n")
 
-    w("### B5 chase ratios (`chase`): band rate ÷ rate over all pitches of the kind and count group (Single-A 2021–2025)\n")
-    cells = P["B5B6"]["cells"]
-    w("| Kind | Intent | Count group | Band pitches | All pitches | " + " | ".join(OUTC) + " |")
-    w("|---|---|---|---|---|" + "---|" * 6)
+    b56 = P["B5B6"]
+    cm = b["chase_model"]
+    w("### B5 chase ratios (`chase`, job 5): rate aimed at the chase point ÷ rate aimed anywhere in the zone, same misses "
+      "(Single-A 2021–2025, landing grid, contract 3.2 step 4)\n")
+    w("Aims (x ft toward the far side, z ft above the called bottom on a 1.9 ft zone): " +
+      ", ".join(f"{k} [{v[0]:.3f}, {v[1]:.3f}]" for k, v in cm["aims"].items()) + "; misses (sx, sz, ft): " +
+      ", ".join(f"{k} [{v[0]:.3f}, {v[1]:.3f}]" for k, v in cm["miss"].items()) + ".\n")
+    w("| Kind | Intent | Count group | Pitches of the kind | " + " | ".join(OUTC) + " |")
+    w("|---|---|---|---|" + "---|" * 6)
     for k in KINDS:
         for i in INTENTS:
             for c in CGROUPS:
-                n = cells[k][i][c]
-                w(f"| {k} | {i} | {c} | {n['band_pitches']:,} | {n['all_pitches']:,} | " +
-                  " | ".join(f(x) for x in b["chase"][k][i][c]) + " |")
+                n = b56["rates"][f"{k}|{i}|{c}"]["pitches"]
+                w(f"| {k} | {i} | {c} | {n:,} | " + " | ".join(f(x) for x in b["chase"][k][i][c]) + " |")
     w("")
-    w("### B5 in-play adjustment (`inplay_adj`, runs allowed: band balls in play minus all, Statcast `delta_run_exp`)\n")
-    w("| Kind | " + " | ".join(INTENTS) + " | Band balls in play (up / down / away) |")
-    w("|---|---|---|---|---|")
+    w("### B5 in-play adjustment (`inplay_adj`, runs allowed: balls in play aimed at the chase point minus aimed anywhere in "
+      "the zone, Statcast `delta_run_exp`), with its game-bootstrap SE\n")
+    w("| Kind | " + " | ".join(INTENTS) + " |")
+    w("|---|---|---|---|")
     for k in KINDS:
-        ic = P["B5B6"]["inplay_cells"][k]
-        w(f"| {k} | " + " | ".join(f"{b['inplay_adj'][k][i]:+.4f}" for i in INTENTS) + " | " +
-          " / ".join(f"{ic[i]['band_bip']:,}" for i in INTENTS) + " |")
+        w(f"| {k} | " + " | ".join(f"{b['inplay_adj'][k][i]:+.4f} ({b56['inplay_adj_se'][k][i]:.4f})" for i in INTENTS) + " |")
     w("")
-    w("### B6 wild pitch + passed ball per `chase_down` pitch with a runner on (`wp`)\n")
-    w("| Kind | wp | Single-A chase_down pitches | Height share (dirt / very low / low) | MLB rate by height | MLB pitches by height |")
-    w("|---|---|---|---|---|---|")
+    w("### B6 wild pitch + passed ball per `chase_down` pitch with a runner on (`wp`): MLB rates by height, mixed over where "
+      "an aimed `chase_down` pitch lands\n")
+    bands = b56["wp_detail"]["Fastball"]["bands"]
+    w("| Kind | wp | Landing share (" + " / ".join(bands) + ") | MLB rate by height |")
+    w("|---|---|---|---|")
     for k in KINDS:
-        d = P["B5B6"]["wp_detail"][k]
-        w(f"| {k} | {b['wp'][k]:.4f} | {d['single_a_chase_down_pitches']:,} | " + " / ".join(f(x) for x in d["height_share"]) +
-          " | " + " / ".join(f(x, 4) for x in d["mlb_rates"]) + " | " + " / ".join(f"{x:,}" for x in d["mlb_n"]) + " |")
+        d = b56["wp_detail"][k]
+        w(f"| {k} | {b['wp'][k]:.4f} | " + " / ".join(f(x) for x in d["height_share"]) + " | " +
+          " / ".join(f(x, 4) for x in d["mlb_rates"]) + " |")
     w("")
-    w("### B7 spot table (`spots`): gain in runs over all zone pitches in the cell (positive = fewer runs), [gain, SE]\n")
+    w("### B7 spot table (`spots`, job 5): gain in runs of aiming at the middle of the third over aiming anywhere in the "
+      "zone, same misses (positive = fewer runs), [gain, SE by game bootstrap]\n")
     w("Passes the spot rule (contract 4.3) = the best of the four has gain > 0.010 and > 2 SE.\n")
-    w("| Cell | Zone pitches | Games | up | down | in | away | Spot rule |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| Cell | Pitches | up | down | in | away | Spot rule |")
+    w("|---|---|---|---|---|---|---|")
     for key, v in b["spots"].items():
         n = P["B7"]["cells"][key]
         best = max(v, key=lambda l: v[l][0])
         ok = v[best][0] > 0.010 and v[best][0] > 2 * v[best][1]
-        w(f"| {key} | {n['zone_pitches']:,} | {n['games']:,} | " +
-          " | ".join(f"{v[l][0]:+.4f} ({v[l][1]:.4f}; n {n[l]:,})" for l in ("up", "down", "in", "away")) +
+        w(f"| {key} | {n['pitches']:,} | " + " | ".join(f"{v[l][0]:+.4f} ({v[l][1]:.4f})" for l in ("up", "down", "in", "away")) +
           f" | {best if ok else '—'} |")
     w("")
     sys.stdout.write("\n".join(o) + "\n")

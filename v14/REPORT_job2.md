@@ -14,6 +14,195 @@ only how many pitchers qualified at each cutoff, not any spread or g value.
 Bundle: `$PITCHIQ_DATA/fits/v14/bundle/bundle_v14.json` (215,155 bytes), copy at `app/engine_v14_bundle.json`,
 built at commit d2bc3ef. Sources of every number: `v14/bundle/SOURCES.md`. Every table: the appendix at the end.
 
+## Job 5 rebuild (Dec 5 night): chase and spot numbers from pitches aimed with normal misses (contract rev 10)
+
+New bundle hash: `1c1d1a162bf250cfc17c986aeadeeff5988e8845d28d5c20e5923556a2302393` (job 4: `9b1a50953c6c370e816dd8801aed8d5227924dadbcce526c6a359493839336e3`). Parallel and one-at-a-time builds give the same hash; the loader test passes with 0 failures (it now also checks `chase_model`). Only `chase`, `inplay_adj`, `wp`, `spots` and the new `chase_model` changed; `code_commit` changed with the code.
+
+Top-level fields that differ from job 4: chase, chase_model, inplay_adj, spots, wp.
+
+### What aiming with misses changed, in plain words
+
+Before, a chase call was judged only on pitches that ended up in the chase band, as if the pitcher always hit his spot,
+while a strike call carried every miss HS pitchers make. Now both are judged the same way: a pitch aimed at a spot lands
+anywhere within about a foot of it (a Single-A pitcher with below-average command). A curveball aimed half a foot under
+the zone sometimes bounces, sometimes stays in the zone and sometimes hangs. So the chase numbers moved toward the zone's:
+
+- **Curveball in the dirt, two strikes:** 1.41 times the swings and misses of a curveball aimed in the zone (job 4: 1.91
+  times an average curveball), and 1.20 times the balls (job 4: 1.05).
+- **At 3-2 with the bases loaded, 2 outs, tied in the 7th (check 1):** the curveball in the dirt is now a ball 46.5% of
+  the time instead of 42.7%, and a swing and miss 22.0% instead of 31.4%. Its value fell from 0.3977 (a hair above the
+  curveball strike's 0.3972) to 0.3821, so it is no longer a close call.
+- **Every chase ratio now passes the basic check:** more balls (all 75 cells above 1) and fewer balls in play (all 75
+  below 1; job 4 had one cell, change-up chase away at two strikes, above 1).
+- **Balls in play:** the in-play adjustments shrank to under 0.02 runs. For `chase_down` they turned slightly positive
+  (+0.0005 to +0.0061 runs): a pitch aimed in the dirt that misses up comes into the middle of the plate, while "anywhere
+  in the zone" includes the corners and the top (where misses become weak contact and pop-ups). See `REPORT_job5.md`.
+- **Wild pitches:** a fastball aimed half a foot under the zone lands a foot or more under it about 35% of the time.
+  Among the pitches that actually landed in the chase-down band in job 4, only 14% of fastballs (26% of curveballs) were
+  that low, so the wild-pitch chance per chase-down call rose (fastball 1.9% → 3.3%, curveball 2.6% → 3.2%).
+- **Spots:** with misses of about a foot, aiming at the upper, lower, inner or outer third moves where the pitch lands
+  only a little. No spot gains more than 0.0095 runs over aiming anywhere in the zone, so no strike call gets a spot from
+  the pro table any more (job 4: 34 of 60 cells had one). The standard errors are small (median 0.0002 runs; a split-half
+  check gives the same size), so this is the 0.010-run margin deciding, not noise.
+
+### How the numbers are made now
+
+- **Landing grid (Part 1).** 814,988 located Single-A pitches (2021–2025). x = feet toward the batter's far side; z = height on the called zone scaled to 1.9 ft (0 = the called bottom). 2-inch cells, x −2.5…+2.5, z −2.5…+4.0; the outer rows and columns are open-ended. Per HS kind × count group: six outcome rates and the mean run value of balls in play, each cell pulled toward the kind's cell over all count groups (300 pseudo-pitches), and that toward the all-kinds cell. Smallest all-kinds cell: 12 pitches.
+- **Misses.** Single-A low command from `fits/v14/miss_spread_inferred_v14.json` (sx, sz in ft): Change-Up [0.788, 0.968], Curveball [0.900, 1.042], Fastball [0.755, 1.031], Slider [0.847, 1.069], other [0.791, 1.032]. "other" has no spread of its own: the four kinds' spreads, weighted by their Single-A pitches. No tier was missing.
+- **Aims.** Called zone (pitch-weighted over seasons and sides): inside edge 0.913 ft, away edge 0.940 ft. chase_down [0, −0.5], chase_up [0, 2.3], chase_away [1.440, 0.95]. Anywhere in the zone = a 5 × 5 grid of aims at the centres of 25 equal parts of the called zone, averaged.
+- **Ratios** = aimed-at-chase rates ÷ aimed-anywhere-in-zone rates, per kind × intent × count group. **inplay_adj** = ball-in-play run value aimed at the chase point minus aimed in the zone, per count group, combined with weights = the kind's pitches in the group × the chase aim's in-play rate. **wp** = MLB wild-pitch + passed-ball rates for the six height bands of `wp_by_height_v14.json` (MLB section), mixed over where an aimed chase_down pitch lands.
+- **Spots** = expected run value aimed anywhere in the zone minus aimed at the middle of the third, same misses, per app kind × count group × side (pull: kind × side × count group → kind × side → all). SE from 1000 game-bootstrap replicates over 2,802 games.
+
+### Chase ratios, job 4 (landed in the band) → job 5 (aimed, with misses), every cell
+
+| Kind | Intent | Count group | ball | hbp | called | whiff | foul | inplay |
+|---|---|---|---|---|---|---|---|---|
+| Fastball | chase_up | first | 1.671 → 1.276 | 0.045 → 0.803 | 0.175 → 0.603 | 1.626 → 0.950 | 0.685 → 0.839 | 0.334 → 0.680 |
+| Fastball | chase_up | ahead | 1.419 → 1.281 | 0.081 → 0.808 | 0.094 → 0.566 | 1.798 → 0.959 | 0.846 → 0.848 | 0.413 → 0.681 |
+| Fastball | chase_up | even | 1.496 → 1.284 | 0.005 → 0.806 | 0.145 → 0.569 | 1.719 → 0.955 | 0.825 → 0.842 | 0.377 → 0.680 |
+| Fastball | chase_up | behind | 1.690 → 1.283 | 0.098 → 0.803 | 0.200 → 0.597 | 1.618 → 0.953 | 0.724 → 0.830 | 0.359 → 0.676 |
+| Fastball | chase_up | two_strikes | 1.134 → 1.274 | 0.106 → 0.826 | 0.068 → 0.526 | 1.849 → 1.001 | 0.969 → 0.862 | 0.530 → 0.697 |
+| Fastball | chase_down | first | 2.002 → 1.334 | 0.000 → 0.186 | 0.168 → 0.667 | 0.750 → 1.030 | 0.304 → 0.564 | 0.338 → 0.648 |
+| Fastball | chase_down | ahead | 1.976 → 1.352 | 0.000 → 0.185 | 0.181 → 0.704 | 0.859 → 1.000 | 0.332 → 0.562 | 0.407 → 0.653 |
+| Fastball | chase_down | even | 2.085 → 1.354 | 0.000 → 0.185 | 0.198 → 0.707 | 0.778 → 1.000 | 0.374 → 0.566 | 0.425 → 0.653 |
+| Fastball | chase_down | behind | 2.094 → 1.346 | 0.000 → 0.187 | 0.199 → 0.681 | 0.792 → 1.008 | 0.347 → 0.570 | 0.416 → 0.655 |
+| Fastball | chase_down | two_strikes | 1.906 → 1.397 | 0.000 → 0.181 | 0.223 → 0.751 | 0.872 → 0.964 | 0.459 → 0.560 | 0.552 → 0.649 |
+| Fastball | chase_away | first | 1.980 → 1.583 | 0.000 → 0.024 | 0.377 → 0.532 | 0.536 → 0.635 | 0.278 → 0.401 | 0.198 → 0.372 |
+| Fastball | chase_away | ahead | 1.993 → 1.615 | 0.000 → 0.026 | 0.445 → 0.556 | 0.640 → 0.645 | 0.380 → 0.421 | 0.255 → 0.387 |
+| Fastball | chase_away | even | 2.087 → 1.620 | 0.000 → 0.024 | 0.493 → 0.560 | 0.677 → 0.650 | 0.373 → 0.422 | 0.291 → 0.388 |
+| Fastball | chase_away | behind | 2.108 → 1.605 | 0.000 → 0.027 | 0.429 → 0.549 | 0.618 → 0.643 | 0.346 → 0.407 | 0.240 → 0.378 |
+| Fastball | chase_away | two_strikes | 1.843 → 1.654 | 0.015 → 0.023 | 0.450 → 0.554 | 0.841 → 0.674 | 0.593 → 0.459 | 0.449 → 0.418 |
+| Curveball | chase_up | first | 1.798 → 1.329 | 0.007 → 0.957 | 0.219 → 0.680 | 0.263 → 0.657 | 0.358 → 0.752 | 0.244 → 0.639 |
+| Curveball | chase_up | ahead | 1.882 → 1.336 | 0.013 → 0.960 | 0.334 → 0.688 | 0.326 → 0.659 | 0.365 → 0.745 | 0.208 → 0.635 |
+| Curveball | chase_up | even | 1.968 → 1.336 | 0.013 → 0.961 | 0.244 → 0.690 | 0.220 → 0.660 | 0.301 → 0.744 | 0.238 → 0.635 |
+| Curveball | chase_up | behind | 1.984 → 1.334 | 0.201 → 0.960 | 0.204 → 0.685 | 0.264 → 0.659 | 0.344 → 0.750 | 0.214 → 0.637 |
+| Curveball | chase_up | two_strikes | 1.944 → 1.354 | 0.005 → 0.956 | 0.365 → 0.704 | 0.291 → 0.639 | 0.534 → 0.727 | 0.441 → 0.630 |
+| Curveball | chase_down | first | 1.386 → 1.214 | 0.000 → 0.323 | 0.112 → 0.574 | 2.586 → 1.408 | 0.922 → 0.685 | 0.555 → 0.691 |
+| Curveball | chase_down | ahead | 1.160 → 1.214 | 0.000 → 0.323 | 0.105 → 0.571 | 2.157 → 1.391 | 0.912 → 0.685 | 0.564 → 0.691 |
+| Curveball | chase_down | even | 1.203 → 1.215 | 0.000 → 0.323 | 0.102 → 0.569 | 2.172 → 1.385 | 0.894 → 0.686 | 0.573 → 0.690 |
+| Curveball | chase_down | behind | 1.311 → 1.215 | 0.000 → 0.323 | 0.095 → 0.571 | 2.379 → 1.394 | 1.036 → 0.686 | 0.606 → 0.690 |
+| Curveball | chase_down | two_strikes | 1.045 → 1.203 | 0.000 → 0.325 | 0.060 → 0.555 | 1.907 → 1.411 | 0.865 → 0.708 | 0.579 → 0.697 |
+| Curveball | chase_away | first | 1.659 → 1.463 | 0.000 → 0.018 | 0.289 → 0.559 | 0.674 → 0.728 | 0.442 → 0.495 | 0.392 → 0.544 |
+| Curveball | chase_away | ahead | 1.633 → 1.471 | 0.000 → 0.018 | 0.327 → 0.567 | 0.795 → 0.728 | 0.438 → 0.493 | 0.512 → 0.546 |
+| Curveball | chase_away | even | 1.683 → 1.471 | 0.000 → 0.018 | 0.347 → 0.568 | 0.703 → 0.726 | 0.435 → 0.495 | 0.463 → 0.545 |
+| Curveball | chase_away | behind | 1.752 → 1.469 | 0.000 → 0.018 | 0.301 → 0.564 | 0.712 → 0.727 | 0.371 → 0.496 | 0.483 → 0.546 |
+| Curveball | chase_away | two_strikes | 1.602 → 1.481 | 0.000 → 0.017 | 0.414 → 0.567 | 0.734 → 0.723 | 0.502 → 0.497 | 0.742 → 0.563 |
+| Slider | chase_up | first | 1.946 → 1.351 | 0.005 → 0.877 | 0.240 → 0.713 | 0.308 → 0.606 | 0.369 → 0.747 | 0.156 → 0.642 |
+| Slider | chase_up | ahead | 1.970 → 1.364 | 0.012 → 0.879 | 0.258 → 0.727 | 0.408 → 0.616 | 0.455 → 0.739 | 0.277 → 0.639 |
+| Slider | chase_up | even | 2.037 → 1.364 | 0.171 → 0.881 | 0.307 → 0.726 | 0.501 → 0.621 | 0.428 → 0.738 | 0.226 → 0.637 |
+| Slider | chase_up | behind | 2.174 → 1.361 | 0.010 → 0.880 | 0.249 → 0.720 | 0.303 → 0.610 | 0.410 → 0.742 | 0.237 → 0.640 |
+| Slider | chase_up | two_strikes | 1.773 → 1.394 | 0.067 → 0.881 | 0.389 → 0.749 | 0.679 → 0.615 | 0.708 → 0.718 | 0.383 → 0.626 |
+| Slider | chase_down | first | 1.413 → 1.196 | 0.000 → 0.279 | 0.148 → 0.583 | 2.057 → 1.392 | 0.568 → 0.694 | 0.385 → 0.709 |
+| Slider | chase_down | ahead | 1.259 → 1.198 | 0.000 → 0.278 | 0.117 → 0.573 | 1.731 → 1.363 | 0.688 → 0.696 | 0.484 → 0.712 |
+| Slider | chase_down | even | 1.300 → 1.199 | 0.000 → 0.277 | 0.120 → 0.574 | 1.796 → 1.359 | 0.625 → 0.695 | 0.532 → 0.714 |
+| Slider | chase_down | behind | 1.419 → 1.197 | 0.000 → 0.278 | 0.135 → 0.578 | 1.903 → 1.374 | 0.610 → 0.695 | 0.482 → 0.712 |
+| Slider | chase_down | two_strikes | 1.141 → 1.190 | 0.000 → 0.279 | 0.072 → 0.556 | 1.624 → 1.367 | 0.742 → 0.715 | 0.628 → 0.727 |
+| Slider | chase_away | first | 1.698 → 1.493 | 0.000 → 0.018 | 0.311 → 0.533 | 0.909 → 0.750 | 0.363 → 0.461 | 0.319 → 0.520 |
+| Slider | chase_away | ahead | 1.601 → 1.506 | 0.000 → 0.018 | 0.383 → 0.543 | 0.976 → 0.758 | 0.465 → 0.466 | 0.453 → 0.521 |
+| Slider | chase_away | even | 1.701 → 1.507 | 0.000 → 0.019 | 0.352 → 0.541 | 0.981 → 0.757 | 0.479 → 0.467 | 0.412 → 0.523 |
+| Slider | chase_away | behind | 1.805 → 1.502 | 0.000 → 0.018 | 0.368 → 0.538 | 0.942 → 0.755 | 0.384 → 0.464 | 0.326 → 0.523 |
+| Slider | chase_away | two_strikes | 1.447 → 1.518 | 0.000 → 0.018 | 0.384 → 0.536 | 0.941 → 0.771 | 0.661 → 0.482 | 0.764 → 0.557 |
+| Change-Up | chase_up | first | 1.735 → 1.411 | 0.048 → 0.892 | 0.352 → 0.672 | 0.299 → 0.666 | 0.533 → 0.755 | 0.364 → 0.635 |
+| Change-Up | chase_up | ahead | 1.619 → 1.422 | 0.055 → 0.893 | 0.575 → 0.688 | 0.490 → 0.673 | 0.636 → 0.743 | 0.420 → 0.625 |
+| Change-Up | chase_up | even | 1.754 → 1.424 | 0.066 → 0.893 | 0.667 → 0.687 | 0.396 → 0.671 | 0.601 → 0.742 | 0.363 → 0.625 |
+| Change-Up | chase_up | behind | 1.957 → 1.421 | 0.052 → 0.891 | 0.416 → 0.685 | 0.320 → 0.665 | 0.446 → 0.746 | 0.373 → 0.629 |
+| Change-Up | chase_up | two_strikes | 1.564 → 1.447 | 0.352 → 0.895 | 0.813 → 0.707 | 0.599 → 0.667 | 0.790 → 0.728 | 0.549 → 0.617 |
+| Change-Up | chase_down | first | 1.432 → 1.318 | 0.000 → 0.213 | 0.134 → 0.542 | 1.546 → 1.279 | 0.542 → 0.617 | 0.384 → 0.628 |
+| Change-Up | chase_down | ahead | 1.354 → 1.320 | 0.000 → 0.214 | 0.137 → 0.533 | 1.385 → 1.271 | 0.642 → 0.629 | 0.447 → 0.637 |
+| Change-Up | chase_down | even | 1.340 → 1.316 | 0.000 → 0.214 | 0.170 → 0.534 | 1.529 → 1.280 | 0.593 → 0.628 | 0.426 → 0.637 |
+| Change-Up | chase_down | behind | 1.404 → 1.314 | 0.000 → 0.214 | 0.138 → 0.533 | 1.654 → 1.286 | 0.561 → 0.624 | 0.413 → 0.635 |
+| Change-Up | chase_down | two_strikes | 1.339 → 1.320 | 0.000 → 0.213 | 0.094 → 0.518 | 1.395 → 1.277 | 0.636 → 0.644 | 0.504 → 0.650 |
+| Change-Up | chase_away | first | 1.571 → 1.603 | 0.000 → 0.018 | 0.351 → 0.500 | 0.716 → 0.695 | 0.522 → 0.460 | 0.527 → 0.541 |
+| Change-Up | chase_away | ahead | 1.411 → 1.612 | 0.000 → 0.018 | 0.489 → 0.496 | 0.844 → 0.703 | 0.635 → 0.467 | 0.670 → 0.547 |
+| Change-Up | chase_away | even | 1.498 → 1.614 | 0.000 → 0.018 | 0.364 → 0.495 | 0.646 → 0.696 | 0.679 → 0.468 | 0.803 → 0.550 |
+| Change-Up | chase_away | behind | 1.746 → 1.613 | 0.000 → 0.018 | 0.392 → 0.499 | 0.642 → 0.694 | 0.496 → 0.463 | 0.528 → 0.543 |
+| Change-Up | chase_away | two_strikes | 1.155 → 1.617 | 0.000 → 0.017 | 0.419 → 0.483 | 0.906 → 0.710 | 0.879 → 0.486 | 1.037 → 0.583 |
+| other | chase_up | first | 1.325 → 1.343 | 0.000 → 0.843 | 0.240 → 0.644 | 1.894 → 0.764 | 1.464 → 0.795 | 0.913 → 0.661 |
+| other | chase_up | ahead | 1.451 → 1.343 | 0.000 → 0.843 | 0.552 → 0.644 | 0.727 → 0.764 | 0.678 → 0.795 | 0.466 → 0.661 |
+| other | chase_up | even | 1.762 → 1.343 | 0.000 → 0.843 | 0.653 → 0.644 | 0.491 → 0.764 | 0.575 → 0.795 | 0.456 → 0.661 |
+| other | chase_up | behind | 1.436 → 1.343 | 0.000 → 0.843 | 0.357 → 0.645 | 0.729 → 0.764 | 0.727 → 0.794 | 0.752 → 0.661 |
+| other | chase_up | two_strikes | 1.731 → 1.344 | 0.000 → 0.843 | 1.115 → 0.644 | 0.457 → 0.763 | 0.565 → 0.795 | 0.456 → 0.661 |
+| other | chase_down | first | 1.202 → 1.283 | 0.000 → 0.222 | 0.037 → 0.624 | 5.672 → 1.227 | 1.275 → 0.624 | 0.532 → 0.671 |
+| other | chase_down | ahead | 1.296 → 1.283 | 0.000 → 0.222 | 0.099 → 0.625 | 2.146 → 1.227 | 0.552 → 0.624 | 0.264 → 0.671 |
+| other | chase_down | even | 1.545 → 1.283 | 0.000 → 0.222 | 0.119 → 0.625 | 1.541 → 1.226 | 0.472 → 0.624 | 0.281 → 0.671 |
+| other | chase_down | behind | 1.253 → 1.283 | 0.000 → 0.222 | 0.072 → 0.624 | 2.489 → 1.227 | 0.563 → 0.624 | 0.482 → 0.671 |
+| other | chase_down | two_strikes | 1.489 → 1.283 | 0.000 → 0.222 | 0.251 → 0.625 | 1.403 → 1.226 | 0.422 → 0.624 | 0.259 → 0.671 |
+| other | chase_away | first | 1.417 → 1.581 | 0.000 → 0.020 | 0.192 → 0.534 | 1.348 → 0.702 | 1.475 → 0.449 | 0.768 → 0.468 |
+| other | chase_away | ahead | 1.546 → 1.582 | 0.000 → 0.020 | 0.436 → 0.535 | 0.558 → 0.702 | 0.621 → 0.449 | 0.437 → 0.468 |
+| other | chase_away | even | 1.884 → 1.582 | 0.000 → 0.020 | 0.575 → 0.535 | 0.367 → 0.702 | 0.525 → 0.449 | 0.393 → 0.469 |
+| other | chase_away | behind | 1.562 → 1.582 | 0.000 → 0.020 | 0.251 → 0.534 | 0.593 → 0.702 | 0.610 → 0.448 | 0.616 → 0.469 |
+| other | chase_away | two_strikes | 1.841 → 1.582 | 0.000 → 0.020 | 0.822 → 0.535 | 0.384 → 0.702 | 0.499 → 0.449 | 0.457 → 0.469 |
+
+Cells with ball ratio above 1: 75 of 75 (job 4: 75). Cells with in-play ratio below 1: 75 of 75 (job 4: 74).
+
+### In-play adjustment (runs; game-bootstrap SE) and wild-pitch chance, job 4 → job 5
+
+| Kind | chase_up | chase_down | chase_away | wp |
+|---|---|---|---|---|
+| Fastball | -0.0394 → -0.0068 (0.0012) | -0.0199 → +0.0061 (0.0012) | -0.0402 → -0.0064 (0.0020) | 0.0190 → 0.0325 |
+| Curveball | -0.0030 → -0.0084 (0.0011) | -0.0181 → +0.0032 (0.0011) | -0.0516 → -0.0090 (0.0017) | 0.0268 → 0.0324 |
+| Slider | -0.0675 → -0.0074 (0.0012) | -0.0284 → +0.0031 (0.0011) | -0.0692 → -0.0128 (0.0019) | 0.0221 → 0.0297 |
+| Change-Up | -0.0102 → -0.0057 (0.0013) | -0.0355 → +0.0005 (0.0013) | -0.0572 → -0.0163 (0.0020) | 0.0255 → 0.0301 |
+| other | -0.0451 → -0.0071 (0.0012) | -0.2325 → +0.0040 (0.0011) | +0.0193 → -0.0106 (0.0019) | 0.0219 → 0.0311 |
+
+SE from 200 game-bootstrap replicates (report only; not in the bundle).
+
+### Spot table, job 4 → job 5
+
+Cells where some spot passes the rule (more than 0.010 runs and 2 SE): job 4 34 of 60, job 5 0 of 60. Largest gain now: +0.0095 runs; largest |gain| in job 4: 0.0509. Spots that crossed the line: 52
+- CB|ahead|same up: [+0.0334, 0.0073] → [+0.0009, 0.0001] (no longer suggested)
+- CB|ahead|same away: [+0.0253, 0.0066] → [+0.0059, 0.0001] (no longer suggested)
+- CB|even|opp up: [+0.0241, 0.0079] → [+0.0011, 0.0001] (no longer suggested)
+- CB|even|same up: [+0.0185, 0.0075] → [+0.0009, 0.0001] (no longer suggested)
+- CB|two_strikes|opp up: [+0.0272, 0.0075] → [+0.0009, 0.0001] (no longer suggested)
+- CB|two_strikes|opp away: [+0.0195, 0.0061] → [+0.0046, 0.0002] (no longer suggested)
+- CB|two_strikes|same up: [+0.0194, 0.0079] → [+0.0003, 0.0002] (no longer suggested)
+- CB|two_strikes|same away: [+0.0163, 0.0055] → [+0.0062, 0.0002] (no longer suggested)
+- CH|ahead|same away: [+0.0254, 0.0082] → [+0.0042, 0.0002] (no longer suggested)
+- CH|even|opp away: [+0.0141, 0.0047] → [+0.0053, 0.0002] (no longer suggested)
+- CH|even|same down: [+0.0179, 0.0079] → [+0.0087, 0.0002] (no longer suggested)
+- CH|even|same away: [+0.0219, 0.0098] → [+0.0043, 0.0002] (no longer suggested)
+- CH|first|same away: [+0.0173, 0.0061] → [+0.0043, 0.0002] (no longer suggested)
+- CH|two_strikes|opp down: [+0.0152, 0.0039] → [+0.0093, 0.0002] (no longer suggested)
+- CH|two_strikes|opp in: [+0.0249, 0.0082] → [-0.0041, 0.0002] (no longer suggested)
+- CH|two_strikes|same down: [+0.0172, 0.0056] → [+0.0092, 0.0002] (no longer suggested)
+- CH|two_strikes|same away: [+0.0265, 0.0088] → [+0.0042, 0.0002] (no longer suggested)
+- FB|ahead|same up: [+0.0120, 0.0035] → [+0.0051, 0.0002] (no longer suggested)
+- FB|ahead|same away: [+0.0126, 0.0035] → [+0.0032, 0.0002] (no longer suggested)
+- FB|even|opp up: [+0.0116, 0.0044] → [+0.0048, 0.0002] (no longer suggested)
+- FB|even|same away: [+0.0160, 0.0039] → [+0.0031, 0.0002] (no longer suggested)
+- FB|two_strikes|opp down: [+0.0111, 0.0044] → [+0.0052, 0.0002] (no longer suggested)
+- FB|two_strikes|opp away: [+0.0150, 0.0032] → [+0.0048, 0.0002] (no longer suggested)
+- FB|two_strikes|same down: [+0.0222, 0.0042] → [+0.0047, 0.0002] (no longer suggested)
+- FB|two_strikes|same away: [+0.0301, 0.0030] → [+0.0035, 0.0002] (no longer suggested)
+- FC|even|opp away: [+0.0469, 0.0129] → [+0.0038, 0.0002] (no longer suggested)
+- FC|first|same away: [+0.0148, 0.0043] → [+0.0045, 0.0002] (no longer suggested)
+- FC|two_strikes|opp away: [+0.0509, 0.0109] → [+0.0037, 0.0002] (no longer suggested)
+- FC|two_strikes|same down: [+0.0157, 0.0073] → [+0.0079, 0.0002] (no longer suggested)
+- FC|two_strikes|same away: [+0.0153, 0.0064] → [+0.0048, 0.0002] (no longer suggested)
+- SI|ahead|opp in: [+0.0186, 0.0069] → [-0.0036, 0.0002] (no longer suggested)
+- SI|ahead|same up: [+0.0147, 0.0054] → [+0.0030, 0.0002] (no longer suggested)
+- SI|ahead|same away: [+0.0142, 0.0051] → [+0.0022, 0.0002] (no longer suggested)
+- SI|behind|opp away: [+0.0140, 0.0030] → [+0.0047, 0.0002] (no longer suggested)
+- SI|even|opp up: [+0.0179, 0.0075] → [+0.0033, 0.0002] (no longer suggested)
+- SI|even|opp away: [+0.0145, 0.0065] → [+0.0046, 0.0002] (no longer suggested)
+- SI|even|same away: [+0.0175, 0.0054] → [+0.0023, 0.0002] (no longer suggested)
+- SI|two_strikes|opp down: [+0.0166, 0.0063] → [+0.0064, 0.0002] (no longer suggested)
+- SI|two_strikes|opp in: [+0.0220, 0.0061] → [-0.0038, 0.0002] (no longer suggested)
+- SI|two_strikes|same down: [+0.0274, 0.0053] → [+0.0071, 0.0002] (no longer suggested)
+- SI|two_strikes|same away: [+0.0237, 0.0049] → [+0.0021, 0.0002] (no longer suggested)
+- SL|ahead|opp away: [+0.0176, 0.0054] → [+0.0039, 0.0002] (no longer suggested)
+- SL|ahead|same up: [+0.0120, 0.0053] → [+0.0007, 0.0001] (no longer suggested)
+- SL|ahead|same away: [+0.0144, 0.0036] → [+0.0063, 0.0002] (no longer suggested)
+- SL|behind|same away: [+0.0123, 0.0032] → [+0.0061, 0.0002] (no longer suggested)
+- SL|even|opp up: [+0.0182, 0.0073] → [+0.0012, 0.0001] (no longer suggested)
+- SL|even|opp away: [+0.0151, 0.0066] → [+0.0038, 0.0002] (no longer suggested)
+- SL|even|same away: [+0.0148, 0.0048] → [+0.0063, 0.0002] (no longer suggested)
+- SL|two_strikes|opp up: [+0.0370, 0.0057] → [+0.0008, 0.0002] (no longer suggested)
+- SL|two_strikes|opp away: [+0.0372, 0.0045] → [+0.0037, 0.0002] (no longer suggested)
+- SL|two_strikes|same up: [+0.0195, 0.0052] → [+0.0001, 0.0002] (no longer suggested)
+- SL|two_strikes|same away: [+0.0136, 0.0031] → [+0.0071, 0.0002] (no longer suggested)
+
 ## Job 4 rebuild (Dec 5 night)
 
 **New hash `9b1a50953c6c370e816dd8801aed8d5227924dadbcce526c6a359493839336e3`**, built at commit 9efa4f6. The parallel
@@ -1151,170 +1340,172 @@ Outcome order everywhere: ball, hbp, called, whiff, foul, inplay.
 
 Pitches with no lineup spot (in no group): 22,940. Expected runs of a ball in play (`Dinplay`, averaged over the HS mix of states): top 0.843, heart 0.769, bottom 0.745, any 0.777.
 
-### B5 chase ratios (`chase`): band rate ÷ rate over all pitches of the kind and count group (Single-A 2021–2025)
+### B5 chase ratios (`chase`, job 5): rate aimed at the chase point ÷ rate aimed anywhere in the zone, same misses (Single-A 2021–2025, landing grid, contract 3.2 step 4)
 
-| Kind | Intent | Count group | Band pitches | All pitches | ball | hbp | called | whiff | foul | inplay |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Fastball | chase_up | first | 13,092 | 126,890 | 1.566 | 0.016 | 0.223 | 1.751 | 0.777 | 0.391 |
-| Fastball | chase_up | ahead | 4,921 | 45,251 | 1.311 | 0.041 | 0.129 | 1.893 | 0.937 | 0.448 |
-| Fastball | chase_up | even | 4,278 | 40,812 | 1.365 | 0.003 | 0.157 | 1.849 | 0.901 | 0.434 |
-| Fastball | chase_up | behind | 15,053 | 149,444 | 1.572 | 0.034 | 0.256 | 1.729 | 0.786 | 0.413 |
-| Fastball | chase_up | two_strikes | 15,724 | 111,648 | 1.016 | 0.060 | 0.086 | 1.925 | 1.044 | 0.572 |
-| Fastball | chase_down | first | 10,735 | 126,890 | 1.987 | 0.000 | 0.171 | 0.750 | 0.318 | 0.364 |
-| Fastball | chase_down | ahead | 3,959 | 45,251 | 1.952 | 0.000 | 0.192 | 0.854 | 0.349 | 0.436 |
-| Fastball | chase_down | even | 3,349 | 40,812 | 2.051 | 0.000 | 0.217 | 0.780 | 0.392 | 0.452 |
-| Fastball | chase_down | behind | 12,546 | 149,444 | 2.068 | 0.000 | 0.206 | 0.793 | 0.368 | 0.441 |
-| Fastball | chase_down | two_strikes | 7,442 | 111,648 | 1.871 | 0.000 | 0.220 | 0.875 | 0.481 | 0.581 |
-| Fastball | chase_away | first | 13,736 | 126,890 | 1.653 | 0.000 | 0.792 | 0.641 | 0.385 | 0.281 |
-| Fastball | chase_away | ahead | 5,064 | 45,251 | 1.640 | 0.000 | 0.989 | 0.750 | 0.489 | 0.380 |
-| Fastball | chase_away | even | 4,515 | 40,812 | 1.721 | 0.000 | 1.022 | 0.782 | 0.503 | 0.390 |
-| Fastball | chase_away | behind | 15,498 | 149,444 | 1.734 | 0.000 | 0.878 | 0.750 | 0.449 | 0.349 |
-| Fastball | chase_away | two_strikes | 12,402 | 111,648 | 1.492 | 0.013 | 1.139 | 0.917 | 0.725 | 0.592 |
-| Curveball | chase_up | first | 1,266 | 17,545 | 1.745 | 0.000 | 0.279 | 0.307 | 0.383 | 0.276 |
-| Curveball | chase_up | ahead | 551 | 10,241 | 1.823 | 0.000 | 0.447 | 0.339 | 0.375 | 0.233 |
-| Curveball | chase_up | even | 453 | 7,733 | 1.895 | 0.000 | 0.344 | 0.262 | 0.321 | 0.286 |
-| Curveball | chase_up | behind | 588 | 9,479 | 1.914 | 0.000 | 0.311 | 0.265 | 0.367 | 0.220 |
-| Curveball | chase_up | two_strikes | 1,243 | 25,777 | 1.867 | 0.000 | 0.503 | 0.337 | 0.570 | 0.466 |
-| Curveball | chase_down | first | 2,447 | 17,545 | 1.366 | 0.000 | 0.114 | 2.624 | 0.987 | 0.601 |
-| Curveball | chase_down | ahead | 1,786 | 10,241 | 1.118 | 0.000 | 0.111 | 2.194 | 0.974 | 0.608 |
-| Curveball | chase_down | even | 1,229 | 7,733 | 1.182 | 0.000 | 0.103 | 2.209 | 0.924 | 0.582 |
-| Curveball | chase_down | behind | 1,433 | 9,479 | 1.276 | 0.000 | 0.098 | 2.424 | 1.082 | 0.669 |
-| Curveball | chase_down | two_strikes | 4,889 | 25,777 | 1.013 | 0.000 | 0.061 | 1.929 | 0.886 | 0.605 |
-| Curveball | chase_away | first | 1,780 | 17,545 | 1.393 | 0.000 | 0.626 | 0.769 | 0.634 | 0.480 |
-| Curveball | chase_away | ahead | 1,097 | 10,241 | 1.384 | 0.000 | 0.751 | 0.881 | 0.536 | 0.599 |
-| Curveball | chase_away | even | 763 | 7,733 | 1.375 | 0.000 | 0.843 | 0.799 | 0.584 | 0.582 |
-| Curveball | chase_away | behind | 914 | 9,479 | 1.481 | 0.000 | 0.616 | 0.774 | 0.477 | 0.658 |
-| Curveball | chase_away | two_strikes | 2,586 | 25,777 | 1.311 | 0.000 | 1.100 | 0.770 | 0.626 | 0.913 |
-| Slider | chase_up | first | 2,257 | 38,605 | 1.863 | 0.006 | 0.334 | 0.333 | 0.457 | 0.173 |
-| Slider | chase_up | ahead | 965 | 24,077 | 1.874 | 0.012 | 0.375 | 0.435 | 0.551 | 0.311 |
-| Slider | chase_up | even | 948 | 18,508 | 1.945 | 0.172 | 0.381 | 0.538 | 0.506 | 0.268 |
-| Slider | chase_up | behind | 1,337 | 26,226 | 2.089 | 0.011 | 0.332 | 0.338 | 0.463 | 0.249 |
-| Slider | chase_up | two_strikes | 2,222 | 57,254 | 1.665 | 0.069 | 0.519 | 0.712 | 0.772 | 0.450 |
-| Slider | chase_down | first | 5,311 | 38,605 | 1.390 | 0.000 | 0.155 | 2.073 | 0.610 | 0.421 |
-| Slider | chase_down | ahead | 3,947 | 24,077 | 1.234 | 0.000 | 0.123 | 1.711 | 0.733 | 0.533 |
-| Slider | chase_down | even | 2,781 | 18,508 | 1.278 | 0.000 | 0.124 | 1.772 | 0.664 | 0.575 |
-| Slider | chase_down | behind | 3,727 | 26,226 | 1.404 | 0.000 | 0.140 | 1.871 | 0.651 | 0.530 |
-| Slider | chase_down | two_strikes | 9,480 | 57,254 | 1.109 | 0.000 | 0.073 | 1.615 | 0.783 | 0.659 |
-| Slider | chase_away | first | 4,613 | 38,605 | 1.418 | 0.000 | 0.654 | 0.974 | 0.501 | 0.464 |
-| Slider | chase_away | ahead | 3,004 | 24,077 | 1.315 | 0.000 | 0.888 | 0.994 | 0.621 | 0.609 |
-| Slider | chase_away | even | 2,134 | 18,508 | 1.413 | 0.000 | 0.769 | 1.015 | 0.596 | 0.590 |
-| Slider | chase_away | behind | 2,897 | 26,226 | 1.484 | 0.000 | 0.689 | 0.994 | 0.536 | 0.517 |
-| Slider | chase_away | two_strikes | 7,143 | 57,254 | 1.177 | 0.000 | 1.001 | 0.969 | 0.783 | 0.938 |
-| Change-Up | chase_up | first | 972 | 25,103 | 1.642 | 0.025 | 0.495 | 0.323 | 0.609 | 0.412 |
-| Change-Up | chase_up | ahead | 424 | 17,515 | 1.512 | 0.030 | 0.876 | 0.537 | 0.685 | 0.452 |
-| Change-Up | chase_up | even | 410 | 13,073 | 1.670 | 0.035 | 0.774 | 0.429 | 0.652 | 0.432 |
-| Change-Up | chase_up | behind | 610 | 16,017 | 1.839 | 0.028 | 0.535 | 0.379 | 0.502 | 0.446 |
-| Change-Up | chase_up | two_strikes | 860 | 31,839 | 1.455 | 0.180 | 1.031 | 0.615 | 0.867 | 0.635 |
-| Change-Up | chase_down | first | 4,997 | 25,103 | 1.416 | 0.000 | 0.133 | 1.582 | 0.551 | 0.401 |
-| Change-Up | chase_down | ahead | 4,400 | 17,515 | 1.328 | 0.000 | 0.129 | 1.410 | 0.667 | 0.473 |
-| Change-Up | chase_down | even | 3,105 | 13,073 | 1.317 | 0.000 | 0.174 | 1.548 | 0.610 | 0.444 |
-| Change-Up | chase_down | behind | 3,212 | 16,017 | 1.365 | 0.000 | 0.146 | 1.705 | 0.576 | 0.435 |
-| Change-Up | chase_down | two_strikes | 8,410 | 31,839 | 1.306 | 0.000 | 0.092 | 1.419 | 0.664 | 0.521 |
-| Change-Up | chase_away | first | 3,500 | 25,103 | 1.316 | 0.000 | 0.719 | 0.825 | 0.643 | 0.720 |
-| Change-Up | chase_away | ahead | 2,436 | 17,515 | 1.152 | 0.000 | 0.918 | 0.956 | 0.764 | 0.908 |
-| Change-Up | chase_away | even | 1,695 | 13,073 | 1.245 | 0.000 | 0.781 | 0.742 | 0.811 | 0.981 |
-| Change-Up | chase_away | behind | 1,929 | 16,017 | 1.445 | 0.000 | 0.793 | 0.727 | 0.626 | 0.705 |
-| Change-Up | chase_away | two_strikes | 4,183 | 31,839 | 0.914 | 0.000 | 0.900 | 0.970 | 0.983 | 1.251 |
-| other | chase_up | first | 43 | 438 | 1.234 | 0.000 | 0.276 | 2.172 | 1.701 | 1.090 |
-| other | chase_up | ahead | 21 | 239 | 1.359 | 0.000 | 0.618 | 0.830 | 0.777 | 0.541 |
-| other | chase_up | even | 16 | 203 | 1.635 | 0.000 | 0.792 | 0.556 | 0.670 | 0.515 |
-| other | chase_up | behind | 54 | 497 | 1.346 | 0.000 | 0.423 | 0.856 | 0.796 | 0.850 |
-| other | chase_up | two_strikes | 40 | 574 | 1.613 | 0.000 | 1.288 | 0.511 | 0.647 | 0.523 |
-| other | chase_down | first | 34 | 438 | 1.128 | 0.000 | 0.040 | 6.244 | 1.359 | 0.651 |
-| other | chase_down | ahead | 27 | 239 | 1.221 | 0.000 | 0.104 | 2.356 | 0.580 | 0.304 |
-| other | chase_down | even | 26 | 203 | 1.446 | 0.000 | 0.126 | 1.698 | 0.498 | 0.318 |
-| other | chase_down | behind | 50 | 497 | 1.164 | 0.000 | 0.076 | 2.799 | 0.593 | 0.540 |
-| other | chase_down | two_strikes | 97 | 574 | 1.391 | 0.000 | 0.264 | 1.536 | 0.445 | 0.295 |
-| other | chase_away | first | 46 | 438 | 1.230 | 0.000 | 0.402 | 1.615 | 1.423 | 1.132 |
-| other | chase_away | ahead | 26 | 239 | 1.353 | 0.000 | 0.850 | 0.663 | 0.604 | 0.660 |
-| other | chase_away | even | 20 | 203 | 1.617 | 0.000 | 1.145 | 0.439 | 0.506 | 0.622 |
-| other | chase_away | behind | 47 | 497 | 1.369 | 0.000 | 0.524 | 0.709 | 0.596 | 0.935 |
-| other | chase_away | two_strikes | 59 | 574 | 1.588 | 0.000 | 1.614 | 0.483 | 0.491 | 0.680 |
+Aims (x ft toward the far side, z ft above the called bottom on a 1.9 ft zone): chase_away [1.440, 0.950], chase_down [0.000, -0.500], chase_up [0.000, 2.300]; misses (sx, sz, ft): Change-Up [0.788, 0.968], Curveball [0.900, 1.042], Fastball [0.755, 1.031], Slider [0.847, 1.069], other [0.791, 1.032].
 
-### B5 in-play adjustment (`inplay_adj`, runs allowed: band balls in play minus all, Statcast `delta_run_exp`)
+| Kind | Intent | Count group | Pitches of the kind | ball | hbp | called | whiff | foul | inplay |
+|---|---|---|---|---|---|---|---|---|---|
+| Fastball | chase_up | first | 126,890 | 1.276 | 0.803 | 0.603 | 0.950 | 0.839 | 0.680 |
+| Fastball | chase_up | ahead | 45,251 | 1.281 | 0.808 | 0.566 | 0.959 | 0.848 | 0.681 |
+| Fastball | chase_up | even | 40,812 | 1.284 | 0.806 | 0.569 | 0.955 | 0.842 | 0.680 |
+| Fastball | chase_up | behind | 149,444 | 1.283 | 0.803 | 0.597 | 0.953 | 0.830 | 0.676 |
+| Fastball | chase_up | two_strikes | 111,648 | 1.274 | 0.826 | 0.526 | 1.001 | 0.862 | 0.697 |
+| Fastball | chase_down | first | 126,890 | 1.334 | 0.186 | 0.667 | 1.030 | 0.564 | 0.648 |
+| Fastball | chase_down | ahead | 45,251 | 1.352 | 0.185 | 0.704 | 1.000 | 0.562 | 0.653 |
+| Fastball | chase_down | even | 40,812 | 1.354 | 0.185 | 0.707 | 1.000 | 0.566 | 0.653 |
+| Fastball | chase_down | behind | 149,444 | 1.346 | 0.187 | 0.681 | 1.008 | 0.570 | 0.655 |
+| Fastball | chase_down | two_strikes | 111,648 | 1.397 | 0.181 | 0.751 | 0.964 | 0.560 | 0.649 |
+| Fastball | chase_away | first | 126,890 | 1.583 | 0.024 | 0.532 | 0.635 | 0.401 | 0.372 |
+| Fastball | chase_away | ahead | 45,251 | 1.615 | 0.026 | 0.556 | 0.645 | 0.421 | 0.387 |
+| Fastball | chase_away | even | 40,812 | 1.620 | 0.024 | 0.560 | 0.650 | 0.422 | 0.388 |
+| Fastball | chase_away | behind | 149,444 | 1.605 | 0.027 | 0.549 | 0.643 | 0.407 | 0.378 |
+| Fastball | chase_away | two_strikes | 111,648 | 1.654 | 0.023 | 0.554 | 0.674 | 0.459 | 0.418 |
+| Curveball | chase_up | first | 17,545 | 1.329 | 0.957 | 0.680 | 0.657 | 0.752 | 0.639 |
+| Curveball | chase_up | ahead | 10,241 | 1.336 | 0.960 | 0.688 | 0.659 | 0.745 | 0.635 |
+| Curveball | chase_up | even | 7,733 | 1.336 | 0.961 | 0.690 | 0.660 | 0.744 | 0.635 |
+| Curveball | chase_up | behind | 9,479 | 1.334 | 0.960 | 0.685 | 0.659 | 0.750 | 0.637 |
+| Curveball | chase_up | two_strikes | 25,777 | 1.354 | 0.956 | 0.704 | 0.639 | 0.727 | 0.630 |
+| Curveball | chase_down | first | 17,545 | 1.214 | 0.323 | 0.574 | 1.408 | 0.685 | 0.691 |
+| Curveball | chase_down | ahead | 10,241 | 1.214 | 0.323 | 0.571 | 1.391 | 0.685 | 0.691 |
+| Curveball | chase_down | even | 7,733 | 1.215 | 0.323 | 0.569 | 1.385 | 0.686 | 0.690 |
+| Curveball | chase_down | behind | 9,479 | 1.215 | 0.323 | 0.571 | 1.394 | 0.686 | 0.690 |
+| Curveball | chase_down | two_strikes | 25,777 | 1.203 | 0.325 | 0.555 | 1.411 | 0.708 | 0.697 |
+| Curveball | chase_away | first | 17,545 | 1.463 | 0.018 | 0.559 | 0.728 | 0.495 | 0.544 |
+| Curveball | chase_away | ahead | 10,241 | 1.471 | 0.018 | 0.567 | 0.728 | 0.493 | 0.546 |
+| Curveball | chase_away | even | 7,733 | 1.471 | 0.018 | 0.568 | 0.726 | 0.495 | 0.545 |
+| Curveball | chase_away | behind | 9,479 | 1.469 | 0.018 | 0.564 | 0.727 | 0.496 | 0.546 |
+| Curveball | chase_away | two_strikes | 25,777 | 1.481 | 0.017 | 0.567 | 0.723 | 0.497 | 0.563 |
+| Slider | chase_up | first | 38,605 | 1.351 | 0.877 | 0.713 | 0.606 | 0.747 | 0.642 |
+| Slider | chase_up | ahead | 24,077 | 1.364 | 0.879 | 0.727 | 0.616 | 0.739 | 0.639 |
+| Slider | chase_up | even | 18,508 | 1.364 | 0.881 | 0.726 | 0.621 | 0.738 | 0.637 |
+| Slider | chase_up | behind | 26,226 | 1.361 | 0.880 | 0.720 | 0.610 | 0.742 | 0.640 |
+| Slider | chase_up | two_strikes | 57,254 | 1.394 | 0.881 | 0.749 | 0.615 | 0.718 | 0.626 |
+| Slider | chase_down | first | 38,605 | 1.196 | 0.279 | 0.583 | 1.392 | 0.694 | 0.709 |
+| Slider | chase_down | ahead | 24,077 | 1.198 | 0.278 | 0.573 | 1.363 | 0.696 | 0.712 |
+| Slider | chase_down | even | 18,508 | 1.199 | 0.277 | 0.574 | 1.359 | 0.695 | 0.714 |
+| Slider | chase_down | behind | 26,226 | 1.197 | 0.278 | 0.578 | 1.374 | 0.695 | 0.712 |
+| Slider | chase_down | two_strikes | 57,254 | 1.190 | 0.279 | 0.556 | 1.367 | 0.715 | 0.727 |
+| Slider | chase_away | first | 38,605 | 1.493 | 0.018 | 0.533 | 0.750 | 0.461 | 0.520 |
+| Slider | chase_away | ahead | 24,077 | 1.506 | 0.018 | 0.543 | 0.758 | 0.466 | 0.521 |
+| Slider | chase_away | even | 18,508 | 1.507 | 0.019 | 0.541 | 0.757 | 0.467 | 0.523 |
+| Slider | chase_away | behind | 26,226 | 1.502 | 0.018 | 0.538 | 0.755 | 0.464 | 0.523 |
+| Slider | chase_away | two_strikes | 57,254 | 1.518 | 0.018 | 0.536 | 0.771 | 0.482 | 0.557 |
+| Change-Up | chase_up | first | 25,103 | 1.411 | 0.892 | 0.672 | 0.666 | 0.755 | 0.635 |
+| Change-Up | chase_up | ahead | 17,515 | 1.422 | 0.893 | 0.688 | 0.673 | 0.743 | 0.625 |
+| Change-Up | chase_up | even | 13,073 | 1.424 | 0.893 | 0.687 | 0.671 | 0.742 | 0.625 |
+| Change-Up | chase_up | behind | 16,017 | 1.421 | 0.891 | 0.685 | 0.665 | 0.746 | 0.629 |
+| Change-Up | chase_up | two_strikes | 31,839 | 1.447 | 0.895 | 0.707 | 0.667 | 0.728 | 0.617 |
+| Change-Up | chase_down | first | 25,103 | 1.318 | 0.213 | 0.542 | 1.279 | 0.617 | 0.628 |
+| Change-Up | chase_down | ahead | 17,515 | 1.320 | 0.214 | 0.533 | 1.271 | 0.629 | 0.637 |
+| Change-Up | chase_down | even | 13,073 | 1.316 | 0.214 | 0.534 | 1.280 | 0.628 | 0.637 |
+| Change-Up | chase_down | behind | 16,017 | 1.314 | 0.214 | 0.533 | 1.286 | 0.624 | 0.635 |
+| Change-Up | chase_down | two_strikes | 31,839 | 1.320 | 0.213 | 0.518 | 1.277 | 0.644 | 0.650 |
+| Change-Up | chase_away | first | 25,103 | 1.603 | 0.018 | 0.500 | 0.695 | 0.460 | 0.541 |
+| Change-Up | chase_away | ahead | 17,515 | 1.612 | 0.018 | 0.496 | 0.703 | 0.467 | 0.547 |
+| Change-Up | chase_away | even | 13,073 | 1.614 | 0.018 | 0.495 | 0.696 | 0.468 | 0.550 |
+| Change-Up | chase_away | behind | 16,017 | 1.613 | 0.018 | 0.499 | 0.694 | 0.463 | 0.543 |
+| Change-Up | chase_away | two_strikes | 31,839 | 1.617 | 0.017 | 0.483 | 0.710 | 0.486 | 0.583 |
+| other | chase_up | first | 438 | 1.343 | 0.843 | 0.644 | 0.764 | 0.795 | 0.661 |
+| other | chase_up | ahead | 239 | 1.343 | 0.843 | 0.644 | 0.764 | 0.795 | 0.661 |
+| other | chase_up | even | 203 | 1.343 | 0.843 | 0.644 | 0.764 | 0.795 | 0.661 |
+| other | chase_up | behind | 497 | 1.343 | 0.843 | 0.645 | 0.764 | 0.794 | 0.661 |
+| other | chase_up | two_strikes | 574 | 1.344 | 0.843 | 0.644 | 0.763 | 0.795 | 0.661 |
+| other | chase_down | first | 438 | 1.283 | 0.222 | 0.624 | 1.227 | 0.624 | 0.671 |
+| other | chase_down | ahead | 239 | 1.283 | 0.222 | 0.625 | 1.227 | 0.624 | 0.671 |
+| other | chase_down | even | 203 | 1.283 | 0.222 | 0.625 | 1.226 | 0.624 | 0.671 |
+| other | chase_down | behind | 497 | 1.283 | 0.222 | 0.624 | 1.227 | 0.624 | 0.671 |
+| other | chase_down | two_strikes | 574 | 1.283 | 0.222 | 0.625 | 1.226 | 0.624 | 0.671 |
+| other | chase_away | first | 438 | 1.581 | 0.020 | 0.534 | 0.702 | 0.449 | 0.468 |
+| other | chase_away | ahead | 239 | 1.582 | 0.020 | 0.535 | 0.702 | 0.449 | 0.468 |
+| other | chase_away | even | 203 | 1.582 | 0.020 | 0.535 | 0.702 | 0.449 | 0.469 |
+| other | chase_away | behind | 497 | 1.582 | 0.020 | 0.534 | 0.702 | 0.448 | 0.469 |
+| other | chase_away | two_strikes | 574 | 1.582 | 0.020 | 0.535 | 0.702 | 0.449 | 0.469 |
 
-| Kind | chase_up | chase_down | chase_away | Band balls in play (up / down / away) |
-|---|---|---|---|---|
-| Fastball | -0.0341 | -0.0144 | -0.0334 | 4,264 / 2,889 / 3,568 |
-| Curveball | -0.0051 | -0.0191 | -0.0494 | 163 / 915 / 647 |
-| Slider | -0.0791 | -0.0252 | -0.0516 | 338 / 2,118 / 2,044 |
-| Change-Up | -0.0277 | -0.0344 | -0.0589 | 252 / 1,858 / 2,144 |
-| other | -0.0591 | -0.1779 | -0.0425 | 15 / 12 / 20 |
+### B5 in-play adjustment (`inplay_adj`, runs allowed: balls in play aimed at the chase point minus aimed anywhere in the zone, Statcast `delta_run_exp`), with its game-bootstrap SE
 
-### B6 wild pitch + passed ball per `chase_down` pitch with a runner on (`wp`)
+| Kind | chase_up | chase_down | chase_away |
+|---|---|---|---|
+| Fastball | -0.0068 (0.0012) | +0.0061 (0.0012) | -0.0064 (0.0020) |
+| Curveball | -0.0084 (0.0011) | +0.0032 (0.0011) | -0.0090 (0.0017) |
+| Slider | -0.0074 (0.0012) | +0.0031 (0.0011) | -0.0128 (0.0019) |
+| Change-Up | -0.0057 (0.0013) | +0.0005 (0.0013) | -0.0163 (0.0020) |
+| other | -0.0071 (0.0012) | +0.0040 (0.0011) | -0.0106 (0.0019) |
 
-| Kind | wp | Single-A chase_down pitches | Height share (dirt / very low / low) | MLB rate by height | MLB pitches by height |
-|---|---|---|---|---|---|
-| Fastball | 0.0189 | 38,031 | 0.137 / 0.320 / 0.543 | 0.0809 / 0.0162 / 0.0047 | 7,790 / 21,863 / 62,150 |
-| Curveball | 0.0264 | 11,784 | 0.257 / 0.335 / 0.409 | 0.0848 / 0.0118 / 0.0016 | 14,594 / 15,627 / 23,149 |
-| Slider | 0.0216 | 25,246 | 0.216 / 0.341 / 0.443 | 0.0751 / 0.0123 / 0.0027 | 23,668 / 34,447 / 58,657 |
-| Change-Up | 0.0253 | 24,124 | 0.271 / 0.343 / 0.386 | 0.0839 / 0.0056 / 0.0016 | 16,313 / 24,503 / 39,388 |
-| other | 0.0216 | 99,419 | 0.204 / 0.333 / 0.463 | 0.0804 / 0.0114 / 0.0030 | 62,365 / 96,440 / 183,344 |
+### B6 wild pitch + passed ball per `chase_down` pitch with a runner on (`wp`): MLB rates by height, mixed over where an aimed `chase_down` pitch lands
 
-### B7 spot table (`spots`): gain in runs over all zone pitches in the cell (positive = fewer runs), [gain, SE]
+| Kind | wp | Landing share (dirt (<= -1.0 ft below zone) / very low (-1.0 to -0.5) / low (-0.5 to bottom) / zone lower half / zone upper half / above zone) | MLB rate by height |
+|---|---|---|---|
+| Fastball | 0.0325 | 0.347 / 0.195 / 0.185 / 0.190 / 0.068 / 0.015 | 0.0809 / 0.0162 / 0.0047 / 0.0014 / 0.0008 / 0.0046 |
+| Curveball | 0.0324 | 0.349 / 0.193 / 0.184 / 0.190 / 0.069 / 0.016 | 0.0848 / 0.0118 / 0.0016 / 0.0007 / 0.0004 / 0.0072 |
+| Slider | 0.0297 | 0.352 / 0.188 / 0.180 / 0.189 / 0.072 / 0.018 | 0.0751 / 0.0123 / 0.0027 / 0.0010 / 0.0007 / 0.0092 |
+| Change-Up | 0.0301 | 0.338 / 0.207 / 0.195 / 0.190 / 0.060 / 0.011 | 0.0839 / 0.0056 / 0.0016 / 0.0006 / 0.0011 / 0.0098 |
+| other | 0.0311 | 0.347 / 0.195 / 0.185 / 0.190 / 0.068 / 0.015 | 0.0804 / 0.0114 / 0.0030 / 0.0011 / 0.0007 / 0.0054 |
+
+### B7 spot table (`spots`, job 5): gain in runs of aiming at the middle of the third over aiming anywhere in the zone, same misses (positive = fewer runs), [gain, SE by game bootstrap]
 
 Passes the spot rule (contract 4.3) = the best of the four has gain > 0.010 and > 2 SE.
 
-| Cell | Zone pitches | Games | up | down | in | away | Spot rule |
-|---|---|---|---|---|---|---|---|
-| CB|ahead|opp | 1,349 | 985 | +0.0106 (0.0086; n 301) | -0.0046 (0.0067; n 604) | +0.0226 (0.0088; n 352) | -0.0005 (0.0079; n 484) | in |
-| CB|ahead|same | 2,477 | 1,438 | +0.0352 (0.0078; n 608) | -0.0113 (0.0072; n 921) | +0.0009 (0.0086; n 667) | +0.0246 (0.0071; n 854) | up |
-| CB|behind|opp | 1,539 | 961 | +0.0143 (0.0071; n 408) | -0.0035 (0.0073; n 540) | +0.0106 (0.0076; n 432) | +0.0087 (0.0065; n 522) | up |
-| CB|behind|same | 2,328 | 1,319 | -0.0009 (0.0077; n 595) | -0.0107 (0.0068; n 828) | -0.0111 (0.0088; n 633) | +0.0082 (0.0067; n 780) | — |
-| CB|even|opp | 1,151 | 869 | +0.0267 (0.0086; n 318) | +0.0066 (0.0090; n 427) | -0.0097 (0.0119; n 328) | +0.0167 (0.0087; n 367) | up |
-| CB|even|same | 1,842 | 1,234 | +0.0221 (0.0082; n 445) | +0.0027 (0.0073; n 673) | -0.0051 (0.0090; n 489) | +0.0046 (0.0075; n 625) | up |
-| CB|first|opp | 2,476 | 1,379 | +0.0074 (0.0035; n 630) | -0.0024 (0.0040; n 904) | +0.0043 (0.0042; n 699) | +0.0044 (0.0036; n 822) | — |
-| CB|first|same | 4,415 | 1,889 | +0.0055 (0.0039; n 1,229) | -0.0069 (0.0042; n 1,516) | -0.0005 (0.0045; n 1,250) | +0.0085 (0.0035; n 1,498) | — |
-| CB|two_strikes|opp | 3,749 | 1,740 | +0.0340 (0.0076; n 887) | -0.0090 (0.0054; n 1,543) | -0.0089 (0.0072; n 1,060) | +0.0202 (0.0062; n 1,283) | up |
-| CB|two_strikes|same | 5,155 | 2,024 | +0.0155 (0.0084; n 1,196) | +0.0119 (0.0056; n 2,028) | +0.0054 (0.0080; n 1,297) | +0.0160 (0.0058; n 1,868) | away |
-| CH|ahead|opp | 4,504 | 2,114 | +0.0117 (0.0091; n 734) | +0.0077 (0.0044; n 2,197) | +0.0017 (0.0083; n 826) | +0.0087 (0.0046; n 2,052) | — |
-| CH|ahead|same | 1,513 | 1,045 | -0.0265 (0.0147; n 293) | +0.0152 (0.0073; n 701) | -0.0041 (0.0095; n 544) | +0.0216 (0.0093; n 414) | away |
-| CH|behind|opp | 4,690 | 1,972 | +0.0020 (0.0075; n 919) | +0.0041 (0.0042; n 2,007) | -0.0066 (0.0067; n 1,049) | +0.0040 (0.0048; n 1,875) | — |
-| CH|behind|same | 1,974 | 1,113 | +0.0026 (0.0102; n 431) | +0.0051 (0.0069; n 766) | -0.0073 (0.0082; n 673) | +0.0146 (0.0077; n 531) | — |
-| CH|even|opp | 3,443 | 1,887 | -0.0130 (0.0108; n 579) | +0.0041 (0.0047; n 1,629) | -0.0021 (0.0085; n 700) | +0.0121 (0.0051; n 1,490) | away |
-| CH|even|same | 1,313 | 946 | -0.0226 (0.0186; n 261) | +0.0188 (0.0085; n 603) | -0.0210 (0.0113; n 471) | +0.0257 (0.0104; n 365) | away |
-| CH|first|opp | 7,299 | 2,447 | +0.0004 (0.0055; n 1,407) | +0.0063 (0.0030; n 3,155) | +0.0112 (0.0041; n 1,579) | +0.0028 (0.0032; n 3,074) | in |
-| CH|first|same | 2,374 | 1,309 | -0.0170 (0.0105; n 520) | +0.0110 (0.0056; n 926) | -0.0027 (0.0072; n 816) | +0.0126 (0.0066; n 647) | — |
-| CH|two_strikes|opp | 6,788 | 2,392 | +0.0066 (0.0093; n 1,122) | +0.0165 (0.0042; n 3,303) | +0.0245 (0.0085; n 1,197) | +0.0053 (0.0043; n 3,126) | in |
-| CH|two_strikes|same | 3,360 | 1,641 | -0.0016 (0.0124; n 576) | +0.0163 (0.0059; n 1,579) | -0.0133 (0.0085; n 1,135) | +0.0265 (0.0088; n 942) | away |
-| FB|ahead|opp | 5,567 | 2,240 | +0.0068 (0.0041; n 2,034) | -0.0043 (0.0050; n 1,515) | -0.0025 (0.0051; n 1,650) | +0.0027 (0.0041; n 1,809) | — |
-| FB|ahead|same | 6,182 | 2,359 | +0.0120 (0.0037; n 2,299) | -0.0153 (0.0053; n 1,561) | -0.0107 (0.0053; n 1,638) | +0.0103 (0.0038; n 2,139) | up |
-| FB|behind|opp | 22,672 | 2,764 | +0.0093 (0.0024; n 7,602) | -0.0050 (0.0029; n 6,124) | -0.0028 (0.0030; n 6,382) | +0.0084 (0.0023; n 7,288) | — |
-| FB|behind|same | 22,978 | 2,774 | +0.0103 (0.0023; n 7,693) | -0.0060 (0.0027; n 6,373) | -0.0053 (0.0030; n 6,467) | +0.0082 (0.0022; n 7,560) | up |
-| FB|even|opp | 5,387 | 2,269 | +0.0138 (0.0047; n 1,922) | +0.0005 (0.0059; n 1,380) | +0.0075 (0.0057; n 1,555) | +0.0052 (0.0054; n 1,742) | up |
-| FB|even|same | 5,991 | 2,363 | +0.0038 (0.0048; n 2,093) | -0.0017 (0.0057; n 1,543) | -0.0068 (0.0069; n 1,595) | +0.0153 (0.0041; n 2,072) | away |
-| FB|first|opp | 17,170 | 2,745 | +0.0043 (0.0023; n 5,841) | -0.0024 (0.0027; n 4,632) | -0.0014 (0.0030; n 4,613) | +0.0079 (0.0022; n 5,804) | — |
-| FB|first|same | 17,876 | 2,760 | +0.0048 (0.0022; n 6,279) | +0.0004 (0.0026; n 4,654) | -0.0033 (0.0028; n 5,107) | +0.0080 (0.0020; n 5,896) | — |
-| FB|two_strikes|opp | 14,609 | 2,709 | +0.0041 (0.0030; n 5,811) | +0.0129 (0.0047; n 3,270) | +0.0051 (0.0041; n 4,034) | +0.0123 (0.0034; n 4,880) | down |
-| FB|two_strikes|same | 15,170 | 2,728 | +0.0023 (0.0031; n 6,075) | +0.0254 (0.0045; n 3,444) | -0.0210 (0.0047; n 3,852) | +0.0275 (0.0032; n 5,382) | away |
-| FC|ahead|opp | 884 | 648 | +0.0125 (0.0139; n 224) | -0.0025 (0.0114; n 329) | +0.0181 (0.0125; n 289) | +0.0006 (0.0140; n 225) | — |
-| FC|ahead|same | 1,431 | 924 | +0.0240 (0.0113; n 378) | -0.0010 (0.0093; n 502) | -0.0072 (0.0135; n 318) | +0.0028 (0.0083; n 581) | up |
-| FC|behind|opp | 1,731 | 926 | -0.0096 (0.0083; n 526) | -0.0131 (0.0078; n 569) | -0.0037 (0.0080; n 599) | +0.0207 (0.0071; n 435) | away |
-| FC|behind|same | 2,559 | 1,190 | +0.0023 (0.0087; n 710) | +0.0084 (0.0078; n 809) | -0.0112 (0.0113; n 553) | +0.0109 (0.0066; n 989) | — |
-| FC|even|opp | 801 | 624 | +0.0154 (0.0135; n 246) | -0.0077 (0.0161; n 253) | -0.0207 (0.0147; n 280) | +0.0523 (0.0137; n 207) | away |
-| FC|even|same | 1,220 | 810 | +0.0196 (0.0118; n 323) | +0.0004 (0.0110; n 414) | -0.0106 (0.0156; n 253) | +0.0073 (0.0086; n 515) | — |
-| FC|first|opp | 1,725 | 951 | +0.0052 (0.0062; n 508) | +0.0009 (0.0065; n 586) | -0.0074 (0.0072; n 616) | -0.0023 (0.0070; n 433) | — |
-| FC|first|same | 2,880 | 1,336 | +0.0008 (0.0066; n 815) | -0.0014 (0.0055; n 973) | -0.0063 (0.0080; n 609) | +0.0147 (0.0046; n 1,167) | away |
-| FC|two_strikes|opp | 1,750 | 991 | +0.0151 (0.0136; n 446) | +0.0124 (0.0096; n 646) | -0.0107 (0.0110; n 599) | +0.0446 (0.0116; n 477) | away |
-| FC|two_strikes|same | 2,687 | 1,288 | +0.0097 (0.0093; n 740) | +0.0157 (0.0079; n 891) | -0.0039 (0.0119; n 534) | +0.0089 (0.0068; n 1,173) | — |
-| SI|ahead|opp | 2,932 | 1,640 | +0.0089 (0.0074; n 921) | -0.0091 (0.0072; n 914) | +0.0229 (0.0071; n 788) | +0.0045 (0.0069; n 1,005) | in |
-| SI|ahead|same | 3,823 | 1,819 | +0.0160 (0.0058; n 1,176) | +0.0087 (0.0056; n 1,188) | -0.0031 (0.0062; n 1,224) | +0.0136 (0.0055; n 1,150) | up |
-| SI|behind|opp | 11,069 | 2,503 | +0.0096 (0.0037; n 3,319) | -0.0038 (0.0038; n 3,447) | -0.0061 (0.0043; n 2,985) | +0.0142 (0.0032; n 3,835) | away |
-| SI|behind|same | 12,604 | 2,538 | +0.0029 (0.0037; n 3,652) | -0.0029 (0.0034; n 3,993) | +0.0082 (0.0037; n 3,981) | -0.0024 (0.0032; n 3,679) | — |
-| SI|even|opp | 2,797 | 1,587 | +0.0145 (0.0083; n 837) | +0.0027 (0.0077; n 822) | +0.0034 (0.0092; n 760) | +0.0099 (0.0070; n 971) | — |
-| SI|even|same | 3,437 | 1,793 | +0.0019 (0.0074; n 964) | +0.0004 (0.0063; n 1,090) | -0.0138 (0.0072; n 1,099) | +0.0157 (0.0057; n 1,026) | away |
-| SI|first|opp | 9,004 | 2,470 | +0.0078 (0.0037; n 2,583) | +0.0004 (0.0036; n 2,909) | +0.0008 (0.0040; n 2,340) | +0.0047 (0.0033; n 3,264) | — |
-| SI|first|same | 10,830 | 2,524 | +0.0003 (0.0034; n 3,134) | +0.0082 (0.0030; n 3,341) | +0.0024 (0.0035; n 3,468) | +0.0095 (0.0027; n 3,192) | — |
-| SI|two_strikes|opp | 6,643 | 2,146 | +0.0024 (0.0052; n 2,316) | +0.0180 (0.0067; n 1,731) | +0.0236 (0.0063; n 1,796) | +0.0102 (0.0050; n 2,291) | in |
-| SI|two_strikes|same | 7,052 | 2,206 | +0.0013 (0.0050; n 2,402) | +0.0276 (0.0056; n 1,923) | +0.0012 (0.0054; n 2,040) | +0.0227 (0.0049; n 2,323) | down |
-| SL|ahead|opp | 2,695 | 1,580 | +0.0082 (0.0088; n 557) | -0.0019 (0.0060; n 1,131) | -0.0145 (0.0084; n 848) | +0.0153 (0.0061; n 822) | away |
-| SL|ahead|same | 6,437 | 2,446 | +0.0147 (0.0055; n 1,462) | +0.0039 (0.0040; n 2,542) | +0.0033 (0.0060; n 1,356) | +0.0153 (0.0039; n 2,578) | away |
-| SL|behind|opp | 4,233 | 1,853 | -0.0009 (0.0056; n 1,000) | -0.0119 (0.0044; n 1,605) | +0.0041 (0.0052; n 1,328) | +0.0054 (0.0046; n 1,230) | — |
-| SL|behind|same | 7,194 | 2,363 | +0.0005 (0.0044; n 1,710) | +0.0006 (0.0036; n 2,670) | -0.0025 (0.0048; n 1,699) | +0.0153 (0.0033; n 2,732) | away |
-| SL|even|opp | 2,654 | 1,578 | +0.0226 (0.0078; n 610) | -0.0100 (0.0066; n 1,052) | -0.0051 (0.0079; n 853) | +0.0165 (0.0069; n 801) | up |
-| SL|even|same | 4,863 | 2,189 | +0.0042 (0.0073; n 1,179) | +0.0042 (0.0052; n 1,813) | -0.0035 (0.0077; n 1,114) | +0.0148 (0.0051; n 1,873) | away |
-| SL|first|opp | 4,835 | 2,038 | +0.0101 (0.0039; n 1,205) | -0.0026 (0.0037; n 1,805) | +0.0004 (0.0041; n 1,530) | +0.0094 (0.0038; n 1,396) | up |
-| SL|first|same | 11,008 | 2,664 | +0.0090 (0.0028; n 2,915) | -0.0033 (0.0027; n 3,877) | -0.0006 (0.0034; n 2,568) | +0.0071 (0.0024; n 4,184) | — |
-| SL|two_strikes|opp | 7,759 | 2,408 | +0.0426 (0.0060; n 1,596) | -0.0001 (0.0038; n 3,317) | -0.0139 (0.0051; n 2,412) | +0.0382 (0.0047; n 2,333) | up |
-| SL|two_strikes|same | 12,314 | 2,680 | +0.0188 (0.0055; n 2,735) | +0.0066 (0.0035; n 4,952) | +0.0084 (0.0059; n 2,520) | +0.0123 (0.0033; n 5,288) | up |
+| Cell | Pitches | up | down | in | away | Spot rule |
+|---|---|---|---|---|---|---|
+| CB|ahead|opp | 3,644 | +0.0011 (0.0001) | +0.0087 (0.0001) | -0.0039 (0.0001) | +0.0047 (0.0001) | — |
+| CB|ahead|same | 6,597 | +0.0009 (0.0001) | +0.0085 (0.0001) | -0.0052 (0.0002) | +0.0059 (0.0001) | — |
+| CB|behind|opp | 3,773 | +0.0012 (0.0001) | +0.0087 (0.0001) | -0.0039 (0.0001) | +0.0047 (0.0001) | — |
+| CB|behind|same | 5,706 | +0.0009 (0.0001) | +0.0085 (0.0001) | -0.0051 (0.0002) | +0.0058 (0.0001) | — |
+| CB|even|opp | 2,994 | +0.0011 (0.0001) | +0.0087 (0.0001) | -0.0040 (0.0001) | +0.0048 (0.0001) | — |
+| CB|even|same | 4,739 | +0.0009 (0.0001) | +0.0086 (0.0001) | -0.0051 (0.0002) | +0.0058 (0.0001) | — |
+| CB|first|opp | 6,333 | +0.0012 (0.0001) | +0.0086 (0.0001) | -0.0039 (0.0001) | +0.0047 (0.0001) | — |
+| CB|first|same | 11,212 | +0.0009 (0.0001) | +0.0084 (0.0001) | -0.0050 (0.0002) | +0.0058 (0.0001) | — |
+| CB|two_strikes|opp | 10,759 | +0.0009 (0.0001) | +0.0092 (0.0002) | -0.0038 (0.0002) | +0.0046 (0.0002) | — |
+| CB|two_strikes|same | 15,018 | +0.0003 (0.0002) | +0.0091 (0.0002) | -0.0056 (0.0002) | +0.0062 (0.0002) | — |
+| CH|ahead|opp | 13,491 | +0.0010 (0.0002) | +0.0087 (0.0002) | -0.0040 (0.0002) | +0.0053 (0.0002) | — |
+| CH|ahead|same | 4,024 | +0.0015 (0.0002) | +0.0087 (0.0002) | -0.0030 (0.0002) | +0.0042 (0.0002) | — |
+| CH|behind|opp | 11,476 | +0.0012 (0.0002) | +0.0089 (0.0002) | -0.0039 (0.0002) | +0.0053 (0.0002) | — |
+| CH|behind|same | 4,541 | +0.0016 (0.0002) | +0.0087 (0.0002) | -0.0030 (0.0002) | +0.0042 (0.0002) | — |
+| CH|even|opp | 9,627 | +0.0010 (0.0002) | +0.0089 (0.0002) | -0.0040 (0.0002) | +0.0053 (0.0002) | — |
+| CH|even|same | 3,446 | +0.0015 (0.0002) | +0.0087 (0.0002) | -0.0031 (0.0002) | +0.0043 (0.0002) | — |
+| CH|first|opp | 19,506 | +0.0011 (0.0002) | +0.0085 (0.0002) | -0.0038 (0.0002) | +0.0051 (0.0002) | — |
+| CH|first|same | 5,597 | +0.0015 (0.0002) | +0.0086 (0.0002) | -0.0031 (0.0002) | +0.0043 (0.0002) | — |
+| CH|two_strikes|opp | 22,258 | +0.0005 (0.0002) | +0.0093 (0.0002) | -0.0041 (0.0002) | +0.0052 (0.0002) | — |
+| CH|two_strikes|same | 9,581 | +0.0011 (0.0002) | +0.0092 (0.0002) | -0.0032 (0.0002) | +0.0042 (0.0002) | — |
+| FB|ahead|opp | 11,990 | +0.0048 (0.0002) | +0.0057 (0.0002) | -0.0033 (0.0002) | +0.0043 (0.0002) | — |
+| FB|ahead|same | 13,258 | +0.0051 (0.0002) | +0.0053 (0.0002) | -0.0022 (0.0002) | +0.0032 (0.0002) | — |
+| FB|behind|opp | 46,058 | +0.0049 (0.0002) | +0.0062 (0.0002) | -0.0029 (0.0002) | +0.0040 (0.0002) | — |
+| FB|behind|same | 46,453 | +0.0053 (0.0002) | +0.0056 (0.0002) | -0.0013 (0.0002) | +0.0026 (0.0002) | — |
+| FB|even|opp | 11,175 | +0.0048 (0.0002) | +0.0057 (0.0002) | -0.0031 (0.0002) | +0.0041 (0.0002) | — |
+| FB|even|same | 12,251 | +0.0049 (0.0002) | +0.0055 (0.0002) | -0.0021 (0.0002) | +0.0031 (0.0002) | — |
+| FB|first|opp | 36,661 | +0.0043 (0.0002) | +0.0058 (0.0002) | -0.0032 (0.0002) | +0.0041 (0.0002) | — |
+| FB|first|same | 37,623 | +0.0046 (0.0002) | +0.0054 (0.0002) | -0.0019 (0.0002) | +0.0029 (0.0002) | — |
+| FB|two_strikes|opp | 33,566 | +0.0058 (0.0002) | +0.0052 (0.0002) | -0.0040 (0.0003) | +0.0048 (0.0002) | — |
+| FB|two_strikes|same | 35,478 | +0.0059 (0.0002) | +0.0047 (0.0002) | -0.0027 (0.0003) | +0.0035 (0.0002) | — |
+| FC|ahead|opp | 2,000 | +0.0024 (0.0001) | +0.0079 (0.0002) | -0.0027 (0.0002) | +0.0037 (0.0002) | — |
+| FC|ahead|same | 3,626 | +0.0023 (0.0001) | +0.0078 (0.0002) | -0.0036 (0.0002) | +0.0045 (0.0002) | — |
+| FC|behind|opp | 3,676 | +0.0024 (0.0001) | +0.0080 (0.0002) | -0.0026 (0.0002) | +0.0036 (0.0002) | — |
+| FC|behind|same | 5,426 | +0.0022 (0.0001) | +0.0079 (0.0002) | -0.0036 (0.0002) | +0.0045 (0.0002) | — |
+| FC|even|opp | 1,805 | +0.0024 (0.0001) | +0.0079 (0.0002) | -0.0028 (0.0002) | +0.0038 (0.0002) | — |
+| FC|even|same | 2,771 | +0.0022 (0.0001) | +0.0078 (0.0001) | -0.0036 (0.0002) | +0.0046 (0.0002) | — |
+| FC|first|opp | 3,718 | +0.0024 (0.0001) | +0.0080 (0.0001) | -0.0027 (0.0002) | +0.0036 (0.0002) | — |
+| FC|first|same | 6,548 | +0.0022 (0.0001) | +0.0077 (0.0002) | -0.0036 (0.0002) | +0.0045 (0.0002) | — |
+| FC|two_strikes|opp | 4,216 | +0.0023 (0.0002) | +0.0080 (0.0002) | -0.0028 (0.0002) | +0.0037 (0.0002) | — |
+| FC|two_strikes|same | 7,095 | +0.0021 (0.0002) | +0.0079 (0.0002) | -0.0039 (0.0002) | +0.0048 (0.0002) | — |
+| SI|ahead|opp | 6,489 | +0.0033 (0.0002) | +0.0067 (0.0002) | -0.0036 (0.0002) | +0.0045 (0.0002) | — |
+| SI|ahead|same | 7,888 | +0.0030 (0.0002) | +0.0070 (0.0002) | -0.0010 (0.0002) | +0.0022 (0.0002) | — |
+| SI|behind|opp | 22,647 | +0.0034 (0.0002) | +0.0071 (0.0002) | -0.0037 (0.0002) | +0.0047 (0.0002) | — |
+| SI|behind|same | 25,184 | +0.0033 (0.0002) | +0.0071 (0.0002) | +0.0001 (0.0002) | +0.0013 (0.0002) | — |
+| SI|even|opp | 5,829 | +0.0033 (0.0002) | +0.0068 (0.0002) | -0.0037 (0.0002) | +0.0046 (0.0002) | — |
+| SI|even|same | 6,981 | +0.0031 (0.0002) | +0.0070 (0.0002) | -0.0011 (0.0002) | +0.0023 (0.0002) | — |
+| SI|first|opp | 19,486 | +0.0031 (0.0002) | +0.0067 (0.0002) | -0.0035 (0.0002) | +0.0044 (0.0002) | — |
+| SI|first|same | 22,854 | +0.0027 (0.0002) | +0.0070 (0.0002) | -0.0009 (0.0002) | +0.0021 (0.0002) | — |
+| SI|two_strikes|opp | 15,527 | +0.0037 (0.0002) | +0.0064 (0.0002) | -0.0038 (0.0002) | +0.0047 (0.0002) | — |
+| SI|two_strikes|same | 15,766 | +0.0032 (0.0002) | +0.0071 (0.0002) | -0.0009 (0.0002) | +0.0021 (0.0002) | — |
+| SL|ahead|opp | 6,965 | +0.0011 (0.0001) | +0.0090 (0.0002) | -0.0033 (0.0002) | +0.0039 (0.0002) | — |
+| SL|ahead|same | 17,112 | +0.0007 (0.0001) | +0.0088 (0.0001) | -0.0057 (0.0002) | +0.0063 (0.0002) | — |
+| SL|behind|opp | 9,586 | +0.0012 (0.0001) | +0.0090 (0.0002) | -0.0031 (0.0002) | +0.0037 (0.0002) | — |
+| SL|behind|same | 16,640 | +0.0009 (0.0001) | +0.0088 (0.0001) | -0.0054 (0.0002) | +0.0061 (0.0002) | — |
+| SL|even|opp | 6,410 | +0.0012 (0.0001) | +0.0088 (0.0002) | -0.0033 (0.0002) | +0.0038 (0.0002) | — |
+| SL|even|same | 12,098 | +0.0008 (0.0001) | +0.0087 (0.0002) | -0.0056 (0.0002) | +0.0063 (0.0002) | — |
+| SL|first|opp | 11,511 | +0.0011 (0.0001) | +0.0089 (0.0001) | -0.0032 (0.0002) | +0.0038 (0.0001) | — |
+| SL|first|same | 27,094 | +0.0009 (0.0001) | +0.0086 (0.0001) | -0.0054 (0.0002) | +0.0060 (0.0002) | — |
+| SL|two_strikes|opp | 20,563 | +0.0008 (0.0002) | +0.0095 (0.0002) | -0.0032 (0.0002) | +0.0037 (0.0002) | — |
+| SL|two_strikes|same | 36,691 | +0.0001 (0.0002) | +0.0094 (0.0002) | -0.0065 (0.0002) | +0.0071 (0.0002) | — |
 
