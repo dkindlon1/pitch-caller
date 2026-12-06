@@ -653,15 +653,16 @@ function strike_spot(b, a, s, cnt) {
 
 // =================================================================================================== 4.4a walk option
 // Information only: worked out after the call, the draw and the runner-up are fixed, and it changes none of them.
-// "Weaker hitter" uses the order contract 4.4a writes out (heart > top > bottom > any). The bundle's expected runs by
-// group (Dpa, D and Dinplay means) give another order, because they mostly measure who bats after the group: see
-// v14/REPORT_job6.md.
-var GROUP_STRENGTH = { heart: 3, top: 2, bottom: 1, any: 0 };
+// "Weaker hitter" uses the order contract 4.4a writes out (heart > top > bottom), and only when both groups are known:
+// an unknown group ('any') is never weaker or stronger. The bundle's expected runs by group (Dpa, D and Dinplay means)
+// give another order, because they mostly measure who bats after the group: see v14/REPORT_job6.md.
+var GROUP_STRENGTH = { heart: 3, top: 2, bottom: 1 };
 var WALK_REASONS = {
   loads: 'Loads the bases: a force at every base',
   double_play: 'Sets up a double play',
   weaker: 'Brings up a weaker hitter',
   third: "Winning (or tying) run is already on third: the walk's runner doesn't matter",
+  two_outs: 'Two outs, first base open: puts a force at more bases',
 };
 
 function pct(x) { return (100 * x).toFixed(1) + '%'; }
@@ -679,9 +680,12 @@ function walk_option(prep, s, b, lc, vals, bi) {
   var reasons = [];
   if (w.b[0] && w.b[1] && w.b[2] && !(bs[0] && bs[1] && bs[2])) reasons.push(WALK_REASONS.loads);
   if (s.outs < 2 && !bs[0]) reasons.push(WALK_REASONS.double_play);
-  if (GROUP_STRENGTH[prep.groups.on_deck] < GROUP_STRENGTH[prep.groups.value]) reasons.push(WALK_REASONS.weaker);
+  var odS = GROUP_STRENGTH[prep.groups.on_deck], hS = GROUP_STRENGTH[prep.groups.value];
+  if (odS !== undefined && hS !== undefined && odS < hS) reasons.push(WALK_REASONS.weaker);
   // the runner on third scores first: he is the winning run when the score is tied and the tying run when we lead by 1
   if (ctx.last && ctx.bottom && bs[2] && (ctx.lead === 0 || ctx.lead === 1)) reasons.push(WALK_REASONS.third);
+  if (s.outs === 2 && !bs[0]) reasons.push(WALK_REASONS.two_outs);
+  if (s.count.balls === 3) reasons.push('Already 3-' + s.count.strikes + ': he walks a lot of the time from here anyway');
   // the two winning chances for the line (in a decided game the ranking is by runs, so the best call's chance is worked out)
   var best = lc.calls[bi];
   var bestWin = bestV;
