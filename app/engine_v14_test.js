@@ -1,0 +1,890 @@
+// V1.4 job 3, Part A: tests for app/engine_v14.js (contract revision 8). Written before the engine.
+//   node app/engine_v14_test.js
+// Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
+//
+// The engine API these tests expect (contract section 1, plus two helpers the contract's checks need):
+//   load_bundle(text)                          -> bundle (refuses a wrong outcome order or a hash that does not match)
+//   call_v14(situation, bundle, seed, coach)   -> result (contract section 6)
+//   summarize_history(pitches, bundle)         -> history summary (contract 2.3)
+//   explain(situation, bundle, pitch_name, intent) -> the worked numbers of one call (chances at each step, the worth
+//                                                 after each outcome, value, L, groups, piece inputs); read-only
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const APP = __dirname;
+const ENGINE_PATH = path.join(APP, 'engine_v14.js');
+const BUNDLE_PATH = path.join(APP, 'engine_v14_bundle.json');
+const FIXTURE_PATH = path.join(APP, 'fixtures', 'engine_v14_chances.json');
+const BENCH_PATH = path.join(APP, 'engine_v14_bench.html');
+
+let E = null, LOAD_ERR = null;
+try { E = require(ENGINE_PATH); } catch (e) { LOAD_ERR = e; }
+const BTEXT = fs.readFileSync(BUNDLE_PATH, 'utf8');
+const BRAW = JSON.parse(BTEXT);
+let B = null;
+
+let failures = 0;
+const REPORT_LINES = [];
+function test(name, fn) {
+  if (!E) {
+    failures++;
+    const why = (LOAD_ERR && LOAD_ERR.code === 'MODULE_NOT_FOUND' && String(LOAD_ERR.message).includes('engine_v14.js'))
+      ? 'app/engine_v14.js does not exist' : ('engine failed to load: ' + (LOAD_ERR && LOAD_ERR.message));
+    console.log(`FAIL ${name}: ${why}`);
+    return;
+  }
+  try {
+    const msg = fn();
+    console.log(`ok   ${name}${msg ? ' (' + msg + ')' : ''}`);
+  } catch (e) {
+    failures++;
+    console.log(`FAIL ${name}: ${e && e.message ? e.message : e}`);
+  }
+}
+function assert(c, m) { if (!c) throw new Error(m); }
+function report(s) { REPORT_LINES.push(s); console.log('     ' + s); }
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+// ------------------------------------------------------------------ the test's own random numbers (not the engine's)
+function rngFrom(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// mulberry32's first output, written here independently of the engine (contract 4.2 step 5)
+function mulberryFirstU(seed) {
+  let a = (seed >>> 0);
+  a = (a + 0x6D2B79F5) >>> 0;
+  let t = a;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const ri = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const pickOne = (r, a) => a[Math.floor(r() * a.length)];
+
+// ------------------------------------------------------------------ constants from the contract
+const OUTC = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];
+const INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];
+const CHASE = ['chase_up', 'chase_down', 'chase_away'];
+const ZONE_SPOTS = ['up', 'down', 'in', 'away', 'up_in', 'up_away', 'down_in', 'down_away'];
+const APP_KINDS = ['FB', 'SI', 'FC', 'SL', 'CB', 'CH'];
+const HS_OF = { FB: 'Fastball', SI: 'Fastball', FC: 'Fastball', SL: 'Slider', CB: 'Curveball', CH: 'Change-Up' };
+const RESULTS = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];
+const STRIKE_ONLY = new Set(['2-0', '3-0', '3-1']);
+const NO_CHASE = new Set(['3-0', '3-1']);
+const NAMES = ['Fastball', 'Sinker', 'Cutter', 'Slider', 'Curveball', 'Changeup', 'Splitter', 'Sweeper', 'Two-seam', 'Knuckle-curve'];
+
+function baseSituation() {
+  return {
+    count: { balls: 0, strikes: 0 }, outs: 0, bases: { first: false, second: false, third: false },
+    inning: 1, we_are_home: true, score_diff: 0,
+    hitter: { id: 'h1', hand: 'R', lineup_slot: null, opp_grades: { contact: null, power: null, eye: null }, history: null,
+      taps: { late_fastball: false, out_front_offspeed: false, crowds_plate: false } },
+    on_deck: null,
+    pitcher: { id: 'p1', hand: 'R', history: null, arsenal: [
+      { name: 'Fastball', kind: 'FB', shape: null, velo: null, strike_grade: null, confidence_grade: null },
+      { name: 'Slider', kind: 'SL', shape: null, velo: null, strike_grade: null, confidence_grade: null },
+      { name: 'Changeup', kind: 'CH', shape: null, velo: null, strike_grade: null, confidence_grade: null }] },
+    game_log: [], shaken_off_now: [],
+  };
+}
+const noCoach = () => ({ pitch_around: false, off_today: [], spot: null });
+function sit(over) { const s = baseSituation(); for (const k in over) s[k] = over[k]; return s; }
+function logEntry(pid, hid, name, kind, result, extra) {
+  return Object.assign({ pitcher_id: pid, hitter_id: hid, pitch: name, kind, result, source: 'engine', shaken_off: [] }, extra || {});
+}
+
+function gameOver(s) {
+  return (!s.we_are_home && s.inning >= 7 && s.score_diff < 0) || (s.we_are_home && s.inning >= 8 && s.score_diff > 0);
+}
+
+function randomSituation(r) {
+  const s = baseSituation();
+  s.count = { balls: ri(r, 0, 3), strikes: ri(r, 0, 2) };
+  s.outs = ri(r, 0, 2);
+  s.bases = { first: r() < 0.4, second: r() < 0.3, third: r() < 0.25 };
+  s.inning = ri(r, 1, 9);
+  s.we_are_home = r() < 0.5;
+  s.score_diff = ri(r, -12, 12);
+  const slot = () => (r() < 0.15 ? null : ri(r, 1, 12));
+  const g5 = () => (r() < 0.4 ? null : ri(r, 1, 5));
+  s.hitter.id = 'h' + ri(r, 1, 4);
+  s.hitter.hand = pickOne(r, ['L', 'R', 'S']);
+  s.hitter.lineup_slot = slot();
+  s.hitter.opp_grades = { contact: g5(), power: g5(), eye: g5() };
+  s.hitter.taps = { late_fastball: r() < 0.05, out_front_offspeed: r() < 0.05, crowds_plate: r() < 0.05 };
+  s.on_deck = r() < 0.2 ? null : { lineup_slot: slot(), opp_grades: { contact: g5(), power: g5(), eye: g5() } };
+  s.pitcher.hand = pickOne(r, ['L', 'R']);
+  const n = ri(r, 1, 6);
+  const names = NAMES.slice();
+  for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+  const g10 = () => (r() < 0.3 ? null : ri(r, 1, 10));
+  s.pitcher.arsenal = names.slice(0, n).map((nm) => ({ name: nm, kind: pickOne(r, APP_KINDS), shape: null,
+    velo: r() < 0.5 ? null : 60 + ri(r, 0, 30), strike_grade: g10(), confidence_grade: g10() }));
+  const L = ri(r, 0, 120);
+  s.game_log = [];
+  for (let i = 0; i < L; i++) {
+    const mine = r() < 0.7;
+    const a = mine ? pickOne(r, s.pitcher.arsenal) : { name: 'Other pitch', kind: pickOne(r, APP_KINDS) };
+    const sh = mine && r() < 0.05 ? [pickOne(r, s.pitcher.arsenal).name] : [];
+    s.game_log.push(logEntry(mine ? 'p1' : 'p2', 'h' + ri(r, 1, 4), a.name, a.kind, pickOne(r, RESULTS),
+      { source: r() < 0.2 ? 'manual' : 'engine', shaken_off: sh }));
+  }
+  s.shaken_off_now = r() < 0.15 ? [pickOne(r, s.pitcher.arsenal).name] : [];
+  const coach = noCoach();
+  coach.pitch_around = r() < 0.15;
+  coach.off_today = r() < 0.15 ? [pickOne(r, s.pitcher.arsenal).name] : [];
+  const sp = r();
+  coach.spot = sp < 0.8 ? null : (sp < 0.9 ? pickOne(r, ZONE_SPOTS) : pickOne(r, CHASE));
+  const seed = Math.floor(r() * 4294967296);
+  return { s, coach, seed };
+}
+const cnt = (s) => `${s.count.balls}-${s.count.strikes}`;
+const callKey = (c) => `${c.pitch}|${c.intent}`;
+
+// a pool of legal random situations with results, shared by several tests
+let POOL = null;
+function pool() {
+  if (POOL) return POOL;
+  POOL = [];
+  const r = rngFrom(777);
+  while (POOL.length < 2000) {
+    const x = randomSituation(r);
+    if (gameOver(x.s)) continue;
+    if (x.coach.spot && CHASE.includes(x.coach.spot) && STRIKE_ONLY.has(cnt(x.s)) && !(x.coach.pitch_around && !x.s.bases.first)) continue;
+    x.res = E.call_v14(x.s, B, x.seed, x.coach);
+    POOL.push(x);
+  }
+  return POOL;
+}
+
+// ------------------------------------------------------------------ the test's own worth-of-a-situation (from the bundle)
+function hand(b) {
+  const W = b.win.E;
+  const clampL = (m) => Math.max(-15, Math.min(15, m));
+  const winAt = (inn, half, lead) => W[`${Math.min(inn, 13)}|${half}|${clampL(lead)}`];
+  const we = (dist, inn, half, lead) => { let v = 0; for (let r = 0; r < 11; r++) v += dist[r] * winAt(inn, half, lead - r); return v; };
+  const mean = (dist) => { let v = 0; for (let r = 0; r < 11; r++) v += dist[r] * r; return v; };
+  const bstr = (f, s2, t) => `${f ? 1 : 0}${s2 ? 1 : 0}${t ? 1 : 0}`;
+  return { winAt, we, mean, bstr };
+}
+
+// ================================================================================================== tests
+if (E) {
+  try { B = E.load_bundle(BTEXT); } catch (e) { LOAD_ERR = e; E = null; }
+}
+
+// 1 -------------------------------------------------------------------------------------------------
+test('1 hard rules never broken (20,000 random situations)', () => {
+  const r = rngFrom(20261205);
+  let calls = 0, over = 0, chaseErr = 0, paIgn = 0;
+  for (let i = 0; i < 20000; i++) {
+    const { s, coach, seed } = randomSituation(r);
+    const c = cnt(s);
+    const paOn = coach.pitch_around && !s.bases.first;
+    const chaseSpot = coach.spot && CHASE.includes(coach.spot);
+    let res = null, err = null;
+    try { res = E.call_v14(s, B, seed, coach); } catch (e) { err = e; }
+    if (gameOver(s)) {
+      assert(err && /already over/.test(err.message), `game-over state did not give the contract's error (case ${i}): ${err ? err.message : 'a call'}`);
+      over++; continue;
+    }
+    if (chaseSpot && STRIKE_ONLY.has(c) && !paOn) {
+      assert(err && /chase spots at 2-0, 3-0 and 3-1 need pitch-around/.test(err.message), `chase spot at ${c} without pitch-around gave ${err ? err.message : 'a call'} (case ${i})`);
+      chaseErr++; continue;
+    }
+    assert(!err, `legal situation gave an error (case ${i}): ${err && err.message}`);
+    calls++;
+    const it = res.call.intent;
+    if (!paOn) {
+      assert(!(NO_CHASE.has(c) && CHASE.includes(it)), `chase intent ${it} at ${c} (case ${i})`);
+      if (STRIKE_ONLY.has(c)) {
+        assert(it === 'strike', `intent ${it} at ${c} (case ${i})`);
+        if (coach.spot && ZONE_SPOTS.includes(coach.spot)) assert(res.call.spot === coach.spot, `coach spot not kept at ${c}`);
+        else assert(res.call.spot === null, `spot ${res.call.spot} at ${c} without a coach spot (case ${i})`);
+      }
+    } else if (!coach.spot || chaseSpot) {
+      // contract 4.1 rule 4: pitch-around keeps only chase intents unless the coach also picked a zone spot (rule 7)
+      assert(CHASE.includes(it), `pitch-around on, first open, intent ${it} (case ${i})`);
+    }
+    if (coach.pitch_around && s.bases.first) {
+      paIgn++;
+      assert(res.why.coach.pitch_around_ignored === true && res.why.coach.pitch_around_used === false, `pitch-around with first occupied not reported as ignored (case ${i})`);
+      assert(res.why.notes.some((n) => /pitch-around/i.test(n)), `no note that pitch-around was ignored (case ${i})`);
+    }
+  }
+  return `${calls} calls, ${over} game-over errors, ${chaseErr} chase-spot errors, ${paIgn} pitch-around-ignored`;
+});
+
+// 2 -------------------------------------------------------------------------------------------------
+test('2 the draw replays from the log (2,000 situations)', () => {
+  const P = pool();
+  for (let i = 0; i < P.length; i++) {
+    const { s, coach, seed, res } = P[i];
+    const d = res.draw;
+    assert(d.seed === seed, `seed not logged (case ${i})`);
+    const u = mulberryFirstU(seed);
+    assert(d.u === u, `u ${d.u} != mulberry32 first output / 2^32 ${u} (case ${i})`);
+    // fixed order: arsenal order, then strike, chase_up, chase_down, chase_away
+    const order = (c) => s.pitcher.arsenal.findIndex((a) => a.name === c.pitch) * 4 + INTENTS.indexOf(c.intent);
+    for (let j = 1; j < d.close.length; j++) assert(order(d.close[j - 1]) < order(d.close[j]), `close list not in fixed order (case ${i})`);
+    const tot = d.close.reduce((a, c) => a + c.weight, 0);
+    let run = 0, pick = null;
+    for (const c of d.close) { run += c.weight; if (run > u * tot) { pick = c; break; } }
+    assert(pick && pick.pitch === res.call.pitch && pick.intent === res.call.intent,
+      `replayed pick ${pick && callKey(pick)} != call ${callKey(res.call)} (case ${i})`);
+    if (i < 300) {
+      const again = E.call_v14(clone(s), B, seed, clone(coach));
+      again.diag = res.diag;
+      assert(JSON.stringify(again) === JSON.stringify(res), `same inputs gave a different result (case ${i})`);
+    }
+  }
+  return `${P.length} replayed, 300 recomputed identically`;
+});
+
+// 3 -------------------------------------------------------------------------------------------------
+function logBinomTail(n, p, k) {   // returns [P(X <= k), P(X >= k)]
+  const q = 1 - p;
+  const pmf = new Array(n + 1);
+  let lp = n * Math.log(q);
+  pmf[0] = lp;
+  for (let j = 0; j < n; j++) { lp += Math.log((n - j) / (j + 1)) + Math.log(p / q); pmf[j + 1] = lp; }
+  let lo = 0, hi = 0;
+  for (let j = 0; j <= n; j++) { const v = Math.exp(pmf[j]); if (j <= k) lo += v; if (j >= k) hi += v; }
+  return [lo, hi];
+}
+test("3 Drew's repeat check: 1,000 draws for 20 situations", () => {
+  const r = rngFrom(31337);
+  const found = [];
+  let tries = 0;
+  while (found.length < 20 && tries < 200000) {
+    tries++;
+    const x = randomSituation(r);
+    if (gameOver(x.s)) continue;
+    if (x.coach.spot && CHASE.includes(x.coach.spot) && STRIKE_ONLY.has(cnt(x.s)) && !(x.coach.pitch_around && !x.s.bases.first)) continue;
+    const res = E.call_v14(x.s, B, 1, x.coach);
+    if (res.draw.close.length >= 2) found.push({ x, close: res.draw.close });
+  }
+  assert(found.length === 20, `only ${found.length} situations with two or more close calls in ${tries} tries`);
+  const m = found.reduce((a, f) => a + f.close.length, 0);
+  const alpha = 0.001 / m;
+  let worst = 1;
+  for (let i = 0; i < 20; i++) {
+    const { x, close } = found[i];
+    const counts = new Map(close.map((c) => [callKey(c), 0]));
+    const tot = close.reduce((a, c) => a + c.weight, 0);
+    for (let k = 0; k < 1000; k++) {
+      const seed = Math.imul(k + 1 + i * 1000, 0x9E3779B1) >>> 0;
+      const res = E.call_v14(x.s, B, seed, x.coach);
+      const key = callKey(res.call);
+      assert(counts.has(key), `call ${key} outside close appeared (situation ${i})`);
+      counts.set(key, counts.get(key) + 1);
+    }
+    for (const c of close) {
+      const p = c.weight / tot, k = counts.get(callKey(c));
+      const [lo, hi] = logBinomTail(1000, p, k);
+      const pv = Math.min(1, 2 * Math.min(lo, hi));
+      worst = Math.min(worst, pv);
+      assert(pv >= alpha, `situation ${i}: ${callKey(c)} drawn ${k}/1000, logged chance ${p.toFixed(4)}, two-sided p ${pv.toExponential(2)} < ${alpha.toExponential(2)}`);
+    }
+  }
+  return `${m} calls checked, alpha per call ${alpha.toExponential(2)}, smallest p ${worst.toExponential(2)}`;
+});
+
+// 4 -------------------------------------------------------------------------------------------------
+test('4 weights fall in a straight line to 0 at 0.010 x L', () => {
+  for (const [i, x] of pool().entries()) {
+    const res = x.res;
+    const dec = res.why.game.decided;
+    const margin = dec ? B.settings.close_runs : B.settings.close_runs * res.why.game.run_worth;
+    const legal = res.values.filter((v) => v.legal);
+    const best = dec ? Math.min(...legal.map((v) => v.value)) : Math.max(...legal.map((v) => v.value));
+    const gap = (v) => (dec ? v.value - best : best - v.value);
+    const inClose = new Map(res.draw.close.map((c) => [callKey(c), c]));
+    for (const v of legal) {
+      const c = inClose.get(callKey(v));
+      if (gap(v) < margin) {
+        assert(c, `legal call within the margin missing from close (case ${i})`);
+        const w = 1 - gap(v) / margin;
+        assert(Math.abs(c.weight - w) < 1e-12, `weight ${c.weight} != ${w} (case ${i})`);
+        assert(c.value === v.value, `close value differs from values list (case ${i})`);
+      } else assert(!c, `call at or beyond the margin is in close (case ${i})`);
+    }
+    assert(Math.max(...res.draw.close.map((c) => c.weight)) === 1, `best call weight is not 1 (case ${i})`);
+    for (const v of res.values.filter((v) => !v.legal)) assert(!inClose.has(callKey(v)), `illegal call in close (case ${i})`);
+  }
+  return '2,000 results';
+});
+
+// 5 -------------------------------------------------------------------------------------------------
+test('5 coach choices act before the values', () => {
+  // off_today
+  let s = sit({});
+  let res = E.call_v14(s, B, 5, { pitch_around: false, off_today: ['Slider'], spot: null });
+  assert(res.call.pitch !== 'Slider', 'off_today pitch was called');
+  assert(res.values.filter((v) => v.pitch === 'Slider').every((v) => !v.legal && v.removed_by === 'off_today'), 'off_today pitch not removed in values');
+  assert(JSON.stringify(res.why.coach.off_today_used) === '["Slider"]' && res.why.coach.off_today_ignored === false, 'off_today not reported');
+  res = E.call_v14(s, B, 5, { pitch_around: false, off_today: ['Fastball', 'Slider', 'Changeup'], spot: null });
+  assert(res.why.coach.off_today_ignored === true && res.why.notes.some((n) => /off today/i.test(n)), 'off_today removing every pitch not ignored and reported');
+  // shaken_off_now
+  s = sit({ shaken_off_now: ['Fastball'] });
+  res = E.call_v14(s, B, 5, noCoach());
+  assert(res.call.pitch !== 'Fastball' && JSON.stringify(res.why.coach.shake_off_removed) === '["Fastball"]', 'shake-off not removed');
+  s = sit({ shaken_off_now: ['Fastball', 'Slider', 'Changeup'] });
+  res = E.call_v14(s, B, 5, noCoach());
+  assert(res.why.coach.shake_off_ignored === true && res.why.notes.some((n) => /shake/i.test(n)), 'shake-off of every pitch not ignored and reported');
+  // off_today then shake-off leaving nothing: shake-off ignored, off_today kept
+  s = sit({ shaken_off_now: ['Fastball', 'Changeup'] });
+  res = E.call_v14(s, B, 5, { pitch_around: false, off_today: ['Slider'], spot: null });
+  assert(res.why.coach.off_today_ignored === false && res.why.coach.shake_off_ignored === true && res.call.pitch !== 'Slider', 'order of off_today and shake-off');
+  // spot fixes the intent
+  res = E.call_v14(sit({}), B, 5, { pitch_around: false, off_today: [], spot: 'up' });
+  assert(res.call.intent === 'strike' && res.call.spot === 'up' && res.call.spot_source === 'coach' && res.why.coach.spot_used, 'zone spot did not fix intent strike');
+  res = E.call_v14(sit({ count: { balls: 1, strikes: 1 } }), B, 5, { pitch_around: false, off_today: [], spot: 'chase_down' });
+  assert(res.call.intent === 'chase_down' && res.call.spot === 'chase_down' && res.call.spot_source === 'coach', 'chase spot did not fix intent');
+  res = E.call_v14(sit({ count: { balls: 1, strikes: 1 } }), B, 5, { pitch_around: false, off_today: [], spot: 'down_away' });
+  assert(res.call.intent === 'strike' && res.call.spot === 'down_away', 'corner spot did not fix intent strike');
+  // pitch-around with first occupied
+  res = E.call_v14(sit({ bases: { first: true, second: false, third: false } }), B, 5, { pitch_around: true, off_today: [], spot: null });
+  assert(res.why.coach.pitch_around_ignored === true && res.why.coach.pitch_around_used === false && res.why.notes.some((n) => /pitch-around/i.test(n)), 'pitch-around with first occupied not ignored and reported');
+  // shake-off: not the very next call while another pitch is legal; can come back on the call after
+  const r = rngFrom(55);
+  let checked = 0, back = 0;
+  for (let i = 0; i < 400; i++) {
+    const x = randomSituation(r);
+    x.coach = noCoach(); x.s.shaken_off_now = [];
+    if (gameOver(x.s) || x.s.pitcher.arsenal.length < 2) continue;
+    const first = E.call_v14(x.s, B, x.seed, x.coach);
+    const shaken = first.call.pitch;
+    const s2 = clone(x.s); s2.shaken_off_now = [shaken];
+    const second = E.call_v14(s2, B, x.seed, x.coach);
+    assert(second.call.pitch !== shaken, `shaken pitch ${shaken} was the very next call (case ${i})`);
+    checked++;
+    const s3 = clone(x.s);
+    const a = x.s.pitcher.arsenal.find((p) => p.name === second.call.pitch);
+    s3.game_log.push(logEntry('p1', x.s.hitter.id, a.name, a.kind, 'foul', { shaken_off: [shaken] }));
+    if (s3.count.strikes < 2) s3.count.strikes++;
+    const third = E.call_v14(s3, B, x.seed, x.coach);
+    assert(third.values.some((v) => v.pitch === shaken && v.legal), `shaken pitch ${shaken} not legal on the call after (case ${i})`);
+    if (third.call.pitch === shaken) back++;
+  }
+  return `shake-off checked on ${checked} situations; came back as the call after in ${back}`;
+});
+
+// 6 -------------------------------------------------------------------------------------------------
+test('6 manual entry builds on like an engine pitch', () => {
+  for (const res of ['whiff', 'called', 'ball']) {
+    const a = sit({ game_log: [logEntry('p1', 'h1', 'Fastball', 'FB', res)] });
+    const m = clone(a); m.game_log[0].source = 'manual';
+    const none = sit({});
+    for (const p of ['Fastball', 'Slider']) {
+      const xa = E.explain(a, B, p, 'strike'), xm = E.explain(m, B, p, 'strike'), xn = E.explain(none, B, p, 'strike');
+      assert(JSON.stringify(xa.chances_pre_intent) === JSON.stringify(xm.chances_pre_intent) && xa.x2 === xm.x2 && xa.x4 === xm.x4, `manual ${res} differs from engine ${res} for ${p}`);
+      if (p === 'Fastball') assert(xm.x2 !== xn.x2, `manual ${res} did not move piece 2`);
+      if (p === 'Fastball' && res === 'whiff') assert(xm.x4 === 1 && xn.x4 === 0, 'manual whiff did not move piece 4');
+    }
+  }
+  return 'whiff, called, ball';
+});
+
+// 7 -------------------------------------------------------------------------------------------------
+const logit = (p) => Math.log(p / (1 - p));
+function shiftByHand(P, x2, x4) {
+  const Q = P.slice();
+  const b2 = B.pieces.p2_ball, b4 = B.pieces.p4_whiff;
+  for (const [o, d] of [[0, b2 * x2], [3, b4 * x4]]) {
+    const p = Math.min(Math.max(P[o], 1e-12), 1 - 1e-9);
+    Q[o] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + d)));
+  }
+  const t = Q.reduce((a, b) => a + b, 0);
+  return Q.map((q) => q / t);
+}
+const maxDiff = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+test('7 pieces 2 and 4 match the contract formulas (hand-worked)', () => {
+  const m = B.strike_rate.Fastball;
+  const fb = (res, extra) => logEntry('p1', 'h9', 'Fastball', 'FB', res, extra);
+  const sl = (res, extra) => logEntry('p1', 'h9', 'Slider', 'SL', res, extra);
+  // s = 2 of n = 3 fastballs
+  let s = sit({ game_log: [fb('called'), fb('ball'), fb('foul')] });
+  let x = E.explain(s, B, 'Fastball', 'strike');
+  let want = logit((2 + 4 * m) / (3 + 4)) - logit(m);
+  assert(Math.abs(x.x2 - want) < 1e-15, `x2 ${x.x2} != ${want}`);
+  assert(maxDiff(x.chances_pre_intent, shiftByHand(x.chances_pulled, want, 0)) < 1e-15, 'piece 2 shift not applied as written');
+  assert(x.today.strikes === 2 && x.today.pitches === 3, 'today counts');
+  // another pitcher's fastballs do not count for piece 2
+  s = sit({ game_log: [fb('called'), fb('ball'), fb('foul'), logEntry('p2', 'h9', 'Heater', 'FB', 'ball')] });
+  assert(Math.abs(E.explain(s, B, 'Fastball', 'strike').x2 - want) < 1e-15, "another pitcher's pitch counted in piece 2");
+  // a sinker is a fastball in the math (contract 3.1)
+  s = sit({ game_log: [fb('called'), fb('ball'), logEntry('p1', 'h9', 'Sinker', 'SI', 'foul')] });
+  assert(Math.abs(E.explain(s, B, 'Fastball', 'strike').x2 - want) < 1e-15, 'sinker not counted as a fastball');
+  // a shake-off of the fastball inside the last 10 pitches: n = 4, s = 2
+  const withShake = [fb('called'), fb('ball'), fb('foul'), sl('ball', { shaken_off: ['Fastball'] })];
+  for (let i = 0; i < 8; i++) withShake.push(sl('ball'));          // the shaken-after pitch + 8 more = 9 pitches since
+  s = sit({ game_log: withShake });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  want = logit((2 + 4 * m) / (4 + 4)) - logit(m);
+  assert(Math.abs(x.x2 - want) < 1e-15 && x.today.pitches === 4, `shake-off inside 10 pitches: x2 ${x.x2} != ${want}`);
+  // one more pitch: 10 pitches since the shake-off -> it drops out
+  s = sit({ game_log: withShake.concat([sl('ball')]) });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  want = logit((2 + 4 * m) / (3 + 4)) - logit(m);
+  assert(Math.abs(x.x2 - want) < 1e-15 && x.today.pitches === 3, `shake-off 10 pitches ago still counted: x2 ${x.x2}`);
+  // a shake-off counts even if no pitch of that kind has been thrown yet
+  s = sit({ game_log: [sl('ball', { shaken_off: ['Fastball'] })] });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  want = logit((0 + 4 * m) / (1 + 4)) - logit(m);
+  assert(Math.abs(x.x2 - want) < 1e-15, 'shake-off with no pitch of the kind thrown yet not counted');
+  // the shake-off on this call counts too (0 pitches thrown since it)
+  s = sit({ game_log: [fb('called')], shaken_off_now: ['Fastball'] });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  want = logit((1 + 4 * m) / (2 + 4)) - logit(m);
+  assert(Math.abs(x.x2 - want) < 1e-15, 'shake-off on this call not in n');
+  // no pitches: x2 = 0
+  assert(E.explain(sit({}), B, 'Fastball', 'strike').x2 === 0, 'n = 0 must give x2 = 0');
+  // piece 4: a miss on the fastball by this hitter, against another of our pitchers, counts
+  s = sit({ game_log: [logEntry('p2', 'h1', 'Heater', 'FB', 'whiff')] });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  assert(x.x4 === 1, 'miss against another of our pitchers did not count');
+  assert(maxDiff(x.chances_pre_intent, shiftByHand(x.chances_pulled, 0, 1)) < 1e-15, 'piece 4 shift not applied as written');
+  assert(E.explain(s, B, 'Slider', 'strike').x4 === 0, 'miss on another kind counted');
+  s = sit({ game_log: [logEntry('p1', 'h1', 'Slider', 'SL', 'whiff')] });
+  assert(E.explain(s, B, 'Fastball', 'strike').x4 === 0, 'miss on the slider counted for the fastball');
+  s = sit({ game_log: [logEntry('p1', 'h2', 'Fastball', 'FB', 'whiff')] });
+  assert(E.explain(s, B, 'Fastball', 'strike').x4 === 0, "another hitter's miss counted");
+  s = sit({ game_log: [logEntry('p1', 'h1', 'Fastball', 'FB', 'foul')] });
+  assert(E.explain(s, B, 'Fastball', 'strike').x4 === 0, 'a foul counted as a miss');
+  return 'piece 2 (plain, other pitcher, sinker, shake-off inside / outside 10, before any pitch, now), piece 4 (5 cases)';
+});
+
+// 8 -------------------------------------------------------------------------------------------------
+test("8 chances match job 1's own code (fixtures from v14/bundle/fixtures_job3.py)", () => {
+  const F = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf8'));
+  assert(F.bundle_hash === B.hash, `fixtures built on bundle ${F.bundle_hash.slice(0, 8)}, engine bundle ${B.hash.slice(0, 8)}`);
+  const worst = { plain: 0, group: 0, grade: 0 };
+  const n = { plain: 0, group: 0, grade: 0 };
+  for (const [i, c] of F.cases.entries()) {
+    const s = baseSituation();
+    s.count = { balls: c.count[0], strikes: c.count[1] };
+    s.pitcher.arsenal = [{ name: 'P', kind: c.app_kind, shape: null, velo: null,
+      strike_grade: c.strike_grade == null ? null : c.strike_grade, confidence_grade: c.confidence_grade == null ? null : c.confidence_grade }];
+    if (c.pitcher_summary) s.pitcher.history = { by_kind: { [c.kind]: c.pitcher_summary }, all: { n: 0, O: [0, 0, 0, 0, 0, 0], E: [0, 0, 0, 0, 0, 0] }, bundle_hash: B.hash };
+    if (c.hitter_summary) s.hitter.history = { by_kind: {}, all: c.hitter_summary, bundle_hash: B.hash };
+    s.hitter.lineup_slot = c.lineup_slot == null ? null : c.lineup_slot;
+    s.hitter.opp_grades = { contact: c.contact == null ? null : c.contact, power: null, eye: c.eye == null ? null : c.eye };
+    for (let j = 0; j < c.today_pitches; j++) s.game_log.push(logEntry('p1', 'h-other', 'P', c.app_kind, j < c.today_strikes ? 'called' : 'ball'));
+    if (c.missed_before) s.game_log.push(logEntry('p-other', 'h1', 'Q', c.app_kind, 'whiff'));
+    const x = E.explain(s, B, 'P', 'strike');
+    const d = maxDiff(x.chances_pre_intent, c.expect);
+    worst[c.set] = Math.max(worst[c.set], d);
+    n[c.set]++;
+    assert(d <= 1e-12, `case ${i} (${c.set}): max difference ${d.toExponential(2)}`);
+  }
+  return `plain ${n.plain} (max diff ${worst.plain.toExponential(1)}), group ${n.group} (${worst.group.toExponential(1)}), grade ${n.grade} (${worst.grade.toExponential(1)})`;
+});
+
+// 9 -------------------------------------------------------------------------------------------------
+test('9 grades are the starting point', () => {
+  for (const kind of APP_KINDS) {
+    const t = HS_OF[kind];
+    for (const g of [1, 2, 3, 4, 5, 5.5, 6, 7, 8, 9, 10, null]) {
+      const s = sit({});
+      s.pitcher.arsenal = [{ name: 'P', kind, shape: null, velo: null, strike_grade: g, confidence_grade: g }];
+      const x = E.explain(s, B, 'P', 'strike');
+      const rb = g == null ? 1 : Math.exp(-B.grades.g_ball[t] * (g - 5.5));
+      const rw = g == null ? 1 : Math.exp(B.grades.g_miss[t] * (g - 5.5));
+      assert(x.rho_p[0] === rb && x.rho_p[3] === rw, `${kind} grade ${g}: rho_p ball ${x.rho_p[0]} vs ${rb}, whiff ${x.rho_p[3]} vs ${rw}`);
+      assert(x.rho_p[1] === 1 && x.rho_p[2] === 1 && x.rho_p[4] === 1 && x.rho_p[5] === 1, 'other outcomes must start at 1');
+      if (g === 5.5 || g == null) assert(rb === 1 && rw === 1 && x.rho_p[0] === 1 && x.rho_p[3] === 1, `grade ${g} must give r = 1`);
+    }
+  }
+  // as history grows, the pull moves from the grade toward his own O/E
+  const t = 'Fastball';
+  const r0 = Math.exp(-B.grades.g_ball[t] * (9 - 5.5));
+  let prev = Infinity;
+  for (const n of [0, 10, 50, 200, 1000, 10000]) {
+    const s = sit({});
+    s.pitcher.arsenal = [{ name: 'P', kind: 'FB', shape: null, velo: null, strike_grade: 9, confidence_grade: null }];
+    const Ev = [0.4 * n, 0.01 * n, 0.15 * n, 0.08 * n, 0.16 * n, 0.2 * n];
+    const Ov = Ev.map((e, i) => (i === 0 ? 1.3 * e : e));
+    s.pitcher.history = { by_kind: { Fastball: { n, O: Ov, E: Ev } }, all: { n, O: Ov, E: Ev }, bundle_hash: B.hash };
+    const x = E.explain(s, B, 'P', 'strike');
+    const w = n / (n + B.k[0]);
+    const want = n === 0 ? r0 : r0 + w * (1.3 - r0);
+    assert(Math.abs(x.rho_p[0] - want) < 1e-15, `n ${n}: rho ${x.rho_p[0]} != ${want}`);
+    const dist = Math.abs(x.rho_p[0] - 1.3);
+    assert(dist < prev, `n ${n}: pull did not move toward his own O/E`);
+    prev = dist;
+  }
+  return 'six kinds x 12 grades; pull from grade 9 toward O/E 1.3 over n = 0..10,000';
+});
+
+// 10 ------------------------------------------------------------------------------------------------
+test('10 winning chance is worked out as written', () => {
+  const H = hand(B);
+  const D = B.runs.D, Dpa = B.runs.Dpa;
+  const msgs = [];
+  // a) walk with the bases loaded, 7th, tied, we are away (we pitch the bottom): a walk-off loss
+  let s = sit({ count: { balls: 3, strikes: 1 }, outs: 1, bases: { first: true, second: true, third: true }, inning: 7, we_are_home: false, score_diff: 0 });
+  let x = E.explain(s, B, 'Fastball', 'strike');
+  let want = H.we(Dpa['1|111|any'], 7, 'bottom', 0 - 1);
+  assert(x.after.ball === want && want === 0, `walk-off walk worth ${x.after.ball}, hand ${want}`);
+  assert(x.after.hbp === want, 'hbp with the bases loaded is not the same as the walk');
+  // b) strike three with two outs: the win table with the half over
+  s = sit({ count: { balls: 1, strikes: 2 }, outs: 2, bases: { first: false, second: true, third: false }, inning: 5, we_are_home: true, score_diff: 1 });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  want = H.winAt(5, 'top', 1);
+  assert(x.after.called === want && x.after.whiff === want, `strike three with two outs ${x.after.called} vs ${want}`);
+  // c) a foul with two strikes: the same count
+  s = sit({ count: { balls: 2, strikes: 2 }, outs: 1, bases: { first: true, second: false, third: false }, inning: 4, we_are_home: false, score_diff: -1 });
+  x = E.explain(s, B, 'Slider', 'strike');
+  want = H.we(D['2-2|1|100'], 4, 'bottom', -1);
+  assert(Math.abs(x.after.foul - want) < 1e-15, `foul with two strikes ${x.after.foul} vs ${want}`);
+  // d) the piece-11 mix for chase_down with a runner on third
+  s = sit({ count: { balls: 1, strikes: 1 }, outs: 1, bases: { first: false, second: false, third: true }, inning: 6, we_are_home: true, score_diff: 0 });
+  x = E.explain(s, B, 'Slider', 'chase_down');
+  const P = x.chances;
+  const p = Math.min(B.wp.Slider, P[0]);
+  const normal = H.we(D['2-1|1|001'], 6, 'top', 0), adv = H.we(D['2-1|1|000'], 6, 'top', -1);
+  const Lh = H.we(D['1-1|1|001'], 6, 'top', 0) - H.we(D['1-1|1|001'], 6, 'top', -1);
+  const ip = H.we(B.runs.Dinplay['1|001|any'], 6, 'top', 0) - B.inplay_adj.Slider.chase_down * Lh;
+  const vals = { ball: (P[0] - p) * normal + p * adv, hbp: H.we(Dpa['1|101|any'], 6, 'top', 0), called: H.we(D['1-2|1|001'], 6, 'top', 0),
+    whiff: H.we(D['1-2|1|001'], 6, 'top', 0), foul: H.we(D['1-2|1|001'], 6, 'top', 0), inplay: ip };
+  want = P[0] * 0 + vals.ball + P[1] * vals.hbp + P[2] * vals.called + P[3] * vals.whiff + P[4] * vals.foul + P[5] * vals.inplay;
+  assert(Math.abs(x.value - want) < 1e-14, `chase_down value ${x.value} vs hand ${want}`);
+  assert(Math.abs(x.run_worth - Lh) < 1e-15, `L ${x.run_worth} vs ${Lh}`);
+  // e) L: tie game in the 7th versus up 10 in the 3rd
+  const Ltie = E.explain(sit({ inning: 7, we_are_home: true, score_diff: 0 }), B, 'Fastball', 'strike').run_worth;
+  const Lup = E.explain(sit({ inning: 3, we_are_home: true, score_diff: 10 }), B, 'Fastball', 'strike').run_worth;
+  const LtieH = H.we(D['0-0|0|000'], 7, 'top', 0) - H.we(D['0-0|0|000'], 7, 'top', -1);
+  assert(Math.abs(Ltie - LtieH) < 1e-15, 'L in a tie game not as written');
+  assert(Lup < Ltie / 10, `L up 10 in the 3rd (${Lup}) not much smaller than tied in the 7th (${Ltie})`);
+  msgs.push(`L tied 7th ${Ltie.toFixed(4)}, up 10 in 3rd ${Lup.toExponential(2)}`);
+  // f) a decided game: L below 0.0001 -> ranked by expected runs, and the result says so
+  let ds = null;
+  for (let lead = 6; lead <= 15 && !ds; lead++) {
+    const c = sit({ inning: 5, we_are_home: true, score_diff: lead });
+    const L = H.we(D['0-0|0|000'], 5, 'top', lead) - H.we(D['0-0|0|000'], 5, 'top', lead - 1);
+    if (L < B.settings.decided_run_worth) ds = c;
+  }
+  assert(ds, 'no decided state found up to 15 runs in the 5th');
+  const dres = E.call_v14(ds, B, 9, noCoach());
+  assert(dres.why.game.decided === true && /decided/i.test(dres.why.line + ' ' + dres.why.notes.join(' ')), 'decided game not reported');
+  const dx = E.explain(ds, B, 'Fastball', 'strike');
+  assert(dx.decided === true, 'explain does not say decided');
+  const er = { ball: H.mean(D['1-0|0|000']), hbp: H.mean(Dpa['0|100|any']), called: H.mean(D['0-1|0|000']), whiff: H.mean(D['0-1|0|000']),
+    foul: H.mean(D['0-1|0|000']), inplay: H.mean(B.runs.Dinplay['0|000|any']) };
+  want = OUTC.reduce((a, o, i) => a + dx.chances[i] * er[o], 0);
+  assert(Math.abs(dx.value - want) < 1e-14, `decided value ${dx.value} is not expected runs ${want}`);
+  const legal = dres.values.filter((v) => v.legal);
+  assert(dres.draw.close.some((c) => c.value === Math.min(...legal.map((v) => v.value))), 'decided game best is not the lowest expected runs');
+  msgs.push(`decided at up ${ds.score_diff} in the 5th`);
+  // g) mirrored: a bases-loaded walk in a tied top of the 7th when we are home lowers our winning chance
+  s = sit({ count: { balls: 3, strikes: 0 }, outs: 0, bases: { first: true, second: true, third: true }, inning: 7, we_are_home: true, score_diff: 0 });
+  x = E.explain(s, B, 'Fastball', 'strike');
+  want = H.we(Dpa['0|111|any'], 7, 'top', -1);
+  assert(Math.abs(x.after.ball - want) < 1e-15 && x.after.ball < x.win_chance_now, `walk in tied top 7th: ${x.after.ball} vs now ${x.win_chance_now}`);
+  // h) winning chance never falls as our lead grows
+  for (const [inn, home] of [[1, true], [4, false], [6, true], [7, true], [9, true], [3, false]]) {
+    let last = -1;
+    for (let lead = -12; lead <= 12; lead++) {
+      const c = sit({ inning: inn, we_are_home: home, score_diff: lead, outs: 1, bases: { first: true, second: false, third: false } });
+      if (gameOver(c)) continue;
+      const w = E.explain(c, B, 'Fastball', 'strike').win_chance_now;
+      assert(w >= last - 1e-15, `win chance fell as the lead grew (inning ${inn}, home ${home}, lead ${lead})`);
+      last = w;
+    }
+  }
+  return msgs.join('; ');
+});
+
+// 11 ------------------------------------------------------------------------------------------------
+test('11 spot', () => {
+  let sug = 0, strikeCalls = 0;
+  for (const [i, x] of pool().entries()) {
+    const { s, coach, res } = x;
+    const c = res.call;
+    if (CHASE.includes(c.intent)) {
+      assert(c.spot === c.intent || (coach.spot && c.spot === coach.spot), `chase call with spot ${c.spot} (case ${i})`);
+      continue;
+    }
+    strikeCalls++;
+    if (coach.spot) { assert(c.spot === coach.spot && c.spot_source === 'coach', `coach spot not kept (case ${i})`); continue; }
+    if (STRIKE_ONLY.has(cnt(s))) { assert(c.spot === null, `engine spot at ${cnt(s)} (case ${i})`); continue; }
+    const kind = s.pitcher.arsenal.find((a) => a.name === c.pitch).kind;
+    const side = (s.hitter.hand === 'S' || s.hitter.hand !== s.pitcher.hand) ? 'opp' : 'same';
+    const cell = B.spots[`${kind}|${B.count_groups[cnt(s)]}|${side}`];
+    const best = ['up', 'down', 'in', 'away'].reduce((a, k) => (cell[k][0] > cell[a][0] ? k : a), 'up');
+    const passes = cell[best][0] > B.settings.spot_margin_runs && cell[best][0] > B.settings.spot_min_se * cell[best][1];
+    if (passes) {
+      sug++;
+      assert(c.spot === best && c.spot_source === 'pro data' && res.why.borrowed.includes('spot'), `spot ${c.spot} != ${best} (case ${i})`);
+    } else assert(c.spot === null && c.spot_source === null, `spot ${c.spot} suggested without a real advantage (case ${i})`);
+  }
+  // the spot never changes the pitch or intent: the call equals the replayed draw (test 2) whatever the spot
+  for (const x of pool().slice(0, 200)) {
+    const d = x.res.draw, u = d.u, tot = d.close.reduce((a, c) => a + c.weight, 0);
+    let run = 0, pick = null;
+    for (const c of d.close) { run += c.weight; if (run > u * tot) { pick = c; break; } }
+    assert(callKey(pick) === callKey(x.res.call), 'spot changed the call');
+  }
+  return `${strikeCalls} strike calls, ${sug} with a pro-data spot`;
+});
+
+// 12 ------------------------------------------------------------------------------------------------
+function engineBody() {
+  const src = fs.readFileSync(ENGINE_PATH, 'utf8');
+  const a = src.indexOf('// ---- engine body start'), b = src.indexOf('// ---- engine body end');
+  assert(a >= 0 && b > a, 'engine body markers missing');
+  return src.slice(a, b);
+}
+test('12 no hidden inputs', () => {
+  const body = engineBody().replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const banned = ['Date', 'performance', 'Math.random', 'crypto', 'process', 'require', 'window', 'globalThis', 'self.',
+    'document', 'fetch', 'XMLHttpRequest', 'localStorage', 'sessionStorage', 'setTimeout', 'setInterval', 'navigator', 'import(', 'eval(', 'Function('];
+  for (const w of banned) assert(!body.includes(w), `engine body mentions ${w}`);
+  // separate processes, same inputs
+  const prog = `const fs=require('fs');const E=require(${JSON.stringify(ENGINE_PATH)});const B=E.load_bundle(fs.readFileSync(${JSON.stringify(BUNDLE_PATH)},'utf8'));` +
+    `const P=JSON.parse(process.argv[1]);const out=P.map(x=>{const r=E.call_v14(x.s,B,x.seed,x.coach);r.diag=null;return r;});process.stdout.write(JSON.stringify(out));`;
+  const P = pool().slice(0, 50).map((x) => ({ s: x.s, coach: x.coach, seed: x.seed }));
+  const run = () => spawnSync(process.execPath, ['-e', prog, JSON.stringify(P)], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  const o1 = run(), o2 = run();
+  assert(o1.status === 0 && o2.status === 0, `child failed: ${o1.stderr || o2.stderr}`);
+  assert(o1.stdout === o2.stdout && o1.stdout.length > 100, 'two processes gave different results');
+  // clear errors
+  const errs = [
+    ['missing seed', () => E.call_v14(sit({}), B, undefined, noCoach()), /seed/],
+    ['seed out of range', () => E.call_v14(sit({}), B, 4294967296, noCoach()), /seed/],
+    ['null hitter id', () => { const s = sit({}); s.hitter.id = null; return E.call_v14(s, B, 1, noCoach()); }, /id/],
+    ['null pitcher id', () => { const s = sit({}); s.pitcher.id = null; return E.call_v14(s, B, 1, noCoach()); }, /id/],
+    ['unknown kind', () => { const s = sit({}); s.pitcher.arsenal[0].kind = 'KN'; return E.call_v14(s, B, 1, noCoach()); }, /kind/],
+    ['unknown kind in the log', () => { const s = sit({ game_log: [logEntry('p1', 'h1', 'Fastball', 'XX', 'ball')] }); return E.call_v14(s, B, 1, noCoach()); }, /kind/],
+    ['empty arsenal', () => { const s = sit({}); s.pitcher.arsenal = []; return E.call_v14(s, B, 1, noCoach()); }, /arsenal/],
+    ['impossible count', () => E.call_v14(sit({ count: { balls: 4, strikes: 0 } }), B, 1, noCoach()), /count/],
+    ['impossible outs', () => E.call_v14(sit({ outs: 3 }), B, 1, noCoach()), /outs/],
+    ['impossible inning', () => E.call_v14(sit({ inning: 0 }), B, 1, noCoach()), /inning/],
+    ['history with another bundle hash', () => { const s = sit({}); s.hitter.history = { by_kind: {}, all: { n: 1, O: [1, 0, 0, 0, 0, 0], E: [0.4, 0, 0.2, 0.1, 0.1, 0.2] }, bundle_hash: 'f'.repeat(64) }; return E.call_v14(s, B, 1, noCoach()); }, /bundle/],
+    ['unverified bundle object', () => E.call_v14(sit({}), clone(BRAW), 1, noCoach()), /bundle/],
+  ];
+  for (const [nm, f, re] of errs) {
+    let err = null;
+    try { f(); } catch (e) { err = e; }
+    assert(err && re.test(err.message), `${nm}: ${err ? err.message : 'no error'}`);
+  }
+  // summarize_history
+  const pitches = [{ kind: 'FB', count: { balls: 0, strikes: 0 }, result: 'ball' }, { kind: 'SI', count: { balls: 1, strikes: 0 }, result: 'called' },
+    { kind: 'SL', count: { balls: 1, strikes: 1 }, result: 'whiff' }];
+  const h = E.summarize_history(pitches, B);
+  assert(h.bundle_hash === B.hash && h.all.n === 3 && h.by_kind.Fastball.n === 2 && h.by_kind.Slider.n === 1, 'summary counts');
+  const e0 = B.base['0-0'].Fastball, e1 = B.base['1-0'].Fastball;
+  assert(maxDiff(h.by_kind.Fastball.E, e0.map((v, i) => v + e1[i])) < 1e-15 && h.by_kind.Fastball.O.join() === '1,0,1,0,0,0', 'summary O / E');
+  return 'body search clean, 2 processes identical, 12 errors clear, summary ok';
+});
+
+// 13 ------------------------------------------------------------------------------------------------
+test('13 speed (2,000 calls, 6 pitches, 120-pitch log)', () => {
+  const r = rngFrom(1313);
+  const cases = [];
+  while (cases.length < 2000) {
+    const x = randomSituation(r);
+    if (gameOver(x.s)) continue;
+    x.coach.spot = null;
+    x.s.pitcher.arsenal = NAMES.slice(0, 6).map((nm, i) => ({ name: nm, kind: APP_KINDS[i], shape: null, velo: null, strike_grade: 6, confidence_grade: 6 }));
+    x.s.game_log = [];
+    for (let i = 0; i < 120; i++) { const a = pickOne(r, x.s.pitcher.arsenal); x.s.game_log.push(logEntry(r() < 0.8 ? 'p1' : 'p2', 'h' + ri(r, 1, 4), a.name, a.kind, pickOne(r, RESULTS))); }
+    x.s.shaken_off_now = []; x.coach.off_today = [];
+    cases.push(x);
+  }
+  const t = [];
+  for (const x of cases) {
+    const t0 = process.hrtime.bigint();
+    E.call_v14(x.s, B, x.seed, x.coach);
+    t.push(Number(process.hrtime.bigint() - t0) / 1e6);
+  }
+  t.sort((a, b) => a - b);
+  const med = t[1000], max = t[1999];
+  report(`speed in Node: median ${med.toFixed(3)} ms, slowest ${max.toFixed(3)} ms per call (bar: under 2,000 ms on an iPad)`);
+  assert(max < 2000, `slowest call ${max} ms`);
+  assert(fs.existsSync(BENCH_PATH), 'app/engine_v14_bench.html missing');
+  const html = fs.readFileSync(BENCH_PATH, 'utf8');
+  const eng = fs.readFileSync(ENGINE_PATH, 'utf8');
+  assert(html.includes(eng.trim().split('\n').slice(-30).join('\n')) && html.includes(B.hash), 'bench page does not inline the current engine and bundle');
+  assert(!/fetch\s*\(/.test(html) && !/<script[^>]+src=/.test(html), 'bench page fetches files');
+  return `median ${med.toFixed(3)} ms, slowest ${max.toFixed(3)} ms`;
+});
+
+// 14 ------------------------------------------------------------------------------------------------
+test('14 reason lines', () => {
+  let mixed = 0;
+  for (const [i, x] of pool().entries()) {
+    const w = x.res.why;
+    assert(typeof w.line === 'string' && w.line.trim().length > 0, `empty reason line (case ${i})`);
+    if (x.res.draw.close.length > 1) {
+      mixed++;
+      assert(w.mixed === true && /mix/i.test(w.line), `drawn result does not say it was mixed: "${w.line}" (case ${i})`);
+    } else assert(w.mixed === false, `single close call marked mixed (case ${i})`);
+  }
+  return `${mixed} of 2,000 drawn`;
+});
+
+// 15 ------------------------------------------------------------------------------------------------
+test('15 bundle checks on load', () => {
+  const ok = E.load_bundle(BTEXT);
+  assert(ok.hash === BRAW.hash, 'real bundle did not load');
+  const swapped = BTEXT.replace('"outcomes": [\n  "ball",\n  "hbp",', '"outcomes": [\n  "hbp",\n  "ball",');
+  assert(swapped !== BTEXT, 'test could not build a swapped-outcome bundle');
+  let err = null;
+  try { E.load_bundle(swapped); } catch (e) { err = e; }
+  assert(err && /outcome/.test(err.message), `swapped outcomes not refused: ${err && err.message}`);
+  const tampered = BTEXT.replace(/("p2_ball": )(-?[0-9.]+)/, (m, a, b) => a + String(Number(b) + 0.001));
+  assert(tampered !== BTEXT, 'test could not tamper a number');
+  err = null;
+  try { E.load_bundle(tampered); } catch (e) { err = e; }
+  assert(err && /hash/.test(err.message), `tampered bundle not refused: ${err && err.message}`);
+  return 'real bundle loads; swapped outcomes and a changed number refused';
+});
+
+// 16 ------------------------------------------------------------------------------------------------
+test('16 value pieces: chase in-play adjustment and wild-pitch cost', () => {
+  const H = hand(B);
+  const D = B.runs.D, Dpa = B.runs.Dpa, Di = B.runs.Dinplay;
+  // in-play adjustment for each chase intent (no runner on: no wild-pitch term)
+  for (const it of CHASE) {
+    const s = sit({ count: { balls: 0, strikes: 1 }, outs: 2, inning: 3, we_are_home: false, score_diff: 2, hitter: Object.assign(baseSituation().hitter, { lineup_slot: 4 }) });
+    const x = E.explain(s, B, 'Changeup', it);
+    const L = H.we(D['0-1|2|000'], 3, 'bottom', 2) - H.we(D['0-1|2|000'], 3, 'bottom', 1);
+    const want = H.we(Di['2|000|heart'], 3, 'bottom', 2) - B.inplay_adj['Change-Up'][it] * L;   // slot 4 = heart
+    assert(Math.abs(x.after.inplay - want) < 1e-15, `${it}: in-play ${x.after.inplay} vs ${want}`);
+    const xs = E.explain(s, B, 'Changeup', 'strike');
+    assert(Math.abs(xs.after.inplay - H.we(Di['2|000|heart'], 3, 'bottom', 2)) < 1e-15, 'strike in-play has an adjustment');
+  }
+  // wild pitch, runner on second, not ball four: normal 2-1 with 010; advanced 2-1 with 001
+  let s = sit({ count: { balls: 1, strikes: 1 }, outs: 0, bases: { first: false, second: true, third: false }, inning: 2, we_are_home: true, score_diff: -1 });
+  let x = E.explain(s, B, 'Slider', 'chase_down');
+  let p = Math.min(B.wp.Slider, x.chances[0]);
+  let want = (x.chances[0] - p) * H.we(D['2-1|0|010'], 2, 'top', -1) + p * H.we(D['2-1|0|001'], 2, 'top', -1);
+  assert(Math.abs(x.ball_term - want) < 1e-15, `wild pitch, not ball four: ${x.ball_term} vs ${want}`);
+  // at ball four, runner on second: normal walk -> 110; advanced then walk -> 101
+  s = sit({ count: { balls: 3, strikes: 2 }, outs: 1, bases: { first: false, second: true, third: false }, inning: 2, we_are_home: true, score_diff: -1 });
+  x = E.explain(s, B, 'Slider', 'chase_down');
+  p = Math.min(B.wp.Slider, x.chances[0]);
+  want = (x.chances[0] - p) * H.we(Dpa['1|110|any'], 2, 'top', -1) + p * H.we(Dpa['1|101|any'], 2, 'top', -1);
+  assert(Math.abs(x.ball_term - want) < 1e-15, `wild pitch at ball four (runner on second): ${x.ball_term} vs ${want}`);
+  // at ball four, runner on third: normal walk -> 101 no run; advanced: the run scores, then the walk -> 100
+  s = sit({ count: { balls: 3, strikes: 2 }, outs: 1, bases: { first: false, second: false, third: true }, inning: 2, we_are_home: true, score_diff: -1 });
+  x = E.explain(s, B, 'Slider', 'chase_down');
+  p = Math.min(B.wp.Slider, x.chances[0]);
+  want = (x.chances[0] - p) * H.we(Dpa['1|101|any'], 2, 'top', -1) + p * H.we(Dpa['1|100|any'], 2, 'top', -2);
+  assert(Math.abs(x.ball_term - want) < 1e-15, `wild pitch at ball four (runner on third): ${x.ball_term} vs ${want}`);
+  // bases loaded at ball four: normal walk forces a run (111, 1 run); advanced: the runner on third scores (011), then
+  // the walk puts the batter on first (111, 1 run): the same state
+  s = sit({ count: { balls: 3, strikes: 2 }, outs: 1, bases: { first: true, second: true, third: true }, inning: 2, we_are_home: true, score_diff: -1 });
+  x = E.explain(s, B, 'Slider', 'chase_down');
+  p = Math.min(B.wp.Slider, x.chances[0]);
+  want = (x.chances[0] - p) * H.we(Dpa['1|111|any'], 2, 'top', -2) + p * H.we(Dpa['1|111|any'], 2, 'top', -2);
+  assert(Math.abs(x.ball_term - want) < 1e-15, `wild pitch at ball four (bases loaded): ${x.ball_term} vs ${want}`);
+  // no runner on: no wild-pitch term
+  s = sit({ count: { balls: 1, strikes: 1 } });
+  x = E.explain(s, B, 'Slider', 'chase_down');
+  assert(Math.abs(x.ball_term - x.chances[0] * H.we(D['2-1|0|000'], 1, 'top', 0)) < 1e-15, 'wild-pitch term with nobody on');
+  // a strike call never gets the wild-pitch term
+  s = sit({ count: { balls: 1, strikes: 1 }, bases: { first: false, second: false, third: true } });
+  x = E.explain(s, B, 'Slider', 'strike');
+  assert(Math.abs(x.ball_term - x.chances[0] * H.we(D['2-1|0|001'], 1, 'top', 0)) < 1e-15, 'wild-pitch term on a strike call');
+  return 'in-play adjustment x3, wild pitch: not ball four, ball four with runner on 2nd / 3rd / loaded, nobody on, strike call';
+});
+
+// 17 ------------------------------------------------------------------------------------------------
+test('17 the game changes the call only through the numbers (REPORT + code search)', () => {
+  const show = (label, s) => {
+    const res = E.call_v14(s, B, 17, noCoach());
+    const close = res.draw.close.map((c) => `${c.pitch} ${c.intent} ${(c.weight / res.draw.close.reduce((a, d) => a + d.weight, 0) * 100).toFixed(0)}%`).join(', ');
+    report(`${label}: call ${res.call.pitch} ${res.call.intent}${res.call.spot ? ' ' + res.call.spot : ''}; L ${res.why.game.run_worth.toFixed(4)}; close: ${close}; "${res.why.line}"`);
+  };
+  const common = { count: { balls: 3, strikes: 1 }, outs: 1, bases: { first: false, second: true, third: false } };
+  show('3-1, 1 out, runner on 2nd, tie game, 7th (we home)', sit(Object.assign({}, common, { inning: 7, we_are_home: true, score_diff: 0 })));
+  show('3-1, 1 out, runner on 2nd, up 8, 2nd (we home)', sit(Object.assign({}, common, { inning: 2, we_are_home: true, score_diff: 8 })));
+  const common2 = { count: { balls: 1, strikes: 2 }, outs: 1, bases: { first: false, second: false, third: true } };
+  show('1-2, 1 out, runner on 3rd, tie game, 7th', sit(Object.assign({}, common2, { inning: 7, we_are_home: true, score_diff: 0 })));
+  show('1-2, 1 out, runner on 3rd, up 8, 2nd', sit(Object.assign({}, common2, { inning: 2, we_are_home: true, score_diff: 8 })));
+  // code search: score and inning appear only in the input checks, the win-chance formula and the reason-line text
+  const body = engineBody();
+  const parts = body.split(/\n(?=function \w+\s*\()/);
+  const allowed = new Set(['validate_situation', 'win_context', 'reason_line', 'game_words']);
+  const offenders = [];
+  for (const p of parts) {
+    const m = /^function (\w+)/.exec(p);
+    const name = m ? m[1] : '(top level)';
+    const code = p.replace(/\/\/[^\n]*/g, '');
+    if (/score_diff|\.inning\b|we_are_home/.test(code) && !allowed.has(name)) offenders.push(name);
+  }
+  assert(offenders.length === 0, `score / inning used outside the allowed functions: ${offenders.join(', ')}`);
+  assert(/function win_context\s*\(/.test(body) && /function validate_situation\s*\(/.test(body), 'expected functions not found');
+  return 'score and inning read only in validate_situation, win_context and the reason-line text';
+});
+
+// 18 ------------------------------------------------------------------------------------------------
+test('18 batting groups', () => {
+  const G = B.groups;
+  const grp = (slot, g, od) => {
+    const s = sit({});
+    s.hitter.lineup_slot = slot; s.hitter.opp_grades = Object.assign({ contact: null, power: null, eye: null }, g || {});
+    s.on_deck = od || null;
+    return E.explain(s, B, 'Fastball', 'strike');
+  };
+  for (const [slot, g] of [[1, 'top'], [2, 'top'], [3, 'heart'], [5, 'heart'], [6, 'bottom'], [9, 'bottom'], [20, 'bottom']]) {
+    const x = grp(slot, { contact: 3, power: null, eye: 3 });
+    assert(x.groups.lineup === g && x.groups.contact === g && x.groups.eye === g && x.groups.value === g, `slot ${slot}: ${JSON.stringify(x.groups)}`);
+    const q = B.groups.ratio[g];
+    assert(x.rho_h.every((v, i) => v === q[i]), `slot ${slot}: rho_h is not the group ratio`);
+  }
+  let x = grp(null, {});
+  assert(x.groups.lineup === 'any' && x.rho_h.every((v) => v === 1), 'null spot must give any with ratio 1');
+  for (const [k, hi, lo] of [['contact', 'contact_high', 'contact_low'], ['eye', 'eye_high', 'eye_low'], ['power', 'power_high', 'power_low']]) {
+    const key = k === 'power' ? 'value' : k;
+    for (const v of [4, 5]) assert(grp(7, { [k]: v }).groups[key] === G[hi], `${k} ${v} -> ${G[hi]}`);
+    for (const v of [1, 2]) assert(grp(4, { [k]: v }).groups[key] === G[lo], `${k} ${v} -> ${G[lo]}`);
+    for (const v of [3, null]) assert(grp(4, { [k]: v }).groups[key] === 'heart', `${k} ${v} keeps the lineup group`);
+  }
+  x = grp(1, { contact: 1, eye: 5 });
+  const qq = [B.groups.ratio[G.eye_high][0], B.groups.ratio[G.eye_high][1], ...B.groups.ratio[G.contact_low].slice(2)];
+  assert(x.rho_h.every((v, i) => v === qq[i]), 'ball and hbp from the eye group, the other four from the contact group');
+  // on deck: his slot sets his group, power moves it; it changes the Dpa lookup and nothing else
+  assert(grp(4, {}, { lineup_slot: 9, opp_grades: { contact: null, power: null, eye: null } }).groups.on_deck === 'bottom', 'on deck slot 9');
+  assert(grp(4, {}, { lineup_slot: 9, opp_grades: { contact: 5, power: 5, eye: 5 } }).groups.on_deck === G.power_high, 'on deck power 5');
+  assert(grp(4, {}, null).groups.on_deck === 'any', 'no on-deck hitter -> any');
+  const H = hand(B);
+  for (const c of [{ balls: 1, strikes: 1 }, { balls: 3, strikes: 2 }]) {
+    const mk = (od) => { const s = sit({ count: c, outs: 1, bases: { first: false, second: true, third: false }, inning: 5, score_diff: 0 }); s.hitter.lineup_slot = 4; s.on_deck = { lineup_slot: od, opp_grades: { contact: null, power: null, eye: null } }; return E.explain(s, B, 'Fastball', 'strike'); };
+    const a = mk(9), b2 = mk(3);
+    assert(JSON.stringify(a.chances) === JSON.stringify(b2.chances), 'on-deck group changed the chances');
+    for (const o of ['foul', 'inplay']) assert(a.after[o] === b2.after[o], `on-deck group changed the worth after ${o}`);
+    assert(Math.abs(a.after.hbp - H.we(B.runs.Dpa['1|110|bottom'], 5, 'top', 0)) < 1e-15 && Math.abs(b2.after.hbp - H.we(B.runs.Dpa['1|110|heart'], 5, 'top', 0)) < 1e-15, 'hbp does not use Dpa with the on-deck group');
+    if (c.balls === 3) {
+      assert(Math.abs(a.after.ball - H.we(B.runs.Dpa['1|110|bottom'], 5, 'top', 0)) < 1e-15 && Math.abs(b2.after.ball - H.we(B.runs.Dpa['1|110|heart'], 5, 'top', 0)) < 1e-15, 'walk does not use Dpa with the on-deck group');
+      assert(Math.abs(a.after.called - H.we(B.runs.Dpa['2|010|bottom'], 5, 'top', 0)) < 1e-15, 'strike three does not use Dpa with the on-deck group');
+    } else {
+      assert(a.after.ball === b2.after.ball && a.after.called === b2.after.called, 'on-deck group changed a ball or strike inside the at-bat');
+    }
+  }
+  // REPORT: first base open, a heart hitter up: what a walk costs with a bottom versus a heart hitter on deck
+  for (const od of [9, 4]) {
+    const s = sit({ count: { balls: 3, strikes: 1 }, outs: 1, bases: { first: false, second: true, third: false }, inning: 6, we_are_home: true, score_diff: 0 });
+    s.hitter.lineup_slot = 4;
+    s.on_deck = { lineup_slot: od, opp_grades: { contact: null, power: null, eye: null } };
+    const e = E.explain(s, B, 'Fastball', 'strike');
+    report(`walk cost, heart hitter up, 3-1, 1 out, runner on 2nd, tie, 6th, ${od === 9 ? 'bottom (9-hole)' : 'heart (4-hole)'} on deck: ` +
+      `${(100 * (e.win_chance_now - e.after.ball)).toFixed(2)} points of winning chance (${(e.win_chance_now * 100).toFixed(2)}% -> ${(e.after.ball * 100).toFixed(2)}%)`);
+  }
+  return 'lineup groups, grades, null spot, on deck';
+});
+
+console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
+process.exitCode = failures === 0 ? 0 : 1;

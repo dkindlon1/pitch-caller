@@ -1,0 +1,19 @@
+FAIL 1 hard rules never broken (20,000 random situations): app/engine_v14.js does not exist
+FAIL 2 the draw replays from the log (2,000 situations): app/engine_v14.js does not exist
+FAIL 3 Drew's repeat check: 1,000 draws for 20 situations: app/engine_v14.js does not exist
+FAIL 4 weights fall in a straight line to 0 at 0.010 x L: app/engine_v14.js does not exist
+FAIL 5 coach choices act before the values: app/engine_v14.js does not exist
+FAIL 6 manual entry builds on like an engine pitch: app/engine_v14.js does not exist
+FAIL 7 pieces 2 and 4 match the contract formulas (hand-worked): app/engine_v14.js does not exist
+FAIL 8 chances match job 1's own code (fixtures from v14/bundle/fixtures_job3.py): app/engine_v14.js does not exist
+FAIL 9 grades are the starting point: app/engine_v14.js does not exist
+FAIL 10 winning chance is worked out as written: app/engine_v14.js does not exist
+FAIL 11 spot: app/engine_v14.js does not exist
+FAIL 12 no hidden inputs: app/engine_v14.js does not exist
+FAIL 13 speed (2,000 calls, 6 pitches, 120-pitch log): app/engine_v14.js does not exist
+FAIL 14 reason lines: app/engine_v14.js does not exist
+FAIL 15 bundle checks on load: app/engine_v14.js does not exist
+FAIL 16 value pieces: chase in-play adjustment and wild-pitch cost: app/engine_v14.js does not exist
+FAIL 17 the game changes the call only through the numbers (REPORT + code search): app/engine_v14.js does not exist
+FAIL 18 batting groups: app/engine_v14.js does not exist
+18 FAILED
