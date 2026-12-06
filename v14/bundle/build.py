@@ -106,17 +106,21 @@ def task_b12(_=None):
 
 # ============================================================================================ B3 grade slopes
 # Drew, Dec 5 (night): no cutoff. Every pitcher-season with at least one pitch of the kind. Ratio O/E (not its log).
-# spread = E-weighted variance of O/E around its E-weighted mean, minus the E-weighted mean of 1/E; floor 0.
+# spread = E-weighted variance of O/E around its E-weighted mean, minus the E-weighted mean of (1 - p)/E; floor 0.
 # g = half the square root of the spread. REPORT_job2.md section 0c.
-def _spread(O, E):
+# Job 3, Part 0 (prompt v4): the noise of O/E for a count limited by the pitches thrown is (1 - p)/E, p = the base
+# table's chance of that outcome for his pitches, E-weighted (sum p^2 / sum p). Was 1/E. Nothing else changed.
+def _spread(O, E, P2):
     O = np.asarray(O, float)
     E = np.asarray(E, float)
+    P2 = np.asarray(P2, float)
     assert (E > 0).all()
     r = O / E
     W = E.sum()
     m = float((E * r).sum() / W)
     wvar = float((E * (r - m) ** 2).sum() / W)
-    noise = float((E * (1.0 / E)).sum() / W)
+    pbar = P2 / E                                   # his E-weighted average p
+    noise = float((E * ((1.0 - pbar) / E)).sum() / W)
     real = wvar - noise
     return dict(pitcher_seasons=int(len(O)), O=float(O.sum()), E=float(W), weighted_mean_OE=m, weighted_var_OE=wvar,
                 mean_noise=noise, spread=max(real, 0.0), spread_unfloored=real, floor_hit=bool(real < 0),
@@ -134,6 +138,7 @@ def task_b3(_=None):
     for o, oname in ((J.BALL, "ball"), (J.WHIFF, "whiff")):
         base[f"O_{oname}"] = (y == o).astype(float)
         base[f"E_{oname}"] = P[:, o]
+        base[f"P2_{oname}"] = P[:, o] ** 2
     known = base[base["pid"] != 0]
     for label, sel in [(KINDS[t - 1], known["t6"] == t) for t in (1, 2, 3, 4)] + [("all kinds", known["t6"] >= 0)]:
         g = known[sel].groupby(["season", "pid"])
@@ -143,12 +148,20 @@ def task_b3(_=None):
                    pitches_per_pitcher_season=dict(median=float(n.median()), mean=float(n.mean()),
                                                    share_under_10=float((n < 10).mean())))
         for oname in ("ball", "whiff"):
-            res[oname] = _spread(agg[f"O_{oname}"].to_numpy(), agg[f"E_{oname}"].to_numpy())
+            res[oname] = _spread(agg[f"O_{oname}"].to_numpy(), agg[f"E_{oname}"].to_numpy(), agg[f"P2_{oname}"].to_numpy())
         out["kinds"][label] = res
     g_ball = {KINDS[t - 1]: out["kinds"][KINDS[t - 1]]["ball"]["g"] for t in (1, 2, 3, 4)}
     g_miss = {KINDS[t - 1]: out["kinds"][KINDS[t - 1]]["whiff"]["g"] for t in (1, 2, 3, 4)}
     g_ball["other"] = out["kinds"]["all kinds"]["ball"]["g"]
     g_miss["other"] = out["kinds"]["all kinds"]["whiff"]["g"]
+    # Job 3, Part 0: a kind whose spread is still 0 after the fix uses the all-kinds value for that measure (as "other")
+    out["uses_all_kinds"] = []
+    for gd, oname in ((g_ball, "ball"), (g_miss, "whiff")):
+        for t in (1, 2, 3, 4):
+            kn = KINDS[t - 1]
+            if out["kinds"][kn][oname]["spread"] == 0.0:
+                gd[kn] = out["kinds"]["all kinds"][oname]["g"]
+                out["uses_all_kinds"].append(f"{oname}:{kn}")
     out["g_ball"], out["g_miss"] = g_ball, g_miss
     t6 = d["t6"].to_numpy()
     for t in (1, 2, 3, 4, 5):
@@ -375,6 +388,11 @@ def task_b4(_=None):
                     npa, nh = 0, 0
                     Dinplay[f"{o}|{b}|{g}"] = np.asarray(ra)
                 sizes_ip[f"{o}|{b}|{g}"] = dict(pa=npa, halves=nh)
+    # Job 3, Part 0 (contract 2.1a rev 8): share of balls in play that went for extra bases, by batting group (same
+    # in-play set as Dinplay: hs_pa in_play = 1, bunts left out, 2022-2023)
+    xbh = I["result"].isin(["2B", "3B", "HR"])
+    res["xbh_share"] = {g: dict(share=float(xbh[I["grp"] == g].mean()), bip=int((I["grp"] == g).sum()),
+                                xbh=int(xbh[I["grp"] == g].sum())) for g in ("top", "heart", "bottom")}
     hr = I["result"] == "HR"
     res["check_hr_last_pitch_runs_ge_1"] = float((I["r"][hr] >= 1).mean()) if hr.any() else None
 
@@ -431,7 +449,7 @@ def task_b4(_=None):
 
 # ============================================================================================ B4b batting groups
 def task_b4b(arg):
-    A, Dinplay, ip_state_n = arg
+    A, Dinplay, ip_state_n, xbh_share = arg
     A = np.asarray(A)
     parts = [pd.read_parquet(os.path.join(CACHE, f"hs_{s}.parquet"), columns=["season", "game_id", "pa", "ci", "kind", "y"])
              for s in (2022, 2023)]
@@ -465,8 +483,9 @@ def task_b4b(arg):
     power["any"] = sum(ip_state_n[f"{o}|{b}"] / tot * dist_mean(Dinplay[f"{o}|{b}|any"]) for o in range(3) for b in BASES)
     names = dict(contact_high=min(three, key=lambda g: wh[g]), contact_low=max(three, key=lambda g: wh[g]),
                  eye_high=max(three, key=lambda g: bl[g]), eye_low=min(three, key=lambda g: bl[g]),
-                 power_high=max(three, key=lambda g: power[g]), power_low=min(three, key=lambda g: power[g]))
-    return dict(ratio=ratio, names=names, sizes=sizes, power_runs=power, rows=int(len(c)))
+                 power_high=max(three, key=lambda g: xbh_share[g]["share"]),       # contract 2.1a rev 8: extra bases
+                 power_low=min(three, key=lambda g: xbh_share[g]["share"]))
+    return dict(ratio=ratio, names=names, sizes=sizes, power_runs=power, xbh_share=xbh_share, rows=int(len(c)))
 
 
 # ============================================================================================ Single-A loader
@@ -766,7 +785,7 @@ def main(serial=False):
         json.dump(dict(B1B2={k: v for k, v in R["B1B2"].items() if k != "pid_ids"}), open(os.path.join(PARTS, "B_stopped.json"), "w"),
                   indent=1)
         raise SystemExit("B2 STOP RULE: " + "; ".join(why))
-    arg = (R["B1B2"]["A"], R["B4"]["tables"]["Dinplay"], R["B4"]["ip_state_pas"])
+    arg = (R["B1B2"]["A"], R["B4"]["tables"]["Dinplay"], R["B4"]["ip_state_pas"], R["B4"]["xbh_share"])
     R["B4b"] = task_b4b(arg) if serial else pool_map(task_b4b, [arg], workers=1)[0]
     b = assemble(R["B1B2"], R["B3"], R["B4"], R["B4b"], R["B5B6"], R["B7"], commit)
     ids = set(str(x) for x in R["B1B2"]["pid_ids"]) | set(R["B4"]["ids"]) | set(R["B5B6"]["ids"])
