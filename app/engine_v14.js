@@ -1,0 +1,832 @@
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 8). One file for the browser and Node.
+// It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
+// Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
+// counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
+//
+//   const B = load_bundle(text)                     // checks the outcome order and the hash; refuses otherwise
+//   call_v14(situation, B, seed, coach) -> result   // contract section 6
+//   summarize_history(pitches, B)       -> summary  // contract 2.3
+//   explain(situation, B, pitch_name, intent)       // the worked numbers of one call (for tests and the detail view)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.EngineV14 = factory();
+}(this, function () {
+'use strict';
+// ---- engine body start
+
+var VERSION = '1.4.0';
+var CODE_VERSION = 'engine_v14 job3 (contract rev 8)';
+var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
+var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
+var CHASE = { chase_up: true, chase_down: true, chase_away: true };
+var ZONE_SPOTS = { up: true, down: true, 'in': true, away: true, up_in: true, up_away: true, down_in: true, down_away: true };
+var HS_KIND = { FB: 'Fastball', SI: 'Fastball', FC: 'Fastball', SL: 'Slider', CB: 'Curveball', CH: 'Change-Up' };   // 3.1
+var RESULTS = { ball: 0, hbp: 1, called: 2, whiff: 3, foul: 4, inplay: 5 };
+var STRIKE_RESULTS = { called: true, whiff: true, foul: true, inplay: true };   // 3.2 step 3: strike = called, whiff, foul, inplay
+var STRIKE_ONLY = { '2-0': true, '3-0': true, '3-1': true };                  // hard rule 2 (Drew)
+var NO_CHASE = { '3-0': true, '3-1': true };                                 // hard rule 1 (Drew)
+var CLIP_LO = 1e-12, CLIP_HI = 1 - 1e-9;                                     // 3.2 step 3 (job 1's `shifted`)
+var TWO32 = 4294967296;                                                      // 4.2 step 5 and 2.4
+var VERIFIED = new WeakSet();
+
+function fail(msg) { throw new Error('engine_v14: ' + msg); }
+function is_int(x) { return typeof x === 'number' && Number.isInteger(x); }
+function is_bool(x) { return x === true || x === false; }
+
+// =================================================================================================== the bundle
+// SHA-256 (FIPS 180-4) of an ASCII string, so the engine can check the bundle's hash without any outside module.
+var SHA_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+var SHA_H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+function sha256_ascii(str) {
+  var n = str.length, i, j, t;
+  var total = (((n + 9) + 63) >> 6) << 6;
+  var buf = new Uint8Array(total);
+  for (i = 0; i < n; i++) {
+    var c = str.charCodeAt(i);
+    if (c > 127) fail('canonical bundle text is not ASCII');
+    buf[i] = c;
+  }
+  buf[n] = 0x80;
+  var bits = n * 8, hi = Math.floor(bits / TWO32), lo = bits >>> 0;
+  buf[total - 8] = hi >>> 24; buf[total - 7] = (hi >>> 16) & 255; buf[total - 6] = (hi >>> 8) & 255; buf[total - 5] = hi & 255;
+  buf[total - 4] = lo >>> 24; buf[total - 3] = (lo >>> 16) & 255; buf[total - 2] = (lo >>> 8) & 255; buf[total - 1] = lo & 255;
+  var H = SHA_H0.slice();
+  var W = new Int32Array(64);
+  var rotr = function (x, k) { return (x >>> k) | (x << (32 - k)); };
+  for (j = 0; j < total; j += 64) {
+    for (t = 0; t < 16; t++) W[t] = (buf[j + 4 * t] << 24) | (buf[j + 4 * t + 1] << 16) | (buf[j + 4 * t + 2] << 8) | buf[j + 4 * t + 3];
+    for (t = 16; t < 64; t++) {
+      var x15 = W[t - 15], x2 = W[t - 2];
+      var s0 = rotr(x15, 7) ^ rotr(x15, 18) ^ (x15 >>> 3);
+      var s1 = rotr(x2, 17) ^ rotr(x2, 19) ^ (x2 >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+    }
+    var a = H[0], b = H[1], c2 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (t = 0; t < 64; t++) {
+      var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      var ch = (e & f) ^ (~e & g);
+      var t1 = (h + S1 + ch + SHA_K[t] + W[t]) | 0;
+      var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      var mj = (a & b) ^ (a & c2) ^ (b & c2);
+      var t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c2; c2 = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c2) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  var out = '';
+  for (i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+  return out;
+}
+
+// The bundle's hash is SHA-256 of Python's canonical JSON (sorted keys, no spaces, ASCII escapes, numbers as written).
+// JavaScript loses the difference between 5 and 5.0, so the canonical text is rebuilt from the file's own text:
+// numbers keep their exact characters.
+function raw_parse(text) {
+  var i = 0, n = text.length;
+  var num = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y;
+  function ws() { while (i < n) { var c = text.charCodeAt(i); if (c === 32 || c === 9 || c === 10 || c === 13) i++; else break; } }
+  function str() {
+    var start = i; i++;
+    while (i < n && text[i] !== '"') { if (text[i] === '\\') i++; i++; }
+    if (i >= n) fail('bundle text: unterminated string');
+    i++;
+    return JSON.parse(text.slice(start, i));
+  }
+  function val() {
+    ws();
+    var c = text[i];
+    if (c === '{') {
+      i++; var keys = [], map = Object.create(null);
+      ws();
+      if (text[i] === '}') { i++; return { t: 'o', keys: keys, map: map }; }
+      for (;;) {
+        ws(); if (text[i] !== '"') fail('bundle text: expected a key');
+        var k = str(); ws();
+        if (text[i] !== ':') fail('bundle text: expected ":"');
+        i++;
+        var v = val();
+        if (!(k in map)) keys.push(k);
+        map[k] = v; ws();
+        if (text[i] === ',') { i++; continue; }
+        if (text[i] === '}') { i++; break; }
+        fail('bundle text: expected "," or "}"');
+      }
+      return { t: 'o', keys: keys, map: map };
+    }
+    if (c === '[') {
+      i++; var arr = [];
+      ws();
+      if (text[i] === ']') { i++; return { t: 'a', v: arr }; }
+      for (;;) {
+        arr.push(val()); ws();
+        if (text[i] === ',') { i++; continue; }
+        if (text[i] === ']') { i++; break; }
+        fail('bundle text: expected "," or "]"');
+      }
+      return { t: 'a', v: arr };
+    }
+    if (c === '"') return { t: 's', v: str() };
+    if (text.startsWith('true', i)) { i += 4; return { t: 'l', v: 'true' }; }
+    if (text.startsWith('false', i)) { i += 5; return { t: 'l', v: 'false' }; }
+    if (text.startsWith('null', i)) { i += 4; return { t: 'l', v: 'null' }; }
+    num.lastIndex = i;
+    var m = num.exec(text);
+    if (!m) fail('bundle text: unexpected character at ' + i);
+    i += m[0].length;
+    return { t: 'n', v: m[0] };
+  }
+  var root = val(); ws();
+  if (i !== n) fail('bundle text: extra characters after the data');
+  return root;
+}
+
+function py_str(s) {
+  var out = '"';
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i), ch = s[i];
+    if (ch === '"') out += '\\"';
+    else if (ch === '\\') out += '\\\\';
+    else if (c >= 32 && c <= 126) out += ch;
+    else if (ch === '\n') out += '\\n';
+    else if (ch === '\r') out += '\\r';
+    else if (ch === '\t') out += '\\t';
+    else if (ch === '\b') out += '\\b';
+    else if (ch === '\f') out += '\\f';
+    else out += '\\u' + ('0000' + c.toString(16)).slice(-4);
+  }
+  return out + '"';
+}
+
+function canonical(node, skipKey) {
+  if (node.t === 'n' || node.t === 'l') return node.v;
+  if (node.t === 's') return py_str(node.v);
+  if (node.t === 'a') return '[' + node.v.map(function (x) { return canonical(x); }).join(',') + ']';
+  var keys = node.keys.filter(function (k) { return k !== skipKey; }).sort();
+  return '{' + keys.map(function (k) { return py_str(k) + ':' + canonical(node.map[k]); }).join(',') + '}';
+}
+
+function deep_freeze(o) {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    Object.keys(o).forEach(function (k) { deep_freeze(o[k]); });
+  }
+  return o;
+}
+
+function check_outcomes(b) {
+  if (!b || !Array.isArray(b.outcomes) || b.outcomes.join(',') !== OUTCOMES.join(',')) {
+    fail('bundle refused: its outcomes must be ' + OUTCOMES.join(', ') + ' in that order');
+  }
+}
+
+function load_bundle(text) {
+  if (typeof text !== 'string') fail('load_bundle needs the bundle file as text (the hash is checked on its text)');
+  var obj = JSON.parse(text);
+  check_outcomes(obj);
+  var tree = raw_parse(text);
+  var got = sha256_ascii(canonical(tree, 'hash'));
+  if (got !== obj.hash) fail('bundle refused: its hash does not match its contents (stored ' + obj.hash + ', computed ' + got + ')');
+  if (obj.win.innings !== 7 || obj.win.extras_runner !== false) fail('bundle refused: only 7-inning games with plain extra innings are supported');
+  deep_freeze(obj);
+  VERIFIED.add(obj);
+  return obj;
+}
+
+function check_bundle(b) {
+  if (!b || typeof b !== 'object' || !VERIFIED.has(b)) fail('bundle not loaded with load_bundle (its hash was not checked)');
+  check_outcomes(b);
+}
+
+// =================================================================================================== 2. inputs
+function check_grades5(g, who) {
+  if (g === undefined || g === null) return { contact: null, power: null, eye: null };
+  if (typeof g !== 'object') fail(who + ' opp_grades must be an object');
+  var out = {};
+  ['contact', 'power', 'eye'].forEach(function (k) {
+    var v = g[k];
+    if (v === undefined || v === null) out[k] = null;
+    else if (is_int(v) && v >= 1 && v <= 5) out[k] = v;
+    else fail(who + ' grade ' + k + ' must be 1-5 or blank, got ' + v);
+  });
+  return out;
+}
+
+function check_slot(v, who) {
+  if (v === undefined || v === null) return null;
+  if (!is_int(v) || v < 1 || v > 20) fail(who + ' lineup_slot must be 1-20 or blank, got ' + v);
+  return v;
+}
+
+function check_summary(h, b, who) {
+  if (h === undefined || h === null) return null;
+  if (typeof h !== 'object') fail(who + ' history must be a summary or blank');
+  if (h.bundle_hash !== b.hash) fail(who + ' history summary was made with another bundle (hash ' + h.bundle_hash + '); recompute it with summarize_history');
+  var one = function (x, where) {
+    if (!x || typeof x !== 'object' || typeof x.n !== 'number' || !(x.n >= 0) || !Array.isArray(x.O) || !Array.isArray(x.E) || x.O.length !== 6 || x.E.length !== 6) {
+      fail(who + ' history ' + where + ' must be { n, O: [6], E: [6] }');
+    }
+    for (var o = 0; o < 6; o++) {
+      if (!(x.O[o] >= 0) || !(x.E[o] >= 0) || !isFinite(x.O[o]) || !isFinite(x.E[o])) fail(who + ' history ' + where + ': O and E must be numbers >= 0');
+      if (x.n > 0 && !(x.E[o] > 0)) fail(who + ' history ' + where + ': E must be above 0 when n > 0');
+    }
+  };
+  if (h.all !== undefined && h.all !== null) one(h.all, 'all');
+  var bk = h.by_kind || {};
+  Object.keys(bk).forEach(function (k) {
+    if (b.kinds.indexOf(k) < 0) fail(who + ' history has an unknown kind ' + k);
+    one(bk[k], k);
+  });
+  return h;
+}
+
+// Input checks (contract 2.1), including a game that is already over.
+function validate_situation(s, b) {
+  if (!s || typeof s !== 'object') fail('situation missing');
+  var c = s.count;
+  if (!c || !is_int(c.balls) || !is_int(c.strikes) || c.balls < 0 || c.balls > 3 || c.strikes < 0 || c.strikes > 2) fail('impossible count');
+  if (!is_int(s.outs) || s.outs < 0 || s.outs > 2) fail('impossible outs');
+  var bs = s.bases;
+  if (!bs || !is_bool(bs.first) || !is_bool(bs.second) || !is_bool(bs.third)) fail('impossible bases (first, second, third must be true or false)');
+  if (!is_int(s.inning) || s.inning < 1) fail('impossible inning');
+  if (!is_bool(s.we_are_home)) fail('we_are_home must be true or false');
+  if (!is_int(s.score_diff)) fail('impossible score (score_diff must be a whole number)');
+  // the game is over: the home team leads in the bottom of the 7th or later (we are away), or after the 7th (we are home)
+  if ((!s.we_are_home && s.inning >= b.win.innings && s.score_diff < 0) || (s.we_are_home && s.inning > b.win.innings && s.score_diff > 0)) {
+    fail('the game is already over (home team leading in the ' + (s.we_are_home ? 'top' : 'bottom') + ' of inning ' + s.inning + ')');
+  }
+  var hi = s.hitter;
+  if (!hi || typeof hi !== 'object') fail('hitter missing');
+  if (typeof hi.id !== 'string' || hi.id === '') fail('hitter id missing (ids are never null; use a per-game id such as "slot-3")');
+  if (['L', 'R', 'S'].indexOf(hi.hand) < 0) fail('hitter hand must be L, R or S');
+  check_slot(hi.lineup_slot, 'hitter');
+  check_grades5(hi.opp_grades, 'hitter');
+  check_summary(hi.history, b, 'hitter');
+  if (hi.taps !== undefined && hi.taps !== null) {
+    ['late_fastball', 'out_front_offspeed', 'crowds_plate'].forEach(function (k) {
+      if (hi.taps[k] !== undefined && !is_bool(hi.taps[k])) fail('tap ' + k + ' must be true or false');
+    });
+  }
+  if (s.on_deck !== undefined && s.on_deck !== null) {
+    if (typeof s.on_deck !== 'object') fail('on_deck must be an object or blank');
+    check_slot(s.on_deck.lineup_slot, 'on-deck hitter');
+    check_grades5(s.on_deck.opp_grades, 'on-deck hitter');
+  }
+  var p = s.pitcher;
+  if (!p || typeof p !== 'object') fail('pitcher missing');
+  if (typeof p.id !== 'string' || p.id === '') fail('pitcher id missing (ids are never null)');
+  if (['L', 'R'].indexOf(p.hand) < 0) fail('pitcher hand must be L or R');
+  if (!Array.isArray(p.arsenal) || p.arsenal.length === 0) fail('arsenal is empty');
+  var names = {};
+  p.arsenal.forEach(function (a) {
+    if (!a || typeof a.name !== 'string' || a.name === '') fail('every arsenal pitch needs a name');
+    if (names[a.name]) fail('two arsenal pitches share the name ' + a.name);
+    names[a.name] = true;
+    if (!HS_KIND.hasOwnProperty(a.kind)) fail('unknown kind ' + a.kind + ' for ' + a.name + ' (FB, SI, FC, SL, CB or CH)');
+    ['strike_grade', 'confidence_grade'].forEach(function (k) {
+      var v = a[k];
+      if (v !== undefined && v !== null && !(typeof v === 'number' && v >= 1 && v <= 10)) fail(k + ' of ' + a.name + ' must be 1-10 or blank');
+    });
+  });
+  check_summary(p.history, b, 'pitcher');
+  if (!Array.isArray(s.game_log)) fail('game_log must be a list (empty at the first pitch)');
+  s.game_log.forEach(function (e, i) {
+    if (!e || typeof e.pitcher_id !== 'string' || e.pitcher_id === '' || typeof e.hitter_id !== 'string' || e.hitter_id === '') fail('game_log ' + i + ': ids missing');
+    if (!HS_KIND.hasOwnProperty(e.kind)) fail('game_log ' + i + ': unknown kind ' + e.kind);
+    if (!RESULTS.hasOwnProperty(e.result)) fail('game_log ' + i + ': unknown result ' + e.result);
+    if (e.source !== 'engine' && e.source !== 'manual') fail('game_log ' + i + ': source must be engine or manual');
+    if (e.shaken_off !== undefined && e.shaken_off !== null && !Array.isArray(e.shaken_off)) fail('game_log ' + i + ': shaken_off must be a list');
+    if (e.pitcher_id === p.id) (e.shaken_off || []).forEach(function (nm) { if (!names[nm]) fail('game_log ' + i + ': shake-off of ' + nm + ', which is not in the arsenal'); });
+  });
+  var so = s.shaken_off_now;
+  if (so !== undefined && so !== null) {
+    if (!Array.isArray(so)) fail('shaken_off_now must be a list');
+    so.forEach(function (nm) { if (!names[nm]) fail('shaken_off_now names ' + nm + ', which is not in the arsenal'); });
+  }
+}
+
+function validate_coach(coach, s) {
+  var c = coach || {};
+  var names = {};
+  s.pitcher.arsenal.forEach(function (a) { names[a.name] = true; });
+  var pa = c.pitch_around === undefined ? false : c.pitch_around;
+  if (!is_bool(pa)) fail('coach pitch_around must be true or false');
+  var off = c.off_today === undefined || c.off_today === null ? [] : c.off_today;
+  if (!Array.isArray(off)) fail('coach off_today must be a list');
+  off.forEach(function (nm) { if (!names[nm]) fail('off_today names ' + nm + ', which is not in the arsenal'); });
+  var spot = c.spot === undefined ? null : c.spot;
+  if (spot !== null && !ZONE_SPOTS[spot] && !CHASE[spot]) fail('unknown coach spot ' + spot);
+  return { pitch_around: pa, off_today: off, spot: spot };
+}
+
+function check_seed(seed) {
+  if (!is_int(seed) || seed < 0 || seed > TWO32 - 1) fail('seed missing: the app must pass a whole number from 0 to 4,294,967,295 and log it');
+}
+
+// =================================================================================================== 2.1a groups
+function slot_group(slot, b) {
+  if (slot === null || slot === undefined) return 'any';
+  var g = b.settings.slot_groups;
+  if (g.top.indexOf(slot) >= 0) return 'top';
+  if (g.heart.indexOf(slot) >= 0) return 'heart';
+  if (slot >= parseInt(String(g.bottom), 10)) return 'bottom';
+  return 'any';
+}
+
+function moved(lineup, grade, high, low) {
+  if (grade === 4 || grade === 5) return high;
+  if (grade === 1 || grade === 2) return low;
+  return lineup;                                                              // 3 or blank = not graded
+}
+
+function hitter_groups(s, b) {
+  var G = b.groups;
+  var hg = check_grades5(s.hitter.opp_grades, 'hitter');
+  var lineup = slot_group(check_slot(s.hitter.lineup_slot, 'hitter'), b);
+  var out = {
+    lineup: lineup,
+    contact: moved(lineup, hg.contact, G.contact_high, G.contact_low),
+    eye: moved(lineup, hg.eye, G.eye_high, G.eye_low),
+    value: moved(lineup, hg.power, G.power_high, G.power_low),
+    on_deck: 'any',
+  };
+  if (s.on_deck) {
+    var og = check_grades5(s.on_deck.opp_grades, 'on-deck hitter');
+    out.on_deck = moved(slot_group(check_slot(s.on_deck.lineup_slot, 'on-deck hitter'), b), og.power, G.power_high, G.power_low);
+  }
+  return out;
+}
+
+// =================================================================================================== 2.3 history
+function summarize_history(pitches, b) {
+  check_bundle(b);
+  if (!Array.isArray(pitches)) fail('summarize_history needs a list of pitches');
+  var z = function () { return { n: 0, O: [0, 0, 0, 0, 0, 0], E: [0, 0, 0, 0, 0, 0] }; };
+  var out = { by_kind: {}, all: z(), bundle_hash: b.hash };
+  pitches.forEach(function (p, i) {
+    if (!p || !HS_KIND.hasOwnProperty(p.kind)) fail('history pitch ' + i + ': unknown kind ' + (p && p.kind));
+    var c = p.count;
+    if (!c || !is_int(c.balls) || !is_int(c.strikes) || c.balls < 0 || c.balls > 3 || c.strikes < 0 || c.strikes > 2) fail('history pitch ' + i + ': impossible count');
+    if (!RESULTS.hasOwnProperty(p.result)) fail('history pitch ' + i + ': unknown result ' + p.result);
+    var t = HS_KIND[p.kind];
+    var A = b.base[c.balls + '-' + c.strikes][t];
+    var k = out.by_kind[t] || (out.by_kind[t] = z());
+    [k, out.all].forEach(function (x) {
+      x.n += 1;
+      x.O[RESULTS[p.result]] += 1;
+      for (var o = 0; o < 6; o++) x.E[o] += A[o];
+    });
+  });
+  return out;
+}
+
+// =================================================================================================== 3.2 chances
+function logit(p) { return Math.log(p / (1 - p)); }
+
+// Piece 2 inputs (this pitcher, this game, by HS kind) with shake-offs, and piece 4 (kinds this hitter missed today).
+function piece_inputs(s, b) {
+  var arsenalKind = {};
+  s.pitcher.arsenal.forEach(function (a) { arsenalKind[a.name] = HS_KIND[a.kind]; });
+  var today = {}, thrown = {};
+  b.kinds.forEach(function (k) { today[k] = { s: 0, n: 0 }; thrown[k] = { s: 0, n: 0 }; });
+  var mine = [];
+  s.game_log.forEach(function (e, i) { if (e.pitcher_id === s.pitcher.id) mine.push(i); });
+  var keep = b.settings.shake_off_pitches;
+  mine.forEach(function (idx, j) {
+    var e = s.game_log[idx];
+    var t = HS_KIND[e.kind];
+    today[t].n += 1; thrown[t].n += 1;
+    if (STRIKE_RESULTS[e.result]) { today[t].s += 1; thrown[t].s += 1; }
+    // a shake-off before this pitch stays in n while fewer than `keep` of his pitches have been thrown since it
+    var since = mine.length - j;
+    if (since < keep) (e.shaken_off || []).forEach(function (nm) { today[arsenalKind[nm]].n += 1; });
+  });
+  (s.shaken_off_now || []).forEach(function (nm) { today[arsenalKind[nm]].n += 1; });
+  var missed = {};
+  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && e.result === 'whiff') missed[HS_KIND[e.kind]] = true; });
+  return { today: today, thrown: thrown, missed: missed };
+}
+
+function grade_start(a, t, b) {                                               // 3.3
+  var r = [1, 1, 1, 1, 1, 1];
+  var c = b.grades.center;
+  if (a.strike_grade !== null && a.strike_grade !== undefined) r[0] = Math.exp(-b.grades.g_ball[t] * (a.strike_grade - c));
+  if (a.confidence_grade !== null && a.confidence_grade !== undefined) r[3] = Math.exp(b.grades.g_miss[t] * (a.confidence_grade - c));
+  return r;
+}
+
+function pull(start, h, k) {                                                  // rho = r + w (O/E - r), w = n / (n + k)
+  var rho = start.slice();
+  if (h && h.n > 0) {
+    for (var o = 0; o < 6; o++) {
+      var w = h.n / (h.n + k[o]);
+      rho[o] = start[o] + w * (h.O[o] / h.E[o] - start[o]);
+    }
+  }
+  return rho;
+}
+
+function rescale(v) {
+  var t = v[0] + v[1] + v[2] + v[3] + v[4] + v[5];
+  return [v[0] / t, v[1] / t, v[2] / t, v[3] / t, v[4] / t, v[5] / t];
+}
+
+// Steps 1-3 for one arsenal pitch: base, pull toward this pitcher and hitter, pieces 2 and 4. Intent comes later.
+function pitch_chances(a, s, b, groups, pin) {
+  var t = HS_KIND[a.kind];
+  var cnt = s.count.balls + '-' + s.count.strikes;
+  var A = b.base[cnt][t];
+  var r = grade_start(a, t, b);
+  var ph = s.pitcher.history && s.pitcher.history.by_kind ? s.pitcher.history.by_kind[t] : null;
+  var rho_p = pull(r, ph, b.k);
+  var qc = b.groups.ratio[groups.contact], qe = b.groups.ratio[groups.eye];
+  var q = [qe[0], qe[1], qc[2], qc[3], qc[4], qc[5]];
+  var hh = s.hitter.history ? s.hitter.history.all : null;
+  var rho_h = pull(q, hh, b.k);
+  var raw = [];
+  for (var o = 0; o < 6; o++) raw.push(A[o] * rho_p[o] * rho_h[o]);
+  var pulled = rescale(raw);
+  var td = pin.today[t];
+  var m = b.strike_rate[t], L4 = b.settings.today_pseudo;
+  var x2 = td.n > 0 ? logit((td.s + L4 * m) / (td.n + L4)) - logit(m) : 0;
+  var x4 = pin.missed[t] ? 1 : 0;
+  var Q = pulled.slice();
+  var shifts = [[0, 0 + b.pieces.p2_ball * x2], [3, 0 + b.pieces.p4_whiff * x4]];
+  for (var j = 0; j < 2; j++) {
+    var oo = shifts[j][0];
+    var p = Math.min(Math.max(pulled[oo], CLIP_LO), CLIP_HI);
+    Q[oo] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + shifts[j][1])));
+  }
+  return { kind: t, base: A.slice(), rho_p: rho_p, rho_h: rho_h, pulled: pulled, x2: x2, x4: x4,
+    today: { strikes: td.s, pitches: td.n }, pre: rescale(Q) };
+}
+
+function intent_chances(pc, intent, cnt, b) {                                 // step 4
+  if (intent === 'strike') return pc.pre;
+  var ratio = b.chase[pc.kind][intent][b.count_groups[cnt]];
+  var v = [];
+  for (var o = 0; o < 6; o++) v.push(pc.pre[o] * ratio[o]);
+  return rescale(v);
+}
+
+// =================================================================================================== 3.4 value
+// The win formula's inputs: which half we pitch, which inning row, our lead. The only place score and inning are read
+// (besides the input checks and the reason-line words).
+function win_context(s, b) {
+  var inn = Math.min(s.inning, 13);
+  var half = s.we_are_home ? 'top' : 'bottom';
+  var W = [];
+  for (var m = -15; m <= 15; m++) W.push(b.win.E[inn + '|' + half + '|' + m]);
+  return { W: W, lead: s.score_diff };
+}
+
+function win_at(ctx, m) { return ctx.W[Math.max(-15, Math.min(15, m)) + 15]; }
+
+function we_of(dist, ctx, lead) {
+  var v = 0;
+  for (var r = 0; r < 11; r++) v += dist[r] * win_at(ctx, lead - r);
+  return v;
+}
+
+function mean_of(dist) {
+  var v = 0;
+  for (var r = 0; r < 11; r++) v += dist[r] * r;
+  return v;
+}
+
+function bkey(bs) { return (bs[0] ? '1' : '0') + (bs[1] ? '1' : '0') + (bs[2] ? '1' : '0'); }
+
+function walk(bs) {                                                           // forced runners move up
+  if (!bs[0]) return { b: [true, bs[1], bs[2]], r: 0 };
+  if (!bs[1]) return { b: [true, true, bs[2]], r: 0 };
+  if (!bs[2]) return { b: [true, true, true], r: 0 };
+  return { b: [true, true, true], r: 1 };
+}
+
+function advance(bs) {                                                        // every runner up one base (piece 11)
+  return { b: [false, bs[0], bs[1]], r: bs[2] ? 1 : 0 };
+}
+
+// The worth after each outcome, in winning chance (mode 'win') or expected runs allowed (mode 'runs').
+function worth(s, b, ctx, mode, groups, onDeck) {
+  var R = b.runs;
+  var balls = s.count.balls, strikes = s.count.strikes, outs = s.outs;
+  var bs = [s.bases.first, s.bases.second, s.bases.third];
+  var dv = function (dist, runs) { return mode === 'runs' ? runs + mean_of(dist) : we_of(dist, ctx, ctx.lead - runs); };
+  var pa = function (o, bases, runs) {
+    if (o >= 3) return mode === 'runs' ? runs : win_at(ctx, ctx.lead - runs);
+    return dv(R.Dpa[o + '|' + bkey(bases) + '|' + onDeck], runs);
+  };
+  var D = function (bb, ss, bases, runs) { return dv(R.D[bb + '-' + ss + '|' + outs + '|' + bkey(bases)], runs); };
+  var curD = R.D[balls + '-' + strikes + '|' + outs + '|' + bkey(bs)];
+  var L = we_of(curD, ctx, ctx.lead) - we_of(curD, ctx, ctx.lead - 1);
+  var after_ball = function (bases, runs) {
+    if (balls < 3) return D(balls + 1, strikes, bases, runs);
+    var w = walk(bases);
+    return pa(outs, w.b, runs + w.r);
+  };
+  var hw = walk(bs);
+  var strike = strikes < 2 ? D(balls, strikes + 1, bs, 0) : pa(outs + 1, bs, 0);
+  var adv = advance(bs);
+  return {
+    L: L,
+    now: we_of(curD, ctx, ctx.lead),
+    ball: after_ball(bs, 0),
+    ball_adv: after_ball(adv.b, adv.r),
+    any_runner: bs[0] || bs[1] || bs[2],
+    hbp: pa(outs, hw.b, hw.r),
+    called: strike,
+    whiff: strike,
+    foul: strikes < 2 ? D(balls, strikes + 1, bs, 0) : D(balls, strikes, bs, 0),
+    inplay: dv(R.Dinplay[outs + '|' + bkey(bs) + '|' + groups.value], 0),
+    mode: mode,
+  };
+}
+
+function call_value(P, kind, intent, wv, b) {
+  var ip = wv.inplay;
+  if (CHASE[intent]) ip = wv.mode === 'runs' ? ip + b.inplay_adj[kind][intent] : ip - b.inplay_adj[kind][intent] * wv.L;
+  var ballTerm;
+  if (intent === 'chase_down' && wv.any_runner) {
+    var p = Math.min(b.wp[kind], P[0]);
+    ballTerm = (P[0] - p) * wv.ball + p * wv.ball_adv;
+  } else ballTerm = P[0] * wv.ball;
+  var value = ballTerm + P[1] * wv.hbp + P[2] * wv.called + P[3] * wv.whiff + P[4] * wv.foul + P[5] * ip;
+  return { value: value, ball_term: ballTerm, inplay: ip };
+}
+
+// Everything that does not depend on the seed or coach: groups, piece inputs, chances, the worth tables.
+function prepare(s, b) {
+  validate_situation(s, b);
+  var groups = hitter_groups(s, b);
+  var pin = piece_inputs(s, b);
+  var ctx = win_context(s, b);
+  var pcs = s.pitcher.arsenal.map(function (a) { return pitch_chances(a, s, b, groups, pin); });
+  var win = worth(s, b, ctx, 'win', groups, groups.on_deck);
+  var decided = win.L < b.settings.decided_run_worth;
+  var wv = decided ? worth(s, b, ctx, 'runs', groups, groups.on_deck) : win;
+  return { groups: groups, pin: pin, ctx: ctx, pcs: pcs, win: win, decided: decided, wv: wv, cnt: s.count.balls + '-' + s.count.strikes };
+}
+
+function all_values(prep, s, b, wv) {
+  var out = [];
+  s.pitcher.arsenal.forEach(function (a, i) {
+    INTENTS.forEach(function (it) {
+      var P = intent_chances(prep.pcs[i], it, prep.cnt, b);
+      out.push(call_value(P, prep.pcs[i].kind, it, wv, b).value);
+    });
+  });
+  return out;
+}
+
+// =================================================================================================== 4.1 legal calls
+function legal_calls(s, coach, cnt) {
+  var paOn = coach.pitch_around && !s.bases.first;
+  if (coach.spot && CHASE[coach.spot] && STRIKE_ONLY[cnt] && !paOn) fail('chase spots at 2-0, 3-0 and 3-1 need pitch-around');
+  var names = s.pitcher.arsenal.map(function (a) { return a.name; });
+  var info = { pitch_around_used: paOn, pitch_around_ignored: coach.pitch_around && s.bases.first,
+    off_today_used: [], off_today_ignored: false, shake_off_removed: [], shake_off_ignored: false, spot_used: !!coach.spot };
+  var removed = {};                                                           // pitch name -> rule
+  var left = names.slice();
+  var off = left.filter(function (n) { return coach.off_today.indexOf(n) >= 0; });
+  if (off.length && off.length === left.length) info.off_today_ignored = true;
+  else if (off.length) { off.forEach(function (n) { removed[n] = 'off_today'; }); info.off_today_used = off; left = left.filter(function (n) { return !removed[n]; }); }
+  var sh = left.filter(function (n) { return (s.shaken_off_now || []).indexOf(n) >= 0; });
+  if (sh.length && sh.length === left.length) info.shake_off_ignored = true;
+  else if (sh.length) { sh.forEach(function (n) { removed[n] = 'shake_off'; }); info.shake_off_removed = sh; }
+  var calls = [];
+  names.forEach(function (n, i) {
+    INTENTS.forEach(function (it) {
+      var why = removed[n] || null;
+      if (!why && paOn && !coach.spot && it === 'strike') why = 'pitch_around';
+      if (!why && !paOn && NO_CHASE[cnt] && CHASE[it]) why = 'no_chase_3_0_3_1';
+      if (!why && !paOn && STRIKE_ONLY[cnt] && it !== 'strike') why = 'strike_only_2_0_3_0_3_1';
+      if (!why && coach.spot) {
+        var want = CHASE[coach.spot] ? coach.spot : 'strike';
+        if (it !== want) why = 'coach_spot';
+      }
+      calls.push({ i: i, pitch: n, intent: it, removed_by: why });
+    });
+  });
+  return { calls: calls, info: info, paOn: paOn };
+}
+
+// =================================================================================================== 4.2 draw
+function mulberry32_first(seed) {
+  var a = (seed >>> 0);
+  a = (a + 0x6D2B79F5) >>> 0;
+  var t = a;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0);
+}
+
+function best_index(vals, legalIdx, decided) {
+  var bi = -1;
+  legalIdx.forEach(function (j) {
+    if (bi < 0 || (decided ? vals[j] < vals[bi] : vals[j] > vals[bi])) bi = j;
+  });
+  return bi;
+}
+
+// =================================================================================================== 4.3 spot
+function strike_spot(b, a, s, cnt) {
+  var side = (s.hitter.hand === 'S' || s.hitter.hand !== s.pitcher.hand) ? 'opp' : 'same';
+  var cell = b.spots[a.kind + '|' + b.count_groups[cnt] + '|' + side];
+  var best = 'up';
+  ['down', 'in', 'away'].forEach(function (k) { if (cell[k][0] > cell[best][0]) best = k; });
+  var g = cell[best][0], se = cell[best][1];
+  if (g > b.settings.spot_margin_runs && g > b.settings.spot_min_se * se) return best;
+  return null;
+}
+
+// =================================================================================================== 6.1 reason line
+var INTENT_WORDS = { strike: '', chase_up: ' (chase up)', chase_down: ' (chase down)', chase_away: ' (chase away)' };
+var GROUP_WORDS = { top: 'Top of the order', heart: 'Heart of the order', bottom: 'Bottom of the order', any: 'An unknown hitter' };
+
+function ordinal(n) {
+  var t = n % 100, u = n % 10;
+  if (t >= 11 && t <= 13) return n + 'th';
+  return n + (u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+}
+
+// Words only: never read by any number.
+function game_words(s) {
+  var d = s.score_diff;
+  var w = d === 0 ? 'Tie game' : (d > 0 ? 'Up ' + d : 'Down ' + (-d));
+  w += ', ' + ordinal(s.inning);
+  if (s.bases.third && s.outs < 2) w += ', runner on third';
+  return w;
+}
+
+function join_or(list) {
+  if (list.length <= 1) return list.join('');
+  return list.slice(0, -1).join(', ') + ' or ' + list[list.length - 1];
+}
+
+function reason_line(s, r) {
+  var parts = [];
+  if (r.paOn) parts.push('Pitching around: chase pitches only.');
+  if (r.rules.length) parts.push(r.cnt + ': throw a strike.');
+  if (r.decided) parts.push(game_words(s) + ': game decided, ranking pitches by runs allowed.');
+  if (r.mixed) {
+    var multi = {};
+    r.close.forEach(function (c) { multi[c.pitch] = (multi[c.pitch] || 0) + 1; });
+    var labels = [];
+    r.close.forEach(function (c) {
+      var lab = c.pitch + (multi[c.pitch] > 1 || c.intent !== 'strike' ? INTENT_WORDS[c.intent] : '');
+      if (labels.indexOf(lab) < 0) labels.push(lab);
+    });
+    parts.push(join_or(labels) + ': too close to call, mixing so he can\'t sit on one.');
+  } else {
+    var t = r.thrown;
+    var today = t.n > 0 ? ' (landing today, ' + t.s + ' of ' + t.n + ' for strikes)' : '';
+    parts.push(r.call.pitch + INTENT_WORDS[r.call.intent] + ': best pitch here' + today + '.');
+  }
+  if (r.game_changed) parts.push(game_words(s) + ': the score and inning change the best pitch here.');
+  if (r.on_deck_changed) parts.push(GROUP_WORDS[r.on_deck] + ' on deck: that changes the best pitch here.');
+  return parts.join(' ');
+}
+
+// =================================================================================================== 1. call_v14
+function call_v14(situation, b, seed, coachIn) {
+  check_bundle(b);
+  check_seed(seed);
+  var s = situation;
+  var prep = prepare(s, b);
+  var coach = validate_coach(coachIn, s);
+  var cnt = prep.cnt;
+  var lc = legal_calls(s, coach, cnt);
+  var decided = prep.decided, wv = prep.wv;
+  var vals = all_values(prep, s, b, wv);
+  var legalIdx = [];
+  lc.calls.forEach(function (c, j) { if (!c.removed_by) legalIdx.push(j); });
+  var bi = best_index(vals, legalIdx, decided);
+  var margin = decided ? b.settings.close_runs : b.settings.close_runs * prep.win.L;
+  var gap = function (j) { return decided ? vals[j] - vals[bi] : vals[bi] - vals[j]; };
+  var close = [];
+  legalIdx.forEach(function (j) {
+    if (gap(j) < margin) close.push({ j: j, pitch: lc.calls[j].pitch, intent: lc.calls[j].intent, value: vals[j], weight: 1 - gap(j) / margin });
+  });
+  var u = mulberry32_first(seed) / TWO32;
+  var tot = 0;
+  close.forEach(function (c) { tot += c.weight; });
+  var pick = close[close.length - 1], run = 0;
+  for (var k = 0; k < close.length; k++) { run += close[k].weight; if (run > u * tot) { pick = close[k]; break; } }
+  var chosen = lc.calls[pick.j];
+  var a = s.pitcher.arsenal[chosen.i];
+  var pc = prep.pcs[chosen.i];
+  // the spot (4.3, 4.4); it never changes the pitch or intent
+  var spot = null, spotSource = null;
+  if (coach.spot) { spot = coach.spot; spotSource = 'coach'; }
+  else if (CHASE[chosen.intent]) { spot = chosen.intent; spotSource = 'pro data'; }
+  else if (!STRIKE_ONLY[cnt]) { spot = strike_spot(b, a, s, cnt); spotSource = spot ? 'pro data' : null; }
+  // runner-up: the best legal call with a different pitch
+  var ru = -1;
+  legalIdx.forEach(function (j) {
+    if (lc.calls[j].pitch === chosen.pitch) return;
+    if (ru < 0 || (decided ? vals[j] < vals[ru] : vals[j] > vals[ru])) ru = j;
+  });
+  var runnerUp = ru < 0 ? null : { pitch: lc.calls[ru].pitch, intent: lc.calls[ru].intent,
+    runs_behind: decided ? vals[ru] - vals[bi] : (vals[bi] - vals[ru]) / prep.win.L };
+  // rules: only when a rule removed the best call
+  var rules = [];
+  var pre = [];
+  lc.calls.forEach(function (c, j) { if (!c.removed_by || c.removed_by === 'no_chase_3_0_3_1' || c.removed_by === 'strike_only_2_0_3_0_3_1') pre.push(j); });
+  var bpre = best_index(vals, pre, decided);
+  if (lc.calls[bpre].removed_by) {
+    ['no_chase_3_0_3_1', 'strike_only_2_0_3_0_3_1'].forEach(function (rule) {
+      var rem = pre.filter(function (j) { return lc.calls[j].removed_by === rule && (decided ? vals[j] < vals[bi] : vals[j] > vals[bi]); })
+        .map(function (j) { return { pitch: lc.calls[j].pitch, intent: lc.calls[j].intent }; });
+      if (rem.length) rules.push({ rule: rule, removed: rem });
+    });
+  }
+  // text-only checks, after the call is fixed: did the game situation or the on-deck hitter change the best call?
+  var bestCall = lc.calls[bi];
+  var gameChanged = false, onDeckChanged = false;
+  if (!decided) {
+    var rv = all_values(prep, s, b, worth(s, b, prep.ctx, 'runs', prep.groups, prep.groups.on_deck));
+    gameChanged = lc.calls[best_index(rv, legalIdx, true)].pitch !== bestCall.pitch;
+  }
+  if (prep.groups.on_deck !== 'any') {
+    var ov = all_values(prep, s, b, worth(s, b, prep.ctx, decided ? 'runs' : 'win', prep.groups, 'any'));
+    var oc = lc.calls[best_index(ov, legalIdx, decided)];
+    onDeckChanged = oc.pitch !== bestCall.pitch || oc.intent !== bestCall.intent;
+  }
+  var notes = [];
+  var taps = s.hitter.taps || {};
+  if (taps.late_fastball) notes.push('Late on the fastball: staying hard is reasonable.');
+  if (taps.out_front_offspeed) notes.push('Out front on off-speed: staying soft is reasonable.');
+  if (taps.crowds_plate) notes.push('Crowds the plate: a fastball in is reasonable.');
+  if (lc.info.pitch_around_ignored) notes.push('Pitch-around ignored: first base is occupied.');
+  if (lc.info.off_today_ignored) notes.push('Off today ignored: it would leave no pitch.');
+  if (lc.info.shake_off_ignored) notes.push('Shake-off ignored: it would leave no pitch.');
+  if (decided) notes.push('Decided game: one run moves the winning chance by less than ' + b.settings.decided_run_worth + ', so pitches are ranked by expected runs allowed.');
+  notes.push('Winning chance assumes a 7-inning game with plain extra innings (no runner placed on second).');
+  var borrowed = [];
+  if (CHASE[chosen.intent]) borrowed.push('chase');
+  if (chosen.intent === 'chase_down' && prep.win.any_runner) borrowed.push('wild pitch');
+  if (spotSource === 'pro data' && chosen.intent === 'strike') borrowed.push('spot');
+  var missed = b.kinds.filter(function (k) { return prep.pin.missed[k]; });
+  var closeOut = close.map(function (c) { return { pitch: c.pitch, intent: c.intent, value: c.value, weight: c.weight }; });
+  var line = reason_line(s, { paOn: lc.paOn, rules: rules, cnt: cnt, decided: decided, mixed: close.length > 1, close: closeOut,
+    call: { pitch: chosen.pitch, intent: chosen.intent }, thrown: prep.pin.thrown[pc.kind], game_changed: gameChanged,
+    on_deck_changed: onDeckChanged, on_deck: prep.groups.on_deck });
+  return {
+    version: VERSION, bundle_hash: b.hash, code_version: CODE_VERSION,
+    call: { pitch: chosen.pitch, kind: a.kind, intent: chosen.intent, spot: spot, spot_source: spotSource },
+    draw: { seed: seed, u: u, close: closeOut },
+    runner_up: runnerUp,
+    why: {
+      line: line,
+      mixed: close.length > 1,
+      rules: rules,
+      coach: lc.info,
+      pieces: { working_today: { kind: pc.kind, strikes: pc.today.strikes, pitches: pc.today.pitches }, missed_before: missed },
+      game: { win_chance_now: prep.win.now, run_worth: prep.win.L, decided: decided,
+        hitter_group: { lineup: prep.groups.lineup, value: prep.groups.value, contact: prep.groups.contact, eye: prep.groups.eye },
+        on_deck_group: prep.groups.on_deck },
+      borrowed: borrowed,
+      notes: notes,
+    },
+    values: lc.calls.map(function (c, j) { return { pitch: c.pitch, intent: c.intent, value: vals[j], legal: !c.removed_by, removed_by: c.removed_by }; }),
+    diag: { ms: null },                                                        // the engine reads no clock; the app times the call
+  };
+}
+
+// =================================================================================================== explain
+function explain(situation, b, pitchName, intent) {
+  check_bundle(b);
+  var s = situation;
+  var prep = prepare(s, b);
+  var i = -1;
+  s.pitcher.arsenal.forEach(function (a, j) { if (a.name === pitchName) i = j; });
+  if (i < 0) fail('explain: no pitch named ' + pitchName);
+  if (INTENTS.indexOf(intent) < 0) fail('explain: unknown intent ' + intent);
+  var pc = prep.pcs[i];
+  var P = intent_chances(pc, intent, prep.cnt, b);
+  var wv = prep.wv;
+  var cv = call_value(P, pc.kind, intent, wv, b);
+  return {
+    pitch: pitchName, intent: intent, kind: pc.kind,
+    chances_base: pc.base, rho_p: pc.rho_p, rho_h: pc.rho_h, chances_pulled: pc.pulled,
+    x2: pc.x2, x4: pc.x4, today: pc.today, chances_pre_intent: pc.pre, chances: P,
+    after: { ball: wv.ball, hbp: wv.hbp, called: wv.called, whiff: wv.whiff, foul: wv.foul, inplay: cv.inplay },
+    ball_term: cv.ball_term, value: cv.value, run_worth: prep.win.L, win_chance_now: prep.win.now, decided: prep.decided,
+    groups: prep.groups,
+  };
+}
+
+return { load_bundle: load_bundle, call_v14: call_v14, summarize_history: summarize_history, explain: explain,
+  VERSION: VERSION, CODE_VERSION: CODE_VERSION };
+// ---- engine body end
+}));

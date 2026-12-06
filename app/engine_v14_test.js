@@ -568,13 +568,20 @@ test('10 winning chance is worked out as written', () => {
   assert(Lup < Ltie / 10, `L up 10 in the 3rd (${Lup}) not much smaller than tied in the 7th (${Ltie})`);
   msgs.push(`L tied 7th ${Ltie.toFixed(4)}, up 10 in 3rd ${Lup.toExponential(2)}`);
   // f) a decided game: L below 0.0001 -> ranked by expected runs, and the result says so
+  // Fix (job 3, Part B): the first version searched the 5th only; this win table first reaches L < 0.0001 late in the
+  // game, so the search runs over innings 5-7 (both halves) and leads 6-15. What is checked is unchanged.
   let ds = null;
-  for (let lead = 6; lead <= 15 && !ds; lead++) {
-    const c = sit({ inning: 5, we_are_home: true, score_diff: lead });
-    const L = H.we(D['0-0|0|000'], 5, 'top', lead) - H.we(D['0-0|0|000'], 5, 'top', lead - 1);
-    if (L < B.settings.decided_run_worth) ds = c;
+  for (let inn = 5; inn <= 7 && !ds; inn++) {
+    for (const home of [true, false]) {
+      for (let lead = 6; lead <= 15 && !ds; lead++) {
+        const half = home ? 'top' : 'bottom';
+        const c = sit({ inning: inn, we_are_home: home, score_diff: lead });
+        const L = H.we(D['0-0|0|000'], inn, half, lead) - H.we(D['0-0|0|000'], inn, half, lead - 1);
+        if (L < B.settings.decided_run_worth) ds = c;
+      }
+    }
   }
-  assert(ds, 'no decided state found up to 15 runs in the 5th');
+  assert(ds, 'no decided state found up to 15 runs in innings 5-7');
   const dres = E.call_v14(ds, B, 9, noCoach());
   assert(dres.why.game.decided === true && /decided/i.test(dres.why.line + ' ' + dres.why.notes.join(' ')), 'decided game not reported');
   const dx = E.explain(ds, B, 'Fastball', 'strike');
@@ -585,7 +592,7 @@ test('10 winning chance is worked out as written', () => {
   assert(Math.abs(dx.value - want) < 1e-14, `decided value ${dx.value} is not expected runs ${want}`);
   const legal = dres.values.filter((v) => v.legal);
   assert(dres.draw.close.some((c) => c.value === Math.min(...legal.map((v) => v.value))), 'decided game best is not the lowest expected runs');
-  msgs.push(`decided at up ${ds.score_diff} in the 5th`);
+  msgs.push(`decided at up ${ds.score_diff} in the ${ds.inning}th (${ds.we_are_home ? 'top' : 'bottom'})`);
   // g) mirrored: a bases-loaded walk in a tied top of the 7th when we are home lowers our winning chance
   s = sit({ count: { balls: 3, strikes: 0 }, outs: 0, bases: { first: true, second: true, third: true }, inning: 7, we_are_home: true, score_diff: 0 });
   x = E.explain(s, B, 'Fastball', 'strike');
@@ -652,11 +659,12 @@ test('12 no hidden inputs', () => {
   for (const w of banned) assert(!body.includes(w), `engine body mentions ${w}`);
   // separate processes, same inputs
   const prog = `const fs=require('fs');const E=require(${JSON.stringify(ENGINE_PATH)});const B=E.load_bundle(fs.readFileSync(${JSON.stringify(BUNDLE_PATH)},'utf8'));` +
-    `const P=JSON.parse(process.argv[1]);const out=P.map(x=>{const r=E.call_v14(x.s,B,x.seed,x.coach);r.diag=null;return r;});process.stdout.write(JSON.stringify(out));`;
+    `const P=JSON.parse(fs.readFileSync(0,'utf8'));const out=P.map(x=>{const r=E.call_v14(x.s,B,x.seed,x.coach);r.diag=null;return r;});process.stdout.write(JSON.stringify(out));`;
   const P = pool().slice(0, 50).map((x) => ({ s: x.s, coach: x.coach, seed: x.seed }));
-  const run = () => spawnSync(process.execPath, ['-e', prog, JSON.stringify(P)], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  // Fix (job 3, Part B): the inputs go to the child on stdin; as a command-line argument they were longer than Windows allows
+  const run = () => spawnSync(process.execPath, ['-e', prog], { input: JSON.stringify(P), encoding: 'utf8', maxBuffer: 1 << 28 });
   const o1 = run(), o2 = run();
-  assert(o1.status === 0 && o2.status === 0, `child failed: ${o1.stderr || o2.stderr}`);
+  assert(o1.status === 0 && o2.status === 0, `child failed: ${o1.stderr || o2.stderr || (o1.error && o1.error.message)}`);
   assert(o1.stdout === o2.stdout && o1.stdout.length > 100, 'two processes gave different results');
   // clear errors
   const errs = [
