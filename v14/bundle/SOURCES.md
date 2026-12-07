@@ -26,3 +26,11 @@ base table). Choices: `v14/REPORT_job2.md` sections 0, 0b and 0c.
 | `wp` | MLB section of `$PITCHIQ_DATA/fits/v14/wp_by_height_v14.json` (built by `hitter_data/v14_wp.py` from Retrosheet labels + Statcast; not run here) × Single-A `chase_down` height mix | MLB [2021, 2022, 2023, 2024, 2025]; A 2021–2025 | Single-A chase-down pitches: Fastball 38,031; Curveball 11,784; Slider 25,246; Change-Up 24,124; other 99,419 | wild pitch + passed ball per pitch with a runner on, by height band, weighted by the height mix |
 | `spots` | `$PITCHIQ_DATA/fits/v14/cache/sc_A_2021.parquet` … `sc_A_2025.parquet` (Single-A Statcast) (`delta_run_exp`) | A 2021–2025 | 349,192 zone pitches (by season {'2021': 67140, '2022': 67589, '2023': 66514, '2024': 73565, '2025': 74384}) | gain = mean run value of all zone pitches in the cell minus that of the third; SE clustered by game |
 | `settings` | contract section 5 | | | as written there |
+
+## Job 9 (contract revision 14): `setups`, `profiles`, `doors`, `settings.setup_start_runs`
+
+Built by `python -m v14.bundle.setups` on top of the job 5 bundle (hash 1c1d1a16…, every other field unchanged), from
+`v14/job8/setups_measured.json` (commit 468dd62c), job 8's value-stage outputs `$PITCHIQ_DATA/fits/v14/job8/value.json`
+(count-mix outcome worth per term; HS version for setups 3, 4, 5) and `main.json` (HS shifts and rates for setups 3, 4,
+5), read-only (Drew, Dec 7), and the bundle's `k`. `setup_start_runs` = 0.0017 from the job 9 prompt (setup 9's stored
+value). Nothing refit. Bundle hash bf8e56d9….
