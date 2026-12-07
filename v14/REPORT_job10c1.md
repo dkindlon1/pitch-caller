@@ -137,8 +137,8 @@ sum to 0.
 | Change-Up | job 10a method | 0.3685 | 0.0105 | 0.0812 | 0.2010 | 0.1618 | 0.1769 |
 
 **Does the curve's 3-2 edge hold pitcher against himself? Yes.** Called strike +0.063 → +0.063, whiff +0.023 →
-+0.025. Within pitcher, the curve's called-strike edge over the fastball also holds at every other count (the largest
-move is at 3-0, where it grows). Its whiff edge is the same or slightly larger at every count.
++0.025. At no count is the curve's within-pitcher called-strike or whiff difference below its pooled difference by
+2 SE. The lowest z are −1.7 (called, 0-0) and −0.8 (whiff, 3-1).
 
 ### Every count, each kind, all six outcomes
 
