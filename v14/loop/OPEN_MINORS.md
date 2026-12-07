@@ -1,0 +1,20 @@
+# Reviewer points not fixed (none is a blocker)
+
+## Job C (10e), final commit da14e1e1
+1. The report does not say outright that filter-on, filter-off and none games each run on their own path and drift apart
+   after the first different call; only table D compares the same state (v14/REPORT_job10e.md:276-278).
+2. Later re-runs could mix files: readthrough.js:148 always writes v14/READTHROUGH_job10e.md (a new label would overwrite
+   this one); part-file and tables.md headers carry the engine path but no file or bundle hash (games.js:104-119,
+   tables.js:213); lib.js:63 always takes the situation generator from the current app/engine_v14_test.js. No effect on
+   today's numbers. MUST be handled before these scripts are re-run for job D or after jobs A/B.
+3. Section 7's 3-2 bullet puts "one pitch kind in 93.8%" beside "scout right 65.0%" without saying why both are true
+   (REPORT:509-511).
+4. Size words in a report that judges nothing ("hardly moves", "much easier", "small drop", "a little less often";
+   REPORT:529, 540, 542, 598, 652-654).
+5. REPORT:546-547 "by the third time through, filter off is guessed right at least as often" is true for the
+   count-and-last-pitch guesser and the in-game learner, not for the count-only scout (tables.md:49).
+6. Two remarks without pasted output (REPORT:486 "(no number changed)", :739 "All five were checked ... and hold").
+7. Table F's first-pitch / later-pitch split is not in the "Choices the loop made" list.
+8. Read-through rows 19 and 21 mark a finisher in the close list while the draw is "among: all" (the setup was already
+   used in that at-bat; the page does not say so). Seven 1-1 rows (10, 14, 17, 23, 24, 27, 30) share the same made log.
+9. REPORT:576-577 has a stray sentence about fastball strike grade 3. The report is 800 lines.

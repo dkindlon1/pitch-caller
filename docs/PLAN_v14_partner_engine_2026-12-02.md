@@ -60,3 +60,8 @@ Prove an edge before games are logged. Open 2026. Build college or pro levels. K
 - **Dec 5 evening (revision 8):** reward = chance of winning; hitter lineup spot, opponent grades, past record and the
   on-deck hitter added (Drew: "add all 4"); a second fresh review's fixes applied (simpler value tables, the app's 1–5
   grades, decided games, data checks that can actually fail).
+- **Dec 7 (engineering loop, Drew away):** job 10e (measuring only) done at `da14e1e1`: read-through with at-bat logs
+  and the walk option, full-game predictability, pool concentration, filter on / off (`v14/REPORT_job10e.md`). Its numbers
+  are for the engine before job 10d and the bundle before the refit. The filter question is parked for Drew. Job 10c
+  part 2 (base refit) and job 10d (engine fixes) are parked at planning with questions; see
+  `v14/loop/DECISIONS_NEEDED.md` and `v14/loop/STATE.md`.

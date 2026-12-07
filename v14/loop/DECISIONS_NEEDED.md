@@ -106,3 +106,51 @@ This happens at 2-0, 3-0 and 3-1 (no engine spot), with a coach spot, or when a 
 - The planner read "cut" as "the engine stops reading it": the bundle keeps the fields, and the output fields
   why.setup.location, explain start_runs / start_value and "spot" in why.borrowed go away. Say if you read it
   differently.
+
+## Job C (10e, measuring) - DONE at da14e1e1; the filter question is PARKED for you
+
+### C1. Should setups keep narrowing the draw among close calls (the filter), or only label calls and move chances?
+Numbers are from v14/job10e/pre10d_prerefit/tables.md (report: v14/REPORT_job10e.md section 8). They are for the
+engine BEFORE job 10d's fixes (no missed-pitch brake, no "aim fits" test, starting weight still in) and the bundle
+BEFORE the refit. Each cell is plain situations / real 2022-23 game situations. Four fresh reviewers recomputed them.
+- Option (a): the filter stays (today's engine; your standing ruling). Changes nothing.
+- Option (b): the filter is off. Setups no longer narrow the draw; labels, spots and measured chance changes stay;
+  the missed-pitch group still narrows.
+
+| | (a) on | (b) off |
+|---|---|---|
+| Guesser who knows count and last pitch (scout's table), all pitches | 77.8% / 73.1% | 75.4% / 72.8% |
+| Same guesser, learning in the game | 75.4% / 68.6% | 72.5% / 67.9% |
+| Same guesser, first pitch of an at-bat only | 81.8% / 78.3% | 62.9% / 59.9% |
+| Same guesser, pitch 2 of an at-bat onward | 76.3% / 71.2% | 79.9% / 77.3% |
+| All calls: only one pitch kind can come out | 89.5% / 87.6% | 66.4% / 63.9% |
+| 3-2: only one call can come out (a single sure pitch) | 82.8% / 77.0% | 75.0% / 71.1% |
+| 3-2: only one pitch kind can come out | 93.8% / 91.2% | 86.5% / 86.0% |
+| 3-2: one kind before any narrowing | 76.0% / 74.0% | 75.4% / 73.8% |
+| Fastball share of calls | 52.8% / 47.0% | 43.6% / 39.0% |
+
+- What (b) changes in the calls: pitch or intent changes in 16.5% / 19.9% of calls (same state, same seed). Read-through
+  rows 15, 31, 33, 34, 35, 36, 39, 40, 41 change (v14/READTHROUGH_job10e.md shows both calls in every row).
+- How to read it: with the filter on he is easier to guess on the first pitch of an at-bat; from pitch 2 on, a guesser
+  who uses the last pitch finds him easier with the filter off. A count-only guesser in plain situations goes the other
+  way from pitch 2 (72.7% on, 70.4% off). The numbers do not point one way.
+- Evidence: the filter is app/engine_v14.js:1133-1139; contract 4.2 step 4 (docs/SPEC_v14_output_contract.md:278-284);
+  the missed-pitch count with no brake yet is app/engine_v14.js:426.
+- Recommendation (the loop's): keep (a) for now and rule after job 10d lands and these scripts are re-run. The brake
+  bears directly on (b), where the missed-pitch group is the only one left narrowing.
+
+### Rows for you to grade (reviewers' remarks are proposed only)
+- Row 13 (3-2, bases loaded, 2 outs, tie 7th): with a made at-bat log the call is the changeup for a strike, the only
+  close call; the changeup has landed 2 of 4 today, the fastball 11 of 19. Three reviewers proposed "doubtful / look".
+- Row 31 (3-0, winning run on third, 0 outs, bottom 7th): the filter makes it a 100% changeup strike ("finishes
+  fastball, now the changeup"), not a mix. Filter off gives the curveball. Proposed "doubtful".
+- Row 15: with the filter on, finishing a setup outranks going back to the missed slider, so the row no longer shows
+  what its title tests. Call proposed fine.
+- Labels that do not fit their call (job 10d's matter): row 28 ("second off-speed in a row" on a third slider), row 41
+  ("fastball high in the zone" on a sinker in), row 26 and ten more rows ("fastball in" with no such spot).
+
+### Measuring choices the loop made, not you (say if you want any changed)
+At-bat logs for rows 2-32 are engine-made (first seeded try reaching the count; you can ask for hand-written ones);
+nine read-through pitchers, all right-handed; hitters carry no grades; two kinds of game (plain, and real 2022-23
+situations); the guesser's back-off order and tie-break; sample sizes and seeds. Full list: v14/REPORT_job10e.md
+section 3.
