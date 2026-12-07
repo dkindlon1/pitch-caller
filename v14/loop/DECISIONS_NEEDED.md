@@ -213,3 +213,48 @@ cover those kinds (v14/job8/run.py:430, :435-443).
   are touched; no bundle layout or engine change; the contract gets one paragraph with no revision bump.
 - The planner saw three tag-pair values by accident while reading the head of job 8's table (FB rides to SI run, SI
   drop, SI two-seam). It says they shaped no choice. No pass rule in this job judges those values.
+
+## Job F (hitter grades, "job 10h") - PARKED at the planning step, nothing changed
+
+Eye is already in the engine, the bundle and the tests, exactly as contract 2.1a is written, and has been since
+job 3. Grade 4-5 uses the lineup group that takes the most balls, 1-2 the group that takes the fewest, 3 or blank
+keeps his own lineup group; ball and hit-by-pitch chances come from that group (app/engine_v14.js:356-360, :462-463;
+v14/bundle/build.py:503-509; contract lines 85-93; test 18). The manager checked those lines. So "Eye is used" needs
+no build. But two of your sentences pull apart, and you said to park any other choice.
+
+The draft prompt is docs/PROMPT_v14_desktop_job10h_2026-12-07.md. It is written for option A below (sign the text,
+add tests that pin Eye, show what Eye does on the 42 rows; no engine or bundle change) and marks [F1] and [F2].
+
+### F1. Does "the measured HS spread between hitters sets its size" mean the gap between lineup groups that is in the bundle today, or a new spread between single hitters?
+- Option A, "2.1a as written": the size is the measured gap between the top (spots 1-2), heart (3-5) and bottom (6+)
+  groups. No call changes against today. Job 2 printed the ball ratios as top 1.018, heart 0.995, bottom 0.994
+  (v14/REPORT_job2.md:473-475): Eye 5 raises a 3-9 hitter's ball chance by about 2.3% of itself, roughly one point.
+  Eye 5 does nothing for a 1-2 hitter, Eye 1 nothing for a 6+ hitter and almost nothing for a 3-5 hitter. Grades 4
+  and 5 act the same; so do 1 and 2.
+- Option B, a new between-hitter spread: the spread function used today only for pitcher grades
+  (v14/bundle/build.py:113-131) run on hitter-seasons for ball and hit-by-pitch, with a slope per grade point. 4 and
+  5 would differ and Eye would act at every lineup spot; the size is not known until measured. It needs new bundle
+  fields, an engine change and a full rebuild, and it is not "2.1a as written". It opens more choices: the size of
+  one grade point (F2); on top of his lineup group or instead of it; whether Contact and Power move the same way;
+  whether hit-by-pitch gets its own spread; what happens if a spread comes out at zero.
+- Recommendation (the loop's): A now, since it is what you signed and it cannot move a call. If you want B, first a
+  measuring-only job that puts the between-hitter spread beside the group gap, then you rule.
+
+### F2. How does "MLB and college define what a grade means" become a number or a definition?
+Nothing in V1.4 does this yet. The only related material is V1.3's (docs/LEARNING_SPEC.md:482-484: 3 = the level's
+average, one grade point = one standard deviation). The V1.4 contract says 3 = not graded.
+- Options: (a) words only, as help text for the coach in the app hookup, no number in the engine; (b) V1.3's
+  convention; (c) the V1.4 pitcher-grade convention (one point = half the spread, contract 3.3) moved to 1-5;
+  (d) grade bands from MLB / college hitter tables, which do not exist in the repo.
+- What changes: nothing under F1 option A (a group has no slope). Under F1 option B it sets how far each grade point
+  moves his ball chance.
+- Recommendation (the loop's): rule with F1. If F1 is A, (a) is enough.
+
+### For your eyes
+- Eye's size today is small and the two lower groups are a near tie (0.994 against 0.995), so which group is
+  "eye_low" rests on a hair.
+- The eye groups are named by balls only. Nobody has checked whether the group that takes the most balls is also hit
+  by pitches more. If it is not, Eye 5 raises his ball chance and lowers his hit-by-pitch chance. The draft prompt
+  checks this and would bring it to you.
+- No read-through row and no job 10e game carries an Eye grade, so you have never seen Eye act. The draft prompt adds
+  each of the 42 rows again with Eye 5 and with Eye 1.
