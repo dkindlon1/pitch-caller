@@ -29,6 +29,22 @@ Branch `feat/v14-partner`. Nothing is built: no engine changes, no bundle change
 - **Same-side hitters gain far less.** A front door to a same-side hitter loses 10.1 pp called strikes (landed).
 - **Every door comparison held up.**
 
+**Run value (Dec 7 ruling).** In runs allowed per 100 payoff pitches (aimed), where negative is good for the pitcher:
+
+- **The doors are worth the most:**
+  - Back door against opposite-side hitters: −1.07 runs (90% −1.17 to −0.97).
+  - Front door against opposite-side hitters: −0.92 (−1.08 to −0.75).
+  - The back door is also worth −0.87 against same-side hitters. The front door against same-side hitters is +0.07, a slight loss.
+- **On the sizes Drew's table uses, no Part A setup saves more than about a quarter of a run per 100.**
+  - Only S9 (0-0 breaking-ball called strike → 0-1 pitch, −0.17, 90% −0.32 to −0.01) is clearly negative.
+  - S5 fastball → fastball is −0.23 on the HS size (−0.68 on the pro size), but its HS range includes zero.
+- **Three setups cost runs, with ranges that exclude zero:**
+  - S4 two off-speed → fastball: +0.44 on the HS size, +0.004 on the pro size.
+  - S1 base FB up → off-speed below the zone: +0.34. Its main-effect cell shows only −0.04 pp called strikes, but the full shift moves balls +3.2 pp and whiffs −2.5 pp.
+  - S2 base FB in → off-speed off the outer edge: +0.14.
+  - The thin S2 bonus strike term is +0.48.
+- **The rest all have ranges that include zero.** Most are within ±0.1; the exceptions are S1 bonus chase_down (−0.20) and S4 bonus (+0.36).
+
 **Profiles (Part B).** These sizes are **beyond the pitcher's own kind effect, against the cell average.** A near-zero size does not mean the tag doesn't matter, only that it adds little beyond what the kind and the cell already carry. The SL "" (no tag) group is a tiny reference group, 0.13% of sliders.
 
 - Platoon terms are large and stable: 39 of 44 held up, and 42 of 44 have ranges that exclude zero. The largest are FB runs same side (−13.1 pp balls) and FB cuts opposite side (−13.5 pp balls).
@@ -49,6 +65,14 @@ Branch `feat/v14-partner`. Nothing is built: no engine changes, no bundle change
 
 How to read Drew's table:
 
+- **Order.** Rows are sorted by the value column, most runs saved first.
+- **Value column.** Runs allowed per 100 payoff pitches (aimed); negative is good for us. It is 100 × f × [Σ over the six outcomes of Δp(o) × v̄(o) + in-play share × Δ(in-play value)], where:
+  - f is the aimed factor.
+  - Δp is the change in all six chances together under the term's joint shift (job 1's `shifted`), at the term's typical rates.
+  - v̄(o) is v(o, c) averaged over the term's own count mix.
+  - v(o, c) is expected runs in the rest of the half-inning after outcome o from count c, minus before it. It comes from the bundle's runs.D (lineup group any), averaged over outs × bases weighted by HS 2022–23 pitches at that count.
+  - S3, S4 and S5 use the HS size (marked "(HS)") under the HS-size rule.
+  - The bracketed range is ± 1.645 game-clustered sandwich SEs. It is built from each game's influence on the outcome shifts and on the in-play model together, so their covariance is included.
 - **Main effect.** Aimed pp on the main outcome, which is the outcome among ball, called, whiff, foul and in-play with the largest log-odds shift.
 - **90% range.** The sandwich range on that outcome. ⚑ marks a term where the 50-re-draw range disagrees by more than a quarter of the sandwich width.
 - **HS rows.** The main effect shows the HS size, with the pro size in brackets. The range and "held up" are still the pro numbers.
@@ -56,26 +80,26 @@ How to read Drew's table:
 
 ## Drew's table
 
-| Setup | Pitches | Main effect (aimed) | 90% range | Held up? | HS check | Alone → joint | Plain reading |
-|---|---|---|---|---|---|---|---|
-| S1 base: FB up -> off-speed chase_down | 60,976 | called strikes -0.04 pp; in play +0.45 runs/100 BIP | -0.06 to -0.01 pp | yes | — | -0.301 → -0.165 (45%) | After a fastball up, an off-speed pitch below the zone gets 0.04 fewer called strikes per 100. |
-| S1 base: FB up -> off-speed strike | 73,209 | called strikes +0.6 pp; in play +0.08 runs/100 BIP | +0.4 to +0.7 pp | yes | — | +0.182 → +0.243 (-33%) | After a fastball up, an off-speed strike gets 0.6 more called strikes per 100. |
-| S1 bonus: FB rides up -> 12-6 CB / drop or split CH chase_down | 1,141 | balls +1.4 pp; in play -1.96 runs/100 BIP | -2.4 to +2.9 pp | yes | — | +1.006 → +0.529 (47%) | After a riding fastball up, a 12-6 curve or a drop/split changeup below the zone gets 1.4 more balls per 100 (the range includes zero). |
-| S1 bonus: FB rides up -> 12-6 CB / drop or split CH strike | 1,182 | whiffs +1.1 pp; in play +0.48 runs/100 BIP | +0.3 to +2.0 pp | no | — | +0.472 → +0.546 (-16%) | After a riding fastball up, a 12-6 curve or a drop/split changeup for a strike gets 1.1 more whiffs per 100. |
-| S2 base: FB in -> off-speed chase_away | 16,835 | called strikes -0.2 pp; in play +0.07 runs/100 BIP | -0.2 to -0.1 pp | no | — | -0.466 → -0.301 (35%) | After a fastball in, an off-speed pitch off the outer edge gets 0.2 fewer called strikes per 100. |
-| S2 base: FB in -> off-speed strike | 53,944 | called strikes +0.5 pp; in play +0.01 runs/100 BIP | +0.3 to +0.6 pp | yes | — | +0.179 → +0.235 (-31%) | After a fastball in, an off-speed strike gets 0.5 more called strikes per 100. |
-| S2 bonus: run/cut in -> sweeper/fade chase_away | 364 | balls +2.2 pp; in play +0.49 runs/100 BIP | -1.4 to +2.7 pp ⚑ | no | — | +1.152 → +1.629 (-41%) | After a running fastball in (a hard cutter in to an opposite-side hitter), a sweeper (a fading changeup) off the outer edge gets 2.2 more balls per 100 (the range includes zero). |
-| S2 bonus: run/cut in -> sweeper/fade strike | 706 | whiffs -1.2 pp; in play +0.90 runs/100 BIP | -1.9 to +0.02 pp | no | — | -0.725 → -0.782 (-8%) | After a running fastball in (a hard cutter in to an opposite-side hitter), a sweeper (a fading changeup) for a strike gets 1.2 fewer whiffs per 100 (the range includes zero). |
-| S3 base: fastball -> changeup | 182,707 | whiffs **HS -0.4** [pro -2.7] pp; in play -0.20 runs/100 BIP | -3.0 to -2.3 pp | yes | -0.035 (2022 +0.001, 2023 -0.072) | -0.330 → -0.240 (27%) | After a fastball, a changeup gets 0.4 fewer whiffs per 100 (HS number). |
-| S3 bonus: run -> fade CH, rides -> drop CH | 6,536 | called strikes +1.2 pp; in play -0.32 runs/100 BIP | +0.1 to +2.4 pp | yes | — | +0.115 → +0.174 (-52%) | After a running fastball (a riding one), a fading (a dropping) changeup gets 1.2 more called strikes per 100. |
-| S4 base: two off-speed -> fastball | 185,211 | fouls **HS -0.2** [pro -1.4] pp; in play -0.16 runs/100 BIP | -1.9 to -1.0 pp | yes | -0.015 (2022 -0.058, 2023 +0.028) | -0.174 → -0.106 (39%) | After two off-speed pitches in a row, a fastball gets 0.2 fewer fouls per 100 (HS number). |
-| S4 bonus: two off-speed -> riding FB | 15,463 | balls +1.7 pp; in play +0.81 runs/100 BIP | -0.7 to +4.1 pp | no | — | +0.167 → +0.117 (30%) | After two off-speed pitches in a row, a riding fastball gets 1.7 more balls per 100 (the range includes zero). |
-| S5 base: fastball -> fastball | 818,899 | balls **HS +0.6** [pro -3.0] pp; in play -1.75 runs/100 BIP | -3.2 to -2.7 pp | yes | +0.040 (2022 +0.018, 2023 +0.063) | -0.216 → -0.198 (8%) | After a fastball, another fastball gets 0.6 more balls per 100 (HS number). |
-| S7 base: FB high in zone, 2 strikes -> FB chase up | 3,990 | fouls +0.5 pp; in play -0.43 runs/100 BIP | +0.09 to +0.9 pp | no | — | +0.061 → +0.302 (-393%) | With two strikes, after a fastball high in the zone, a fastball above the zone gets 0.5 more fouls per 100. |
-| S7 bonus: riding FB high -> riding FB chase up | 477 | balls +1.0 pp; in play +1.19 runs/100 BIP | -1.3 to +1.5 pp ⚑ | no | — | +1.145 → +0.994 (13%) | With two strikes, after a riding fastball high in the zone, another riding fastball above the zone gets 1.0 more balls per 100 (the range includes zero). |
-| S9 base: 0-0 breaking ball called strike -> 0-1 pitch | 78,699 | whiffs +1.4 pp; in play +0.00 runs/100 BIP | +1.0 to +1.9 pp | yes | +0.209 (2022 +0.265, 2023 +0.153) | +0.040 → +0.134 (-236%) | After a 0-0 breaking ball taken for a called strike, the 0-1 pitch gets 1.4 more whiffs per 100. |
-| Front door (SI, inner third vs middle third), opposite-side hitter, ahead or even | 10,874 vs 13,849 | balls +1.0 pp; in play -0.31 runs/100 BIP | +1.0 to +1.1 pp | yes | — | n/a (not a term) | Against an opposite-side hitter ahead or even, a sinker on the inner third instead of the middle third gets 1.0 more balls per 100. Same-side hitters: -0.04 balls per 100. |
-| Back door (SL or FC, outer third vs middle third), opposite-side hitter, ahead or even | 19,791 vs 29,346 | balls +0.9 pp; in play -0.65 runs/100 BIP | +0.9 to +1.0 pp | yes | — | n/a (not a term) | Against an opposite-side hitter ahead or even, a slider or cutter on the outer third instead of the middle third gets 0.9 more balls per 100. Same-side hitters: +0.4 balls per 100. |
+| Setup | Pitches | Main effect (aimed) | Value, runs per 100 payoff pitches (aimed) [90%] | 90% range | Held up? | HS check | Alone → joint | Plain reading |
+|---|---|---|---|---|---|---|---|---|
+| Back door (SL or FC, outer third vs middle third), opposite-side hitter, ahead or even | 19,791 vs 29,346 | balls +0.9 pp; in play -0.65 runs/100 BIP | **-1.069** [-1.173 to -0.965] | +0.9 to +1.0 pp | yes | — | n/a (not a term) | Against an opposite-side hitter ahead or even, a slider or cutter on the outer third instead of the middle third gets 0.9 more balls per 100. Same-side hitters: +0.4 balls per 100, value -0.865 runs per 100. |
+| Front door (SI, inner third vs middle third), opposite-side hitter, ahead or even | 10,874 vs 13,849 | balls +1.0 pp; in play -0.31 runs/100 BIP | **-0.915** [-1.077 to -0.754] | +1.0 to +1.1 pp | yes | — | n/a (not a term) | Against an opposite-side hitter ahead or even, a sinker on the inner third instead of the middle third gets 1.0 more balls per 100. Same-side hitters: -0.04 balls per 100, value +0.067 runs per 100. |
+| S5 base: fastball -> fastball | 818,899 | balls **HS +0.6** [pro -3.0] pp; in play -1.75 runs/100 BIP | **-0.229** (HS) [-1.019 to +0.561] | -3.2 to -2.7 pp | yes | +0.040 (2022 +0.018, 2023 +0.063) | -0.216 → -0.198 (8%) | After a fastball, another fastball gets 0.6 more balls per 100 (HS number). |
+| S1 bonus: FB rides up -> 12-6 CB / drop or split CH chase_down | 1,141 | balls +1.4 pp; in play -1.96 runs/100 BIP | **-0.202** [-0.535 to +0.131] | -2.4 to +2.9 pp | yes | — | +1.006 → +0.529 (47%) | After a riding fastball up, a 12-6 curve or a drop/split changeup below the zone gets 1.4 more balls per 100 (the range includes zero). |
+| S9 base: 0-0 breaking ball called strike -> 0-1 pitch | 78,699 | whiffs +1.4 pp; in play +0.00 runs/100 BIP | **-0.165** [-0.319 to -0.010] | +1.0 to +1.9 pp | yes | +0.209 (2022 +0.265, 2023 +0.153) | +0.040 → +0.134 (-236%) | After a 0-0 breaking ball taken for a called strike, the 0-1 pitch gets 1.4 more whiffs per 100. |
+| S3 bonus: run -> fade CH, rides -> drop CH | 6,536 | called strikes +1.2 pp; in play -0.32 runs/100 BIP | **-0.106** [-0.709 to +0.497] | +0.1 to +2.4 pp | yes | — | +0.115 → +0.174 (-52%) | After a running fastball (a riding one), a fading (a dropping) changeup gets 1.2 more called strikes per 100. |
+| S7 base: FB high in zone, 2 strikes -> FB chase up | 3,990 | fouls +0.5 pp; in play -0.43 runs/100 BIP | **-0.046** [-0.130 to +0.038] | +0.09 to +0.9 pp | no | — | +0.061 → +0.302 (-393%) | With two strikes, after a fastball high in the zone, a fastball above the zone gets 0.5 more fouls per 100. |
+| S7 bonus: riding FB high -> riding FB chase up | 477 | balls +1.0 pp; in play +1.19 runs/100 BIP | **-0.031** [-0.302 to +0.239] | -1.3 to +1.5 pp ⚑ | no | — | +1.145 → +0.994 (13%) | With two strikes, after a riding fastball high in the zone, another riding fastball above the zone gets 1.0 more balls per 100 (the range includes zero). |
+| S2 base: FB in -> off-speed strike | 53,944 | called strikes +0.5 pp; in play +0.01 runs/100 BIP | **-0.023** [-0.064 to +0.018] | +0.3 to +0.6 pp | yes | — | +0.179 → +0.235 (-31%) | After a fastball in, an off-speed strike gets 0.5 more called strikes per 100. |
+| S1 base: FB up -> off-speed strike | 73,209 | called strikes +0.6 pp; in play +0.08 runs/100 BIP | **-0.001** [-0.045 to +0.042] | +0.4 to +0.7 pp | yes | — | +0.182 → +0.243 (-33%) | After a fastball up, an off-speed strike gets 0.6 more called strikes per 100. |
+| S1 bonus: FB rides up -> 12-6 CB / drop or split CH strike | 1,182 | whiffs +1.1 pp; in play +0.48 runs/100 BIP | **+0.055** [-0.295 to +0.405] | +0.3 to +2.0 pp | no | — | +0.472 → +0.546 (-16%) | After a riding fastball up, a 12-6 curve or a drop/split changeup for a strike gets 1.1 more whiffs per 100. |
+| S3 base: fastball -> changeup | 182,707 | whiffs **HS -0.4** [pro -2.7] pp; in play -0.20 runs/100 BIP | **+0.062** (HS) [-0.114 to +0.238] | -3.0 to -2.3 pp | yes | -0.035 (2022 +0.001, 2023 -0.072) | -0.330 → -0.240 (27%) | After a fastball, a changeup gets 0.4 fewer whiffs per 100 (HS number). |
+| S2 bonus: run/cut in -> sweeper/fade chase_away | 364 | balls +2.2 pp; in play +0.49 runs/100 BIP | **+0.079** [-0.312 to +0.469] | -1.4 to +2.7 pp ⚑ | no | — | +1.152 → +1.629 (-41%) | After a running fastball in (a hard cutter in to an opposite-side hitter), a sweeper (a fading changeup) off the outer edge gets 2.2 more balls per 100 (the range includes zero). |
+| S2 base: FB in -> off-speed chase_away | 16,835 | called strikes -0.2 pp; in play +0.07 runs/100 BIP | **+0.139** [+0.086 to +0.192] | -0.2 to -0.1 pp | no | — | -0.466 → -0.301 (35%) | After a fastball in, an off-speed pitch off the outer edge gets 0.2 fewer called strikes per 100. |
+| S1 base: FB up -> off-speed chase_down | 60,976 | called strikes -0.04 pp; in play +0.45 runs/100 BIP | **+0.344** [+0.297 to +0.391] | -0.06 to -0.01 pp | yes | — | -0.301 → -0.165 (45%) | After a fastball up, an off-speed pitch below the zone gets 0.04 fewer called strikes per 100. |
+| S4 bonus: two off-speed -> riding FB | 15,463 | balls +1.7 pp; in play +0.81 runs/100 BIP | **+0.364** [-0.175 to +0.903] | -0.7 to +4.1 pp | no | — | +0.167 → +0.117 (30%) | After two off-speed pitches in a row, a riding fastball gets 1.7 more balls per 100 (the range includes zero). |
+| S4 base: two off-speed -> fastball | 185,211 | fouls **HS -0.2** [pro -1.4] pp; in play -0.16 runs/100 BIP | **+0.435** (HS) [+0.263 to +0.606] | -1.9 to -1.0 pp | yes | -0.015 (2022 -0.058, 2023 +0.028) | -0.174 → -0.106 (39%) | After two off-speed pitches in a row, a fastball gets 0.2 fewer fouls per 100 (HS number). |
+| S2 bonus: run/cut in -> sweeper/fade strike | 706 | whiffs -1.2 pp; in play +0.90 runs/100 BIP | **+0.475** [+0.111 to +0.839] | -1.9 to +0.02 pp | no | — | -0.725 → -0.782 (-8%) | After a running fastball in (a hard cutter in to an opposite-side hitter), a sweeper (a fading changeup) for a strike gets 1.2 fewer whiffs per 100 (the range includes zero). |
 
 ## Part B: platoon (each tag vs the typical pitch of its kind)
 
@@ -1459,6 +1483,36 @@ Nothing. No cache column had to be rebuilt from raw Statcast. Besides the prompt
     - Doors are differences of cell-rate averages, so SE² = Σ_g IF_g², where IF_g is the derivative of the door number in game g's weight. That derivative runs through each group's cell mix, the fit_A cell rates and their count-margin pull, and the in-play means. One game's IF matches a finite difference to 6–7 digits.
   - **Flag rule.** A term is flagged (⚑) when either end of its 50-re-draw 5th–95th range lies more than a quarter of the sandwich range's width from the same end of the sandwich range. The rule is applied to the main outcome in aimed pp, and separately to in-play value.
 
+- **Run value (Dec 7).** One column was added to Drew's table and the JSON (`value_runs_per100_aimed`, `range90_value`, `value_source`; doors included): value change per 100 payoff pitches (aimed), in runs allowed, negative = good for us. Drew's table is re-sorted by it. Readings taken:
+  - **Where v(o, c) comes from.** The bundle file `bundle_v14.json` (hash 1c1d1a162bf2, code commit 5eb5999) supplies `runs.D[count|outs|bases|any]`, whose expected value is the mean over bins 0–10 (bin 10 = 10+). The outs × bases weights are HS 2022–23 pitches at that count, from the bundle build's B4 `sizes.D`.
+  - **The state after each outcome.**
+    - A ball or a called/swinging strike moves to the next count.
+    - Ball four and HBP force runners along only, with +1 run when the bases are loaded, and the next PA starts at 0-0.
+    - Strike three adds one out and the next PA starts at 0-0. With the third out, the expected runs left are 0.
+    - A two-strike foul leaves the count unchanged (v = 0).
+    - In play: runs.D has no in-play end state, so v uses the same runs table's `Dinplay[outs|bases|any]`. That is runs from the ball in play to the end of the half-inning, including runs on the play.
+  - **Change in chance.** Δp is the change in all six outcomes together under the term's joint shift (job 1's `shifted`, including the HBP rescale), at the term's typical rates (mean base P over its rows). The in-play share is the typical in-play rate. Both are multiplied by f, as the aimed sizes are.
+  - **Count mix.** It is the counts of the term's own payoff rows. For the doors it is the counts of the target-third rows; the door's in-play share is the middle third's in-play rate, and Δp is target minus middle on all six outcomes.
+  - **HS-size rule (S3, S4, S5).** Under the same rule as the main-effect column, these use the HS shifts (the mean of the 2022 and 2023 splits) with the HS typical rates and the HS rows' count mix. There is no HS in-play model, because HS has no delta_run_exp, so the in-play value change is the pro one. The pro values are also stored as `value_pro_runs_per100_aimed`.
+  - **Range.** The estimate ± 1.645 SE, where SE² = Σ over games of each game's influence on the value. A game's influence combines its influence on the term's five shifts (H⁻¹ s_g, the same sandwich as above) and on the in-play coefficient (A⁻¹ u_g). For HS rows it uses each split's own game-clustered sandwich on HS games, weighted ½ each, plus the pro in-play part. For doors it uses the door influence functions, including the middle third's in-play share. Checks: the HS refits match `main.json` exactly, and the HS Hessians match finite differences to about 4e-11.
+
+v(o, c), runs (the after-minus-before change in expected runs in the rest of the half-inning):
+
+| Count | ball | hbp | called | whiff | foul | in play |
+|---|---|---|---|---|---|---|
+| 0-0 | +0.071 | +0.475 | −0.098 | −0.098 | −0.098 | −0.018 |
+| 0-1 | +0.056 | +0.565 | −0.116 | −0.116 | −0.116 | +0.080 |
+| 0-2 | +0.041 | +0.673 | −0.236 | −0.236 | 0 | +0.196 |
+| 1-0 | +0.115 | +0.391 | −0.112 | −0.112 | −0.112 | −0.086 |
+| 1-1 | +0.100 | +0.496 | −0.132 | −0.132 | −0.132 | +0.026 |
+| 1-2 | +0.072 | +0.620 | −0.282 | −0.282 | 0 | +0.158 |
+| 2-0 | +0.169 | +0.266 | −0.126 | −0.126 | −0.126 | −0.197 |
+| 2-1 | +0.166 | +0.386 | −0.160 | −0.160 | −0.160 | −0.070 |
+| 2-2 | +0.158 | +0.540 | −0.358 | −0.358 | 0 | +0.089 |
+| 3-0 | +0.091 | +0.091 | −0.127 | −0.127 | −0.127 | −0.363 |
+| 3-1 | +0.214 | +0.214 | −0.168 | −0.168 | −0.168 | −0.234 |
+| 3-2 | +0.375 | +0.375 | −0.519 | −0.519 | 0 | −0.066 |
+
 **Documented readings:**
 
 - Area strips. UP and DOWN are inside the zone horizontally, at or above 2/3 (or at or below 1/3) of zone height, and include the space directly above or below the zone. IN and AWAY are defined the same way across the plate. Diagonal outside corners count as neither area.
@@ -1469,4 +1523,4 @@ Nothing. No cache column had to be rebuilt from raw Statcast. Besides the prompt
 - **Joint fit.** L-BFGS-B, ftol 1e-13, gtol 1e-9. The joint fit converged in 10,201 iterations and the 2024–25 refit in 10,757 (warm-started from the joint answer). The HS splits converged in 106 and 91 iterations. All 50 re-draws converged, taking 5,212–11,862 iterations.
 - **Pieces in the joint fit:** x_2 on ball −0.124, x_4 on whiff +0.142.
 
-**Deviations:** none beyond the Dec 6 range ruling above. The 1,000 re-draws were not run, and `setups_measured.json` carries both the sandwich ranges (`range90_*`) and the 50-re-draw ranges (`redraw50_*`).
+**Deviations:** none beyond the Dec 6 range ruling and the Dec 7 run-value column above. The 1,000 re-draws were not run, and `setups_measured.json` carries both the sandwich ranges (`range90_*`) and the 50-re-draw ranges (`redraw50_*`).

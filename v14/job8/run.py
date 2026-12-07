@@ -766,36 +766,41 @@ def door_stats(G, cell, y, dre, w=None):
 
 
 # ============================================================================================ HS check (step 11)
-def hs_check():
+def hs_design(split, season):
+    """job 1's HS rows for one split, the four HS-checkable setups (3, 4, 5, 9) and the two pieces"""
     from v14.job1 import run as J1
+    d = J1.load_feat(season)
+    J1.piece_x(d, d)
+    z = np.load(J1.split_paths(split)[0])
+    P = z["Bcf"]
+    t6 = d["t6"].to_numpy()
+    same = np.r_[False, (d["season"].to_numpy()[1:] == d["season"].to_numpy()[:-1])
+                 & (d["g"].to_numpy()[1:] == d["g"].to_numpy()[:-1])
+                 & (d["pa"].to_numpy()[1:] == d["pa"].to_numpy()[:-1])
+                 & (d["pid"].to_numpy()[1:] == d["pid"].to_numpy()[:-1])]
+    sh = lambda a, fill: np.r_[fill, a[:-1]]
+    brk = np.isin(t6, (0, 5))                                   # missing / other break a sequence
+    ok = ~brk
+    pk = np.where(same, sh(t6, 0), 0)
+    pv2 = same & sh(same, False)
+    p2k = np.where(pv2, sh(sh(t6, 0), 0), 0)
+    pci = np.where(same, sh(d["ci"].to_numpy(), -1), -1)
+    py = np.where(same, sh(d["y"].to_numpy(), -1), -1)
+    FBh, CBh, SLh, CHh = 1, 2, 3, 4
+    terms = {3: (pk == FBh) & (t6 == CHh),
+             4: np.isin(pk, (CBh, SLh, CHh)) & np.isin(p2k, (CBh, SLh, CHh)) & (t6 == FBh),
+             5: (pk == FBh) & (t6 == FBh),
+             9: (pci == 0) & np.isin(pk, (CBh, SLh)) & (py == CALLED) & ok}
+    cols = [terms[s].astype(float) for s in (3, 4, 5, 9)] + [d["x2"].to_numpy(float), d["x4"].to_numpy(float)]
+    X = sp.csr_matrix(np.column_stack(cols))
+    X.eliminate_zeros()
+    return d, terms, X, P, d["y"].to_numpy()
+
+
+def hs_check():
     res = {}
     for split, season in ((1, 2022), (2, 2023)):
-        d = J1.load_feat(season)
-        J1.piece_x(d, d)
-        z = np.load(J1.split_paths(split)[0])
-        P = z["Bcf"]
-        t6 = d["t6"].to_numpy()
-        same = np.r_[False, (d["season"].to_numpy()[1:] == d["season"].to_numpy()[:-1])
-                     & (d["g"].to_numpy()[1:] == d["g"].to_numpy()[:-1])
-                     & (d["pa"].to_numpy()[1:] == d["pa"].to_numpy()[:-1])
-                     & (d["pid"].to_numpy()[1:] == d["pid"].to_numpy()[:-1])]
-        sh = lambda a, fill: np.r_[fill, a[:-1]]
-        brk = np.isin(t6, (0, 5))                                   # missing / other break a sequence
-        ok = ~brk
-        pk = np.where(same, sh(t6, 0), 0)
-        pv2 = same & sh(same, False)
-        p2k = np.where(pv2, sh(sh(t6, 0), 0), 0)
-        pci = np.where(same, sh(d["ci"].to_numpy(), -1), -1)
-        py = np.where(same, sh(d["y"].to_numpy(), -1), -1)
-        FBh, CBh, SLh, CHh = 1, 2, 3, 4
-        terms = {3: (pk == FBh) & (t6 == CHh),
-                 4: np.isin(pk, (CBh, SLh, CHh)) & np.isin(p2k, (CBh, SLh, CHh)) & (t6 == FBh),
-                 5: (pk == FBh) & (t6 == FBh),
-                 9: (pci == 0) & np.isin(pk, (CBh, SLh)) & (py == CALLED) & ok}
-        cols = [terms[s].astype(float) for s in (3, 4, 5, 9)] + [d["x2"].to_numpy(float), d["x4"].to_numpy(float)]
-        X = sp.csr_matrix(np.column_stack(cols))
-        X.eliminate_zeros()
-        y = d["y"].to_numpy()
+        d, terms, X, P, y = hs_design(split, season)
         F = Fitter(X, P, y, out_mask(4))
         B, info = F.fit()
         res[split] = dict(season=season, beta={s: B[i].tolist() for i, s in enumerate((3, 4, 5, 9))},
@@ -906,7 +911,7 @@ def _game_matrix(g, ng):
     return sp.csr_matrix((np.ones(len(g)), (g, np.arange(len(g)))), shape=(ng, len(g)))
 
 
-def term_sandwich(F, B, gidx, ng):
+def term_sandwich(F, B, gidx, ng, want_if=False):
     """game-clustered sandwich H^-1 (sum_g s_g s_g^T) H^-1 at the joint answer. H = exact Hessian of the summed NLL,
     s_g = each game's summed gradient. Parameters with no rows (zero diagonal) are left out (SE = nan)."""
     mask = F.mask
@@ -971,10 +976,14 @@ def term_sandwich(F, B, gidx, ng):
         rel.append(float(np.abs(fd - H @ v).max() / np.abs(H @ v).max()))
     chk["hessian_fd_rel_err"] = rel
     chk["score_sum_vs_gradient_max_abs"] = float(np.abs(Sc.sum(0) - F.fg(th, None, 1.0)[1]).max())
+    if want_if:                                                     # per-game influence H^-1 s_g (sum_g IF IF^T = V)
+        IF = np.zeros((ng, F.nb))
+        IF[:, keep] = np.linalg.solve(Hk, Sc[:, keep].T).T
+        return V, chk, IF
     return V, chk
 
 
-def inplay_sandwich(LM, coef, gidx, ng):
+def inplay_sandwich(LM, coef, gidx, ng, want_if=False):
     """game-clustered sandwich for the in-play linear model: A^-1 (sum_g u_g u_g^T) A^-1, A = within-cell X'X,
     u_g = game g's sum of within-cell x times the residual"""
     ok = ~np.isnan(coef)
@@ -995,7 +1004,12 @@ def inplay_sandwich(LM, coef, gidx, ng):
     V = np.linalg.solve(A, X1.T).T
     se = np.full(len(coef), np.nan)
     se[ok] = np.sqrt(np.diag(V))
-    return se, dict(score_sum_max_abs=float(np.abs(U.sum(0)).max()), cond_A=float(np.linalg.cond(A)))
+    chk = dict(score_sum_max_abs=float(np.abs(U.sum(0)).max()), cond_A=float(np.linalg.cond(A)))
+    if want_if:                                                     # per-game influence A^-1 u_g
+        IF = np.zeros((ng, len(coef)))
+        IF[:, ok] = np.linalg.solve(A, U.T).T
+        return se, chk, IF
+    return se, chk
 
 
 def door_if(G, cell, y, dre, gidx, ng):
@@ -1038,7 +1052,7 @@ def door_if(G, cell, y, dre, gidx, ng):
         IFp = 100 * (It - Im)
         IFv = Iit - Iim
         out[key] = dict(se_dlogit=np.sqrt((IFl ** 2).sum(0)), se_dpp=np.sqrt((IFp ** 2).sum(0)),
-                        se_dinplay=float(np.sqrt((IFv ** 2).sum())), _IFp=IFp, _IFv=IFv)
+                        se_dinplay=float(np.sqrt((IFv ** 2).sum())), _IFp=IFp, _IFv=IFv, _IFrm=Im)
     return out
 
 
@@ -1082,6 +1096,189 @@ def task_sandwich():
                check_doors=door_chk, z=Z90)
     json.dump(res, open(os.path.join(OUT, "sandwich.json"), "w"), default=float)
     log("sandwich done -> sandwich.json")
+
+
+
+# ============================================================================================ run value (Dec 7 ruling)
+BUNDLE_FILE = os.path.join(DATA, "fits", "v14", "bundle", "bundle_v14.json")
+BUNDLE_PARTS = os.path.join(DATA, "fits", "v14", "bundle", "parts", "B.json")
+BASE_STATES = ("000", "100", "010", "001", "110", "101", "011", "111")     # first, second, third
+
+
+def _emean(dist):
+    return float(np.dot(np.arange(len(dist)), dist))                       # bins 0..10 (10 = 10+)
+
+
+def walk_state(bb):
+    """bases after a walk or HBP (forced runners only) and the runs forced in"""
+    b1, b2, b3 = (c == "1" for c in bb)
+    runs = 0
+    if not b1:
+        b1 = True
+    elif not b2:
+        b2 = True
+    elif not b3:
+        b3 = True
+    else:
+        runs = 1
+    return "".join("1" if x else "0" for x in (b1, b2, b3)), runs
+
+
+def value_table():
+    """v(o, c) = E[runs in the rest of the half-inning | after outcome o from count c] - E[... | before it], from the
+    bundle's runs.D (lineup group any), averaged over outs x bases weighted by HS 2022-23 pitches at that count (the
+    bundle's B4 sizes.D). After: ball/strike -> next count; ball four, HBP -> forced runners (+1 run with the bases
+    loaded) and the next PA at 0-0; strike three -> one more out at 0-0 (0 with the third out); a two-strike foul ->
+    same count; in play -> the same table's Dinplay (runs.D has no in-play end state)."""
+    b = json.load(open(BUNDLE_FILE, encoding="utf-8"))
+    D, Di = b["runs"]["D"], b["runs"]["Dinplay"]
+    sz = json.load(open(BUNDLE_PARTS, encoding="utf-8"))["B4"]["sizes"]["D"]
+
+    def E(bc, sc, o, bb):
+        return 0.0 if o >= 3 else _emean(D[f"{bc}-{sc}|{o}|{bb}|any"])
+    v = np.zeros((12, 6))
+    wts = np.zeros(12)
+    for bc in range(4):
+        for sc in range(3):
+            num, W = np.zeros(6), 0.0
+            for o in range(3):
+                for bb in BASE_STATES:
+                    w = sz[f"{bc}-{sc}|{o}|{bb}|any"]["pitches"]
+                    if not w:
+                        continue
+                    e0 = E(bc, sc, o, bb)
+                    nb, r = walk_state(bb)
+                    ewalk = r + E(0, 0, o, nb)
+                    after = np.zeros(6)
+                    after[BALL] = E(bc + 1, sc, o, bb) if bc < 3 else ewalk
+                    after[HBP] = ewalk
+                    after[CALLED] = after[WHIFF] = E(bc, sc + 1, o, bb) if sc < 2 else E(0, 0, o + 1, bb)
+                    after[FOUL] = E(bc, sc + 1, o, bb) if sc < 2 else e0
+                    after[INPLAY] = _emean(Di[f"{o}|{bb}|any"])
+                    num += w * (after - e0)
+                    W += w
+            v[bc * 3 + sc] = num / W
+            wts[bc * 3 + sc] = W
+    return v, dict(bundle_hash=b["hash"], bundle_code_commit=b["code_commit"], hs_pitches_by_count=wts.tolist())
+
+
+def _shift_vec(p, bvec):
+    q = np.array(p, float)
+    for o in SHIFT_OUTS:
+        pc = min(max(p[o], EPS), 1 - 1e-9)
+        q[o] = 1.0 / (1.0 + np.exp(-(np.log(pc / (1 - pc)) + bvec[o])))
+    return q / q.sum()
+
+
+def _dval(p, bvec, vbar):
+    """change in expected runs per pitch from the joint shift (all six outcomes, job 1's shifted) and its gradient"""
+    base = (_shift_vec(p, bvec) - p) @ vbar
+    g = np.zeros(6)
+    for o in SHIFT_OUTS:
+        e = np.zeros(6)
+        e[o] = 1e-6
+        g[o] = ((_shift_vec(p, bvec + e) - p) @ vbar - (_shift_vec(p, bvec - e) - p) @ vbar) / 2e-6
+    return float(base), g
+
+
+def count_mix(ci_rows):
+    m = np.bincount(ci_rows, minlength=12).astype(float)
+    return m / max(m.sum(), 1.0)
+
+
+def task_value():
+    """per 100 payoff pitches (aimed), runs allowed: 100 f [sum_o dp_o vbar_o + p_inplay dL], vbar = v over the
+    term's own count mix; SE from the per-game influence values of the same game-clustered sandwich"""
+    T = term_list()
+    J = len(T)
+    v, vmeta = value_table()
+    log(f"value table: {vmeta['bundle_hash'][:12]}")
+    X, P, y, cell, f = load_fit_inputs("fit")
+    M = json.load(open(os.path.join(OUT, "main.json")))
+    fac = np.array(M["factor"])
+    rate = np.array(M["rate"])
+    gidx = np.unique(f["game_pk"].to_numpy(), return_inverse=True)[1]
+    ng = int(gidx.max()) + 1
+    B = np.load(os.path.join(OUT, "B_joint.npy"))
+    mask = out_mask(J)
+    pos = -np.ones(mask.shape, np.int64)
+    pos[mask] = np.arange(int(mask.sum()))
+    F = Fitter(X, P, y, mask)
+    _, _, IFt = term_sandwich(F, B, gidx, ng, want_if=True)
+    del F
+    dre = f["delta_run_exp"].to_numpy(float)
+    LM = InplayLM(X, cell, y, dre, J)
+    coef = LM.solve()
+    _, _, IFl = inplay_sandwich(LM, coef, gidx, ng, want_if=True)
+    ci = f["ci"].to_numpy()
+    Xc = X.tocsc()
+    out = {}
+    hs_need = [j for j, t in enumerate(T) if t["setup"] in (3, 4, 5) and t["role"] == "base"]
+    for j in range(J):
+        rows = Xc.indices[Xc.indptr[j]:Xc.indptr[j + 1]]
+        if not len(rows):
+            out[j] = dict(value_pro=None, se_pro=None)
+            continue
+        vbar = count_mix(ci[rows]) @ v
+        p = rate[j]
+        L = 0.0 if np.isnan(coef[j]) else coef[j]
+        dv, g = _dval(p, B[j], vbar)
+        val = 100 * fac[j] * (dv + p[INPLAY] * L)
+        IFg = sum(g[o] * IFt[:, pos[j, o]] for o in SHIFT_OUTS) + p[INPLAY] * IFl[:, j]
+        out[j] = dict(value_pro=val, se_pro=float(100 * fac[j] * np.sqrt((IFg ** 2).sum())),
+                      vbar=vbar.tolist(), inplay_part_pro=float(100 * fac[j] * p[INPLAY] * L))
+    # HS-size versions of setups 3, 4, 5: HS shifts (mean of the two splits), HS typical rates and count mix, the
+    # pro in-play value change; SE from the HS splits' game-clustered sandwiches (games are separate across splits
+    # and from pro) plus the pro in-play model's
+    hsr = {}
+    for split, season in ((1, 2022), (2, 2023)):
+        d, terms, Xh, Ph, yh = hs_design(split, season)
+        Fh = Fitter(Xh, Ph, yh, out_mask(4))
+        Bh, info = Fh.fit()
+        gh = np.unique(d["g"].to_numpy(), return_inverse=True)[1]
+        _, chk, IFh = term_sandwich(Fh, Bh, gh, int(gh.max()) + 1, want_if=True)
+        posh = -np.ones(out_mask(4).shape, np.int64)
+        posh[out_mask(4)] = np.arange(int(out_mask(4).sum()))
+        hsr[split] = dict(B=Bh, IF=IFh, pos=posh, terms=terms, ci=d["ci"].to_numpy(), P=Ph, chk=chk,
+                          same_as_main=float(np.abs(Bh[:4] - np.array([M["hs"][str(split)]["beta"][str(s_)]
+                                                                       for s_ in (3, 4, 5, 9)])).max()))
+        log(f"HS split {split} refit vs main.json max diff {hsr[split]['same_as_main']:.2e}; sandwich {chk}")
+    for j in hs_need:
+        s_ = T[j]["setup"]
+        i = (3, 4, 5, 9).index(s_)
+        bh = (hsr[1]["B"][i] + hsr[2]["B"][i]) / 2
+        ph = (hsr[1]["P"][hsr[1]["terms"][s_]].mean(0) + hsr[2]["P"][hsr[2]["terms"][s_]].mean(0)) / 2
+        cmix = count_mix(np.r_[hsr[1]["ci"][hsr[1]["terms"][s_]], hsr[2]["ci"][hsr[2]["terms"][s_]]])
+        vbar = cmix @ v
+        L = 0.0 if np.isnan(coef[j]) else coef[j]
+        dv, g = _dval(ph, bh, vbar)
+        val = 100 * fac[j] * (dv + ph[INPLAY] * L)
+        var = 0.0
+        for sp_ in (1, 2):
+            IFs = sum(0.5 * g[o] * hsr[sp_]["IF"][:, hsr[sp_]["pos"][i, o]] for o in SHIFT_OUTS)
+            var += (IFs ** 2).sum()
+        var += ((ph[INPLAY] * IFl[:, j]) ** 2).sum()
+        out[j].update(value_hs=val, se_hs=float(100 * fac[j] * np.sqrt(var)), vbar_hs=vbar.tolist(),
+                      inplay_part_hs=float(100 * fac[j] * ph[INPLAY] * L))
+    # doors: dp = target-third rates - middle-third rates (all six), p_inplay = middle third's, count mix = target rows
+    Gd = door_groups(f)
+    dI = door_if(Gd, cell, y, dre, gidx, ng)
+    ds = door_stats(Gd, cell, y, dre)
+    doors = {}
+    for key, (mt, mm) in Gd.items():
+        k = "|".join(key)
+        fd = M["door_factor"][k]
+        st = ds[key]
+        vbar = count_mix(ci[mt]) @ v
+        dp = st["rate_t"] - st["rate_m"]
+        pin = st["rate_m"][INPLAY]
+        val = 100 * fd * (dp @ vbar + pin * st["dinplay"])
+        IFg = dI[key]["_IFp"] @ vbar / 100 + dI[key]["_IFrm"][:, INPLAY] * st["dinplay"] + pin * dI[key]["_IFv"]
+        doors[k] = dict(value=float(val), se=float(100 * fd * np.sqrt((IFg ** 2).sum())), vbar=vbar.tolist())
+    res = dict(v=v.tolist(), meta=vmeta, terms={str(j): o for j, o in out.items()}, doors=doors, z=Z90,
+               hs_checks={sp_: dict(refit_vs_main=hsr[sp_]["same_as_main"], sandwich=hsr[sp_]["chk"]) for sp_ in (1, 2)})
+    json.dump(res, open(os.path.join(OUT, "value.json"), "w"), default=float)
+    log("value done -> value.json")
 
 
 
@@ -1168,6 +1365,8 @@ if __name__ == "__main__":
         task_fit()
     elif cmd == "boot":
         task_boot(workers=int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    elif cmd == "value":
+        task_value()
     elif cmd == "sandwich":
         task_sandwich()
     elif cmd == "report":

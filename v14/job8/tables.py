@@ -112,17 +112,29 @@ def hs_cell(e):
     return f"{h['size']:+.3f} (2022 {h['split1_2022']:+.3f}, 2023 {h['split2_2023']:+.3f})"
 
 
+def val_cell(e):
+    """run value per 100 payoff pitches (aimed), runs allowed, negative = good for the pitcher, with its 90% range"""
+    v = e.get("value_runs_per100_aimed")
+    if v is None:
+        return "n/a"
+    tag = " (HS)" if e.get("value_source") == "HS" else ""
+    return f"**{v:+.3f}**{tag} [{e['range90_value'][0]:+.3f} to {e['range90_value'][1]:+.3f}]"
+
+
 def drew_table(terms, doors):
-    L = ["| Setup | Pitches | Main effect (aimed) | 90% range | Held up? | HS check | Alone → joint | Plain reading |",
-         "|---|---|---|---|---|---|---|---|"]
+    """Drew's table, sorted by run value (most runs saved first)"""
+    L = ["| Setup | Pitches | Main effect (aimed) | Value, runs per 100 payoff pitches (aimed) [90%] | 90% range | "
+         "Held up? | HS check | Alone → joint | Plain reading |", "|---|---|---|---|---|---|---|---|---|"]
+    rows = []
     for e in terms:
         if e["part"] != "A" or e["setup"] == 6:
             continue
         me, val, which = main_effect(e)
         mo = e["main_outcome"]
-        r = e.get("range90_pp_aimed", {}).get(mo) if mo else None
-        L.append(f"| {e['name']} | {e['pitches']:,} | {me} | {rng_e(e, 'range90_pp_aimed', mo)} pp{fl(e)} | {held(e)} | {hs_cell(e)} | "
-                 f"{alone_joint(e)} | {reading(e, val, which) if val is not None else ''} |")
+        rows.append((e.get("value_runs_per100_aimed", np.inf),
+                     f"| {e['name']} | {e['pitches']:,} | {me} | {val_cell(e)} | "
+                     f"{rng_e(e, 'range90_pp_aimed', mo)} pp{fl(e)} | {held(e)} | {hs_cell(e)} | "
+                     f"{alone_joint(e)} | {reading(e, val, which) if val is not None else ''} |"))
     for dn, label, pay in (("front door", "Front door (SI, inner third vs middle third)", "a sinker on the inner third"),
                            ("back door", "Back door (SL or FC, outer third vs middle third)",
                             "a slider or cutter on the outer third")):
@@ -132,13 +144,17 @@ def drew_table(terms, doors):
         r = o.get("range90_pp_aimed", {}).get(mo)
         val = o["aimed_pp"][mo]
         q = " (the range includes zero)" if spans0(r) else ""
-        same = f" Same-side hitters: {s1(s['aimed_pp'][mo])} {NOUN[mo]} per 100."
-        L.append(f"| {label}, opposite-side hitter, ahead or even | {int(o['pitches_target']):,} vs "
-                 f"{int(o['pitches_middle']):,} | {NOUN[mo]} {s1(val)} pp; in play {s1(o['inplay_runs_per100_aimed'], 2)} "
-                 f"runs/100 BIP | {rng(r)} pp{fl(o)} | {held(o)} | — | n/a (not a term) | Against an opposite-side hitter "
-                 f"ahead or even, {pay} instead of the middle third gets {abs(val):.{2 if abs(val) < 0.1 else 1}f} "
-                 f"{'more' if val >= 0 else 'fewer'} {NOUN[mo]} per 100{q}.{same} |")
-    return "\n".join(L)
+        same = (f" Same-side hitters: {s1(s['aimed_pp'][mo])} {NOUN[mo]} per 100, value "
+                f"{s['value_runs_per100_aimed']:+.3f} runs per 100.")
+        rows.append((o["value_runs_per100_aimed"],
+                     f"| {label}, opposite-side hitter, ahead or even | {int(o['pitches_target']):,} vs "
+                     f"{int(o['pitches_middle']):,} | {NOUN[mo]} {s1(val)} pp; in play "
+                     f"{s1(o['inplay_runs_per100_aimed'], 2)} runs/100 BIP | {val_cell(o)} | {rng(r)} pp{fl(o)} | "
+                     f"{held(o)} | — | n/a (not a term) | Against an opposite-side hitter ahead or even, {pay} instead "
+                     f"of the middle third gets {abs(val):.{2 if abs(val) < 0.1 else 1}f} "
+                     f"{'more' if val >= 0 else 'fewer'} {NOUN[mo]} per 100{q}.{same} |"))
+    rows.sort(key=lambda x: x[0])
+    return "\n".join(L + [r for _, r in rows])
 
 
 def term_table(rows, label="Term"):

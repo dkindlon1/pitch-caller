@@ -58,6 +58,7 @@ def build():
     L = np.array(M["inplay"], float)
     fac = np.array(M["factor"])
     SW = json.load(open(os.path.join(R.OUT, "sandwich.json")))
+    VAL = json.load(open(os.path.join(R.OUT, "value.json")))
     seB = np.array(SW["se_B"], float)
     seL = np.array(SW["se_inplay"], float)
     z = SW["z"]
@@ -127,6 +128,19 @@ def build():
                 r1, r2 = hs["1"]["rate"][s][mo], hs["2"]["rate"][s][mo]
                 e["hs"] = dict(split1_2022=h1, split2_2023=h2, size=(h1 + h2) / 2, n=[hs["1"]["n"][s], hs["2"]["n"][s]],
                                pp=float(typical_pp((h1 + h2) / 2, (r1 + r2) / 2)))
+        # run value per 100 payoff pitches (aimed), runs allowed, negative = good for the pitcher (Dec 7 ruling)
+        vt = VAL["terms"][str(j)]
+        if vt.get("value_pro") is not None:
+            use_hs = ("hs" in e and "value_hs" in vt and mo is not None
+                      and abs(e["hs"]["size"]) < abs(e["landed_logodds"][R.OUTC[mo]]))
+            val, se = (vt["value_hs"], vt["se_hs"]) if use_hs else (vt["value_pro"], vt["se_pro"])
+            e["value_runs_per100_aimed"] = val
+            e["value_source"] = "HS" if use_hs else "pro"
+            e["value_se"] = se
+            e["range90_value"] = [val - z * se, val + z * se]
+            e["value_pro_runs_per100_aimed"] = vt["value_pro"]
+            if "value_hs" in vt:
+                e["value_hs_runs_per100_aimed"] = vt["value_hs"]
         out.append(e)
     # doors
     doors = []
@@ -161,6 +175,11 @@ def build():
             e["redraw50_inplay_aimed"] = [100 * f * pct(D[:, 12], 5), 100 * f * pct(D[:, 12], 95)]
             e["flag_main"] = flag_q(e["range90_pp_aimed"][R.OUTC[mo]], e["redraw50_pp_aimed"][R.OUTC[mo]])
             e["flag_inplay"] = flag_q(e["range90_inplay_aimed"], e["redraw50_inplay_aimed"])
+        vd = VAL["doors"][key]
+        e["value_runs_per100_aimed"] = vd["value"]
+        e["value_source"] = "pro"
+        e["value_se"] = vd["se"]
+        e["range90_value"] = [vd["value"] - z * vd["se"], vd["value"] + z * vd["se"]]
         doors.append(e)
     meta = dict(ranges="90% range = estimate +- 1.645 game-clustered sandwich SE (Dec 6 ruling); redraw50_* = 5th-95th "
                        "percentiles of 50 real game re-draws (seed 14), a check", sandwich_checks=dict(
@@ -168,6 +187,12 @@ def build():
                 boot_not_converged=(0 if bt is None else int((bt["info"][:, 1] == 0).sum())),
                 joint_fit=M["joint"]["info"], confirm_fit=M["conf"]["info"], aim=M["aim"],
                 inplay_missing_dre=M["inplay_missing_dre"],
+                value=dict(about="runs allowed per 100 payoff pitches (aimed); negative = good for the pitcher. "
+                                 "100 f [sum over six outcomes of dp(o) vbar(o) + p_inplay dL]; v(o, c) from the bundle's "
+                                 "runs.D (group any) over outs x bases weighted by HS 2022-23 pitches; in play from "
+                                 "runs.Dinplay; vbar = v over the term's own count mix",
+                           v_by_count={f"{c // 3}-{c % 3}": dict(zip(R.OUTC, VAL["v"][c])) for c in range(12)},
+                           **VAL["meta"], hs_checks=VAL["hs_checks"]),
                 hs_fit={k: dict(info=v["info"], pid_unknown_share=v["pid_unknown_share"]) for k, v in hs.items()},
                 pieces=dict(x2_ball=B[J, R.BALL], x4_whiff=B[J + 1, R.WHIFF]))
     return out, doors, meta
