@@ -48,3 +48,61 @@ error near 0.0036 (worked out from v14/REPORT_job10c1.md). Log loss cannot score
   report will show those cells.
 - Rows 9 and 13 are both "Curveball, strike" today. The 3-2 curve cell's ball chance would go from 0.369 to
   0.396 (job 10c part 1's numbers), so these are the rows most likely to move.
+
+## Job B (10d, engine fixes) - PARKED at the planning step, no engine code changed
+
+The draft prompt is docs/PROMPT_v14_desktop_job10d_2026-12-07.md, written for the recommended option in each
+question and marked [B1], [B2], [B3]. The brake, the three cuts and the typo need no ruling and are ready to
+build. This job blocks nothing in the bundle, but job C's numbers (below) are measured without these fixes
+until it lands.
+
+### B1. When nobody gave the pitch a spot, where does a call's "own aim" come from?
+Today the only reason an uncoached fastball strike is aimed up or in is the setup start itself (contract 4.3
+step 3, lines 299-309; engine app/engine_v14.js:903-927). That is circular with "starts only if its aim fits".
+- Option A: the aim is only the intent, a coach spot or a door. The starting-spot step is removed. The engine
+  never aims a pitch up or in to start a setup.
+- Option B: keep revision 16's starting spot (only when his shapes point one way). The call starts a setup
+  only if the spot it ends up with fits.
+- What changes: nothing for untagged pitchers. For tagged pitchers (say a riding fastball with a 12-6 curve),
+  B still gives "Fastball, spot up" with the setup 1 label; A gives no spot and no setup 1 or 2 start.
+- Evidence: contract 4.3 step 3 is your revision 16 ruling and the cut list does not name it; engine
+  :876-889, :1149-1167.
+- Recommendation (the loop's): B. A would delete a standing ruling the new rulings do not mention.
+
+### B2. With one label sentence, which sentence wins when a call does two things?
+- Option 1: finishes a setup, missed pitch, starts a setup, door (the draw's order, door last).
+- Option 2: door, finishes, missed pitch, starts.
+- Option 3: finishes, starts, door, missed pitch (the old joined order, first one present).
+- What changes: no call, only the label. Row 38 shows the setup 4 finish sentence under all three. Rows 41 and
+  42 show the door sentence under option 2 and the finish sentence under 1 and 3. Under option 1 the door
+  sentence would rarely appear.
+- Evidence: three existing orders disagree: label order in contract 6.1a (lines 448-454), pool order in 4.2
+  step 4 (278-284), spot order in 4.3 (295-310); engine :1172-1176.
+- Recommendation (the loop's): option 2. The door sets where the pitch goes, and the reason line already says
+  the call finishes a setup.
+
+### B3. Setup 1's strike finish says "low in the zone". What should it say when the call's spot is not down?
+This happens at 2-0, 3-0 and 3-1 (no engine spot), with a coach spot, or when a door sets the spot.
+- Option a: keep the sentence as it is.
+- Option b: use job 9's sentence with no height ("Finishes the setup: fastball up, now the off-speed pitch for
+  a strike.", label table in v14/REPORT_job9.md) when the spot is not down.
+- Option c: show no finish sentence for that call.
+- What changes: label only; none of the 42 read-through rows.
+- Evidence: FINISH_WORDS.s1_base_strike at engine :640; test 32 has a 3-1 curveball strike with no spot that
+  finishes setup 1.
+- Recommendation (the loop's): b. "Low in the zone" at 3-1 says something the call does not do, and b needs no
+  new wording.
+
+### For your eyes, not questions (from the planner's rough preview outside the repo; not results)
+- "Starts only if its aim fits" changed no call in the 42 rows. Every arsenal there has a changeup, so the
+  fastball strike still starts setup 3 (fastball, then changeup), which has no aim. Rows 1, 11, 17, 18, 26, 27,
+  29, 30, 37 still narrow to the fastball; only the label changes, to "Good setup pitch: sets up the changeup
+  next."
+- The pro spot table has never given a spot (0 of its 60 cells clear its bar; test 11 reports "0 with a
+  pro-data spot"). Cutting it should change no spot. Chase calls still say spot_source "pro data"
+  (engine :1152); that is not the table and is left alone.
+- The brake roughly halves how often the missed-pitch group decides (11,407 to about 5,788 of 16,905 random
+  situations in the preview).
+- The planner read "cut" as "the engine stops reading it": the bundle keeps the fields, and the output fields
+  why.setup.location, explain start_runs / start_value and "spot" in why.borrowed go away. Say if you read it
+  differently.
