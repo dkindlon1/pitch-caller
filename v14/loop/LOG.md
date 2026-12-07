@@ -28,5 +28,16 @@
 ## Decided by the loop
 (Each line: job, what was open, what was chosen, why it is closest to the existing code and contract.)
 
+- B (10d) 1. B3's "when the spot is not down": "down" read as the engine's down area (down, down_in, down_away; AREA_DOWN, app/engine_v14.js:631), the definition the engine and contract 3.2 step 5 already use. No call changes.
+- B (10d) 2. The before/after read-through uses the at-bat logs made by the old engine, and calls both engines on the same states, so the comparison is like for like.
+- B (10d) 3. Read-through layout: job 10e's row layout with a "Job 10e (before)" line; one script writes the read-through, the json and the changed-rows list.
+- B (10d) 4. Test 11's last branch is edited although it would still pass: it asserts the cut pro-table rule and reads the cut table (app/engine_v14_test.js:665-671).
+- B (10d) 5. Test 35 is left untouched; the draft's planned edit was not needed (it passes after the fixes).
+- B (10d) 6. The setup 4 start sentence ("second off-speed in a row sets up the fastball", app/engine_v14.js:652) is not reworded. It can still show on a third off-speed pitch in a row; new wording is Drew's. Counted and reported.
+- B (10d) 7. The expected label sentence for each listed read-through row is written as a pass rule (a different sentence stops the job).
+- B (10d) 8. Contract 4.3: the sentence "a spot never changes the pitch or intent" is replaced, because under B1 as ruled a coach spot or a door can change which calls start a setup, and so which pitch is drawn.
+- B (10d) 9. NOT a wording matter, read from existing code and flagged for Drew: the brake's "pitch type" is the HS kind, any pitcher, as the missed-pitch group is defined today (app/engine_v14.js:425-426; contract 4.2 step 4). If Drew meant the app's own pitch type, a foul on a sinker would not switch the brake on for a four-seam call.
+
 ## Steps
 - 2026-12-07 round 2 start: rulings of about 17:10 appended to RULINGS.md exactly; new parking rule added to HARD_LIMITS.md; A1-A3, B1-B3, C1, D1-D5, E1, F1-F2 marked closed; job F closed. Job B: draft prompt re-check and update started (fresh agent).
+- 2026-12-07 job B: draft prompt updated to final by a fresh agent (rulings B1-B3 written in, citations re-checked at 7e6466cd, read-through moved to job 10e's logged rows, expected labels per row). Scratch preview (not a result): one read-through call changes (row 27, fastball strike -> fastball chase up). CHECK started (fresh checker).
