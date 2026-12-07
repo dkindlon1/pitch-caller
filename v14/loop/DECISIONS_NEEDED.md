@@ -258,3 +258,40 @@ average, one grade point = one standard deviation). The V1.4 contract says 3 = n
   checks this and would bring it to you.
 - No read-through row and no job 10e game carries an Eye grade, so you have never seen Eye act. The draft prompt adds
   each of the 42 rows again with Eye 5 and with Eye 1.
+
+## Job E (late on the fastball, "job 10g") - PARKED at the planning step, nothing changed
+
+The draft prompt is docs/PROMPT_v14_desktop_job10g_2026-12-07.md, written for option (a) below and marked [E1].
+No fit was run and results.json was not opened; the only numbers seen are the ones printed in v14/REPORT_job1.md.
+
+### E1. Which single number is "the size job 1 measured"?
+Job 1 measured this piece once per fit season and never as one number: -0.130 (-1.03 points of whiff chance) and
+-0.125 (-0.98 points), in the piece table of v14/REPORT_job1.md, row 6. The bundle needs one number.
+- Option (a): job 1's fit of this piece alone, run on 2022 and 2023 together (two added lines in the build that call
+  job 1's own fit). The other two pieces stay digit for digit.
+- Option (b): this piece fitted together with pieces 2 and 4, which is how the build fits those two today
+  (v14/bundle/build.py:93-94). Pieces 2 and 4 would move slightly, so every call where they apply shifts a hair.
+- Option (c): no fit; the average of job 1's two season numbers (about -0.1275), as v14/bundle/setups.py:144 does
+  for the HS setup shifts.
+- What changes: (a) and (c) are expected to differ only in the third decimal, a few hundredths of a point of whiff
+  chance, so calls would almost never differ (an estimate; nothing was fitted). (b) also moves the other two pieces.
+- Evidence: job 1 fitted each piece alone on one season (v14/job1/run.py:342); the build re-fits pieces on both
+  seasons with job 1's code (v14/bundle/build.py:87-94).
+- Recommendation (the loop's): (a).
+
+### For your eyes (the planner's readings from existing text; say if any is wrong)
+- The sign is negative: after a fastball swing-and-miss or foul, the next off-speed pitch (curve, slider, changeup)
+  got FEWER swings and misses, in both seasons. The piece lowers the off-speed whiff chance on that one pitch; a
+  fastball next gets nothing from it. That reads as "stay hard". If you meant the piece the other way, say so.
+- It stacks with the setups: setups 1, 2, 3 and the setup 6 kind pairs also act on an off-speed pitch after a
+  fastball, and job 8 sized them without this piece in its fit (v14/job8/run.py:540-560, :794). Nothing is adjusted.
+- After a fastball whiff, the missed-pitch piece raises the fastball's whiff chance on the same next pitch where this
+  piece lowers the off-speed ones. Job 1 measured each alone.
+- "Fastball" is FB, SI and FC; "same at-bat" is the contract's existing rule; a fastball from another of our pitchers
+  counts as the pitch before (job 1's flag has no pitcher condition; it matters only at a pitching change mid at-bat).
+- The coach tap late_fastball stays a note only (contract 4.5); the trigger is the log event, as your ruling says.
+- Contract numbering: job 10d was promised revision 17, so the draft takes no number ("revision 16, plus job 10g").
+  The other way is to call it 18.
+- Order of landing: this job and job A both rebuild the bundle's first stage, and jobs A, B and D's drafts check the
+  starting hashes and cite engine line numbers. Whichever lands first, the other drafts must be re-checked against
+  the new HEAD before they are built (the loop's check step does this).
