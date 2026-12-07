@@ -10,3 +10,4 @@
 - 2026-12-07 job C: CHECK 1 (fresh checker): 4 blockers (self-check order; require would overwrite job 9c files; at-bat-log choice left conditional; untracked prompt), 13 non-blockers. FIX by fresh fixer: all 17 applied. Prompt committed. CHECK 2 started (new fresh checker).
 - 2026-12-07 job C: CHECK 2 (new fresh checker): 2 blockers (table E 'decided' undefined; 7 method choices not listed as the loop's), 10 non-blockers. FIX by fresh fixer: all applied. Prompt committed. CHECK 3 started (new fresh checker).
 - 2026-12-07 job C: CHECK 3 (new fresh checker): 1 blocker (landing-today line: by name or by kind), 7 small points. FIX by fresh fixer: applied (one line-number 'fix' disputed with evidence: job6/readthrough.js:177 is correct). Prompt committed. CHECK 4 started (new fresh checker).
+- 2026-12-07 job C: CHECK 4 (new fresh checker): BLOCKERS none; 6 wording points, 4 passed to the builder as clarifications. BUILD started (fresh builder).
