@@ -32,10 +32,11 @@ APP_KINDS = ["FB", "SI", "FC", "SL", "CB", "CH"]
 BASES = [f"{a}{b}{c}" for a in "01" for b in "01" for c in "01"]
 COUNTS = [f"{b}-{s}" for b in range(4) for s in range(3)]
 SETTINGS = {"close_runs": 0.010, "spot_margin_runs": 0.010, "spot_min_se": 2, "shake_off_pitches": 10, "today_pseudo": 4,
-            "decided_run_worth": 0.01, "slot_groups": {"top": [1, 2], "heart": [3, 4, 5], "bottom": "6+"}}
+            "decided_run_worth": 0.01, "slot_groups": {"top": [1, 2], "heart": [3, 4, 5], "bottom": "6+"},
+            "setup_start_runs": 0.0017}                                                    # contract rev 14 (job 9)
 TOP = {"version", "code_commit", "hash", "outcomes", "fit_seasons", "kinds", "count_groups", "base", "k", "strike_rate",
        "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings",
-       "chase_model"}                                                                       # contract rev 10 (job 5)
+       "chase_model", "setups", "profiles", "doors"}                                        # rev 10 (job 5); rev 14 (job 9)
 
 FAIL = []
 
@@ -164,6 +165,18 @@ def main(path):
           and all(vec(sp[x][l], 2) and sp[x][l][1] >= 0 for x in sk for l in ("up", "down", "in", "away")),
           "spots: 6 app kinds x 5 count groups x same/opp, each up/down/in/away = [gain, se >= 0]")
     check(b["settings"] == SETTINGS, "settings as in the contract")
+    su, pr, dr = b["setups"], b["profiles"], b["doors"]
+    check(len(su) == 436 and len({x["id"] for x in su}) == 436
+          and {x["number"] for x in su} == {1, 2, 3, 4, 5, 6, 7, 9}
+          and all(vec(x["ratio"], 6) and all(r > 0 for r in x["ratio"]) and num(x["inplay_runs"]) and num(x["value_pulled"])
+                  and x["value_pulled_lo"] <= x["value_pulled_hi"] and x["kind"] in ("base", "bonus")
+                  and (("start_share" in x) == (x["number"] in (1, 2, 3, 4, 7, 9))) for x in su),
+          "setups: 436 terms of setups 1-7 and 9 (job 8 Part A), ratios > 0, values, start_share for 1, 2, 3, 4, 7, 9")
+    check(len(pr) == 198 and {x["applies"] for x in pr} == {"platoon", "location", "chase"}
+          and all(vec(x["ratio"], 6) and all(r > 0 for r in x["ratio"]) for x in pr),
+          "profiles: 198 terms (44 platoon, 88 location, 66 chase), ratios > 0")
+    check([d["id"] for d in dr] == ["front", "back"] and all(d["side"] == "opp" and d["counts"] == ["0-1", "0-2", "1-1", "1-2", "2-2"]
+                                                             for d in dr), "doors: front and back, opposite side, five counts")
     ids = player_ids()
     from v14.bundle.build import tokens
     hit = tokens(b) & ids
