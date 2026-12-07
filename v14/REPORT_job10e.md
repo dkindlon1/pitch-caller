@@ -26,7 +26,7 @@ Every number is from `v14/job10e/pre10d_prerefit/tables.md` (line given) unless 
 - **Calls the filter changes, same state and same seed:** pitch or intent differs in 29,983 of 182,120 calls (16.5%)
   in World P and 36,622 of 184,362 (19.9%) in World R; the kind differs in 29,108 (16.0%) and 34,200 (18.6%)
   (lines 188-189).
-- **Read-through** (`v14/READTHROUGH_job10e.md`, lines 41, 57, 66): 3 of the 42 rows differ from job 9c's call now
+- **Read-through** (`v14/READTHROUGH_job10e.md`, lines 45, 61, 70): 3 of the 42 rows differ from job 9c's call now
   that they have an at-bat log (rows 13, 15, 31). 9 rows differ with the filter off (rows 15, 31, 33, 34, 35, 36, 39,
   40, 41). Rows 31 and 32 show a walk option.
 - **The at-bat check** (`v14/job10e/pre10d_prerefit/atbats.md`, line 15) moves the other way: guessing the most
@@ -382,7 +382,11 @@ Four wording points settled at the last prompt check, also the loop's:
 - Read-through rows 4 and 6 ("fastball landing", words: "Fastball 10 of 12 for strikes today"): the made at-bat adds
   three fastball balls (and one called strike in row 6), so the engine sees 10 of 15 in row 4 and 11 of 16 in row 6.
   Those rows test their title less strongly than their words say. Rows 5 and 7 change the same way (fastball 3 of 10
-  becomes 3 of 12). The read-through now says this at its top (`v14/READTHROUGH_job10e.md` lines 26-31).
+  becomes 3 of 12), and their other records move too: row 5's slider goes from 8 of 9 to 8 of 10; row 7's slider goes
+  from 8 of 9 to 9 of 10, and its changeup is 2 of 5 after one changeup ball in the made at-bat (row 7's words give
+  no changeup record) (`v14/READTHROUGH_job10e.md` lines 131-134 and 159-162). In every row the "Landing today"
+  line shows the record the engine sees. The read-through says this at its top (lines 26-35); its note compares the
+  fastball record only and says so.
 
 ## 5. Proof
 
@@ -557,13 +561,19 @@ Plain facts. Nothing here says whether a number fits an idea or not.
 - Row 31 (3-0, walk spot): the call is a changeup for a strike, labelled "Finishes the setup: fastball, now the
   changeup"; it is the only call in the pool. With the filter off it is the curveball. Its reason line reads "this
   one finishs a setup": a spelling slip in the engine's own words (`app/engine_v14.js:1095-1096`), not touched here.
-- Row 13 (3-2, bases loaded): with a made at-bat log the call is the changeup (job 9c: curveball); the close list
-  holds that one call.
+- Row 13 (3-2, bases loaded, two outs, 7th, tie game): with a made at-bat log the call is the changeup for a strike
+  (job 9c: curveball). The log shows the changeup landed 2 of 4 today, and it is the only close call
+  (`v14/READTHROUGH_job10e.md` lines 245-249).
 - Row 28: the call is the same as job 9c's, but it is now drawn among the missed-pitch group, and its label says
   both "Good setup pitch: second off-speed in a row sets up the fastball" and "Back to the pitch he missed earlier".
-  The first half of that label is untrue for this call: the at-bat log is slider, slider, so the call is the third
-  slider in a row, not the second off-speed pitch (`v14/READTHROUGH_job10e.md` lines 455-457). The label is the
-  engine's own wording and is not changed here; labels are job 10d's matter. This pitcher's fastball has strike
+  A proposed remark, not a grade: the first half of that label does not seem to fit this call. The at-bat log is
+  slider, slider, so the call is the third slider in a row, not the second off-speed pitch
+  (`v14/READTHROUGH_job10e.md` lines 459-461). Only this one label check was made (a label that says "second
+  off-speed in a row" when the two pitches before the call were already off-speed and the call is off-speed too). No
+  other label was checked, and other labels may also not fit their calls: row 26's label says "fastball in" while the
+  coach's spot is down and away; row 41's says "fastball high in the zone" while the spot is in; rows 1, 11, 15, 17,
+  18, 27, 29, 30, 37 and 38 say "fastball in" and the call has no spot. The labels are the engine's own wording and
+  are not changed here; labels are job 10d's matter. This pitcher's fastball has strike
   grade 3.
 - Of the ten job 9 rows written to show setups and doors (33-42), seven change with the filter off (33, 34, 35, 36,
   39, 40, 41).
@@ -585,8 +595,11 @@ Plain facts. Nothing here says whether a number fits an idea or not.
 | Pitch 2 onward: Drew's guesser as a scout, right (table F) | 76.3% / 71.2% | 79.9% / 77.3% | 232 |
 | Setups pick among close calls: the pool is one kind | 89.5% / 87.6% | 66.4% / 63.9% | 110 |
 
-Read together: with the filter on the pitcher is much easier to guess on the first pitch of an at-bat; from pitch 2
-onward he is easier to guess with the filter off. First pitches are 26.0% to 26.7% of all pitches (line 235).
+Read together: with the filter on the pitcher is much easier to guess on the first pitch of an at-bat. From pitch 2
+onward a guesser who uses the last pitch is right more often with the filter off, and that holds for Drew's own
+guesser. It does not hold for every guesser (table F, lines 226 and 228): keyed by the count alone it is 72.7% / 66.7%
+with the filter on and 70.4% / 67.6% off, and guessing his most common kind alone is 62.7% / 57.7% on and 61.4% /
+58.0% off, so in World P both of those go the other way. First pitches are 26.0% to 26.7% of all pitches (line 235).
 
 **The question:** should setups keep narrowing the draw among close calls (the filter), or only label calls and move
 chances?
@@ -638,24 +651,27 @@ be run again after it, with a new label.
 **Recommendation (the builder's own, not a ruling).** I would not rule from these numbers alone, because they do not
 point one way. Over all pitches, with the filter off Drew's own guesser is right a little less often (0.3 to 2.9
 points, scout and in-game learner). That small drop is two opposite things added together: on the first pitch of an
-at-bat the pitcher is much easier to guess with the filter on (18.9 / 18.4 points), and from pitch 2 onward he is
-easier to guess with the filter off, for Drew's own guesser too (3.6 / 6.1 points). By the third time through the
-order the all-pitch gap for Drew's guesser is gone or reversed. Which of these weighs more is Drew's to say. Under
+at-bat the pitcher is much easier to guess with the filter on (18.9 / 18.4 points), and from pitch 2 onward a guesser
+who uses the last pitch is right more often with the filter off, Drew's own guesser too (3.6 / 6.1 points). A guesser
+keyed by the count alone is not, in World P (72.7% on, 70.4% off; World R 66.7% on, 67.6% off), and neither is
+guessing his most common kind alone (World P 62.7% on, 61.4% off; World R 57.7% on, 58.0% off). By the third time
+through the order the all-pitch gap for Drew's guesser is gone or reversed. Which of these weighs more is Drew's to say. Under
 (b) the missed-pitch group does all the narrowing and its brake is not in the engine yet, so I would keep (a) as it
 stands until job 10d lands, run these same scripts again, and rule then.
 
 ## 9. After review (what was changed, and the outputs)
 
-An independent reviewer confirmed every number and found one misleading explanation and four small points. Nothing
+An independent reviewer found one misleading explanation and four small points. Nothing
 in the engine, bundle, tests or contract was touched and no game was run again: the part files are the same ones.
 
-- **Table F added** (`v14/job10e/tables.js`; definition in section 3). Its numbers match the reviewer's own split of
-  the same part files in all twelve cells: first pitch 81.8% / 62.9% / 78.3% / 59.9% (P on, P off, R on, R off);
+- **Table F added** (`v14/job10e/tables.js`; definition in section 3). Twelve of its cells, as
+  `tables.md` lines 230-232 show them: first pitch 81.8% / 62.9% / 78.3% / 59.9% (P on, P off, R on, R off);
   pitch 2 onward keyed by the last pitch 67.5% / 73.7% / 64.7% / 73.3%; pitch 2 onward, Drew's guesser 76.3% / 79.9% /
-  71.2% / 77.3%.
+  71.2% / 77.3%. The reviewer reported the same twelve figures from its own split of the same part files; that output
+  is not pasted here, so this report claims only its own table.
 - **Sections 1, 7 and 8 reworded** to say first pitch against later pitches, not "knowing the count or not".
-- Section 8's note now says "before job 10d and before the refit". Pitcher 5 is added to section 7. Row 28's label is
-  called untrue for its call. Rows 4 and 6 have a line in section 4 and at the top of the read-through.
+- Section 8's note now says "before job 10d and before the refit". Pitcher 5 is added to section 7. Row 28's label got a
+  remark (reworded in section 10). Rows 4 and 6 have a line in section 4 and at the top of the read-through.
 
 `diff` of the old `tables.md` (as committed in f19789d4) against the new one: one block of 16 added lines at the end
 (a blank line and table F); no old line changed, so no line reference into tables.md moved:
@@ -707,6 +723,71 @@ ALL TESTS PASSED
 ```
 
 The six protected hashes now (`sha256sum` of the six files), then `diff hashes_before.txt <these> && echo SAME`:
+
+```
+f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e *app/engine_v14.js
+92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d *app/engine_v14_bundle.json
+3f404d4d4e11e04f22aec1703ce28cde3137d0a3807ec85647c3ab663e76acec *app/engine_v14_test.js
+faa8be7336654fefd465c5306acfa4de090df44d2488a9e4543eab5c412ca645 *app/engine_v14_bench.html
+83461200dd9cb8a0200877d0daa6d140396cd37d607dde2c32306c064625b75e *docs/SPEC_v14_output_contract.md
+6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165 *app/engine.js
+SAME
+```
+
+## 10. After the second review (wording only)
+
+A second reviewer found no blocker and five small points. All five were checked against the files and hold. Only this
+report and the read-through's top note changed (`v14/job10e/readthrough.js` lines 125-134, text only). No table, no
+call and no game changed; `tables.js`, `tables.md` and `summary.json` were not touched.
+
+1. Section 8 (the "Read together" line and the recommendation) now says "a guesser who uses the last pitch", with the
+   count-only and most-common-kind numbers from table F (tables.md lines 226, 228), as section 7 already did.
+2. Row 28's label remark is marked proposed, says which one check was made, and says other labels may also not fit
+   (section 7 and the read-through's top note).
+3. Section 9 no longer says a reviewer "confirmed every number"; it gives this report's own table F cells and says what
+   the reviewer reported.
+4. Row 13 (section 7): the call is the changeup, which the log shows landed 2 of 4 today, and it is the only close
+   call. No grade.
+5. The landing note (section 4 and the read-through's top note) now says it compares the fastball record only; rows 5
+   and 7's slider and changeup records are given in section 4.
+
+The read-through was made again by its script; it printed the same line as in section 9 (rows 13, 15, 31; rows 15, 31,
+33, 34, 35, 36, 39, 40, 41; rows 31, 32; the same tries). Diff of the old files against the new ones:
+
+```
+$ diff rt_old.json v14/job10e/pre10d_prerefit/readthrough.json && echo readthrough.json SAME
+readthrough.json SAME
+$ diff rt_old.md v14/READTHROUGH_job10e.md | grep -v "^[<>-]"
+26c26
+29,31c29,35
+```
+
+So only the top note differs (lines 26 and 29-35), no call changed, and every row sits 4 lines lower than before; the
+read-through line references in this report were moved to match (sections 1, 4 and 7).
+
+Self-check 7, run again (it added one more line to `selfcheck.txt`, which now has ten lines):
+
+```
+ok   7 read-through logs add up (42 rows, 38 with an at-bat log (4 at 0-0 with none): replay reaches the row's count in 38; no "don't add up to the count" note in 38)
+```
+
+Guard (`python tests_guard_2026.py | tail -n 3`):
+
+```
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+```
+
+Engine tests (`node app/engine_v14_test.js | tail -n 3`):
+
+```
+     38 REPORT 16905 calls: draw among finishers 329, missed pitch 11407, starters 618, all 4551; spot sources null 8501, coach 3042, door 947, pro data 4146, setup 269
+ok   38 20,000 random situations: hard rules, the group order, same inputs same result (16905 calls; finishes 329, missed 11407, starts 618, all 4551)
+ALL TESTS PASSED
+```
+
+The six protected hashes (`sha256sum` of the six files), then `diff hashes_before.txt <these> && echo SAME`:
 
 ```
 f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e *app/engine_v14.js

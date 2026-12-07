@@ -7,3 +7,4 @@ ok   5 serial equals parallel (every 10th task) (11 of 11 part files have the sa
 ok   6 the at-bat check's on column reproduces job 9c (on column: 7416 (3.71); 20.7% of 2758; 2.9%; 70.4%; 66.4%; job 9c: 7416 (3.71); 20.7% of 2758; 2.9%; 70.4%; 66.4%)
 ok   7 read-through logs add up (42 rows, 38 with an at-bat log (4 at 0-0 with none): replay reaches the row's count in 38; no "don't add up to the count" note in 38)
 ok   7 read-through logs add up (42 rows, 38 with an at-bat log (4 at 0-0 with none): replay reaches the row's count in 38; no "don't add up to the count" note in 38)
+ok   7 read-through logs add up (42 rows, 38 with an at-bat log (4 at 0-0 with none): replay reaches the row's count in 38; no "don't add up to the count" note in 38)

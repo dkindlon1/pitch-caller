@@ -122,12 +122,16 @@ number either way: winning chances, or runs allowed in a decided game, where low
 always shows winning chances); **filter off** (the call with setups no longer narrowing the draw, same state and seed;
 "same call" when pitch, intent and spot are the same); and job 9c's call for the row.
 
-**Two things to know when reading (added after review; no call changed).**
+**Two things to know when reading (added after review; no call changed). Both are proposed remarks, not grades.**
 ${landNotes.length ? `- The made at-bat changes the fastball's landing record in ${landNotes.length} rows: ${landNotes.map((x) => x.text).join('; ')}.
   Rows ${landNotes.filter((x) => /fastball landing/.test(x.title)).map((x) => x.n).join(' and ')} are titled "fastball landing": the fastball balls of the made at-bat pull that record down, so those rows
-  test their title less strongly than their words say. Each row's "Landing today" line shows what the engine sees.` : '- No landing record differs from the words of its row.'}
-${labelNotes.length ? `- A label that is untrue for its call: ${labelNotes.join('; ')}. The label is the engine's own
-  wording and is not changed here; labels are job 10d's matter.` : '- No label was found untrue for its call by the one check made here ("second off-speed in a row").'}
+  test their title less strongly than their words say. Only the fastball record was compared for this note. The made
+  at-bat can move the other pitches' records too (the slider and the changeup in rows 5 and 7, for example); those are
+  not listed here. In every row the "Landing today" line shows the record the engine sees.` : '- No landing record differs from the words of its row.'}
+${labelNotes.length ? `- Proposed remark: a label that does not seem to fit its call: ${labelNotes.join('; ')}.
+  Only one check was made: a label that says "second off-speed in a row" when the two pitches before the call were
+  already off-speed and the call is off-speed too. No other label was checked, so other labels may also not fit their
+  calls. The label is the engine's own wording and is not changed here; labels are job 10d's matter.` : '- Only one label check was made here (a label that says "second off-speed in a row" when the two pitches before the call were already off-speed and the call is off-speed too); it found no row. No other label was checked, so labels may still not fit their calls; labels belong to job 10d.'}
 
 ## Rows whose call (pitch, intent or spot) differs from job 9c's row
 
