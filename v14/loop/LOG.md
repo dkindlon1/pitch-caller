@@ -22,3 +22,11 @@
 - 2026-12-07 job F: PLAN done by fresh planner -> draft docs/PROMPT_v14_desktop_job10h_2026-12-07.md. Finding: Eye is already in engine, bundle and tests as contract 2.1a is written (manager checked engine :356-360, :462-463, build.py:503-509, contract 85-93). Drew's 'measured HS spread between hitters sets its size' conflicts with '2.1a as written'; how MLB/college define a grade is not built. PARKED, questions F1-F2 written. Nothing changed.
 - 2026-12-07 job E: PLAN done by fresh planner -> draft docs/PROMPT_v14_desktop_job10g_2026-12-07.md. Job 1 measured the piece once per season (-0.130, -0.125), never as one number; which single number goes in the bundle is not settled. PARKED, question E1 written. Nothing changed. Queue has no job left that can run without Drew: writing SUMMARY.md.
 - 2026-12-07 end: final run on the last commit: guard 0 failures, tests ALL PASSED; app/ and v14/bundle/ identical to c2e02688. SUMMARY.md written. Loop stops: C done, A B D E F parked, G not started.
+
+# Round 2 (Dec 7 evening)
+
+## Decided by the loop
+(Each line: job, what was open, what was chosen, why it is closest to the existing code and contract.)
+
+## Steps
+- 2026-12-07 round 2 start: rulings of about 17:10 appended to RULINGS.md exactly; new parking rule added to HARD_LIMITS.md; A1-A3, B1-B3, C1, D1-D5, E1, F1-F2 marked closed; job F closed. Job B: draft prompt re-check and update started (fresh agent).

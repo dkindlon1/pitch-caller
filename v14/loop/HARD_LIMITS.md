@@ -27,3 +27,11 @@ evidence with file and line, and a recommendation marked as the writer's own. Ne
 - PITCHIQ_DATA=C:\dev\pitchiq-data-final (set it in every shell).
 - Tests: python tests_guard_2026.py ; node app/engine_v14_test.js
 - Heavy work: parallel across cores minus 2 (machine has 24), memory guard, fixed seeds so results match a serial run.
+
+## Change to the parking rule (Drew, Dec 7, round 2) - this replaces the first park condition above
+Park only a choice that changes a call, or a bundle number that changes calls. For anything else (label
+wording, check formulas, numbering, file layout), take the option closest to the existing code and contract,
+and report it back under the heading "Decided by the loop" (what was open, what was chosen, why it is the closest
+to existing code and contract, file and line). The manager writes these into LOG.md; Drew reads that list afterwards.
+The other park conditions stand: a pass rule fails, a result goes against one of Drew's ideas, a step over an hour
+of compute.

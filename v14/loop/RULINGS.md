@@ -24,3 +24,17 @@
 - Each job is pushed to origin feat/v14-partner. No force-push.
 - Heavy work uses the machine: independent work in parallel across cores (cores minus 2), with a memory guard
   and fixed seeds so results match a serial run.
+
+## Drew's rulings (Dec 7, about 17:10)
+- A1: base table only. A2: exact expected extra log loss, weighted by fit-season counts, standard error of the
+  real gap only. A3: leave a zero cell's pitches out of both sides and list them.
+  The refit report also shows each off-speed cell's pitch count and standard error, old and new, and lists any
+  call at 3-0 or 3-1 that changes.
+- B1: keep revision 16's starting spot; a call starts a setup only if the spot it ends up with fits.
+  B2: door sentence first. B3: the sentence with no height when the spot is not down.
+  "Cut" means the engine stops reading it; the bundle keeps the fields.
+- D1 to D5: option a on all five.
+- E1: job 1's fit of the piece alone on 2022 and 2023 together. The sign is as measured (fewer off-speed misses
+  on the next pitch).
+- F1: 2.1a as written. F2: words only, for the app hookup. No hitter-grades job now; mark job F closed.
+- C1: the filter stays for now.

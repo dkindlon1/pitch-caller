@@ -1,5 +1,7 @@
 # Questions for Drew
 
+**Round 2 (Dec 7, about 17:10): Drew answered A1-A3, B1-B3, C1, D1-D5, E1, F1-F2. All are CLOSED; the answers are in RULINGS.md. The entries below are kept as the record. New open questions, if any, are added at the end under "Round 2".**
+
 Order: what each blocks. Recommendations are the loop's own, not rulings.
 
 ## Job A (10c part 2, base refit) - PARKED at the planning step, nothing was run
@@ -7,7 +9,7 @@ Order: what each blocks. Recommendations are the loop's own, not rulings.
 The draft prompt is docs/PROMPT_v14_desktop_job10c2_2026-12-07.md. It is written for the recommended option in
 each question and marks each spot. No data was read and no number was produced.
 
-### A1. When the bundle is rebuilt on the refit table, does only the base table change, or is everything that was measured against the old table measured again?
+### A1. [CLOSED - ruled Dec 7 17:10] When the bundle is rebuilt on the refit table, does only the base table change, or is everything that was measured against the old table measured again?
 - Option 1, base table only. k, the pieces, the grade slopes, the hitter-group ball ratios and strike_rate stay
   as built on the pooled table. Calls move only through the 36 off-speed cells (3 kinds x 12 counts).
 - Option 2, measure those again on the refit table. Every hitter group's ball ratio would drop a little, on
@@ -19,7 +21,7 @@ each question and marks each spot. No data was read and no number was produced.
 - Recommendation (the loop's): option 1. It is the one change you described, and option 2 would let part of
   the selection effect back in through the hitter ratios.
 
-### A2. In the forecast check, how is "how much worse the corrected table should forecast" worked out?
+### A2. [CLOSED - ruled Dec 7 17:10] In the forecast check, how is "how much worse the corrected table should forecast" worked out?
 Already settled by existing code: out of season = job 1's two season splits (v14/job1/run.py:26); the table
 alone is scored (:154); the score is log loss (:268); the standard error is job 10a's game-clustered one
 (v14/job10a/run.py:74); each split is judged alone, as job 1's rule does (v14/job1/run.py:438-442).
@@ -32,7 +34,7 @@ Not settled: the prediction formula.
 - None of these changes a call. They change only whether the check passes.
 - Recommendation (the loop's): option 1, fit-season counts, standard error of the real gap only.
 
-### A3. In the forecast check, what if a one-season cell comes out at or below zero?
+### A3. [CLOSED - ruled Dec 7 17:10] In the forecast check, what if a one-season cell comes out at or below zero?
 This can only happen inside the forecast check (half the data). The two-season table that goes in the bundle
 is not expected to have one: its smallest cell is 3-0 curveball hit-by-pitch, about 0.004 with a standard
 error near 0.0036 (worked out from v14/REPORT_job10c1.md). Log loss cannot score a zero or negative chance.
@@ -56,7 +58,7 @@ question and marked [B1], [B2], [B3]. The brake, the three cuts and the typo nee
 build. This job blocks nothing in the bundle, but job C's numbers (below) are measured without these fixes
 until it lands.
 
-### B1. When nobody gave the pitch a spot, where does a call's "own aim" come from?
+### B1. [CLOSED - ruled Dec 7 17:10] When nobody gave the pitch a spot, where does a call's "own aim" come from?
 Today the only reason an uncoached fastball strike is aimed up or in is the setup start itself (contract 4.3
 step 3, lines 299-309; engine app/engine_v14.js:903-927). That is circular with "starts only if its aim fits".
 - Option A: the aim is only the intent, a coach spot or a door. The starting-spot step is removed. The engine
@@ -69,7 +71,7 @@ step 3, lines 299-309; engine app/engine_v14.js:903-927). That is circular with 
   :876-889, :1149-1167.
 - Recommendation (the loop's): B. A would delete a standing ruling the new rulings do not mention.
 
-### B2. With one label sentence, which sentence wins when a call does two things?
+### B2. [CLOSED - ruled Dec 7 17:10] With one label sentence, which sentence wins when a call does two things?
 - Option 1: finishes a setup, missed pitch, starts a setup, door (the draw's order, door last).
 - Option 2: door, finishes, missed pitch, starts.
 - Option 3: finishes, starts, door, missed pitch (the old joined order, first one present).
@@ -81,7 +83,7 @@ step 3, lines 299-309; engine app/engine_v14.js:903-927). That is circular with 
 - Recommendation (the loop's): option 2. The door sets where the pitch goes, and the reason line already says
   the call finishes a setup.
 
-### B3. Setup 1's strike finish says "low in the zone". What should it say when the call's spot is not down?
+### B3. [CLOSED - ruled Dec 7 17:10] Setup 1's strike finish says "low in the zone". What should it say when the call's spot is not down?
 This happens at 2-0, 3-0 and 3-1 (no engine spot), with a coach spot, or when a door sets the spot.
 - Option a: keep the sentence as it is.
 - Option b: use job 9's sentence with no height ("Finishes the setup: fastball up, now the off-speed pitch for
@@ -109,7 +111,7 @@ This happens at 2-0, 3-0 and 3-1 (no engine spot), with a coach spot, or when a 
 
 ## Job C (10e, measuring) - DONE at da14e1e1; the filter question is PARKED for you
 
-### C1. Should setups keep narrowing the draw among close calls (the filter), or only label calls and move chances?
+### C1. [CLOSED - ruled Dec 7 17:10] Should setups keep narrowing the draw among close calls (the filter), or only label calls and move chances?
 Numbers are from v14/job10e/pre10d_prerefit/tables.md (report: v14/REPORT_job10e.md section 8). They are for the
 engine BEFORE job 10d's fixes (no missed-pitch brake, no "aim fits" test, starting weight still in) and the bundle
 BEFORE the refit. Each cell is plain situations / real 2022-23 game situations. Four fresh reviewers recomputed them.
@@ -163,7 +165,7 @@ reading the term values, which the planner was told not to read before the metho
 tags on both the pitch before and the call are touched in any option; of the 42 read-through rows only 34, 36, 41 and
 42 can change.
 
-### D1. Does the measured pull go on top of the count pull that is already there, or replace it for tag pairs?
+### D1. [CLOSED - ruled Dec 7 17:10] Does the measured pull go on top of the count pull that is already there, or replace it for tag pairs?
 Every setup term is already pulled toward "no effect" by n / (n + k); for a tag pair that already means "toward its
 kind pair", by an amount borrowed from the HS base fit (v14/bundle/setups.py:154-155; contract line 400).
 - Option a, keep it: pool first, then the same count pull. No tag pair can end larger than today, but the total pull
@@ -172,7 +174,7 @@ kind pair", by an amount borrowed from the HS base fit (v14/bundle/setups.py:154
   a small error could end larger than today.
 - Recommendation (the loop's): a. Smallest change, and no tag pair can grow while you are away.
 
-### D2. Is the spread measured once across all tag pairs, or inside each kind pair?
+### D2. [CLOSED - ruled Dec 7 17:10] Is the spread measured once across all tag pairs, or inside each kind pair?
 - Option a, across all: six spreads (one per measured number), from about 370 terms each.
 - Option b, inside each kind pair: 30 groups of 8 to 16 usable terms. Many spreads would come out at or below zero
   by chance; then those pairs either collapse fully onto the kind pair (b1) or fall back to the all-pairs spread (b2).
@@ -181,7 +183,7 @@ kind pair", by an amount borrowed from the HS base fit (v14/bundle/setups.py:154
   grades, with tens of thousands of pitchers per group. The floor at zero is existing code (build.py:130).
 - Recommendation (the loop's): a.
 
-### D3. What happens to the 103 tag pairs whose kinds have no setup 6 kind pair?
+### D3. [CLOSED - ruled Dec 7 17:10] What happens to the 103 tag pairs whose kinds have no setup 6 kind pair?
 These are fastball-kind to fastball-kind (FB, SI, FC to each other) and fastball-kind to changeup; setups 5 and 3
 cover those kinds (v14/job8/run.py:430, :435-443).
 - Option a: pool them the same way, toward zero on top of the setup 5 or setup 3 term, inside the same spread.
@@ -189,7 +191,7 @@ cover those kinds (v14/job8/run.py:430, :435-443).
 - Option c: pool them with a spread of their own.
 - Recommendation (the loop's): a.
 
-### D4. Is the kind pair taken as it is in the bundle, or measured again?
+### D4. [CLOSED - ruled Dec 7 17:10] Is the kind pair taken as it is in the bundle, or measured again?
 - Option a, as it is: each tag pair's own numbers are pulled toward zero and the spread is measured around zero. The
   21 kind-pair rows do not change.
 - Option b: centre each kind pair's tag pairs on their own average. Tagged pitchers would then get the kind pair plus
@@ -199,7 +201,7 @@ cover those kinds (v14/job8/run.py:430, :435-443).
   the two (app/engine_v14.js:811-815, :829-833).
 - Recommendation (the loop's): a.
 
-### D5. What happens to a tag-pair number that sits at the fit's plus-or-minus 5 wall?
+### D5. [CLOSED - ruled Dec 7 17:10] What happens to a tag-pair number that sits at the fit's plus-or-minus 5 wall?
 12 tag pairs have 1 to 3 such numbers; job 8 says their error is "not meaningful" (v14/job8/report.py:96).
 - Option a: leave that number out of the spread measure and pool it fully (to zero).
 - Option b: leave it as today (held back only by the count pull).
@@ -225,7 +227,7 @@ no build. But two of your sentences pull apart, and you said to park any other c
 The draft prompt is docs/PROMPT_v14_desktop_job10h_2026-12-07.md. It is written for option A below (sign the text,
 add tests that pin Eye, show what Eye does on the 42 rows; no engine or bundle change) and marks [F1] and [F2].
 
-### F1. Does "the measured HS spread between hitters sets its size" mean the gap between lineup groups that is in the bundle today, or a new spread between single hitters?
+### F1. [CLOSED - ruled Dec 7 17:10] Does "the measured HS spread between hitters sets its size" mean the gap between lineup groups that is in the bundle today, or a new spread between single hitters?
 - Option A, "2.1a as written": the size is the measured gap between the top (spots 1-2), heart (3-5) and bottom (6+)
   groups. No call changes against today. Job 2 printed the ball ratios as top 1.018, heart 0.995, bottom 0.994
   (v14/REPORT_job2.md:473-475): Eye 5 raises a 3-9 hitter's ball chance by about 2.3% of itself, roughly one point.
@@ -240,7 +242,7 @@ add tests that pin Eye, show what Eye does on the 42 rows; no engine or bundle c
 - Recommendation (the loop's): A now, since it is what you signed and it cannot move a call. If you want B, first a
   measuring-only job that puts the between-hitter spread beside the group gap, then you rule.
 
-### F2. How does "MLB and college define what a grade means" become a number or a definition?
+### F2. [CLOSED - ruled Dec 7 17:10] How does "MLB and college define what a grade means" become a number or a definition?
 Nothing in V1.4 does this yet. The only related material is V1.3's (docs/LEARNING_SPEC.md:482-484: 3 = the level's
 average, one grade point = one standard deviation). The V1.4 contract says 3 = not graded.
 - Options: (a) words only, as help text for the coach in the app hookup, no number in the engine; (b) V1.3's
@@ -264,7 +266,7 @@ average, one grade point = one standard deviation). The V1.4 contract says 3 = n
 The draft prompt is docs/PROMPT_v14_desktop_job10g_2026-12-07.md, written for option (a) below and marked [E1].
 No fit was run and results.json was not opened; the only numbers seen are the ones printed in v14/REPORT_job1.md.
 
-### E1. Which single number is "the size job 1 measured"?
+### E1. [CLOSED - ruled Dec 7 17:10] Which single number is "the size job 1 measured"?
 Job 1 measured this piece once per fit season and never as one number: -0.130 (-1.03 points of whiff chance) and
 -0.125 (-0.98 points), in the piece table of v14/REPORT_job1.md, row 6. The bundle needs one number.
 - Option (a): job 1's fit of this piece alone, run on 2022 and 2023 together (two added lines in the build that call
