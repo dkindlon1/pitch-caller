@@ -74,7 +74,8 @@ What is wrong with what we have today, one line each:
 
 **None.** Every number in this job is shown to Drew, not judged. So no pass-rule commit is needed. The self-checks in
 "Tests to add" are yes/no facts about your scripts (same seed, same result; serial equals parallel; the filter-on run
-equals the unmodified engine). If one fails, the bug is in your script: fix the script, never the engine.
+equals the unmodified engine). If one fails, the bug is in your script: fix the script, never the engine (the one
+exception, for a later run on another engine, is the last paragraph of "Tests to add").
 
 ## Park conditions
 
@@ -84,7 +85,8 @@ Stop and return **"PARK: <the question in one plain sentence>"** when:
   force it; never edit the test);
 - any of the six protected files' hashes change, or you find a step cannot be done without changing one;
 - the three filter lines (step 2) are not each found exactly once in the engine file you were given;
-- fewer than 200 usable real game shells exist (step 4);
+- fewer than 200 real game shells qualify (step 4), or fewer than 200 of the shells written are accepted by the
+  engine (step 5, World R: checked when the accepted list is worked out, before any World R game is run);
 - any one step would take more than one hour of compute.
 
 A park message has: the question, the options, what each option would change in the calls, the evidence with file and
@@ -134,7 +136,7 @@ One file the other scripts use. It holds:
   loads its own bundle with its own `load_bundle` (as test 20 does). Nothing is written to disk in the repo.
 - The test file's own generator, taken from its text exactly as `v14/job9c/predictability.js:14-18` does
   (`rngFrom`, `mulberryFirstU`, `randomSituation`, `gameOver`, `OUTC`). That slice hands back only those five names:
-  hand back `CHASE` and `STRIKE_ONLY` from it too, and copy `cnt` (`app/engine_v14_test.js:158`); check 2's `pool()`
+  hand back `CHASE` and `STRIKE_ONLY` from it too, and copy `cnt` (`app/engine_v14_test.js:157`); check 2's `pool()`
   skip rule needs all three.
 - **`throwPitch(en, s, seed, coach)`**: one simulated pitch, exactly job 9b's definition
   (`v14/job9c/predictability.js:42-56`, written up in `v14/REPORT_job9b.md:28-29` and `:270-272`):
@@ -178,8 +180,9 @@ The report shows the three lines and the two edits exactly as above.
 ### 3. Self-checks: `v14/job10e/selfcheck.js` -> `v14/job10e/<label>/selfcheck.txt`
 
 See "Tests to add". The script takes `--checks <list>` (for example `--checks 1,2,3,4`) and runs only those checks.
-A call that includes check 1 starts `selfcheck.txt` new; every other call appends its lines to it. Here, before any
-measuring, run checks 1-4:
+A call that includes check 1 starts `selfcheck.txt` new; every other call appends its lines to it. Check 4 runs two
+tasks of `games.js`, so write `games.js` now, as step 5 describes it, before running check 4; do not make step 5's
+full run yet. Here, before any measuring, run checks 1-4:
 
 `node v14/job10e/selfcheck.js --engine app/engine_v14.js --bundle app/engine_v14_bundle.json --label pre10d_prerefit --checks 1,2,3,4`
 
@@ -208,8 +211,9 @@ result. Run as `python -m v14.job10e.shells` (the way `v14/job10a/run.py` is run
   `top`: the home team pitches the top), `outs`, `bases` (the string; first character = first base, the same order as
   the engine's `bkey`, `app/engine_v14.js:518`, which the bundle build keys by this column, `v14/bundle/build.py:315` and `:323-327`),
   `diff` = `fld_score_before - bat_score_before` (our runs minus theirs, contract line 49), `hitter` (0-8, order of
-  first appearance), `hand`, `slot` (whole number or null), `next_slot` (the `slot` of the side's next plate
-  appearance, null if there is none). **No game id and no player id is written.**
+  first appearance), `hand`, `slot` (the loader hands it back as a decimal number: convert to a whole number, or
+  null when it is missing), `next_slot` (the `slot` of the side's next plate appearance, converted the same way; null
+  if there is none). **No game id and no player id is written.**
 - Print how many sides there were, how many qualify, and rows by season.
 
 ### 5. The games: `v14/job10e/games.js`
@@ -242,11 +246,14 @@ innings move, and V1.4 has no model of what a ball in play becomes. So the games
   left-handed hitters. 100 games (g = 0-99) per pitcher per lineup: 9 x 2 x 100 = 1,800 games.
 - **World R, real situations.** Each game takes one shell from step 4. At-bat a starts in the real situation of that
   shell's plate appearance a: its inning, home, outs, runners and score, count 0-0. The hitter is the shell's hitter
-  (id `b0` … `b8`, his real side, his real lineup spot or blank); on deck = `next_slot` with no grades (blank when
-  null). What happens in our simulated at-bat does **not** change the next at-bat's situation: that comes from the
+  (id `b0` … `b8`, his real side, his real lineup spot, or `lineup_slot: null`); on deck = `next_slot` with no grades (when
+  `next_slot` is null, pass `on_deck: null`; the engine then uses the group `any`, `app/engine_v14.js:371-375`). What happens in our simulated at-bat does **not** change the next at-bat's situation: that comes from the
   real game. Use the first 200 shells, in file order, that the engine accepts (call `call_v14` once per plate
-  appearance at 0-0 with an empty log; a shell with any refused situation is skipped and counted). Game g = the g-th
-  accepted shell. 9 pitchers x 200 shells = 1,800 games.
+  appearance at 0-0 with an empty log, with pitcher 1, the `on` engine and seed 0; a shell with any refused
+  situation is skipped and counted). The accepted list is the same for every pitcher and variant. Game g = the g-th
+  accepted shell. 9 pitchers x 200 shells = 1,800 games. `games.js` writes the number of shells skipped (those
+  refused before the 200th accepted one) into every World R part file, as one field `shells_skipped` at the top of
+  the file, the same number in each; `tables.js` reads it from there for table E.
 
 **For each game**, run it three times, once per variant (`on`, `off`, `none`), each on its own path. Also, on the `on`
 path only, at every pitch ask the `off` and `none` engines for their call **in the same state with the same seed**
@@ -255,7 +262,7 @@ path only, at every pitch ask the `off` and `none` engines for their call **in t
 **Per pitch, record:** world, pitcher (1-9), lineup (`R` / `L`) or shell number, game, variant, at-bat, pitch number in
 the at-bat, pitch number in the game, time through the order (1, 2, 3), the count before the pitch, the kind of the
 previous pitch in this at-bat (`start` for the first pitch of an at-bat), the call (pitch, kind, intent, spot),
-`draw.among`, the pool statistics, the result, and on the `on` path the paired `off` and `none` calls (pitch, kind,
+`draw.among`, the pool statistics, `decided` (`why.game.decided` of this call), the result, and on the `on` path the paired `off` and `none` calls (pitch, kind,
 intent).
 
 **Parallel.** Split the work into tasks (World P: one per pitcher per lineup; World R: one per pitcher per 20
@@ -271,8 +278,11 @@ After the full run, run self-check 5 (`selfcheck.js … --checks 5`).
 
 ### 6. The measures: `v14/job10e/tables.js` -> `v14/job10e/<label>/tables.md` and `summary.json`
 
-Every measure is worked out per world and per variant. Columns of every table, in this order:
-World P `on` / `off` / `none`, World R `on` / `off` / `none`. "Kind" = the call's kind (FB, SI, FC, SL, CB, CH), as
+Every measure is worked out per world and per variant. Columns of tables A, B, C and E, in this order:
+World P `on` / `off` / `none`, World R `on` / `off` / `none`. The by-pitcher tables (in A and C) have nine rows and,
+for each measure they show, the columns World P `on` / `off`, World R `on` / `off` (no `none`). Table D is paired,
+from the `on` path only: its columns are World P `off` against `on`, World P `none` against `on`, World R `off`
+against `on`, World R `none` against `on`. "Kind" = the call's kind (FB, SI, FC, SL, CB, CH), as
 `v14/job9c/predictability.js:50` uses. Fastballs = FB, SI, FC (line 20).
 
 **A. The guesser [S2: two guessers and a ladder, reported side by side].** Drew: "someone who knows the count, the
@@ -330,8 +340,11 @@ kind; the same for `none`; split by the group that decided the `on` call (table 
 `draw.among` when that call was `narrowed`, else "not narrowed"; `v14/job9c/tilt.js:15-23`, `:31`); and the kind mix of the `on` calls against
 the `off` calls where they differ (what it takes away, what it puts in).
 
-**E. General.** Pitches, pitches per at-bat, share of fastballs, kind mix; World R: shells skipped; how many of World
-R's at-bats were in a decided game (`why.game.decided`).
+**E. General.** Pitches, pitches per at-bat, share of fastballs, kind mix; World R: shells skipped (the
+`shells_skipped` field of the part files, step 5); World R, decided games: the share of calls with `decided` true,
+and the number of at-bats whose first pitch had `decided` true. (`decided` comes from the run worth at the current
+count, `app/engine_v14.js:543-544` and `:593`, so it can change from pitch to pitch inside one at-bat; that is why
+it is recorded per pitch and the at-bat is counted by its first pitch.)
 
 ### 7. The earlier at-bat check, three variants: `v14/job10e/atbats.js` -> `v14/job10e/<label>/atbats.md`
 
@@ -346,6 +359,11 @@ Then run self-check 6 (`selfcheck.js … --checks 6`).
 
 The same 42 rows as job 9c (`v14/job9/cases.js`, seed 20261205), in the same order with the same titles and words.
 **Every row has an at-bat log and shows the walk option.**
+
+Two files. `cases10e.js` `require`s `v14/job9/cases.js` and builds the 42 rows' situations with their at-bat logs as
+described under "The at-bat log" below; it hands back, for each row, the situation, the coach, where the log came
+from and the try number. `readthrough.js` takes those rows, makes the calls and writes the two output files.
+Self-check 7 reads the rows from `cases10e.js` too.
 
 **The at-bat log.**
 - Rows 33-42 already have this hitter's at-bat in the log: unchanged.
@@ -389,7 +407,9 @@ The same 42 rows as job 9c (`v14/job9/cases.js`, seed 20261205), in the same ord
 At the top of the file: "Every row is proposed. Drew grades them; nothing here is marked right or wrong."; the engine's
 code version, the bundle hash, the label; one paragraph on how the at-bat logs were made, which says: the logs for
 28 rows were made by the engine; that is the loop's measuring choice, not Drew's ruling; each row also shows job 9c's
-call for the same row with no at-bat log; Drew can ask for hand-written logs instead; then three short tables:
+call for the same row with no at-bat log; Drew can ask for hand-written logs instead; and in row 15 the hitter's
+earlier whiff was moved to the front of the log, so that row's input is not the same as in job 9c; then three short
+tables:
 rows whose call (pitch, intent or spot) differs from job 9c's row; rows where the `off` call differs from the `on`
 call; rows that show a walk option (as `v14/job6/readthrough.js:165-173`).
 
@@ -493,7 +513,14 @@ nothing was changed and nothing is judged. Started from HEAD `<commit id>`." (On
      can ask for hand-written logs instead. (2) The in-game learner's back-off order (count and last pitch, then
      count, then all earlier pitches) and its tie-break (first in the arsenal). (3) The sample sizes (100 games per
      pitcher per lineup, 200 shells, 2,000 at-bats) and the seed formula. (4) What counts as a real game shell (the
-     rules of step 4).
+     rules of step 4). (5) The pitchers: the nine arsenals of the read-through, each with its own row's grades, all
+     right-handed. (6) Hitters and on-deck hitters carry no grades, and World P uses one fixed default situation
+     for every at-bat. (7) Row 15: the hitter's earlier whiff is moved to the front of the log, which changes that
+     row's input against job 9c. (8) A made at-bat is the first seeded try that reaches the row's count, with a stop
+     at 5,000 tries. (9) The scout's table is built from the same pitches it is scored on, and in World P it pools
+     the right-handed and the left-handed lineups. (10) "Last pitch" is read as the previous pitch in the same
+     at-bat, with `start` for pitch 1. (11) "Filter off" keeps the missed-pitch group, which then also decides in
+     the places where a finish used to decide.
 4. **What this does not cover:** pitchers with four or more pitches and left-handed pitchers (the nine read-through
    arsenals have neither); coach choices and shake-offs (none in the games); in World P the situation never changes;
    in World R our simulated at-bat does not change the next situation; World R's shells come only from the sides
@@ -513,8 +540,10 @@ nothing was changed and nothing is judged. Started from HEAD `<commit id>`." (On
      label, spot and measured chance changes, and the setup starting weight is still inside the values (the
      starting weight is cut in parked job 10d); the missed-pitch group still narrows (its own ruling). Add no option
      the rulings do not name. One note, not an option: these numbers are from before job 10d, whose ruling "a call
-     starts a setup only if its own aim fits" changes which calls count as starts; the same scripts can be run again
-     after it.
+     starts a setup only if its own aim fits" changes which calls count as starts, and whose missed-pitch brake (the ruling "it decides only
+     while the hitter's latest swing at that pitch type was a miss") is also not in today's engine
+     (`app/engine_v14.js:426` counts any earlier whiff); under (b) the missed-pitch group is the only one left
+     narrowing, so that brake bears on (b)'s numbers; the same scripts can be run again after it.
    - **What each changes in the calls:** from table D (how many calls, which kinds go out and come in) and the
      read-through rows that differ, by row number.
    - **The numbers side by side:** one small table, (a) against (b), both worlds: the two guessers, the one-kind pool
