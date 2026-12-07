@@ -1,0 +1,29 @@
+# Hard limits (copied from Drew's loop instructions, Dec 7 2026). No subagent may break these; every reviewer checks each one.
+
+1. Only branch feat/v14-partner (worktree C:/dev/pc-v14). Nothing touches main, tags, production, Supabase or
+   app/engine.js (V1.3). No force-push. Commit as Claude
+   (git -c user.name=Claude -c user.email=noreply@anthropic.com). Data out of git. Push each job to
+   origin feat/v14-partner.
+2. HS 2022 and 2023 only. No HS data after 2023, no snapshot or archive files. Guard first
+   (python tests_guard_2026.py), output pasted.
+3. A pass rule is written and committed before any number it judges is read. It is never changed afterwards.
+4. No new rules, caps, floors or thresholds. Fix causes at the source. One change per job; nothing outside the
+   job's scope changes.
+5. Existing tests change only where the job's change requires it, and each change is listed with its reason.
+   Coach checks (test 19) and the walk option (test 20) must pass. If one fails, find the cause; never force it.
+6. Nothing is called done, fixed or verified unless the command was run in this loop and its output is pasted
+   in the report.
+7. Plain words in every report and question. Short reports, answer first.
+
+## When to park instead of deciding
+Stop and report back "PARK" with the question (do not decide yourself) when:
+- the job needs a choice RULINGS.md does not settle, or two rulings conflict;
+- a pass rule fails, or a result goes against one of Drew's ideas (show him; never settle it quietly);
+- a step would take more than an hour of compute;
+Each park entry: the question in one plain sentence, the options, what each would change in the calls, the
+evidence with file and line, and a recommendation marked as the writer's own. Never guess a ruling to keep moving.
+
+## Environment
+- PITCHIQ_DATA=C:\dev\pitchiq-data-final (set it in every shell).
+- Tests: python tests_guard_2026.py ; node app/engine_v14_test.js
+- Heavy work: parallel across cores minus 2 (machine has 24), memory guard, fixed seeds so results match a serial run.
