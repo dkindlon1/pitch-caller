@@ -87,6 +87,7 @@ Stop and return **"PARK: <the question in one plain sentence>"** when:
 - the three filter lines (step 2) are not each found exactly once in the engine file you were given;
 - fewer than 200 real game shells qualify (step 4), or fewer than 200 of the shells written are accepted by the
   engine (step 5, World R: checked when the accepted list is worked out, before any World R game is run);
+- a read-through row gets no at-bat log in 5,000 tries (step 8);
 - any one step would take more than one hour of compute.
 
 A park message has: the question, the options, what each option would change in the calls, the evidence with file and
@@ -144,8 +145,9 @@ One file the other scripts use. It holds:
   pitch, `en.E.explain(s, en.B, pitch, intent).chances`, with `u = mulberryFirstU(seed + 7)`, walking the outcomes in
   order `ball, hbp, called, whiff, foul, inplay`; the pitch is pushed onto `s.game_log` with
   `aim = { intent, spot }` of the call, `source: 'engine'`, `shaken_off: []`, `inning: s.inning`; the count moves as
-  lines 53-56 do; the at-bat ends on `hbp`, `inplay`, ball four or strike three. Throw an error if an at-bat passes
-  60 pitches (as line 57 does).
+  lines 53-56 do; the at-bat ends on `hbp`, `inplay`, ball four or strike three. Throw an error if an at-bat
+  has not ended after its 62nd pitch (as line 57 does: `if (j > 60)`, with j counted from 0 and checked after the
+  pitch is thrown).
 - **`poolOf(draw, B)`**: the calls the draw was made among. Copy the text of `v14/job9c/tilt.js:15-22`.
 - **`poolStats(res, arsenal, B)`** for one result (see "Pool concentration" below).
 
@@ -293,7 +295,8 @@ pitch `start`.
 - *The scout's table* (the earlier check's guess share, `v14/job9c/predictability.js:82-86` and
   `v14/REPORT_job9b.md:195-199`, kept as it is except for what the table is keyed by, and one table per pitcher). For
   one pitcher, put all his pitches in this world and variant into groups by a key; in each group the guess is the most
-  common kind; the guess share is (sum over groups of the largest kind count) / (all his pitches). Pool pitchers by
+  common kind (a tie goes to the kind that comes first in his arsenal, the same tie-break as the in-game learner
+  below); the guess share is (sum over groups of the largest kind count) / (all his pitches). Pool pitchers by
   adding numerators and denominators. Report it for four keys: nothing (= how often he throws his most common kind);
   the count; the last pitch; **the count and the last pitch** (Drew's guesser, as a scout who has charted this
   pitcher).
@@ -303,7 +306,9 @@ pitch `start`.
   this game. A tie goes to the kind that comes first in his arsenal (the engine's own fixed order, contract 4.2 step
   6). The first pitch of a game has nothing before it: it is left out, and the number left out is printed. Guess
   share = right guesses / pitches guessed.
-- Both, split by time through the order (1st, 2nd, 3rd), scored with the same table for the scout.
+- Both, split by time through the order (1st, 2nd, 3rd). For the scout the split is reported for all four keys;
+  each key's table is the same one as above (built from all his pitches in this world and variant, not rebuilt for
+  each time through), and only the scoring is split.
 - Both, for the two halves of the games (even g, odd g), worked out separately, so the reader sees how much the
   number moves by chance.
 - The earlier check's own four lines, unchanged, on these games' at-bats: copy `measure()`
@@ -338,7 +343,7 @@ pitcher, pooled); and the kind mix at 3-2. By pitcher too (9 rows, the one-kind 
 where `off` picks a different pitch or intent (`v14/job9c/tilt.js:38`'s "pitch or intent changed"), and a different
 kind; the same for `none`; split by the group that decided the `on` call (table B's meaning: the `on` call's
 `draw.among` when that call was `narrowed`, else "not narrowed"; `v14/job9c/tilt.js:15-23`, `:31`); and the kind mix of the `on` calls against
-the `off` calls where they differ (what it takes away, what it puts in).
+the `off` calls where the kind differs (what it takes away, what it puts in).
 
 **E. General.** Pitches, pitches per at-bat, share of fastballs, kind mix; World R: shells skipped (the
 `shells_skipped` field of the part files, step 5); World R, decided games: the share of calls with `decided` true,
@@ -379,15 +384,19 @@ Self-check 7 reads the rows from `cases10e.js` too.
   - try t = 0, 1, 2, …: throw pitches with `seed = 20261205 + 1000 * (t + 1) + j` for pitch j, using the unmodified
     engine; stop the try as a failure when the at-bat ends or the balls or strikes pass the row's count; stop it as
     a success the first time the count equals the row's count;
-  - use the first try that succeeds; print its number in the row. If none of 5,000 tries succeeds, show the row with
-    "no at-bat log could be made" and list it in the report.
+  - use the first try that succeeds; print its number in the row. If none of 5,000 tries succeeds for a row, stop and
+    return a PARK that names the row (see "Park conditions"). Do not make that row's log any other way.
 - Row 15 says the hitter swung through a slider "in his first at-bat", but that whiff sits last in the log, where the
   engine reads it as pitch 1 of this at-bat. For any of rows 1-32, entries of this hitter already in the log are an
   earlier at-bat: move them to the front of the log, in order (only row 15 has any). Then make the at-bat to 0-1 as
   above.
 - Some rows' words give today's record ("Fastball 10 of 12 for strikes today"). The made at-bat adds pitches to it. So
   every row prints a line "Landing today, counting this at-bat" with strikes of pitches for each of his pitches, from
-  the log (strike = called, whiff, foul or in play, `app/engine_v14.js:25`).
+  the log (strike = called, whiff, foul or in play, `app/engine_v14.js:25`). A log entry is matched to a pitch by HS
+  kind, not by name, the way the engine counts them (`piece_inputs`, its `thrown` counts,
+  `app/engine_v14.js:407-427`, counting at `:416-419`), over every log entry with his pitcher id (`:413`). FB, SI and
+  FC are one HS kind, "Fastball" (`HS_KIND`, `app/engine_v14.js:23`). So each pitch shows the count of its HS kind,
+  and a log entry whose name is not in his arsenal still counts for its kind (rows 34 and 36 have such entries).
 
 **Each row prints** (copy `v14/job9c/readthrough.js:35-59` and add):
 - title with "— proposed"; the row's words; the landing-today line;
@@ -448,7 +457,8 @@ Script self-checks only, in `v14/job10e/selfcheck.js`. No existing test is edite
 
 1. **The three lines are each found exactly once** in the engine text, and the two edited engines load.
 2. **Filter on = the unmodified engine.** `loadEngine(..., 'on')` against a plain `require` of the engine file: the
-   whole result of `call_v14` (as JSON) is identical on the 42 read-through rows (seed 20261205, each row's coach) and
+   whole result of `call_v14` (as JSON) is identical on the 42 read-through rows (the rows of `v14/job9/cases.js` as that file has them, not the rows
+   `cases10e.js` builds; seed 20261205, each row's coach) and
    on 2,000 generated situations (the test file's `pool()` recipe, `app/engine_v14_test.js:176-188`, generator seed
    777, with its skip rule, which uses `CHASE`, `STRIKE_ONLY` and `cnt`: see step 1).
 3. **Filter off does exactly what step 2 says, and nothing else.** On the same 2,042 situations, for `off` and for
@@ -511,16 +521,19 @@ nothing was changed and nothing is judged. Started from HEAD `<commit id>`." (On
    - **Choices the loop made, not Drew** (list them under this heading, plainly): (1) the 28 made at-bat logs in the
      read-through are engine-made (C1); each row also shows job 9c's call for the same row, so Drew sees both; Drew
      can ask for hand-written logs instead. (2) The in-game learner's back-off order (count and last pitch, then
-     count, then all earlier pitches) and its tie-break (first in the arsenal). (3) The sample sizes (100 games per
+     count, then all earlier pitches) and its tie-break (first in the arsenal; the scout's table uses the same
+     tie-break). (3) The sample sizes (100 games per
      pitcher per lineup, 200 shells, 2,000 at-bats) and the seed formula. (4) What counts as a real game shell (the
      rules of step 4). (5) The pitchers: the nine arsenals of the read-through, each with its own row's grades, all
      right-handed. (6) Hitters and on-deck hitters carry no grades, and World P uses one fixed default situation
      for every at-bat. (7) Row 15: the hitter's earlier whiff is moved to the front of the log, which changes that
      row's input against job 9c. (8) A made at-bat is the first seeded try that reaches the row's count, with a stop
-     at 5,000 tries. (9) The scout's table is built from the same pitches it is scored on, and in World P it pools
+     (a PARK) at 5,000 tries. (9) The scout's table is built from the same pitches it is scored on, and in World P it pools
      the right-handed and the left-handed lineups. (10) "Last pitch" is read as the previous pitch in the same
      at-bat, with `start` for pitch 1. (11) "Filter off" keeps the missed-pitch group, which then also decides in
-     the places where a finish used to decide.
+     the places where a finish used to decide. (12) The `none` column (nothing narrows the draw) is shown as a
+     reference only; it is not an option in the filter question. (13) The games are run in two worlds, P (plain) and
+     R (real situations), reported side by side, because Drew's words do not say how the situation moves.
 4. **What this does not cover:** pitchers with four or more pitches and left-handed pitchers (the nine read-through
    arsenals have neither); coach choices and shake-offs (none in the games); in World P the situation never changes;
    in World R our simulated at-bat does not change the next situation; World R's shells come only from the sides
