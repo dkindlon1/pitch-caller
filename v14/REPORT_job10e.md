@@ -26,15 +26,18 @@ Every number is from `v14/job10e/pre10d_prerefit/tables.md` (line given) unless 
 - **Calls the filter changes, same state and same seed:** pitch or intent differs in 29,983 of 182,120 calls (16.5%)
   in World P and 36,622 of 184,362 (19.9%) in World R; the kind differs in 29,108 (16.0%) and 34,200 (18.6%)
   (lines 188-189).
-- **Read-through** (`v14/READTHROUGH_job10e.md`, lines 34, 50, 59): 3 of the 42 rows differ from job 9c's call now
+- **Read-through** (`v14/READTHROUGH_job10e.md`, lines 41, 57, 66): 3 of the 42 rows differ from job 9c's call now
   that they have an at-bat log (rows 13, 15, 31). 9 rows differ with the filter off (rows 15, 31, 33, 34, 35, 36, 39,
   40, 41). Rows 31 and 32 show a walk option.
 - **The at-bat check** (`v14/job10e/pre10d_prerefit/atbats.md`, line 15) moves the other way: guessing the most
-  common next kind is right 70.4% with the filter on and 75.6% with it off.
+  common next kind is right 70.4% with the filter on and 75.6% with it off. That check starts at pitch 2 of an
+  at-bat. Table F splits the scout's score the same way: on the first pitch of an at-bat he is right 81.8% / 78.3%
+  with the filter on and 62.9% / 59.9% with it off; from pitch 2 onward Drew's guesser is right 76.3% / 71.2% with
+  it on and 79.9% / 77.3% with it off (tables.md lines 231-232).
 
 ## 2. Filter on and off, side by side
 
-The `none` columns are a reference only. Tables A to E are copied from `v14/job10e/pre10d_prerefit/tables.md`.
+The `none` columns are a reference only. Tables A to F are copied from `v14/job10e/pre10d_prerefit/tables.md`.
 
 ### A. The guesser
 
@@ -237,6 +240,22 @@ The `none` columns are a reference only. Tables A to E are copied from `v14/job1
 | World R, decided games: share of calls with `decided` true | — | — | — | 2.9% (5400) | 2.9% (5341) | 2.9% (5342) |
 | World R: at-bats whose first pitch had `decided` true | — | — | — | 1296 | 1296 | 1296 |
 
+### F. The scout's guess share, first pitch of an at-bat against pitch 2 onward (added after review; the scout's tables are the same ones as in A1; only the scoring is split)
+
+| | World P `on` | World P `off` | World P `none` (reference) | World R `on` | World R `off` | World R `none` (reference) |
+|---|---|---|---|---|---|---|
+| Keyed by nothing: first pitch of an at-bat | 74.2% | 62.9% | 65.8% | 72.1% | 59.9% | 61.5% |
+| Keyed by nothing: pitch 2 onward | 62.7% | 61.4% | 60.9% | 57.7% | 58.0% | 56.8% |
+| Keyed by the count: first pitch of an at-bat | 81.8% | 62.9% | 65.9% | 78.3% | 59.9% | 61.5% |
+| Keyed by the count: pitch 2 onward | 72.7% | 70.4% | 74.1% | 66.7% | 67.6% | 70.9% |
+| Keyed by the last pitch: first pitch of an at-bat | 81.8% | 62.9% | 65.9% | 78.3% | 59.9% | 61.5% |
+| Keyed by the last pitch: pitch 2 onward | 67.5% | 73.7% | 67.6% | 64.7% | 73.3% | 65.5% |
+| Keyed by the count and the last pitch: first pitch of an at-bat | 81.8% | 62.9% | 65.9% | 78.3% | 59.9% | 61.5% |
+| Keyed by the count and the last pitch: pitch 2 onward | 76.3% | 79.9% | 78.1% | 71.2% | 77.3% | 74.4% |
+| Pitches: first pitch of an at-bat | 48600 | 48600 | 48600 | 48600 | 48600 | 48600 |
+| Pitches: pitch 2 onward | 133520 | 136317 | 135500 | 135762 | 138529 | 137650 |
+| First pitches as a share of all pitches | 26.7% | 26.3% | 26.4% | 26.4% | 26.0% | 26.1% |
+
 ### The earlier at-bat check, three variants (`v14/job10e/pre10d_prerefit/atbats.md`)
 
 2,000 at-bats, each with a different random pitcher (job 9c's check with only the list of engines changed).
@@ -300,7 +319,15 @@ The `none` columns are a reference only. Tables A to E are copied from `v14/job1
     pitch of a game is left out (1,800 per column).
   - **The two are not the same measure as the earlier check.** The scout's table counts the first pitch of each
     at-bat (last pitch `start`). The earlier check's guess share (the copied `measure()`, table A5 and the at-bat
-    check) counts pairs of consecutive pitches only.
+    check) counts pairs of consecutive pitches only, so it starts at pitch 2 of each at-bat, and it is one table for
+    all the pitchers together.
+  - Table F (added after review, from the same part files; no game was run again): the scout's tables are the very
+    ones of table A1 (one per pitcher, built from all his pitches in that world and variant, all four keys, the same
+    tie-break: first in the arsenal). Only the scoring is split in two: "first pitch of an at-bat" = the pitches with
+    at-bat pitch number 1 (count 0-0, last pitch `start`); "pitch 2 onward" = all the others. Right guesses over
+    pitches in each part, pitchers pooled. The two parts add up to table A1's row. For the three keys that use the
+    count or the last pitch, the first-pitch guess is the pitcher's most common first-pitch kind, so those three
+    rows are equal, and equal to table B3's 0-0 row.
 - **Pool concentration** (`v14/job10e/lib.js`, `poolStats`): the close list is `draw.close`; the pool is the group the
   draw was made among; a call's draw chance is its weight over the pool's total weight; a kind's chance is the sum
   over the pool's calls of that kind. "Narrowed" = the pool is smaller than the close list.
@@ -352,6 +379,10 @@ Four wording points settled at the last prompt check, also the loop's:
 - World R's shells come only from the sides with a clean nine-man lineup for 27 plate appearances: 1,006 of 17,910
   sides qualify; the first 300 by hash order were written and the first 200 used.
 - Hitters have no grades, no taps and no history.
+- Read-through rows 4 and 6 ("fastball landing", words: "Fastball 10 of 12 for strikes today"): the made at-bat adds
+  three fastball balls (and one called strike in row 6), so the engine sees 10 of 15 in row 4 and 11 of 16 in row 6.
+  Those rows test their title less strongly than their words say. Rows 5 and 7 change the same way (fastball 3 of 10
+  becomes 3 of 12). The read-through now says this at its top (`v14/READTHROUGH_job10e.md` lines 26-31).
 
 ## 5. Proof
 
@@ -487,11 +518,25 @@ Plain facts. Nothing here says whether a number fits an idea or not.
   switched off, fastball kinds (FB, SI, FC) go out 19,574 times and come in 7,089 times in World P, and sliders,
   curveballs and changeups come in more often than they go out (lines 199-204). The share of fastballs is 52.8% / 47.0%
   with the filter on and 43.6% / 39.0% with it off (line 215).
-- **The two kinds of measure move in opposite directions.** Drew's guesser (count and last pitch) is right less
-  often with the filter off (77.8% -> 75.4% in P, 73.1% -> 72.8% in R). The earlier check's guess share (pairs of
-  consecutive pitches, no count) is right more often with the filter off: 67.1% -> 73.6% in P, 63.5% -> 73.1% in R
-  (line 85), and 70.4% -> 75.6% in the 2,000-at-bat check (atbats.md line 15). Off-speed right after a fastball is
-  36.1% / 43.3% (on) and 27.7% / 30.8% (off) (line 83).
+- **Two measures move in opposite directions, and the reason is the first pitch of an at-bat.** Over all pitches,
+  Drew's guesser (count and last pitch) is right less often with the filter off (77.8% -> 75.4% in P, 73.1% -> 72.8%
+  in R; line 29). The earlier check's guess share is right more often with the filter off: 67.1% -> 73.6% in P,
+  63.5% -> 73.1% in R (line 85), and 70.4% -> 75.6% in the 2,000-at-bat check (atbats.md line 15).
+  - The reason is not "knowing the count or not". Over all pitches the scout keyed by the last pitch alone hardly
+    moves: 71.3% -> 70.9% in P, 68.2% -> 69.8% in R (line 28).
+  - The earlier check counts pairs of pitches, so it leaves out the first pitch of every at-bat: 48,600 pitches in
+    each column, 26.0% to 26.7% of all pitches (lines 233, 235). It also pools the pitchers.
+  - First pitch of an at-bat (table F, line 231): the scout is right 81.8% / 78.3% with the filter on and 62.9% /
+    59.9% with it off. That is 18.9 / 18.4 points more often with the filter on.
+  - Pitch 2 onward, Drew's guesser (line 232): 76.3% / 71.2% with the filter on, 79.9% / 77.3% with it off. That is
+    3.6 / 6.1 points more often with the filter off.
+  - Pitch 2 onward, keyed by the last pitch alone (line 230): 67.5% / 64.7% on, 73.7% / 73.3% off.
+  - Pitch 2 onward, keyed by the count alone (line 228): 72.7% / 66.7% on, 70.4% / 67.6% off (World P goes the other
+    way here).
+  - So: with the filter on, the pitcher is much easier to guess on the first pitch of an at-bat. From pitch 2 onward
+    a guesser who uses the last pitch is right more often with the filter off, and that holds for Drew's own guesser.
+    Over all pitches the two add up to the small drop in line 29.
+  - Off-speed right after a fastball is 36.1% / 43.3% (on) and 27.7% / 30.8% (off) (line 83).
 - **It changes through the game.** With the filter on, Drew's guesser as a scout is right 79.2%, 77.9%, 76.3% the
   first, second and third time through (World P). With it off: 73.6%, 75.5%, 77.2%. The in-game learner: on 75.1%,
   75.4%, 75.6%; off 67.7%, 73.2%, 76.3% (lines 53-58). So by the third time through, filter off is guessed right at
@@ -500,8 +545,9 @@ Plain facts. Nothing here says whether a number fits an idea or not.
   with the filter on and 18.8% / 21.3% with it off (line 116). Today's engine counts any earlier whiff
   (`app/engine_v14.js:426`); the brake Drew ruled is in parked job 10d.
 - **One pitcher goes the other way.** Pitcher 9 (running fastball, sweeper, fading changeup) is guessed right 65.3%
-  / 65.0% with the filter on and 77.3% / 78.2% with it off. Pitchers 3 and 4 also go up in World R only (line 100;
-  lines 94-95).
+  / 65.0% with the filter on and 77.3% / 78.2% with it off (line 100). Pitchers 3, 4 and 5 also go up with the
+  filter off, in World R only: the scout 80.0% -> 82.6%, 62.4% -> 64.9% and 94.7% -> 94.9%; the in-game learner
+  76.3% -> 77.6%, 57.3% -> 58.5% and 92.6% -> 92.7% (lines 94-96).
 
 **In the read-through:**
 
@@ -515,7 +561,10 @@ Plain facts. Nothing here says whether a number fits an idea or not.
   holds that one call.
 - Row 28: the call is the same as job 9c's, but it is now drawn among the missed-pitch group, and its label says
   both "Good setup pitch: second off-speed in a row sets up the fastball" and "Back to the pitch he missed earlier".
-  This pitcher's fastball has strike grade 3.
+  The first half of that label is untrue for this call: the at-bat log is slider, slider, so the call is the third
+  slider in a row, not the second off-speed pitch (`v14/READTHROUGH_job10e.md` lines 455-457). The label is the
+  engine's own wording and is not changed here; labels are job 10d's matter. This pitcher's fastball has strike
+  grade 3.
 - Of the ten job 9 rows written to show setups and doors (33-42), seven change with the filter off (33, 34, 35, 36,
   39, 40, 41).
 
@@ -523,14 +572,21 @@ Plain facts. Nothing here says whether a number fits an idea or not.
 
 ## 8. The filter question for Drew (draft)
 
-**The numbers that bear on Drew's ideas, first** (P / R; the same lines as section 7):
+**The numbers that bear on Drew's ideas, first** (P / R; tables.md line in the last column):
 
-| | (a) filter on | (b) filter off |
-|---|---|---|
-| "Not predictable": Drew's guesser as a scout, right | 77.8% / 73.1% | 75.4% / 72.8% |
-| "Not predictable": Drew's guesser learning in the game, right | 75.4% / 68.6% | 72.5% / 67.9% |
-| "Not predictable": earlier check, guess from the last pitch alone, right | 67.1% / 63.5% | 73.6% / 73.1% |
-| Setups pick among close calls: the pool is one kind | 89.5% / 87.6% | 66.4% / 63.9% |
+| | (a) filter on | (b) filter off | Line |
+|---|---|---|---|
+| "Not predictable", all pitches: Drew's guesser as a scout, right | 77.8% / 73.1% | 75.4% / 72.8% | 29 |
+| "Not predictable", all pitches: Drew's guesser learning in the game, right | 75.4% / 68.6% | 72.5% / 67.9% | 36 |
+| "Not predictable", all pitches: scout keyed by the last pitch alone, right (table A1) | 71.3% / 68.2% | 70.9% / 69.8% | 28 |
+| Earlier check: from pitch 2 of an at-bat, pitchers pooled, guess from the last pitch alone, right | 67.1% / 63.5% | 73.6% / 73.1% | 85 |
+| First pitch of an at-bat: the scout, right (table F) | 81.8% / 78.3% | 62.9% / 59.9% | 231 |
+| Pitch 2 onward: scout keyed by the last pitch alone, right (table F) | 67.5% / 64.7% | 73.7% / 73.3% | 230 |
+| Pitch 2 onward: Drew's guesser as a scout, right (table F) | 76.3% / 71.2% | 79.9% / 77.3% | 232 |
+| Setups pick among close calls: the pool is one kind | 89.5% / 87.6% | 66.4% / 63.9% | 110 |
+
+Read together: with the filter on the pitcher is much easier to guess on the first pitch of an at-bat; from pitch 2
+onward he is easier to guess with the filter off. First pitches are 26.0% to 26.7% of all pitches (line 235).
 
 **The question:** should setups keep narrowing the draw among close calls (the filter), or only label calls and move
 chances?
@@ -542,7 +598,8 @@ chances?
   label, spot and measured chance changes, and the setup starting weight is still inside the values (the starting
   weight is cut in parked job 10d). The missed-pitch group still narrows (its own ruling).
 
-One note, not an option: these numbers are from before job 10d. Its ruling "a call starts a setup only if its own aim
+One note, not an option: these numbers are from before job 10d and before the refit (the engine before job 10d's
+fixes, the bundle before the refit). Job 10d's ruling "a call starts a setup only if its own aim
 fits" changes which calls count as starts. Its missed-pitch brake ("it decides only while the hitter's latest swing at
 that pitch type was a miss") is also not in today's engine (`app/engine_v14.js:426` counts any earlier whiff). Under
 (b) the missed-pitch group is the only one left narrowing, so that brake bears on (b)'s numbers. The same scripts can
@@ -579,8 +636,84 @@ be run again after it, with a new label.
 `v14/job10e/pre10d_prerefit/tables.md`; the read-through, `v14/READTHROUGH_job10e.md`.
 
 **Recommendation (the builder's own, not a ruling).** I would not rule from these numbers alone, because they do not
-point one way: with the filter off Drew's own guesser is right a little less often (0.3 to 2.9 points), but a guesser
-who goes only by the last pitch is right more often (5.2 to 9.6 points), and by the third time through the order the
-gap for Drew's guesser is gone or reversed. Under (b) the missed-pitch group does all the narrowing and its brake is
-not in the engine yet, so I would keep (a) as it stands until job 10d lands, run these same scripts again, and rule
-then.
+point one way. Over all pitches, with the filter off Drew's own guesser is right a little less often (0.3 to 2.9
+points, scout and in-game learner). That small drop is two opposite things added together: on the first pitch of an
+at-bat the pitcher is much easier to guess with the filter on (18.9 / 18.4 points), and from pitch 2 onward he is
+easier to guess with the filter off, for Drew's own guesser too (3.6 / 6.1 points). By the third time through the
+order the all-pitch gap for Drew's guesser is gone or reversed. Which of these weighs more is Drew's to say. Under
+(b) the missed-pitch group does all the narrowing and its brake is not in the engine yet, so I would keep (a) as it
+stands until job 10d lands, run these same scripts again, and rule then.
+
+## 9. After review (what was changed, and the outputs)
+
+An independent reviewer confirmed every number and found one misleading explanation and four small points. Nothing
+in the engine, bundle, tests or contract was touched and no game was run again: the part files are the same ones.
+
+- **Table F added** (`v14/job10e/tables.js`; definition in section 3). Its numbers match the reviewer's own split of
+  the same part files in all twelve cells: first pitch 81.8% / 62.9% / 78.3% / 59.9% (P on, P off, R on, R off);
+  pitch 2 onward keyed by the last pitch 67.5% / 73.7% / 64.7% / 73.3%; pitch 2 onward, Drew's guesser 76.3% / 79.9% /
+  71.2% / 77.3%.
+- **Sections 1, 7 and 8 reworded** to say first pitch against later pitches, not "knowing the count or not".
+- Section 8's note now says "before job 10d and before the refit". Pitcher 5 is added to section 7. Row 28's label is
+  called untrue for its call. Rows 4 and 6 have a line in section 4 and at the top of the read-through.
+
+`diff` of the old `tables.md` (as committed in f19789d4) against the new one: one block of 16 added lines at the end
+(a blank line and table F); no old line changed, so no line reference into tables.md moved:
+
+```
+$ diff tables_old.md tables.md | grep -v "^>"
+219a220,235
+$ diff tables_old.md tables.md | grep -c "^<"   (old lines changed or removed)
+0
+$ diff tables_old.md tables.md | grep -c "^>"   (lines added)
+16
+$ head -n 219 tables.md | diff tables_old.md - && echo FIRST 219 LINES SAME
+FIRST 219 LINES SAME
+```
+
+`summary.json`: `new fields removed: 48 ; rest of summary.json identical to old: True` (the 48 are table F's `first`
+and `later` counts, 4 keys x 6 columns x 2).
+
+The read-through was made again by its script (`node v14/job10e/readthrough.js ...`), which printed:
+
+```
+v14/READTHROUGH_job10e.md written. Rows that differ from job 9c: 13, 15, 31 (3). Rows where filter off differs: 15, 31, 33, 34, 35, 36, 39, 40, 41 (9). Rows with a walk option: 31, 32 (2). Tries: 2:10 3:10 4:6 5:6 6:6 7:6 8:0 9:3 10:5 12:0 13:1 14:5 15:5 16:0 17:5 19:6 20:6 21:0 22:10 23:5 24:5 25:0 27:5 28:10 29:5 30:5 31:6 32:6
+```
+
+`diff` of the old read-through against the new one is `25a26,32` only (the seven added lines at the top), and
+`diff` of the old `readthrough.json` against the new one printed nothing (`readthrough.json SAME`): no call changed.
+
+Self-check 7, run again after the read-through was made again (it added this line to `selfcheck.txt`, which now has
+nine lines):
+
+```
+ok   7 read-through logs add up (42 rows, 38 with an at-bat log (4 at 0-0 with none): replay reaches the row's count in 38; no "don't add up to the count" note in 38)
+```
+
+Guard (`python tests_guard_2026.py | tail -n 3`):
+
+```
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+```
+
+Engine tests (`node app/engine_v14_test.js | tail -n 3`):
+
+```
+     38 REPORT 16905 calls: draw among finishers 329, missed pitch 11407, starters 618, all 4551; spot sources null 8501, coach 3042, door 947, pro data 4146, setup 269
+ok   38 20,000 random situations: hard rules, the group order, same inputs same result (16905 calls; finishes 329, missed 11407, starts 618, all 4551)
+ALL TESTS PASSED
+```
+
+The six protected hashes now (`sha256sum` of the six files), then `diff hashes_before.txt <these> && echo SAME`:
+
+```
+f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e *app/engine_v14.js
+92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d *app/engine_v14_bundle.json
+3f404d4d4e11e04f22aec1703ce28cde3137d0a3807ec85647c3ab663e76acec *app/engine_v14_test.js
+faa8be7336654fefd465c5306acfa4de090df44d2488a9e4543eab5c412ca645 *app/engine_v14_bench.html
+83461200dd9cb8a0200877d0daa6d140396cd37d607dde2c32306c064625b75e *docs/SPEC_v14_output_contract.md
+6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165 *app/engine.js
+SAME
+```

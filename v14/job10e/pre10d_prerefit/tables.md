@@ -217,3 +217,19 @@ Pitchers (name, shape tag, strike grade / confidence grade; all right-handed):
 | World R: shells skipped (refused by the engine before the 200th accepted) | — | — | — | 0 | 0 | 0 |
 | World R, decided games: share of calls with `decided` true | — | — | — | 2.9% (5400) | 2.9% (5341) | 2.9% (5342) |
 | World R: at-bats whose first pitch had `decided` true | — | — | — | 1296 | 1296 | 1296 |
+
+## F. The scout's guess share, first pitch of an at-bat against pitch 2 onward (added after review; the scout's tables are the same ones as in A1; only the scoring is split)
+
+| | World P `on` | World P `off` | World P `none` (reference) | World R `on` | World R `off` | World R `none` (reference) |
+|---|---|---|---|---|---|---|
+| Keyed by nothing: first pitch of an at-bat | 74.2% | 62.9% | 65.8% | 72.1% | 59.9% | 61.5% |
+| Keyed by nothing: pitch 2 onward | 62.7% | 61.4% | 60.9% | 57.7% | 58.0% | 56.8% |
+| Keyed by the count: first pitch of an at-bat | 81.8% | 62.9% | 65.9% | 78.3% | 59.9% | 61.5% |
+| Keyed by the count: pitch 2 onward | 72.7% | 70.4% | 74.1% | 66.7% | 67.6% | 70.9% |
+| Keyed by the last pitch: first pitch of an at-bat | 81.8% | 62.9% | 65.9% | 78.3% | 59.9% | 61.5% |
+| Keyed by the last pitch: pitch 2 onward | 67.5% | 73.7% | 67.6% | 64.7% | 73.3% | 65.5% |
+| Keyed by the count and the last pitch: first pitch of an at-bat | 81.8% | 62.9% | 65.9% | 78.3% | 59.9% | 61.5% |
+| Keyed by the count and the last pitch: pitch 2 onward | 76.3% | 79.9% | 78.1% | 71.2% | 77.3% | 74.4% |
+| Pitches: first pitch of an at-bat | 48600 | 48600 | 48600 | 48600 | 48600 | 48600 |
+| Pitches: pitch 2 onward | 133520 | 136317 | 135500 | 135762 | 138529 | 137650 |
+| First pitches as a share of all pitches | 26.7% | 26.3% | 26.4% | 26.4% | 26.0% | 26.1% |

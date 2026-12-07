@@ -27,7 +27,7 @@ function newCol() {
     by_pitcher: {}, pool: { n: 0, close_n: 0, pool_n: 0, one_call: 0, one_kind: 0, close_one_kind: 0, max_call: 0, max_kind: 0, sumsq: 0,
       narrowed: {}, made_sure: {} }, by_count: {}, c32: { n: 0, one_call: 0, one_kind: 0, close_one_kind: 0, max_kind: 0, scout_num: 0, kinds: {} },
     gen: { pitches: 0, at_bats: 0, games: 0, fast: 0, kinds: {}, decided_calls: 0, at_bats_first_decided: 0 } };
-  KEYS.forEach(([k]) => { c.scout[k] = { all: nd(), tt: { 1: nd(), 2: nd(), 3: nd() }, half: [nd(), nd()] }; });
+  KEYS.forEach(([k]) => { c.scout[k] = { all: nd(), tt: { 1: nd(), 2: nd(), 3: nd() }, half: [nd(), nd()], first: nd(), later: nd() }; });
   COUNTS.forEach((k) => { c.by_count[k] = { n: 0, one_kind: 0, scout_num: 0 }; });
   return c;
 }
@@ -66,6 +66,9 @@ function measurePitcher(w, v, pid, pitches, order) {
       const right = guess[keyFn(p)] === p.kind ? 1 : 0;
       sc.all.num += right; sc.all.den++;
       sc.tt[p.tt].num += right; sc.tt[p.tt].den++;
+      // F. the same guess, scored apart for the first pitch of an at-bat and for pitch 2 onward
+      const part = p.ab_pitch === 1 ? sc.first : sc.later;
+      part.num += right; part.den++;
       if (name === 'the count and the last pitch') { bp.scout.num += right; bp.scout.den++; }
       if (name === 'the count') c.by_count[p.count].scout_num += right;
     });
@@ -328,6 +331,14 @@ ${row6('Kind mix', (c) => mix(c.gen.kinds, c.gen.pitches))}
 ${row6('World R: shells skipped (refused by the engine before the 200th accepted)', (c, w) => (w === 'R' ? shellsSkipped : '—'))}
 ${row6('World R, decided games: share of calls with `decided` true', (c, w) => (w === 'R' ? `${pct(c.gen.decided_calls / c.gen.pitches)} (${c.gen.decided_calls})` : '—'))}
 ${row6('World R: at-bats whose first pitch had `decided` true', (c, w) => (w === 'R' ? c.gen.at_bats_first_decided : '—'))}
+
+## F. The scout's guess share, first pitch of an at-bat against pitch 2 onward (added after review; the scout's tables are the same ones as in A1; only the scoring is split)
+
+${H6}
+${KEYS.map(([k]) => [['first', 'first pitch of an at-bat'], ['later', 'pitch 2 onward']].map(([f, nm]) => row6(`Keyed by ${k}: ${nm}`, (c) => sh(c.scout[k][f]))).join('\n')).join('\n')}
+${row6('Pitches: first pitch of an at-bat', (c) => c.scout.nothing.first.den)}
+${row6('Pitches: pitch 2 onward', (c) => c.scout.nothing.later.den)}
+${row6('First pitches as a share of all pitches', (c) => pct(c.scout.nothing.first.den / c.scout.nothing.all.den))}
 `;
 fs.mkdirSync(OUTDIR, { recursive: true });
 fs.writeFileSync(path.join(OUTDIR, 'tables.md'), md);

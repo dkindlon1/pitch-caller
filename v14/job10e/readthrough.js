@@ -23,6 +23,7 @@ const bestLegal = (r) => r.values.filter((v) => v.legal).reduce((x, v) => ((r.wh
 const plain = (x) => x.toLowerCase().replace(/[^a-z]/g, '');
 const out = [];
 const diff9c = [], diffOff = [], walks = [];
+const landNotes = [], labelNotes = [];                                     // added after review: plain notes for the top of the page
 let body = '';
 
 rows.forEach((row) => {
@@ -46,6 +47,12 @@ rows.forEach((row) => {
     th[k].n++; if (STRIKE[e.result]) th[k].s++;
   });
   const landing = s.pitcher.arsenal.map((p) => { const k = HS_KIND[p.kind], x = th[k] || { s: 0, n: 0 }; return `${p.name} ${x.s} of ${x.n}${plain(p.name) === plain(k) ? '' : ` (counted as HS kind ${k})`}`; }).join('; ');
+  // added after review: where the row's words give a fastball record and the made at-bat changed what the engine sees
+  const said = /Fastball (\d+) of (\d+)/i.exec(words), fbNow = th.Fastball || { s: 0, n: 0 };
+  if (said && row.source === 'made' && (Number(said[1]) !== fbNow.s || Number(said[2]) !== fbNow.n)) landNotes.push({ n, title, text: `row ${n} ("${title}"): the words say fastball ${said[1]} of ${said[2]}, the engine sees ${fbNow.s} of ${fbNow.n}` });
+  // added after review: a label that says "second off-speed in a row" when the two pitches before the call were already off-speed
+  const last2 = row.at_bat.slice(-2);
+  if (/second off-speed in a row/.test(r.why.setup.line || '') && last2.length === 2 && last2.every((e) => !lib.FAST[e.kind]) && !lib.FAST[r.call.kind]) labelNotes.push(`row ${n}: the label says "second off-speed in a row", but the call is at least the third off-speed pitch in a row (${row.at_bat.map((e) => e.pitch).join(', ')}, then the call, ${r.call.pitch})`);
   const where = row.source === 'job9' ? "job 9's row, unchanged" : row.source === 'first' ? 'first pitch of the at-bat: no pitch yet' : `made by the engine, try ${row.try}`;
   body += `## ${n}. ${title} — proposed\n${words}\n\n`;
   body += `- Landing today, counting this at-bat (strikes of pitches): ${landing}\n`;
@@ -114,6 +121,13 @@ pool the draw was made among); the reason line; the notes; **the walk option** (
 number either way: winning chances, or runs allowed in a decided game, where lower is better; the engine's own line
 always shows winning chances); **filter off** (the call with setups no longer narrowing the draw, same state and seed;
 "same call" when pitch, intent and spot are the same); and job 9c's call for the row.
+
+**Two things to know when reading (added after review; no call changed).**
+${landNotes.length ? `- The made at-bat changes the fastball's landing record in ${landNotes.length} rows: ${landNotes.map((x) => x.text).join('; ')}.
+  Rows ${landNotes.filter((x) => /fastball landing/.test(x.title)).map((x) => x.n).join(' and ')} are titled "fastball landing": the fastball balls of the made at-bat pull that record down, so those rows
+  test their title less strongly than their words say. Each row's "Landing today" line shows what the engine sees.` : '- No landing record differs from the words of its row.'}
+${labelNotes.length ? `- A label that is untrue for its call: ${labelNotes.join('; ')}. The label is the engine's own
+  wording and is not changed here; labels are job 10d's matter.` : '- No label was found untrue for its call by the one check made here ("second off-speed in a row").'}
 
 ## Rows whose call (pitch, intent or spot) differs from job 9c's row
 

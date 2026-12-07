@@ -23,6 +23,13 @@ number either way: winning chances, or runs allowed in a decided game, where low
 always shows winning chances); **filter off** (the call with setups no longer narrowing the draw, same state and seed;
 "same call" when pitch, intent and spot are the same); and job 9c's call for the row.
 
+**Two things to know when reading (added after review; no call changed).**
+- The made at-bat changes the fastball's landing record in 4 rows: row 4 ("3-0, fastball landing"): the words say fastball 10 of 12, the engine sees 10 of 15; row 5 ("3-0, breaking ball landing better today"): the words say fastball 3 of 10, the engine sees 3 of 12; row 6 ("3-1, fastball landing"): the words say fastball 10 of 12, the engine sees 11 of 16; row 7 ("3-1, breaking ball landing better today"): the words say fastball 3 of 10, the engine sees 3 of 12.
+  Rows 4 and 6 are titled "fastball landing": the fastball balls of the made at-bat pull that record down, so those rows
+  test their title less strongly than their words say. Each row's "Landing today" line shows what the engine sees.
+- A label that is untrue for its call: row 28: the label says "second off-speed in a row", but the call is at least the third off-speed pitch in a row (Slider, Slider, then the call, Slider). The label is the engine's own
+  wording and is not changed here; labels are job 10d's matter.
+
 ## Rows whose call (pitch, intent or spot) differs from job 9c's row
 
 | # | Situation | Job 9c call | Job 10e call | At-bat log |
