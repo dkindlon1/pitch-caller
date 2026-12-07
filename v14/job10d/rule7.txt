@@ -1,0 +1,17 @@
+| Row | Call | Spot | Label | Check |
+|---|---|---|---|---|
+| 1 | Fastball strike | no spot | Good setup pitch: sets up the changeup next. | as expected |
+| 11 | Fastball strike | no spot | Good setup pitch: sets up the changeup next. | as expected |
+| 18 | Fastball strike | no spot | Good setup pitch: sets up the changeup next. | as expected |
+| 29 | Fastball strike | no spot | Good setup pitch: sets up the changeup next. | as expected |
+| 37 | Fastball strike | no spot | Good setup pitch: sets up the changeup next. | as expected |
+| 17 | Fastball strike | no spot | Good setup pitch: sets up the changeup next (he's seen this one). | as expected |
+| 30 | Fastball strike | no spot | Good setup pitch: sets up the changeup next (he's seen this one). | as expected |
+| 26 | Fastball strike | down_away (coach) | Good setup pitch: sets up the changeup next. | as expected |
+| 27 | Fastball chase_up | chase_up (pro data) | Good setup pitch: fastball up sets up the off-speed pitch low. | as expected |
+| 15 | Fastball strike | no spot | Follows the first-pitch breaking ball he took for a strike. | as expected |
+| 38 | Fastball strike | no spot | Finishes the setup: two off-speed pitches, now the fastball. | as expected |
+| 28 | Slider chase_down | chase_down (pro data) | Back to the pitch he missed earlier. | as expected |
+| 41 | Sinker strike | in (door) | Front door sinker: starts at his hip, comes back over the inside corner. | as expected |
+| 42 | Slider strike | away (door) | Back door: starts off the outside edge, comes back over the outside corner. | as expected |
+pass rule 7: all 14 rows show the expected call and the one expected label sentence

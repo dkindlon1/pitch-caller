@@ -1,0 +1,15 @@
+1. Rows where the draw is among "starts", the pool is smaller than the close list, and every call in the pool starts only setup 3 among unused setups:
+   row 1 (First pitch to a new hitter): Fastball strike start 3 100.0%; Changeup strike (outside the pool)
+   row 11 (Runner on third, nobody out): Fastball strike start 3 100.0%; Curveball strike (outside the pool); Changeup strike (outside the pool)
+   row 26 (Coach picks the spot (down and away)): Fastball strike start 3 100.0%; Curveball strike (outside the pool); Changeup strike (outside the pool)
+   rows: 1, 11, 26 (3)
+2. Row 30's state (setup 3 already used against this hitter), same seed, with and without a coach spot:
+   coach spot none: call Fastball strike; drawn among all; close list: Fastball strike start 3 55.7%; Curveball strike 44.3%
+   coach spot up: call Fastball strike, spot up; drawn among starts; close list: Fastball strike start 1,3 100.0%; Curveball strike (outside the pool)
+   coach spot in: call Fastball strike, spot in; drawn among starts; close list: Fastball strike start 2,3 100.0%; Curveball strike (outside the pool)
+   coach spot down: call Fastball strike, spot down; drawn among all; close list: Fastball strike start 3 55.7%; Curveball strike 44.3%
+3. Row 36: the three best legal calls by value, old engine and new engine:
+   old: Changeup strike 0.658837 | Cutter strike 0.658777 | Slider strike 0.657582; starting weight inside the changeup strike's value: 0.000073
+        reason line: "Changeup or Slider: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup."
+   new: Cutter strike 0.658777 | Changeup strike 0.658763 | Slider strike 0.657580; starting weight inside the changeup strike's value: 0.000000
+        reason line: "Changeup or Slider: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. Up 1, 5th: the score and inning change the best pitch here. Bottom of the order on deck: that changes the best pitch here."
