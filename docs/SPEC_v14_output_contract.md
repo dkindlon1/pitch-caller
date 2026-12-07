@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 14 (Dec 7, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 15 (Dec 7, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -61,7 +61,8 @@ situation: {
   game_log: [ { pitcher_id: text, hitter_id: text, pitch: name, kind,
                 result: "ball" | "hbp" | "called" | "whiff" | "foul" | "inplay",
                 source: "engine" | "manual", shaken_off: [name],
-                aim: { intent: "strike" | "chase_up" | "chase_down" | "chase_away", spot: location | null } | null } ]
+                aim: { intent: "strike" | "chase_up" | "chase_down" | "chase_away", spot: location | null } | null,
+                inning: whole number >= 1 | null } ]                // rev 15: the inning the pitch was thrown in
                                                                     // every pitch our side threw THIS game, in order
   shaken_off_now: [name]
 }
@@ -71,6 +72,8 @@ situation: {
 - `game_log` holds every one of our pitchers, because piece 4 counts what this hitter missed against any of them today.
 - **`aim` (revision 14, Drew, Dec 7):** where the pitch was aimed, for the setups (3.2 step 5). The app writes the call's
   intent and spot for an engine pitch and the coach's spot for a manual one. Missing = `null` = no area.
+- **`inning` (revision 15, Drew, Dec 7):** the inning the pitch was thrown in, for the "not working" test of 4.2 step 4.
+  The app does not yet log innings per pitch; missing = `null` = the current inning.
 - An unknown kind, an empty arsenal, or an impossible count, out, base, inning or score gives a clear error, never a guess.
   A game that is already over (for example the home team leading after the top of the 7th or later, or leading in the
   bottom of the 7th or later) is an error.
@@ -215,7 +218,8 @@ A missing group is `any`.
   four the advanced state is the walk after the advance.
 
 `value = sum over o of chance(o) × WE(after o)`, **plus (revision 14) the starting weight:** (sum of `start_share` of
-every applying setup term of setups 1, 2, 3, 4, 7, 9) × `settings.setup_start_runs` × L (in a decided game, expected runs
+every applying setup term of setups 1, 2, 3, 4, 7, 9 **that the call finishes by 4.2 step 4 (revision 15; Drew: each
+applying term, base and bonus, of each setup it finishes)**) × `settings.setup_start_runs` × L (in a decided game, expected runs
 go down by the same runs). Setups 5 and 6 and the profile terms get no starting weight. **Higher is better.**
 
 **One run's worth, L** = `WE(now, our lead) − WE(now, our lead − 1)`, using `D` at the current situation.
@@ -244,31 +248,62 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
 2. **Close** = every legal call with `best − value < 0.010 × L`. The best is always in it.
 3. Weight `w = 1 − (best − value) / (0.010 × L)`. The best gets 1.
    (In a decided game, the same with expected runs and 0.010 runs, lower is better.)
-4. **Setups decide close calls (revision 14).** A close call **finishes a setup** when a base term of setup 1, 2, 3, 4, 7
-   or 9 applies to it (3.2 step 5). If one or more close calls finish a setup, the draw is made only among them. Otherwise a
-   close call **starts a setup** when it could be the setup pitch of setup 1, 2, 3, 4, 7 or 9 on this pitch: setup 1: a
-   fastball (FB, SI, FC) with intent `strike` or `chase_up`; setup 2: a fastball with intent `strike`; setup 3: a fastball;
-   setup 4: the pitch before is off-speed (SL, CB, CH) and the call is off-speed; setup 7: two strikes now and a fastball
-   with intent `strike`; setup 9: 0-0 and an SL or CB with intent `strike`; and the arsenal has a pitch of the payoff's
-   kind not in `coach.off_today` (setups 1, 2: an off-speed; 3: a CH; 4, 7: a fastball; 9: any). The next count is not
-   checked. If one or more close calls start a setup, the draw is made only among them. Otherwise the draw is among all
-   close calls. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels.
+4. **Setups decide close calls (revision 14; revision 15, Drew, Dec 7: "not in a place it makes no sense").**
+   - **Contrast.** Two pitches contrast when they differ in **speed**: one is a fastball (FB, SI, FC) and the other
+     off-speed (SL, CB, CH), unless the off-speed one is tagged CH `firm` or CB `power`; or in **movement direction**: each
+     pitch has a vertical direction and a horizontal one, from its tag, else its kind's default (FB up, arm: `cuts` → glove,
+     `straight` → none; SI down, arm: `two-seam` → up; FC up, glove: `big` → down; SL down, glove: `gyro` → none; CB down,
+     glove: `12-6` → none; CH down, arm), and they differ when the vertical directions differ or both have a horizontal
+     direction and those differ. Setup 7 always passes.
+   - **Finishes.** A close call finishes a setup when a base term of setup 1, 2, 3, 4, 7 or 9 applies to it (3.2 step 5)
+     **and** it contrasts with the pitch before (for setup 4, the pitch before), **and** at 2-0, 2-1, 3-0 and 3-1 its intent
+     is `strike`.
+   - **Starts.** A close call starts setup 1, 2, 3, 4, 7 or 9 only when **all** hold: (a) the count is not 2-0, 2-1, 3-0 or
+     3-1, pitch-around is not in force (first base open and `coach.pitch_around`), and the game is not decided (3.4);
+     (b) it could be that setup's setup pitch: setup 1: a fastball with intent `strike` or `chase_up`; setup 2: a fastball
+     with intent `strike`; setup 3: a fastball; setup 4: the pitch before is off-speed and the call is off-speed; setup 7:
+     two strikes now and a fastball with intent `strike`; setup 9: 0-0 and an SL or CB with intent `strike`; (c) the
+     arsenal has a **valid payoff pitch**: a pitch of the payoff's kind (setups 1, 2: off-speed; 3: CH; 4, 7: fastball; 9:
+     any) that is not in `coach.off_today` or `shaken_off_now`, is **working today**, and contrasts with the call; (d) the
+     call's `strike_grade` is 5.5 or more, or blank. Shapes that fit are not required (their bonus terms add size and
+     steer the spot). The next count is not checked.
+   - **Working today (for setups only).** A pitch is **not working** only when both hold: pitches of its HS kind were
+     shaken off (by the current pitcher, in `game_log` entries' `shaken_off` and in `shaken_off_now`) **3 or more times**
+     in the current inning and the inning before (by each entry's `inning`; blank = the current inning), **and** `x_2`
+     computed from his **thrown** pitches of that HS kind over the whole game (3.2's formula with s and n from thrown
+     pitches only, no shake-offs added; 0 when none were thrown) is below 0. Piece 2 itself is unchanged.
+   - **Used against him.** Every earlier pitch to the current hitter this game (any at-bat; counts replayed per at-bat;
+     the current pitcher's tags from his arsenal, another pitcher's pitches by the kind defaults) that finished a setup by
+     the rule above marks that setup number as used.
+   - **The pool.** If one or more close calls finish a setup **not used** against him, the draw is made only among them.
+     Otherwise, if one or more close calls start a setup not used against him, only among them. Otherwise among all close
+     calls. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels. Contrast and validity
+     change only the pool, spots, labels and the starting weight, never the measured terms of 3.2 step 5.
 5. The pool (step 4) has one call: it is made. Several: drawn with chance `w / sum of w` over the pool, with the usual weights.
 6. **Draw:** mulberry32 started from `seed`; u = its first output ÷ 2^32. Walk the pool in fixed order (arsenal order,
    then `strike, chase_up, chase_down, chase_away`) and take the first whose running total of weights exceeds `u × sum of w`.
-7. The seed, u, the whole close list with weights, which calls finish or start which setup, and the pool (`draw.among`)
-   are logged. Anyone can recompute the pick.
+7. The seed, u, the whole close list with weights, which calls finish or start which setup, the setups used against him
+   (`draw.used`) and the pool (`draw.among`) are logged. Anyone can recompute the pick.
 
 ### 4.3 The spot for a strike call
 After the call is picked, for intent `strike` only, never at 2-0, 3-0 or 3-1, and never when the coach picked the spot,
-**in this order (revision 14):**
+**in this order (revision 15):**
 1. **Door:** an SI to an opposite-side hitter at 0-1, 0-2, 1-1, 1-2 or 2-2 → spot `in` (front door); an SL or FC to an
    opposite-side hitter at those counts → spot `away` (back door). `spot_source: "door"`.
-2. **Setup start:** the call starts setup 1 or 7 → `up`; starts setup 2 → `in`. If it starts both 1 and 2 (whether or not
-   it also starts 7, Drew, Dec 7): setup 1's base term with payoff intent `strike` against setup 2's, each plus its bonus
-   term when the call's tag and an arsenal pitch's tag match one of that bonus's pairs; the lower `value_pulled` wins; a
-   tie takes setup 1. `spot_source: "setup"`.
-3. Otherwise the pro spot table below. `spot_source: "pro data"`.
+2. **Finishing spot:** the setup named in `why.setup.finishes` (6.1a) decides: setup 1 → `down` (a strike on the lower
+   half); setup 2 → `away`. Other setups give no finishing spot. `spot_source: "setup"`.
+3. **Starting spot, by his shapes.** Starts setup 1 only, or 7 only (or 1 and 7) → `up`; starts setup 2 only → `in`.
+   - **Two strikes, starts 7 and also 1 or 2:** *up fits* = the call is FB `rides` and a valid payoff is CB `12-6`, CH
+     `drop` or CH `split`, or a valid setup 7 payoff is FB `rides`; *in fits* = the call is FB `runs`, SI `run` or FC `hard`
+     and a valid payoff is SL `sweeper` (same-side hitter) or CH `fade` (opposite-side hitter); the setup 1 part of *up
+     fits* counts only when the call starts setup 1, and *in fits* only when it starts setup 2. Exactly one fits → its
+     spot. Otherwise the lowest `value_pulled` of setup 7's base term and the strike-payoff base terms of whichever of 1
+     and 2 it starts, each plus any bonus whose pair the call's tag and a valid payoff's tag match; 7 or 1 → `up`, 2 →
+     `in`; a tie takes 7, then 1.
+   - **Starts 1 and 2 (no two-strike rule):** the same *up fits* (without setup 7) and *in fits*; exactly one → its spot;
+     otherwise revision 14's comparison of setup 1's and setup 2's strike-payoff base terms plus bonuses (a tie takes 1).
+   `spot_source: "setup"`.
+4. Otherwise the pro spot table below. `spot_source: "pro data"`.
 Location profile terms are information only: the result names the area whose location term for the call's shape has
 the lowest `value_pulled`.
 - the bundle's spot table gives, for (app kind FB/SI/FC/SL/CB/CH, count group, same or opposite side), the pro gain of
@@ -375,7 +410,8 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
   call:   { pitch: name, kind, intent: "strike" | "chase_up" | "chase_down" | "chase_away",
             spot: location | null, spot_source: "door" | "setup" | "pro data" | "coach" | null },
   draw:   { seed, u, close: [ { pitch, intent, value, weight, finishes: [term id], starts: [setup number] } ],
-            among: "finishes" | "starts" | "all" },          // rev 14: the draw was made among these close calls
+            among: "finishes" | "starts" | "all",             // rev 14: the draw was made among these close calls
+            used: [setup number] },                            // rev 15: setups already finished against this hitter
   runner_up: { pitch, intent, runs_behind } | null,       // the best legal call with a different pitch
   walk_option: { better_by, reasons: [text], line } | null,   // 4.4a; information only, never the call
   why: {
@@ -389,7 +425,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
     borrowed: [ "chase", "wild pitch", "spot" ],          // the borrowed parts that touched this call
     notes:  [ text ],
     setup:  { finishes: term id | null, starts: term id | null, door: "front" | "back" | null, line: text | null,
-              terms: [term id], location: { area, value_pulled } | null }    // rev 14
+              terms: [term id], location: { area, value_pulled } | null, used: [setup number] }    // rev 14/15
   },
   values: [ { pitch, intent, value, legal: bool, removed_by: text | null } ],
   diag:   { ms }
@@ -407,7 +443,9 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
 `finishes` = the applying base term of setup 1, 2, 3, 4, 7 or 9 with the lowest `value_pulled` (a tie takes the lower
 setup number); `starts` = among the setups the call starts, the one whose base term (for setups 1 and 2 the base term
 with payoff intent `strike`) has the lowest `value_pulled`, same tie rule. `line` = the finishes sentence, then the starts
-sentence, then the door sentence, each only when present. The sentences are listed in `v14/REPORT_job9.md`.
+sentence, then the door sentence, each only when present. The sentences are listed in `v14/REPORT_job9.md`; revision 15
+says setup 1's payoff is low ("for a strike, low in the zone", "just below the zone", "sets up the off-speed pitch low"),
+never "in the dirt". A sentence for a setup already used against this hitter ends "(he's seen this one)".
 
 ### 6.2 Screens (plan step 7, not jobs 2 or 3)
 iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labels, the close calls and notes. Watch: the pitch, and the spot in words.
@@ -416,6 +454,12 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 7 (revision 15, Drew):** setups start only at sensible counts and when valid for the pitcher (payoff available and
+  working, setup pitch locatable, speed or movement contrast); finishing needs contrast; a setup already used against a
+  hitter stops deciding close calls; up-then-down finishes low; a pitch is 'not working' for setups when shaken off 3
+  times in a rolling 2 innings and going badly over the game; each game_log entry gains `inning`. Also, per Drew's answers
+  to job 9b's questions: "used" is per setup number; the starting weight counts every applying term of each setup the
+  call finishes; `shaken_off_now` counts toward the 3 shake-offs.
 - **Dec 7 (revision 14, Drew):** setups and profiles from job 8 in the engine; ideas lead, data sets their size; setups
   decide close calls and label calls; small positive starting weight for each setup idea; door and setup spots. Also, per
   Drew's answers to job 9's questions: `game_log` entries carry `aim`; the count mixes and HS inputs come from job 8's
