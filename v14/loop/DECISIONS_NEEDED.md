@@ -154,3 +154,62 @@ At-bat logs for rows 2-32 are engine-made (first seeded try reaching the count; 
 nine read-through pitchers, all right-handed; hitters carry no grades; two kinds of game (plain, and real 2022-23
 situations); the guesser's back-off order and tie-break; sample sizes and seeds. Full list: v14/REPORT_job10e.md
 section 3.
+
+## Job D (tag pooling, "job 10f") - PARKED at the planning step, bundle untouched
+
+The draft prompt is docs/PROMPT_v14_desktop_job10f_2026-12-07.md, written for the recommended option in each
+question and marked [D1] to [D5]. All five change bundle numbers. Their effect on calls could not be sized without
+reading the term values, which the planner was told not to read before the method is fixed. Only pitchers with shape
+tags on both the pitch before and the call are touched in any option; of the 42 read-through rows only 34, 36, 41 and
+42 can change.
+
+### D1. Does the measured pull go on top of the count pull that is already there, or replace it for tag pairs?
+Every setup term is already pulled toward "no effect" by n / (n + k); for a tag pair that already means "toward its
+kind pair", by an amount borrowed from the HS base fit (v14/bundle/setups.py:154-155; contract line 400).
+- Option a, keep it: pool first, then the same count pull. No tag pair can end larger than today, but the total pull
+  is stronger than the measured amount.
+- Option b, replace it for tag pairs: the pull is exactly the measured one ("measured, not chosen"). Thin pairs with
+  a small error could end larger than today.
+- Recommendation (the loop's): a. Smallest change, and no tag pair can grow while you are away.
+
+### D2. Is the spread measured once across all tag pairs, or inside each kind pair?
+- Option a, across all: six spreads (one per measured number), from about 370 terms each.
+- Option b, inside each kind pair: 30 groups of 8 to 16 usable terms. Many spreads would come out at or below zero
+  by chance; then those pairs either collapse fully onto the kind pair (b1) or fall back to the all-pairs spread (b2).
+- What changes: under b some kind pairs' tag pairs lose all their own size while neighbours keep nearly all of it.
+- Evidence: the grade slopes do b2 (v14/bundle/build.py:113-131, fallback :161-168), but that was your ruling for
+  grades, with tens of thousands of pitchers per group. The floor at zero is existing code (build.py:130).
+- Recommendation (the loop's): a.
+
+### D3. What happens to the 103 tag pairs whose kinds have no setup 6 kind pair?
+These are fastball-kind to fastball-kind (FB, SI, FC to each other) and fastball-kind to changeup; setups 5 and 3
+cover those kinds (v14/job8/run.py:430, :435-443).
+- Option a: pool them the same way, toward zero on top of the setup 5 or setup 3 term, inside the same spread.
+- Option b: leave them as today (a quarter of the tag pairs, many thin, stay unpooled).
+- Option c: pool them with a spread of their own.
+- Recommendation (the loop's): a.
+
+### D4. Is the kind pair taken as it is in the bundle, or measured again?
+- Option a, as it is: each tag pair's own numbers are pulled toward zero and the spread is measured around zero. The
+  21 kind-pair rows do not change.
+- Option b: centre each kind pair's tag pairs on their own average. Tagged pitchers would then get the kind pair plus
+  an average tag effect, which is no longer "their kind pair".
+- Option c: refit job 8 with pooling built in: a new measurement, hours of compute, more than "a bundle change".
+- Evidence: the fit puts the tag column on top of the kind column (v14/job8/run.py:506-509); the engine multiplies
+  the two (app/engine_v14.js:811-815, :829-833).
+- Recommendation (the loop's): a.
+
+### D5. What happens to a tag-pair number that sits at the fit's plus-or-minus 5 wall?
+12 tag pairs have 1 to 3 such numbers; job 8 says their error is "not meaningful" (v14/job8/report.py:96).
+- Option a: leave that number out of the spread measure and pool it fully (to zero).
+- Option b: leave it as today (held back only by the count pull).
+- Option c: use the reported error in the formula like any other.
+- What changes: only calls for the few tag combinations involved.
+- Recommendation (the loop's): a.
+
+### For your eyes
+- The planner settled without asking (say if you disagree): the six numbers per term are pooled each on its own with
+  its own error; weights are the term's pitch count; errors are job 8's (your Dec 6 ruling); only setup 6 tag pairs
+  are touched; no bundle layout or engine change; the contract gets one paragraph with no revision bump.
+- The planner saw three tag-pair values by accident while reading the head of job 8's table (FB rides to SI run, SI
+  drop, SI two-seam). It says they shaped no choice. No pass rule in this job judges those values.
