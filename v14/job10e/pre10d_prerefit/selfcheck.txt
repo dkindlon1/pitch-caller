@@ -1,0 +1,8 @@
+ok   1 the three filter lines are each found exactly once, and the two edited engines load (found L1 1, L2 1, L3 1; edited engines loaded 2 of 2)
+ok   2 filter on = the unmodified engine (2042 of 2042 whole results identical as JSON: 42 of 42 read-through rows, 2000 of 2000 generated situations)
+ok   3 filter off does exactly what step 2 says (variant off) (of 2042: draw.close, draw.u, values and walk_option identical to on in 2042; pick equals the pick worked out outside the engine in 2042; draw.among as expected in 2042; picks that differ from on: 44 (a count, not judged))
+ok   3 filter none does exactly what step 2 says (variant none) (of 2042: draw.close, draw.u, values and walk_option identical to on in 2042; pick equals the pick worked out outside the engine in 2042; draw.among as expected in 2042; picks that differ from on: 185 (a count, not judged))
+ok   4 same seed, same result (tasks 0 and 1 of games.js run twice) (part_000.jsonl cde201e4540e1e31 / cde201e4540e1e31 same; part_001.jsonl 2c2374708fa8175c / 2c2374708fa8175c same)
+ok   5 serial equals parallel (every 10th task) (11 of 11 part files have the same sha256; see serial_vs_parallel.txt)
+ok   6 the at-bat check's on column reproduces job 9c (on column: 7416 (3.71); 20.7% of 2758; 2.9%; 70.4%; 66.4%; job 9c: 7416 (3.71); 20.7% of 2758; 2.9%; 70.4%; 66.4%)
+ok   7 read-through logs add up (42 rows, 38 with an at-bat log (4 at 0-0 with none): replay reaches the row's count in 38; no "don't add up to the count" note in 38)
