@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 15 (Dec 7, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 16 (Dec 7, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -275,34 +275,38 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
    - **Used against him.** Every earlier pitch to the current hitter this game (any at-bat; counts replayed per at-bat;
      the current pitcher's tags from his arsenal, another pitcher's pitches by the kind defaults) that finished a setup by
      the rule above marks that setup number as used.
-   - **The pool.** If one or more close calls finish a setup **not used** against him, the draw is made only among them.
-     Otherwise, if one or more close calls start a setup not used against him, only among them. Otherwise among all close
-     calls. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels. Contrast and validity
+   - **The pool (revision 16, Drew, Dec 7).** The draw is made only among the first of these groups that is not empty:
+     (1) close calls that finish a setup **not used** against him; (2) close calls that **go back to a pitch he missed**:
+     piece 4 applies to the call (3.2: this hitter whiffed at a pitch of the call's HS kind earlier in this game, from any
+     pitcher); (3) close calls that start a setup not used against him; (4) otherwise all close calls. When group 2
+     decides, the label adds "Back to the pitch he missed earlier." and the reason line says the draw was made among the
+     close calls that go back to the pitch he missed. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels. Contrast and validity
      change only the pool, spots, labels and the starting weight, never the measured terms of 3.2 step 5.
 5. The pool (step 4) has one call: it is made. Several: drawn with chance `w / sum of w` over the pool, with the usual weights.
 6. **Draw:** mulberry32 started from `seed`; u = its first output ÷ 2^32. Walk the pool in fixed order (arsenal order,
    then `strike, chase_up, chase_down, chase_away`) and take the first whose running total of weights exceeds `u × sum of w`.
 7. The seed, u, the whole close list with weights, which calls finish or start which setup, the setups used against him
-   (`draw.used`) and the pool (`draw.among`) are logged. Anyone can recompute the pick.
+   (`draw.used`), which close calls go back to a missed pitch (`missed`), and the pool (`draw.among`, also
+   `why.setup.group`) are logged. Anyone can recompute the pick.
 
 ### 4.3 The spot for a strike call
 After the call is picked, for intent `strike` only, never at 2-0, 3-0 or 3-1, and never when the coach picked the spot,
-**in this order (revision 15):**
+**in this order (revision 16):**
 1. **Door:** an SI to an opposite-side hitter at 0-1, 0-2, 1-1, 1-2 or 2-2 → spot `in` (front door); an SL or FC to an
    opposite-side hitter at those counts → spot `away` (back door). `spot_source: "door"`.
 2. **Finishing spot:** the setup named in `why.setup.finishes` (6.1a) decides: setup 1 → `down` (a strike on the lower
    half); setup 2 → `away`. Other setups give no finishing spot. `spot_source: "setup"`.
-3. **Starting spot, by his shapes.** Starts setup 1 only, or 7 only (or 1 and 7) → `up`; starts setup 2 only → `in`.
+3. **Starting spot, only when his shapes point one way (revision 16, Drew, Dec 7: "give no spot").** Starts setup 1
+   only, or 7 only → `up`; starts setup 2 only → `in`.
    - **Two strikes, starts 7 and also 1 or 2:** *up fits* = the call is FB `rides` and a valid payoff is CB `12-6`, CH
      `drop` or CH `split`, or a valid setup 7 payoff is FB `rides`; *in fits* = the call is FB `runs`, SI `run` or FC `hard`
      and a valid payoff is SL `sweeper` (same-side hitter) or CH `fade` (opposite-side hitter); the setup 1 part of *up
      fits* counts only when the call starts setup 1, and *in fits* only when it starts setup 2. Exactly one fits → its
-     spot. Otherwise the lowest `value_pulled` of setup 7's base term and the strike-payoff base terms of whichever of 1
-     and 2 it starts, each plus any bonus whose pair the call's tag and a valid payoff's tag match; 7 or 1 → `up`, 2 →
-     `in`; a tie takes 7, then 1.
-   - **Starts 1 and 2 (no two-strike rule):** the same *up fits* (without setup 7) and *in fits*; exactly one → its spot;
-     otherwise revision 14's comparison of setup 1's and setup 2's strike-payoff base terms plus bonuses (a tie takes 1).
-   `spot_source: "setup"`.
+     spot.
+   - **Starts 1 and 2 (no two-strike rule):** the same *up fits* (without setup 7) and *in fits*; exactly one → its spot.
+   - **Neither or both fit:** the setup gives no spot (no `value_pulled` comparison); the call keeps its "Good setup
+     pitch" label and the spot step goes on to step 4.
+   `spot_source: "setup"` when this step gives the spot.
 4. Otherwise the pro spot table below. `spot_source: "pro data"`.
 Location profile terms are information only: the result names the area whose location term for the call's shape has
 the lowest `value_pulled`.
@@ -409,8 +413,8 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
   version: "1.4.0", bundle_hash, code_version,
   call:   { pitch: name, kind, intent: "strike" | "chase_up" | "chase_down" | "chase_away",
             spot: location | null, spot_source: "door" | "setup" | "pro data" | "coach" | null },
-  draw:   { seed, u, close: [ { pitch, intent, value, weight, finishes: [term id], starts: [setup number] } ],
-            among: "finishes" | "starts" | "all",             // rev 14: the draw was made among these close calls
+  draw:   { seed, u, close: [ { pitch, intent, value, weight, finishes: [term id], starts: [setup number], missed: bool } ],
+            among: "finishes" | "missed" | "starts" | "all",  // rev 14/16: the draw was made among these close calls
             used: [setup number] },                            // rev 15: setups already finished against this hitter
   runner_up: { pitch, intent, runs_behind } | null,       // the best legal call with a different pitch
   walk_option: { better_by, reasons: [text], line } | null,   // 4.4a; information only, never the call
@@ -425,7 +429,8 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
     borrowed: [ "chase", "wild pitch", "spot" ],          // the borrowed parts that touched this call
     notes:  [ text ],
     setup:  { finishes: term id | null, starts: term id | null, door: "front" | "back" | null, line: text | null,
-              terms: [term id], location: { area, value_pulled } | null, used: [setup number] }    // rev 14/15
+              terms: [term id], location: { area, value_pulled } | null, used: [setup number],
+              group: "finishes" | "missed" | "starts" | "all" }    // rev 14/15/16
   },
   values: [ { pitch, intent, value, legal: bool, removed_by: text | null } ],
   diag:   { ms }
@@ -445,7 +450,8 @@ setup number); `starts` = among the setups the call starts, the one whose base t
 with payoff intent `strike`) has the lowest `value_pulled`, same tie rule. `line` = the finishes sentence, then the starts
 sentence, then the door sentence, each only when present. The sentences are listed in `v14/REPORT_job9.md`; revision 15
 says setup 1's payoff is low ("for a strike, low in the zone", "just below the zone", "sets up the off-speed pitch low"),
-never "in the dirt". A sentence for a setup already used against this hitter ends "(he's seen this one)".
+never "in the dirt". A sentence for a setup already used against this hitter ends "(he's seen this one)". Revision 16:
+when the missed-pitch group decided the draw, "Back to the pitch he missed earlier." comes last.
 
 ### 6.2 Screens (plan step 7, not jobs 2 or 3)
 iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labels, the close calls and notes. Watch: the pitch, and the spot in words.
@@ -454,6 +460,8 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 7 (revision 16, Drew):** going back to a pitch the hitter missed beats starting a setup among close calls; a setup
+  start gives a spot only when the pitcher's shapes point one way.
 - **Dec 7 (revision 15, Drew):** setups start only at sensible counts and when valid for the pitcher (payoff available and
   working, setup pitch locatable, speed or movement contrast); finishing needs contrast; a setup already used against a
   hitter stops deciding close calls; up-then-down finishes low; a pitch is 'not working' for setups when shaken off 3
