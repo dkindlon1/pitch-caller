@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 11). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 14). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job6 (contract rev 11)';
+var CODE_VERSION = 'engine_v14 job9 (contract rev 14)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -193,6 +193,11 @@ function load_bundle(text) {
   if (typeof text !== 'string') fail('load_bundle needs the bundle file as text (the hash is checked on its text)');
   var obj = JSON.parse(text);
   check_outcomes(obj);
+  // contract 5, revision 14: the setups, profiles and doors must be there (an empty list is allowed; a missing field is not)
+  ['setups', 'profiles', 'doors'].forEach(function (k) {
+    if (!Array.isArray(obj[k])) fail('bundle refused: it has no ' + k + ' list (contract section 5, revision 14); rebuild it with python -m v14.bundle.setups');
+  });
+  if (!obj.settings || typeof obj.settings.setup_start_runs !== 'number') fail('bundle refused: settings.setup_start_runs missing (contract section 5, revision 14)');
   var tree = raw_parse(text);
   var got = sha256_ascii(canonical(tree, 'hash'));
   if (got !== obj.hash) fail('bundle refused: its hash does not match its contents (stored ' + obj.hash + ', computed ' + got + ')');
@@ -305,6 +310,11 @@ function validate_situation(s, b) {
     if (!RESULTS.hasOwnProperty(e.result)) fail('game_log ' + i + ': unknown result ' + e.result);
     if (e.source !== 'engine' && e.source !== 'manual') fail('game_log ' + i + ': source must be engine or manual');
     if (e.shaken_off !== undefined && e.shaken_off !== null && !Array.isArray(e.shaken_off)) fail('game_log ' + i + ': shaken_off must be a list');
+    if (e.aim !== undefined && e.aim !== null) {                                // contract 2.1 rev 14: where it was aimed
+      if (typeof e.aim !== 'object' || INTENTS.indexOf(e.aim.intent) < 0) fail('game_log ' + i + ': aim must be { intent, spot } or blank');
+      var asp = e.aim.spot === undefined ? null : e.aim.spot;
+      if (asp !== null && !ZONE_SPOTS[asp] && !CHASE[asp]) fail('game_log ' + i + ': unknown aim spot ' + asp);
+    }
     if (e.pitcher_id === p.id) (e.shaken_off || []).forEach(function (nm) { if (!names[nm]) fail('game_log ' + i + ': shake-off of ' + nm + ', which is not in the arsenal'); });
   });
   var so = s.shaken_off_now;
@@ -554,16 +564,21 @@ function worth(s, b, ctx, mode, groups, onDeck) {
   };
 }
 
-function call_value(P, kind, intent, wv, b) {
+function call_value(P, kind, intent, wv, b, ex) {
   var ip = wv.inplay;
   if (CHASE[intent]) ip = wv.mode === 'runs' ? ip + b.inplay_adj[kind][intent] : ip - b.inplay_adj[kind][intent] * wv.L;
+  // contract 3.4 rev 14: the applying setup and profile terms' in-play change, like inplay_adj
+  if (ex && ex.ip_runs !== 0) ip = wv.mode === 'runs' ? ip + ex.ip_runs : ip - ex.ip_runs * wv.L;
   var ballTerm;
   if (intent === 'chase_down' && wv.any_runner) {
     var p = Math.min(b.wp[kind], P[0]);
     ballTerm = (P[0] - p) * wv.ball + p * wv.ball_adv;
   } else ballTerm = P[0] * wv.ball;
   var value = ballTerm + P[1] * wv.hbp + P[2] * wv.called + P[3] * wv.whiff + P[4] * wv.foul + P[5] * ip;
-  return { value: value, ball_term: ballTerm, inplay: ip };
+  // contract 3.4 rev 14: each applying setup idea's small positive starting weight (runs saved)
+  var start = 0;
+  if (ex && ex.start_runs !== 0) start = wv.mode === 'runs' ? -ex.start_runs : ex.start_runs * wv.L;
+  return { value: value + start, ball_term: ballTerm, inplay: ip, start: start };
 }
 
 // Everything that does not depend on the seed or coach: groups, piece inputs, chances, the worth tables.
@@ -576,18 +591,226 @@ function prepare(s, b) {
   var win = worth(s, b, ctx, 'win', groups, groups.on_deck);
   var decided = win.L < b.settings.decided_run_worth;
   var wv = decided ? worth(s, b, ctx, 'runs', groups, groups.on_deck) : win;
-  return { groups: groups, pin: pin, ctx: ctx, pcs: pcs, win: win, decided: decided, wv: wv, cnt: s.count.balls + '-' + s.count.strikes };
+  var sctx = setup_context(s);
+  var fx = s.pitcher.arsenal.map(function (a) {
+    var m = {};
+    INTENTS.forEach(function (it) { m[it] = setup_effects(a, it, sctx, b); });
+    return m;
+  });
+  return { groups: groups, pin: pin, ctx: ctx, pcs: pcs, win: win, decided: decided, wv: wv, cnt: s.count.balls + '-' + s.count.strikes,
+    sctx: sctx, fx: fx };
+}
+
+// One call's chances (steps 1-5) and value (3.4).
+function eval_call(prep, i, it, wv, b) {
+  var ex = prep.fx[i][it];
+  var P = setup_chances(intent_chances(prep.pcs[i], it, prep.cnt, b), ex);
+  var cv = call_value(P, prep.pcs[i].kind, it, wv, b, ex);
+  cv.P = P;
+  return cv;
 }
 
 function all_values(prep, s, b, wv) {
   var out = [];
   s.pitcher.arsenal.forEach(function (a, i) {
-    INTENTS.forEach(function (it) {
-      var P = intent_chances(prep.pcs[i], it, prep.cnt, b);
-      out.push(call_value(P, prep.pcs[i].kind, it, wv, b).value);
-    });
+    INTENTS.forEach(function (it) { out.push(eval_call(prep, i, it, wv, b).value); });
   });
   return out;
+}
+
+// =================================================================================================== 3.2 step 5: setups
+// Contract revision 14 (Drew, Dec 7): the setup ideas lead; job 8's measurements set how much each one counts. The terms,
+// ratios, in-play changes, starting-weight shares and values are all in the bundle (setups, profiles, doors).
+var FASTBALLS = { FB: true, SI: true, FC: true };                             // contract 4.2 step 3 (rev 14)
+var OFFSPEED = { SL: true, CB: true, CH: true };
+var BREAKING = { SL: true, CB: true };
+var DECIDING = { 1: true, 2: true, 3: true, 4: true, 7: true, 9: true };      // setups that decide close calls and label
+var ZONE_UP = { up: true, up_in: true, up_away: true };                       // setup 7: aimed high in the zone
+var AREA_UP = { up: true, up_in: true, up_away: true }, AREA_DOWN = { down: true, down_in: true, down_away: true };
+var AREA_IN = { 'in': true, up_in: true, down_in: true }, AREA_AWAY = { away: true, up_away: true, down_away: true };
+var DOOR_WORDS = {
+  front: 'Front door sinker: starts at his hip, comes back over the inside corner.',
+  back: 'Back door: starts off the outside edge, comes back over the outside corner.',
+};
+var FINISH_WORDS = {                                                          // one fixed sentence per base term (6.1, rev 14)
+  s1_base_chase_down: 'Finishes the setup: fastball up, now the off-speed pitch below the zone.',
+  s1_base_strike: 'Finishes the setup: fastball up, now the off-speed pitch for a strike.',
+  s2_base_chase_away: 'Finishes the setup: fastball in, now the off-speed pitch off the outside edge.',
+  s2_base_strike: 'Finishes the setup: fastball in, now the off-speed pitch for a strike.',
+  s3_base: 'Finishes the setup: fastball, now the changeup.',
+  s4_base: 'Finishes the setup: two off-speed pitches, now the fastball.',
+  s7_base: 'Finishes the setup: fastball high in the zone, now the fastball above it.',
+  s9_base: 'Follows the first-pitch breaking ball he took for a strike.',
+};
+var START_WORDS = {
+  1: 'Good setup pitch: fastball up sets up the off-speed pitch down.',
+  2: 'Good setup pitch: fastball in sets up the off-speed pitch away.',
+  3: 'Good setup pitch: sets up the changeup next.',
+  4: 'Good setup pitch: second off-speed in a row sets up the fastball.',
+  7: 'Good setup pitch: fastball high in the zone with two strikes sets up the fastball above it.',
+  9: 'Good setup pitch: a first-pitch breaking ball for a strike sets up the 0-1 pitch.',
+};
+
+function side_of(s) { return (s.hitter.hand === 'S' || s.hitter.hand !== s.pitcher.hand) ? 'opp' : 'same'; }
+
+function tag_of(kind, shape) { return (shape === null || shape === undefined || shape === '') ? null : kind + ' ' + shape; }
+
+function areas_of(aim) {                                                       // job 8's mapping from the aim (rev 14)
+  var a = { up: false, down: false, 'in': false, away: false };
+  if (!aim) return a;
+  var sp = aim.spot === undefined ? null : aim.spot;
+  a.up = !!(sp && AREA_UP[sp]) || aim.intent === 'chase_up';
+  a.down = !!(sp && AREA_DOWN[sp]) || aim.intent === 'chase_down';
+  a['in'] = !!(sp && AREA_IN[sp]);
+  a.away = !!(sp && AREA_AWAY[sp]) || aim.intent === 'chase_away';
+  return a;
+}
+
+// This at-bat, the pitch before (and the one before that), the replayed counts (contract 3.2 step 5, rev 14).
+function setup_context(s) {
+  var log = s.game_log, ab = [];
+  for (var i = log.length - 1; i >= 0 && log[i].hitter_id === s.hitter.id; i--) ab.unshift(log[i]);
+  var b = 0, k = 0, counts = [];
+  ab.forEach(function (e) {
+    counts.push({ balls: b, strikes: k });
+    if (e.result === 'ball') b++;
+    else if (e.result === 'called' || e.result === 'whiff') k++;
+    else if (e.result === 'foul' && k < 2) k++;
+  });
+  var replayOk = b === s.count.balls && k === s.count.strikes;
+  var shapeOf = {};
+  s.pitcher.arsenal.forEach(function (a) { shapeOf[a.name] = a; });
+  var mk = function (j) {
+    var e = ab[j], a = shapeOf[e.pitch];
+    return { kind: e.kind, result: e.result, aim: e.aim || null, areas: areas_of(e.aim || null), count: counts[j],
+      tag: a && a.kind === e.kind ? tag_of(e.kind, a.shape) : null };
+  };
+  var prev = null, prev2 = null;
+  var last = ab.length - 1;
+  if (last >= 0 && ab[last].pitcher_id === s.pitcher.id) {
+    prev = mk(last);
+    if (last >= 1 && ab[last - 1].pitcher_id === s.pitcher.id) prev2 = mk(last - 1);
+  }
+  return { ab_length: ab.length, prev: prev, prev2: prev2, replay_ok: replayOk, side: side_of(s),
+    cnt: s.count.balls + '-' + s.count.strikes };
+}
+
+function in_list(list, x) { return !list || list.indexOf(x) >= 0; }
+
+function setup_applies(T, a, intent, ctx) {                                    // contract 3.2 step 5 (2a)
+  var sp = T.setup, pa = T.payoff, p = ctx.prev;
+  if (!p || !in_list(sp.kinds, p.kind)) return false;
+  if (sp.pitches === 2 && !(ctx.prev2 && in_list(sp.kinds, ctx.prev2.kind))) return false;
+  if (sp.area === 'up' && !p.areas.up) return false;
+  if (sp.area === 'in' && !p.areas['in']) return false;
+  if (sp.area === 'zone_up' && !(p.aim && p.aim.spot && ZONE_UP[p.aim.spot])) return false;
+  if ((sp.strikes !== null || sp.count !== null) && !ctx.replay_ok) return false;
+  if (sp.strikes !== null && p.count.strikes !== sp.strikes) return false;
+  if (sp.count !== null && (p.count.balls + '-' + p.count.strikes) !== sp.count) return false;
+  if (sp.result !== null && p.result !== sp.result) return false;
+  if (!in_list(pa.kinds, a.kind)) return false;
+  if (pa.intent !== null && pa.intent !== intent) return false;
+  if (pa.count !== null && pa.count !== ctx.cnt) return false;
+  if (T.side !== 'any' && T.side !== ctx.side) return false;
+  if (T.kind === 'bonus') {
+    var ct = tag_of(a.kind, a.shape);
+    if (!ct) return false;
+    return T.pairs.some(function (q) { return (q.setup === null || q.setup === p.tag) && q.payoff === ct && (q.side === 'any' || q.side === ctx.side); });
+  }
+  return true;
+}
+
+function profile_applies(P, a, intent, ctx) {
+  if (P.kind !== a.kind || P.tag !== a.shape || !a.shape) return false;
+  if (P.applies === 'platoon') return P.side === ctx.side;
+  if (P.applies === 'chase') return P.intent === intent;
+  return false;                                                               // location terms: spot detail only (2d)
+}
+
+// Every term that applies to one call, and what it does to the chances and the value.
+function setup_effects(a, intent, ctx, b) {
+  var terms = [], ratio = [1, 1, 1, 1, 1, 1], ip = 0, share = 0, finishes = [];
+  b.setups.forEach(function (T) {
+    if (!setup_applies(T, a, intent, ctx)) return;
+    terms.push(T.id);
+    for (var o = 0; o < 6; o++) ratio[o] *= T.ratio[o];
+    ip += T.inplay_runs;
+    if (typeof T.start_share === 'number') share += T.start_share;
+    if (T.kind === 'base' && DECIDING[T.number]) finishes.push(T);
+  });
+  b.profiles.forEach(function (P) {
+    if (!profile_applies(P, a, intent, ctx)) return;
+    terms.push(P.id);
+    for (var o = 0; o < 6; o++) ratio[o] *= P.ratio[o];
+    ip += P.inplay_runs;
+  });
+  return { terms: terms, ratio: ratio, ip_runs: ip, start_runs: share * b.settings.setup_start_runs, finishes: finishes };
+}
+
+function setup_chances(P, ex) {                                                // step 5: product of ratios, one rescale
+  if (!ex.terms.length) return P;
+  var v = [];
+  for (var o = 0; o < 6; o++) v.push(P[o] * ex.ratio[o]);
+  return rescale(v);
+}
+
+function base_term(b, number, intent) {
+  var out = null;
+  b.setups.forEach(function (T) {
+    if (T.number === number && T.kind === 'base' && (intent === undefined || T.payoff.intent === intent)) out = out || T;
+  });
+  return out;
+}
+
+// Which setups this call could start (contract 4.2 step 3, rev 14). The next count is not checked.
+function setup_starts(a, intent, ctx, s, coach, b) {
+  var avail = s.pitcher.arsenal.filter(function (x) { return coach.off_today.indexOf(x.name) < 0; });
+  var has = function (kinds) { return avail.some(function (x) { return kinds.indexOf(x.kind) >= 0; }); };
+  var out = [];
+  var fb = FASTBALLS[a.kind], off = OFFSPEED[a.kind];
+  var pay = function (n) { var T = base_term(b, n); return T ? has(T.payoff.kinds) : false; };
+  if (fb && (intent === 'strike' || intent === 'chase_up') && pay(1)) out.push(1);
+  if (fb && intent === 'strike' && pay(2)) out.push(2);
+  if (fb && pay(3)) out.push(3);
+  if (off && ctx.prev && OFFSPEED[ctx.prev.kind] && pay(4)) out.push(4);
+  if (s.count.strikes === 2 && fb && intent === 'strike' && pay(7)) out.push(7);
+  if (ctx.cnt === '0-0' && BREAKING[a.kind] && intent === 'strike' && pay(9)) out.push(9);
+  return out;
+}
+
+function start_term(b, n) { return (n === 1 || n === 2) ? base_term(b, n, 'strike') : base_term(b, n); }
+
+function lowest(terms) {                                                      // lowest value_pulled; a tie takes the lower setup
+  var best = null;
+  terms.forEach(function (T) {
+    if (!T) return;
+    if (!best || T.value_pulled < best.value_pulled || (T.value_pulled === best.value_pulled && T.number < best.number)) best = T;
+  });
+  return best;
+}
+
+// 2d step 2: setup 1 against setup 2 for a call that starts both, each plus its bonus when the tags match.
+function setup_spot_1v2(a, s, ctx, b) {
+  var ct = tag_of(a.kind, a.shape);
+  var tags = s.pitcher.arsenal.map(function (x) { return tag_of(x.kind, x.shape); });
+  var worth = function (n) {
+    var v = base_term(b, n, 'strike').value_pulled;
+    b.setups.forEach(function (T) {
+      if (T.number !== n || T.kind !== 'bonus' || T.payoff.intent !== 'strike' || !ct) return;
+      if (T.pairs.some(function (q) { return q.setup === ct && tags.indexOf(q.payoff) >= 0 && (q.side === 'any' || q.side === ctx.side); })) v += T.value_pulled;
+    });
+    return v;
+  };
+  return worth(2) < worth(1) ? 'in' : 'up';
+}
+
+function location_hint(a, b) {                                                 // 2d: information only
+  var best = null;
+  b.profiles.forEach(function (P) {
+    if (P.applies !== 'location' || P.kind !== a.kind || P.tag !== a.shape || !a.shape) return;
+    if (!best || P.value_pulled < best.value_pulled) best = P;
+  });
+  return best ? { area: best.area, value_pulled: best.value_pulled } : null;
 }
 
 // =================================================================================================== 4.1 legal calls
@@ -690,8 +913,7 @@ function walk_option(prep, s, b, lc, vals, bi) {
   var best = lc.calls[bi];
   var bestWin = bestV;
   if (decided) {
-    var pc = prep.pcs[best.i];
-    bestWin = call_value(intent_chances(pc, best.intent, prep.cnt, b), pc.kind, best.intent, prep.win, b).value;
+    bestWin = eval_call(prep, best.i, best.intent, prep.win, b).value;
   }
   var walkWin = prep.win.hbp;
   return {
@@ -745,6 +967,10 @@ function reason_line(s, r) {
     var today = t.n > 0 ? ' (landing today, ' + t.s + ' of ' + t.n + ' for strikes)' : '';
     parts.push(r.call.pitch + INTENT_WORDS[r.call.intent] + ': best pitch here' + today + '.');
   }
+  if (r.among !== 'all' && r.n_close > r.close.length) {
+    var what = r.among === 'finishes' ? 'finish' : 'start';
+    parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + what + 's a setup.');
+  }
   if (r.game_changed) parts.push(game_words(s) + ': the score and inning change the best pitch here.');
   if (r.on_deck_changed) parts.push(GROUP_WORDS[r.on_deck] + ' on deck: that changes the best pitch here.');
   return parts.join(' ');
@@ -770,19 +996,50 @@ function call_v14(situation, b, seed, coachIn) {
   legalIdx.forEach(function (j) {
     if (gap(j) < margin) close.push({ j: j, pitch: lc.calls[j].pitch, intent: lc.calls[j].intent, value: vals[j], weight: 1 - gap(j) / margin });
   });
+  // 4.2 rev 14: a close call that finishes a setup is drawn first; if none does, one that starts a setup
+  close.forEach(function (c) {
+    var cl = lc.calls[c.j], a0 = s.pitcher.arsenal[cl.i];
+    c.fin = prep.fx[cl.i][cl.intent].finishes;
+    c.sta = setup_starts(a0, cl.intent, prep.sctx, s, coach, b);
+  });
+  var among = 'all', pool = close;
+  var fin = close.filter(function (c) { return c.fin.length > 0; });
+  var sta = close.filter(function (c) { return c.sta.length > 0; });
+  if (fin.length) { among = 'finishes'; pool = fin; } else if (sta.length) { among = 'starts'; pool = sta; }
   var u = mulberry32_first(seed) / TWO32;
   var tot = 0;
-  close.forEach(function (c) { tot += c.weight; });
-  var pick = close[close.length - 1], run = 0;
-  for (var k = 0; k < close.length; k++) { run += close[k].weight; if (run > u * tot) { pick = close[k]; break; } }
+  pool.forEach(function (c) { tot += c.weight; });
+  var pick = pool[pool.length - 1], run = 0;
+  for (var k = 0; k < pool.length; k++) { run += pool[k].weight; if (run > u * tot) { pick = pool[k]; break; } }
   var chosen = lc.calls[pick.j];
   var a = s.pitcher.arsenal[chosen.i];
   var pc = prep.pcs[chosen.i];
   // the spot (4.3, 4.4); it never changes the pitch or intent
-  var spot = null, spotSource = null;
+  var spot = null, spotSource = null, door = null;
+  var starts = pick.sta, finTerms = pick.fin;
   if (coach.spot) { spot = coach.spot; spotSource = 'coach'; }
   else if (CHASE[chosen.intent]) { spot = chosen.intent; spotSource = 'pro data'; }
-  else if (!STRIKE_ONLY[cnt]) { spot = strike_spot(b, a, s, cnt); spotSource = spot ? 'pro data' : null; }
+  else if (!STRIKE_ONLY[cnt]) {
+    // 4.3 rev 14: doors first, then a setup start, then the pro spot table
+    b.doors.forEach(function (d) {
+      if (!door && d.kinds.indexOf(a.kind) >= 0 && d.side === prep.sctx.side && d.counts.indexOf(cnt) >= 0) door = d;
+    });
+    if (door) { spot = door.spot; spotSource = 'door'; }
+    else if (starts.indexOf(1) >= 0 && starts.indexOf(2) >= 0) { spot = setup_spot_1v2(a, s, prep.sctx, b); spotSource = 'setup'; }
+    else if (starts.indexOf(1) >= 0 || starts.indexOf(7) >= 0) { spot = 'up'; spotSource = 'setup'; }
+    else if (starts.indexOf(2) >= 0) { spot = 'in'; spotSource = 'setup'; }
+    else { spot = strike_spot(b, a, s, cnt); spotSource = spot ? 'pro data' : null; }
+  }
+  // 6, rev 14: the setup label
+  var finT = lowest(finTerms);
+  var staT = lowest(starts.map(function (n) { return start_term(b, n); }));
+  var sline = [];
+  if (finT) sline.push(FINISH_WORDS[finT.id]);
+  if (staT) sline.push(START_WORDS[staT.number]);
+  if (door) sline.push(DOOR_WORDS[door.id]);
+  var whySetup = { finishes: finT ? finT.id : null, starts: staT ? staT.id : null, door: door ? door.id : null,
+    line: sline.length ? sline.join(' ') : null, terms: prep.fx[chosen.i][chosen.intent].terms.slice(),
+    location: location_hint(a, b) };
   // runner-up: the best legal call with a different pitch
   var ru = -1;
   legalIdx.forEach(function (j) {
@@ -832,19 +1089,23 @@ function call_v14(situation, b, seed, coachIn) {
   if (chosen.intent === 'chase_down' && prep.win.any_runner) borrowed.push('wild pitch');
   if (spotSource === 'pro data' && chosen.intent === 'strike') borrowed.push('spot');
   var missed = b.kinds.filter(function (k) { return prep.pin.missed[k]; });
-  var closeOut = close.map(function (c) { return { pitch: c.pitch, intent: c.intent, value: c.value, weight: c.weight }; });
-  var line = reason_line(s, { paOn: lc.paOn, rules: rules, cnt: cnt, decided: decided, mixed: close.length > 1, close: closeOut,
+  var closeOut = close.map(function (c) { return { pitch: c.pitch, intent: c.intent, value: c.value, weight: c.weight,
+    finishes: c.fin.map(function (T) { return T.id; }), starts: c.sta.slice() }; });
+  var poolOut = pool.map(function (c) { return { pitch: c.pitch, intent: c.intent, value: c.value, weight: c.weight }; });
+  if (!prep.sctx.replay_ok) notes.push("This at-bat's logged pitches don't add up to the count (a pitch may be missing): setups 7 and 9 not used.");
+  var line = reason_line(s, { paOn: lc.paOn, rules: rules, cnt: cnt, decided: decided, mixed: pool.length > 1, close: poolOut,
+    among: among, n_close: close.length,
     call: { pitch: chosen.pitch, intent: chosen.intent }, thrown: prep.pin.thrown[pc.kind], game_changed: gameChanged,
     on_deck_changed: onDeckChanged, on_deck: prep.groups.on_deck });
   return {
     version: VERSION, bundle_hash: b.hash, code_version: CODE_VERSION,
     call: { pitch: chosen.pitch, kind: a.kind, intent: chosen.intent, spot: spot, spot_source: spotSource },
-    draw: { seed: seed, u: u, close: closeOut },
+    draw: { seed: seed, u: u, close: closeOut, among: among },
     runner_up: runnerUp,
     walk_option: walkOpt,
     why: {
       line: line,
-      mixed: close.length > 1,
+      mixed: pool.length > 1,
       rules: rules,
       coach: lc.info,
       pieces: { working_today: { kind: pc.kind, strikes: pc.today.strikes, pitches: pc.today.pitches }, missed_before: missed },
@@ -853,6 +1114,7 @@ function call_v14(situation, b, seed, coachIn) {
         on_deck_group: prep.groups.on_deck },
       borrowed: borrowed,
       notes: notes,
+      setup: whySetup,
     },
     values: lc.calls.map(function (c, j) { return { pitch: c.pitch, intent: c.intent, value: vals[j], legal: !c.removed_by, removed_by: c.removed_by }; }),
     diag: { ms: null },                                                        // the engine reads no clock; the app times the call
@@ -869,13 +1131,17 @@ function explain(situation, b, pitchName, intent) {
   if (i < 0) fail('explain: no pitch named ' + pitchName);
   if (INTENTS.indexOf(intent) < 0) fail('explain: unknown intent ' + intent);
   var pc = prep.pcs[i];
-  var P = intent_chances(pc, intent, prep.cnt, b);
   var wv = prep.wv;
-  var cv = call_value(P, pc.kind, intent, wv, b);
+  var cv = eval_call(prep, i, intent, wv, b);
+  var P = cv.P;
+  var ex = prep.fx[i][intent];
   return {
     pitch: pitchName, intent: intent, kind: pc.kind,
     chances_base: pc.base, rho_p: pc.rho_p, rho_h: pc.rho_h, chances_pulled: pc.pulled,
-    x2: pc.x2, x4: pc.x4, today: pc.today, chances_pre_intent: pc.pre, chances: P,
+    x2: pc.x2, x4: pc.x4, today: pc.today, chances_pre_intent: pc.pre,
+    chances_intent: intent_chances(pc, intent, prep.cnt, b), chances: P,
+    setup: { terms: ex.terms, ratio: ex.ratio, inplay_runs: ex.ip_runs, start_runs: ex.start_runs, start_value: cv.start,
+      finishes: ex.finishes.map(function (T) { return T.id; }), replay_ok: prep.sctx.replay_ok },
     after: { ball: wv.ball, hbp: wv.hbp, called: wv.called, whiff: wv.whiff, foul: wv.foul, inplay: cv.inplay },
     ball_term: cv.ball_term, value: cv.value, run_worth: prep.win.L, win_chance_now: prep.win.now, decided: prep.decided,
     groups: prep.groups,
