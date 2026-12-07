@@ -6,6 +6,8 @@
 // Job 9b: contract revision 15: drawPool knows used setups; test 17 allows working_kinds; test 22 drops 2-1; tests 29-34.
 // Job 9c: contract revision 16: drawPool adds the missed-pitch group; tests 11 and 22 expect no setup spot when the
 //   shapes don't point one way; tests 35-38.
+// Job 10d: contract revision 17: a setup start needs the call's own aim to fit; one label sentence; the missed-pitch brake;
+//   the starting weight, location hint and pro spot table are cut; tests 11, 22, 30, 37 follow; 25a is replaced by 43; tests 39-45.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -165,7 +167,7 @@ function drawPool(d) {
   const used = new Set(d.used || []);
   const fin = d.close.filter((c) => c.finishes.some((id) => !used.has(NUM_OF[id])));
   const sta = d.close.filter((c) => c.starts.some((n) => !used.has(n)));
-  const mis = d.close.filter((c) => c.missed);                    // job 9c (rev 16): back to a missed pitch, before starts
+  const mis = d.close.filter((c) => c.missed);                    // job 9c (rev 16): back to a missed pitch, before starts; job 10d (rev 17): the flag includes the brake
   const want = fin.length ? 'finishes' : (mis.length ? 'missed' : (sta.length ? 'starts' : 'all'));
   assert(d.among === want, `draw.among ${d.among}, expected ${want}`);
   return want === 'finishes' ? fin : (want === 'missed' ? mis : (want === 'starts' ? sta : d.close));
@@ -650,25 +652,18 @@ test('11 spot', () => {
     if (STRIKE_ONLY.has(cnt(s))) { assert(c.spot === null, `engine spot at ${cnt(s)} (case ${i})`); continue; }
     const kind = s.pitcher.arsenal.find((a) => a.name === c.pitch).kind;
     const side = (s.hitter.hand === 'S' || s.hitter.hand !== s.pitcher.hand) ? 'opp' : 'same';
-    // job 9 (contract 4.3 rev 14): doors first, then a setup start, then the pro spot table
+    // job 10d (contract 4.3 rev 17): doors first, then a setup spot, otherwise no spot (the pro spot table is cut)
     const door = B.doors.find((d) => d.kinds.includes(kind) && d.side === side && d.counts.includes(cnt(s)));
     if (door) { assert(c.spot === door.spot && c.spot_source === 'door' && res.why.setup.door === door.id, `door spot missing (case ${i})`); continue; }
     const st = res.draw.close.find((x) => callKey(x) === callKey(c)).starts;
-    // job 9c (rev 16): with untagged pitches the shapes never point one way, so only a start of exactly one of 1, 2, 7
-    // gives a setup spot; a start of several falls through to the pro spot table
-    const n127 = [1, 2, 7].filter((n) => st.includes(n));
-    if (n127.length === 1) {
-      assert(c.spot_source === 'setup' && c.spot === (n127[0] === 2 ? 'in' : 'up'), `single setup start without its spot (case ${i})`);
+    // job 10d (rev 17): a setup spot fits what the call starts (setup 2 -> in; setup 1 or 7 -> up); the pool's logs carry
+    // no aims, so no call here finishes setup 1 or 2. Any other strike call has no spot.
+    if (c.spot_source === 'setup') {
+      sug++;
+      assert((c.spot === 'in' && st.includes(2)) || (c.spot === 'up' && (st.includes(1) || st.includes(7))), `setup spot ${c.spot} does not fit the starts ${st} (case ${i})`);
       continue;
     }
-    assert(c.spot_source !== 'setup', `setup spot for a start of several setups with untagged pitches (case ${i})`);
-    const cell = B.spots[`${kind}|${B.count_groups[cnt(s)]}|${side}`];
-    const best = ['up', 'down', 'in', 'away'].reduce((a, k) => (cell[k][0] > cell[a][0] ? k : a), 'up');
-    const passes = cell[best][0] > B.settings.spot_margin_runs && cell[best][0] > B.settings.spot_min_se * cell[best][1];
-    if (passes) {
-      sug++;
-      assert(c.spot === best && c.spot_source === 'pro data' && res.why.borrowed.includes('spot'), `spot ${c.spot} != ${best} (case ${i})`);
-    } else assert(c.spot === null && c.spot_source === null, `spot ${c.spot} suggested without a real advantage (case ${i})`);
+    assert(c.spot === null && c.spot_source === null, `spot ${c.spot} (${c.spot_source}) on a strike call with no coach spot, door or setup spot (case ${i})`);
   }
   // the spot never changes the pitch or intent: the call equals the replayed draw (test 2) whatever the spot
   for (const x of pool().slice(0, 200)) {
@@ -677,7 +672,7 @@ test('11 spot', () => {
     for (const c of drawn) { run += c.weight; if (run > u * tot) { pick = c; break; } }
     assert(callKey(pick) === callKey(x.res.call), 'spot changed the call');
   }
-  return `${strikeCalls} strike calls, ${sug} with a pro-data spot`;
+  return `${strikeCalls} strike calls, ${sug} with a setup spot, none from the pro spot table (cut)`;
 });
 
 // 12 ------------------------------------------------------------------------------------------------
@@ -1219,7 +1214,7 @@ test('21 a close call that finishes a setup is picked (fastball up, then the off
 });
 
 // 22 ------------------------------------------------------------------------------------------------
-test('22 a fastball strike with no setup in this at-bat starts one; untagged, it gets no setup spot (rev 16); a door comes first', () => {
+test('22 an untagged fastball strike: no door, no spot and it starts neither setup 1 nor 2; the front door aims it in, it starts setup 2, door label (rev 17)', () => {
   let same = 0, door = 0;
   // job 9b: 2-1 dropped (no setup starts there, rev 15); 0-0 in its place
   for (const [hand, fbKind] of [['R', 'FB'], ['L', 'SI']]) for (let outs = 0; outs < 3; outs++) for (const c of ['0-0', '0-1', '1-1', '1-0']) for (let seed = 1; seed <= 40; seed++) {
@@ -1231,20 +1226,24 @@ test('22 a fastball strike with no setup in this at-bat starts one; untagged, it
     const r = E.call_v14(s, B, seed, noCoach());
     if (!(r.call.pitch === 'Heater' && r.call.intent === 'strike')) continue;
     const st = r.draw.close.find((x) => callKey(x) === callKey(r.call)).starts;
-    assert(st.includes(1) && st.includes(2), `fastball strike did not start setups 1 and 2: ${st}`);
-    assert(r.why.setup.starts !== null && /setup pitch/.test(r.why.setup.line), 'no start label');
     const isDoor = fbKind === 'SI' && hand === 'L' && ['0-1', '0-2', '1-1', '1-2', '2-2'].includes(c);
     if (isDoor) {
       assert(r.call.spot === 'in' && r.call.spot_source === 'door' && r.why.setup.door === 'front', `opposite-side sinker at ${c}: ${r.call.spot} ${r.call.spot_source}`);
+      // job 10d (rev 17): aimed in by the door, so it starts setup 2 (not 1); the label is the door sentence alone
+      assert(st.includes(2) && !st.includes(1), `front-door sinker starts ${st}`);
+      assert(r.why.setup.line === 'Front door sinker: starts at his hip, comes back over the inside corner.', `front-door label: ${r.why.setup.line}`);
       door++;
     } else {
-      // job 9c (rev 16): untagged pitches -> the shapes don't point one way -> no setup spot (pro table instead)
-      assert(r.call.spot_source !== 'setup', `fastball strike start at ${c}: setup spot ${r.call.spot}`);
+      // job 10d (rev 17): untagged pitches -> no starting spot -> the aim fits neither setup 1 nor 2; this arsenal has no
+      // changeup, so nothing is started and there is no start label
+      assert(!st.includes(1) && !st.includes(2), `fastball strike with no spot at ${c} starts ${st}`);
+      assert(r.call.spot_source !== 'setup', `fastball strike at ${c}: setup spot ${r.call.spot}`);
+      assert(r.why.setup.starts === null && !/setup pitch/.test(r.why.setup.line || ''), `start label without a start: ${r.why.setup.line}`);
       same++;
     }
   }
   assert(same > 0 && door > 0, `cases: setup spot ${same}, door ${door}`);
-  return `${same} starts with no setup spot (untagged, rev 16), ${door} front doors`;
+  return `${same} fastball strikes with no setup spot and no start (untagged, rev 17), ${door} front doors that start setup 2`;
 });
 
 // 23 ------------------------------------------------------------------------------------------------
@@ -1289,28 +1288,6 @@ test('24 a null or empty shape: only base terms apply', () => {
   }
   assert(any > 0, 'no base term ever applied');
   return `${n} calls, ${any} with base terms only`;
-});
-
-// 25a -----------------------------------------------------------------------------------------------
-test('25a starting weight: a setup term with n = 0 adds exactly setup_start_runs x L; a very large n adds almost nothing', () => {
-  const t3 = B.setups.find((t) => t.id === 's3_base');
-  const mk = (n) => E.load_bundle(fixtureBundle((o) => {
-    o.profiles = [];
-    o.setups = [Object.assign(clone(t3), { n, ratio: [1, 1, 1, 1, 1, 1], inplay_runs: 0, start_share: 1 - n / (n + o.k.reduce((a, x) => a + x, 0) / 6) })];
-  }));
-  const none = E.load_bundle(fixtureBundle((o) => { o.setups = []; o.profiles = []; }));
-  const s = sit({ count: { balls: 0, strikes: 1 }, game_log: [logEntry('p1', 'h1', 'Fastball', 'FB', 'called')] });
-  const x0 = E.explain(s, none, 'Changeup', 'strike');
-  const xz = E.explain(s, mk(0), 'Changeup', 'strike'), xb = E.explain(s, mk(1e12), 'Changeup', 'strike');
-  const want = B.settings.setup_start_runs * x0.run_worth;
-  assert(xz.setup.terms.includes('s3_base'), 'the n = 0 term did not apply');
-  assert(Math.abs((xz.value - x0.value) - want) < 1e-15, `n = 0 added ${xz.value - x0.value}, want ${want}`);
-  assert(Math.abs(xb.value - x0.value) < 1e-9 * want, `n = 1e12 added ${xb.value - x0.value}`);
-  // decided game: expected runs go down by setup_start_runs
-  const sd = sit({ count: { balls: 0, strikes: 1 }, inning: 5, we_are_home: true, score_diff: 11, game_log: [logEntry('p1', 'h1', 'Fastball', 'FB', 'called')] });
-  const d0 = E.explain(sd, none, 'Changeup', 'strike'), dz = E.explain(sd, mk(0), 'Changeup', 'strike');
-  assert(d0.decided && Math.abs((d0.value - dz.value) - B.settings.setup_start_runs) < 1e-15, `decided: ${d0.value - dz.value}`);
-  return `n = 0 adds ${want.toExponential(4)} (= 0.0017 x L ${x0.run_worth.toFixed(4)}); n = 1e12 adds ${(xb.value - x0.value).toExponential(2)}; decided game -0.0017 runs`;
 });
 
 // 25 ------------------------------------------------------------------------------------------------
@@ -1459,7 +1436,8 @@ test('30 validity: payoff available and working, setup pitch locatable', () => {
   };
   const other = (name, kind, result, inning, shaken) => logEntry('p1', 'h-other', name, kind, result, { inning, shaken_off: shaken || [] });
   const st = (s, coach) => startsOf(s, 'Fastball', 'strike', coach);
-  assert(st(base()).includes(1), 'control: no start');
+  // job 10d (rev 17): an untagged fastball strike with no spot starts setup 3 only (setup 3 has no area); the control lines read it
+  assert(st(base()).includes(3), 'control: no start');
   assert(st(base(), { pitch_around: false, off_today: ['Changeup'], spot: null }).length === 0, 'start with the only payoff off today');
   assert(st(base({ shaken_off_now: ['Changeup'] })).length === 0, 'start with the only payoff shaken off on this pitch');
   const bad = [other('Changeup', 'CH', 'ball', 2), other('Changeup', 'CH', 'ball', 2), other('Changeup', 'CH', 'ball', 3), other('Changeup', 'CH', 'ball', 3)];
@@ -1468,7 +1446,7 @@ test('30 validity: payoff available and working, setup pitch locatable', () => {
   // 3 shake-offs in innings 2-3 and thrown badly: not working
   assert(st(base({ game_log: bad.concat(shakes([2, 3, 3])) })).length === 0, 'start with the payoff shaken off 3 times in the window and thrown badly');
   // one shake-off three innings ago: only 2 in the window
-  assert(st(base({ game_log: bad.concat(shakes([0 + 1, 3, 3])) })).includes(1), 'no start with only 2 shake-offs in the window');
+  assert(st(base({ game_log: bad.concat(shakes([0 + 1, 3, 3])) })).includes(3), 'no start with only 2 shake-offs in the window');
   // a log entry without an inning counts as the current inning
   const noInn = shakes([3, 3]).concat([logEntry('p1', 'h-other', 'Fastball', 'FB', 'called', { shaken_off: ['Changeup'] })]);
   assert(st(base({ game_log: bad.concat(noInn) })).length === 0, 'an entry without an inning did not count as the current inning');
@@ -1477,15 +1455,15 @@ test('30 validity: payoff available and working, setup pitch locatable', () => {
   two.pitcher.arsenal.push(P9('Splitter', 'CH'));
   assert(st(two).length === 0, 'shaken_off_now did not count toward the 3');
   // shaken off 3 times but thrown well, or never thrown: working
-  assert(st(base({ game_log: good.concat(shakes([2, 3, 3])) })).includes(1), 'no start: shaken off 3 times but thrown well');
-  assert(st(base({ game_log: shakes([2, 3, 3]) })).includes(1), 'no start: shaken off 3 times, never thrown');
+  assert(st(base({ game_log: good.concat(shakes([2, 3, 3])) })).includes(3), 'no start: shaken off 3 times but thrown well');
+  assert(st(base({ game_log: shakes([2, 3, 3]) })).includes(3), 'no start: shaken off 3 times, never thrown');
   // only went badly, never shaken off: working
-  assert(st(base({ game_log: bad })).includes(1), 'no start: thrown badly, never shaken off');
+  assert(st(base({ game_log: bad })).includes(3), 'no start: thrown badly, never shaken off');
   // strike grade 4: no start; blank: start
   const g4 = base(); g4.pitcher.arsenal[0].strike_grade = 4;
   assert(st(g4).length === 0, 'start with strike grade 4');
   const g6 = base(); g6.pitcher.arsenal[0].strike_grade = 5.5;
-  assert(st(g6).includes(1), 'no start with strike grade 5.5');
+  assert(st(g6).includes(3), 'no start with strike grade 5.5');
   return 'off today, shaken now, the 3-in-2-innings + thrown-badly rule (and its exceptions), strike grade 4 / 5.5 / blank';
 });
 
@@ -1667,7 +1645,7 @@ test('36 a call that finishes an unused setup beats one that goes back to the mi
 });
 
 // 37 ------------------------------------------------------------------------------------------------
-test('37 a fastball strike that starts setups 1 and 2 with untagged pitches: no setup spot, label kept', () => {
+test('37 a fastball strike with untagged pitches and no door: no setup spot, it starts neither setup 1 nor 2, and the label names neither (rev 17)', () => {
   let found = 0;
   for (const c of ['0-0', '0-1', '1-0', '1-1']) for (let outs = 0; outs < 3; outs++) for (let seed = 1; seed <= 20; seed++) {
     const [bb, ss] = c.split('-').map(Number);
@@ -1676,13 +1654,13 @@ test('37 a fastball strike that starts setups 1 and 2 with untagged pitches: no 
     const r = E.call_v14(s, B, seed, noCoach());
     if (!(r.call.pitch === 'Fastball' && r.call.intent === 'strike')) continue;
     const st = r.draw.close.find((x) => callKey(x) === callKey(r.call)).starts;
-    assert(st.includes(1) && st.includes(2), `starts ${st}`);
+    assert(!st.includes(1) && !st.includes(2), `starts ${st}`);
     assert(r.call.spot_source !== 'setup' && r.why.setup.door === null, `spot ${r.call.spot} from ${r.call.spot_source}`);
-    assert(r.why.setup.starts !== null && /Good setup pitch/.test(r.why.setup.line), `label: ${r.why.setup.line}`);
+    assert(!/fastball in|fastball up/.test(r.why.setup.line || ''), `label: ${r.why.setup.line}`);
     found++;
   }
   assert(found > 0, 'no fastball strike call found');
-  return `${found} calls: no setup spot, "Good setup pitch" label kept`;
+  return `${found} calls: no setup spot, no start of setup 1 or 2, no "fastball in" or "fastball up" label`;
 });
 
 // 38 ------------------------------------------------------------------------------------------------
@@ -1724,6 +1702,377 @@ test('38 20,000 random situations: hard rules, the group order, same inputs same
   const srcTxt = Object.entries(src).map(([k, v]) => `${k} ${v}`).join(', ');
   report(`38 REPORT ${calls} calls: draw among finishers ${by.finishes}, missed pitch ${by.missed}, starters ${by.starts}, all ${by.all}; spot sources ${srcTxt}`);
   return `${calls} calls; finishes ${by.finishes}, missed ${by.missed}, starts ${by.starts}, all ${by.all}`;
+});
+
+// ================================================================================================== job 10d (contract rev 17)
+// test 38's generator (its tags and aims), for tests 40, 41, 44 and 45; null when the situation is skipped
+const TAGS10D = { FB: ['rides', 'runs', 'cuts', 'straight'], SI: ['run', 'drop', 'two-seam'], FC: ['hard', 'big', 'ride'],
+  SL: ['gyro', 'tight', 'sweeper', 'slurve'], CB: ['12-6', 'sweeping', 'power', 'slow'], CH: ['fade', 'drop', 'split', 'firm'] };
+function gen38(r) {
+  const { s, coach, seed } = randomSituation(r);
+  if (gameOver(s)) return null;
+  const paOn = coach.pitch_around && !s.bases.first;
+  if (coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(cnt(s)) && !paOn) return null;
+  s.pitcher.arsenal.forEach((a) => { a.shape = r() < 0.3 ? null : pickOne(r, TAGS10D[a.kind]); });
+  s.game_log.forEach((e) => {
+    if (r() < 0.8) e.inning = ri(r, Math.max(1, s.inning - 3), s.inning);
+    const x = r(); e.aim = x < 0.2 ? null : (x < 0.6 ? { intent: 'strike', spot: r() < 0.3 ? null : pickOne(r, ZONE_SPOTS) } : { intent: pickOne(r, CHASE), spot: null });
+  });
+  return { s, coach, seed };
+}
+const UP_SPOTS = ['up', 'up_in', 'up_away'], IN_SPOTS = ['in', 'up_in', 'down_in'], DOWN_SPOTS = ['down', 'down_in', 'down_away'];
+const closeOf = (r) => r.draw.close.find((x) => callKey(x) === callKey(r.call));
+const spotCoach = (spot) => ({ pitch_around: false, off_today: [], spot });
+
+// 39 ------------------------------------------------------------------------------------------------
+test('39 a call starts a setup only if its own aim fits (fixed cases)', () => {
+  const eq = (got, want, what) => assert(JSON.stringify(got) === JSON.stringify(want), `${what}: starts [${got}], expected [${want}]`);
+  const s0 = (bb, ss, ars, hand) => {
+    const s = sit({ count: { balls: bb, strikes: ss } });
+    s.pitcher.arsenal = ars || [P9('Fastball', 'FB'), P9('Slider', 'SL'), P9('Changeup', 'CH')];
+    if (hand) s.hitter.hand = hand;
+    return s;
+  };
+  // right-handed pitcher and hitter, fastball + slider + changeup, untagged
+  eq(startsOf(s0(1, 1), 'Fastball', 'strike'), [3], '1-1, no coach spot');
+  eq(startsOf(s0(1, 1), 'Fastball', 'strike', spotCoach('up')), [1, 3], '1-1, coach spot up');
+  eq(startsOf(s0(1, 1), 'Fastball', 'strike', spotCoach('in')), [2, 3], '1-1, coach spot in');
+  eq(startsOf(s0(1, 1), 'Fastball', 'strike', spotCoach('up_in')), [1, 2, 3], '1-1, coach spot up_in');
+  eq(startsOf(s0(1, 1), 'Fastball', 'strike', spotCoach('down_away')), [3], '1-1, coach spot down_away');
+  eq(startsOf(s0(1, 2), 'Fastball', 'strike', spotCoach('up')), [1, 3, 7], '1-2, coach spot up');
+  eq(startsOf(s0(1, 2), 'Fastball', 'strike'), [3], '1-2, no coach spot');
+  eq(startsOf(s0(1, 1), 'Fastball', 'chase_up'), [1, 3], '1-1, fastball chase up');
+  // a sinker to an opposite-side hitter: the front door aims it in at 1-1; no door at 0-0
+  const si = () => [P9('Sinker', 'SI'), P9('Slider', 'SL'), P9('Changeup', 'CH')];
+  eq(startsOf(s0(1, 1, si(), 'L'), 'Sinker', 'strike'), [2, 3], 'sinker to a lefty at 1-1 (front door)');
+  eq(startsOf(s0(0, 0, si(), 'L'), 'Sinker', 'strike'), [3], 'sinker to a lefty at 0-0 (no door)');
+  // a fastball-only arsenal at 1-2: setup 7 is the only one it could start, so its starting spot is up
+  eq(startsOf(s0(1, 2, [P9('Fastball', 'FB')]), 'Fastball', 'strike'), [7], 'fastball only at 1-2');
+  // tagged pitches whose shapes point one way (same side, 0-0)
+  const rides = () => [P9('Fastball', 'FB', 'rides'), P9('Curve', 'CB', '12-6')], runs = () => [P9('Fastball', 'FB', 'runs'), P9('Sweeper', 'SL', 'sweeper')];
+  eq(startsOf(s0(0, 0, rides()), 'Fastball', 'strike'), [1], 'FB rides + CB 12-6 at 0-0');
+  eq(startsOf(s0(0, 0, runs()), 'Fastball', 'strike'), [2], 'FB runs + SL sweeper at 0-0');
+  // through call_v14: a picked fastball strike
+  const picked = (ars, counts, check) => {
+    let n = 0;
+    for (const c of counts) for (let outs = 0; outs < 3; outs++) for (let seed = 1; seed <= 60; seed++) {
+      const [bb, ss] = c.split('-').map(Number);
+      const s = s0(bb, ss, ars());
+      s.outs = outs;
+      const r = E.call_v14(s, B, seed, noCoach());
+      if (!(r.call.pitch === 'Fastball' && r.call.intent === 'strike')) continue;
+      check(r, closeOf(r).starts, c);
+      n++;
+    }
+    assert(n > 0, 'no picked fastball strike found');
+    return n;
+  };
+  const nPlain = picked(() => [P9('Fastball', 'FB'), P9('Slider', 'SL'), P9('Changeup', 'CH')], ['0-0', '0-1', '1-0', '1-1'], (r, st, c) => {
+    assert(r.call.spot === null && r.call.spot_source === null && r.why.setup.door === null, `untagged fastball strike at ${c}: spot ${r.call.spot} (${r.call.spot_source})`);
+    assert(!st.includes(1) && !st.includes(2), `untagged fastball strike with no spot starts ${st} (${c})`);
+    assert(!/fastball in|fastball up/.test(r.why.setup.line || ''), `untagged fastball strike with no spot, label: ${r.why.setup.line}`);
+  });
+  const nUp = picked(rides, ['0-0'], (r, st) => {
+    assert(r.call.spot === 'up' && r.call.spot_source === 'setup', `FB rides + CB 12-6: spot ${r.call.spot} (${r.call.spot_source})`);
+    assert(st.includes(1) && !st.includes(2), `FB rides + CB 12-6, spot up: starts ${st}`);
+  });
+  const nIn = picked(runs, ['0-0'], (r, st) => {
+    assert(r.call.spot === 'in' && r.call.spot_source === 'setup', `FB runs + SL sweeper: spot ${r.call.spot} (${r.call.spot_source})`);
+    assert(st.includes(2) && !st.includes(1), `FB runs + SL sweeper, spot in: starts ${st}`);
+  });
+  return `13 fixed starts; picked fastball strikes: ${nPlain} untagged (no spot, no "fastball in / up" label), ${nUp} riding (spot up, starts 1), ${nIn} running (spot in, starts 2)`;
+});
+
+// 40 ------------------------------------------------------------------------------------------------
+test('40 20,000 random situations: a call that starts setup 1, 2 or 7 is aimed there', () => {
+  const r = rngFrom(20261210);
+  let calls = 0, checkedOther = 0;
+  const startsN = { 1: 0, 2: 0, 3: 0, 4: 0, 7: 0, 9: 0 }, pickedN = { 1: 0, 2: 0, 3: 0, 4: 0, 7: 0, 9: 0 };
+  const fits = (st, intent, spot, what) => {
+    if (st.includes(1)) assert(UP_SPOTS.includes(spot) || intent === 'chase_up', `${what} starts setup 1 with intent ${intent}, spot ${spot}`);
+    if (st.includes(2)) assert(IN_SPOTS.includes(spot), `${what} starts setup 2 with spot ${spot}`);
+    if (st.includes(7)) assert(UP_SPOTS.includes(spot), `${what} starts setup 7 with spot ${spot}`);
+  };
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    const res = E.call_v14(x.s, B, x.seed, x.coach);
+    calls++;
+    const mine = closeOf(res);
+    fits(mine.starts, res.call.intent, res.call.spot, `the picked call (case ${i}, ${cnt(x.s)})`);
+    mine.starts.forEach((n) => { pickedN[n]++; });
+    res.draw.close.forEach((c) => {
+      c.starts.forEach((n) => { startsN[n]++; });
+      if (c === mine) return;
+      // a close call that was not picked: its spot is known without the engine only for a coach spot or a chase intent
+      const spot = x.coach.spot ? x.coach.spot : (CHASE.includes(c.intent) ? c.intent : undefined);
+      if (spot === undefined) return;
+      checkedOther++;
+      fits(c.starts, c.intent, spot, `a close call that was not picked (case ${i}, ${cnt(x.s)})`);
+    });
+  }
+  const txt = (m) => [1, 2, 3, 4, 7, 9].map((n) => `S${n} ${m[n]}`).join(', ');
+  report(`40 REPORT ${calls} calls. Close calls that start each setup: ${txt(startsN)}. Picked calls that start each setup: ${txt(pickedN)}`);
+  return `${calls} picked calls and ${checkedOther} other close calls checked; picked calls start ${txt(pickedN)}`;
+});
+
+// 41 ------------------------------------------------------------------------------------------------
+test('41 the label is one sentence: door, else finishes, else the missed pitch, else starts', () => {
+  const FIN = ['Finishes the setup: fastball up, now the off-speed pitch just below the zone.',
+    'Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.',
+    'Finishes the setup: fastball in, now the off-speed pitch off the outside edge.',
+    'Finishes the setup: fastball in, now the off-speed pitch for a strike.',
+    'Finishes the setup: fastball, now the changeup.',
+    'Finishes the setup: two off-speed pitches, now the fastball.',
+    'Finishes the setup: fastball high in the zone, now the fastball above it.',
+    'Follows the first-pitch breaking ball he took for a strike.'];
+  const NO_HEIGHT = 'Finishes the setup: fastball up, now the off-speed pitch for a strike.';
+  const LOW = FIN[1];
+  const STA = ['Good setup pitch: fastball up sets up the off-speed pitch low.',
+    'Good setup pitch: fastball in sets up the off-speed pitch away.',
+    'Good setup pitch: sets up the changeup next.',
+    'Good setup pitch: second off-speed in a row sets up the fastball.',
+    'Good setup pitch: fastball high in the zone with two strikes sets up the fastball above it.',
+    'Good setup pitch: a first-pitch breaking ball for a strike sets up the 0-1 pitch.'];
+  const S4_START = STA[3];
+  const DOOR = { front: 'Front door sinker: starts at his hip, comes back over the inside corner.',
+    back: 'Back door: starts off the outside edge, comes back over the outside corner.' };
+  const MISSED = 'Back to the pitch he missed earlier.';
+  const seen = (x) => x.replace(/\.$/, " (he's seen this one).");
+  const fixed = new Set([DOOR.front, DOOR.back, MISSED]);
+  FIN.concat([NO_HEIGHT], STA).forEach((x) => { fixed.add(x); fixed.add(seen(x)); });
+  const r = rngFrom(20261211);
+  let calls = 0, lines = 0, s4 = 0, s4third = 0;
+  const kinds = { door: 0, finishes: 0, missed: 0, starts: 0 };
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    const res = E.call_v14(x.s, B, x.seed, x.coach);
+    calls++;
+    const w = res.why.setup, line = w.line;
+    if (w.door) assert(line === DOOR[w.door], `a door set the spot but the label is "${line}" (case ${i})`);
+    if (line === null) continue;
+    lines++;
+    assert(fixed.has(line), `the label is not one fixed sentence: "${line}" (case ${i})`);
+    if (line === DOOR.front || line === DOOR.back) { assert(w.door !== null, `door sentence without a door (case ${i})`); kinds.door++; }
+    else if (line === MISSED) { assert(res.draw.among === 'missed', `missed-pitch sentence but the draw was among ${res.draw.among} (case ${i})`); kinds.missed++; }
+    else if (/^Good setup pitch/.test(line)) { assert(w.starts !== null, `starts sentence without a start (case ${i})`); kinds.starts++; }
+    else { assert(w.finishes !== null, `finishes sentence without a finish (case ${i})`); kinds.finishes++; }
+    if (/low in the zone/.test(line)) assert(DOWN_SPOTS.includes(res.call.spot), `"low in the zone" with spot ${res.call.spot} (case ${i})`);
+    if (line === S4_START || line === seen(S4_START)) {
+      s4++;
+      const ab = [];
+      for (let j = x.s.game_log.length - 1; j >= 0 && x.s.game_log[j].hitter_id === x.s.hitter.id; j--) ab.unshift(x.s.game_log[j]);
+      const last2 = ab.slice(-2);
+      if (last2.length === 2 && last2.every((e) => e.pitcher_id === x.s.pitcher.id && OFFK.includes(e.kind))) s4third++;
+    }
+  }
+  report(`41 REPORT ${calls} calls, ${lines} with a label (door ${kinds.door}, finishes ${kinds.finishes}, missed pitch ${kinds.missed}, starts ${kinds.starts}). ` +
+    `The setup 4 start sentence ("second off-speed in a row") shows on ${s4} calls; on ${s4third} of them the two pitches before the call (this at-bat, this pitcher) were already off-speed`);
+  // fixed cases: search a small grid of situations for the call each case is about
+  const find = (build, want, coach) => {
+    for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) for (let seed = 1; seed <= 5; seed++) {
+      const s = build(outs, inning);
+      const q = E.call_v14(s, B, seed, coach || noCoach());
+      if (want(q)) return q;
+    }
+    return null;
+  };
+  const G = (name, kind, shape, sg, cg) => ({ name, kind, shape: shape || null, velo: null, strike_grade: sg, confidence_grade: cg });
+  // (i) read-through row 38: curveball called, changeup chase down for a ball, then the fastball strike (finishes 4, starts 3)
+  const q1 = find((outs, inning) => {
+    const s = sit({ count: { balls: 1, strikes: 1 }, outs, inning });
+    s.pitcher.arsenal = [G('Fastball', 'FB', null, 6, 5), G('Curveball', 'CB', null, 5, 6), G('Changeup', 'CH', null, 5, 5)];
+    s.game_log = [aimEntry('p1', 'h1', 'Curveball', 'CB', 'called', { intent: 'strike', spot: 'down' }), aimEntry('p1', 'h1', 'Changeup', 'CH', 'ball', { intent: 'chase_down', spot: null })];
+    return s;
+  }, (q) => q.call.pitch === 'Fastball' && q.call.intent === 'strike' && q.why.setup.finishes === 's4_base' && closeOf(q).starts.includes(3));
+  assert(q1, '(i) no fastball strike that finishes setup 4 and starts setup 3 was picked');
+  assert(q1.why.setup.line === FIN[5], `(i) label: ${q1.why.setup.line}`);
+  // (ii) row 28: slider called, slider chase down for a whiff, 0-2; the slider chase down again (missed-pitch group, starts 4)
+  const q2 = find((outs, inning) => {
+    const s = sit({ count: { balls: 0, strikes: 2 }, outs, inning });
+    s.pitcher.arsenal = [G('Fastball', 'FB', null, 3, 5), G('Slider', 'SL', null, 6, 9), G('Changeup', 'CH', null, 5, 5)];
+    s.game_log = [aimEntry('p1', 'h1', 'Slider', 'SL', 'called', { intent: 'strike', spot: null }), aimEntry('p1', 'h1', 'Slider', 'SL', 'whiff', { intent: 'chase_down', spot: 'chase_down' })];
+    return s;
+  }, (q) => q.call.pitch === 'Slider' && q.call.intent === 'chase_down' && q.draw.among === 'missed' && closeOf(q).starts.includes(4));
+  assert(q2, '(ii) no slider chase down picked from the missed-pitch group that also starts setup 4');
+  assert(q2.why.setup.line === MISSED, `(ii) label: ${q2.why.setup.line}`);
+  // (iii) row 42: fastball aimed in, called; the slider to a left-handed hitter at 0-1 (back door; finishes setup 2)
+  const q3 = find((outs, inning) => {
+    const s = sit({ count: { balls: 0, strikes: 1 }, outs, inning });
+    s.hitter.hand = 'L';
+    s.pitcher.arsenal = [G('Fastball', 'FB', 'runs', 6, 5), G('Slider', 'SL', 'sweeper', 5, 6), G('Changeup', 'CH', 'fade', 5, 5)];
+    s.game_log = [aimEntry('p1', 'h1', 'Fastball', 'FB', 'called', { intent: 'strike', spot: 'in' })];
+    return s;
+  }, (q) => q.call.pitch === 'Slider' && q.call.intent === 'strike');
+  assert(q3, '(iii) no slider strike picked');
+  assert(q3.why.setup.door === 'back' && q3.call.spot === 'away' && q3.call.spot_source === 'door', `(iii) spot ${q3.call.spot} (${q3.call.spot_source})`);
+  assert(q3.why.setup.finishes === 's2_base_strike', `(iii) finishes ${q3.why.setup.finishes}`);
+  assert(q3.why.setup.line === DOOR.back, `(iii) label: ${q3.why.setup.line}`);
+  // (iv) and (v) test 32's cases: a curveball strike that finishes setup 1 at 3-1 (no spot) and at 2-1 (spot down)
+  const s1case = (bb, coach) => {
+    for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 3, 5]) {
+      const s = sit({ count: { balls: bb, strikes: 1 }, outs, inning });
+      s.pitcher.arsenal = [P9('Fastball', 'FB', null, 5), P9('Curve', 'CB', null, sg)];
+      s.game_log = [];
+      for (let k = 0; k < bb; k++) s.game_log.push(logEntry('p1', 'h1', 'Curve', 'CB', 'ball'));
+      s.game_log.push(aimEntry('p1', 'h1', 'Fastball', 'FB', 'called', { intent: 'strike', spot: 'up' }));
+      const q = E.call_v14(s, B, 1, coach || noCoach());
+      if (q.call.pitch === 'Curve' && q.call.intent === 'strike' && q.why.setup.finishes === 's1_base_strike') return q;
+    }
+    throw new Error(`no ${bb}-1 curveball strike that finishes setup 1 (coach spot ${coach ? coach.spot : 'none'})`);
+  };
+  const a31 = s1case(3), a21 = s1case(2), aDA = s1case(2, spotCoach('down_away')), aUp = s1case(2, spotCoach('up'));
+  assert(a31.call.spot === null && a31.why.setup.line === NO_HEIGHT, `(iv) 3-1, spot ${a31.call.spot}: ${a31.why.setup.line}`);
+  assert(a21.call.spot === 'down' && a21.why.setup.line === LOW, `(iv) 2-1, spot ${a21.call.spot}: ${a21.why.setup.line}`);
+  assert(aDA.call.spot === 'down_away' && aDA.why.setup.line === LOW, `(v) 2-1, coach spot down_away: ${aDA.why.setup.line}`);
+  assert(aUp.call.spot === 'up' && aUp.why.setup.line === NO_HEIGHT, `(v) 2-1, coach spot up: ${aUp.why.setup.line}`);
+  return `${calls} calls, ${lines} labels, each one fixed sentence (door ${kinds.door}, finishes ${kinds.finishes}, missed ${kinds.missed}, starts ${kinds.starts}); setup 4 start sentence ${s4}, of them third off-speed in a row ${s4third}; 7 fixed cases`;
+});
+
+// 42 ------------------------------------------------------------------------------------------------
+test('42 the missed-pitch brake: the group holds only while his latest swing at that pitch type was a miss', () => {
+  const H = (pid, name, kind, result) => logEntry(pid, 'h1', name, kind, result);
+  const OTHER = [logEntry('p1', 'h5', 'Fastball', 'FB', 'inplay')];
+  const FB_CALLED = [H('p1', 'Fastball', 'FB', 'called')];                  // this at-bat: a fastball, called strike (0-1)
+  const mk = (first, now, outs, inning) => {
+    const s = sit({ count: { balls: 0, strikes: 1 }, outs: outs || 0, inning: inning || 1 });
+    s.pitcher.arsenal = [P9('Fastball', 'FB'), P9('Slider', 'SL'), P9('Changeup', 'CH')];
+    s.game_log = first.concat(OTHER, now);
+    return s;
+  };
+  // the missed flag of every close call with that pitch name, and the group each draw was made among, over 18 situations
+  const look = (first, now, name) => {
+    const flags = [], among = [];
+    for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) {
+      const r = E.call_v14(mk(first, now, outs, inning), B, 1, noCoach());
+      drawPool(r.draw);
+      const mine = r.draw.close.filter((c) => c.pitch === name);
+      if (!mine.length) continue;
+      mine.forEach((c) => flags.push(c.missed));
+      among.push(r.draw.among);
+    }
+    return { flags, among };
+  };
+  const all = (x, v, what) => { assert(x.flags.length > 0, `${what}: the pitch was never close`); assert(x.flags.every((f) => f === v), `${what}: missed flags ${x.flags.join(',')}, expected all ${v}`); };
+  const WHIFF = H('p1', 'Slider', 'SL', 'whiff'), PUT = H('p1', 'Fastball', 'FB', 'inplay');
+  // (i) control: a slider whiff in his first at-bat
+  const c1 = look([WHIFF, PUT], FB_CALLED, 'Slider');
+  all(c1, true, '(i) slider whiff earlier');
+  const d = E.call_v14(mk([WHIFF, PUT], FB_CALLED), B, 1, noCoach());
+  assert(d.draw.close.some((c) => c.pitch === 'Slider') && !d.draw.close.some((c) => c.finishes.length), '(i) the default situation should have a slider close and no finishing call');
+  assert(d.draw.among === 'missed', `(i) default situation: a slider is close but the draw was among ${d.draw.among}`);
+  // (ii) he fouls a slider later: in the first at-bat, or in this one (a slider foul at 0-0 instead of the fastball)
+  const foulFirst = [WHIFF, H('p1', 'Slider', 'SL', 'foul'), PUT];
+  const c2a = look(foulFirst, FB_CALLED, 'Slider'), c2b = look([WHIFF, PUT], [H('p1', 'Slider', 'SL', 'foul')], 'Slider');
+  all(c2a, false, '(ii) whiff, then a slider foul in the same at-bat');
+  all(c2b, false, '(ii) whiff, then a slider foul in this at-bat');
+  assert(c2a.among.concat(c2b.among).every((a) => a !== 'missed'), `(ii) the draw was still made among the missed-pitch group: ${c2a.among.concat(c2b.among).join(',')}`);
+  // (iii) pitches he took do not move the brake
+  all(look([WHIFF, H('p1', 'Slider', 'SL', 'ball'), H('p1', 'Slider', 'SL', 'called'), PUT], FB_CALLED, 'Slider'), true, '(iii) whiff, then sliders taken');
+  // (iv) a slider put in play
+  all(look([WHIFF, H('p1', 'Slider', 'SL', 'inplay')], FB_CALLED, 'Slider'), false, '(iv) whiff, then a slider in play');
+  // (v) whiff, foul, whiff again
+  all(look([WHIFF, H('p1', 'Slider', 'SL', 'foul'), H('p1', 'Slider', 'SL', 'whiff'), PUT], FB_CALLED, 'Slider'), true, '(v) whiff, foul, whiff');
+  // (vi) by HS kind, any pitcher: he whiffed at our fastball, then fouled another pitcher's sinker
+  const fbWhiff = [H('p1', 'Fastball', 'FB', 'whiff'), H('p1', 'Slider', 'SL', 'inplay')];
+  const sinker = [H('p2', 'Sinker', 'SI', 'foul'), H('p2', 'Curve', 'CB', 'inplay')];
+  const SL_CALLED = [H('p1', 'Slider', 'SL', 'called')];
+  all(look(fbWhiff, SL_CALLED, 'Fastball'), true, '(vi) control: fastball whiff earlier');
+  all(look(fbWhiff.concat(sinker), SL_CALLED, 'Fastball'), false, "(vi) fastball whiff, then another pitcher's sinker fouled");
+  // (vii) piece 4 itself is untouched: x_4 and missed_before still follow any earlier whiff
+  const s2 = mk(foulFirst, FB_CALLED);
+  assert(E.explain(s2, B, 'Slider', 'strike').x4 === 1, '(vii) x4 changed');
+  assert(E.call_v14(s2, B, 1, noCoach()).why.pieces.missed_before.includes('Slider'), '(vii) missed_before lost the slider');
+  return `slider close in ${c1.among.length} of 18 control situations (missed every time); foul or in play after the whiff: out of the group; taken pitches and a second whiff: in; by HS kind across pitchers; piece 4 unchanged`;
+});
+
+// 43 ------------------------------------------------------------------------------------------------
+test('43 no starting weight: a finished setup with ratio 1 and no in-play change leaves the value where it was (replaces 25a)', () => {
+  const t3 = B.setups.find((t) => t.id === 's3_base');
+  const lone = E.load_bundle(fixtureBundle((o) => {
+    o.profiles = [];
+    o.setups = [Object.assign(clone(t3), { n: 0, ratio: [1, 1, 1, 1, 1, 1], inplay_runs: 0, start_share: 1 })];
+  }));
+  const none = E.load_bundle(fixtureBundle((o) => { o.setups = []; o.profiles = []; }));
+  const s = sit({ count: { balls: 0, strikes: 1 }, game_log: [logEntry('p1', 'h1', 'Fastball', 'FB', 'called')] });
+  const x0 = E.explain(s, none, 'Changeup', 'strike'), x1 = E.explain(s, lone, 'Changeup', 'strike');
+  assert(x1.setup.terms.includes('s3_base') && x1.setup.finishes.includes('s3_base'), 'the lone setup 3 term did not apply and finish');
+  assert(!x0.decided && x1.value === x0.value, `normal game: the value moved by ${x1.value - x0.value}`);
+  const sd = sit({ count: { balls: 0, strikes: 1 }, inning: 5, we_are_home: true, score_diff: 11, game_log: [logEntry('p1', 'h1', 'Fastball', 'FB', 'called')] });
+  const d0 = E.explain(sd, none, 'Changeup', 'strike'), d1 = E.explain(sd, lone, 'Changeup', 'strike');
+  assert(d0.decided && d1.value === d0.value, `decided game: the value moved by ${d1.value - d0.value}`);
+  for (const x of [x0, x1, d1]) assert(!('start_runs' in x.setup) && !('start_value' in x.setup), 'explain still reports start_runs or start_value');
+  const without = E.load_bundle(fixtureBundle((o) => { delete o.settings.setup_start_runs; }));
+  E.call_v14(sit({}), without, 1, noCoach());
+  return 'value equal with and without the finished setup (normal and decided game); explain has no start_runs / start_value; a bundle without setup_start_runs loads';
+});
+
+// 44 ------------------------------------------------------------------------------------------------
+test('44 the engine reads none of the cut fields (starting weight, location terms, pro spot table)', () => {
+  const stripped = E.load_bundle(fixtureBundle((o) => {
+    delete o.spots;
+    delete o.settings.spot_margin_runs; delete o.settings.spot_min_se; delete o.settings.setup_start_runs;
+    o.setups.forEach((t) => { delete t.start_share; });
+    o.profiles = o.profiles.filter((p) => p.applies !== 'location');
+  }));
+  const sure = E.load_bundle(fixtureBundle((o) => { Object.values(o.spots).forEach((cell) => { for (const k of Object.keys(cell)) cell[k] = [1, 0]; }); }));
+  const cases = pool().map((x) => ({ s: x.s, coach: x.coach, seed: x.seed, res: x.res }));
+  const r = rngFrom(20261212);
+  while (cases.length < 4000) {
+    const x = gen38(r);
+    if (!x) continue;
+    x.res = E.call_v14(x.s, B, x.seed, x.coach);
+    cases.push(x);
+  }
+  const noHash = (res) => JSON.stringify(Object.assign({}, res, { bundle_hash: null }));
+  let chase = 0;
+  for (const [i, x] of cases.entries()) {
+    const a = E.call_v14(x.s, stripped, x.seed, x.coach);
+    assert(noHash(a) === noHash(x.res), `the bundle without the cut fields gave another result (case ${i})`);
+    const b = E.call_v14(x.s, sure, x.seed, x.coach);
+    assert(b.call.spot === x.res.call.spot && b.call.spot_source === x.res.call.spot_source, `a spot table where every cell passes changed the spot: ${b.call.spot} (${b.call.spot_source}) (case ${i})`);
+    assert(!('location' in x.res.why.setup), `why.setup.location is still there (case ${i})`);
+    if (x.res.call.spot_source === 'pro data') { chase++; assert(CHASE.includes(x.res.call.intent), `spot source "pro data" on a ${x.res.call.intent} call (case ${i})`); }
+    assert(!x.res.why.borrowed.includes('spot'), `why.borrowed holds "spot" (case ${i})`);
+  }
+  return `${cases.length} situations: same result without the cut fields; a spot table that always passes changes no spot; "pro data" only on ${chase} chase calls`;
+});
+
+// 45 ------------------------------------------------------------------------------------------------
+test('45 the reason line says "finishes a setup" and "starts a setup"', () => {
+  const FIN_LINE = 'Of the close calls, this one finishes a setup.', STA_LINE = 'Of the close calls, this one starts a setup.';
+  // read-through row 35's situation (its strike grades, without its earlier game log): a fastball aimed in, called, then 0-1
+  let fin = null, sta = null;
+  for (let outs = 0; outs < 3 && !fin; outs++) for (const inning of [2, 1, 3, 4, 5, 6]) {
+    const s = sit({ count: { balls: 0, strikes: 1 }, outs, inning });
+    s.pitcher.arsenal = [P9('Fastball', 'FB', null, 6), P9('Slider', 'SL', null, 5), P9('Changeup', 'CH', null, 5)];   // row 35's strike grades
+    s.game_log = [aimEntry('p1', 'h1', 'Fastball', 'FB', 'called', { intent: 'strike', spot: 'in' })];
+    const q = E.call_v14(s, B, 20261205, noCoach());
+    if (q.draw.among === 'finishes' && q.draw.close.length > 1 && drawPool(q.draw).length === 1) { fin = q; break; }
+  }
+  assert(fin, 'no case where one of several close calls finishes a setup');
+  assert(fin.why.line.endsWith(' ' + FIN_LINE), `reason line: "${fin.why.line}"`);
+  for (const c of ['0-0', '0-1', '1-0', '1-1', '0-2', '1-2', '2-2', '3-2']) for (let outs = 0; outs < 3 && !sta; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) for (const ars of [['FB', 'SL', 'CH'], ['FB', 'CB', 'CH'], ['SI', 'SL', 'CH'], ['FB', 'CH']]) {
+    if (sta) break;
+    const [bb, ss] = c.split('-').map(Number);
+    const s = sit({ count: { balls: bb, strikes: ss }, outs, inning });
+    s.pitcher.arsenal = ars.map((k) => P9(k, k));
+    const q = E.call_v14(s, B, 1, noCoach());
+    if (q.draw.among === 'starts' && q.draw.close.length > 1 && drawPool(q.draw).length === 1) sta = q;
+  }
+  assert(sta, 'no case where one of several close calls starts a setup');
+  assert(sta.why.line.endsWith(' ' + STA_LINE), `reason line: "${sta.why.line}"`);
+  const cases = pool().map((x) => x.res.why.line);
+  const r = rngFrom(20261213);
+  while (cases.length < 4000) {
+    const x = gen38(r);
+    if (x) cases.push(E.call_v14(x.s, B, x.seed, x.coach).why.line);
+  }
+  for (const [i, line] of cases.entries()) assert(!/finishs|finishe a/.test(line), `reason line (case ${i}): "${line}"`);
+  assert(!fs.readFileSync(ENGINE_PATH, 'utf8').includes('finishs'), 'the engine file still contains "finishs"');
+  const said = (re) => cases.filter((l) => re.test(l)).length;
+  return `fixed cases read "${FIN_LINE}" and "${STA_LINE}"; ${cases.length} reason lines clean (${said(/this one finishes a setup/)} say finishes, ${said(/this one starts a setup/)} say starts)`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
