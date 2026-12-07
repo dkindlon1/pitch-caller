@@ -297,3 +297,25 @@ Job 1 measured this piece once per fit season and never as one number: -0.130 (-
 - Order of landing: this job and job A both rebuild the bundle's first stage, and jobs A, B and D's drafts check the
   starting hashes and cite engine line numbers. Whichever lands first, the other drafts must be re-checked against
   the new HEAD before they are built (the loop's check step does this).
+
+# Round 2
+
+## Job B (10d): readings that change calls, taken from the existing code's own definitions (not parked; overrule any)
+The prompt checker listed every place where the job reads a ruling in a way that changes calls and another careful
+reader might read it differently. Each was taken as the engine and contract already define the term. None is new.
+1. A chase-up fastball counts as "up" for setup 1 (engine areas_of, app/engine_v14.js:714). This is what makes row 27
+   "Fastball, chase up". If only zone spots counted, row 27 would be drawn among all close calls.
+2. Setups 3, 4 and 9 have no area, so no aim test. A fastball with no spot still starts setup 3 (fastball, then
+   changeup) and still narrows the draw (rows 1, 11, 18, 29, 37). Shown to you in round 1 before you ruled B1.
+3. A coach spot or a door counts as the call's own aim. So a coach spot can now change which pitch is drawn (coach
+   spot "up" makes every fastball strike start setup 1). Revision 16 said a spot never changes the pitch.
+4. The starting spot is worked out before the aim test (B1 as you ruled it): tagged pitchers keep "up" or "in" and
+   then start that setup.
+5. Brake: "pitch type" is the HS kind (FB, SI, FC are one kind), as the group is defined today (engine :425-426).
+   A foul on a sinker releases the brake for the four-seamer.
+6. Brake: swings against any of our pitchers count, over the whole game, this at-bat included.
+7. Brake: a taken pitch (ball, called strike, hit by pitch) does not release it; only a foul or a ball in play does
+   ("latest swing").
+8. Brake: only the group is braked ("it decides only while..."). The missed-pitch piece's higher whiff chance stays
+   on after he fouls the pitch off.
+9. Setup 7's aim test is zone spots only (up, up_in, up_away), not chase-up, as the existing test has it (engine :802).

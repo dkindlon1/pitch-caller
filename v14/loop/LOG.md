@@ -41,3 +41,4 @@
 ## Steps
 - 2026-12-07 round 2 start: rulings of about 17:10 appended to RULINGS.md exactly; new parking rule added to HARD_LIMITS.md; A1-A3, B1-B3, C1, D1-D5, E1, F1-F2 marked closed; job F closed. Job B: draft prompt re-check and update started (fresh agent).
 - 2026-12-07 job B: draft prompt updated to final by a fresh agent (rulings B1-B3 written in, citations re-checked at 7e6466cd, read-through moved to job 10e's logged rows, expected labels per row). Scratch preview (not a result): one read-through call changes (row 27, fastball strike -> fastball chase up). CHECK started (fresh checker).
+- 2026-12-07 job B: CHECK (fresh checker): BLOCKERS none; it built the fixes on a scratch copy and got the expected labels on all 14 listed rows, call change on row 27 only, tests 19 and 20 passing. 9 call-changing readings (all from existing definitions) written to DECISIONS_NEEDED.md Round 2 for Drew. BUILD started (fresh builder).
