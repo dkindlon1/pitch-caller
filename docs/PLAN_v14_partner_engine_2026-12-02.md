@@ -65,3 +65,7 @@ Prove an edge before games are logged. Open 2026. Build college or pro levels. K
   are for the engine before job 10d and the bundle before the refit. The filter question is parked for Drew. Job 10c
   part 2 (base refit) and job 10d (engine fixes) are parked at planning with questions; see
   `v14/loop/DECISIONS_NEEDED.md` and `v14/loop/STATE.md`.
+- **Dec 8 (engineering loop, round 2):** job 10d (engine fixes, contract revision 17) built as Drew ruled (B1-B3) and
+  reviewed clean twice at `9257637a`; parked only on B4 (for pitchers with no changeup, an unaimed fastball strike no
+  longer narrows the draw and the fastball chase-up takes more calls), to be decided with the filter numbers. Job 10c
+  part 2 (base refit, bundle `eb1b64ac`) built; forecast check passes both splits; under review.

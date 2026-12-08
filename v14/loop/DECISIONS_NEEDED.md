@@ -366,3 +366,9 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
   with no swings, so the missed-pitch group never steps in). In review 5's mixed sample (11 arsenals, real-looking
   logs, tags, coach spots), the aim fix changed about 3% of calls for pitchers with no changeup, against about 15%
   in the grid.
+- Job B is built, reviewed clean twice (reviews 7 and 8 on 9257637a) and PARKED on B4 only.
+- Information for Drew (label wording; the loop does not park on it): the sentence "Good setup pitch: second off-speed
+  in a row sets up the fastball" also shows when the call is the THIRD off-speed pitch in a row. The report gives
+  15 of 116 (test 41's random logs). Review 8, on at-bats the engine itself played, measured about half
+  (980 of 1,878 such sentences). If you want it reworded (e.g. "another off-speed pitch sets up the fastball"),
+  say so; it is a one-line label change for the app-hookup words.

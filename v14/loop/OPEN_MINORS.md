@@ -18,3 +18,17 @@
 8. Read-through rows 19 and 21 mark a finisher in the close list while the draw is "among: all" (the setup was already
    used in that at-bat; the page does not say so). Seven 1-1 rows (10, 14, 17, 23, 24, 27, 30) share the same made log.
 9. REPORT:576-577 has a stray sentence about fastball strike grade 3. The report is 800 lines.
+
+## Job 10d, late minors (review 7, at 9257637a; not blockers)
+- REPORT_job10d.md:16-17 and the round-6 entry: brake_off.txt and the pasted test run were made on job 10c part 2's
+  bundle, not said; on the old bundle brake_off also gives 42 of 42 (review 7 re-ran it), so the claim holds.
+- REPORT_job10d.md:525 "the engine is not changed in this job" means "in this round"; :579 heading "two reviews" stale;
+  :32 "Both effects below" introduces three bullets.
+- Contract 4.2 step 4 (e) / 4.3 opener: chase and coach spots come from 4.4 and the coach, not 4.3 (engine right,
+  cross-reference loose). Also review 5's note on the same sentence.
+- Review 8: no test checks "(he's seen this one)" on a start sentence; test 41's random loop accepts the marker on any
+  finish/start sentence (app/engine_v14_test.js:1841-1843); only fixed case (i) catches it. Two report claims rest on
+  a reviewer's scratch grid, not a kept file (section 2 item 1 "200 -> 370; 1,374 and 1,820 of 5,760"; round 2).
+- Review 8: true-by-rules label oddities: a start sentence can name a used setup "(he's seen this one)" while an open
+  setup put the call in the pool (8-30 per 12,500 calls); section 1 "unless a changeup is in the arsenal" means a
+  valid changeup payoff.
