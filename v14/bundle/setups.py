@@ -11,7 +11,7 @@ Nothing is refit. Every number comes from:
     gives back job 8's stored values (checked: pro within 5e-4 per 100, the JSON's 6-digit rounding; HS exact);
   - the bundle's existing `k`;
   - the prompt: setup_start_runs 0.0017 (setup 9's stored value, 0.17 runs per 100 payoff pitches).
-The base bundle is the job 10c part 2 first-stage bundle (hash d8484c6e...: the job 5 bundle with the base refit); every
+The base bundle is the job 10c part 2 first-stage bundle (hash 606eb104...: the job 5 bundle with the base refit); every
 field it has is kept as it is.
 """
 import json
@@ -26,7 +26,7 @@ from v14.bundle.common import OUT, log
 MEASURED = os.path.join(ROOT, "v14", "job8", "setups_measured.json")
 J8 = os.path.join(DATA, "fits", "v14", "job8")
 BASE_BUNDLE = os.path.join(OUT, "bundle_v14.json")
-BASE_HASH = "d8484c6e22396730bbab335eb0d32f20c396faf4009d230bac2f133d64e0f2cb"
+BASE_HASH = "606eb104a107c26537685bd2e2786e0803fe15e84e72eb773450ed8f2916d778"
 OUT_BUNDLE = os.path.join(OUT, "bundle_v14_job9.json")
 APP_COPY = os.path.join(ROOT, "app", "engine_v14_bundle.json")
 REPORT_JSON = os.path.join(OUT, "setups_job9_build.json")
