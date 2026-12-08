@@ -5,8 +5,8 @@ re-run of job C's scripts (three versions), then stop. Job F closed by Drew. G n
 
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
-| 1 | B | Job 10d: engine fixes (contract rev 17) | RUNNING | BUILD | - |
-| 2 | A | Job 10c part 2: base refit | TODO | - | - |
+| 1 | B | Job 10d: engine fixes (contract rev 17) | RUNNING | REVIEW 1 clean; REVIEW 2 running | build 6b25da1f, 5adc6386 |
+| 2 | A | Job 10c part 2: base refit | RUNNING | UPDATE DRAFT (prompt only, while B is in review) | - |
 | 3 | E | Job 10g: late on the fastball | TODO | - | - |
 | 4 | D | Job 10f: tag pooling | TODO | - | - |
 | 5 | C2 | Re-run job 10e's scripts on the final engine and bundle, three versions; then PARK the filter question | TODO | - | - |

@@ -319,3 +319,16 @@ reader might read it differently. Each was taken as the engine and contract alre
 8. Brake: only the group is braked ("it decides only while..."). The missed-pitch piece's higher whiff chance stays
    on after he fouls the pitch off.
 9. Setup 7's aim test is zone spots only (up, up_in, up_away), not chase-up, as the existing test has it (engine :802).
+
+## Job B (10d): a result for you to see - fastballs above the zone more than double (not parked: it follows B1 and C1 as ruled)
+After job 10d, an untagged fastball strike gets no spot, so it no longer starts setup 1 (fastball up, then off-speed
+low). The fastball chase-up still does, through its intent. When both are close, the chase-up wins the "starts" group
+and the better-valued fastball strike is left out of the draw (app/engine_v14.js:883, :896-908).
+- Size (review 1's own simulation, 120 games, 12,198 pitches, untagged arsenals, no coach spot, same states for both
+  engines): fastball chase-up calls went from 361 (3.0%) to 830 (6.8%) of pitches; 0-0: 132 to 229; 0-1: 79 to 229;
+  1-0: 19 to 80. In 697 of the 830 a better-valued fastball strike was close and left out. With no changeup in the
+  arsenal: 3.8% to 9.0%.
+- Read-through row 27 is the one example among the 42 rows (1-1, fastball above the zone, drawn 100%; reviewer:
+  proposed "doubtful").
+- Round 2 step 5, version (c) ("starting a setup only labels the call") measures exactly this side by side; the
+  filter question will be parked for you with those numbers.
