@@ -42,6 +42,15 @@
 - B (10d) 12. Engine layout: the aim test is its own function aim_fits; start conditions moved unchanged into could_start; one function call_aim gives spot, source, door and starts; the brake's input is a new field miss_last (the missed-pitch piece is untouched).
 - B (10d) 13. Row 36's reason line gained two sentences after the starting-weight cut (they are worked out from the best-valued call, which is now the cutter by 0.000014, while the pick is still the changeup from the finishes group). Left alone as outside the five fixes; shown to Drew.
 - B (10d) 14. docs/SPEC_v14_frozen_standard_2026-12-02.md lines 109 and 121 still mention the pro spot table; the spec was not edited.
+- A (10c2) 1. Standard error of the forecast check's real gap: job 10a's mean_se (game-clustered, no seed), since the refit's method is job 10a's.
+- A (10c2) 2. A3: a zero cell's pitches also leave the per-pitch denominators on both sides; a one-season cell where no pitcher threw both kinds counts as a zero cell.
+- A (10c2) 3. The predictions go in their own committed file (PREDICTIONS.md), so PASS_RULES.md is never edited after commit.
+- A (10c2) 4. Cell-table standard errors: old = mean_se of the kind's rate in the cell; new = job 10c1's six() within-pitcher SE, with the fastball cell's own SE shown beside it. No new estimator.
+- A (10c2) 5. Pitch counts: the old count includes unknown pitchers (as fit_A does); the within fits leave them out (as job 10c1 does).
+- A (10c2) 6. 3-0/3-1 paired run: 2,000 generated situations per count (3-0 and 3-1 each, with both old and new bundle), generator seed 20261207, no coach choices.
+- A (10c2) 7. Test 8 fixtures use the refit table for both the chances and the summaries.
+- A (10c2) 8. Contract: a factual edit with no revision bump (the base comment, one paragraph saying the other fields stay built on the pooled table, one change-log line), because "HS model A" would be wrong for 36 cells.
+- A (10c2) 9. Bundle code edits stay in local commits until the final push; the first stage's copy into app/ is put back at once (the build has no switch to skip it).
 
 ## Steps
 - 2026-12-07 round 2 start: rulings of about 17:10 appended to RULINGS.md exactly; new parking rule added to HARD_LIMITS.md; A1-A3, B1-B3, C1, D1-D5, E1, F1-F2 marked closed; job F closed. Job B: draft prompt re-check and update started (fresh agent).
@@ -49,3 +58,4 @@
 - 2026-12-07 job B: CHECK (fresh checker): BLOCKERS none; it built the fixes on a scratch copy and got the expected labels on all 14 listed rows, call change on row 27 only, tests 19 and 20 passing. 9 call-changing readings (all from existing definitions) written to DECISIONS_NEEDED.md Round 2 for Drew. BUILD started (fresh builder).
 - 2026-12-07 job B: BUILD done by fresh builder, commits 6b25da1f (engine, tests, bench, contract rev 17) and 5adc6386 (read-through, report), pushed. Guard 0 failures; tests ALL PASSED (45 ok lines; 19 and 20 text unchanged); bundle hash same before and after. Read-through: call changed on row 27 only; label changed on 14 rows. REVIEW 1 and 2 started (two fresh reviewers, independent). Job A prompt update started alongside (prompt only).
 - 2026-12-08 job B: REVIEW 1 (fresh): BLOCKERS none. Guard 0 failures, tests ALL PASSED re-run and match; engine diff line by line all inside the five fixes; own comparison of 7,211 states: 596 changed calls, all attributed to the brake or the aim test, 0 unexplained. 6 minor; the main one (fastball chase-ups 3.0% to 6.8% of pitches) written to DECISIONS_NEEDED.md for Drew. REVIEW 2 and the job A prompt update were cut off by a usage limit and resumed.
+- 2026-12-08 job A: prompt made final by the resumed updater (A1-A3 and the two report requirements written in; citations re-checked; A2 formula = sum over off-speed cells of n x sum p ln(p/q) / N, fit season; fail only if gap > predicted + 2 SE). CHECK started (fresh checker). Build waits until job B is done.
