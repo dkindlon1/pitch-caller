@@ -1,7 +1,7 @@
 # Job 10c part 2: read-through rows that changed with the base refit (every row proposed; Drew grades)
 
 Engine `app/engine_v14.js` (unchanged since `7fac5902`). Old bundle `bf8e56d92e10…`, new bundle
-`57eec5269ef3…`. Same 42 states (job 10e's at-bat logs, made by `367c4b72` on the old bundle), same seed
+`eb1b64ac1701…`. Same 42 states (job 10e's at-bat logs, made by `367c4b72` on the old bundle), same seed
 20261205, same coach choices. Job 10d reproduced on the old bundle: 42 of 42.
 With the new bundle, job 10e's engine would make a different at-bat log in 4 of the 28 made rows (rows 5, 9, 17, 20).
 

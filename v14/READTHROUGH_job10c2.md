@@ -1,7 +1,7 @@
 # V1.4 job 10c part 2: read-through for Drew after the base refit
 
 **Every row is proposed. Drew grades them.** Nothing here is marked right or wrong. Engine `app/engine_v14.js`
-(engine_v14 job10d (contract rev 17), unchanged), new bundle `57eec5269ef3…` (the base refit), old bundle `bf8e56d92e10…`
+(engine_v14 job10d (contract rev 17), unchanged), new bundle `eb1b64ac1701…` (the base refit), old bundle `bf8e56d92e10…`
 (`git show 7fac5902:app/engine_v14_bundle.json`), seed 20261205 for every call. These are job 10e's 42 states, the ones
 `v14/READTHROUGH_job10d.md` uses, in the same order with the same titles and words: the same at-bat logs, the same seed,
 the same coach choices. Each row ends with the call, label and group on the old bundle for the same state.
