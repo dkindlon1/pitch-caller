@@ -1,0 +1,6 @@
+row 27 Curveball off today call Fastball chase_up | Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one starts a setup.
+1 Fastball strike 0.543986
+2 Changeup strike 0.543032
+3 Fastball chase_up 0.542718
+4 Fastball chase_down 0.542161
+5 Changeup chase_down 0.541624

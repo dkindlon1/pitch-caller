@@ -27,6 +27,17 @@ All five fixes are in, every pass rule holds, nothing is parked.
 the **label** changed on **14 rows** (1, 11, 15, 17, 18, 26, 27, 28, 29, 30, 37, 38, 41, 42). 21 rows changed in some
 field (mostly the start marks in the close list). The old engine reproduced job 10e's rows 42 of 42.
 
+**After review: row 27 is not a one-off, it is a general pattern (a question for Drew, nothing changed).** It follows
+fix 1, and "the filter stays" (C1) as ruled. After fix 1 an untagged fastball strike with no spot starts nothing,
+unless the arsenal has a changeup (setup 3) not yet used against this hitter. The fastball chase-up always starts
+setup 1 (its intent counts as "up"). So for a fastball + slider or fastball + curveball pitcher, when the chase-up is in
+the close list and nothing finishes a setup or goes back to a missed pitch, the chase-up is drawn 100% and the
+better-valued fastball strike is left out. Measured on a grid of 720 situations per count and arsenal, both engines,
+same states (`v14/job10d/chaseup.js`, section 2 item 1): fastball + slider, chase-ups called 0-1 45 -> 211, 1-0 6 -> 51,
+1-1 18 -> 72; calls changed 1,307 of 8,640 (fastball + slider), 1,435 of 8,640 (fastball + curveball), 0 with a
+changeup. The chase-up's draw weight before narrowing was as small as 0.0025 (0-1) in those cases. Row 27's reason line
+also says "best pitch here (landing today, 10 of 16 for strikes)" on a call that ranks third by value.
+
 **Tests:** `ALL TESTS PASSED`, 45 `ok` lines (tests 1 to 45; 25a is replaced by 43). Tests 19 and 20 pass and their text
 is unchanged. Guard: `0 failures`. Bundle file hash before and after:
 `92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d`; inner hash before and after:
@@ -44,6 +55,56 @@ is unchanged. Guard: `0 failures`. Bundle file hash before and after:
      Changeup strike (not drawn: outside the pool)
    - Worth knowing: the fastball strike was the best-valued call (it had 96% of the draw before) and is now left out
      of the draw.
+   - **After review: this is a general pattern, not a one-off.** It follows fix 1, with "the filter stays" (C1) as
+     ruled; it is put to Drew as a question. After fix 1 an untagged fastball strike with no spot starts nothing unless
+     a changeup is in the arsenal and setup 3 is not yet used against this hitter (row 27: used). The fastball chase-up
+     always starts setup 1 (`could_start` and `aim_fits`, `app/engine_v14.js:877-902`; a chase-up counts as "up"). So
+     for a fastball + slider or fastball + curveball pitcher, whenever the chase-up is in the close list and nothing
+     finishes a setup or goes back to a missed pitch, it is drawn 100% and the better-valued fastball strike is left out.
+   - Grid (`node v14/job10d/chaseup.js > v14/job10d/chaseup.txt`): old engine = `367c4b72:app/engine_v14.js` (written
+     to a temp folder outside the repo), new = `app/engine_v14.js`, same bundle, same states and draw seeds. 12 counts
+     x 4 arsenals (FB+SL, FB+CB, FB+CH, FB+SL+CH), 720 situations per cell. Blank grades, no tags, no coach choices, no
+     hitter grades or lineup slot. At-bat log: plain fastballs with no aim, one per ball and strike of the count
+     (called strike and ball alternating, strike first), so it replays to the count. Varied per situation by a fixed
+     seed per cell (20261208 + cell number): outs 0-2, each base occupied half the time, inning 1-6, score -3 to +3,
+     home or away, hitter L or R (pitcher R), the draw seed. "Left out" = the chase-up is the whole pool and the
+     fastball strike is close with a better value. "Smallest weight" = the chase-up's weight (1 - gap / margin) before
+     narrowing, in those cases; in brackets its share of all close weights (what it would get drawn among all).
+
+     | Arsenal | Count | Chase-ups called old -> new | Left out old -> new | Smallest weight (share), new |
+     |---|---|---|---|---|
+     | FB+SL | 0-1 | 45 -> 211 | 0 -> 211 | 0.0025 (0.14%) |
+     | FB+SL | 0-2 | 24 -> 35 | 0 -> 28 | 0.0849 (4.2%) |
+     | FB+SL | 1-0 | 6 -> 51 | 0 -> 51 | 0.0077 (0.40%) |
+     | FB+SL | 1-1 | 18 -> 72 | 0 -> 72 | 0.0060 (0.36%) |
+     | FB+SL | 1-2 | 5 -> 22 | 0 -> 22 | 0.0615 (2.9%) |
+     | FB+SL | 2-2 | 4 -> 24 | 0 -> 24 | 0.0067 (0.24%) |
+     | FB+CB | 0-1 | 71 -> 272 | 0 -> 272 | 0.0062 (0.37%) |
+     | FB+CB | 0-2 | 85 -> 209 | 0 -> 173 | 0.0223 (1.5%) |
+     | FB+CB | 1-0 | 13 -> 32 | 0 -> 32 | 0.0077 (0.41%) |
+     | FB+CB | 1-1 | 18 -> 80 | 0 -> 80 | 0.0120 (0.60%) |
+     | FB+CB | 1-2 | 15 -> 43 | 0 -> 43 | 0.0243 (1.2%) |
+     | FB+CB | 2-2 | 7 -> 40 | 0 -> 40 | 0.0398 (1.4%) |
+
+     0-0: 11 -> 12 (FB+SL), 8 -> 14 (FB+CB), never left out. 2-0, 2-1, 3-0, 3-1, 3-2: no chase-ups either engine. FB+CH
+     and FB+SL+CH: the same in both engines at every count (16 and 6 chase-ups at 0-0, 0 elsewhere), never left out.
+     Calls changed old -> new (pitch, intent or spot), of 8,640 per arsenal: FB+SL 1,307; FB+CB 1,435; FB+CH 0;
+     FB+SL+CH 0 (all of them at the 8 counts where setups can start). Not all of these are chase-ups: at 0-0 for FB+SL,
+     299 of the 322 changes are fastball strike -> slider strike (the slider strike now alone in the starts group through
+     setup 9; scratch tally, not kept); at 3-2, all 23 changes are the fastball strike (old, drawn among starts) to a
+     slider call (new, drawn among all), because the unaimed fastball strike no longer starts anything. Decided games in the grid: 88 (both engines together); they draw among all.
+   - Test 38's own generator (copied into the script; the test file is not touched; seed 20261209, 20,000 draws,
+     16,905 calls): fastball-type (FB, SI, FC) chase-ups picked from the starts group old 48 -> new 159 (kind FB
+     alone 17 -> 54); all fastball-type chase-ups picked 900 -> 925.
+   - Next to review 2's figures (FB+SL, of 720 per cell): 0-1 200 -> 370 (mine 45 -> 211), 1-0 20 -> 110 (6 -> 51), 1-1
+     46 -> 160 (18 -> 72); smallest weight 1-0 0.001 (mine 0.0077), 1-1 0.006 (mine 0.0060); calls changed FB+SL
+     1,374 of 5,760 (mine 1,307), FB+CB 1,820 of 5,760 (mine 1,435), 0 with a changeup (mine 0). Same direction and
+     the same order of size. My base counts are lower (different situation spread and log layout), so the rise is
+     larger as a ratio (0-1 about x4.7 here, x1.9 in review 2).
+   - Row 27's reason line says "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes)." The call
+     ranks third by value (`node v14/job10d/row27_rank.js`: Fastball strike 0.543986, Changeup strike 0.543032,
+     Fastball chase up 0.542718). That is `reason_line`'s existing wording for a pool of one (`app/engine_v14.js:1112-1114`);
+     changing it is Drew's.
 2. **A fastball still narrows the draw by "starting" setup 3, which has no aim: rows 1, 11 and 26.** In each the
    fastball strike is drawn 100% and the other close strike calls are left out. Row 26 is the coach's down-and-away
    fastball.
@@ -150,8 +211,11 @@ FAIL 45 the reason line says "finishes a setup" and "starts a setup": reason lin
 7 FAILED
 ```
 
-The existing tests, unchanged, against the new engine with the bench page rebuilt (a scratch run, not kept in the
-repo): the four the prompt predicted, and no other.
+The existing tests, unchanged, against the new engine with the bench page rebuilt: the four the prompt predicted, and
+no other. After review this run was made again and kept: `v14/job10d/old_tests_on_new.txt` (the test file from
+`367c4b72` run in a scratch folder outside the repo, next to copies of the new `app/engine_v14.js`, the bundle, the
+fixture and a bench page built from them; the build script and fixture are the same as at `367c4b72`). Its FAIL lines
+and last line, pasted from that file:
 
 ```
 FAIL 22 a fastball strike with no setup in this at-bat starts one; untagged, it gets no setup spot (rev 16); a door comes first: fastball strike did not start setups 1 and 2: 
@@ -294,6 +358,7 @@ Only these; the rest of the diff of `app/engine_v14_test.js` is the header line 
 | 22 | it asserted an untagged fastball strike starts setups 1 and 2 and carries a start label. Now: with no door it starts neither, has no setup spot and no start label; with the front door it has spot `in`, starts setup 2 (not 1), and the label is the front-door sentence alone. Renamed | fixes 1 and 2 |
 | 25a (starting weight) | removed; test 43 takes its place | fix 4a |
 | 30 | its six control lines read `includes(1)` for an untagged fastball strike with a changeup; now `includes(3)` (setup 3 has no area; the validity rules under test are shared by every setup) | fix 1 |
+| 41 (after review) | one check added inside its random loop: with no door sentence and `why.setup.finishes` set, the label is a finishes sentence. Nothing else in test 41 changed | review: no test caught the label order "finishes before the missed pitch"; with those two swapped every test passed |
 | 37 | it asserted the opposite of fix 1. Now: starts neither 1 nor 2, no setup spot, the label says neither "fastball in" nor "fastball up". Renamed | fix 1 |
 
 Not edited: test 35 (it still finds its case, 120 draws), tests 19 and 20, and every other test. Tests 28, 34 and 38
@@ -489,3 +554,60 @@ draw shares in the close list moved. The close list and reason line of each row,
 
 21 of 42 rows changed in some field. Rows whose **call** changed (pitch, intent or spot): **1** (row 27).
 Rows whose **label** changed: **14** (rows 1, 11, 15, 17, 18, 26, 27, 28, 29, 30, 37, 38, 41, 42).
+
+## 12. After review (two reviews; the engine found correct as ruled)
+
+Changed after review: this report (sections 1, 2 item 1, 5, 6), one check in test 41, and new read-only files in
+`v14/job10d/`: `chaseup.js` / `chaseup.txt` (the chase-up grid), `row27_rank.js` / `row27_rank.txt` (row 27's calls by
+value), `old_tests_on_new.txt` (the old tests on the new engine), `guard_after_review.txt`; `test_run.txt` re-run.
+`app/engine_v14.js`, the bundle, `app/engine.js`, tests 19 and 20, `v14/loop/` and the committed read-through are untouched.
+
+1. **The chase-up pattern** (blocker): confirmed and written up in section 1 and section 2 item 1. A question for Drew;
+   nothing changed in the engine.
+2. **Test gap, label order "finishes before the missed pitch"** (minor): confirmed. One check added inside test 41's
+   random loop (`app/engine_v14_test.js:1844-1845` and `1856-1857`): with no door and `why.setup.finishes` set, the
+   label is a finishes sentence. On a scratch copy of the engine outside the repo with those two branches swapped
+   (only that change; `diff` shows the one line moved), with the bench page rebuilt from it:
+
+   ```
+   test file before the check:  ALL TESTS PASSED
+   test file with the check:    FAIL 41 the label is one sentence: door, else finishes, else the missed pitch, else starts: no door, the call finishes s1_base_strike, but the label is "Back to the pitch he missed earlier." (case 5414)
+                                1 FAILED
+   ```
+
+   On the real engine test 41 passes (below).
+3. **The "4 FAILED" run with no file** (minor): confirmed; re-run and kept as `v14/job10d/old_tests_on_new.txt`
+   (section 5 points at it). Same four FAIL lines as pasted before: 22, 25a, 30, 37.
+
+Guard (`python tests_guard_2026.py > v14/job10d/guard_after_review.txt`), last lines:
+
+```
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+```
+
+Tests (`node app/engine_v14_test.js > v14/job10d/test_run.txt`, exit 0, 45 `ok` lines), test 41 and the last lines.
+Against the run pasted in section 5 only test 13's speed line differs (median 0.659 ms, slowest 3.370 ms):
+
+```
+     41 REPORT 16960 calls, 7834 with a label (door 999, finishes 355, missed pitch 5544, starts 936). The setup 4 start sentence ("second off-speed in a row") shows on 116 calls; on 15 of them the two pitches before the call (this at-bat, this pitcher) were already off-speed
+ok   41 the label is one sentence: door, else finishes, else the missed pitch, else starts (16960 calls, 7834 labels, each one fixed sentence (door 999, finishes 355, missed 5544, starts 936); setup 4 start sentence 116, of them third off-speed in a row 15; 7 fixed cases)
+ok   44 the engine reads none of the cut fields (starting weight, location terms, pro spot table) (4000 situations: same result without the cut fields; a spot table that always passes changes no spot; "pro data" only on 969 chase calls)
+ok   45 the reason line says "finishes a setup" and "starts a setup" (fixed cases read "Of the close calls, this one finishes a setup." and "Of the close calls, this one starts a setup."; 4000 reason lines clean (28 say finishes, 90 say starts))
+ALL TESTS PASSED
+```
+
+Bundle unchanged and the engine's diff empty:
+
+```
+$ sha256sum app/engine_v14_bundle.json
+92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d *app/engine_v14_bundle.json
+$ node -e "console.log(require('./app/engine_v14_bundle.json').hash)"
+bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715
+$ git diff --stat 5adc6386 -- app/engine_v14.js app/engine_v14_bundle.json app/engine.js
+(prints nothing)
+$ git diff --stat 5adc6386 -- app/engine_v14_test.js
+ app/engine_v14_test.js | 4 ++++
+ 1 file changed, 4 insertions(+)
+```

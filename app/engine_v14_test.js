@@ -1841,6 +1841,8 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
   const seen = (x) => x.replace(/\.$/, " (he's seen this one).");
   const fixed = new Set([DOOR.front, DOOR.back, MISSED]);
   FIN.concat([NO_HEIGHT], STA).forEach((x) => { fixed.add(x); fixed.add(seen(x)); });
+  const finSet = new Set();
+  FIN.concat([NO_HEIGHT]).forEach((x) => { finSet.add(x); finSet.add(seen(x)); });
   const r = rngFrom(20261211);
   let calls = 0, lines = 0, s4 = 0, s4third = 0;
   const kinds = { door: 0, finishes: 0, missed: 0, starts: 0 };
@@ -1851,6 +1853,8 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
     calls++;
     const w = res.why.setup, line = w.line;
     if (w.door) assert(line === DOOR[w.door], `a door set the spot but the label is "${line}" (case ${i})`);
+    // job 10d review: finishes comes before the missed pitch, so with no door a call that finishes a setup has the finishes sentence
+    if (!w.door && w.finishes) assert(finSet.has(line), `no door, the call finishes ${w.finishes}, but the label is "${line}" (case ${i})`);
     if (line === null) continue;
     lines++;
     assert(fixed.has(line), `the label is not one fixed sentence: "${line}" (case ${i})`);
