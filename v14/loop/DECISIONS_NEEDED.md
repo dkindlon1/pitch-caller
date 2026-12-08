@@ -388,3 +388,28 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
     sinker every time (more predictable at 1-2).
   - Your D1 wording "no tag pair can end larger than today" holds for every shift, but after the single rescale 77
     rows have some outcome ratio further from 1 (90 cells; largest s6_SI.two-seam_CB.slow called 0.980 -> 0.937).
+
+## Step 5 (job 10e2) - DONE at ed4a0cfd; the filter question is PARKED for you (it also settles B4)
+
+### C2. [OPEN - blocks job B (10d) and any engine job on the filter] Which should setups do in the draw among close calls?
+- **(a) Keep the filter** (finishing a setup, then going back to a missed pitch, then starting a setup narrow the
+  draw). Ruling C1 as it stands; changes nothing now. B4's pattern stays: with a fastball and a slider (or curveball)
+  and no changeup, the fastball chase-up is the whole pool while a better fastball strike is close in 484 (FB+SL) /
+  521 (FB+CB) of 5,760 grid situations.
+- **(b) Turn it off** (only going back to a missed pitch narrows the draw). Same state and seed: 13.9% / 18.5% of
+  calls change (plain / real game situations). 9 read-through rows change (15, 20, 27, 31, 33, 34, 35, 40, 41),
+  including the setup-finish rows 33-35 and the front-door row 41. B4's whole-pool cases go to 0. A fastball-then-
+  changeup finish right after a fastball swing-and-miss falls from 1,168 / 1,106 to 82 / 75. 3-0/3-1: 14 and 8 of
+  2,000 calls change (to another strike).
+- **(c) Starts only label** (finishing a setup and the missed pitch still narrow; starting a setup only labels).
+  Same state and seed: 7.0% / 9.3% of calls change, all of them calls that starting a setup had narrowed.
+  1 read-through row changes (27, "Curveball off today": fastball chase up becomes fastball strike). B4's whole-pool
+  cases go to 0 (this is B4's option b). Fastball-then-changeup right after a fastball swing-and-miss stays close to
+  (a): 1,039 / 921. No 3-0/3-1 call changes. Over whole games fewer setups get started, so fewer setups get
+  finished too (setup 3 finishes 13,656 -> 11,935 and 16,520 -> 13,946).
+- Also measured: first pitch of an at-bat is easier to guess under (a) (scout 82.5% / 79.2%) than (b) (72.2% / 65.6%)
+  or (c) (71.8% / 65.1%); fastball share (a) 57.3% / 50.0%, (b) 54.5% / 47.5%, (c) 52.7% / 45.3%.
+- What it takes: (b) or (c) needs an engine job (contract 4.2 step 4, `app/engine_v14.js:1172-1174`, tests); then
+  job B (10d, parked on B4) can finish.
+- Builder's recommendation (its own; it changes nothing): (c). The loop does not choose.
+- Evidence: `v14/REPORT_job10e2.md` sections 1-2, `v14/job10e2/three_columns.md`, `b4grid.md`, `READTHROUGH.md`.

@@ -63,3 +63,14 @@
 - READTHROUGH_job10f.md:79 row 36 "terms on the new call" cell contradicts itself.
 - SOURCES.md job 10f section says all 376 rows changed inplay_runs; 368 did.
 - Contract change-log line "no ... output changes" could read as "no call changes" (prompt's wording).
+
+## Job 10e2 (step 5), minors left at DONE (reviews 1 and 2, at ed4a0cfd)
+- No check tests fin3's open/used split (a fin3 ignoring `used` passes pass rule 10); numbers verified another way.
+- variants.js "ok" compares each copy with the text it was written from (can hardly fail); the pasted diff is the real check.
+- REPORT_job10e2.md: ":17 (b) and (c) give the same calls" holds on job 10d's grid only, and from equal totals, not
+  per situation; ":57 removes every whole-pool chase-up" is true by definition (CU 510 -> 81 is the number that
+  carries meaning); size words ("much harder", "nearly", "close to") in a report that judges nothing; ":14/:57" (c)
+  keeps finishing calls in the same state, but over whole games has fewer setup-3 finishes; 15.5% / 16.6% use
+  denominators 7,535 / 6,664 that the report never shows; ":50" setup 3 not shown in a file (verified 21 of 22);
+  "110 s" parallel time printed to console only; "all = what the label says" (label uses the lowest finishing setup).
+- Header comments in atbats.js / readthrough.js and REPORT_job10e.md still say three variants / "filter-off call".
