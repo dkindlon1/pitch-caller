@@ -1,0 +1,233 @@
+# V1.4 job 10f: setup 6 tag pairs pooled toward their kind pair (bundle change only)
+
+**Written down by the loop manager.** The builder's tool refused to write report files, so the builder returned
+this text in its reply and the loop manager saved it here unchanged except for this note. Reviewers check every
+figure against its file.
+
+- START: `3bf7794d2ab35d7bcb6eb6e047daa9bfee6b5a78`.
+- Old bundle hash `6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f` (file af62688d…); new bundle hash `74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266` (file 7c9f5b16…, code commit bf94b9c6).
+- The engine file is unchanged (hash 1f8d8e41…).
+- This is job 10d's engine plus piece 6 (contract revision 18) on job 10c part 2's refit bundle with `p6_whiff`; only the setup 6 tag-pair rows changed.
+- Commits: pass rules fed558c1 (pushed first); job 10e script fixes 07ac29ff; pooling code bf94b9c6; papers, bundle and outputs c644c992.
+
+## 1. The answer
+
+All 399 setup 6 tag pairs were pooled; 376 have pitches and changed, 23 have none and kept their rows. Each tag pair's six own numbers were pulled toward zero (toward its kind pair) by an amount measured from the spread of the tag pairs:
+
+| Number | Tag pairs in the spread | seen | noise | T = spread kept | middle B |
+|---|---|---|---|---|---|
+| ball shift | 375 | 0.0893571 | 0.0604908 | 0.0288663 | 0.1922 |
+| called shift | 370 | 0.0453605 | 0.0390957 | 0.00626483 | 0.0729 |
+| whiff shift | 373 | 0.0380981 | 0.0311296 | 0.00696854 | 0.1045 |
+| foul shift | 372 | 0.0429922 | 0.0315984 | 0.0113939 | 0.1500 |
+| in-play shift | 370 | 0.0473219 | 0.0355818 | 0.0117401 | 0.1440 |
+| in-play runs (per 100) | 368 | 10.9331 | 9.40579 | 1.52733 | 0.0791 |
+
+A typical tag pair keeps 7% to 19% of its own size (the middle B per number). No number came out with spread 0, so no number was pulled all the way for every tag pair. Read-through: 3 of the 42 rows changed (rows 36, 41, 42; only rows 34, 36, 41, 42 have shape tags). 3-0 / 3-1 paired run: 0 of 8,000 calls changed (none of the 4,000 generated situations has a shape tag). Drew reads them in `v14/READTHROUGH_job10f.md`. Job 10e's measures on today's engine before and after the pooling are in section 11 of `v14/REPORT_job10e.md`.
+
+## 2. What changed in the calls
+
+Read-through (`v14/READTHROUGH_job10f.md`; job 10e's 42 states; today's engine, old bundle against new):
+
+| # | Count | Old call | New call | What changed |
+|---|---|---|---|---|
+| 34 | 1-1 | Curveball, strike, spot down (setup) | same | same |
+| 36 | 1-1 | Changeup, strike, spot away (setup) | Cutter, strike, spot away (door) | call, spot, label, group, reason line, close list members or marks |
+| 41 | 1-2 | Sinker, strike, spot in (door) | Sinker, strike, spot in (door) | reason line, close list members or marks (the two Sinker chase calls left the close list; the draw is now among one call) |
+| 42 | 0-1 | Slider, strike, spot away (door) | Slider, strike, spot away (door) | draw chances only |
+
+The other 38 rows give the same whole result (check (c)). The 3-0 and 3-1 rows (4, 5, 6, 7, 19, 20, 31, 32) are the same.
+
+Tag-pair terms on the changed rows (old -> new):
+- Row 36, `s6_FC.hard_CH.fade` on the old call (the changeup): whiff ratio 1.0469 -> 1.0049; in-play runs -0.04916 -> -0.00966.
+- Row 41, `s6_CH.fade_SI.drop`: in-play ratio 0.9472 -> 0.9970; foul ratio 1.1338 -> 1.0035.
+- Row 42, `s6_FB.runs_SL.sweeper`: whiff ratio 1.0701 -> 1.0300.
+
+3-0 / 3-1 (`v14/job10f/threeball.md`): 2,000 situations at each count; 0 with a shape-tagged arsenal; call changed 0; same call but close list or group changed 0. The test file's generator gives every pitch `shape: null` (app/engine_v14_test.js lines 104 and 141), so this run cannot touch a tag pair.
+
+Job 10e's read-through made again by today's engine (side_by_side.js): row 36 (call Changeup -> Cutter, spot, label, group) and row 41 (only the filter-off call: Sinker chase down -> Changeup strike).
+
+## 3. How it was done
+
+- **The formula as built** (`v14/bundle/tagpool.py`). For each of the six numbers q, over the tag pairs with pitches and a usable x and s:
+  - N = Σ n
+  - seen = Σ n x² / N
+  - noise = Σ n s² / N
+  - T = max(0, seen − noise)
+  - B = T / (T + s²); pooled = B x
+- **Inputs.** All come from `v14/job8/setups_measured.json` (pro pitches: MLB and Single-A 2021-2023, AAA 2023; job 8):
+  - x and s are job 8's landed log-odds shifts and their standard errors (`landed_logodds`, `se_logodds`);
+  - the in-play change is `inplay_runs_per100_landed`, with s = (range90 hi − lo) / (2 × 1.645 × aimed factor);
+  - n is the term's pitch count.
+
+  This job read no pitch data for the pooling. For every tag pair with pitches the code asserts aimed factor 1 and value source "pro".
+- **Left out of the spread.** 20 shifts at the ±5 wall in 12 tag pairs (pooled to 0), and 8 tag pairs with no in-play estimate (their in-play change stays 0). No other x or s was missing or not finite.
+- **Into the bundle** (`v14/bundle/setups.py`).
+  - The pooled shifts take the place of `b` in `dp`, and the pooled in-play change takes the place of `Lr` in `dL`.
+  - The count pull w = n / (n + k) and every later line are as before.
+  - `value_stored*`, the unpulled-value check and the scale's `stored` stay on the raw numbers.
+  - `--no-pool` gives the old rows (test 59).
+- **Drew's ruling** (RULINGS.md line 36): "D1 to D5: option a on all five."
+  - D1 a: pool first, then the same count pull.
+  - D2 a: one spread per number, across all tag pairs.
+  - D3 a: the 103 tag pairs with no setup 6 kind pair are pooled the same way.
+  - D4 a: the target is zero, the kind pair as it is in the bundle; the 21 kind-pair rows are unchanged.
+  - D5 a: a shift at the ±5 wall is left out of the spread and pooled to 0.
+- **HS reads.** Only two:
+  - fixtures_job3: "SEASON ASSERTION: seasons loaded = [2022, 2023]; rows by season = {2022: 923681, 2023: 940043}"
+  - the bundle test: "SEASON ASSERTION (bundle test hs_pa ids): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}"
+
+  Nothing after 2023.
+
+## 4. Proof
+
+Guard, before and after: last line `0 failures` both times (13 lines of output).
+
+test_pool.txt:
+```
+ok   53 the formula, by hand (three made-up terms) (54 numbers ...; largest difference 1.1e-16; terms in the output [0, 1, 2])
+ok   54 between the raw term and the kind pair (made-up: 18 numbers, 0 outside; real tag pairs: 2228 numbers, 0 outside; reported, not judged: 77 tag-pair rows have an outcome whose |ratio - 1| is larger than in the old bundle)
+ok   55 a larger error moves further (made-up: B goes up as s goes up 0 times; real: B goes up as s goes up 0 times; same x, larger s ends nearer 0 in every step: True)
+ok   56 zero spread pools fully, and nothing is random (seen below noise in all six: True; T = [0.0 x6]; every pooled value exactly 0: True; two calls identical: True)
+ok   57 left-out numbers [D5] and the tag pairs with no setup 6 kind pair [D3] (real file) (shifts at the wall 20, not 0 or in U 0; null in-play 8, not None or in U 0; no-pitch tag pairs 23, in the output 0; tag pairs with no setup 6 kind pair and pitches 98, pooled 98; U sizes match True; pool.json = a fresh run True)
+ok   58 the bundle differs only where it should (top-level fields that differ: code_commit, hash, setups; setups ids and order same True; rows that differ 376 (all setup 6 bonus with pitches: True), fields outside the five 0; kind-pair rows identical 21 of 21)
+ok   59 no pooling = the old bundle (24 top-level fields; differ: code_commit, hash)
+ok   60 the rows are what the formula says [D1] (count pull included) (376 tag-pair rows; largest difference in ratio or inplay_runs 0.0e+00)
+0 failures
+```
+
+bundle_diff.txt, in short:
+- Every top-level field is `same` except `code_commit`, `hash` and `setups`.
+- `setups`: 436 rows, with the same ids in the same order.
+- Every row of setups 1-5, 7 and 9, and all 21 setup 6 base rows, are the same.
+- Setup 6 bonus rows: 23 same, 376 differ.
+- Fields that differ: ratio 376, value_pulled 376, value_pulled_lo 376, value_pulled_hi 376, inplay_runs 368. Nothing else differs.
+
+test_bundle.txt last line: `0 failures`. The first-stage `bundle_v14.json` sha256 after is 6e165c13…, the same as step 0.
+
+Engine tests: test_before.txt and test_after.txt both end `ALL TESTS PASSED`. The test 19 and test 20 lines, including every 19.x and 20.x line, are identical before and after:
+- `ok   19 coach-logic checks (12 checks: 54 three-ball chase/strike pairs, 15 kind x chase-intent in-play adjustments, 3420 walk states (2 with the walk ahead, each showing the walk option))`
+- `ok   20 the walk option (2 spots shown, 3rd-inning 0-0 absent, 16902 compared, 106 with the option, 108 lines checked)`
+
+Test 52 after: `ok   52 with p6_whiff = 0, the engine is the engine before job 10g exactly (16902 test-1 situations and 16905 gen38 situations: same result as the engine at 8d0f40f9 on its bundle ...)`.
+
+Printed counts that moved (before -> after; reported, not judged):
+- Test 13: slowest call 4.122 -> 12.024 ms (timing).
+- Test 28: finishers 1975 -> 2013; starters 839 -> 840; door spots 935 -> 936; setup spots 586 -> 591.
+- Test 34: finishers 306 -> 307; starters 963 -> 957.
+- Test 38: finishes 315 -> 317; missed 5796 -> 5800; starts 991 -> 989; all 9803 -> 9799. Spot sources: door 910 -> 904; pro data 4107 -> 4117; setup 308 -> 307; null 8538 -> 8535.
+- Test 40, picked starts: S1 271 -> 275; S2 186 -> 188; S3 741 -> 743; S7 201 -> 199; S9 152 -> 153.
+- Test 41: labels 7847 -> 7856 (door 994 -> 992; missed 5566 -> 5573; starts 958 -> 962); setup 4 start sentence 108 -> 104; third off-speed in a row 13 -> 15.
+- Test 44: "pro data" 941 -> 944.
+- Test 45: finishes 26 -> 29; starts 86 -> 88.
+- Test 51: calls that differ when the trigger held 21 -> 18.
+- Test 20.4's walk-option count: 106 both times.
+
+hashes_before.txt against hashes_after.txt:
+- The same: engine_v14.js, engine.js, build.py, test_bundle.py, setups_measured.json, job 10g's readthrough.json, cases10e.js, cases.js.
+- Changed, all on purpose (section 5): the app bundle, test file, bench page, fixtures, contract, setups.py and the six job 10e scripts.
+
+Fixtures: `6a1727a7 74ae6669 rest same`.
+
+old_label_rerun.diff (61 lines) shows only header lines:
+- the new "Run inputs" line, and the engine and bundle path (now `$PITCHIQ_DATA/fits/v14/job10f/rerun_old/…`), in atbats.md, tables.md and the read-through page;
+- in summary.json, the engine and bundle paths and the new `run` object.
+
+readthrough.json is unchanged. The part files gave no DIFFERENT line, and there are 108 of them. After the checkout, `git status --short v14/job10e/pre10d_prerefit` printed nothing.
+
+Generator slice sha256 (lib.js markers): today `ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa`; the same at da14e1e1, 8d0f40f9 and f5f9bfcc (node script run in this session). After the test-file edit it is still `ba5f1aa0…5cfa`; the markers are now at lines 61 and 161.
+
+Self-checks on both new labels: checks 1, 2, 3 (off and none), 4, 5 and 7 print `ok`. Check 6 prints `FAIL` on both; it is reported, not required.
+
+compare.js:
+```
+(a) at-bat logs equal to v14/job10g/readthrough.json 42 of 42; old side gives back its rows 42 of 42: ok
+(b) generator sha256 now ba5f1aa01c83c407..., at START ba5f1aa01c83c407...: ok
+(c) rows with no shape tag (38) whose result changed: none: ok
+(d) test 1's rule at 3-0 / 3-1 (rows 4, 5, 6, 7, 19, 20, 31, 32), both sides: ok
+```
+
+threeball.js: `(a) hard rules on 8000 calls: ok`; `(b) no shape tag, no change: ok`.
+
+side_by_side.js: `ok   part files of the five pitchers with no shape tags (tasks 0-9 and 18-67): 60 of 60 have every pitch row the same (612764 rows in the old label)`.
+
+## 5. Existing files changed
+
+- `v14/bundle/setups.py`: imports `pool_terms` and feeds the pooled numbers into `dp` / `dL` for setup 6 tag pairs; the unpulled check stays raw; `--no-pool`; the build report gains `pooled`; one docstring paragraph.
+- `v14/job10e/` lib.js, games.js, tables.js, atbats.js, readthrough.js, selfcheck.js: the three re-run fixes of OPEN_MINORS job C item 2:
+  - the read-through page path comes from the label or `--readthrough`;
+  - every header carries the `runHeader` values;
+  - part files of one run carrying different headers stop tables.js.
+
+  No seed, count, table or wording of a measure changed.
+- `app/engine_v14_test.js`: test 52 builds Z from START's bundle (sha256 af62688d… asserted), plus one comment line; one header line. No other test changed.
+- `docs/SPEC_v14_output_contract.md`: the paragraph "Setup 6 tag pairs (job 10f; Drew, Dec 7: D1-D5 option a)" after "Setup and profile numbers", and one change-log line. No revision change.
+- `v14/bundle/SOURCES.md`: section "Job 10f: setup 6 tag pairs pooled".
+- `v14/REPORT_job10e.md`: section 11 added (added lines only).
+- `app/engine_v14_bundle.json` (the pooled bundle), `app/fixtures/engine_v14_chances.json` (bundle_hash only), `app/engine_v14_bench.html` (rebuilt).
+
+## 6. Anything not done exactly as written, and lines now out of date elsewhere
+
+- **Step 4's `git pull --rebase` before editing:** the builder had already started editing setups.py and tagpool.py while step 3 ran, so it ran `git fetch` and `git log HEAD..origin/feat/v14-partner` instead. It showed no incoming commits. Step 2's pull was run before any edit ("Already up to date").
+- **Step 4's test run** used `--only 53-56`, because tests 57-60 need step 5's files. Step 5's full run is the one that counts.
+- **old_label_rerun.diff** was written with `>` / `>>` instead of `| tee`; the content is the same.
+- **The 3-0 / 3-1 run cannot exercise tag pairs**, because the generator never sets a shape.
+- **This report file** could not be written by the builder's tools and was returned as text.
+- **Out of date, not edited:**
+  - v14/job10g/compare.js, threeball.js and READTHROUGH_job10g.md name job 10g's bundle as the app's.
+  - Test 52's first comment line still says a later job "retires this test".
+  - v14/REPORT_job10e.md sections 1-10 still describe v14/READTHROUGH_job10e.md as the read-through page.
+  - Selfcheck check 6 still targets job 9c's column.
+  - SOURCES.md header line 3 names an older hash.
+- **Commit ids:** no rebase rewrote any id. The rev18_job10g headers record 07ac29ff; the rev18_job10f headers and the bundle record bf94b9c6. Both are on the branch.
+
+## 7. Decided by the loop
+
+The planner's list:
+1. No contract revision bump: one paragraph and one change-log line, as job 10c part 2 did.
+2. The pooling function lives in v14/bundle/tagpool.py, which `code_commit` covers; v14/job10f/pool.py only runs it.
+3. setups.py gets one switch, `--no-pool`; the app's bundle is put back from the backup after each build.
+4. The read-through baseline is job 10g's page, with job 10e's 42 states made by job 10e's engine 367c4b72 on bundle bf8e56d9….
+5. The 3-0 / 3-1 run uses job 10g's settings: the test file's generator, seed 20261207, 2,000 at each count, no coach choices.
+6. Job 10e's scripts run on two new labels on today's engine: rev18_job10g (old bundle) and rev18_job10f (new bundle).
+7. The old label is reproduced from job 10e's own engine and bundle, in a folder outside the repo.
+8. Output headers carry: engine path and sha256; bundle path, sha256 and own hash; code version; test file sha256; generator slice sha256; the commit, and whether the test file differs from it. readthrough.json stays a plain array.
+9. New tests are numbered 53-60, in v14/job10f/test_pool.py.
+10. Test 52 builds its zero-piece-6 bundle from START's bundle (af62688d…).
+11. If the end-of-job rebase rewrites the bundle commit, rebuild.
+12. Section 11 of job 10e's report shows three pairs of columns.
+
+The builder's own choices:
+- **Header layout.** The run values go in a `run` object (the part file's first line, summary.json) and in one "Run inputs:" line at the top of tables.md, atbats.md, the read-through page, selfcheck.txt and serial_vs_parallel.txt (v14/job10e/lib.js `runHeader`, `headerLine`). This is closest to the existing `head` object and Markdown headers.
+- **Part files with no `run` value** (older runs) count as one header ("not recorded"), so tables.js can still read job 10e's own parts. Part files with different headers stop it (v14/job10e/tables.js, `RUNS`).
+- **test_pool.py `--only`.** Tests 54 and 55 add their real-file part only in a full 53-60 run, once step 5's files exist.
+- **pool_summary.json.** "Middle B" is the median over the tag pairs in the spread. "Pulled to 0" is shown as two counts: B = 0 (which needs T = 0), and numbers left out at the wall or missing.
+- **"Arsenal has shape tags"** means any arsenal pitch with a non-null `shape` (compare.js check (c), threeball.js check (b)). This is what `tag_of` needs before a tag pair can apply (app/engine_v14.js:825-826).
+- **side_by_side.js** lists every leaf of summary.json by its dotted path. Its part-file check compares all lines after the first as text.
+- **The read-through page** shows, for each changed row, the tag-pair terms on the old call and on the new call, each with both bundles' `ratio` and `inplay_runs`.
+
+## 8. For Drew to look at (facts, no verdicts)
+
+- **Largest raw sizes, pulled the furthest** (raw -> pooled):
+  - ball: FB cuts -> CH split (11 pitches) 3.653 -> 0.158
+  - called: FB rides -> SI drop (1 pitch) -4.553 -> -0.027
+  - whiff: CH drop -> CB power (1 pitch) -4.994 -> -0.027
+  - in-play runs: SL slurve -> CB 12-6 (29 pitches) 57.0 -> 0.141 per 100
+- **One tag pair kept much of a large shift:** FB rides -> SI drop (1 pitch), foul 4.019 -> 2.584 (B 0.643), because job 8 reported a small error for it. The count pull then holds a 1-pitch row near ratio 1.
+- **No number's spread came out 0.**
+- **Tag pairs with shifts at the ±5 wall** (pooled to 0):
+  - FB rides -> SI drop (in play)
+  - FB runs -> CB power (called, foul)
+  - FB cuts -> CH split (called, in play)
+  - FB straight -> FC ride (foul)
+  - SI drop -> CH split (called)
+  - FC ride -> SL gyro (called, whiff, in play)
+  - SL gyro -> FC ride (foul, in play)
+  - CB power -> FB runs (whiff)
+  - CB power -> SL tight (called)
+  - CB power -> CH drop (in play)
+  - CH drop -> CB power (ball, foul)
+  - CH split -> FB cuts (called, whiff, in play)
+- **Test 54:** 77 tag-pair rows have an outcome whose ratio is further from 1 than before. The one rescale can move an outcome even when every shift shrank.
+- **Who can be touched:** only pitchers with shape tags on both the pitch before and the call. The generated test situations have no shape tags.
+- **Row 36 (proposed remark):** with the pooled FC hard -> CH fade term, the changeup that finished setup 2 is no longer among the close calls, so the call becomes the back-door cutter, which starts setup 3. This bears on "a call starts a setup only if its own aim fits": the cutter is aimed away, as the back door says.
