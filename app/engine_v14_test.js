@@ -1875,7 +1875,8 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
     `The setup 4 start sentence ("second off-speed in a row") shows on ${s4} calls; on ${s4third} of them the two pitches before the call (this at-bat, this pitcher) were already off-speed`);
   // fixed cases: search a small grid of situations for the call each case is about
   const find = (build, want, coach) => {
-    for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) for (let seed = 1; seed <= 5; seed++) {
+    // job 10c part 2: seeds 1-6 (was 1-5); on the refit base, case (iii)'s slider strike has a 61.6% draw share (was 70.4%), so seed 1 (u 0.627) no longer draws it
+    for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) for (let seed = 1; seed <= 6; seed++) {
       const s = build(outs, inning);
       const q = E.call_v14(s, B, seed, coach || noCoach());
       if (want(q)) return q;

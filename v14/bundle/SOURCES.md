@@ -34,3 +34,15 @@ Built by `python -m v14.bundle.setups` on top of the job 5 bundle (hash 1c1d1a16
 (count-mix outcome worth per term; HS version for setups 3, 4, 5) and `main.json` (HS shifts and rates for setups 3, 4,
 5), read-only (Drew, Dec 7), and the bundle's `k`. `setup_start_runs` = 0.0017 from the job 9 prompt (setup 9's stored
 value). Nothing refit. Bundle hash bf8e56d9….
+
+## Job 10c part 2: the base refit (Drew, Dec 7: "A1: base table only")
+
+`python -m v14.bundle.build` (and `--serial`, same hash) now builds `base` from the refit table of
+`v14/job10c2/refit.py`: Fastball and other cells are job 1's `fit_A` as before; each Curveball, Slider and Change-Up
+cell is the Fastball cell plus that kind's within-pitcher difference per outcome (job 10c1's `six`, job 10a's
+season-long method, HS 2022 + 2023, unknown pitchers left out of the within fits). `k`, `strike_rate`, `pieces`,
+`grades` and `groups.ratio` are still built against the pooled `fit_A` table. First-stage bundle hash d8484c6e…
+(code commit 76c4aa29); `python -m v14.bundle.setups` on top of it gives bundle hash 57eec526… (code commit d9b6bb0d),
+the file the engine reads. Against the bundles before the refit (1c1d1a16…, bf8e56d9…; backup in
+`$PITCHIQ_DATA/fits/v14/bundle_backup_pre_refit_job10c2/`) only the 36 off-speed base cells, `code_commit` and `hash`
+differ (`v14/job10c2/bundle_diff.txt`). The header line 3 above still names an older hash (da10cea0…); it was left as it is.

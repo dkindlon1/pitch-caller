@@ -1,0 +1,92 @@
+Job 10c part 2: bundle files, step 0 backup against the rebuild
+backup: C:\dev\pitchiq-data-final\fits\v14\bundle_backup_pre_refit_job10c2
+new: C:\dev\pitchiq-data-final\fits\v14\bundle
+
+== bundle_v14.json: backup 1c1d1a162bf250cf... against new d8484c6e22396730...
+differing leaves: 218
+  base           216
+  chase          0
+  chase_model    0
+  code_commit    1
+  count_groups   0
+  fit_seasons    0
+  grades         0
+  groups         0
+  hash           1
+  inplay_adj     0
+  k              0
+  kinds          0
+  outcomes       0
+  pieces         0
+  runs           0
+  settings       0
+  spots          0
+  strike_rate    0
+  version        0
+  win            0
+  wp             0
+  base, differing numbers per cell (of 6):
+    count | Fastball  | Curveball | Slider    | Change-Up | other    
+    0-0   |         0 |         6 |         6 |         6 |         0
+    0-1   |         0 |         6 |         6 |         6 |         0
+    0-2   |         0 |         6 |         6 |         6 |         0
+    1-0   |         0 |         6 |         6 |         6 |         0
+    1-1   |         0 |         6 |         6 |         6 |         0
+    1-2   |         0 |         6 |         6 |         6 |         0
+    2-0   |         0 |         6 |         6 |         6 |         0
+    2-1   |         0 |         6 |         6 |         6 |         0
+    2-2   |         0 |         6 |         6 |         6 |         0
+    3-0   |         0 |         6 |         6 |         6 |         0
+    3-1   |         0 |         6 |         6 |         6 |         0
+    3-2   |         0 |         6 |         6 |         6 |         0
+  code_commit: 5eb59993490f738f50edae0fbcd8f6d4679629f9 -> 76c4aa29926165859157d046b86970bb35f60fca
+  hash: 1c1d1a162bf250cfc17c986aeadeeff5988e8845d28d5c20e5923556a2302393 -> d8484c6e22396730bbab335eb0d32f20c396faf4009d230bac2f133d64e0f2cb
+  off-speed base cells that differ: 36 of 36; numbers: 216 of 216
+  differences outside the 36 off-speed cells, code_commit and hash: 0
+
+== bundle_v14_job9.json: backup bf8e56d92e1004a5... against new 57eec5269ef3dd09...
+differing leaves: 218
+  base           216
+  chase          0
+  chase_model    0
+  code_commit    1
+  count_groups   0
+  doors          0
+  fit_seasons    0
+  grades         0
+  groups         0
+  hash           1
+  inplay_adj     0
+  k              0
+  kinds          0
+  outcomes       0
+  pieces         0
+  profiles       0
+  runs           0
+  settings       0
+  setups         0
+  spots          0
+  strike_rate    0
+  version        0
+  win            0
+  wp             0
+  base, differing numbers per cell (of 6):
+    count | Fastball  | Curveball | Slider    | Change-Up | other    
+    0-0   |         0 |         6 |         6 |         6 |         0
+    0-1   |         0 |         6 |         6 |         6 |         0
+    0-2   |         0 |         6 |         6 |         6 |         0
+    1-0   |         0 |         6 |         6 |         6 |         0
+    1-1   |         0 |         6 |         6 |         6 |         0
+    1-2   |         0 |         6 |         6 |         6 |         0
+    2-0   |         0 |         6 |         6 |         6 |         0
+    2-1   |         0 |         6 |         6 |         6 |         0
+    2-2   |         0 |         6 |         6 |         6 |         0
+    3-0   |         0 |         6 |         6 |         6 |         0
+    3-1   |         0 |         6 |         6 |         6 |         0
+    3-2   |         0 |         6 |         6 |         6 |         0
+  code_commit: 067a9c5517d1de759d863d1934c794f0488bf839 -> d9b6bb0d9b0f6975508ca348131374a408b9e110
+  hash: bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715 -> 57eec5269ef3dd09975c17836f626c59e4c0dd240564b9fb5ced05735e5741c7
+  off-speed base cells that differ: 36 of 36; numbers: 216 of 216
+  differences outside the 36 off-speed cells, code_commit and hash: 0
+
+verdict: only the off-speed base cells, code_commit and hash differ

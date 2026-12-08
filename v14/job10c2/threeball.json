@@ -1,0 +1,150 @@
+{
+ "start": "7fac59026a3606b66a9658a197b622e9c391c5de",
+ "old_bundle": "bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715",
+ "new_bundle": "57eec5269ef3dd09975c17836f626c59e4c0dd240564b9fb5ced05735e5741c7",
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "hard_rule_calls_checked": 8000,
+ "hard_rule_violations": 0,
+ "read_through_rows": [
+  {
+   "n": 4,
+   "title": "3-0, fastball landing",
+   "count": "3-0",
+   "before": "Fastball strike, no spot",
+   "after": "Fastball strike, no spot",
+   "changed": false,
+   "fields": [
+    "close_list"
+   ]
+  },
+  {
+   "n": 5,
+   "title": "3-0, breaking ball landing better today",
+   "count": "3-0",
+   "before": "Slider strike, no spot",
+   "after": "Slider strike, no spot",
+   "changed": false,
+   "fields": []
+  },
+  {
+   "n": 6,
+   "title": "3-1, fastball landing",
+   "count": "3-1",
+   "before": "Fastball strike, no spot",
+   "after": "Fastball strike, no spot",
+   "changed": false,
+   "fields": []
+  },
+  {
+   "n": 7,
+   "title": "3-1, breaking ball landing better today",
+   "count": "3-1",
+   "before": "Slider strike, no spot",
+   "after": "Slider strike, no spot",
+   "changed": false,
+   "fields": []
+  },
+  {
+   "n": 19,
+   "title": "3-1, tie game in the 7th",
+   "count": "3-1",
+   "before": "Curveball strike, no spot",
+   "after": "Curveball strike, no spot",
+   "changed": false,
+   "fields": [
+    "close_list"
+   ]
+  },
+  {
+   "n": 20,
+   "title": "The same 3-1, up 8 in the 2nd",
+   "count": "3-1",
+   "before": "Curveball strike, no spot",
+   "after": "Curveball strike, no spot",
+   "changed": false,
+   "fields": [
+    "reason_line",
+    "close_list"
+   ]
+  },
+  {
+   "n": 31,
+   "title": "Walk spot: tie, runner on third, bottom 7th",
+   "count": "3-0",
+   "before": "Changeup strike, no spot",
+   "after": "Changeup strike, no spot",
+   "changed": false,
+   "fields": []
+  },
+  {
+   "n": 32,
+   "title": "Walk spot: up 1, second and third, bottom 7th",
+   "count": "3-0",
+   "before": "Curveball strike, no spot",
+   "after": "Curveball strike, no spot",
+   "changed": false,
+   "fields": [
+    "close_list"
+   ]
+  }
+ ],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "pitch_changed": 176,
+   "intent_or_spot_changed": 0,
+   "same_call_close_or_group_changed": 258,
+   "groups": {
+    "CH strike -> FB strike": 31,
+    "SL strike -> CB strike": 21,
+    "CH strike -> CB strike": 20,
+    "CH strike -> FC strike": 18,
+    "CH strike -> SI strike": 16,
+    "SL strike -> FB strike": 10,
+    "SL strike -> SI strike": 10,
+    "CH strike -> CH strike": 9,
+    "SL strike -> FC strike": 9,
+    "CH strike -> SL strike": 8,
+    "FC strike -> CB strike": 4,
+    "CB strike -> FB strike": 3,
+    "CB strike -> FC strike": 2,
+    "FB strike -> CB strike": 2,
+    "FB strike -> SI strike": 2,
+    "SI strike -> CB strike": 2,
+    "SI strike -> FB strike": 2,
+    "SL strike -> SL strike": 2,
+    "CB strike -> SI strike": 1,
+    "FB strike -> FC strike": 1,
+    "FC strike -> FC strike": 1,
+    "SI strike -> CH strike": 1,
+    "SI strike -> SL strike": 1
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "pitch_changed": 51,
+   "intent_or_spot_changed": 0,
+   "same_call_close_or_group_changed": 80,
+   "groups": {
+    "CB strike -> SI strike": 11,
+    "CB strike -> FB strike": 7,
+    "CB strike -> FC strike": 6,
+    "SL strike -> SI strike": 4,
+    "CB strike -> CH strike": 3,
+    "CH strike -> FB strike": 3,
+    "CH strike -> SI strike": 3,
+    "SL strike -> CH strike": 3,
+    "SL strike -> FC strike": 3,
+    "CB strike -> SL strike": 2,
+    "CH strike -> CH strike": 2,
+    "CH strike -> SL strike": 2,
+    "CH strike -> FC strike": 1,
+    "SL strike -> SL strike": 1
+   }
+  }
+ }
+}
