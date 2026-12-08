@@ -7,7 +7,7 @@ it. Reviewers check them again. Every read-through remark is proposed; Drew grad
 ## 1. Answer
 - **More calls change pitch at 3-0 than at any other count, mostly toward fastball-group pitches** (fastball,
   sinker, cutter). Paired run, 2,000 calls per count, old bundle against new (`v14/job10c2/allcounts.txt`): the
-  pitch changes on 8.8% of calls at 3-0, 2.5% to 5.7% at the other counts (3-1 lowest, 3-2 highest). Counting
+  pitch changes on 8.8% of calls at 3-0, 2.5% to 5.7% at the other counts (0-2 lowest, 2.5%; 3-2 highest, 5.7%). Counting
   intent and spot as well, 3-2 changes most (10.1%), 3-0 next (8.8%). At 3-0 the fastball group goes from 42.8% to
   47.3% of calls and changeups from 17.3% to 12.7%; at 3-2 the fastball group goes from 34.5% to 38.5% and sliders
   from 23.1% to 19.3%. Table in section 6.
@@ -23,12 +23,12 @@ it. Reviewers check them again. Every read-through remark is proposed; Drew grad
 - **Rows 9 and 13: the call did not change.** Row 9 stays Curveball strike; row 13 stays Changeup strike.
 - **The read-through call changed on 1 of 42 rows: row 40**, Changeup strike to Fastball chase up. 27 rows changed
   in some field, almost all close-list draw chances. No label, group or walk option changed.
-- **At 3-0 and 3-1, more calls change than "few".** None of the 8 read-through rows at those counts changed call.
-  But in the paired run, **176 of 2,000 calls at 3-0 (8.8%)** and **51 of 2,000 at 3-1 (2.6%)** changed pitch. At
+- **At 3-0 more calls change than "few": 8.8%, the most of any count; at 3-1, 2.5%, among the lowest.** None of the 8 read-through rows at those counts changed call.
+  But in the paired run, **176 of 2,000 calls at 3-0 (8.8%)** and **51 of 2,000 at 3-1 (2.5%)** changed pitch. At
   3-0 they mostly move off changeups (102) and sliders (52); at 3-1 mostly off curveballs (29 of 51; sliders 11,
   changeups 11) (`threeball.json`). Intent and spot never changed, and the hard rules held on all 8,000 calls.
-- **Tests:** guard `0 failures`; `test_refit` 9 of 9 ok; `test_bundle` `0 failures`; engine tests 45 ok,
-  `ALL TESTS PASSED`. Tests 19 and 20 pass and were not edited. Test 41 needed a one-number change (section 6).
+- **Tests:** guard `0 failures`; `test_refit` checks 1-9 ok, `0 failures`; `test_bundle` `0 failures`; engine
+  tests 45 ok, `ALL TESTS PASSED` (output pasted in section 13). Tests 19 and 20 pass and were not edited. Test 41 needed a one-number change (section 6).
 
 ## 2. Forecast check (pass rule 5, committed before scoring)
 The predictions (`v14/job10c2/PREDICTIONS.md`, commit `b1ad055f`) were committed before `score` ran. `score`
@@ -131,10 +131,11 @@ job 10d's rows 42 of 42 on the old bundle before the rebuild.
 | 9 | 3-2 late | Curveball strike | same | Close list CB 45.4% / CH 54.6% → CB 42.6% / CH 57.4% |
 | 13 | Bases loaded, full count | Changeup strike | same | Close list CH 100% → CB 4.4% / CH 95.6%. Reason line "Changeup: best pitch here (landing today, 2 of 4 for strikes). …" → "Curveball or Changeup: too close to call, mixing so he can't sit on one. …" (the "Tie game, 7th" sentence stays) |
 
-Note for Drew (proposed): row 13 now says "too close to call" with the curveball at only 4.4% of the draw. That is
-the engine's existing wording for any close list of two or more calls; the refit did not add it.
 | 1, 3, 8, 20, 33, 36, 39, 41 | | same | same | Close list and reason line |
 | 2, 4, 11, 14, 15, 18, 19, 21, 22, 23, 24, 26, 30, 32, 38, 42 | | same | same | Close list only |
+
+Note for Drew (proposed): row 13 now says "too close to call" with the curveball at only 4.4% of the draw. That is
+the engine's existing wording for any close list of two or more calls; the refit did not add it.
 
 ## 6. Calls at 3-0 and 3-1 (`v14/job10c2/threeball.md`)
 - **Read-through rows 4, 5, 6, 7, 19, 20, 31, 32:** no call changed.
@@ -182,8 +183,13 @@ the engine's existing wording for any close list of two or more calls; the refit
 | 3-1 | 51 (2.5%) | 0 | 0 | 51 (2.5%) | 46.5 → 48.4 | 19.9 → 18.5 | 13.8 → 13.4 | 19.9 → 19.7 |
 | 3-2 | 114 (5.7%) | 106 | 106 | 202 (10.1%) | 34.5 → 38.5 | 20.0 → 19.7 | 23.1 → 19.3 | 22.5 → 22.4 |
 
-  At every count the fastball group gains and sliders lose; curveballs gain at 3-0 (19.3 → 21.4) and lose a little
-  at 3-1 and 3-2. (51 of 2,000 is 2.55%; the script prints 2.5, section 1's earlier line rounds to 2.6.)
+  The fastball group gains at most counts (about flat at 0-2, +0.5, and 1-2, +0.4); sliders lose at every count;
+  curveballs gain at 3-0 (19.3 → 21.4) and lose a little at 3-1 and 3-2. (51 of 2,000 is 2.55%; the script prints
+  2.5.)
+  Beside Drew's 3-0 rule ("may mix a curve or changeup ... no fastball default"): after the refit off-speed is still
+  52.7% of 3-0 calls (100 − 47.3), and curveballs rise; changeups fall from 17.3% to 12.7% of the 2,000 generated
+  3-0 situations, while the two fixed 3-0 test states 20.1 and 20.2 moved to the changeup. The files show both facts;
+  they do not show why those two states go against the overall share.
 
 ## 7. Existing tests changed
 - **Test 41, case (iii)** (`app/engine_v14_test.js:1878-1879`): the search for a back-door slider pick now runs
@@ -194,7 +200,8 @@ the engine's existing wording for any close list of two or more calls; the refit
     Row 42 itself kept its call; its slider share went from 65.1% to 58.2% (`readthrough.json`).
   - The case checks a label and searches for a pick only so it has a label to check. Every label check passes
     unchanged.
-  - The edited test file also passes all 45 tests on the old bundle.
+  - The edited test file also passes all 45 tests on the old bundle. This was checked in scratch by the builder
+    and by two reviewers; no output file is kept.
 - **Test 8's fixtures** (`v14/bundle/fixtures_job3.py`): they now use the refit table for both the chances and the
   summaries, as the refit requires.
 - No other test changed. Tests 19 and 20 were not edited.
@@ -211,6 +218,17 @@ differing leaves: 218
   code_commit    1
   hash           1
   (every other key 0)
+  code_commit: 5eb59993490f738f50edae0fbcd8f6d4679629f9 -> 8d1cb1749ef29e566e4be6f0314546f80102f202
+  hash: 1c1d1a162bf250cfc17c986aeadeeff5988e8845d28d5c20e5923556a2302393 -> 606eb104a107c26537685bd2e2786e0803fe15e84e72eb773450ed8f2916d778
+  off-speed base cells that differ: 36 of 36; numbers: 216 of 216
+  differences outside the 36 off-speed cells, code_commit and hash: 0
+
+== bundle_v14_job9.json: backup bf8e56d92e1004a5... against new eb1b64ac1701b500...
+differing leaves: 218
+  base           216
+  code_commit    1
+  hash           1
+  (every other key 0)
   code_commit: 067a9c5517d1de759d863d1934c794f0488bf839 -> 2409e46760a2c28a8a1b1c86c3c26503275b9db2
   hash: bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715 -> eb1b64ac1701b500cf26f6cd5e7d1f1a85e2a0cdac4370243edd5fceebab90ec
   off-speed base cells that differ: 36 of 36; numbers: 216 of 216
@@ -218,7 +236,8 @@ differing leaves: 218
 
 verdict: only the off-speed base cells, code_commit and hash differ
 ```
-("(every other key 0)" stands for the 0 lines of `chase` … `pieces` and the rest, shortened here.)
+(Lines 5-7, 10, 15, 42-47, 49, 52, 58, 87-92 of `bundle_diff.txt`; "(every other key 0)" stands for the 0 lines of
+`chase` … `wp` in each block and the per-cell grid, shortened here.)
 - **Code:** A1 holds: k, pieces, grades, group ratios and strike_rate stay built on the pooled table.
   `BASE_HASH` in `v14/bundle/setups.py` was updated.
 
@@ -300,3 +319,32 @@ situations drawn 28648, game over skipped 3851
 3-2 | 2000 | 114 (5.7%) | 106 (5.3%) | 106 (5.3%) | 202 (10.1%) | 34.5->38.5 | 20.0->19.7 | 23.1->19.3 | 22.5->22.4 | 0.0->0.0
 ```
 (the other nine counts are in `allcounts.txt` and the table in section 6.)
+
+## 13. After review 3 and 4 (Dec 8)
+Eight report fixes, none disputed: section 1's lowest count (0-2, not 3-1) and the 3-0 / 3-1 line; section 8 now
+pastes both blocks of `bundle_diff.txt` as written; the row 13 note moved below the table; section 6's fastball
+sentence and the 3-0 rule note; section 7's scratch check. No change to code, bundle or tests.
+Re-run in this worktree (`PITCHIQ_DATA=C:\dev\pitchiq-data-final`, branch at `c483aab3`), last lines:
+```
+$ python tests_guard_2026.py
+  ok   check_season 2026 raises
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+$ python -m v14.job10c2.test_refit          (exit 0; numpy sqrt warnings from se_diff above these lines)
+ok   7 app/engine_v14_bundle.json base equals Ar in every cell (kinds 1-5, 12 counts); hash eb1b64ac
+ok   8 bundle_v14_job9.json: against the step 0 backup, every top-level field but base, code_commit, hash is equal (differ: none); Fastball and other base cells equal (differ: none)
+ok   8 bundle_v14.json: against the step 0 backup, every top-level field but base, code_commit, hash is equal (differ: none); Fastball and other base cells equal (differ: none)
+ok   9 serial equals parallel: bundle_v14.json 606eb104 / bundle_v14_serial.json 606eb104; forecast.json and forecast_serial.json hold the same numbers
+0 failures
+$ python -m v14.bundle.test_bundle          (exit 0)
+  ok   doors: front and back, opposite side, five counts
+SEASON ASSERTION (bundle test hs_pa ids): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+  ok   no player id in the bundle (checked 75,913 HS and Single-A ids against every key, string and integer)
+0 failures
+$ node app/engine_v14_test.js               (exit 0; 45 "ok" lines, 0 "FAIL")
+ok   44 the engine reads none of the cut fields (starting weight, location terms, pro spot table) (4000 situations: same result without the cut fields; a spot table that always passes changes no spot; "pro data" only on 943 chase calls)
+ok   45 the reason line says "finishes a setup" and "starts a setup" (fixed cases read "Of the close calls, this one finishes a setup." and "Of the close calls, this one starts a setup."; 4000 reason lines clean (26 say finishes, 88 say starts))
+ALL TESTS PASSED
+```
+(`test_refit` checks 1-6 also print `ok`; check 8 has two lines, one per bundle file.)
