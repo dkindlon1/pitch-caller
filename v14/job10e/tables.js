@@ -39,6 +39,7 @@ function newPair() {
 const COL = {}, PAIR = {};
 WORLDS.forEach((w) => { COL[w] = {}; PAIR[w] = { off: newPair(), none: newPair() }; VARS.forEach((v) => { COL[w][v] = newCol(); }); });
 const SKIPPED = {};
+const RUNS = {};                                                          // the run header of each part file (job 10f)
 
 // the most common kind of a group of counts; a tie goes to the kind that comes first in the arsenal
 function best(counts, order) {
@@ -147,6 +148,7 @@ WORLDS.forEach((w) => {
       const lines = fs.readFileSync(path.join(PARTS, partName(t)), 'utf8').split('\n');
       const head = JSON.parse(lines[0]);
       if (w === 'R') SKIPPED[head.shells_skipped] = true;
+      RUNS[JSON.stringify(head.run === undefined ? null : head.run)] = head.run === undefined ? null : head.run;
       const col = head.columns;
       for (let i = 1; i < lines.length; i++) {
         if (!lines[i]) continue;
@@ -164,6 +166,9 @@ WORLDS.forEach((w) => {
 const skippedList = Object.keys(SKIPPED);
 if (skippedList.length !== 1) throw new Error('the World R part files do not all carry the same shells_skipped: ' + skippedList.join(', '));
 const shellsSkipped = Number(skippedList[0]);
+const runList = Object.keys(RUNS);
+if (runList.length !== 1) throw new Error('mixed files: the part files do not all carry the same run header (' + runList.length + ' different headers)');
+const RUN = RUNS[runList[0]];
 
 // ---------------------------------------------------------------- the earlier check's measure(), copied
 // (v14/job9c/predictability.js:64-89)
@@ -209,6 +214,8 @@ const colsD = (f) => WORLDS.map((w) => ['off', 'none'].map((v) => f(PAIR[w][v], 
 const HD = '| | World P `off` against `on` | World P `none` against `on` (reference) | World R `off` against `on` | World R `none` against `on` (reference) |\n|---|---|---|---|---|';
 
 let md = `# Job 10e tables (label \`${a.label}\`): full games, filter on / off
+
+${lib.headerLine(RUN)}
 
 Engine file \`${a.engine}\`, bundle \`${a.bundle}\`. Nothing here is judged. \`on\` = the engine as it is; \`off\` = setups no
 longer narrow the draw (the missed-pitch group still does); \`none\` = nothing narrows the draw (a reference column only).
@@ -342,7 +349,7 @@ ${row6('First pitches as a share of all pitches', (c) => pct(c.scout.nothing.fir
 `;
 fs.mkdirSync(OUTDIR, { recursive: true });
 fs.writeFileSync(path.join(OUTDIR, 'tables.md'), md);
-const summary = { label: a.label, engine: a.engine, bundle: a.bundle, shells_skipped: shellsSkipped, worlds: {}, paired: PAIR, measure: MEAS };
+const summary = { label: a.label, engine: a.engine, bundle: a.bundle, run: RUN, shells_skipped: shellsSkipped, worlds: {}, paired: PAIR, measure: MEAS };
 WORLDS.forEach((w) => { summary.worlds[w] = {}; VARS.forEach((v) => { const c = Object.assign({}, COL[w][v]); delete c.seqs; summary.worlds[w][v] = c; }); });
 fs.writeFileSync(path.join(OUTDIR, 'summary.json'), JSON.stringify(summary, null, 1) + '\n');
 console.log(md);

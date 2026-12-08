@@ -1,7 +1,9 @@
 // V1.4 job 10e (measuring only): the read-through. The same 42 rows as job 9c, every row with an at-bat log and the walk
 // option, plus the filter-off call in the same state with the same seed and job 9c's call for the same row.
 //   node v14/job10e/readthrough.js --engine app/engine_v14.js --bundle app/engine_v14_bundle.json --label <label>
-//   -> v14/READTHROUGH_job10e.md and v14/job10e/<label>/readthrough.json
+//        [--readthrough <path>]
+//   -> the page at --readthrough, else v14/job10e/<label>/READTHROUGH.md; and v14/job10e/<label>/readthrough.json
+//   (v14/READTHROUGH_job10e.md is the old label's page in git; no script writes it any more)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -99,6 +101,8 @@ rows.forEach((row) => {
 const made = rows.filter((r) => r.source === 'made').length;
 let md = `# V1.4 job 10e: read-through for Drew (every row with an at-bat log and the walk option; filter on and off)
 
+${lib.headerLine(lib.runHeader(a))}
+
 **Every row is proposed. Drew grades them; nothing here is marked right or wrong.** Engine \`${a.engine}\`
 (${E.CODE_VERSION}), bundle \`${B.hash.slice(0, 12)}…\`, label \`${a.label}\`, seed ${SEED} for every call. These are the
 same 42 rows as job 9c, in the same order with the same titles and words. Each row's words describe the state **before**
@@ -145,7 +149,9 @@ md += `\n## Rows that show a walk option\n\n`;
 if (walks.length) md += `| # | Situation | Call | Better by | Reasons |\n|---|---|---|---|---|\n${walks.map((w) => `| ${w.n} | ${w.title} | ${w.call} | ${w.wo.better_by.toFixed(3)} ${w.decided ? 'runs' : 'points'} | ${w.wo.reasons.length ? w.wo.reasons.join(' / ') : 'none'} |`).join('\n')}\n\n${walks.length} of ${rows.length} rows show a walk option.\n`;
 else md += `**None.**\n`;
 md += `\n---\n\n${body}---\nEvery result also carries the note "Winning chance assumes a 7-inning game with plain extra innings"; it is left out above.\n`;
-fs.writeFileSync(path.join(lib.ROOT, 'v14', 'READTHROUGH_job10e.md'), md);
+const PAGE = a.readthrough ? path.resolve(a.readthrough) : path.join(lib.labelDir(a.label), 'READTHROUGH.md');
+fs.mkdirSync(path.dirname(PAGE), { recursive: true });
+fs.writeFileSync(PAGE, md);
 fs.mkdirSync(lib.labelDir(a.label), { recursive: true });
 fs.writeFileSync(path.join(lib.labelDir(a.label), 'readthrough.json'), JSON.stringify(out, null, 1) + '\n');
-console.log(`v14/READTHROUGH_job10e.md written. Rows that differ from job 9c: ${diff9c.map((c) => c.n).join(', ') || 'none'} (${diff9c.length}). Rows where filter off differs: ${diffOff.map((c) => c.n).join(', ') || 'none'} (${diffOff.length}). Rows with a walk option: ${walks.map((w) => w.n).join(', ') || 'none'} (${walks.length}). Tries: ${rows.filter((r) => r.source === 'made').map((r) => r.n + ':' + r.try).join(' ')}`);
+console.log(`${path.relative(lib.ROOT, PAGE).split(path.sep).join('/')} written. Rows that differ from job 9c: ${diff9c.map((c) => c.n).join(', ') || 'none'} (${diff9c.length}). Rows where filter off differs: ${diffOff.map((c) => c.n).join(', ') || 'none'} (${diffOff.length}). Rows with a walk option: ${walks.map((w) => w.n).join(', ') || 'none'} (${walks.length}). Tries: ${rows.filter((r) => r.source === 'made').map((r) => r.n + ':' + r.try).join(' ')}`);

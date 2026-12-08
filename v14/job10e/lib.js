@@ -4,6 +4,7 @@
 //   throwPitch(en, s, seed, coach): one simulated pitch, job 9b's definition (v14/job9c/predictability.js:42-56)
 //   poolOf(draw, B): the calls the draw was made among (text of v14/job9c/tilt.js:15-22)
 //   poolStats(res, arsenal, B): pool concentration of one result
+//   runHeader(a): the inputs of a run (engine, bundle, code version, test file, generator slice, commit), for output headers
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -65,6 +66,39 @@ const ga = T.indexOf('// -------------------------------------------------------
 const gb = T.indexOf('const cnt = (s) =>');
 if (ga < 0 || gb < 0 || gb < ga) throw new Error('the generator was not found in the test file');
 const GEN = new Function(T.slice(ga, gb) + '\nreturn { rngFrom, mulberryFirstU, randomSituation, gameOver, OUTC, CHASE, STRIKE_ONLY };')();
+// ---------------------------------------------------------------- the inputs of a run, for every output header (job 10f)
+// Computed once per process and only when called; nothing in it depends on time, the output path or a random number, so two
+// runs on the same inputs write the same header.
+let HEADER = null;
+function runHeader(a) {
+  if (HEADER) return HEADER;
+  const crypto = require('crypto');
+  const { spawnSync } = require('child_process');
+  const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+  const git = (v) => {
+    const r = spawnSync('git', v, { cwd: ROOT, encoding: 'utf8' });
+    if (r.status !== 0) throw new Error('git ' + v.join(' ') + ' failed: ' + r.stderr);
+    return r.stdout;
+  };
+  const engineText = fs.readFileSync(a.engine);
+  const bundleText = fs.readFileSync(a.bundle);
+  const en = loadEngine(a.engine, a.bundle, 'on');
+  HEADER = {
+    engine: a.engine, engine_sha256: sha(engineText), code_version: en.E.CODE_VERSION,
+    bundle: a.bundle, bundle_sha256: sha(bundleText), bundle_hash: JSON.parse(bundleText.toString('utf8')).hash,
+    test_file: 'app/engine_v14_test.js', test_file_sha256: sha(fs.readFileSync(path.join(ROOT, 'app', 'engine_v14_test.js'))),
+    generator_slice_sha256: sha(T.slice(ga, gb)),
+    commit: git(['rev-parse', 'HEAD']).trim(),
+    test_file_modified: git(['status', '--porcelain', '--', 'app/engine_v14_test.js']).trim() !== '',
+  };
+  return HEADER;
+}
+// the same values as one plain line, for the Markdown and text headers
+function headerLine(h) {
+  if (!h) return 'Run inputs: not recorded.';
+  return `Run inputs: engine \`${h.engine}\` sha256 ${h.engine_sha256} (${h.code_version}); bundle \`${h.bundle}\` sha256 ${h.bundle_sha256}, own hash ${h.bundle_hash}; test file \`${h.test_file}\` sha256 ${h.test_file_sha256}; generator slice sha256 ${h.generator_slice_sha256}; commit ${h.commit} (test file modified: ${h.test_file_modified}).`;
+}
+
 const cnt = (s) => `${s.count.balls}-${s.count.strikes}`;                    // app/engine_v14_test.js:157
 const OUT = GEN.OUTC;
 const FAST = { FB: 1, SI: 1, FC: 1 };
@@ -146,4 +180,4 @@ function kindOrder(arsenal) {
 }
 
 module.exports = { ROOT, args, labelDir, dataDir, shellsPath, L1, L2, L3, VARIANTS, VARIANT_NAMES, lineCounts, loadEngine, GEN, cnt,
-  OUT, FAST, noCoach, throwPitch, tooLong, poolOf, poolStats, pitchers, kindOrder };
+  OUT, FAST, noCoach, throwPitch, tooLong, poolOf, poolStats, pitchers, kindOrder, runHeader, headerLine };

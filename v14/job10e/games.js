@@ -95,13 +95,13 @@ function playGame(ens, path0, pitcher, makeSit, g, rowHead, rows) {
   }
 }
 
-function runTask(t, a, accepted, outDir) {
+function runTask(t, a, accepted, outDir, run) {
   const info = taskInfo(t);
   const ens = {};
   lib.VARIANT_NAMES.forEach((v) => { ens[v] = lib.loadEngine(a.engine, a.bundle, v); });
   const pitcher = lib.pitchers()[info.pitcher - 1].pitcher;
   const rows = [];
-  const head = { task: t, world: info.world, pitcher: info.pitcher };
+  const head = { task: t, world: info.world, pitcher: info.pitcher, run: run };
   let games = [];
   if (info.world === 'P') {
     head.lineup = info.lineup;
@@ -133,11 +133,12 @@ function main() {
   const tasks = a.tasks ? a.tasks.split(',').map(Number) : Array.from({ length: N_TASKS }, (_, i) => i);
   if (tasks.some((t) => !Number.isInteger(t) || t < 0 || t >= N_TASKS)) throw new Error('tasks are numbered 0-' + (N_TASKS - 1));
   const t0 = Date.now();
+  const run = lib.runHeader(a);                                             // computed once here; workers get it through workerData
   // the shells file is read only when a World R task is asked for; the accepted list is worked out before any World R game
   const accepted = tasks.some((t) => t >= 18) ? acceptedShells(a) : null;
   if (accepted) console.log('World R: 200 shells accepted, ' + accepted.skipped + ' skipped before the 200th');
   if (a.serial) {
-    tasks.forEach((t) => { const n = runTask(t, a, accepted, outDir); console.log('task ' + t + ': ' + n + ' pitches'); });
+    tasks.forEach((t) => { const n = runTask(t, a, accepted, outDir, run); console.log('task ' + t + ': ' + n + ' pitches'); });
     console.log('serial run of ' + tasks.length + ' tasks: ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
     return;
   }
@@ -151,7 +152,7 @@ function main() {
       if (used >= MEM_GUARD_BYTES && running > 0) { setTimeout(next, 2000); return; }   // memory guard: wait
       const t = queue.shift();
       running++;
-      const w = new wt.Worker(__filename, { workerData: { t, a, accepted, outDir } });
+      const w = new wt.Worker(__filename, { workerData: { t, a, accepted, outDir, run } });
       w.on('message', (m) => { console.log('task ' + t + ': ' + m.n + ' pitches'); });
       w.on('error', (e) => { failed = e; console.error('task ' + t + ' failed: ' + e.stack); process.exitCode = 1; });
       w.on('exit', () => {
@@ -166,7 +167,7 @@ function main() {
 
 if (!wt.isMainThread) {
   const d = wt.workerData;
-  wt.parentPort.postMessage({ n: runTask(d.t, d.a, d.accepted, d.outDir) });
+  wt.parentPort.postMessage({ n: runTask(d.t, d.a, d.accepted, d.outDir, d.run) });
 } else if (require.main === module) main();
 
 module.exports = { taskInfo, partName, COLUMNS, N_TASKS, sitP, sitR, seedOf };

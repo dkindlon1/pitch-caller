@@ -90,6 +90,8 @@ const rows = ENG.map((en) => { const x = runEngine(en); return Object.assign({ n
 const pct = (x) => (100 * x).toFixed(1) + '%';
 const md = `# Job 10e at-bat check (label \`${a.label}\`): ${N_AB} at-bats per variant, the same at-bats for all three
 
+${lib.headerLine(lib.runHeader(a))}
+
 Job 9c's check (\`v14/job9c/predictability.js\`) with only the list of engines changed. Engine file \`${a.engine}\`
 (${ENG[0].E.CODE_VERSION}), bundle \`${ENG[0].B.hash.slice(0, 12)}…\`. Generator: \`randomSituation\` from
 \`app/engine_v14_test.js\` with seed 14 (situations already over skipped), count 0-0, this at-bat empty in the log, a

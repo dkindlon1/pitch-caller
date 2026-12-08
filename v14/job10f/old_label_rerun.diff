@@ -1,0 +1,61 @@
+diff --git a/v14/job10e/pre10d_prerefit/atbats.md b/v14/job10e/pre10d_prerefit/atbats.md
+index e232ccf9..7dce30b0 100644
+--- a/v14/job10e/pre10d_prerefit/atbats.md
++++ b/v14/job10e/pre10d_prerefit/atbats.md
+@@ -1,6 +1,8 @@
+ # Job 10e at-bat check (label `pre10d_prerefit`): 2000 at-bats per variant, the same at-bats for all three
+ 
+-Job 9c's check (`v14/job9c/predictability.js`) with only the list of engines changed. Engine file `app/engine_v14.js`
++Run inputs: engine `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js` sha256 f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e (engine_v14 job9c (contract rev 16)); bundle `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14_bundle.json` sha256 92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d, own hash bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715; test file `app/engine_v14_test.js` sha256 b85676abdba51e2624066f183ad4ff809bc6daf2d2054a3dc9cffcd4fdd865b5; generator slice sha256 ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa; commit fed558c13f53ec9585bc1d9e1ac617aa17ea8f39 (test file modified: false).
++
++Job 9c's check (`v14/job9c/predictability.js`) with only the list of engines changed. Engine file `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js`
+ (engine_v14 job9c (contract rev 16)), bundle `bf8e56d92e10…`. Generator: `randomSituation` from
+ `app/engine_v14_test.js` with seed 14 (situations already over skipped), count 0-0, this at-bat empty in the log, a
+ hitter id unique to the at-bat, no coach choices. Pitch j of at-bat i: seed 14000000 + 100 i + j; outcome from the
+diff --git a/v14/job10e/pre10d_prerefit/summary.json b/v14/job10e/pre10d_prerefit/summary.json
+index 499fb25a..45811569 100644
+--- a/v14/job10e/pre10d_prerefit/summary.json
++++ b/v14/job10e/pre10d_prerefit/summary.json
+@@ -1,7 +1,20 @@
+ {
+  "label": "pre10d_prerefit",
+- "engine": "app/engine_v14.js",
+- "bundle": "app/engine_v14_bundle.json",
++ "engine": "C:\\dev\\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js",
++ "bundle": "C:\\dev\\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14_bundle.json",
++ "run": {
++  "engine": "C:\\dev\\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js",
++  "engine_sha256": "f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e",
++  "code_version": "engine_v14 job9c (contract rev 16)",
++  "bundle": "C:\\dev\\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14_bundle.json",
++  "bundle_sha256": "92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d",
++  "bundle_hash": "bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715",
++  "test_file": "app/engine_v14_test.js",
++  "test_file_sha256": "b85676abdba51e2624066f183ad4ff809bc6daf2d2054a3dc9cffcd4fdd865b5",
++  "generator_slice_sha256": "ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa",
++  "commit": "fed558c13f53ec9585bc1d9e1ac617aa17ea8f39",
++  "test_file_modified": false
++ },
+  "shells_skipped": 0,
+  "worlds": {
+   "P": {
+diff --git a/v14/job10e/pre10d_prerefit/tables.md b/v14/job10e/pre10d_prerefit/tables.md
+index c34dadf7..edd68549 100644
+--- a/v14/job10e/pre10d_prerefit/tables.md
++++ b/v14/job10e/pre10d_prerefit/tables.md
+@@ -1,6 +1,8 @@
+ # Job 10e tables (label `pre10d_prerefit`): full games, filter on / off
+ 
+-Engine file `app/engine_v14.js`, bundle `app/engine_v14_bundle.json`. Nothing here is judged. `on` = the engine as it is; `off` = setups no
++Run inputs: engine `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js` sha256 f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e (engine_v14 job9c (contract rev 16)); bundle `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14_bundle.json` sha256 92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d, own hash bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715; test file `app/engine_v14_test.js` sha256 b85676abdba51e2624066f183ad4ff809bc6daf2d2054a3dc9cffcd4fdd865b5; generator slice sha256 ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa; commit fed558c13f53ec9585bc1d9e1ac617aa17ea8f39 (test file modified: false).
++
++Engine file `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js`, bundle `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14_bundle.json`. Nothing here is judged. `on` = the engine as it is; `off` = setups no
+ longer narrow the draw (the missed-pitch group still does); `none` = nothing narrows the draw (a reference column only).
+ World P = every at-bat in the plain default situation, 100 games per pitcher per lineup (right-handed nine, left-handed
+ nine). World R = each at-bat starts in the real situation of a 2022 / 2023 HS plate appearance, 200 games per pitcher.
+3c3,5
+< **Every row is proposed. Drew grades them; nothing here is marked right or wrong.** Engine `app/engine_v14.js`
+---
+> Run inputs: engine `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js` sha256 f36b650d03bf2d550ad2bd276fceddbb4ce400721193d38b225fa4086660712e (engine_v14 job9c (contract rev 16)); bundle `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14_bundle.json` sha256 92fb9263d540514b08385bce039ad493dd2868a4a03ab4b2bc6d5b0dca0f417d, own hash bf8e56d92e1004a571f347a5802867fef240bae8a633b37489955d977f5aa715; test file `app/engine_v14_test.js` sha256 b85676abdba51e2624066f183ad4ff809bc6daf2d2054a3dc9cffcd4fdd865b5; generator slice sha256 ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa; commit fed558c13f53ec9585bc1d9e1ac617aa17ea8f39 (test file modified: false).
+> 
+> **Every row is proposed. Drew grades them; nothing here is marked right or wrong.** Engine `C:\dev\pitchiq-data-final/fits/v14/job10f/rerun_old/engine_v14.js`

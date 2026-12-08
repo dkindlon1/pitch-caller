@@ -13,7 +13,7 @@ if (!checks.length) throw new Error('--checks is required, for example --checks 
 const OUTDIR = lib.labelDir(a.label);
 fs.mkdirSync(OUTDIR, { recursive: true });
 const FILE = path.join(OUTDIR, 'selfcheck.txt');
-if (checks.includes(1)) fs.writeFileSync(FILE, '');
+if (checks.includes(1)) fs.writeFileSync(FILE, lib.headerLine(lib.runHeader(a)) + '\n');
 let bad = 0;
 function say(line) { console.log(line); fs.appendFileSync(FILE, line + '\n'); }
 function result(n, title, ok, detail) { if (!ok) bad++; say(`${ok ? 'ok  ' : 'FAIL'} ${n} ${title} (${detail})`); }
@@ -120,7 +120,7 @@ const RUN = {
     });
     const n = lines.filter((l) => / same$/.test(l)).length;
     fs.writeFileSync(path.join(OUTDIR, 'serial_vs_parallel.txt'),
-      `Serial run of every 10th task of games.js against the same task's part file from the full parallel run (sha256).\n${lines.join('\n')}\n${n} of ${tasks.length} equal\n${out.trim().split('\n').pop()}\n`);
+      `${lib.headerLine(lib.runHeader(a))}\nSerial run of every 10th task of games.js against the same task's part file from the full parallel run (sha256).\n${lines.join('\n')}\n${n} of ${tasks.length} equal\n${out.trim().split('\n').pop()}\n`);
     result(5, 'serial equals parallel (every 10th task)', n === tasks.length, `${n} of ${tasks.length} part files have the same sha256; see serial_vs_parallel.txt`);
   },
   6() {
