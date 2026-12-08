@@ -1,84 +1,290 @@
-# V1.4 loop summary (Dec 7, 2026)
+# V1.4 loop summary, round 2 (Dec 8, 2026)
 
-**One job is done (C, job 10e, measuring). Five are parked at the planning step, each waiting on your answer. No
-engine code and no bundle changed: `app/` and `v14/bundle/` are identical to the start (c2e02688).** Final run on the
-last commit: `python tests_guard_2026.py` -> `0 failures`; `node app/engine_v14_test.js` -> `ALL TESTS PASSED`.
+**Four jobs are DONE: A (job 10c part 2, base refit), E (job 10g, late on the fastball), D (job 10f, tag pooling)
+and step 5 (job 10e2, the three-version filter numbers). Two things are PARKED for you: job B (job 10d, engine
+fixes) is built and reviewed clean but waits on B4, and the filter question C2 settles B4. Job G (blind set and app
+hookup) was not started; it needs you.** The branch now carries engine `CODE_VERSION` "engine_v14 job10g (contract
+rev 18)" (`app/engine_v14.js:18`; job 10d's fixes plus piece 6) on bundle `74ae6669…`
+(`app/engine_v14_bundle.json`; refit, piece 6 size, tag pooling). Final run on the last commit `f9991ebe`:
+`python tests_guard_2026.py` -> `0 failures`; `node app/engine_v14_test.js` -> `ALL TESTS PASSED` (52 `ok` lines, tests
+1-52, 0 FAIL).
 
-## DONE
-- **C. Job 10e, measuring only** - build `f19789d4`, fixes `515bf5de`, `da14e1e1`. Three clean reviews in a row, the
-  last two on the final commit. Report `v14/REPORT_job10e.md`, read-through `v14/READTHROUGH_job10e.md`.
-  Its numbers are for the engine before job 10d and the bundle before the refit.
-  Plain situations / real 2022-23 game situations:
+## Per job
 
-  | | Filter on | Filter off |
-  |---|---|---|
-  | 3-2 is a single sure call | 82.8% / 77.0% | 75.0% / 71.1% |
-  | 3-2: only one pitch kind can come out | 93.8% / 91.2% | 86.5% / 86.0% |
-  | Guesser who knows count and last pitch, all pitches | 77.8% / 73.1% | 75.4% / 72.8% |
-  | Same guesser, first pitch of an at-bat | 81.8% / 78.3% | 62.9% / 59.9% |
-  | Same guesser, pitch 2 onward | 76.3% / 71.2% | 79.9% / 77.3% |
-  | All calls: only one pitch kind can come out | 89.5% / 87.6% | 66.4% / 63.9% |
+**B. Job 10d, five engine fixes (contract revision 17) - PARKED on B4.** Commits `6b25da1f`, `5adc6386`, `5341d224`,
+`ccd61c9c`, `9257637a`. Bundle not changed. Read-through (42 rows): the call changed on 1 row (27), the label on 14
+(`v14/REPORT_job10d.md` section 1). The big effect is outside the read-through: for a pitcher with no changeup, an
+unaimed fastball strike no longer narrows the draw. On job 10d's grid 1,307 of 8,640 calls change for fastball +
+slider and 1,435 of 8,640 for fastball + curveball, 0 with a changeup (`v14/job10d/chaseup_split.txt`). 3-0/3-1: no
+read-through row at those counts changed (`v14/REPORT_job10d.md` section 11). Reviews: 8; blockers in reviews 2, 3
+and 6 (report wording only; engine found right every time); clean reviews 7 and 8 on `9257637a` (`LOG.md`).
 
-  Turning the filter off changes the pitch or intent in 16.5% / 19.9% of calls. Read-through: rows 13, 15, 31 differ
-  from job 9c now that every row has an at-bat log; rows 15, 31, 33, 34, 35, 36, 39, 40, 41 differ with the filter
-  off; rows 31 and 32 show a walk option.
+**A. Job 10c part 2, base refit - DONE.** Commits `cf6a2780`..`bef1cd4f`, report `b095747a`, fixes `3fe7d0bf`,
+`a2cae1c9`; bundle `eb1b64ac`. Forecast check passes both splits (+1.26 and -1.95 standard errors). Read-through: the
+call changed on row 40 only; rows 9 and 13 kept their calls. 3-0: 176 of 2,000 calls change pitch (8.8%, the most of
+any count), mostly toward fastball-group pitches (42.8% -> 47.3%); off-speed is still 52.7%. 3-1: 51 of 2,000 (2.5%).
+Tests 20.1 and 20.2 (3-0 walk states) go Curveball strike -> Changeup strike. Hard rules held on 8,000 of 8,000
+(`v14/REPORT_job10c2.md` sections 1 and 6). Reviews: 6; blockers in 1, 3 and 4 (report text only); clean 5 and 6 on
+`a2cae1c9`.
 
-## PARKED, and why
-Each stopped at planning because the plan needed a choice your rulings do not settle. Draft prompts are written for
-the recommended option and are in `docs/PROMPT_v14_desktop_job10*_2026-12-07.md`.
+**E. Job 10g, late on the fastball (contract revision 18) - DONE.** Commits `d8e4d861`, `ef822477`, `96a922ec`,
+`fa3cc226`, `4c92f8a3`, report `f5f9bfcc`; bundle `6a1727a7`. Size in the bundle: -0.99 points of off-speed
+swing-and-miss chance on the next pitch (job 1: 2022 -1.03, 2023 -0.98). Read-through: row 39 only. 3-0: 0 calls
+changed; 3-1: 2 of 2,000 (`v14/REPORT_job10g.md` section 1). Reviews: 2, both clean on `f5f9bfcc`.
 
-| Job | Why parked | Questions |
-|---|---|---|
-| A. Job 10c part 2, base refit | What the rebuild re-measures; the forecast check's prediction formula; a zero cell inside the check | A1-A3 |
-| B. Job 10d, engine fixes | Where a call's "own aim" comes from; which label wins; setup 1's finish wording off-spot | B1-B3 |
-| C. The filter question (job done) | Yours to rule, by design | C1 |
-| D. Tag pooling (job 10f) | Five choices that change bundle numbers | D1-D5 |
-| E. Late on the fastball (job 10g) | Job 1 measured two season numbers, never one | E1 |
-| F. Hitter grades (job 10h) | Eye is already built as contract 2.1a is written; "the measured HS spread between hitters" would be a different thing | F1-F2 |
-| G. Blind set and app hookup | Not started; needs you | - |
+**D. Job 10f, setup 6 tag pairs pooled toward their kind pair - DONE.** Commits `fed558c1`, `07ac29ff`, `bf94b9c6`,
+`c644c992`, report `567faf44`, fix `925b9662`; bundle `74ae6669`. 376 of 399 tag pairs pooled; a typical tag pair
+keeps 7% to 19% of its own size. Read-through: rows 36, 41, 42 changed (call on 36 only). 3-0/3-1: 0 of 8,000 calls
+changed, because the test generator has no shape tags. For pitchers with shape tags: 794 of 6,000 calls change
+(13.2%), 3-0 10.6%, 3-1 14.6%; hard rules held on 4,800 calls (`v14/REPORT_job10f.md` sections 1-2). Reviews: 4;
+reviews 1 and 2 found the same blocker (outcome names one place off in the report; weak test, fixed by test 61);
+clean 3 and 4 on `925b9662`.
+
+**Step 5. Job 10e2, job 10e's measures on the final engine and bundle, three versions - DONE, ends in the planned
+park (C2).** Commits `4784a313` (pass rules), `2e0fbcad` (scripts), `5edfc3ca` (outputs), report `ed4a0cfd`. Measuring
+only; engine and bundle unchanged. Same state, same seed: (b) filter off changes 13.9% / 18.5% of calls (plain / real
+game situations), (c) starts only label 7.0% / 9.3%. Read-through rows changed: (b) 9, (c) 1. 3-0/3-1: (b) 14 and 8
+of 2,000 change (to another strike), (c) none; hard rules hold under all three (`v14/REPORT_job10e2.md` section 1).
+Reviews: 2, both clean on `ed4a0cfd`.
+
+## Decided by the loop (round 2)
+
+Your round-2 rule: the loop decides only things that do not change a call (wording, check formulas, numbering, file
+layout) and lists them here. "LOG B 8" means `v14/loop/LOG.md`, "Decided by the loop", item B 8; "10d s9 #3" means
+`v14/REPORT_job10d.md` section 9, item 3; and so on. **Flagged** = a reviewer or the loop itself said it touches calls.
+
+**B. Job 10d** (`v14/REPORT_job10d.md` section 9; LOG B 1-14)
+1. "Down" in B3 means the engine's down area (down, down in, down away), as the engine and contract define it. 10d s9 #1, LOG B 1.
+2. Read-through uses job 10e's 42 states, both engines on the same states. 10d s9 #2, LOG B 2.
+3. Read-through layout: job 10e's, with a "Job 10e (before)" line. 10d s9 #3, LOG B 3.
+4. Test 11 edited though it would still pass (it checked the cut spot table). 10d s9 #4, LOG B 4.
+5. Test 35 left as it is. 10d s9 #5, LOG B 5.
+6. Setup 4 start sentence ("second off-speed in a row") not reworded; new wording is yours. 10d s9 #6, LOG B 6.
+7. Expected label for each listed row made a pass rule. 10d s9 #7, LOG B 7.
+8. Test 42 (i) checked in the default situation only. 10d s9 #8, LOG B 10.
+9. Full label order: door, finishes, missed pitch, starts. 10d s9 #9, LOG B 11.
+10. Attribution lines on commits. 10d s9 #10.
+11. Aim test is its own small function `aim_fits`. 10d s9 #11, LOG B 12.
+12. Function layout (`could_start`, `setup_starts`, `call_aim`). 10d s9 #12, LOG B 12.
+13. Brake reads a new field `miss_last`; the missed-pitch piece untouched. 10d s9 #13, LOG B 12.
+14. Setup with a missing strike term reads its other term (test bundles only). 10d s9 #14.
+15. Test 45's fixed case uses row 35's at-bat without its game log. 10d s9 #15.
+16. Test 42 (ii) checked two ways. 10d s9 #16.
+17. Test 11's old "one start gives its spot" line dropped. 10d s9 #17.
+18. Read-through details (kept notes, dropped tables, extra json fields). 10d s9 #18.
+19. Two small extra check scripts (`check_rule7.js`, `notes.js`). 10d s9 #19.
+20. Contract wording not given in quotes follows the document's style. 10d s9 #20.
+21. Contract 4.3's "a spot never changes the pitch or intent" replaced. LOG B 8. **Flagged**: the text records a call
+    change that comes from B1 as ruled (a coach spot or door can change which calls start a setup); the decision is the
+    wording only.
+22. Brake's "pitch type" = the HS kind (four-seam, sinker, cutter are one kind), any of our pitchers. LOG B 9.
+    **Flagged** by the loop itself: "NOT a wording matter". If you meant the app's pitch type, a foul on a sinker would
+    not release the brake for a four-seam call.
+23. Row 36's reason line gained two sentences after the starting-weight cut; left alone, shown to you. LOG B 13.
+24. The frozen spec (lines 109, 121) still names the pro spot table; not edited. LOG B 14, 10d s10.
+
+**A. Job 10c part 2** (`v14/REPORT_job10c2.md` section 9; LOG A 1-9)
+1. Real-gap standard error from job 10a's `mean_se`. s9 #1, LOG A 1.
+2. A zero cell's pitches leave both sides. s9 #2, LOG A 2.
+3. A one-season cell with no fit counts as a zero cell. s9 #3, LOG A 2.
+4. Predictions in their own committed file `PREDICTIONS.md`. s9 #4, LOG A 3.
+5. Cell-table errors: `mean_se` old, within-pitcher new. s9 #5, LOG A 4.
+6. Old counts include unknown pitchers; within fits leave them out. s9 #6, LOG A 5.
+7. 3-0/3-1 paired run: 2,000 per count, seed 20261207, no coach choices. s9 #7, LOG A 6.
+8. Read-through uses job 10e's 42 states and job 10d's eight fields. s9 #8.
+9. Test 8 fixtures use the refit table. s9 #9, LOG A 7.
+10. Contract: factual lines, no revision number change. s9 #10, LOG A 8.
+11. Bundle code held locally until the end; app copy put back after each first-stage build. s9 #11, LOG A 9.
+12. "19.x" lines read after leading spaces. s9 #12.
+13. "Tests 1 to 45" = the 45 tests at the start. s9 #13.
+14. At-bat logs built with the old bundle; 4 of 28 would differ on the new one (information). s9 #14.
+15. `readthrough.js --check` used as written. s9 #15.
+16. Test 41 seed range 1-5 -> 1-6. s9 #16, s7. **Flagged**: the builder logged it as "a number from the old table";
+    reviews 1 and 6 judged it allowed (no call is asserted; a label break is still caught) (`LOG.md`).
+17. `refit_table` gives a reason for each bad cell. s9 #17.
+18. Read-through scripts also run test 1's hard-rule check at 3-0/3-1. s9 #18.
+19. Paired-run groups by app kind. s9 #19.
+
+**E. Job 10g** (`v14/REPORT_job10g.md` section 7; LOG step entry of Dec 8 "job E: PLAN updated")
+1. Contract revision 18. s7 planner #1.
+2. No `--no-app` switch; app bundle put back from backup. s7 planner #2.
+3. Read-through baseline = job 10c part 2's page. s7 planner #3.
+4. 3-0/3-1 paired run uses job 10c part 2's settings. s7 planner #4.
+5. Rebuild if the rebase rewrites bundle commits (not needed). s7 planner #5.
+6. Thread settings set to 1 before numpy. s7 planner #6.
+7. New tests numbered 46-52. s7 planner #7.
+8. Build's stop rule applied to the new number against -0.130 and -0.125. s7 planner #8.
+9. `stop_rule_b2` takes a second argument instead of a new function. s7 builder.
+10. "This at-bat" found by walking back while the hitter is the same. s7 builder.
+11. Load refusal checks the number the same way as the existing history check. s7 builder.
+12. `compare.js` loads the old log engine from temp files. s7 builder.
+13. "Draw chances" / "draw chances only" wording in the changes column. s7 builder.
+14. `threeball.js` counts any close-list change. s7 builder.
+15. Test counts and seeds for tests 46-48. s7 builder.
+
+**D. Job 10f** (`v14/REPORT_job10f.md` section 7; LOG step entry of Dec 8 "job D: PLAN updated")
+1. No contract revision 19 (one paragraph, one change-log line). s7 planner #1, LOG.
+2. Pooling code in `v14/bundle/tagpool.py`. s7 planner #2.
+3. One switch `--no-pool` in `setups.py`. s7 planner #3.
+4. Read-through baseline = job 10g's page. s7 planner #4.
+5. 3-0/3-1 run uses job 10g's settings. s7 planner #5.
+6. Job 10e's scripts run under two new labels. s7 planner #6.
+7. Old label reproduced outside the repo. s7 planner #7.
+8. Output headers carry engine, bundle and test-file hashes. s7 planner #8.
+9. New tests numbered 53-60 in `test_pool.py`. s7 planner #9.
+10. Test 52 builds its zero bundle from the start bundle. s7 planner #10.
+11. Rebuild if the rebase rewrites the bundle commit. s7 planner #11.
+12. Job 10e's report section 11 shows three pairs of columns. s7 planner #12.
+13. Header layout (`run` object, one "Run inputs" line). s7 builder.
+14. Old part files without headers count as one header. s7 builder.
+15. `test_pool.py --only` adds real-file parts only in a full run. s7 builder.
+16. "Middle B" is the median; "pulled to 0" shown as two counts. s7 builder.
+17. "Arsenal has shape tags" = any pitch with a shape. s7 builder.
+18. `side_by_side.js` and read-through page layout. s7 builder.
+
+**Step 5. Job 10e2** (`v14/REPORT_job10e2.md` section 10; LOG step 5 PLAN entry: "12 items, none call-changing")
+1. Version (c) made by removing engine line 1174 in memory only. s10 #1.
+2. Version name `startlabel`, added last. s10 #2.
+3. Reference version `none` kept as a fourth path, labelled "reference". s10 #3.
+4. Outputs to `v14/job10e2/` through `--outdir`. s10 #4.
+5. Same games, seeds and states as job 10e; B4's size from job 10d's grid. s10 #5.
+6. Fastball-then-changeup definitions (all / open / used). s10 #6.
+7. "Open draw" = among all close calls, two or more. s10 #7.
+8. 3-0/3-1 check settings. s10 #8.
+9. Soundness by reproduction against job 10f's run. s10 #9.
+10. Scripts pushed before any run. s10 #10.
+11. Job 10e's report not edited. s10 #11.
+12. Rounding and layout as job 10e. s10 #12.
+13. Open / used / all as three rows. s10 #13.
+14. Missed group's pick named by kind and intent. s10 #14.
+15. "Previous pitch anything else" includes the first pitch. s10 #15.
+16. `repro.js` compares exactly. s10 #16.
+17. `b4grid.js` uses the shared pool function (same logic). s10 #17.
+18. Read-through "versions differ" key = pitch, intent, spot, label. s10 #18.
+
+## Every changed read-through row, round 2 (all remarks proposed; you grade)
+
+Same 42 states as job 10e each time. Each job compares with the page before it.
+
+**Job 10d** (`v14/REPORT_job10d.md` section 11; `v14/READTHROUGH_job10d.md`). Call changed on 1 row; label on 14.
+Seven more rows (31, 33, 34, 35, 36, 39, 40) changed only the close list or reason line; their calls and labels are the
+same.
+
+| Row | Situation | Count | Call before -> after | Label before -> after | Why |
+|---|---|---|---|---|---|
+| 1 | First pitch to a new hitter | 0-0 | Fastball strike, same | "fastball in sets up the off-speed pitch away" -> "sets up the changeup next" | Fix 1: no spot, so only setup 3 starts |
+| 11 | Runner on third, nobody out | 0-0 | Fastball strike, same | same change as row 1 | Fix 1 |
+| 15 | Hitter who missed a slider earlier | 0-1 | Fastball strike, same | two sentences -> "Follows the first-pitch breaking ball he took for a strike." | Fix 1 and one sentence (fix 2) |
+| 17 | A two-pitch pitcher | 1-1 | Fastball strike, same | -> "sets up the changeup next (he's seen this one)" | Fix 1 |
+| 18 | Every grade blank | 0-0 | Fastball strike, same | same change as row 1 | Fix 1 |
+| 26 | Coach picks the spot (down and away) | 0-0 | Fastball strike down away (coach), same | same change as row 1 | Fix 1 |
+| 27 | Curveball off today | 1-1 | **Fastball strike, no spot -> Fastball chase up** | -> "fastball up sets up the off-speed pitch low" | Fix 1: setup 3 already used, so the fastball strike starts nothing; the chase-up starts setup 1 and is drawn 100%. Reviewer proposed "doubtful" |
+| 28 | Strong slider, wild fastball | 0-2 | Slider chase down, same | two sentences -> "Back to the pitch he missed earlier." | Fix 2 |
+| 29 | Switch hitter at 1-1 | 1-1 | Fastball strike, same | same change as row 1 | Fix 1 |
+| 30 | Coach tap: late on the fastball | 1-1 | Fastball strike, same | -> "sets up the changeup next (he's seen this one)" | Fix 1 |
+| 37 | Setup 3: fastball, then changeup | 1-0 | Fastball strike, same | same change as row 1 | Fix 1 |
+| 38 | Setup 4: two off-speed, then the fastball | 1-1 | Fastball strike, same | two sentences -> "Finishes the setup: two off-speed pitches, now the fastball." | Fix 2 |
+| 41 | Front door: sinker to a lefty | 1-2 | Sinker strike in (door), same | three sentences -> door sentence alone | Fix 2 |
+| 42 | Back door: slider to a lefty | 0-1 | Slider strike away (door), same | two sentences -> door sentence alone | Fix 2 |
+
+**Job 10c part 2** (`v14/REPORT_job10c2.md` section 5; `v14/READTHROUGH_job10c2.md`). Call changed on 1 row; 27 rows
+changed in some field, almost all draw chances. No label changed.
+
+| Row | Situation | Count | Call before -> after | Why |
+|---|---|---|---|---|
+| 40 | Setup 9: first-pitch curveball taken | 0-1 | **Changeup strike -> Fastball chase up** | Same group; fastball chase-up's share 8.6% -> 11.4%, changeup strike 41.8% -> 39.2%, so the same draw lands on the chase-up |
+| 9 | 3-2 late | 3-2 | Curveball strike, same | Shares only: curveball 45.4% -> 42.6% |
+| 13 | Bases loaded, full count | 3-2 | Changeup strike, same | Curveball enters at 4.4%; reason line now says "too close to call" (existing wording for two or more close calls) |
+
+**Job 10g** (`v14/REPORT_job10g.md` section 2; `v14/READTHROUGH_job10g.md`). 1 row changed.
+
+| Row | Situation | Count | Call before -> after | Why |
+|---|---|---|---|---|
+| 39 | Setup 7: two strikes, fastball high, then above it | 1-2 | **Curveball chase down -> Curveball strike, spot down** (label -> "...now the off-speed pitch for a strike, low in the zone.") | Last pitch was a fastball foul, so piece 6 applies; curveball whiff 16.9% -> 15.4%; same group, same draw lands on another member. Fastball chase-up's share rose 17.2% -> 20.4% |
+
+**Job 10f** (`v14/REPORT_job10f.md` section 2; `v14/READTHROUGH_job10f.md`). 3 rows changed; only rows 34, 36, 41, 42
+have shape tags.
+
+| Row | Situation | Count | Call before -> after | Why |
+|---|---|---|---|---|
+| 36 | Setup 2 bonus: hard cutter in to a lefty, then fading changeup | 1-1 | **Changeup strike away (setup) -> Cutter strike away (door)**; label -> back-door sentence | The changeup's edge came from a tag effect at noise level (whiff ratio 1.0610 -> 1.0097); the changeup leaves the close calls; the row's setup 2 no longer finishes. A reviewer proposed "acceptable" |
+| 41 | Front door: sinker to a lefty | 1-2 | Sinker strike in (door), same | The two sinker chase calls leave the close list; now drawn every time |
+| 42 | Back door: slider to a lefty | 0-1 | Slider strike away (door), same | Draw chances only |
+
+**Step 5 (job 10e2)** (`v14/REPORT_job10e2.md` section 5; `v14/job10e2/READTHROUGH.md`). Against (a) filter on, as
+it stands today. Nothing here is in the engine; it shows what C2 would change.
+
+Under (b), filter off: 9 rows.
+
+| Row | Situation | Count | (a) call | (b) call | Why |
+|---|---|---|---|---|---|
+| 15 | Hitter who missed a slider earlier | 0-1 | Fastball strike | Slider strike ("Back to the pitch he missed earlier.") | Missed group decides first |
+| 20 | Same 3-1, up 8 in the 2nd | 3-1 | Changeup strike (finishes setup 3) | Curveball strike | Drawn among all |
+| 27 | Curveball off today | 1-1 | Fastball chase up | Fastball strike | Drawn among all |
+| 31 | Walk spot: tie, runner on third, bottom 7th | 3-0 | Changeup strike (finishes setup 3) | Curveball strike | Drawn among all |
+| 33 | Setup 1: fastball up, then off-speed | 0-1 | Curveball strike down (finishes) | Fastball strike | Row's setup no longer finishes |
+| 34 | Setup 1 bonus | 1-1 | Curveball strike down (finishes) | Fastball strike up | Row's setup no longer finishes |
+| 35 | Setup 2: fastball in, then off-speed away | 0-1 | Slider strike away (finishes) | Fastball strike | Row's setup no longer finishes |
+| 40 | Setup 9: first-pitch curveball taken | 0-1 | Fastball chase up | Curveball strike | Drawn among all |
+| 41 | Front door: sinker to a lefty | 1-2 | Sinker strike in (door) | Changeup strike | Drawn among all |
+
+Under (c), starts only label: 1 row.
+
+| Row | Situation | Count | (a) call | (c) call | Why |
+|---|---|---|---|---|---|
+| 27 | Curveball off today | 1-1 | Fastball chase up | Fastball strike ("sets up the changeup next (he's seen this one)") | The chase-up no longer wins by starting setup 1 |
 
 ## Open questions, in order of what they block
-Full entries (options, what each changes, evidence, the loop's recommendation) are in `DECISIONS_NEEDED.md`.
 
-1. **B1-B3 (job 10d).** Blocks the engine fixes, and through them a useful filter ruling: job C's numbers have no
-   missed-pitch brake and no "aim fits" test. B2 and B3 change labels only; B1 changes calls only for tagged pitchers.
-   The brake, the three cuts and the typo need no ruling. Recommended: B1 keep revision 16's starting spot; B2 door
-   first; B3 job 9's sentence with no height.
-2. **A1-A3 (base refit).** Blocks the refit. A1 changes calls (base table only, or everything re-measured); A2 and A3
-   change only whether the forecast check passes. Recommended: base table only; exact expected extra log loss with
-   fit-season counts; leave a zero cell's pitches out and list them.
-3. **E1 (late on the fastball).** Blocks job 10g. Options differ in the third decimal. Recommended: job 1's fit of
-   the piece alone on both seasons. Note the sign: the piece LOWERS the off-speed whiff chance on the next pitch.
-4. **D1-D5 (tag pooling).** Blocks job 10f. Only rows 34, 36, 41, 42 of the read-through can change.
-   Recommended: a on all five.
-5. **F1-F2 (hitter grades).** Blocks nothing today: Eye already works as 2.1a says. Rule only if you want a new
-   between-hitter size. Eye's size today is about one point of ball chance.
-6. **C1 (the filter).** Recommended: keep the filter until job 10d lands and job C's scripts are re-run.
+1. **C2, the filter (also settles B4).** Blocks job B finishing and any engine change to the filter. Options: (a) keep
+   it (nothing changes; B4's pattern stays: the fastball chase-up is the whole pool while a better fastball strike is
+   close in 484 / 521 of 5,760 grid situations); (b) turn it off (13.9% / 18.5% of calls change; 9 read-through rows,
+   incl. the setup rows 33-35); (c) starts only label (7.0% / 9.3%; 1 row, row 27; no 3-0/3-1 call changes; fewer
+   setup finishes over whole games). (b) or (c) needs an engine job (contract 4.2 step 4, `app/engine_v14.js:1172-1174`).
+   The builder recommends (c); the loop does not choose. Evidence: `DECISIONS_NEEDED.md` C2; `v14/REPORT_job10e2.md`
+   section 2; `v14/job10e2/three_columns.md`, `b4grid.md`.
+2. **G, blind set and app hookup.** Not started, as your round-2 order said; it needs you. (`STATE.md`.)
+3. **Job 10d's nine readings that change calls** (taken from the engine's own definitions; "overrule any"). Blocks
+   nothing unless you overrule one, which would reopen job B. Includes: a chase-up fastball counts as "up" for setup 1
+   (makes row 27); a coach spot can now change the pitch drawn; the brake uses the HS kind and only a foul or ball in
+   play releases it. Evidence: `DECISIONS_NEEDED.md`, Round 2, "Job B (10d): readings that change calls".
+4. **Setup 4 label wording.** "Second off-speed in a row sets up the fastball" also shows on a third off-speed pitch:
+   about half of those sentences in engine-played at-bats (980 of 1,878, review 8), not 15 of 116 as the report's test
+   count gives. Blocks only the app-hookup words. Evidence: `DECISIONS_NEEDED.md` (end of B4); `LOG.md` job B park entry.
+5. **Row 13 (3-2, bases loaded, 2 outs, tie, 7th).** Information, blocks nothing; yours to grade. Stays a changeup
+   strike at 95.6% of the draw though the changeup is landing 2 of 4 and its 3-2 ball chance (0.3685) is now above the
+   fastball's (0.3329); a reviewer reading as a coach wanted the fastball (11 of 19) or curveball. Not caused by the
+   refit. Evidence: `DECISIONS_NEEDED.md` (end of B4); `v14/REPORT_job10c2.md` section 5.
+6. **Round-1 items still for you.** Rows to grade (13, 31, 15) and job 10e's measuring choices ("say if you want any
+   changed"). Block nothing. Evidence: `DECISIONS_NEEDED.md`, Job C sections.
 
-Jobs A and E both rebuild the bundle's first stage, and every draft checks its starting hashes. Whichever lands
-first, the other drafts are re-checked against the new HEAD before they are built.
+## Facts for your eyes (not questions)
 
-## Rows for you to grade (reviewers' remarks are proposed only)
-- Row 13 (3-2, bases loaded, 2 outs, tie 7th): changeup strike, the only close call; changeup 2 of 4 today, fastball
-  11 of 19. Three reviewers proposed "doubtful".
-- Row 31 (3-0, winning run on third): the filter makes it a 100% changeup strike, not a mix. Proposed "doubtful".
-- Row 15: finishing a setup outranks going back to the missed slider, so the row no longer tests its title.
-- Labels that do not fit their call: rows 28, 41, 26 and ten "fastball in" rows with no such spot (job 10d).
+- **Row 36 lost its setup 2 finish** after tag pooling: hard cutter in is now followed by a back-door cutter, not the
+  fading changeup (`v14/REPORT_job10f.md` section 8).
+- **Your D1 wording** ("no tag pair can end larger than today") holds for every shift, but after the one rescale 77
+  tag-pair rows have some outcome further from even (largest: sinker two-seam then slow curve, called 0.980 -> 0.937)
+  (`DECISIONS_NEEDED.md`, job D facts; `v14/REPORT_job10f.md` section 8).
+- **Pitchers with shape tags:** about 1 call in 8 changes with pooling (kept run 13.2%; a reviewer's own run 8.7%);
+  the pitch mix moves at most about 1 point. Pitchers without shape tags are untouched (`v14/REPORT_job10f.md`
+  section 2; `DECISIONS_NEEDED.md`).
+- **(c) means fewer setup finishes over whole games:** fewer setups get started, so setup 3 finishes fall 13,656 ->
+  11,935 (plain) and 16,520 -> 13,946 (real game situations) (`DECISIONS_NEEDED.md` C2; `v14/REPORT_job10e2.md`
+  section 3). Under (a) and (c), right after a fastball swing-and-miss, a changeup that finishes setup 3 is called
+  1,168 / 1,106 and 1,039 / 921 times, where the missed group would mostly have gone back to the fastball; only (b)
+  changes that (82 / 75) (`v14/REPORT_job10e2.md` section 11).
+- **3-0 after the refit:** fastball-group calls 42.8% -> 47.3%; off-speed still 52.7%, so no fastball default
+  (`v14/REPORT_job10c2.md` section 6).
 
-## Flagged by reviewers and not fixed
-Nine minor points on job C, in `OPEN_MINORS.md`. The one that matters: a re-run of job C's scripts with a new
-engine or bundle would overwrite `v14/READTHROUGH_job10e.md`, and the output headers record no file hashes. Job D's
-draft prompt fixes this before any re-run; it must be fixed before a re-run after jobs A or B too.
+## Minors left (none a blocker)
 
-## Things the loop did on its own judgment (overrule if wrong)
-- Job C's measuring choices (engine-made at-bat logs, nine right-handed pitchers, two kinds of game, the guesser's
-  back-off order, sample sizes, seeds) are the loop's, listed in `v14/REPORT_job10e.md` section 3.
-- Job C ran before jobs A and B because they were parked; its scripts re-run unchanged on a new engine or bundle.
-- Jobs E and F were planned at the same time (planning only).
-- Two planners saw numbers while reading committed reports: three tag-pair values from job 8 (job D), and the three
-  lineup-group ball ratios from job 2 (job F). Neither ran anything.
+All in `v14/loop/OPEN_MINORS.md`: job 10e 9 items, job 10d 5, job 10c part 2 6, job 10g 5, job 10f 6, job 10e2 4.
 
 ## Where things are
-- State, log, rulings, questions: `v14/loop/` (STATE.md, LOG.md, RULINGS.md, DECISIONS_NEEDED.md, OPEN_MINORS.md).
-- Job C's outputs: `v14/job10e/pre10d_prerefit/`; large files outside git in `C:\dev\pitchiq-data-final\fits\v14\job10e\`.
+
+- State, log, rulings, questions: `v14/loop/`. Reports: `v14/REPORT_job10d.md`, `REPORT_job10c2.md`,
+  `REPORT_job10g.md`, `REPORT_job10f.md`, `REPORT_job10e2.md`; read-through pages beside them and
+  `v14/job10e2/READTHROUGH.md`.
 - Everything is pushed to origin feat/v14-partner. Nothing touched main, tags, production, Supabase or app/engine.js.
+- This summary was drafted by a fresh subagent from the loop files and saved by the loop manager (its tool refused
+  to write the file); the loop manager changed only the G line and added the "fewer setup finishes" clause to C2.
