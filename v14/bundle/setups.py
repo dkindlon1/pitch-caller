@@ -13,7 +13,15 @@ Nothing is refit. Every number comes from:
   - the prompt: setup_start_runs 0.0017 (setup 9's stored value, 0.17 runs per 100 payoff pitches).
 The base bundle is the job 10g first-stage bundle (hash 60252d8f...: the job 5 bundle with the base refit and pieces.p6_whiff); every
 field it has is kept as it is.
+
+Job 10f (Drew, Dec 7: D1-D5 option a): the setup 6 tag pairs (setup 6 `bonus` terms) are pooled toward their kind pair
+before they go in. v14/bundle/tagpool.py pulls each tag pair's five landed shifts and its in-play change toward zero by
+B = T / (T + s^2), T the spread of the tag pairs measured from the terms themselves; the pooled numbers then take the
+place of the raw ones in the lines below (`dp`, `dL`), count pull included. value_stored*, the check that the unpulled
+value gives back job 8's stored value, and the scale's `stored` stay on the raw numbers. Every other term is as before.
+    python -m v14.bundle.setups --no-pool   # the raw numbers, as before job 10f (for job 10f's proof only)
 """
+import argparse
 import json
 import os
 
@@ -22,6 +30,7 @@ import numpy as np
 from hitter_data.v14_common import DATA, ROOT
 from v14.bundle.build import bundle_hash, clean, code_commit
 from v14.bundle.common import OUT, log
+from v14.bundle.tagpool import pool_terms
 
 MEASURED = os.path.join(ROOT, "v14", "job8", "setups_measured.json")
 J8 = os.path.join(DATA, "fits", "v14", "job8")
@@ -116,9 +125,10 @@ def term_id(t):
     return f"s{s}_{role}"
 
 
-def main():
+def main(pool=True):
     commit = code_commit()
     d = json.load(open(MEASURED, encoding="utf-8"))
+    pooled = pool_terms(d["terms"])[0] if pool else {}                 # job 10f: setup 6 tag pairs with pitches
     V = json.load(open(os.path.join(J8, "value.json"), encoding="utf-8"))
     M = json.load(open(os.path.join(J8, "main.json"), encoding="utf-8"))
     base = json.load(open(BASE_BUNDLE, encoding="utf-8"))
@@ -152,11 +162,17 @@ def main():
             dp = f * (shifted(p, b) - p)                                   # aimed change, all six outcomes (a chance)
             Lr = t["inplay_runs_per100_landed"]
             dL = 0.0 if Lr is None else f * Lr / 100.0                     # aimed in-play change, runs per ball in play
+            dp_raw, dL_raw = dp, dL                                        # job 10f: unpulled and the stored check stay raw
+            if j in pooled:                                                # job 10f: the pooled shifts and in-play change
+                bq = np.array([pooled[j]["logodds"].get(o, 0.0) for o in OUTC])
+                Lq = pooled[j]["inplay_per100"]
+                dp = f * (shifted(p, bq) - p)
+                dL = 0.0 if Lq is None else f * Lq / 100.0
             w = n / (n + k)
             ratio = (p + w * dp) / p
             if not np.all(ratio > 0):
                 raise SystemExit(f"STOP: ratio <= 0 for {t['name']}: {ratio.tolist()}")
-            unpulled = 100 * (dp @ vbar + p[5] * dL)
+            unpulled = 100 * (dp_raw @ vbar + p[5] * dL_raw)
             pulled = 100 * ((w * dp) @ vbar + p[5] * w[5] * dL)
             stored = t["value_runs_per100_aimed"]
             slo, shi = t["range90_value"]
@@ -211,8 +227,10 @@ def main():
             json.dump(b, fh, sort_keys=True, indent=1, allow_nan=False)
             fh.write("\n")
     rep = dict(base_hash=BASE_HASH, hash=b["hash"], code_commit=commit, kbar=kbar, zero_pitch_terms=zero,
-               n_setups=len(setups), n_profiles=len(profiles), n_doors=len(doors), max_unpulled_vs_stored=max(check))
+               n_setups=len(setups), n_profiles=len(profiles), n_doors=len(doors), max_unpulled_vs_stored=max(check),
+               pooled=bool(pool))
     json.dump(rep, open(REPORT_JSON, "w"), indent=1)
+    log(f"tag pairs pooled: {pool} ({len(pooled)} rows)")
     log(f"setups {len(setups)}, profiles {len(profiles)}, doors {len(doors)}; {len(zero)} zero-pitch terms; "
         f"unpulled vs stored max {max(check):.2e}")
     log(f"bundle -> {OUT_BUNDLE} and {APP_COPY}; hash {b['hash']}")
@@ -220,4 +238,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-pool", action="store_true", help="use the raw setup 6 tag-pair numbers (before job 10f)")
+    main(pool=not ap.parse_args().no_pool)
