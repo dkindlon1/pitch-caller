@@ -1,0 +1,34 @@
+Every changed call in the chaseup.js grid, by old call -> new call. Call = pitch, intent (drawn among: group;
+for "starts", the setups open in the pool). "spot only" = same pitch and intent, different spot (none if no line says so).
+"old pool 1" / "new pool 1" = how many of them were drawn from a pool of one call (drawn 100%) in that engine.
+
+FB+SL: 1307 changed calls of 8,640
+    591  Fastball strike (starts: 1,2) -> Slider strike (all)   [0-1 198, 1-0 129, 1-1 264]  old pool 1: 591, new pool 1: 0
+    290  Fastball strike (starts: 1,2,9) -> Slider strike (starts: 9)   [0-0 290]  old pool 1: 0, new pool 1: 290
+    265  Fastball strike (starts: 1,2) -> Fastball chase_up (starts: 1)   [0-1 166, 1-0 45, 1-1 54]  old pool 1: 0, new pool 1: 265
+     48  Fastball strike (starts: 1,2,7) -> Fastball chase_up (starts: 1)   [0-2 11, 1-2 17, 2-2 20]  old pool 1: 0, new pool 1: 48
+     45  Fastball strike (starts: 1,2,7) -> Slider strike (all)   [0-2 1, 1-2 8, 2-2 15, 3-2 21]  old pool 1: 45, new pool 1: 0
+     36  Fastball strike (starts: 1,2,7) -> Slider chase_down (all)   [0-2 2, 1-2 10, 2-2 22, 3-2 2]  old pool 1: 36, new pool 1: 0
+     12  Fastball strike (starts: 1,2,9) -> Fastball chase_up (starts: 1,9)   [0-0 12]  old pool 1: 0, new pool 1: 0
+     11  Fastball chase_up (starts: 1,2,9) -> Slider strike (starts: 1,9)   [0-0 11]  old pool 1: 0, new pool 1: 0
+      9  Fastball strike (starts: 1,2,9) -> Slider strike (starts: 1,9)   [0-0 9]  old pool 1: 0, new pool 1: 0
+  total 1307
+
+FB+CB: 1435 changed calls of 8,640
+    424  Fastball strike (starts: 1,2) -> Curveball strike (all)   [0-1 102, 1-0 124, 1-1 198]  old pool 1: 424, new pool 1: 0
+    282  Fastball strike (starts: 1,2) -> Fastball chase_up (starts: 1)   [0-1 201, 1-0 19, 1-1 62]  old pool 1: 0, new pool 1: 282
+    277  Fastball strike (starts: 1,2,9) -> Curveball strike (starts: 9)   [0-0 277]  old pool 1: 0, new pool 1: 277
+    185  Fastball strike (starts: 1,2,7) -> Fastball chase_up (starts: 1)   [0-2 124, 1-2 28, 2-2 33]  old pool 1: 0, new pool 1: 185
+    114  Fastball strike (starts: 1,2,7) -> Curveball strike (all)   [0-2 10, 1-2 15, 2-2 60, 3-2 29]  old pool 1: 114, new pool 1: 0
+    109  Fastball strike (starts: 1,2,7) -> Curveball chase_down (all)   [0-2 12, 1-2 46, 2-2 51]  old pool 1: 109, new pool 1: 0
+     21  Fastball strike (starts: 1,2,9) -> Curveball strike (starts: 1,9)   [0-0 21]  old pool 1: 0, new pool 1: 0
+     14  Fastball strike (starts: 1,2,9) -> Fastball chase_up (starts: 1,9)   [0-0 14]  old pool 1: 0, new pool 1: 0
+      8  Fastball chase_up (starts: 1,2,9) -> Curveball strike (starts: 1,9)   [0-0 8]  old pool 1: 0, new pool 1: 0
+      1  Fastball strike (starts: 1,2,7) -> Curveball chase_away (all)   [0-2 1]  old pool 1: 1, new pool 1: 0
+  total 1435
+
+FB+CH: 0 changed calls of 8,640
+  total 0
+
+FB+SL+CH: 0 changed calls of 8,640
+  total 0
