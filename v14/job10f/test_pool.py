@@ -1,9 +1,11 @@
-"""V1.4 job 10f: tests 53-60 (the tag-pair pooling and the bundle it makes). Each prints ok or FAIL with counts, then
+"""V1.4 job 10f: tests 53-61 (the tag-pair pooling and the bundle it makes). Each prints ok or FAIL with counts, then
 "N failures".
 
-    python -m v14.job10f.test_pool                 # all of 53-60 (needs step 5's files under $PITCHIQ_DATA/fits/v14/job10f/)
+    python -m v14.job10f.test_pool                 # all of 53-61 (needs step 5's files under $PITCHIQ_DATA/fits/v14/job10f/)
     python -m v14.job10f.test_pool --only 53-56    # the tests on made-up numbers only (no bundle, no real term value)
 Test 58 writes v14/job10f/bundle_diff.txt.
+Test 61 (added after review 1 and 2) recomputes every pooled number from the raw field names of setups_measured.json
+without calling v14/bundle/tagpool.py, and compares it with pool.json and with the bundle rows, outcome by outcome.
 """
 import argparse
 import json
@@ -293,16 +295,140 @@ def t60():
            f"{n} tag-pair rows; largest difference in ratio or inplay_runs {worst:.1e}")
 
 
+# ---------------------------------------------------------------- test 61 (after review 1 and 2): an independent recompute
+def t61():
+    """Written from the raw field names of v14/job8/setups_measured.json alone; calls nothing from v14/bundle/tagpool.py
+    or v14/bundle/setups.py. For each of the six numbers: seen, noise and T; for each tag pair and each named outcome:
+    B and the pooled value. Compared (1) with pool.json (info.numbers, info.terms[j].B, pooled[j]) and (2) with the
+    pooled inputs read back out of each bundle row: the row's ratio for outcome o (by the bundle's own `outcomes` list)
+    is undone through the count pull w = n / (n + k_o), the aimed factor and the one rescale (hbp gets no shift, so it
+    fixes the rescale), giving the log-odds shift that went in for o; inplay_runs is undone the same way."""
+    names5 = ["ball", "called", "whiff", "foul", "inplay"]           # the five shifted outcomes, by name
+    runs = "inplay_runs"
+    z = 1.645                                                         # job 8's 90% range: estimate +- 1.645 se
+    d = json.load(open(MEASURED, encoding="utf-8"))
+    tp = [(j, t) for j, t in enumerate(d["terms"]) if t["setup"] == 6 and t["role"] == "bonus" and int(t["pitches"]) > 0]
+    # x, s per term per number; a shift named in at_bound is left out (pooled 0); a null in-play estimate is left out (None)
+    X, S, OUT_ = {}, {}, {}
+    for j, t in tp:
+        wall = set(t["at_bound"] or [])
+        X[j], S[j], OUT_[j] = {}, {}, set()
+        for o in names5:
+            X[j][o] = float(t["landed_logodds"][o])
+            if o in wall:
+                OUT_[j].add(o)
+            else:
+                S[j][o] = float(t["se_logodds"][o])
+        if t["inplay_runs_per100_landed"] is None:
+            OUT_[j].add(runs)
+        else:
+            lo, hi = t["range90_inplay_aimed"]
+            X[j][runs] = float(t["inplay_runs_per100_landed"])
+            S[j][runs] = (float(hi) - float(lo)) / (2 * z * float(t["aimed_factor"]))
+    mine = {}
+    for o in names5 + [runs]:
+        js = [j for j, _ in tp if o not in OUT_[j]]
+        n = {j: int(dict(tp)[j]["pitches"]) for j in js}
+        N = sum(n.values())
+        seen = sum(n[j] * X[j][o] ** 2 for j in js) / N
+        noise = sum(n[j] * S[j][o] ** 2 for j in js) / N
+        mine[o] = dict(U=len(js), N=N, seen=seen, noise=noise, T=max(0.0, seen - noise))
+    Bm, Pm = {}, {}
+    for j, _ in tp:
+        Bm[j], Pm[j] = {}, {}
+        for o in names5 + [runs]:
+            if o in OUT_[j]:
+                Bm[j][o], Pm[j][o] = None, (None if o == runs else 0.0)
+            else:
+                T = mine[o]["T"]
+                Bm[j][o] = 0.0 if T == 0 else T / (T + S[j][o] ** 2)
+                Pm[j][o] = Bm[j][o] * X[j][o]
+
+    rel = lambda a, b: abs(a - b) / max(1.0, abs(b))
+    bad = []                                                           # (where, number or outcome, mine, theirs)
+    # (1) pool.json
+    pj = json.load(open(POOL_JSON, encoding="utf-8"))
+    for o in names5 + [runs]:
+        th = pj["info"]["numbers"][o]
+        if th["terms_in_U"] != mine[o]["U"] or th["N"] != mine[o]["N"]:
+            bad.append(("pool.json U/N", o, (mine[o]["U"], mine[o]["N"]), (th["terms_in_U"], th["N"])))
+        for k_ in ("seen", "noise", "T"):
+            if rel(mine[o][k_], th[k_]) > 1e-12:
+                bad.append((f"pool.json {k_}", o, mine[o][k_], th[k_]))
+    worst_pool, cells_pool = 0.0, 0
+    if sorted(int(j) for j in pj["pooled"]) != sorted(j for j, _ in tp):
+        bad.append(("pool.json terms", "-", len(tp), len(pj["pooled"])))
+    for j, t in tp:
+        pv, ti = pj["pooled"].get(str(j)), pj["info"]["terms"].get(str(j))
+        if pv is None or ti is None:
+            continue
+        for o in names5 + [runs]:
+            theirs_p = pv["logodds"][o] if o != runs else pv["inplay_per100"]
+            theirs_b = ti["B"][o]
+            for what, a, b in (("pooled", Pm[j][o], theirs_p), ("B", Bm[j][o], theirs_b)):
+                cells_pool += 1
+                if (a is None) != (b is None):
+                    bad.append((f"pool.json {what} {t['name']}", o, a, b))
+                elif a is not None:
+                    e = rel(a, b)
+                    worst_pool = max(worst_pool, e)
+                    if e > 1e-12:
+                        bad.append((f"pool.json {what} {t['name']}", o, a, b))
+    # (2) the bundle rows: undo the count pull, the aimed factor and the rescale, outcome by outcome
+    bun = json.load(open(POOLED_BUNDLE, encoding="utf-8"))
+    app = json.load(open(os.path.join(ROOT, "app", "engine_v14_bundle.json"), encoding="utf-8"))
+    if canonical(app) != canonical(bun):
+        bad.append(("app/engine_v14_bundle.json is not the pooled bundle", "-", bun.get("hash"), app.get("hash")))
+    outs = list(bun["outcomes"])
+    kk = dict(zip(outs, [float(v) for v in bun["k"]]))
+    rows = {r["id"]: r for r in bun["setups"]}
+    lg = lambda v: math.log(v / (1 - v))
+    worst_bun, cells_bun = 0.0, 0
+    for j, t in tp:
+        a_, b_ = t["name"].split(": ")[1].split(" -> ")
+        rid = "s6_" + a_.replace(" ", ".") + "_" + b_.replace(" ", ".")
+        r = rows.get(rid)
+        if r is None or int(r["n"]) != int(t["pitches"]):
+            bad.append(("bundle row", rid, int(t["pitches"]), None if r is None else r["n"]))
+            continue
+        n, f = int(t["pitches"]), float(t["aimed_factor"])
+        rr_ = dict(zip(outs, r["ratio"]))
+        p = {o: float(t["typical_rate"][o]) for o in outs}
+        q = {o: p[o] + p[o] * (rr_[o] - 1) / (n / (n + kk[o])) / f for o in outs}     # the rescaled shifted rates
+        scale = p["hbp"] / q["hbp"]                                                    # hbp is not shifted
+        for o in names5:
+            pc = min(max(p[o], 1e-12), 1 - 1e-9)
+            back = lg(q[o] * scale) - lg(pc)                                           # the shift that went in for o
+            e = abs(back - Pm[j][o])
+            worst_bun = max(worst_bun, e); cells_bun += 1
+            if e > 1e-7:
+                bad.append((f"bundle {rid}", o, Pm[j][o], back))
+        back_runs = r["inplay_runs"] * 100.0 / (n / (n + kk["inplay"])) / f
+        want_runs = 0.0 if Pm[j][runs] is None else Pm[j][runs]
+        e = abs(back_runs - want_runs) / max(1.0, abs(want_runs))
+        worst_bun = max(worst_bun, e); cells_bun += 1
+        if e > 1e-7:
+            bad.append((f"bundle {rid}", runs, want_runs, back_runs))
+    for b in bad[:8]:
+        print(f"     61 differs: {b[0]} [{b[1]}]: recomputed {b[2]!r}, file {b[3]!r}")
+    by = Counter(b[1] for b in bad)
+    result(61, "an independent recompute from setups_measured.json's own field names matches pool.json and the bundle rows, "
+               "outcome by outcome", not bad and len(tp) > 0,
+           f"{len(tp)} tag pairs; seen/noise/T for {', '.join(names5 + [runs])}; pool.json: {cells_pool} B and pooled values, "
+           f"largest relative difference {worst_pool:.1e}; app bundle = pooled bundle {canonical(app) == canonical(bun)}; bundle rows read back: {cells_bun} pooled inputs, largest "
+           f"difference {worst_bun:.1e}; differences {len(bad)}" + (f" by number {dict(by)}" if bad else ""))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="53-60")
+    ap.add_argument("--only", default="53-61")
     a = ap.parse_args()
     want = set()
     for part in a.only.split(","):
         lo, _, hi = part.partition("-")
         want |= set(range(int(lo), int(hi or lo) + 1))
     real = os.path.exists(POOL_JSON) and os.path.exists(POOLED_BUNDLE) and want >= set(range(53, 61))
-    tests = {53: t53, 54: lambda: t54(real), 55: lambda: t55(real), 56: t56, 57: t57, 58: t58, 59: t59, 60: t60}
+    tests = {53: t53, 54: lambda: t54(real), 55: lambda: t55(real), 56: t56, 57: t57, 58: t58, 59: t59, 60: t60, 61: t61}
     for nmb in sorted(want):
         tests[nmb]()
     print(f"{len(FAIL)} failures")

@@ -1,0 +1,81 @@
+V1.4 job 10f, after review 1 and 2: the three breakages the reviewers found, each made in a scratch copy of the repo (git archive HEAD
+plus the new test_pool.py) with its own scratch PITCHIQ_DATA (copies of the old bundle, job 8's value.json and main.json, and the
+first-stage bundle_v14.json). In each copy: python -m v14.job10f.pool; python -m v14.bundle.setups --no-pool (-> bundle_nopool.json);
+python -m v14.bundle.setups (-> bundle_pooled.json); python -m v14.job10f.test_pool (53-61). Nothing in the repo or in the real
+PITCHIQ_DATA was written. The change to v14/bundle/tagpool.py in each copy, then the full test output:
+
+=== breakage (a) whiff and foul x swapped
+-                x[q] = _need(t["landed_logodds"].get(q), f"landed_logodds[{q}]", nm)
++                x[q] = _need(t["landed_logodds"].get({"whiff": "foul", "foul": "whiff"}.get(q, q)), f"landed_logodds[{q}]", nm)
+-            x[q] = _need(t["landed_logodds"].get(q), f"landed_logodds[{q}]", nm)
++            x[q] = _need(t["landed_logodds"].get({"whiff": "foul", "foul": "whiff"}.get(q, q)), f"landed_logodds[{q}]", nm)
+--- test output
+ok   53 the formula, by hand (three made-up terms) (54 numbers against the hand-worked seen .05, noise .00775, T .04225, B 169/329, 169/209, 169/179 and pooled values; largest difference 1.1e-16; terms in the output [0, 1, 2])
+ok   54 between the raw term and the kind pair (0 <= B <= 1, same sign or 0, no larger) (made-up: 18 numbers, 0 outside; real tag pairs: 2228 numbers, 0 outside; reported, not judged: 133 tag-pair rows have an outcome whose |ratio - 1| is larger than in the old bundle)
+ok   55 a larger error moves further (made-up: B goes up as s goes up 0 times; real: B goes up as s goes up 0 times; same x, larger s ends nearer 0 in every step: True)
+ok   56 zero spread pools fully, and nothing is random (seen below noise in all six: True; T = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; every pooled value exactly 0: True; two calls identical: True)
+ok   57 left-out numbers [D5] and the tag pairs with no setup 6 kind pair [D3] (real file) (shifts at the wall 20, not 0 or in U 0; null in-play 8, not None or in U 0; no-pitch tag pairs 23, in the output 0; tag pairs with no setup 6 kind pair and pitches 98, pooled 98; U sizes match True; pool.json = a fresh run True)
+ok   58 the bundle differs only where it should (OLD against the pooled bundle) (top-level fields that differ: code_commit, hash, setups; setups ids and order same True; rows that differ 376 (all setup 6 bonus with pitches: True), fields outside the five 0; kind-pair rows identical 21 of 21; written v14\job10f\bundle_diff.txt)
+ok   59 no pooling = the old bundle (24 top-level fields; differ: code_commit, hash)
+ok   60 the rows are what the formula says [D1] (count pull included) (376 tag-pair rows; largest difference in ratio or inplay_runs 0.0e+00)
+     61 differs: pool.json seen [whiff]: recomputed 0.038098115324198635, file 0.043425897611384455
+     61 differs: pool.json T [whiff]: recomputed 0.006968542578921072, file 0.012296324866106892
+     61 differs: pool.json seen [foul]: recomputed 0.042992248143601385, file 0.03903382904473043
+     61 differs: pool.json T [foul]: recomputed 0.011393863702061004, file 0.007435444603190046
+     61 differs: pool.json pooled S6 tags: FB rides -> SI run [whiff]: recomputed 0.016273504210756164, file 0.009524359922365926
+     61 differs: pool.json B S6 tags: FB rides -> SI run [whiff]: recomputed 0.026290840109141112, file 0.045477316740911926
+     61 differs: pool.json pooled S6 tags: FB rides -> SI run [foul]: recomputed 0.00722234625954496, file 0.014098877003873612
+     61 differs: pool.json B S6 tags: FB rides -> SI run [foul]: recomputed 0.034485564503559454, file 0.022777597020701174
+FAIL 61 an independent recompute from setups_measured.json's own field names matches pool.json and the bundle rows, outcome by outcome (376 tag pairs; seen/noise/T for ball, called, whiff, foul, inplay, inplay_runs; pool.json: 4512 B and pooled values, largest relative difference 2.1e+00; app bundle = pooled bundle True; bundle rows read back: 2256 pooled inputs, largest difference 4.9e+00; differences 2239 by number {'whiff': 1121, 'foul': 1118})
+1 failures
+
+=== breakage (b) each shift uses the next outcome's error
+-            s[q] = _need((t.get("se_logodds") or {}).get(q), f"se_logodds[{q}]", nm)
++            s[q] = _need((t.get("se_logodds") or {}).get(SHIFTS[(SHIFTS.index(q) + 1) % 5]), f"se_logodds[{q}]", nm)
+--- test output
+ok   53 the formula, by hand (three made-up terms) (54 numbers against the hand-worked seen .05, noise .00775, T .04225, B 169/329, 169/209, 169/179 and pooled values; largest difference 1.1e-16; terms in the output [0, 1, 2])
+ok   54 between the raw term and the kind pair (0 <= B <= 1, same sign or 0, no larger) (made-up: 18 numbers, 0 outside; real tag pairs: 2228 numbers, 0 outside; reported, not judged: 192 tag-pair rows have an outcome whose |ratio - 1| is larger than in the old bundle)
+ok   55 a larger error moves further (made-up: B goes up as s goes up 0 times; real: B goes up as s goes up 0 times; same x, larger s ends nearer 0 in every step: True)
+ok   56 zero spread pools fully, and nothing is random (seen below noise in all six: True; T = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; every pooled value exactly 0: True; two calls identical: True)
+ok   57 left-out numbers [D5] and the tag pairs with no setup 6 kind pair [D3] (real file) (shifts at the wall 20, not 0 or in U 0; null in-play 8, not None or in U 0; no-pitch tag pairs 23, in the output 0; tag pairs with no setup 6 kind pair and pitches 98, pooled 98; U sizes match True; pool.json = a fresh run True)
+ok   58 the bundle differs only where it should (OLD against the pooled bundle) (top-level fields that differ: code_commit, hash, setups; setups ids and order same True; rows that differ 376 (all setup 6 bonus with pitches: True), fields outside the five 0; kind-pair rows identical 21 of 21; written v14\job10f\bundle_diff.txt)
+ok   59 no pooling = the old bundle (24 top-level fields; differ: code_commit, hash)
+ok   60 the rows are what the formula says [D1] (count pull included) (376 tag-pair rows; largest difference in ratio or inplay_runs 0.0e+00)
+     61 differs: pool.json noise [ball]: recomputed 0.06049080796780073, file 0.03922098274135996
+     61 differs: pool.json T [ball]: recomputed 0.028866291858277902, file 0.05013611708471867
+     61 differs: pool.json noise [called]: recomputed 0.03909568528646055, file 0.029190733733264352
+     61 differs: pool.json T [called]: recomputed 0.006264832501518089, file 0.016169784054714285
+     61 differs: pool.json noise [whiff]: recomputed 0.031129572745277563, file 0.03160238588585341
+     61 differs: pool.json T [whiff]: recomputed 0.006968542578921072, file 0.006495729438345227
+     61 differs: pool.json noise [foul]: recomputed 0.03159838444154038, file 0.03561930142054401
+     61 differs: pool.json T [foul]: recomputed 0.011393863702061004, file 0.007372946723057376
+FAIL 61 an independent recompute from setups_measured.json's own field names matches pool.json and the bundle rows, outcome by outcome (376 tag pairs; seen/noise/T for ball, called, whiff, foul, inplay, inplay_runs; pool.json: 4512 B and pooled values, largest relative difference 2.6e+00; app bundle = pooled bundle True; bundle rows read back: 2256 pooled inputs, largest difference 2.6e+00; differences 5590 by number {'ball': 1127, 'called': 1112, 'whiff': 1121, 'foul': 1118, 'inplay': 1112})
+1 failures
+
+=== breakage (c) shifts at the +-5 wall counted in seen and noise while still listed as left out
+-                s[q] = None
++                s[q] = _need((t.get("se_logodds") or {}).get(q), f"se_logodds[{q}]", nm)
+-        U = [j for j in sorted(rows) if q not in rows[j]["left_out"]]
++        U = [j for j in sorted(rows) if q not in rows[j]["left_out"] or rows[j]["left_out"][q].startswith("at the")]
++        U_listed = [j for j in sorted(rows) if q not in rows[j]["left_out"]]
+-        numbers[q] = dict(terms_in_U=len(U), N=N, seen=seen, noise=noise, seen_minus_noise=seen - noise, T=T,
++        numbers[q] = dict(terms_in_U=len(U_listed), N=float(sum(rows[j]["n"] for j in U_listed)), seen=seen, noise=noise, seen_minus_noise=seen - noise, T=T,
+--- test output
+ok   53 the formula, by hand (three made-up terms) (54 numbers against the hand-worked seen .05, noise .00775, T .04225, B 169/329, 169/209, 169/179 and pooled values; largest difference 1.1e-16; terms in the output [0, 1, 2])
+ok   54 between the raw term and the kind pair (0 <= B <= 1, same sign or 0, no larger) (made-up: 18 numbers, 0 outside; real tag pairs: 2228 numbers, 0 outside; reported, not judged: 53 tag-pair rows have an outcome whose |ratio - 1| is larger than in the old bundle)
+ok   55 a larger error moves further (made-up: B goes up as s goes up 0 times; real: B goes up as s goes up 0 times; same x, larger s ends nearer 0 in every step: True)
+ok   56 zero spread pools fully, and nothing is random (seen below noise in all six: True; T = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; every pooled value exactly 0: True; two calls identical: True)
+ok   57 left-out numbers [D5] and the tag pairs with no setup 6 kind pair [D3] (real file) (shifts at the wall 20, not 0 or in U 0; null in-play 8, not None or in U 0; no-pitch tag pairs 23, in the output 0; tag pairs with no setup 6 kind pair and pitches 98, pooled 98; U sizes match True; pool.json = a fresh run True)
+ok   58 the bundle differs only where it should (OLD against the pooled bundle) (top-level fields that differ: code_commit, hash, setups; setups ids and order same True; rows that differ 376 (all setup 6 bonus with pitches: True), fields outside the five 0; kind-pair rows identical 21 of 21; written v14\job10f\bundle_diff.txt)
+ok   59 no pooling = the old bundle (24 top-level fields; differ: code_commit, hash)
+ok   60 the rows are what the formula says [D1] (count pull included) (376 tag-pair rows; largest difference in ratio or inplay_runs 0.0e+00)
+     61 differs: pool.json seen [ball]: recomputed 0.08935709982607863, file 0.08940131270782896
+     61 differs: pool.json noise [ball]: recomputed 0.06049080796780073, file 0.06049442747661088
+     61 differs: pool.json T [ball]: recomputed 0.028866291858277902, file 0.02890688523121808
+     61 differs: pool.json seen [called]: recomputed 0.04536051778797864, file 0.04956815988907486
+     61 differs: pool.json noise [called]: recomputed 0.03909568528646055, file 0.039223610754453055
+     61 differs: pool.json T [called]: recomputed 0.006264832501518089, file 0.010344549134621808
+     61 differs: pool.json seen [whiff]: recomputed 0.038098115324198635, file 0.03911710408640752
+     61 differs: pool.json noise [whiff]: recomputed 0.031129572745277563, file 0.03116074092045041
+FAIL 61 an independent recompute from setups_measured.json's own field names matches pool.json and the bundle rows, outcome by outcome (376 tag pairs; seen/noise/T for ball, called, whiff, foul, inplay, inplay_runs; pool.json: 4512 B and pooled values, largest relative difference 1.6e-01; app bundle = pooled bundle True; bundle rows read back: 2256 pooled inputs, largest difference 1.6e-01; differences 5595 by number {'ball': 1128, 'called': 1113, 'whiff': 1122, 'foul': 1119, 'inplay': 1113})
+1 failures

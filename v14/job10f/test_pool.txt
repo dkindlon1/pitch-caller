@@ -6,4 +6,5 @@ ok   57 left-out numbers [D5] and the tag pairs with no setup 6 kind pair [D3] (
 ok   58 the bundle differs only where it should (OLD against the pooled bundle) (top-level fields that differ: code_commit, hash, setups; setups ids and order same True; rows that differ 376 (all setup 6 bonus with pitches: True), fields outside the five 0; kind-pair rows identical 21 of 21; written v14\job10f\bundle_diff.txt)
 ok   59 no pooling = the old bundle (24 top-level fields; differ: code_commit, hash)
 ok   60 the rows are what the formula says [D1] (count pull included) (376 tag-pair rows; largest difference in ratio or inplay_runs 0.0e+00)
+ok   61 an independent recompute from setups_measured.json's own field names matches pool.json and the bundle rows, outcome by outcome (376 tag pairs; seen/noise/T for ball, called, whiff, foul, inplay, inplay_runs; pool.json: 4512 B and pooled values, largest relative difference 0.0e+00; app bundle = pooled bundle True; bundle rows read back: 2256 pooled inputs, largest difference 3.0e-13; differences 0)
 0 failures

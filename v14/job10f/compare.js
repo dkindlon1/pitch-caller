@@ -176,8 +176,11 @@ fs.writeFileSync(path.join(__dirname, 'readthrough.json'), JSON.stringify({ star
   checks: { a: checkA, b: checkB, c: checkC, d: checkD }, rows: out }, null, 1) + '\n');
 const cell = (x) => (x === null || x === undefined ? 'none' : String(x)).replace(/\|/g, '\\|');
 const closeShow = (v) => v.close.map((c) => `${c.pitch} ${INT[c.intent]}${c.finishes.length ? ` ✔fin ${c.finishes.join('+')}` : ''}${c.missed ? ' ↺missed' : ''}${c.starts.length ? ` ▶start ${c.starts.join(',')}` : ''} ${c.chance === null ? '(not drawn: outside the pool)' : `${pct(c.chance)} (${c.chance})`}`).join('; ');
-const rr = (v) => '[' + v.map((x) => x.toFixed(4)).join(', ') + ']';
-const termsShow = (list) => (list.length ? list.map((t) => `${t.id}: ratio old ${rr(t.old_ratio)}, new ${rr(t.new_ratio)}; inplay_runs old ${t.old_inplay_runs.toFixed(5)}, new ${t.new_inplay_runs.toFixed(5)}`).join('<br>') : 'none');
+// each ratio is printed next to its outcome's name, in the bundle's own order (B.outcomes: ball, hbp, called, whiff, foul, inplay)
+const OUTS = NEW.B.outcomes;
+if (JSON.stringify(OUTS) !== JSON.stringify(OLD.B.outcomes) || OUTS.length !== 6) throw new Error('the two bundles do not list the same six outcomes');
+const rr = (o, n) => OUTS.map((k, j) => `${k} ${o[j].toFixed(4)} -> ${n[j].toFixed(4)}`).join(', ');
+const termsShow = (list) => (list.length ? list.map((t) => `${t.id}: ratio old -> new: ${rr(t.old_ratio, t.new_ratio)}; inplay_runs old ${t.old_inplay_runs.toFixed(5)}, new ${t.new_inplay_runs.toFixed(5)}`).join('<br>') : 'none');
 const table = `| # | Count | Arsenal has shape tags | Old call | New call | What changed |
 |---|---|---|---|---|---|
 ${out.map((x) => `| ${x.n} | ${x.count} | ${x.tags ? 'yes' : 'no'} | ${cell(x.old_call)} | ${cell(x.new_call)} | ${x.changed.length ? x.changed.join(', ') : 'same'} |`).join('\n')}

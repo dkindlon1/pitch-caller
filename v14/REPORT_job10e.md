@@ -807,7 +807,7 @@ bundle before the refit (label `pre10d_prerefit`). Nothing here is judged.
 What was run (job 10e's scripts, fixed in job 10f step 2 so that each label writes its own read-through page and every
 output header carries the hashes below; no seed, count, table or wording of a measure changed):
 
-| | `rev18_job10g` (before pooling) | `rev18_job10f` (after pooling) |
+| | before pooling (`rev18_job10g`) | after pooling (`rev18_job10f`) |
 |---|---|---|
 | Engine file sha256 | 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3 | 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3 |
 | Code version | engine_v14 job10g (contract rev 18) | engine_v14 job10g (contract rev 18) |
@@ -821,7 +821,7 @@ copied from sections 1 and 2F as they stand.
 
 Section 1 answer table (each cell World P / World R):
 
-| | job 10e on | job 10e off | `rev18_job10g` on | `rev18_job10g` off | `rev18_job10f` on | `rev18_job10f` off |
+| | job 10e's run, filter on (`pre10d_prerefit`) | job 10e's run, filter off (`pre10d_prerefit`) | before pooling, filter on (`rev18_job10g`) | before pooling, filter off (`rev18_job10g`) | after pooling, filter on (`rev18_job10f`) | after pooling, filter off (`rev18_job10f`) |
 |---|---|---|---|---|---|---|
 | 3-2: the pool is one pitch kind | 93.8% / 91.2% | 86.5% / 86.0% | 90.7% / 86.4% | 82.2% / 79.0% | 90.5% / 86.5% | 80.7% / 78.8% |
 | 3-2: the pool is one call (no draw at all) | 82.8% / 77.0% | 75.0% / 71.1% | 80.1% / 75.4% | 71.2% / 66.8% | 79.6% / 75.0% | 69.5% / 66.4% |
@@ -832,14 +832,14 @@ Section 1 answer table (each cell World P / World R):
 
 Calls the filter changes, same state and same seed (table D, `off` against `on`; World P / World R):
 
-| | job 10e | `rev18_job10g` | `rev18_job10f` |
+| | job 10e's run (`pre10d_prerefit`) | before pooling (`rev18_job10g`) | after pooling (`rev18_job10f`) |
 |---|---|---|---|
 | Different pitch or intent: count (share) | 29983 (16.5%) / 36622 (19.9%) | 24879 (13.6%) / 33410 (18.1%) | 25253 (13.9%) / 34152 (18.5%) |
 | Different kind: count (share) | 29108 (16.0%) / 34200 (18.6%) | 23141 (12.7%) / 29740 (16.1%) | 23492 (12.9%) / 30492 (16.5%) |
 
 Table F (each cell World P / World R):
 
-| | job 10e on | job 10e off | `rev18_job10g` on | `rev18_job10g` off | `rev18_job10f` on | `rev18_job10f` off |
+| | job 10e's run, filter on (`pre10d_prerefit`) | job 10e's run, filter off (`pre10d_prerefit`) | before pooling, filter on (`rev18_job10g`) | before pooling, filter off (`rev18_job10g`) | after pooling, filter on (`rev18_job10f`) | after pooling, filter off (`rev18_job10f`) |
 |---|---|---|---|---|---|---|
 | Keyed by nothing: first pitch of an at-bat | 74.2% / 72.1% | 62.9% / 59.9% | 82.3% / 71.3% | 69.6% / 64.2% | 79.1% / 71.1% | 72.2% / 64.4% |
 | Keyed by nothing: pitch 2 onward | 62.7% / 57.7% | 61.4% / 58.0% | 62.2% / 58.7% | 65.7% / 60.9% | 65.1% / 59.4% | 67.1% / 61.1% |
@@ -855,7 +855,7 @@ Table F (each cell World P / World R):
 
 The at-bat check (2,000 at-bats; each cell `on` / `off` / `none`):
 
-| | job 10e | `rev18_job10g` | `rev18_job10f` |
+| | job 10e's run (`pre10d_prerefit`) | before pooling (`rev18_job10g`) | after pooling (`rev18_job10f`) |
 |---|---|---|---|
 | Pitches (per at-bat) | 7416 (3.71) / 7440 (3.72) / 7434 (3.72) | 7419 (3.71) / 7445 (3.72) / 7429 (3.71) | 7419 (3.71) / 7445 (3.72) / 7429 (3.71) |
 | Right after a fastball (FB, SI, FC): share off-speed (SL, CB, CH) | 20.7% of 2758 / 14.5% of 2759 / 17.0% of 2728 | 21.1% of 2789 / 13.9% of 2918 / 15.4% of 2900 | 21.1% of 2789 / 13.9% of 2918 / 15.4% of 2900 |

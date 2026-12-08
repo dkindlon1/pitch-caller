@@ -75,7 +75,7 @@ Rows whose arsenal has shape tags: 34, 36, 41, 42. Rows changed: 3 (rows 36, 41,
 | Group (draw among) | finishes | starts |
 | Close list | Cutter strike ▶start 3 (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 100.0% (1) | Cutter strike ▶start 3 100.0% (1) |
 | Reason line | Changeup: best pitch here (landing today, 2 of 5 for strikes). Of the close calls, this one finishes a setup. | Cutter: best pitch here (landing today, 10 of 16 for strikes). |
-| Setup 6 tag-pair terms on the old call | s6_FC.hard_CH.fade: ratio old [0.9899, 0.9914, 1.0469, 1.0610, 1.0068, 0.9542], new [0.9986, 0.9989, 1.0049, 1.0097, 1.0025, 0.9918]; inplay_runs old -0.04916, new -0.00966 | (same terms, numbers shown old and new) |
+| Setup 6 tag-pair terms on the old call | s6_FC.hard_CH.fade: ratio old -> new: ball 0.9899 -> 0.9986, hbp 0.9914 -> 0.9989, called 1.0469 -> 1.0049, whiff 1.0610 -> 1.0097, foul 1.0068 -> 1.0025, inplay 0.9542 -> 0.9918; inplay_runs old -0.04916, new -0.00966 | (same terms, numbers shown old and new) |
 | Setup 6 tag-pair terms on the new call | (same terms, numbers shown old and new) | none |
 
 ### Row 41. Front door: sinker to a lefty (1-2) — proposed
@@ -92,8 +92,8 @@ Rows whose arsenal has shape tags: 34, 36, 41, 42. Rows changed: 3 (rows 36, 41,
 | Group (draw among) | finishes | finishes |
 | Close list | Sinker strike ✔fin s4_base ▶start 2,3 46.8% (0.46838273502927424); Sinker chase up ✔fin s4_base ▶start 1,3 16.8% (0.16815076592272668); Sinker chase down ✔fin s4_base ▶start 3 36.3% (0.36346649904799905); Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool) | Sinker strike ✔fin s4_base ▶start 2,3 100.0% (1); Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool) |
 | Reason line | Sinker, Sinker (chase up) or Sinker (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. Bottom of the order on deck: that changes the best pitch here. | Sinker: best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one finishes a setup. |
-| Setup 6 tag-pair terms on the old call | s6_CH.fade_SI.drop: ratio old [1.0232, 0.9276, 0.9388, 1.1338, 0.9472, 1.0917], new [1.0022, 0.9959, 0.9938, 1.0035, 0.9970, 1.0075]; inplay_runs old -0.03268, new -0.00084 | (same terms, numbers shown old and new) |
-| Setup 6 tag-pair terms on the new call | (same terms, numbers shown old and new) | s6_CH.fade_SI.drop: ratio old [1.0232, 0.9276, 0.9388, 1.1338, 0.9472, 1.0917], new [1.0022, 0.9959, 0.9938, 1.0035, 0.9970, 1.0075]; inplay_runs old -0.03268, new -0.00084 |
+| Setup 6 tag-pair terms on the old call | s6_CH.fade_SI.drop: ratio old -> new: ball 1.0232 -> 1.0022, hbp 0.9276 -> 0.9959, called 0.9388 -> 0.9938, whiff 1.1338 -> 1.0035, foul 0.9472 -> 0.9970, inplay 1.0917 -> 1.0075; inplay_runs old -0.03268, new -0.00084 | (same terms, numbers shown old and new) |
+| Setup 6 tag-pair terms on the new call | (same terms, numbers shown old and new) | s6_CH.fade_SI.drop: ratio old -> new: ball 1.0232 -> 1.0022, hbp 0.9276 -> 0.9959, called 0.9388 -> 0.9938, whiff 1.1338 -> 1.0035, foul 0.9472 -> 0.9970, inplay 1.0917 -> 1.0075; inplay_runs old -0.03268, new -0.00084 |
 
 ### Row 42. Back door: slider to a lefty (0-1) — proposed
 
@@ -109,8 +109,8 @@ Rows whose arsenal has shape tags: 34, 36, 41, 42. Rows changed: 3 (rows 36, 41,
 | Group (draw among) | finishes | finishes |
 | Close list | Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 58.2% (0.5818603155260331); Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 41.8% (0.4181396844739668) | Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6% (0.5558638010211912); Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4% (0.44413619897880885) |
 | Reason line | Slider or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. | Slider or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. |
-| Setup 6 tag-pair terms on the old call | s6_FB.runs_SL.sweeper: ratio old [1.0106, 1.0328, 1.0701, 1.0372, 0.9853, 0.9160], new [1.0052, 1.0179, 1.0300, 1.0199, 0.9939, 0.9586]; inplay_runs old 0.00228, new 0.00069 | (same terms, numbers shown old and new) |
-| Setup 6 tag-pair terms on the new call | (same terms, numbers shown old and new) | s6_FB.runs_SL.sweeper: ratio old [1.0106, 1.0328, 1.0701, 1.0372, 0.9853, 0.9160], new [1.0052, 1.0179, 1.0300, 1.0199, 0.9939, 0.9586]; inplay_runs old 0.00228, new 0.00069 |
+| Setup 6 tag-pair terms on the old call | s6_FB.runs_SL.sweeper: ratio old -> new: ball 1.0106 -> 1.0052, hbp 1.0328 -> 1.0179, called 1.0701 -> 1.0300, whiff 1.0372 -> 1.0199, foul 0.9853 -> 0.9939, inplay 0.9160 -> 0.9586; inplay_runs old 0.00228, new 0.00069 | (same terms, numbers shown old and new) |
+| Setup 6 tag-pair terms on the new call | (same terms, numbers shown old and new) | s6_FB.runs_SL.sweeper: ratio old -> new: ball 1.0106 -> 1.0052, hbp 1.0328 -> 1.0179, called 1.0701 -> 1.0300, whiff 1.0372 -> 1.0199, foul 0.9853 -> 0.9939, inplay 0.9160 -> 0.9586; inplay_runs old 0.00228, new 0.00069 |
 
 ## Rows at 3-0 and 3-1
 

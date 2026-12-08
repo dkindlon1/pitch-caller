@@ -1,0 +1,74 @@
+V1.4 job 10f, tagged.js: pitchers WITH shape tags, today's engine, old bundle against new (read-only).
+engine engine_v14 job10g (contract rev 18) sha256 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3; old bundle 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f; new bundle 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266
+generator: own mulberry32 stream, seed 20261208; 6000 situations (1000 at 3-0, 1000 at 3-1, 400 at each other count); no coach choices
+shape tags: 20475 of 24039 arsenal pitches (85.2%); each at-bat log replays to its count: checked for all 6000
+
+changed calls (pitch, intent or spot): 794 of 6000 (13.2%)
+count | situations | changed | share | a tag-pair term applies to some pitch and intent
+0-0 | 400 | 0 | 0.0% | 0
+0-1 | 400 | 79 | 19.8% | 333
+0-2 | 400 | 64 | 16.0% | 327
+1-0 | 400 | 57 | 14.3% | 333
+1-1 | 400 | 78 | 19.5% | 338
+1-2 | 400 | 48 | 12.0% | 337
+2-0 | 400 | 46 | 11.5% | 341
+2-1 | 400 | 64 | 16.0% | 329
+2-2 | 400 | 49 | 12.3% | 345
+3-0 | 1000 | 106 | 10.6% | 835
+3-1 | 1000 | 146 | 14.6% | 842
+3-2 | 400 | 57 | 14.3% | 341
+
+direction: pitch kind changed in 714 of 794; same kind (intent or spot only) 80
+  FB -> FC: 47
+  FC -> SI: 36
+  SI -> FC: 35
+  CH -> FC: 33
+  SL -> CB: 33
+  FC -> CH: 32
+  FB -> CH: 31
+  SL -> FC: 31
+  CB -> FC: 29
+  FB -> SI: 28
+  CB -> CH: 27
+  SL -> CH: 26
+  SL -> SI: 26
+  FC -> CB: 25
+  CB -> SI: 24
+  SI -> CH: 23
+  CH -> CB: 22
+  FC -> SL: 22
+  SI -> CB: 21
+  FB -> CB: 20
+  CB -> FB: 19
+  FC -> FB: 19
+  SL -> SL (same kind: intent or spot): 19
+  CH -> FB: 18
+  CH -> SI: 18
+  FB -> SL: 18
+  CH -> CH (same kind: intent or spot): 17
+  FB -> FB (same kind: intent or spot): 17
+  SI -> SL: 14
+  CB -> SL: 13
+  CB -> CB (same kind: intent or spot): 11
+  SI -> SI (same kind: intent or spot): 10
+  CH -> SL: 9
+  SI -> FB: 9
+  FC -> FC (same kind: intent or spot): 6
+  SL -> FB: 6
+new call was in the old close list: 378 of 794; old call is in the new close list: 511 of 794
+mix of called kinds, old -> new (share of all calls):
+  FB: 1044 (17.4%) -> 971 (16.2%)
+  SI: 784 (13.1%) -> 814 (13.6%)
+  FC: 1048 (17.5%) -> 1089 (18.1%)
+  SL: 1006 (16.8%) -> 960 (16.0%)
+  CB: 1096 (18.3%) -> 1105 (18.4%)
+  CH: 1022 (17.0%) -> 1061 (17.7%)
+mix of intents, old -> new:
+  strike: 5000 (83.3%) -> 4970 (82.8%)
+  chase_up: 182 (3.0%) -> 204 (3.4%)
+  chase_down: 788 (13.1%) -> 794 (13.2%)
+  chase_away: 30 (0.5%) -> 32 (0.5%)
+
+ok   every changed call has a setup 6 tag-pair term on some pitch and intent of the arsenal: 794 of 794 (on the old or the new call itself: 781 of 794)
+ok   situations with no tag-pair term on any pitch and intent give the same whole result: 1299 of 1299
+ok   hard rules on both sides (3-0 and 3-1: no chase; 2-0, 3-0, 3-1: intent strike, no spot): 4800 calls, 0 broken
