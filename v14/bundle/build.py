@@ -50,7 +50,8 @@ SETTINGS = dict(close_runs=0.010, spot_margin_runs=0.010, spot_min_se=2, shake_o
                 decided_run_worth=0.01, slot_groups=dict(top=[1, 2], heart=[3, 4, 5], bottom="6+"))
 GRADE_CENTER = 5.5
 JOB1 = dict(k={"ball": 200.0, "hbp": 500.0, "called": 200.0, "whiff": 100.0, "foul": 200.0, "inplay": 100.0},
-            beta={1: (-0.379, 0.272), 2: (-0.381, 0.266)})                 # REPORT_job1.md, C-all joint fit
+            beta={1: (-0.379, 0.272), 2: (-0.381, 0.266)},                 # REPORT_job1.md, C-all joint fit
+            beta6={1: -0.130, 2: -0.125})                                    # REPORT_job1.md, piece 6 alone
 N_INN, LAST_INN, MCAP = 7, 13, 15
 
 # Statcast -> HS kind (B5) and app kind (B7)
@@ -94,18 +95,23 @@ def task_b12(_=None):
     y = d["y"].to_numpy()
     X = d[["x2", "x4"]].to_numpy(float)
     beta = J.fit_beta(Bcf, X, [J.BALL, J.WHIFF], y)
+    beta6 = J.fit_beta(Bcf, d[["x6"]].to_numpy(float), [J.WHIFF], y)                       # job 10g: piece 6 alone
+    pp6 = float(J.typical_pp(beta6[0], 1.0, float((y == J.WHIFF).mean())))
     dx2 = float(d["x2"].to_numpy()[d["n2"].to_numpy() > 0].std())
     pp2 = float(J.typical_pp(beta[0], dx2, float((y == J.BALL).mean())))
     pp4 = float(J.typical_pp(beta[1], 1.0, float((y == J.WHIFF).mean())))
     return dict(A=A.tolist(), A_refit=Ar.tolist(), refit=clean(info_plain(refit)), k=k.tolist(), k_loss={OUTC[o]: dict(zip(map(str, J.K_GRID), kloss[:, o].tolist()))
                                                      for o in range(6)},
-                beta=[float(b) for b in beta], m_t=info["m_t"], rows=int(len(d)),
+                beta=[float(b) for b in beta], beta6=float(beta6[0]), m_t=info["m_t"], rows=int(len(d)),
                 rows_by_season={int(s): int(n) for s, n in d["season"].value_counts().sort_index().items()},
                 rows_by_type={J.TYPES[t]: int((d["t6"].to_numpy() == t).sum()) for t in range(6)},
                 bcf_sha256=hashlib.sha256(np.ascontiguousarray(Bcf).tobytes()).hexdigest(),
                 A_sha256=hashlib.sha256(np.ascontiguousarray(A).tobytes()).hexdigest(),
                 fold_sizes=[int((fo == 0).sum()), int((fo == 1).sum())], typical_pp=dict(p2_ball=pp2, p4_whiff=pp4,
-                                                                                          dx2=dx2),
+                                                                                          dx2=dx2, p6_whiff=pp6),
+                x6_rows=dict(all=int((d["x6"].to_numpy() == 1).sum()),
+                             by_season={int(s): int(((d["x6"].to_numpy() == 1) & (d["season"].to_numpy() == s)).sum())
+                                        for s in sorted(d["season"].unique())}),
                 pid_ids=sorted(set(int(x) for x in d["pid"].unique() if x != 0) | set(int(x) for x in d["bid"].unique()
                                                                                        if x != 0)))
 
@@ -896,7 +902,7 @@ def assemble(r12, r3, r4, r4b, r56, r7, commit):
         kinds=list(KINDS), count_groups=dict(COUNT_GROUPS), base=base,
         k=[float(x) for x in r12["k"]],
         strike_rate={KINDS[t - 1]: float(r12["m_t"][t]) for t in (1, 2, 3, 4, 5)},
-        pieces=dict(p2_ball=float(r12["beta"][0]), p4_whiff=float(r12["beta"][1])),
+        pieces=dict(p2_ball=float(r12["beta"][0]), p4_whiff=float(r12["beta"][1]), p6_whiff=float(r12["beta6"])),
         grades=dict(g_ball={k: float(r3["g_ball"][k]) for k in KINDS}, g_miss={k: float(r3["g_miss"][k]) for k in KINDS},
                     center=GRADE_CENTER),
         chase=r56["chase"], inplay_adj=r56["inplay_adj"], wp=r56["wp"], chase_model=r56["chase_model"],
@@ -938,11 +944,11 @@ def assert_no_ids(b, ids):
     return len(ids)
 
 
-def stop_rule_b2(beta):
+def stop_rule_b2(beta, beta6):
     why = []
     for split, ref in JOB1["beta"].items():
-        for j, name in enumerate(("p2_ball", "p4_whiff")):
-            new, old = beta[j], ref[j]
+        for name, new, old in (("p2_ball", beta[0], ref[0]), ("p4_whiff", beta[1], ref[1]),
+                               ("p6_whiff", beta6, JOB1["beta6"][split])):      # job 10g: the same two tests on piece 6
             if np.sign(new) != np.sign(old):
                 why.append(f"{name}: sign differs from job 1 split {split} ({new:+.4f} vs {old:+.4f})")
             if abs(new - old) > 0.5 * abs(old):
@@ -974,7 +980,7 @@ def main(serial=False):
     for n in names:
         log(f"  {n} done in {secs[n]:.0f} s")
     assert R["B3"]["A_sha256"] == R["B1B2"]["A_sha256"], "B3's base table differs from B1's"
-    why = stop_rule_b2(R["B1B2"]["beta"])
+    why = stop_rule_b2(R["B1B2"]["beta"], R["B1B2"]["beta6"])
     if why:
         json.dump(dict(B1B2={k: v for k, v in R["B1B2"].items() if k != "pid_ids"}), open(os.path.join(PARTS, "B_stopped.json"), "w"),
                   indent=1)
@@ -1001,7 +1007,7 @@ def main(serial=False):
     log(f"bundle -> {path} ({os.path.getsize(path):,} bytes); hash {b['hash']}; {time.time() - t0:.0f} s")
     print(f"B1 k = {dict(zip(OUTC, R['B1B2']['k']))} (job 1: {JOB1['k']})")
     print(f"B1 A sha256 {R['B1B2']['A_sha256']}; Bcf sha256 {R['B1B2']['bcf_sha256']}")
-    print(f"B2 beta p2_ball {R['B1B2']['beta'][0]!r}, p4_whiff {R['B1B2']['beta'][1]!r}")
+    print(f"B2 beta p2_ball {R['B1B2']['beta'][0]!r}, p4_whiff {R['B1B2']['beta'][1]!r}, p6_whiff {R['B1B2']['beta6']!r}")
     return b
 
 

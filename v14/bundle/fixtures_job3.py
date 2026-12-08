@@ -5,7 +5,7 @@
 HS 2022 and 2023 only (job 1's loader, which opens only those two seasons and runs the 2026 guard). History summaries
 come from the fit season (2022); situations from the other season (2023). The expected chances come from job 1's own
 functions, IMPORTED, not rewritten: `pred_B` (with the bundle's base and k), `piece_x` (piece 2's x with the bundle's
-strike rates) and `shifted` (with the bundle's two betas). The only addition is `wrapped_pred_B` below, a thin wrapper
+strike rates) and `shifted` (with the bundle's three betas). The only addition is `wrapped_pred_B` below, a thin wrapper
 that puts the group / grade starting point into job 1's ratio (contract 3.2 step 2, 3.3); with every starting point at
 1 it is pred_B exactly (checked below on every plain case). The "missing" kind is dropped (the app always has a kind),
 and so is "other" (no app kind maps to it, contract 3.1).
@@ -93,7 +93,7 @@ def main():
         for t in (1, 2, 3, 4, 5):
             assert np.array_equal(A[ci, t], np.array(b["base"][f"{bb}-{ss}"][KINDS[t - 1]])), (ci, t)
     k = np.array(b["k"], float)
-    beta = [b["pieces"]["p2_ball"], b["pieces"]["p4_whiff"]]
+    beta = [b["pieces"]["p2_ball"], b["pieces"]["p4_whiff"], b["pieces"]["p6_whiff"]]
     info = J.piece_x(d, d)                                 # piece 2's x; m_t over both seasons = bundle strike_rate
     for t in (1, 2, 3, 4, 5):
         assert info["m_t"][t] == b["strike_rate"][KINDS[t - 1]], t
@@ -134,8 +134,8 @@ def main():
     PW = wrapped_pred_B(A, st, S, k, r_p, q_h)
     plain = slice(0, N_PLAIN)
     assert np.max(np.abs(PW[plain] - PB[plain])) == 0.0, "wrapper differs from pred_B with starting points 1"
-    X = S[["x2", "x4"]].to_numpy(float)
-    P = J.shifted(PW, X, [J.BALL, J.WHIFF], beta)          # job 1, unchanged
+    X = S[["x2", "x4", "x6"]].to_numpy(float)
+    P = J.shifted(PW, X, [J.BALL, J.WHIFF, J.WHIFF], beta)          # job 1, unchanged
     cases = []
     for i in range(n):
         bb, ss = COUNTS[int(S["ci"].iloc[i])]
@@ -147,7 +147,7 @@ def main():
                  pitcher_summary=(summ(st["p"], pk) if int(S["pid"].iloc[i]) != 0 else None),
                  hitter_summary=(summ(st["h"], hk) if hk != 0 else None),
                  today_strikes=int(S["s2"].iloc[i]), today_pitches=int(S["n2"].iloc[i]),
-                 missed_before=bool(S["x4"].iloc[i] > 0), x2=float(X[i, 0]),
+                 missed_before=bool(S["x4"].iloc[i] > 0), late_offspeed=bool(S["x6"].iloc[i] > 0), x2=float(X[i, 0]),
                  expect=[float(x) for x in P[i]])
         c.update(extra[i])
         cases.append(c)
@@ -164,6 +164,8 @@ def main():
             if isinstance(v, str) and v in ids:
                 hits += 1
     assert hits == 0
+    n6 = sum(c["late_offspeed"] for c in cases)
+    assert n6 > 0
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, separators=(",", ":"))
@@ -172,7 +174,8 @@ def main():
           f"plain {N_PLAIN}, group {N_GROUP}, grade {N_GRADE}; pitcher known in "
           f"{sum(c['pitcher_summary'] is not None and c['pitcher_summary']['n'] > 0 for c in cases)}, hitter known in "
           f"{sum(c['hitter_summary'] is not None and c['hitter_summary']['n'] > 0 for c in cases)}; "
-          f"piece 2 active in {sum(c['today_pitches'] > 0 for c in cases)}, piece 4 in {sum(c['missed_before'] for c in cases)}")
+          f"piece 2 active in {sum(c['today_pitches'] > 0 for c in cases)}, piece 4 in {sum(c['missed_before'] for c in cases)}, "
+          f"piece 6 in {n6}")
 
 
 if __name__ == "__main__":

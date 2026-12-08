@@ -118,7 +118,7 @@ def main(path):
     check(vec(b["k"], 6, 0) and all(x > 0 for x in b["k"]), f"k: 6 positive numbers {b['k']}")
     check(set(b["strike_rate"]) == set(KINDS) and all(num(v) and 0 < v < 1 for v in b["strike_rate"].values()),
           "strike_rate: 5 kinds in (0, 1)")
-    check(set(b["pieces"]) == {"p2_ball", "p4_whiff"} and all(num(v) for v in b["pieces"].values()),
+    check(set(b["pieces"]) == {"p2_ball", "p4_whiff", "p6_whiff"} and all(num(v) for v in b["pieces"].values()),
           f"pieces {b['pieces']}")
     g = b["grades"]
     check(set(g) == {"g_ball", "g_miss", "center"} and g["center"] == 5.5
