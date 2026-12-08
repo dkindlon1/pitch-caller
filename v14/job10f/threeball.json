@@ -1,0 +1,43 @@
+{
+ "engine": {
+  "sha256": "1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3",
+  "code_version": "engine_v14 job10g (contract rev 18)"
+ },
+ "old_bundle": "6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f",
+ "new_bundle": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "checks": {
+  "a": true,
+  "b": true
+ },
+ "hard_rule_calls_checked": 8000,
+ "hard_rule_violations": 0,
+ "untagged_but_changed": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "tagged": 0,
+   "call_changed": 0,
+   "pitch_changed": 0,
+   "intent_changed": 0,
+   "spot_changed": 0,
+   "same_call_close_or_group_changed": 0,
+   "groups": {}
+  },
+  "3-1": {
+   "n": 2000,
+   "tagged": 0,
+   "call_changed": 0,
+   "pitch_changed": 0,
+   "intent_changed": 0,
+   "spot_changed": 0,
+   "same_call_close_or_group_changed": 0,
+   "groups": {}
+  }
+ },
+ "changed": []
+}

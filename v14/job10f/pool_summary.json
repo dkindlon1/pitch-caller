@@ -1,0 +1,115 @@
+{
+ "n_tag_pairs": 399,
+ "n_with_pitches": 376,
+ "spreads": [
+  {
+   "number": "ball",
+   "terms_in_U": 375,
+   "N": 563424.0,
+   "seen": 0.08935709982607863,
+   "noise": 0.06049080796780073,
+   "seen_minus_noise": 0.028866291858277902,
+   "T": 0.028866291858277902,
+   "max_needed": false,
+   "B_smallest": 0.003281227690133127,
+   "B_middle": 0.19224979023362995,
+   "B_largest": 0.7968569560546074,
+   "pulled_to_zero_B0": 0,
+   "left_out": 1,
+   "left_out_why": [
+    "at the +-5 wall (at_bound)"
+   ]
+  },
+  {
+   "number": "called",
+   "terms_in_U": 370,
+   "N": 563330.0,
+   "seen": 0.04536051778797864,
+   "noise": 0.03909568528646055,
+   "seen_minus_noise": 0.006264832501518089,
+   "T": 0.006264832501518089,
+   "max_needed": false,
+   "B_smallest": 0.0005593476756244724,
+   "B_middle": 0.07290084959086696,
+   "B_largest": 0.5910365370839533,
+   "pulled_to_zero_B0": 0,
+   "left_out": 6,
+   "left_out_why": [
+    "at the +-5 wall (at_bound)"
+   ]
+  },
+  {
+   "number": "whiff",
+   "terms_in_U": 373,
+   "N": 563402.0,
+   "seen": 0.038098115324198635,
+   "noise": 0.031129572745277563,
+   "seen_minus_noise": 0.006968542578921072,
+   "T": 0.006968542578921072,
+   "max_needed": false,
+   "B_smallest": 7.347279057846569e-05,
+   "B_middle": 0.10445002635581843,
+   "B_largest": 0.686124161117808,
+   "pulled_to_zero_B0": 0,
+   "left_out": 3,
+   "left_out_why": [
+    "at the +-5 wall (at_bound)"
+   ]
+  },
+  {
+   "number": "foul",
+   "terms_in_U": 372,
+   "N": 563412.0,
+   "seen": 0.042992248143601385,
+   "noise": 0.03159838444154038,
+   "seen_minus_noise": 0.011393863702061004,
+   "T": 0.011393863702061004,
+   "max_needed": false,
+   "B_smallest": 0.0021129550451222307,
+   "B_middle": 0.1499577171512921,
+   "B_largest": 0.7597132443682114,
+   "pulled_to_zero_B0": 0,
+   "left_out": 4,
+   "left_out_why": [
+    "at the +-5 wall (at_bound)"
+   ]
+  },
+  {
+   "number": "inplay",
+   "terms_in_U": 370,
+   "N": 563395.0,
+   "seen": 0.04732192243647959,
+   "noise": 0.03558180126543367,
+   "seen_minus_noise": 0.01174012117104592,
+   "T": 0.01174012117104592,
+   "max_needed": false,
+   "B_smallest": 0.0003640759909383482,
+   "B_middle": 0.1439550411919044,
+   "B_largest": 0.7581873332915902,
+   "pulled_to_zero_B0": 0,
+   "left_out": 6,
+   "left_out_why": [
+    "at the +-5 wall (at_bound)"
+   ]
+  },
+  {
+   "number": "inplay_runs",
+   "terms_in_U": 368,
+   "N": 563403.0,
+   "seen": 10.93312855751269,
+   "noise": 9.405793855103688,
+   "seen_minus_noise": 1.5273347024090018,
+   "T": 1.5273347024090018,
+   "max_needed": false,
+   "B_smallest": 0.0007017262182398597,
+   "B_middle": 0.07906152755350532,
+   "B_largest": 0.5594853409587949,
+   "pulled_to_zero_B0": 0,
+   "left_out": 8,
+   "left_out_why": [
+    "no in-play estimate (null)"
+   ]
+  }
+ ],
+ "note": "B_middle is the median B over the terms in U_q. pulled_to_zero_B0: terms in U_q with B = 0 (only when T = 0). left_out: terms whose number q was left out of U_q (shifts at the +-5 wall: pooled to 0; no in-play estimate: stays None, i.e. 0 in the bundle)."
+}

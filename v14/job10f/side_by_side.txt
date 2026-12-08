@@ -1,0 +1,3 @@
+ok   part files of the five pitchers with no shape tags (tasks 0-9 and 18-67): 60 of 60 have every pitch row the same (612764 rows in the old label)
+1520 numbers side by side -> v14/job10f/job10e_side_by_side.md
+read-through made again: rows that differ: 36 [call, spot, label, group] Changeup strike -> Cutter strike; 41 [filter-off call] Sinker strike -> Sinker strike -> last section of v14/READTHROUGH_job10f.md

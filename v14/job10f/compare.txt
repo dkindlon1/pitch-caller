@@ -1,0 +1,8 @@
+engine engine_v14 job10g (contract rev 18) (1f8d8e417ff9); old bundle 6a1727a74805; new bundle 74ae666977c6
+(a) at-bat logs equal to v14/job10g/readthrough.json 42 of 42; old side gives back its rows 42 of 42: ok
+(b) generator sha256 now ba5f1aa01c83c407..., at START ba5f1aa01c83c407...: ok
+(c) rows with no shape tag (38) whose result changed: none: ok
+(d) test 1's rule at 3-0 / 3-1 (rows 4, 5, 6, 7, 19, 20, 31, 32), both sides: ok
+rows with shape tags: 34, 36, 41, 42
+rows changed: 36 [call, spot, label, group, reason line, close list members or marks] Changeup, strike, spot away (setup) -> Cutter, strike, spot away (door); 41 [reason line, close list members or marks] Sinker, strike, spot in (door) -> Sinker, strike, spot in (door); 42 [draw chances only] Slider, strike, spot away (door) -> Slider, strike, spot away (door)
+-> v14/job10f/readthrough.json, v14/READTHROUGH_job10f.md

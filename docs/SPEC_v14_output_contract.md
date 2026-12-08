@@ -412,6 +412,17 @@ more runs for the batting team); `value_pulled` = job 8's value formula with w_o
 (runs allowed per 100 payoff pitches, negative = good for us), its range = the stored range × (pulled ÷ stored);
 `start_share` = 1 − n / (n + mean of the six k). Terms with no pitches: ratio 1, in-play 0, value 0.
 
+**Setup 6 tag pairs (job 10f; Drew, Dec 7: D1-D5 option a).** Before the numbers above are worked out, each setup 6
+tag pair (a setup 6 `bonus` term) is pooled toward its kind pair. Its six own numbers (the five landed log-odds shifts
+ball, called, whiff, foul, in play, each with job 8's standard error, and the in-play run change, whose error is job 8's
+90% range ÷ (2 × 1.645 × aimed factor)) are each pulled toward zero, i.e. toward the kind pair as it is in the bundle.
+One spread per number over all tag pairs with pitches: with pitch-count weights n, seen = Σ n x² / Σ n, noise =
+Σ n s² / Σ n, `T = max(0, seen − noise)`; each number becomes `B x` with `B = T / (T + s²)` (0 when T = 0). A shift at
+the fit's ±5 wall (`at_bound`) and a missing in-play estimate are left out of the spread and set to 0. The 103 tag
+pairs whose kinds have no setup 6 kind pair (fastball to fastball, fastball to changeup; setups 5 and 3 cover those
+kinds) are pooled the same way, inside the same spread. The pooled numbers then go through the count pull above;
+`value_stored*` stays job 8's. Only these rows' `ratio`, `inplay_runs` and `value_pulled*` change.
+
 **In the bundle, not read by the engine since revision 17 (Drew, Dec 7: "'Cut' means the engine stops reading it; the
 bundle keeps the fields"):** `spots`, `settings.spot_margin_runs`, `settings.spot_min_se`, `settings.setup_start_runs`,
 each term's `start_share`, and the `location` profile terms. The engine no longer refuses a bundle without
@@ -487,6 +498,9 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 8 (no revision change, Drew, Dec 7: D1-D5):** setup 6 tag pairs pooled toward their kind pair by the measured spread (job
+  10f); only those rows' `ratio`, `inplay_runs` and `value_pulled*` change. No input, formula the engine runs, or output
+  changes.
 - **Dec 8 (revision 18, Drew, Dec 7: E1):** late on the fastball (piece 6) is in the math at the size job 1 measured: the
   next pitch after a fastball swing-and-miss or foul, same at-bat, off-speed pitches only, on the whiff chance; one
   number, job 1's fit of the piece alone on HS 2022 and 2023 together. New bundle field `pieces.p6_whiff`, new output

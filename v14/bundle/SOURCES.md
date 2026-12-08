@@ -56,3 +56,11 @@ stages were rebuilt: first-stage bundle hash 60252d8f… (code commit 96a922ec);
 gives bundle hash 6a1727a7… (code commit fa3cc226), the file the engine reads. `p6_whiff` added; every other field
 unchanged (v14/job10g/bundle_diff_stage1.txt, bundle_diff.txt). The final bundle file is still named
 `bundle_v14_job9.json`.
+
+## Job 10f: setup 6 tag pairs pooled
+
+`python -m v14.bundle.setups` on the job 10g first-stage bundle 60252d8f… (not rebuilt), with the setup 6 tag pairs of
+`v14/job8/setups_measured.json` pooled toward their kind pair through `v14/bundle/tagpool.py` (Drew, Dec 7: D1-D5 option a).
+New bundle hash 74ae6669… (code commit bf94b9c6). Only the 376 setup 6 tag-pair rows with pitches changed (`ratio`,
+`inplay_runs`, `value_pulled*`); every other field unchanged (v14/job10f/bundle_diff.txt). The final bundle file is still
+named `bundle_v14_job9.json`.

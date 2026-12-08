@@ -1,0 +1,6 @@
+drawn 27992, game over 3745, dropped 75; kept 3-0 2000, 3-1 2000
+(a) hard rules on 8000 calls: ok
+(b) no shape tag, no change: ok
+3-0: 2000 situations; arsenal with shape tags 0; call changed 0 (pitch 0, intent 0, spot 0); same call but close list or group changed 0
+3-1: 2000 situations; arsenal with shape tags 0; call changed 0 (pitch 0, intent 0, spot 0); same call but close list or group changed 0
+-> v14/job10f/threeball.json, v14/job10f/threeball.md

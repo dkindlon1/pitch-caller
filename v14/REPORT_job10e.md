@@ -798,3 +798,79 @@ faa8be7336654fefd465c5306acfa4de090df44d2488a9e4543eab5c412ca645 *app/engine_v14
 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165 *app/engine.js
 SAME
 ```
+
+## 11. The same measures on today's engine, before and after tag pooling (job 10f; labels `rev18_job10g`, `rev18_job10f`)
+
+Added by job 10f. Sections 1-10 above are not edited; their numbers are for job 10e's engine (before job 10d) and the
+bundle before the refit (label `pre10d_prerefit`). Nothing here is judged.
+
+What was run (job 10e's scripts, fixed in job 10f step 2 so that each label writes its own read-through page and every
+output header carries the hashes below; no seed, count, table or wording of a measure changed):
+
+| | `rev18_job10g` (before pooling) | `rev18_job10f` (after pooling) |
+|---|---|---|
+| Engine file sha256 | 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3 | 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3 |
+| Code version | engine_v14 job10g (contract rev 18) | engine_v14 job10g (contract rev 18) |
+| Bundle own hash | 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f | 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266 |
+| Generator slice sha256 | ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa | ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa |
+| Commit (test file modified) | 07ac29ff4d02f5614fc62392ffa9f3d663b799e5 (false) | bf94b9c66503f8afe25ada93944fb2ea2436179f (true: test 52 and one header line, not the generator) |
+
+The engine is job 10d's plus piece 6 (contract revision 18); the bundle is job 10c part 2's refit plus `p6_whiff`,
+before (`rev18_job10g`) and after (`rev18_job10f`) the setup 6 tag pairs were pooled. The job 10e columns below are
+copied from sections 1 and 2F as they stand.
+
+Section 1 answer table (each cell World P / World R):
+
+| | job 10e on | job 10e off | `rev18_job10g` on | `rev18_job10g` off | `rev18_job10f` on | `rev18_job10f` off |
+|---|---|---|---|---|---|---|
+| 3-2: the pool is one pitch kind | 93.8% / 91.2% | 86.5% / 86.0% | 90.7% / 86.4% | 82.2% / 79.0% | 90.5% / 86.5% | 80.7% / 78.8% |
+| 3-2: the pool is one call (no draw at all) | 82.8% / 77.0% | 75.0% / 71.1% | 80.1% / 75.4% | 71.2% / 66.8% | 79.6% / 75.0% | 69.5% / 66.4% |
+| Drew's guesser as a scout (knows the count and the last pitch): right | 77.8% / 73.1% | 75.4% / 72.8% | 79.0% / 73.5% | 78.2% / 73.8% | 79.1% / 72.9% | 79.9% / 75.3% |
+| Drew's guesser learning in the game: right | 75.4% / 68.6% | 72.5% / 67.9% | 76.3% / 68.9% | 75.1% / 68.8% | 77.0% / 69.0% | 76.4% / 70.1% |
+| All calls: the pool is one kind | 89.5% / 87.6% | 66.4% / 63.9% | 85.0% / 81.9% | 64.3% / 59.3% | 85.4% / 81.8% | 65.0% / 59.3% |
+| All calls: mean largest kind chance | 0.968 / 0.960 | 0.885 / 0.866 | 0.953 / 0.941 | 0.885 / 0.855 | 0.954 / 0.940 | 0.888 / 0.856 |
+
+Calls the filter changes, same state and same seed (table D, `off` against `on`; World P / World R):
+
+| | job 10e | `rev18_job10g` | `rev18_job10f` |
+|---|---|---|---|
+| Different pitch or intent: count (share) | 29983 (16.5%) / 36622 (19.9%) | 24879 (13.6%) / 33410 (18.1%) | 25253 (13.9%) / 34152 (18.5%) |
+| Different kind: count (share) | 29108 (16.0%) / 34200 (18.6%) | 23141 (12.7%) / 29740 (16.1%) | 23492 (12.9%) / 30492 (16.5%) |
+
+Table F (each cell World P / World R):
+
+| | job 10e on | job 10e off | `rev18_job10g` on | `rev18_job10g` off | `rev18_job10f` on | `rev18_job10f` off |
+|---|---|---|---|---|---|---|
+| Keyed by nothing: first pitch of an at-bat | 74.2% / 72.1% | 62.9% / 59.9% | 82.3% / 71.3% | 69.6% / 64.2% | 79.1% / 71.1% | 72.2% / 64.4% |
+| Keyed by nothing: pitch 2 onward | 62.7% / 57.7% | 61.4% / 58.0% | 62.2% / 58.7% | 65.7% / 60.9% | 65.1% / 59.4% | 67.1% / 61.1% |
+| Keyed by the count: first pitch of an at-bat | 81.8% / 78.3% | 62.9% / 59.9% | 82.3% / 79.2% | 71.4% / 65.3% | 82.5% / 79.2% | 72.2% / 65.6% |
+| Keyed by the count: pitch 2 onward | 72.7% / 66.7% | 70.4% / 67.6% | 74.9% / 68.1% | 75.2% / 70.9% | 74.7% / 67.7% | 75.7% / 71.1% |
+| Keyed by the last pitch: first pitch of an at-bat | 81.8% / 78.3% | 62.9% / 59.9% | 82.3% / 79.2% | 71.4% / 65.3% | 82.5% / 79.2% | 72.2% / 65.6% |
+| Keyed by the last pitch: pitch 2 onward | 67.5% / 64.7% | 73.7% / 73.3% | 68.0% / 62.6% | 72.7% / 71.0% | 69.7% / 63.4% | 76.4% / 73.7% |
+| Keyed by the count and the last pitch: first pitch of an at-bat | 81.8% / 78.3% | 62.9% / 59.9% | 82.3% / 79.2% | 71.4% / 65.3% | 82.5% / 79.2% | 72.2% / 65.6% |
+| Keyed by the count and the last pitch: pitch 2 onward | 76.3% / 71.2% | 79.9% / 77.3% | 77.8% / 71.4% | 80.7% / 76.9% | 77.9% / 70.7% | 82.6% / 78.8% |
+| Pitches: first pitch of an at-bat | 48600 / 48600 | 48600 / 48600 | 48600 / 48600 | 48600 / 48600 | 48600 / 48600 | 48600 / 48600 |
+| Pitches: pitch 2 onward | 133520 / 135762 | 136317 / 138529 | 133781 / 136444 | 134913 / 137343 | 133509 / 136277 | 134594 / 137109 |
+| First pitches as a share of all pitches | 26.7% / 26.4% | 26.3% / 26.0% | 26.6% / 26.3% | 26.5% / 26.1% | 26.7% / 26.3% | 26.5% / 26.2% |
+
+The at-bat check (2,000 at-bats; each cell `on` / `off` / `none`):
+
+| | job 10e | `rev18_job10g` | `rev18_job10f` |
+|---|---|---|---|
+| Pitches (per at-bat) | 7416 (3.71) / 7440 (3.72) / 7434 (3.72) | 7419 (3.71) / 7445 (3.72) / 7429 (3.71) | 7419 (3.71) / 7445 (3.72) / 7429 (3.71) |
+| Right after a fastball (FB, SI, FC): share off-speed (SL, CB, CH) | 20.7% of 2758 / 14.5% of 2759 / 17.0% of 2728 | 21.1% of 2789 / 13.9% of 2918 / 15.4% of 2900 | 21.1% of 2789 / 13.9% of 2918 / 15.4% of 2900 |
+| At-bats with four pitches in a row alternating fastball / off-speed | 2.9% / 2.2% / 2.7% | 2.9% / 1.6% / 1.8% | 2.9% / 1.6% / 1.8% |
+| Guess share: next pitch's kind = the most common kind after that kind (consecutive pitches in an at-bat) | 70.4% / 75.6% / 73.2% | 69.1% / 75.4% / 74.0% | 69.1% / 75.4% / 74.0% |
+| Same, at-bat pitch 1 → pitch 2 only | 66.4% / 72.3% / 71.2% | 64.5% / 73.0% / 72.3% | 64.5% / 73.0% / 72.3% |
+
+Self-checks of the two new labels (`v14/job10e/rev18_job10g/selfcheck.txt`, `v14/job10e/rev18_job10f/selfcheck.txt`):
+checks 1, 2, 3 (off and none), 4, 5 and 7 print `ok` on both labels. Check 6 (reported, not required) prints `FAIL` on
+both: its target is job 9c's column (7416 (3.71); 20.7% of 2758; 2.9%; 70.4%; 66.4%), which belongs to an older engine
+and bundle; both labels give 7419 (3.71); 21.1% of 2789; 2.9%; 69.1%; 64.5%.
+
+Where things are: the full side-by-side of every number in the two `summary.json` files is
+`v14/job10f/job10e_side_by_side.md`; the tables are `v14/job10e/rev18_job10g/tables.md` and
+`v14/job10e/rev18_job10f/tables.md`; the read-through pages are `v14/job10e/rev18_job10g/READTHROUGH.md` and
+`v14/job10e/rev18_job10f/READTHROUGH.md` (rows that differ between them are listed in the last section of
+`v14/READTHROUGH_job10f.md`). Job 10e's own page `v14/READTHROUGH_job10e.md` is the old label's and no script writes it
+any more.

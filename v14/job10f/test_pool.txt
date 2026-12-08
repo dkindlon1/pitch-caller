@@ -1,0 +1,9 @@
+ok   53 the formula, by hand (three made-up terms) (54 numbers against the hand-worked seen .05, noise .00775, T .04225, B 169/329, 169/209, 169/179 and pooled values; largest difference 1.1e-16; terms in the output [0, 1, 2])
+ok   54 between the raw term and the kind pair (0 <= B <= 1, same sign or 0, no larger) (made-up: 18 numbers, 0 outside; real tag pairs: 2228 numbers, 0 outside; reported, not judged: 77 tag-pair rows have an outcome whose |ratio - 1| is larger than in the old bundle)
+ok   55 a larger error moves further (made-up: B goes up as s goes up 0 times; real: B goes up as s goes up 0 times; same x, larger s ends nearer 0 in every step: True)
+ok   56 zero spread pools fully, and nothing is random (seen below noise in all six: True; T = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; every pooled value exactly 0: True; two calls identical: True)
+ok   57 left-out numbers [D5] and the tag pairs with no setup 6 kind pair [D3] (real file) (shifts at the wall 20, not 0 or in U 0; null in-play 8, not None or in U 0; no-pitch tag pairs 23, in the output 0; tag pairs with no setup 6 kind pair and pitches 98, pooled 98; U sizes match True; pool.json = a fresh run True)
+ok   58 the bundle differs only where it should (OLD against the pooled bundle) (top-level fields that differ: code_commit, hash, setups; setups ids and order same True; rows that differ 376 (all setup 6 bonus with pitches: True), fields outside the five 0; kind-pair rows identical 21 of 21; written v14\job10f\bundle_diff.txt)
+ok   59 no pooling = the old bundle (24 top-level fields; differ: code_commit, hash)
+ok   60 the rows are what the formula says [D1] (count pull included) (376 tag-pair rows; largest difference in ratio or inplay_runs 0.0e+00)
+0 failures

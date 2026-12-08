@@ -9,6 +9,7 @@
 // Job 10d: contract revision 17: a setup start needs the call's own aim to fit; one label sentence; the missed-pitch brake;
 //   the starting weight, location hint and pro spot table are cut; tests 11, 22, 30, 37 follow; 25a is replaced by 43; tests 39-45.
 // Job 10g: contract revision 18: piece 6 (late on the fastball); test 8 logs the late fastball; tests 46-52.
+// Job 10f: setup 6 tag pairs pooled (bundle only); test 52 builds its zero-piece-6 bundle from the job 10g bundle.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -2254,6 +2255,7 @@ test('51 with p6_whiff = 0, piece 6 is gone', () => {
 
 // 52 ------------------------------------------------------------------------------------------------
 // Pins job 10g to the engine before it. A later job that changes calls on purpose retires this test, with that reason.
+// Job 10f: Z is built from the job 10g bundle (START of job 10f): job 10f changes the app bundle's setup 6 tag-pair rows on purpose; the engine code is pinned as before.
 test('52 with p6_whiff = 0, the engine is the engine before job 10g exactly', () => {
   const START = '8d0f40f966f94689712e5a4c78a263da58dda7bf';
   const show = (f) => {
@@ -2268,7 +2270,16 @@ test('52 with p6_whiff = 0, the engine is the engine before job 10g exactly', ()
   const mod = { exports: {} };
   new Function('module', 'exports', oldSrc)(mod, mod.exports);
   const Eold = mod.exports, Bold = Eold.load_bundle(oldBText);
-  const Z = E.load_bundle(fixtureBundle((o) => { o.pieces.p6_whiff = 0; }));
+  const START10F = '3bf7794d2ab35d7bcb6eb6e047daa9bfee6b5a78';
+  const show10f = (f) => {
+    const g = spawnSync('git', ['show', `${START10F}:${f}`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert(g.status === 0, `git show ${START10F.slice(0, 8)}:${f} failed: ${g.stderr}`);
+    return g.stdout;
+  };
+  const zText = show10f('app/engine_v14_bundle.json');
+  assert(sha(zText) === 'af62688dbb68c1f0a8ed7e9b6161ae838066b37512ac48bb2f9acc5bdb9f42c5', `job 10g bundle sha256 ${sha(zText)}`);
+  const zo = JSON.parse(zText); delete zo.hash; zo.pieces.p6_whiff = 0; zo.hash = crypto.createHash('sha256').update(sortedJSON(zo)).digest('hex');
+  const Z = E.load_bundle(JSON.stringify(zo));
   const strip = (res) => { const o = clone(res); delete o.bundle_hash; delete o.code_version; if (o.why && o.why.pieces) delete o.why.pieces.late_fastball; return JSON.stringify(o); };
   const stripX = (e) => { const o = clone(e); delete o.x6; return JSON.stringify(o); };
   const one = (s, coach, seed, i, set) => {

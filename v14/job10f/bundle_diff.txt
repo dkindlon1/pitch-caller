@@ -1,0 +1,52 @@
+Field-by-field diff: OLD (C:\dev\pitchiq-data-final\fits\v14\job10f\before\engine_v14_bundle.json, hash 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f) against the pooled bundle (C:\dev\pitchiq-data-final\fits\v14\job10f\bundle_pooled.json, hash 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266). Compared as canonical JSON text (v14/bundle/build.py:862-863).
+
+Top-level fields:
+  base: same
+  chase: same
+  chase_model: same
+  code_commit: differs
+  count_groups: same
+  doors: same
+  fit_seasons: same
+  grades: same
+  groups: same
+  hash: differs
+  inplay_adj: same
+  k: same
+  kinds: same
+  outcomes: same
+  pieces: same
+  profiles: same
+  runs: same
+  settings: same
+  setups: differs
+  spots: same
+  strike_rate: same
+  version: same
+  win: same
+  wp: same
+
+setups: 436 rows old, 436 rows new; ids and order the same: True
+  setup 1 base: 2 same, 0 differ
+  setup 1 bonus: 2 same, 0 differ
+  setup 2 base: 2 same, 0 differ
+  setup 2 bonus: 2 same, 0 differ
+  setup 3 base: 1 same, 0 differ
+  setup 3 bonus: 1 same, 0 differ
+  setup 4 base: 1 same, 0 differ
+  setup 4 bonus: 1 same, 0 differ
+  setup 5 base: 1 same, 0 differ
+  setup 6 base: 21 same, 0 differ
+  setup 6 bonus: 23 same, 376 differ
+  setup 7 base: 1 same, 0 differ
+  setup 7 bonus: 1 same, 0 differ
+  setup 9 base: 1 same, 0 differ
+Rows that differ, by field (count of rows):
+  inplay_runs: 368
+  ratio: 376
+  value_pulled: 376
+  value_pulled_hi: 376
+  value_pulled_lo: 376
+Kind-pair rows (setup 6 base) identical: 21 of 21
+Rows that differ but are not setup 6 bonus rows with pitches: none
+Differing fields outside ratio, inplay_runs, value_pulled, value_pulled_lo, value_pulled_hi: 0
