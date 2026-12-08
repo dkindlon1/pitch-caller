@@ -42,3 +42,12 @@
 - :67-69 drop cells.md's caveat that se_within leaves out the fastball cell's own SE (at most 0.0028).
 - :28 "off changeups (102)" includes 9 changeup-to-changeup; one more rounding note (3-2 curveball foul).
 - Layout differs from the prompt's report spec (no START in the answer, only last lines of engine tests).
+
+## Job 10g, minors left at DONE (reviews 1 and 2, at f5f9bfcc)
+- REPORT_job10g.md:34/220: does not say plainly that the piece's real lean in row 39 is toward the high fastball
+  (17.2% -> 20.4%); the curve flip comes from the same draw landing in a moved band. :16 "log-odds" jargon in the
+  answer. :215 "Row 39 is such a case" after setups 1, 2, 3, 6 (the curve there finishes setup 1; row titled setup 7).
+- app/engine_v14.js:202 refusal message says "missing" for a string value too.
+- Contract line 72: game_log holds all our pitchers "because piece 4"; piece 6 needs it too.
+- READTHROUGH_job10g.md:61 "1 rows (rows 39)".
+- Stale "piece 6 open" lines in the frozen spec (63, 98-99, 159) and the plan (48).
