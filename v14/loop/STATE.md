@@ -9,7 +9,7 @@ re-run of job C's scripts (three versions), then stop. Job F closed by Drew. G n
 | 2 | A | Job 10c part 2: base refit | DONE | clean reviews 5 and 6 on a2cae1c9 | cf6a2780..bef1cd4f, report b095747a |
 | 3 | E | Job 10g: late on the fastball | DONE | clean reviews 1 and 2 on f5f9bfcc | d8e4d861..4c92f8a3, report f5f9bfcc |
 | 4 | D | Job 10f: tag pooling | DONE | clean reviews 3 and 4 on 925b9662 | fed558c1..c644c992, report 567faf44 |
-| 5 | C2 | Re-run job 10e's scripts on the final engine and bundle, three versions; then PARK the filter question | RUNNING | BUILD | prompt efa8e388 |
+| 5 | C2 | Re-run job 10e's scripts on the final engine and bundle, three versions; then PARK the filter question | RUNNING | REVIEW 1 and 2 (planned park after DONE) | 4784a313, 2e0fbcad, 5edfc3ca, report |
 | - | C | Job 10e (round 1, measuring) | DONE | - | f19789d4, 515bf5de, da14e1e1 |
 | - | F | Hitter grades | CLOSED by Drew (2.1a as written; words only) | - | - |
 | - | G | Blind set and app hookup | NOT STARTED - needs Drew | - | - |
