@@ -1187,7 +1187,7 @@
   "source": "Single-A low command (inferred)",
   "zone": "called zone, job 4"
  },
- "code_commit": "2409e46760a2c28a8a1b1c86c3c26503275b9db2",
+ "code_commit": "fa3cc226d9da06c2471266319f2f465cbf1ce760",
  "count_groups": {
   "0-0": "first",
   "0-1": "ahead",
@@ -1326,7 +1326,7 @@
    ]
   }
  },
- "hash": "eb1b64ac1701b500cf26f6cd5e7d1f1a85e2a0cdac4370243edd5fceebab90ec",
+ "hash": "6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f",
  "inplay_adj": {
   "Change-Up": {
    "chase_away": -0.01632512497791058,
@@ -1379,7 +1379,8 @@
  ],
  "pieces": {
   "p2_ball": -0.3752315510018903,
-  "p4_whiff": 0.2679126647121962
+  "p4_whiff": 0.2679126647121962,
+  "p6_whiff": -0.12547720426040193
  },
  "profiles": [
   {

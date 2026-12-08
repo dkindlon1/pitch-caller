@@ -1,0 +1,13 @@
+  ok   clean int seasons pass
+  ok   one 2026 int season raises
+  ok   2027 raises
+  ok   string seasons: '2026' raises
+  ok   float seasons with NaN: 2026.0 raises
+  ok   dates: a 2026 date raises
+  ok   dates: 2025 dates pass
+  ok   unreadable season raises
+  ok   empty passes
+  ok   check_season 2026 raises
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures

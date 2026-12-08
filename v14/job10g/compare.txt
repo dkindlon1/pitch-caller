@@ -1,0 +1,8 @@
+old engine engine_v14 job10d (contract rev 17) on eb1b64ac1701; new engine engine_v14 job10g (contract rev 18) on 6a1727a74805; p6_whiff -0.12547720426040193
+(a) at-bat logs equal to v14/job10c2/readthrough.json 42 of 42; old side gives back its rows 42 of 42: ok
+(b) generator sha256 now ba5f1aa01c83c407..., at START ba5f1aa01c83c407...: ok
+(c) rows with no trigger whose result changed: none: ok
+(d) test 1's rule at 3-0 / 3-1 (rows 4, 5, 6, 7, 19, 20, 31, 32), both sides: ok
+piece applied in rows: 39
+rows changed: 39 [call, spot, label, draw chances] Curveball, chase down, spot chase down (pro data) -> Curveball, strike, spot down (setup)
+-> v14/job10g/readthrough.json, v14/READTHROUGH_job10g.md

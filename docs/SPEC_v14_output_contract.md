@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 17 (Dec 7, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 18 (Dec 8, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -137,8 +137,9 @@ For pitch *p* (HS kind *t*), intent *i*, count *c*. "Rescale" = divide the six n
      job 1's formula exactly;
    - no history: n = 0, so rho_p = r and rho_h = q;
    - `raw_o = A_o × rho_p,o × rho_h,o`, then rescale.
-3. **Pieces 2 and 4 together** (job 1's `shifted`, exactly): add `beta_2 × x_2` to the log-odds of `ball` and
-   `beta_4 × x_4` to the log-odds of `whiff` (each chance clipped to [1e-12, 1 − 1e-9] first), then **one** rescale.
+3. **Pieces 2, 4 and 6 together** (job 1's `shifted`, exactly): add `beta_2 × x_2` to the log-odds of `ball` and
+   `beta_4 × x_4 + beta_6 × x_6` to the log-odds of `whiff` (piece 6's shift adds to piece 4's when both apply; each
+   chance clipped to [1e-12, 1 − 1e-9] first), then **one** rescale.
    - **Piece 2, what's working today:** `x_2 = logit((s + 4 m_t) / (n + 4)) − logit(m_t)`. s of n = this pitcher's strikes
      / pitches of kind *t* earlier in this game (strike = called, whiff, foul or inplay). m_t = bundle's HS strike rate
      for *t*. n = 0 gives x_2 = 0.
@@ -147,6 +148,10 @@ For pitch *p* (HS kind *t*), intent *i*, count *c*. "Rescale" = divide the six n
      pitch of kind *t* has been thrown yet.
    - **Piece 4, back to the pitch he missed:** x_4 = 1 if this hitter whiffed at a pitch of kind *t* earlier in this game,
      from any of our pitchers; else 0.
+   - **Piece 6, late on the fastball (revision 18; Drew, Dec 7, E1):** x_6 = 1 if the last logged pitch of this at-bat
+     (this at-bat as in step 5) was a fastball (FB, SI or FC) with result `whiff` or `foul`, from any of our pitchers, and
+     this pitch's kind *t* is Curveball, Slider or Change-Up; else 0. It lasts that one pitch. Definition: job 1
+     (`v14/job1/run.py:97-104`); size: job 1's fit of this piece alone on HS 2022 and 2023 together.
 4. **Chase intent (pieces 10 and 11, borrowed):** `strike` changes nothing (the HS base table is HS pitchers mostly trying
    to throw strikes, misses included). For a chase intent, multiply each outcome by the bundle's ratio for (kind *t*,
    intent, count group), then rescale. **A chase pitch is meant to miss the zone (Drew)**: it is judged on the swings and
@@ -340,7 +345,8 @@ It never changes `call`.
 
 ### 4.5 Coach taps (notes only)
 `late_fastball`, `out_front_offspeed` and `crowds_plate` move no number (spec 7a). When set, the result carries a short
-note, for example "Late on the fastball: staying hard is reasonable."
+note, for example "Late on the fastball: staying hard is reasonable." The measured piece 6 (3.2 step 3) reads the game
+log. The `late_fastball` tap still moves no number.
 
 ### 4.6 Locations
 | Kind | Ids | Who can choose it |
@@ -363,7 +369,7 @@ In and away are relative to the hitter, everywhere.
   base:        { "<b>-<s>": { "<kind>": [6] } },           // HS 2022 + 2023: Fastball and other from model A (pooled); Curveball, Slider, Change-Up = the Fastball cell plus that kind's within-pitcher difference (job 10c part 2)
   k:           [6],                                       // pull strength per outcome
   strike_rate: { "<kind>": m_t },
-  pieces:      { p2_ball: beta, p4_whiff: beta },
+  pieces:      { p2_ball: beta, p4_whiff: beta, p6_whiff: beta },   // p6_whiff: job 1's fit of x6 → whiff alone on HS 2022 + 2023 (revision 18); a bundle without it is refused
   grades:      { g_ball: { "<kind>": g }, g_miss: { "<kind>": g }, center: 5.5 },
   chase:       { "<kind>": { "<chase intent>": { "<count group>": [6 ratios] } } },   // borrowed, Single-A
   inplay_adj:  { "<kind>": { "<chase intent>": runs } },                              // borrowed, Single-A
@@ -438,7 +444,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
     rules:  [ { rule: "no_chase_3_0_3_1" | "strike_only_2_0_3_0_3_1", removed: [call] } ],   // only when a rule removed the best call
     coach:  { pitch_around_used, pitch_around_ignored, off_today_used: [name], off_today_ignored,
               shake_off_removed: [name], shake_off_ignored, spot_used },
-    pieces: { working_today: { kind, strikes, pitches }, missed_before: [kind] },
+    pieces: { working_today: { kind, strikes, pitches }, missed_before: [kind], late_fastball: bool },
     game:   { win_chance_now, run_worth: L, decided: bool, hitter_group: { lineup, value, contact, eye }, on_deck_group },
     borrowed: [ "chase", "wild pitch" ],                  // the borrowed parts that touched this call (rev 17: no "spot")
     notes:  [ text ],
@@ -481,6 +487,10 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 8 (revision 18, Drew, Dec 7: E1):** late on the fastball (piece 6) is in the math at the size job 1 measured: the
+  next pitch after a fastball swing-and-miss or foul, same at-bat, off-speed pitches only, on the whiff chance; one
+  number, job 1's fit of the piece alone on HS 2022 and 2023 together. New bundle field `pieces.p6_whiff`, new output
+  field `why.pieces.late_fastball`. No other input, formula or output changes.
 - **Dec 7 (no revision change, Drew):** base refit, job 10c part 2: in `base`, the Curveball, Slider and Change-Up
   cells are the Fastball cell plus the within-pitcher difference (job 10a's season-long method, all six outcomes, every
   count); Fastball and other cells and every other bundle field unchanged ("A1: base table only"). No input, formula or

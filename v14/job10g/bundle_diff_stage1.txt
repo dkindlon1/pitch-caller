@@ -1,0 +1,29 @@
+old C:\dev\pitchiq-data-final/fits/v14/job10g/before/bundle/bundle_v14.json: hash 606eb104a107c26537685bd2e2786e0803fe15e84e72eb773450ed8f2916d778
+new C:\dev\pitchiq-data-final/fits/v14/bundle/bundle_v14.json: hash 60252d8ffe3f52c1ca4488dddff65012d91f031b613b12d942fe12c0f3a952e3
+base           same
+chase          same
+chase_model    same
+code_commit    differs
+count_groups   same
+fit_seasons    same
+grades         same
+groups         same
+hash           differs
+inplay_adj     same
+k              same
+kinds          same
+outcomes       same
+runs           same
+settings       same
+spots          same
+strike_rate    same
+version        same
+win            same
+wp             same
+pieces         (per key)
+  pieces.p2_ball   same  old -0.3752315510018903  new -0.3752315510018903
+  pieces.p4_whiff  same  old 0.2679126647121962  new 0.2679126647121962
+  pieces.p6_whiff  differs  old '<missing>'  new -0.12547720426040193
+  code_commit: old '8d1cb1749ef29e566e4be6f0314546f80102f202'  new '96a922ecd247b7fd2b7ac9cad77d3c0d51935d37'
+  hash: old '606eb104a107c26537685bd2e2786e0803fe15e84e72eb773450ed8f2916d778'  new '60252d8ffe3f52c1ca4488dddff65012d91f031b613b12d942fe12c0f3a952e3'
+ok

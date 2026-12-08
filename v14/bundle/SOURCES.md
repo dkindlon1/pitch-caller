@@ -12,7 +12,7 @@ base table). Choices: `v14/REPORT_job2.md` sections 0, 0b and 0c.
 | `base` | `$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet`, `hs_2023.parquet` via job 1's `load_seasons` / `features` | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | Fastball and other: job 1's `fit_A` (count × type, 5 pseudo-pitches toward the count's mix); Curveball, Slider and Change-Up: the Fastball cell plus that kind's within-pitcher difference per outcome (job 10c part 2: job 10c1's `six`, each pitcher against himself over 2022-23, unknown pitchers left out); type "missing" (43,918 pitches) is in the fit but not the bundle |
 | `k` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043); folds 930,829 / 932,895 | job 1's `fit_k_and_crossfit` (grid 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 100000, two game folds, seed 20261204 + 2022) |
 | `strike_rate` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | job 1's `piece_x` m_t: share of called / whiff / foul / in play per type |
-| `pieces` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | job 1's `fit_beta` on the cross-fitted model B chances, x2 → ball and x4 → whiff, fitted together (as C-all) |
+| `pieces` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | job 1's `fit_beta` on the cross-fitted model B chances, x2 → ball and x4 → whiff fitted together (as C-all); x6 → whiff fitted alone (job 10g) |
 | `grades.g_ball`, `grades.g_miss` | `$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet`, `hs_2023.parquet` | HS 2022 + 2023 | Fastball: 25,644 pitcher-seasons, 1,363,082 pitches; Curveball: 22,468 pitcher-seasons, 286,090 pitches; Slider: 11,816 pitcher-seasons, 91,892 pitches; Change-Up: 14,507 pitcher-seasons, 74,249 pitches; all kinds: 25,739 pitcher-seasons, 1,859,909 pitches | half the square root of the between-pitcher spread of O/E (E-weighted variance of O/E minus the E-weighted mean of 1/E, floored at 0), every pitcher-season with 1+ pitch of the kind (no cutoff, Drew, Dec 5); "other" = all kinds |
 | `grades.center` | contract 3.3 | | | 5.5 |
 | `runs.D` | `$PITCHIQ_DATA/hs/hs.sqlite3` (read-only; joined to `hs_games`, `season IN (2022, 2023)`, parsed, `full_log = 1`): `hs_pitch`, `hs_pa`, `hs_games` | HS 2022 + 2023 | 1,829,739 pitches in 493,248 PAs (by season {'2022': 907689, '2023': 922050}) | runs in the rest of the half from each pitch's state; cells mixed with `Dpa[outs|bases|any]` at 50 PAs |
@@ -46,3 +46,13 @@ season-long method, HS 2022 + 2023, unknown pitchers left out of the within fits
 the file the engine reads. Against the bundles before the refit (1c1d1a16…, bf8e56d9…; backup in
 `$PITCHIQ_DATA/fits/v14/bundle_backup_pre_refit_job10c2/`) only the 36 off-speed base cells, `code_commit` and `hash`
 differ (`v14/job10c2/bundle_diff.txt`). The header line 3 above still names an older hash (da10cea0…); it was left as it is.
+
+## Job 10g (contract revision 18): `pieces.p6_whiff`
+
+`python -m v14.bundle.build` (and `--serial`, same hash) now also fits piece 6, late on the fastball, in `task_b12`:
+job 1's `fit_beta` of x6 → whiff alone on the cross-fitted model B chances of HS 2022 + 2023 together (Drew, Dec 7, E1;
+101,908 rows with x6 = 1: 2022 50,819, 2023 51,089). `p2_ball` and `p4_whiff` still come from their own joint fit. Both
+stages were rebuilt: first-stage bundle hash 60252d8f… (code commit 96a922ec); `python -m v14.bundle.setups` on top of it
+gives bundle hash 6a1727a7… (code commit fa3cc226), the file the engine reads. `p6_whiff` added; every other field
+unchanged (v14/job10g/bundle_diff_stage1.txt, bundle_diff.txt). The final bundle file is still named
+`bundle_v14_job9.json`.

@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>V1.4 engine speed check</h1>
-<p>Bundle eb1b64ac1701&hellip; (hash eb1b64ac1701b500cf26f6cd5e7d1f1a85e2a0cdac4370243edd5fceebab90ec). Runs 200 calls when the page opens; the times appear below.</p>
+<p>Bundle 6a1727a74805&hellip; (hash 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f). Runs 200 calls when the page opens; the times appear below.</p>
 <pre id="out"></pre>
 <script type="application/json" id="bundle">{
  "base": {
@@ -1199,7 +1199,7 @@
   "source": "Single-A low command (inferred)",
   "zone": "called zone, job 4"
  },
- "code_commit": "2409e46760a2c28a8a1b1c86c3c26503275b9db2",
+ "code_commit": "fa3cc226d9da06c2471266319f2f465cbf1ce760",
  "count_groups": {
   "0-0": "first",
   "0-1": "ahead",
@@ -1338,7 +1338,7 @@
    ]
   }
  },
- "hash": "eb1b64ac1701b500cf26f6cd5e7d1f1a85e2a0cdac4370243edd5fceebab90ec",
+ "hash": "6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f",
  "inplay_adj": {
   "Change-Up": {
    "chase_away": -0.01632512497791058,
@@ -1391,7 +1391,8 @@
  ],
  "pieces": {
   "p2_ball": -0.3752315510018903,
-  "p4_whiff": 0.2679126647121962
+  "p4_whiff": 0.2679126647121962,
+  "p6_whiff": -0.12547720426040193
  },
  "profiles": [
   {
@@ -48152,7 +48153,7 @@
 }
 </script>
 <script>
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 17). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 18). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -48169,7 +48170,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10d (contract rev 17)';
+var CODE_VERSION = 'engine_v14 job10g (contract rev 18)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -48352,6 +48353,8 @@ function load_bundle(text) {
   ['setups', 'profiles', 'doors'].forEach(function (k) {
     if (!Array.isArray(obj[k])) fail('bundle refused: it has no ' + k + ' list (contract section 5, revision 14); rebuild it with python -m v14.bundle.setups');
   });
+  // contract 5, revision 18: piece 6's number must be there
+  if (!obj.pieces || typeof obj.pieces.p6_whiff !== 'number' || !isFinite(obj.pieces.p6_whiff)) fail('bundle refused: pieces.p6_whiff missing (job 10g); rebuild it with python -m v14.bundle.build, then python -m v14.bundle.setups');
   var tree = raw_parse(text);
   var got = sha256_ascii(canonical(tree, 'hash'));
   if (got !== obj.hash) fail('bundle refused: its hash does not match its contents (stored ' + obj.hash + ', computed ' + got + ')');
@@ -48559,6 +48562,8 @@ function logit(p) { return Math.log(p / (1 - p)); }
 
 // Piece 2 inputs (this pitcher, this game, by HS kind) with shake-offs, and piece 4 (kinds this hitter missed today).
 // miss_last (rev 17, the missed-pitch brake of 4.2 step 4): the kinds whose latest swing by this hitter today was a miss.
+// late (rev 18, piece 6): the last pitch of this at-bat (the run of log entries at the end with this hitter_id, as in
+// setup_context; any of our pitchers) was a fastball swung through or fouled.
 function piece_inputs(s, b) {
   var arsenalKind = {};
   s.pitcher.arsenal.forEach(function (a) { arsenalKind[a.name] = HS_KIND[a.kind]; });
@@ -48581,7 +48586,11 @@ function piece_inputs(s, b) {
   s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && e.result === 'whiff') missed[HS_KIND[e.kind]] = true; });
   var missLast = {};
   s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && SWING_RESULTS[e.result]) missLast[HS_KIND[e.kind]] = e.result === 'whiff'; });
-  return { today: today, thrown: thrown, missed: missed, miss_last: missLast };
+  var ab = [];
+  for (var i = s.game_log.length - 1; i >= 0 && s.game_log[i].hitter_id === s.hitter.id; i--) ab.unshift(s.game_log[i]);
+  var lastAb = ab.length ? ab[ab.length - 1] : null;
+  var late = !!lastAb && HS_KIND[lastAb.kind] === 'Fastball' && (lastAb.result === 'whiff' || lastAb.result === 'foul');
+  return { today: today, thrown: thrown, missed: missed, miss_last: missLast, late: late };
 }
 
 function grade_start(a, t, b) {                                               // 3.3
@@ -48608,7 +48617,7 @@ function rescale(v) {
   return [v[0] / t, v[1] / t, v[2] / t, v[3] / t, v[4] / t, v[5] / t];
 }
 
-// Steps 1-3 for one arsenal pitch: base, pull toward this pitcher and hitter, pieces 2 and 4. Intent comes later.
+// Steps 1-3 for one arsenal pitch: base, pull toward this pitcher and hitter, pieces 2, 4 and 6. Intent comes later.
 function pitch_chances(a, s, b, groups, pin) {
   var t = HS_KIND[a.kind];
   var cnt = s.count.balls + '-' + s.count.strikes;
@@ -48627,14 +48636,15 @@ function pitch_chances(a, s, b, groups, pin) {
   var m = b.strike_rate[t], L4 = b.settings.today_pseudo;
   var x2 = td.n > 0 ? logit((td.s + L4 * m) / (td.n + L4)) - logit(m) : 0;
   var x4 = pin.missed[t] ? 1 : 0;
+  var x6 = pin.late && (t === 'Curveball' || t === 'Slider' || t === 'Change-Up') ? 1 : 0;
   var Q = pulled.slice();
-  var shifts = [[0, 0 + b.pieces.p2_ball * x2], [3, 0 + b.pieces.p4_whiff * x4]];
+  var shifts = [[0, 0 + b.pieces.p2_ball * x2], [3, 0 + b.pieces.p4_whiff * x4 + b.pieces.p6_whiff * x6]];
   for (var j = 0; j < 2; j++) {
     var oo = shifts[j][0];
     var p = Math.min(Math.max(pulled[oo], CLIP_LO), CLIP_HI);
     Q[oo] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + shifts[j][1])));
   }
-  return { kind: t, base: A.slice(), rho_p: rho_p, rho_h: rho_h, pulled: pulled, x2: x2, x4: x4,
+  return { kind: t, base: A.slice(), rho_p: rho_p, rho_h: rho_h, pulled: pulled, x2: x2, x4: x4, x6: x6,
     today: { strikes: td.s, pitches: td.n }, pre: rescale(Q) };
 }
 
@@ -49412,7 +49422,8 @@ function call_v14(situation, b, seed, coachIn) {
       mixed: pool.length > 1,
       rules: rules,
       coach: lc.info,
-      pieces: { working_today: { kind: pc.kind, strikes: pc.today.strikes, pitches: pc.today.pitches }, missed_before: missed },
+      pieces: { working_today: { kind: pc.kind, strikes: pc.today.strikes, pitches: pc.today.pitches }, missed_before: missed,
+        late_fastball: prep.pin.late },
       game: { win_chance_now: prep.win.now, run_worth: prep.win.L, decided: decided,
         hitter_group: { lineup: prep.groups.lineup, value: prep.groups.value, contact: prep.groups.contact, eye: prep.groups.eye },
         on_deck_group: prep.groups.on_deck },
@@ -49443,7 +49454,7 @@ function explain(situation, b, pitchName, intent, coachIn) {
   return {
     pitch: pitchName, intent: intent, kind: pc.kind,
     chances_base: pc.base, rho_p: pc.rho_p, rho_h: pc.rho_h, chances_pulled: pc.pulled,
-    x2: pc.x2, x4: pc.x4, today: pc.today, chances_pre_intent: pc.pre,
+    x2: pc.x2, x4: pc.x4, x6: pc.x6, today: pc.today, chances_pre_intent: pc.pre,
     chances_intent: intent_chances(pc, intent, prep.cnt, b), chances: P,
     setup: { terms: ex.terms, ratio: ex.ratio, inplay_runs: ex.ip_runs,
       finishes: ex.finishes.map(function (T) { return T.id; }), replay_ok: prep.sctx.replay_ok,

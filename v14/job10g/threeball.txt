@@ -1,0 +1,8 @@
+drawn 27992, game over 3745, dropped 75; kept 3-0 2000, 3-1 2000
+(a) hard rules on 8000 calls: ok
+(b) no trigger, no change: ok
+3-0: 2000 situations; trigger held 83; call changed 0 (pitch 0, intent 0, spot 0); same call but close list or group changed 35
+3-1: 2000 situations; trigger held 91; call changed 2 (pitch 2, intent 0, spot 0); same call but close list or group changed 20
+   CB strike -> FC strike: 1
+   CH strike -> SI strike: 1
+-> v14/job10g/threeball.json, v14/job10g/threeball.md

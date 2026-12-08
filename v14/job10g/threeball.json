@@ -1,0 +1,72 @@
+{
+ "old_engine": {
+  "sha256": "c9d050e1bcd4bdd2673db292aa6338e2c3e5af95b9b1bd8cc51028a3565560a2",
+  "code_version": "engine_v14 job10d (contract rev 17)",
+  "bundle": "eb1b64ac1701b500cf26f6cd5e7d1f1a85e2a0cdac4370243edd5fceebab90ec"
+ },
+ "new_engine": {
+  "sha256": "1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3",
+  "code_version": "engine_v14 job10g (contract rev 18)",
+  "bundle": "6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f"
+ },
+ "p6_whiff": -0.12547720426040193,
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "checks": {
+  "a": true,
+  "b": true
+ },
+ "hard_rule_calls_checked": 8000,
+ "hard_rule_violations": 0,
+ "no_trigger_but_changed": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "trigger": 83,
+   "call_changed": 0,
+   "pitch_changed": 0,
+   "intent_changed": 0,
+   "spot_changed": 0,
+   "same_call_close_or_group_changed": 35,
+   "groups": {}
+  },
+  "3-1": {
+   "n": 2000,
+   "trigger": 91,
+   "call_changed": 2,
+   "pitch_changed": 2,
+   "intent_changed": 0,
+   "spot_changed": 0,
+   "same_call_close_or_group_changed": 20,
+   "groups": {
+    "CB strike -> FC strike": 1,
+    "CH strike -> SI strike": 1
+   }
+  }
+ },
+ "changed": [
+  {
+   "index": 783,
+   "count": "3-1",
+   "trigger": true,
+   "kinds": "FC,SL,SI,CB,CH",
+   "old": "Two-seam (CH) strike",
+   "new": "Splitter (SI) strike",
+   "old_among": "finishes",
+   "new_among": "all"
+  },
+  {
+   "index": 2709,
+   "count": "3-1",
+   "trigger": true,
+   "kinds": "FC,CB",
+   "old": "Changeup (CB) strike",
+   "new": "Slider (FC) strike",
+   "old_among": "missed",
+   "new_among": "all"
+  }
+ ]
+}

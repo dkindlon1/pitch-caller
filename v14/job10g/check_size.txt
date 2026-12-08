@@ -1,0 +1,9 @@
+SEASON ASSERTION: seasons loaded = [2022, 2023]; rows by season = {2022: 923681, 2023: 940043}; assert set(season) == {2022, 2023}: OK
+guard_2026.check_rows: 1863724 rows checked, none from 2026 or later
+HS seasons read: [2022, 2023]; rows 1,863,724
+rows with x6 == 1: all 101,908; 2022: 50,819; 2023: 51,089
+fresh fit beta6 -0.12547720426040193
+bundle p6_whiff -0.12547720426040193 (bundle hash 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f)
+ok
+points at the typical whiff rate (0.10182623607358171): -0.9912802466534407
+job 1, one season each (results.json pieces -> split -> p6): split 1: beta -0.13005979619689878, points -1.0347395473282186; split 2: beta -0.12509557976045216, points -0.9800765838226172

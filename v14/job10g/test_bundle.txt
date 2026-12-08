@@ -1,0 +1,32 @@
+bundle: C:\dev\pc-v14\app\engine_v14_bundle.json (1,013,505 bytes)
+  ok   hash recomputed 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f == stored 6a1727a74805944c8101aea0fee0b159eab0b73bb1c6d5c298ceee4dd86efd2f
+  ok   outcome order ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay']
+  ok   top-level fields exactly contract section 5 (extra [], missing [])
+  ok   version v14-bundle-1
+  ok   code_commit is a commit id (fa3cc226d9da06c2471266319f2f465cbf1ce760)
+  ok   fit_seasons {'hs': [2022, 2023], 'pro': {'level': 'A', 'seasons': [2021, 2022, 2023, 2024, 2025]}, 'wp': {'level': 'MLB', 'seasons': [2021, 2022, 2023, 2024, 2025]}}
+  ok   kinds in contract order
+  ok   count_groups as in the contract
+  ok   base: 12 counts x 5 kinds x 6 chances, each summing to 1
+  ok   k: 6 positive numbers [200.0, 500.0, 200.0, 100.0, 500.0, 100.0]
+  ok   strike_rate: 5 kinds in (0, 1)
+  ok   pieces {'p2_ball': -0.3752315510018903, 'p4_whiff': 0.2679126647121962, 'p6_whiff': -0.12547720426040193}
+  ok   grades: g_ball, g_miss for 5 kinds (>= 0), center 5.5
+  ok   chase: 5 kinds x 3 intents x 5 count groups x 6 ratios >= 0 (hbp is 0 where a band cannot hit the batter)
+  ok   inplay_adj: 5 kinds x 3 intents
+  ok   wp: 5 kinds in [0, 1]
+  ok   chase_model: aims for 3 chase intents [x, z], miss [sx, sz > 0] for 5 kinds, zone and source labels (contract rev 10)
+  ok   runs: D, Dpa, Dinplay
+  ok   runs.D: 1,152 cells (count|outs|bases|lineup group) x 11 chances summing to 1
+  ok   runs.Dpa: 96 cells (outs|bases|group) x 11 chances summing to 1
+  ok   runs.Dinplay: 96 cells (outs|bases|group) x 11 chances summing to 1
+  ok   win: innings 7, extras_runner false, E for innings 1-13 x top/bottom x leads -15..15 in [0, 1]
+  ok   groups: ratio for 4 groups (any = all 1) and six group names ['top', 'bottom', 'top', 'bottom', 'heart', 'bottom']
+  ok   spots: 6 app kinds x 5 count groups x same/opp, each up/down/in/away = [gain, se >= 0]
+  ok   settings as in the contract
+  ok   setups: 436 terms of setups 1-7 and 9 (job 8 Part A), ratios > 0, values, start_share for 1, 2, 3, 4, 7, 9
+  ok   profiles: 198 terms (44 platoon, 88 location, 66 chase), ratios > 0
+  ok   doors: front and back, opposite side, five counts
+SEASON ASSERTION (bundle test hs_pa ids): seasons = [2022, 2023]; rows by season = {2022: 253801, 2023: 256653}; guard_2026.check_rows: 510454 rows, none 2026+: OK
+  ok   no player id in the bundle (checked 75,913 HS and Single-A ids against every key, string and integer)
+0 failures

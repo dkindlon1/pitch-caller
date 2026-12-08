@@ -8,6 +8,7 @@
 //   shapes don't point one way; tests 35-38.
 // Job 10d: contract revision 17: a setup start needs the call's own aim to fit; one label sentence; the missed-pitch brake;
 //   the starting weight, location hint and pro spot table are cut; tests 11, 22, 30, 37 follow; 25a is replaced by 43; tests 39-45.
+// Job 10g: contract revision 18: piece 6 (late on the fastball); test 8 logs the late fastball; tests 46-52.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -506,6 +507,7 @@ test("8 chances match job 1's own code (fixtures from v14/bundle/fixtures_job3.p
     s.hitter.opp_grades = { contact: c.contact == null ? null : c.contact, power: null, eye: c.eye == null ? null : c.eye };
     for (let j = 0; j < c.today_pitches; j++) s.game_log.push(logEntry('p1', 'h-other', 'P', c.app_kind, j < c.today_strikes ? 'called' : 'ball'));
     if (c.missed_before) s.game_log.push(logEntry('p-other', 'h1', 'Q', c.app_kind, 'whiff'));
+    if (c.late_offspeed) s.game_log.push(logEntry('p-other', 'h1', 'Q', 'FB', 'foul'));   // job 10g: piece 6 (the at-bat's last pitch)
     const x = E.explain(s, B, 'P', 'strike');
     const d = maxDiff(x.chances_pre_intent, c.expect);
     worst[c.set] = Math.max(worst[c.set], d);
@@ -2078,6 +2080,220 @@ test('45 the reason line says "finishes a setup" and "starts a setup"', () => {
   assert(!fs.readFileSync(ENGINE_PATH, 'utf8').includes('finishs'), 'the engine file still contains "finishs"');
   const said = (re) => cases.filter((l) => re.test(l)).length;
   return `fixed cases read "${FIN_LINE}" and "${STA_LINE}"; ${cases.length} reason lines clean (${said(/this one finishes a setup/)} say finishes, ${said(/this one starts a setup/)} say starts)`;
+});
+
+// ================================================================================================== job 10g (contract rev 18)
+// Piece 6, late on the fastball (Drew, Dec 7, E1): the next pitch after a fastball swing-and-miss or foul, same at-bat,
+// off-speed pitches only, on the whiff chance, at job 1's size (bundle pieces.p6_whiff).
+function shiftByHand3(P, x2, x4, x6) {
+  const Q = P.slice();
+  const b2 = B.pieces.p2_ball, b4 = B.pieces.p4_whiff, b6 = B.pieces.p6_whiff;
+  for (const [o, d] of [[0, b2 * x2], [3, b4 * x4 + b6 * x6]]) {
+    const p = Math.min(Math.max(P[o], 1e-12), 1 - 1e-9);
+    Q[o] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + d)));
+  }
+  const t = Q.reduce((a, b) => a + b, 0);
+  return Q.map((q) => q / t);
+}
+const ARS10G = [['Fastball', 'FB'], ['Sinker', 'SI'], ['Cutter', 'FC'], ['Slider', 'SL'], ['Curveball', 'CB'], ['Changeup', 'CH']];
+function sit10g(log, count) {
+  const s = sit({ game_log: log, count: count || { balls: 0, strikes: 0 } });
+  s.pitcher.arsenal = ARS10G.map(([name, kind]) => ({ name, kind, shape: null, velo: null, strike_grade: null, confidence_grade: null }));
+  return s;
+}
+const OFF10G = ['Slider', 'Curveball', 'Changeup'], FAST10G = ['Fastball', 'Sinker', 'Cutter'];
+// test 46's cases: the pitch before (fastball, sinker or cutter; whiff or foul), by p1 or p2, alone or after a ball and a called strike
+function cases46() {
+  const out = [];
+  for (const [nm, k] of [['Fastball', 'FB'], ['Sinker', 'SI'], ['Cutter', 'FC']]) for (const res of ['whiff', 'foul']) for (const pid of ['p1', 'p2']) for (const earlier of [false, true]) {
+    const log = earlier ? [logEntry(pid, 'h1', 'Slider', 'SL', 'ball'), logEntry(pid, 'h1', 'Changeup', 'CH', 'called')] : [];
+    log.push(logEntry(pid, 'h1', pid === 'p1' ? nm : 'Heater', k, res));
+    const count = earlier ? { balls: 1, strikes: 2 } : { balls: 0, strikes: 1 };
+    out.push({ what: `${k} ${res} by ${pid}${earlier ? ' after a ball and a called strike' : ''}`, s: sit10g(log, count) });
+  }
+  return out;
+}
+const CASE46_FIRST = () => sit10g([logEntry('p1', 'h1', 'Fastball', 'FB', 'whiff')], { balls: 0, strikes: 1 });
+
+// 46 ------------------------------------------------------------------------------------------------
+test('46 piece 6 applies on the next pitch after a fastball swing-and-miss or foul, same at-bat', () => {
+  const cs = cases46();
+  for (const c of cs) {
+    for (const nm of OFF10G) {
+      const x = E.explain(c.s, B, nm, 'strike');
+      assert(x.x6 === 1, `${c.what}: ${nm} x6 = ${x.x6}`);
+      assert(maxDiff(x.chances_pre_intent, shiftByHand3(x.chances_pulled, x.x2, x.x4, 1)) < 1e-15, `${c.what}: ${nm} chances differ from the hand formula`);
+    }
+    for (const nm of FAST10G) {
+      const x = E.explain(c.s, B, nm, 'strike');
+      assert(x.x6 === 0, `${c.what}: ${nm} x6 = ${x.x6}`);
+      assert(maxDiff(x.chances_pre_intent, shiftByHand3(x.chances_pulled, x.x2, x.x4, 0)) < 1e-15, `${c.what}: ${nm} chances differ from the hand formula`);
+    }
+    const r = E.call_v14(c.s, B, 20261205, noCoach());
+    assert(r.why.pieces.late_fastball === true, `${c.what}: why.pieces.late_fastball ${r.why.pieces.late_fastball}`);
+  }
+  return `${cs.length} cases (FB / SI / FC before; whiff / foul; p1 / p2; alone / after a ball and a called strike): x6 = 1 on SL, CB, CH and 0 on FB, SI, FC; hand formula within 1e-15; late_fastball true`;
+});
+
+// 47 ------------------------------------------------------------------------------------------------
+test('47 piece 6 applies at no other time', () => {
+  const P = (pid, hid, nm, k, res) => logEntry(pid, hid, nm, k, res);
+  const cs = [
+    ['empty log', []],
+    ['fastball called', [P('p1', 'h1', 'Fastball', 'FB', 'called')]],
+    ['fastball ball', [P('p1', 'h1', 'Fastball', 'FB', 'ball')]],
+    ['fastball in play', [P('p1', 'h1', 'Fastball', 'FB', 'inplay')]],
+    ['slider whiff', [P('p1', 'h1', 'Slider', 'SL', 'whiff')]],
+    ['curveball foul', [P('p1', 'h1', 'Curveball', 'CB', 'foul')]],
+    ['changeup whiff', [P('p1', 'h1', 'Changeup', 'CH', 'whiff')]],
+    ['two pitches later', [P('p1', 'h1', 'Fastball', 'FB', 'whiff'), P('p1', 'h1', 'Curveball', 'CB', 'ball')]],
+    ['the next at-bat', [P('p1', 'h1', 'Fastball', 'FB', 'foul'), P('p1', 'h2', 'Slider', 'SL', 'ball'), P('p1', 'h2', 'Fastball', 'FB', 'called'), P('p1', 'h2', 'Changeup', 'CH', 'inplay')]],
+    ['another hitter', [P('p1', 'h2', 'Fastball', 'FB', 'whiff')]],
+  ];
+  for (const [what, log] of cs) {
+    const s = sit10g(log);
+    for (const [nm] of ARS10G) {
+      const x = E.explain(s, B, nm, 'strike');
+      assert(x.x6 === 0, `${what}: ${nm} x6 = ${x.x6}`);
+      assert(maxDiff(x.chances_pre_intent, shiftByHand(x.chances_pulled, x.x2, x.x4)) < 1e-15, `${what}: ${nm} chances differ from the two-piece formula`);
+    }
+    const r = E.call_v14(s, B, 20261205, noCoach());
+    assert(r.why.pieces.late_fastball === false, `${what}: why.pieces.late_fastball ${r.why.pieces.late_fastball}`);
+  }
+  return `${cs.length} cases: ${cs.map((c) => c[0]).join('; ')}`;
+});
+
+// 48 ------------------------------------------------------------------------------------------------
+test('48 piece 6 with the missed-pitch piece on the same pitch: the two whiff shifts add before the one rescale', () => {
+  const s = sit10g([logEntry('p1', 'h1', 'Slider', 'SL', 'whiff'), logEntry('p1', 'h1', 'Fastball', 'FB', 'foul')], { balls: 0, strikes: 2 });
+  let x = E.explain(s, B, 'Slider', 'strike');
+  assert(x.x4 === 1 && x.x6 === 1, `slider x4 ${x.x4}, x6 ${x.x6}`);
+  assert(maxDiff(x.chances_pre_intent, shiftByHand3(x.chances_pulled, x.x2, 1, 1)) < 1e-15, 'slider: chances differ from the hand formula with both shifts');
+  x = E.explain(s, B, 'Curveball', 'strike');
+  assert(x.x4 === 0 && x.x6 === 1, `curveball x4 ${x.x4}, x6 ${x.x6}`);
+  x = E.explain(s, B, 'Fastball', 'strike');
+  assert(x.x6 === 0, `fastball x6 ${x.x6}`);
+  const Z = E.load_bundle(fixtureBundle((o) => { o.pieces.p6_whiff = 0; }));
+  const show = (r) => `${r.call.pitch} ${r.call.intent}, group ${r.draw.among}, label ${JSON.stringify(r.why.setup.line)}`;
+  report(`48 REPORT slider whiff then fastball foul, 0-2: real bundle: ${show(E.call_v14(s, B, 20261205, noCoach()))}; p6_whiff = 0: ${show(E.call_v14(s, Z, 20261205, noCoach()))}`);
+  return 'slider x4 = 1 and x6 = 1 (hand formula within 1e-15); curveball x4 = 0, x6 = 1; fastball x6 = 0';
+});
+
+// 49 ------------------------------------------------------------------------------------------------
+test("49 piece 6's size is the bundle's number, and only the bundle's", () => {
+  const s = CASE46_FIRST();
+  const size = (b) => {
+    const x = E.explain(s, b, 'Slider', 'strike');
+    assert(x.x2 === 0 && x.x4 === 0 && x.x6 === 1, `slider x2 ${x.x2}, x4 ${x.x4}, x6 ${x.x6}`);
+    const T = x.chances_pulled[0] / x.chances_pre_intent[0];
+    for (const o of [0, 1, 2, 4, 5]) assert(Math.abs(x.chances_pre_intent[o] * T - x.chances_pulled[o]) < 1e-15, `outcome ${o}: not only rescaled`);
+    return logit(x.chances_pre_intent[3] * T) - logit(x.chances_pulled[3]);
+  };
+  const d1 = size(B);
+  assert(Math.abs(d1 - B.pieces.p6_whiff) < 1e-12, `shift ${d1} != bundle ${B.pieces.p6_whiff}`);
+  const D = E.load_bundle(fixtureBundle((o) => { o.pieces.p6_whiff *= 2; }));
+  const d2 = size(D);
+  assert(Math.abs(d2 - 2 * B.pieces.p6_whiff) < 1e-12, `doubled bundle: shift ${d2} != ${2 * B.pieces.p6_whiff}`);
+  for (const [what, edit] of [['removed', (o) => { delete o.pieces.p6_whiff; }], ['a string', (o) => { o.pieces.p6_whiff = String(o.pieces.p6_whiff); }]]) {
+    let err = null;
+    try { E.load_bundle(fixtureBundle(edit)); } catch (e) { err = e; }
+    assert(err && /p6_whiff/.test(err.message), `bundle with p6_whiff ${what}: ${err ? 'error without p6_whiff: ' + err.message : 'not refused'}`);
+  }
+  return `shift on the whiff log-odds ${d1} = bundle ${B.pieces.p6_whiff} (within 1e-12); doubled bundle gives ${d2}; removed or string refused`;
+});
+
+// 50 ------------------------------------------------------------------------------------------------
+test('50 piece 6 adds no words, and the late-on-the-fastball tap still moves nothing', () => {
+  const LATE = /late on the fastball/i;
+  for (const c of cases46()) {
+    const r = E.call_v14(c.s, B, 20261205, noCoach());
+    assert(!LATE.test(String(r.why.line)) && !LATE.test(String(r.why.setup.line)) && !r.why.notes.some((n) => LATE.test(n)), `${c.what}: words about late on the fastball`);
+  }
+  const TAPNOTE = 'Late on the fastball: staying hard is reasonable.';
+  const cs = [{ s: CASE46_FIRST(), coach: noCoach(), seed: 20261205 }];
+  const r = rngFrom(20261214);
+  while (cs.length < 201) { const x = gen38(r); if (x) cs.push(x); }
+  for (const [i, c] of cs.entries()) {
+    const on = clone(c.s), off = clone(c.s);
+    on.hitter.taps = Object.assign({}, on.hitter.taps, { late_fastball: true });
+    off.hitter.taps = Object.assign({}, off.hitter.taps, { late_fastball: false });
+    const a = E.call_v14(on, B, c.seed, c.coach), b = E.call_v14(off, B, c.seed, c.coach);
+    for (const k of ['values', 'draw', 'call']) assert(JSON.stringify(a[k]) === JSON.stringify(b[k]), `the tap changed ${k} (case ${i})`);
+    assert(a.why.pieces.late_fastball === b.why.pieces.late_fastball, `the tap changed why.pieces.late_fastball (case ${i})`);
+    assert(a.why.notes.filter((n) => n === TAPNOTE).length === 1 && !b.why.notes.includes(TAPNOTE), `tap note (case ${i})`);
+    const a2 = clone(a); a2.why.notes = a2.why.notes.filter((n) => n !== TAPNOTE);
+    assert(JSON.stringify(a2) === JSON.stringify(b), `the tap changed more than its note (case ${i})`);
+  }
+  return `${cases46().length} cases with the piece on: no words about it; tap on against off in ${cs.length} situations: only the tap's note differs`;
+});
+
+// 51 ------------------------------------------------------------------------------------------------
+test('51 with p6_whiff = 0, piece 6 is gone', () => {
+  const Z = E.load_bundle(fixtureBundle((o) => { o.pieces.p6_whiff = 0; }));
+  const noHash = (res) => JSON.stringify(Object.assign({}, res, { bundle_hash: null }));
+  const r = rngFrom(20261209);
+  let n = 0, pitches = 0, late = 0, lateChanged = 0;
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    n++;
+    for (const a of x.s.pitcher.arsenal) {
+      const e = E.explain(x.s, Z, a.name, 'strike', x.coach);
+      assert(maxDiff(e.chances_pre_intent, shiftByHand(e.chances_pulled, e.x2, e.x4)) < 1e-15, `p6_whiff = 0: ${a.name} differs from the two-piece formula (case ${i})`);
+      pitches++;
+    }
+    const real = E.call_v14(x.s, B, x.seed, x.coach), zero = E.call_v14(x.s, Z, x.seed, x.coach);
+    if (real.why.pieces.late_fastball) {
+      late++;
+      if (real.call.pitch !== zero.call.pitch || real.call.intent !== zero.call.intent) lateChanged++;
+    } else assert(noHash(real) === noHash(zero), `no trigger, yet the real bundle and p6_whiff = 0 differ (case ${i})`);
+  }
+  report(`51 REPORT ${n} situations: the trigger held in ${late}; in ${lateChanged} of those the call (pitch or intent) differs between the real bundle and p6_whiff = 0`);
+  return `${n} situations, ${pitches} arsenal pitches: two-piece formula within 1e-15 at p6_whiff = 0; no trigger -> same result`;
+});
+
+// 52 ------------------------------------------------------------------------------------------------
+// Pins job 10g to the engine before it. A later job that changes calls on purpose retires this test, with that reason.
+test('52 with p6_whiff = 0, the engine is the engine before job 10g exactly', () => {
+  const START = '8d0f40f966f94689712e5a4c78a263da58dda7bf';
+  const show = (f) => {
+    const g = spawnSync('git', ['show', `${START}:${f}`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert(g.status === 0, `git show ${START.slice(0, 8)}:${f} failed: ${g.stderr}`);
+    return g.stdout;
+  };
+  const oldSrc = show('app/engine_v14.js'), oldBText = show('app/engine_v14_bundle.json');
+  const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+  assert(sha(oldSrc) === 'c9d050e1bcd4bdd2673db292aa6338e2c3e5af95b9b1bd8cc51028a3565560a2', `old engine sha256 ${sha(oldSrc)}`);
+  assert(sha(oldBText) === '58632a42fddd2358d6e1510cb45d30a5378533bdefe4e456b4e69e27e0e8d44f', `old bundle sha256 ${sha(oldBText)}`);
+  const mod = { exports: {} };
+  new Function('module', 'exports', oldSrc)(mod, mod.exports);
+  const Eold = mod.exports, Bold = Eold.load_bundle(oldBText);
+  const Z = E.load_bundle(fixtureBundle((o) => { o.pieces.p6_whiff = 0; }));
+  const strip = (res) => { const o = clone(res); delete o.bundle_hash; delete o.code_version; if (o.why && o.why.pieces) delete o.why.pieces.late_fastball; return JSON.stringify(o); };
+  const stripX = (e) => { const o = clone(e); delete o.x6; return JSON.stringify(o); };
+  const one = (s, coach, seed, i, set) => {
+    const a = E.call_v14(clone(s), Z, seed, clone(coach)), b = Eold.call_v14(clone(s), Bold, seed, clone(coach));
+    assert(strip(a) === strip(b), `${set} case ${i}: the new engine at p6_whiff = 0 differs from the old engine`);
+    const ea = E.explain(clone(s), Z, a.call.pitch, a.call.intent, clone(coach)), eb = Eold.explain(clone(s), Bold, b.call.pitch, b.call.intent, clone(coach));
+    assert(stripX(ea) === stripX(eb), `${set} case ${i}: explain differs from the old engine`);
+  };
+  let n1 = 0, n2 = 0;
+  let r = rngFrom(20261205);                                       // test 1's 20,000 random situations
+  for (let i = 0; i < 20000; i++) {
+    const { s, coach, seed } = randomSituation(r);
+    if (gameOver(s)) continue;
+    if (coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(cnt(s)) && !(coach.pitch_around && !s.bases.first)) continue;
+    one(s, coach, seed, i, 'test 1');
+    n1++;
+  }
+  r = rngFrom(20261209);                                           // test 51's 20,000 gen38 draws
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    one(x.s, x.coach, x.seed, i, 'gen38');
+    n2++;
+  }
+  return `${n1} test-1 situations and ${n2} gen38 situations: same result as the engine at ${START.slice(0, 8)} on its bundle (bundle_hash, code_version, late_fastball taken out); explain of the call the same without x6`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
