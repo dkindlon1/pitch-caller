@@ -151,7 +151,9 @@ For pitch *p* (HS kind *t*), intent *i*, count *c*. "Rescale" = divide the six n
    - **Piece 6, late on the fastball (revision 18; Drew, Dec 7, E1):** x_6 = 1 if the last logged pitch of this at-bat
      (this at-bat as in step 5) was a fastball (FB, SI or FC) with result `whiff` or `foul`, from any of our pitchers, and
      this pitch's kind *t* is Curveball, Slider or Change-Up; else 0. It lasts that one pitch. Definition: job 1
-     (`v14/job1/run.py:97-104`); size: job 1's fit of this piece alone on HS 2022 and 2023 together.
+     (`v14/job1/run.py:97-104`); size: job 1's fit of this piece alone on HS 2022 and 2023 together. Drew, Dec 8,
+     ruling 4: "Off-speed after a fastball whiff or foul: keep the measured effect (about -1 point on the off-speed whiff
+     chance) in at its measured size."
 4. **Chase intent (pieces 10 and 11, borrowed):** `strike` changes nothing (the HS base table is HS pitchers mostly trying
    to throw strikes, misses included). For a chase intent, multiply each outcome by the bundle's ratio for (kind *t*,
    intent, count group), then rescale. **A chase pitch is meant to miss the zone (Drew)**: it is judged on the swings and
@@ -283,7 +285,10 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
    - **The pool (revision 16, Drew, Dec 7).** The draw is made only among the first of these groups that is not empty:
      (1) close calls that finish a setup **not used** against him; (2) close calls that **go back to a pitch he missed, while his
      latest swing at that HS kind was a miss** (revision 17, Drew): among this hitter's pitches of the call's HS kind this
-     game (any pitcher) that he swung at (whiff, foul or in play), the last one was a whiff. Piece 4 itself (3.2 step 3)
+     game (any pitcher) that he swung at (whiff, foul or in play), the last one was a whiff. (Drew, Dec 8, ruling 3, **not
+     built**: the brake is to treat four-seam, cutter, and two-seam with sinker as three separate pitches and re-measure
+     the effect under that split; round 3 job E2 stopped because the HS data has one fastball kind. Until it is built,
+     the brake reads the HS kind as written here.) Piece 4 itself (3.2 step 3)
      is unchanged; (3) close calls that start a setup not used against him; (4) otherwise all close calls. When group 2
      decides, the label is "Back to the pitch he missed earlier." unless a door or a finishes sentence comes first (6.1a),
      and the reason line says the draw was made among the close calls that go back to the pitch he missed. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels. Contrast and validity
@@ -421,7 +426,8 @@ One spread per number over all tag pairs with pitches: with pitch-count weights 
 the fit's ±5 wall (`at_bound`) and a missing in-play estimate are left out of the spread and set to 0. The 103 tag
 pairs whose kinds have no setup 6 kind pair (fastball to fastball, fastball to changeup; setups 5 and 3 cover those
 kinds) are pooled the same way, inside the same spread. The pooled numbers then go through the count pull above;
-`value_stored*` stays job 8's. Only these rows' `ratio`, `inplay_runs` and `value_pulled*` change.
+`value_stored*` stays job 8's. Only these rows' `ratio`, `inplay_runs` and `value_pulled*` change. Drew, Dec 8, ruling 2:
+"Job D: accepted as is, including row 36's back-door cutter."
 
 **In the bundle, not read by the engine since revision 17 (Drew, Dec 7: "'Cut' means the engine stops reading it; the
 bundle keeps the fields"):** `spots`, `settings.spot_margin_runs`, `settings.spot_min_se`, `settings.setup_start_runs`,
@@ -498,6 +504,9 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 8 (no revision change, Drew, Dec 8: rulings 2, 3, 4):** wording only. Ruling 2 (tag pooling accepted) and ruling 4
+  (piece 6 kept at its measured size) noted where they apply; ruling 3 (the brake's fastball split) noted in 4.2 step 4 as
+  ruled and not built. No input, formula the engine runs, or output changes.
 - **Dec 8 (no revision change, Drew, Dec 7: D1-D5):** setup 6 tag pairs pooled toward their kind pair by the measured spread (job
   10f); only those rows' `ratio`, `inplay_runs` and `value_pulled*` change. No input, formula the engine runs, or output
   changes.

@@ -15,3 +15,13 @@ re-run of job C's scripts (three versions), then stop. Job F closed by Drew. G n
 | - | G | Blind set and app hookup | NOT STARTED - needs Drew | - | - |
 
 Step values: RE-CHECK DRAFT, CHECK, BUILD, REVIEW (n clean in a row), FIX.
+
+# Round 3 (started 2026-12-08, on Drew's rulings of Dec 8)
+
+Order: C2, B, E2; one change per job; each job done only after two clean reviews in a row. G stays parked.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | C2 | Engine: starting a setup never overrides a better pitch (ruling 1; contract rev 19) | STARTED | BUILD | - |
+| 2 | B | Job 10d: finish under ruling 1; re-check its nine call-changing readings | WAITING (C2) | - | - |
+| 3 | E2 | The brake's fastball split (ruling 3) | WAITING | - | - |

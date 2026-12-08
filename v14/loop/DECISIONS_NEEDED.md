@@ -333,7 +333,7 @@ and the better-valued fastball strike is left out of the draw (app/engine_v14.js
 - Round 2 step 5, version (c) ("starting a setup only labels the call") measures exactly this side by side; the
   filter question will be parked for you with those numbers.
 
-### B4. Update from review 2 (job 10d): it is a general pattern for any pitcher with no changeup, and it goes against "how a great pitching coach thinks", so it is shown to you as a question
+### B4. [CLOSED - settled by Dec 8 ruling 1] Update from review 2 (job 10d): it is a general pattern for any pitcher with no changeup, and it goes against "how a great pitching coach thinks", so it is shown to you as a question
 Review 2's grid (blank grades, no tags, no coach choices, at-bat log of plain fastballs matching the count): after
 job 10d, an untagged fastball strike with no spot starts nothing unless a changeup is in the arsenal (setup 3). The
 fastball chase-up always starts setup 1. So for a fastball + slider or fastball + curveball pitcher, whenever the
@@ -391,7 +391,7 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
 
 ## Step 5 (job 10e2) - DONE at ed4a0cfd; the filter question is PARKED for you (it also settles B4)
 
-### C2. [OPEN - blocks job B (10d) and any engine job on the filter] Which should setups do in the draw among close calls?
+### C2. [CLOSED - ruled Dec 8, ruling 1 (RULINGS.md); built in round 3 as job C2] Which should setups do in the draw among close calls?
 - **(a) Keep the filter** (finishing a setup, then going back to a missed pitch, then starting a setup narrow the
   draw). Ruling C1 as it stands; changes nothing now. B4's pattern stays: with a fastball and a slider (or curveball)
   and no changeup, the fastball chase-up is the whole pool while a better fastball strike is close in 484 (FB+SL) /

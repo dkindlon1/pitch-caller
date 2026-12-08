@@ -38,3 +38,19 @@
   on the next pitch).
 - F1: 2.1a as written. F2: words only, for the app hookup. No hitter-grades job now; mark job F closed.
 - C1: the filter stays for now.
+
+## Drew's rulings, Dec 8
+
+1. C2, the filter question: starting a setup never overrides a better pitch. When pitches are too close to tell apart, the engine should start the setup, and the call gets the setup label. Finishing a setup is unchanged. Use the engine's existing "too close to tell apart" test; don't add a new cutoff to define "close". This also settles B4: a fastball chase-up should never be called over a better fastball strike just to start a setup.
+
+2. Job D: accepted as is, including row 36's back-door cutter.
+
+3. Late on the fastball: the brake must treat these as three separate pitches:
+   - four-seam
+   - cutter
+   - two-seam and sinker, which count as one pitch
+   Being late on one of these doesn't count as being late on another. Wherever the brake asks "was it the same fastball?", use this split. Re-measure the effect under the split. If one pitch has too little data, pull it toward the pooled value with the engine's existing method; don't add a cutoff or a floor. If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't merge them.
+
+4. Off-speed after a fastball whiff or foul: keep the measured effect (about -1 point on the off-speed whiff chance) in at its measured size.
+
+5. G stays parked. Don't start it.

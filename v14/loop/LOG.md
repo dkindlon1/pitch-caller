@@ -103,3 +103,12 @@
 - 2026-12-08 step 5 (C2): REVIEW 1 and 2 (fresh, at ed4a0cfd): both BLOCKERS none. Both recomputed table D, section G, scout, fastball share and pool from the 108 part files: all equal; b4grid and readthrough re-run equal. Minors to OPEN_MINORS.
 - 2026-12-08 step 5 (C2): DONE (4784a313, 2e0fbcad, 5edfc3ca, report ed4a0cfd). Planned PARK written: DECISIONS_NEEDED C2 (filter question with columns a/b/c; also settles B4).
 - 2026-12-08 SUMMARY.md written for round 2 (drafted by a fresh subagent from the loop files; its tool refused the file; saved by the loop manager with two small edits). Round 2 complete: A, E, D, step 5 DONE; B and C2 PARKED for Drew; G not started. Worktrees rev5/rev6 removed.
+
+# Round 3 (Dec 8)
+
+## Decided by the loop
+(Each line: job, what was open, what was chosen, why. **Flagged** = it changes calls.)
+
+## Steps
+- 2026-12-08 round 3 start: Drew's rulings of Dec 8 written word for word into RULINGS.md and SUMMARY.md ("Drew's rulings, Dec 8"); C2 and B4 marked closed in DECISIONS_NEEDED.md; contract notes for rulings 2, 3 (ruled, not built) and 4, no revision change (ruling 1 goes into the contract with job C2). Guard run: 0 failures; branch even with origin at c40d644a.
+- 2026-12-08 E2 step 0 (loop manager, before any build): the HS files the pieces are fitted on (fits/v14/cache/hs_2022.parquet, hs_2023.parquet, column `kind`) hold codes 0-4 and -1 only (Fastball, Curveball, Slider, Change-Up, other, unknown); hs/reports/pitch_types.csv lists one "Fastball" type. So the HS data cannot tell four-seam from cutter. Ruling 3 says to stop and report in that case; E2 will be written up as a stop report after C2 and B (no engine or bundle change).
