@@ -10,8 +10,9 @@ against `27163f78` (job 10d on the branch, contract revision 17, parked on B4 on
 
 **Branch:** `feat/v14-partner`. Worktree: `C:/dev/pc-v14`. `git pull --rebase origin feat/v14-partner` first. Run
 `git rev-parse HEAD` and call that commit `START`; give it in the report's first lines. Code lines below are from
-`27163f78`. Commits after it that touch only `docs/`, `v14/loop/` or job 10c part 2's report files do not move them; if
-any file whose hash step 0 checks has changed, PARK. Set `PITCHIQ_DATA=C:\dev\pitchiq-data-final` in every shell. Run
+`27163f78`. Commits after it that touch only `docs/`, `v14/loop/` or job 10c part 2's report files do not move them
+(`3fe7d0bf`, job 10c part 2's report, also added `v14/job10c2/allcounts.js` and `allcounts.txt`; this job does not read
+or run them); if any file whose hash step 0 checks has changed, PARK. Set `PITCHIQ_DATA=C:\dev\pitchiq-data-final` in every shell. Run
 every command from `C:/dev/pc-v14` (Git Bash syntax).
 
 You know nothing about this project yet. Read these first, in this order:
@@ -24,7 +25,7 @@ You know nothing about this project yet. Read these first, in this order:
    the draft: the engine you change is job 10d's; the bundle you rebuild is job 10c part 2's).
 5. `docs/SPEC_v14_output_contract.md` (the contract, revision 17): status line 3; 2.1; 3.1; 3.2 steps 3 (lines
    140-149) and 5 (the "This at-bat" bullet, line 166); 4.5 (lines 341-343); section 5 (the `pieces` line 366 and the
-   refit paragraph 414-417); section 6 (the `why.pieces` line 441); the change log (line 483 on).
+   refit paragraph 414-418); section 6 (the `why.pieces` line 441); the change log (line 483 on).
 6. `v14/bundle/build.py` lines 1-8, 28-29, 52-53, 87-110, 856-861, 878-912, 941-950, 962-1009;
    `v14/bundle/setups.py` lines 1-15, 26-31, 119-131, 195-219; `v14/bundle/test_bundle.py` lines 121-122;
    `v14/bundle/fixtures_job3.py` (all); `v14/bundle/sources.py` line 37; `v14/bundle/SOURCES.md` (all).
@@ -89,7 +90,7 @@ piece 4 (back to the pitch he missed, on the whiff chance).
 - The bundle's first stage, `python -m v14.bundle.build`, runs job 1's own code on HS 2022 and 2023 together
   (`task_b12`, `v14/bundle/build.py:88-110`) and stores `pieces: { p2_ball, p4_whiff }` (`:899`). Since job 10c part 2
   it also builds the refit base table there (`:91`, `refit_table`), but pieces are fitted on job 1's pooled model B
-  (`:92`, `fit_k_and_crossfit`), as Drew's A1 keeps them ("base table only"; contract section 5, lines 414-417).
+  (`:92`, `fit_k_and_crossfit`), as Drew's A1 keeps them ("base table only"; contract section 5, lines 414-418).
 - A second stage, `python -m v14.bundle.setups`, adds the setups on top (it checks the first stage's hash,
   `v14/bundle/setups.py:29`, `:125`) and writes `app/engine_v14_bundle.json`.
 - The engine reads the game log in `piece_inputs` (`app/engine_v14.js:408-431`) and applies both shifts in
@@ -145,7 +146,7 @@ pp6 = float(J.typical_pp(beta6[0], 1.0, float((y == J.WHIFF).mean())))
 - `JOB1` (`build.py:52-53`) gains `beta6={1: -0.130, 2: -0.125}` with the comment "REPORT_job1.md, piece 6 alone".
   The build's existing stop rule (`stop_rule_b2`, `build.py:941-950`: same sign as job 1 in each season, and not
   different from it by more than half) is applied to `p6_whiff` against those two numbers, with the same two tests and
-  no other (`main`, `:978` passes it the new number too). It catches a broken fit; it is not a bar on the piece. If it
+  no other (`main`, `:977` passes it the new number too). It catches a broken fit; it is not a bar on the piece. If it
   stops the build, PARK.
 - `main` prints the new number next to the other two (`build.py:1004`).
 - **No other change to `build.py`.** The parallel build still copies the first-stage bundle to
@@ -155,7 +156,8 @@ pp6 = float(J.typical_pp(beta6[0], 1.0, float((y == J.WHIFF).mean())))
 
 The first stage is rebuilt, so its hash changes. In `v14/bundle/setups.py`: line 29 `BASE_HASH` (today
 `606eb104…d778`) becomes the new first-stage hash; the docstring (lines 14-15) and the assert message (line 125) say
-"job 10g first-stage bundle" instead of "job 10c part 2 first-stage bundle". Nothing else in `setups.py` changes.
+"job 10g first-stage bundle" instead of "job 10c part 2 first-stage bundle", and the docstring's hash on line 14
+("hash 606eb104...") becomes the new first-stage hash's first 8 characters too. Nothing else in `setups.py` changes.
 `python -m v14.bundle.setups` then writes the final bundle.
 
 Also changed, each because the new field requires it:
@@ -271,7 +273,9 @@ Stop and return **"PARK: <the question in one plain sentence>"** when:
   option closest to the existing code and contract and list it under "Decided by the loop");
 - a starting hash in step 0 is not the one given there (another job landed; this prompt was checked against
   `27163f78`);
-- a pass rule fails and the cause is not a plain bug in your own new code;
+- a pass rule fails. The only fix you may make without parking is to your own checking script (`bundle_diff.py`,
+  `check_size.py`, `compare.js`, `threeball.js`); never change a pass rule, the bundle or the engine to make one pass;
+  list the fix in the report;
 - the rebuilt first stage differs from the old one in any field other than the three named (the data or a library
   changed since Dec 8: not yours to settle);
 - the stop rule stops the build, or `p6_whiff` comes out zero or positive (that would go against Drew's E1 ruling);
@@ -309,6 +313,10 @@ back", step 5). Never guess a ruling to keep moving.
    runs the same way the build's does.
 7. **New tests are numbered 46-52** (job 10d took 39-45). Test 51 compares with the hand formula within 1e-15, as test 7
    does; test 52 is the exact check against the engine before this job.
+8. **The build's existing stop rule is applied to `p6_whiff` too** (`stop_rule_b2`, `build.py:941-950`: same sign as
+   job 1 in each season, not different from it by more than half), against job 1's two one-season numbers -0.130 and
+   -0.125, with no other test. It is the check the build already makes on `p2_ball` and `p4_whiff`; it catches a broken
+   fit and is not a bar on the piece.
 
 Your own choices of this kind go in the report under the same heading: what was open, what you chose, why it is the
 closest to the existing code and contract, file and line.
@@ -353,6 +361,7 @@ Expected (checked at `27163f78`), file sha256 unless said:
 - first stage `fits/v14/bundle/bundle_v14.json`: file `e2b68bcf97c8aa4573551887dbbcfc4012027a64577cf69885c724d1bff71b9e`,
   own hash `606eb104a107c26537685bd2e2786e0803fe15e84e72eb773450ed8f2916d778` (= `BASE_HASH`, `setups.py:29`);
 - `app/engine_v14_test.js` `3eed71854c19a94be4eeb998fa96c88b5a989367f43a4af01fb906942682ee74`;
+- `docs/SPEC_v14_output_contract.md` `34809442102f7842b7bf0d4c1c10fbfc40250bef9dad582dae0184bf543bb13b` (revision 17);
 - `app/engine.js` `6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165`;
 - `v14/bundle/build.py` `88c47ce9bfe6989a772715d23676f45c3255c0c74cd9595fcb74966fca59bb5f`;
 - `v14/bundle/setups.py` `1fc711e51d6b63770e4b49bf97ed36ceee35acc285497df3b4ef40904eab0836`;
@@ -368,11 +377,15 @@ means `$J/before/bundle/bundle_v14.json`. They are never written again.
 
 ### 1. Pass rules, committed on their own
 
-Write `v14/job10g/PASS_RULES.md` exactly as in "Pass rules". Commit only that file and push:
+Write `v14/job10g/PASS_RULES.md` exactly as in "Pass rules". Commit only that file and push. Every commit in this job
+carries the attribution lines as a second `-m`, as below; if your session gives you different attribution lines, use
+yours.
 
 ```
 git add v14/job10g/PASS_RULES.md
-git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10g: pass rules, written before any piece 6 number is fitted or read"
+git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10g: pass rules, written before any piece 6 number is fitted or read" \
+  -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01T2gZh9yUkAsmCixxGwMJne"
 git pull --rebase origin feat/v14-partner && git push origin feat/v14-partner
 ```
 
@@ -390,13 +403,24 @@ Make the changes of "A" (except `setups.py`) and "C": `v14/bundle/build.py`, `v1
   `k, Bcf, _, _ = J.fit_k_and_crossfit(d)`, `beta6 = J.fit_beta(Bcf, d[["x6"]].to_numpy(float), [J.WHIFF],
   d["y"].to_numpy())`. Prints: the season assertion lines; rows with `x6 == 1`, in all and by season; `beta6` in full;
   the bundle's `p6_whiff` in full (from `app/engine_v14_bundle.json`); `ok` when the two are equal (`==`), else `FAIL`;
-  the points at the typical whiff rate (`J.typical_pp(beta6, 1.0, whiff rate)`); and, beside them, job 1's two
+  the points at the typical whiff rate (`J.typical_pp(beta6[0], 1.0, whiff rate)`, as in "A"); and, beside them, job 1's two
   one-season numbers read from `$PITCHIQ_DATA/fits/v14/job1/results.json` (`pieces` -> split -> `p6` -> `beta[0]` and
   `typical[0]["pp"]`). No verdict words.
 
-Run `git pull --rebase origin feat/v14-partner` (the tree is clean apart from your new files), then commit (named paths:
-the four `v14/bundle` files, `v14/job10g/__init__.py`, `bundle_diff.py`, `check_size.py`), message "V1.4 job 10g: bundle
-code for piece 6 (fit alone with job 1's code on 2022 + 2023; fixtures; bundle test)". **Do not push this commit
+**Before you edit any file in this step**, run `git pull --rebase origin feat/v14-partner` (git refuses to pull with
+rebase over edited tracked files; untracked files in `v14/job10g/` are fine). If it brings in a commit that changes a
+file step 0 hashes, PARK. Then make the changes and commit (named paths: the four `v14/bundle` files,
+`v14/job10g/__init__.py`, `bundle_diff.py`, `check_size.py`):
+
+```
+git add v14/bundle/build.py v14/bundle/test_bundle.py v14/bundle/fixtures_job3.py v14/bundle/sources.py \
+  v14/job10g/__init__.py v14/job10g/bundle_diff.py v14/job10g/check_size.py
+git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10g: bundle code for piece 6 (fit alone with job 1's code on 2022 + 2023; fixtures; bundle test)" \
+  -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01T2gZh9yUkAsmCixxGwMJne"
+```
+
+**Do not push this commit
 yet**: at this commit alone the bundle test expects a field the committed bundle does not have. It is pushed with the
 rest in step 8. The build refuses to run from uncommitted code in `v14/bundle`, `v14/job1`, `hitter_data`,
 `run_tables.py`, `v14/job10a/run.py`, `v14/job10c1/run.py` or `v14/job10c2/refit.py` (`v14/bundle/build.py:878-885`)
@@ -426,11 +450,15 @@ python -m v14.job10g.bundle_diff "$J/before/bundle/bundle_v14.json" "$PITCHIQ_DA
 
 ### 4. The second stage: the final bundle
 
-Edit `v14/bundle/setups.py`: line 29 `BASE_HASH = "<the new first-stage hash>"`; docstring lines 14-15 and the assert
-message on line 125 name the job 10g first-stage bundle. Commit only that file (the script refuses uncommitted code),
-message "V1.4 job 10g: setups.py builds on the job 10g first-stage bundle (<hash, first 8>)". Not pushed yet. Then:
+Edit `v14/bundle/setups.py`: line 29 `BASE_HASH = "<the new first-stage hash>"`; docstring lines 14-15 (including the
+hash on line 14) and the assert message on line 125 name the job 10g first-stage bundle. Commit only that file (the
+script refuses uncommitted code). Not pushed yet. Then:
 
 ```
+git add v14/bundle/setups.py
+git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10g: setups.py builds on the job 10g first-stage bundle (<hash, first 8>)" \
+  -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01T2gZh9yUkAsmCixxGwMJne"
 python -m v14.bundle.setups 2>&1 | tee "$J/setups.log"       # writes fits/v14/bundle/bundle_v14_job9.json and app/engine_v14_bundle.json
 python -m v14.job10g.bundle_diff "$J/before/engine_v14_bundle.json" app/engine_v14_bundle.json | tee v14/job10g/bundle_diff.txt
 cmp app/engine_v14_bundle.json "$PITCHIQ_DATA/fits/v14/bundle/bundle_v14_job9.json" && echo same file
@@ -572,26 +600,35 @@ sha256sum app/engine_v14.js app/engine_v14_bundle.json app/engine_v14_test.js ap
 diff v14/job10g/hashes_before.txt v14/job10g/hashes_after.txt     # engine.js, run.py, refit.py, job 10c2's readthrough.json: same
 git add v14/job10g v14/REPORT_job10g.md v14/READTHROUGH_job10g.md v14/bundle/SOURCES.md docs/SPEC_v14_output_contract.md \
   app/engine_v14.js app/engine_v14_test.js app/engine_v14_bundle.json app/fixtures/engine_v14_chances.json app/engine_v14_bench.html
-git status --short      # nothing else staged; leave v14/loop/ and other docs/PROMPT_* files alone
-git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10g: late on the fastball (piece 6) in the engine at job 1's measured size - next pitch after a fastball swing-and-miss or foul, same at-bat; contract rev 18; bundle <new hash, first 8>; tests 46-52; read-through on job 10e's states"
+git status --short      # nothing else staged and no edited tracked file left; leave v14/loop/ and other docs/PROMPT_* files alone
+git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10g: late on the fastball (piece 6) in the engine at job 1's measured size - next pitch after a fastball swing-and-miss or foul, same at-bat; contract rev 18; bundle <new hash, first 8>; tests 46-52; read-through on job 10e's states" \
+  -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01T2gZh9yUkAsmCixxGwMJne"
 git fetch origin && git log --oneline --stat HEAD..origin/feat/v14-partner
+```
+
+- **Check the incoming commits first, before any pull.** If `git log HEAD..origin/feat/v14-partner` shows incoming
+  commits that touch any file this job changes or the build reads (`app/`, `docs/SPEC_v14_output_contract.md`,
+  `v14/bundle/`, `v14/job1/`, `hitter_data/`, `run_tables.py`, `v14/job10a/run.py`, `v14/job10c1/run.py`,
+  `v14/job10c2/refit.py`, `v14/job10c2/readthrough.json`, `v14/job10e/`, `v14/job9/cases.js` (read by `cases10e.js`)
+  and `v14/job8/setups_measured.json` (read by `setups.py:26`)): do not pull; PARK.
+- Otherwise pull and push (the commit above leaves no edited tracked file, so the rebase can run):
+
+```
 git pull --rebase origin feat/v14-partner
 git push origin feat/v14-partner
 ```
 
-- If `git log HEAD..origin/feat/v14-partner` shows incoming commits that touch any file this job changes or the build
-  reads (`app/`, `docs/SPEC_v14_output_contract.md`, `v14/bundle/`, `v14/job1/`, `hitter_data/`, `run_tables.py`,
-  `v14/job10a/run.py`, `v14/job10c1/run.py`, `v14/job10c2/refit.py`, `v14/job10c2/readthrough.json`, `v14/job10e/`):
-  do not pull; PARK.
 - If incoming commits touch only other files (for example `v14/loop/`, `docs/PROMPT_*`, job 10c part 2's report), the
   rebase rewrites the ids of your step 2 and step 4 commits, and the bundle's `code_commit` would name commits that are
   not on the branch. Then, before pushing, **rebuild from the rebased commits** as job 10c part 2 did: step 3 (both
-  builds, put the app's bundle back, diff against OLD_BASE), step 4 (a new `BASE_HASH` commit on `setups.py`, the
+  builds; then put the app's bundle back with `git checkout -- app/engine_v14_bundle.json`, since the committed copy is
+  now the new bundle; `git status --short app/` must print nothing; diff against OLD_BASE), step 4 (a new `BASE_HASH` commit on `setups.py`, the
   setups build, diff against OLD_BUNDLE), step 5's fixtures, bench, `check_size` and `test_bundle`, step 6's test run,
   and step 7's two scripts. Results must be the same except `code_commit` and the two bundle hashes (and the fixtures'
   and bench page's bundle hash). Commit them by name ("V1.4 job 10g: bundle rebuilt after the rebase (code_commit on the
-  branch); fixtures, bench, tests, read-through and 3-0/3-1 run re-run"), then fetch, pull with rebase and push again,
-  the same way. Say in the report that it happened and which commit message names a superseded bundle hash.
+  branch); fixtures, bench, tests, read-through and 3-0/3-1 run re-run"; second `-m` with the attribution lines; leave no
+  edited tracked file), then fetch, check the incoming commits as above, pull with rebase and push again, the same way. Say in the report that it happened and which commit message names a superseded bundle hash.
 - Never force. Paste `git log --oneline -8` and the push output in your reply.
 
 ## Existing tests that change (only these; list each in the report with its reason)
@@ -668,8 +705,8 @@ The engine tests, the fixtures, `check_size.py`, `compare.js` and `threeball.js`
 Guard: seconds. First-stage build: about 30 seconds parallel and about 60 seconds serial before this job (the slowest
 task, B1B2, took 26 s and 21 s: `$PITCHIQ_DATA/fits/v14/bundle/parts/B.json` and `B_serial.json`, `seconds`); one more
 `fit_beta` adds well under a minute. `setups.py`: seconds. `fixtures_job3`, `check_size.py` and `test_bundle` (each
-loads HS 2022-2023): a few minutes each. Engine tests: a few minutes a run; the new tests add about 100,000 engine calls,
-so allow several minutes more (two full runs, plus runs while you work). `compare.js` and `threeball.js`: a minute or
+loads HS 2022-2023): a few minutes each. Engine tests: a few minutes a run; tests 51 and 52 alone add about 250,000-300,000 engine
+calls (`call_v14` and `explain`), so allow several minutes more (two full runs, plus runs while you work). `compare.js` and `threeball.js`: a minute or
 two each. Whole job: about an hour of wall time, more if the end-of-job rebuild is needed; no single step near an hour.
 **If any one step runs past one hour of compute, stop and PARK.**
 
@@ -721,6 +758,9 @@ engine (contract revision 17) on job 10c part 2's refit bundle, plus piece 6 (co
      the count, never at 3-0 (the pitch before a 3-0 call is a ball); the paired run shows what it does there;
    - the coach's "late on the fastball" tap is still a note only;
    - a pitch from another of our pitchers counts as the pitch before (as in job 1's data);
+   - "this at-bat" is the run of log entries with the same `hitter_id` (the contract's rule, 3.2 step 5). It differs
+     from job 1's plate appearance only when a third out is made on the bases during his at-bat and he leads off the
+     next inning; there the trigger can carry over to his first pitch of the new inning;
    - anything in the changed rows that bears on one of his ideas, next to the idea.
 
 ## Output
@@ -769,3 +809,14 @@ state is back in place.
     state back" also restores the contract.
 15. Test 47 adds a fastball `inplay` as a no-trigger case; test 48's group/label comparison is reported, not asserted;
     the report's "For Drew" list adds the 3-1 / 3-0 fact and the foul-only case.
+16. After the independent check (Dec 8): step 2's pull moved to before any edit (git refuses to pull with rebase over
+    edited tracked files; this repo has no autostash), with a PARK if it brings in a change to a step 0 file; the step 8
+    rebuild puts the app's bundle back with `git checkout -- app/engine_v14_bundle.json` (the committed copy is then the
+    new bundle, not the backup); step 8 checks the incoming commits before the pull, and its list adds
+    `v14/job9/cases.js` and `v14/job8/setups_measured.json`; every example commit shows the attribution lines as a
+    second `-m`; the contract's expected sha256 added to step 0; `main`'s stop-rule call is line 977 and the contract's
+    refit paragraph runs 414-418; `setups.py`'s docstring hash (line 14) changes too; the "pass rule fails" park
+    condition now allows only fixes to your own checking scripts; the stop rule on `p6_whiff` listed as loop decision 8;
+    "For Drew" adds where "this at-bat" differs from job 1's plate appearance; `check_size.py` uses
+    `typical_pp(beta6[0], ...)`; run time for tests 51-52 is about 250,000-300,000 engine calls; note that `3fe7d0bf`
+    also added `v14/job10c2/allcounts.js` and `.txt`.
