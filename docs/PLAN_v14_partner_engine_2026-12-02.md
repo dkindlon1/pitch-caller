@@ -69,4 +69,6 @@ Prove an edge before games are logged. Open 2026. Build college or pro levels. K
   reviewed clean twice at `9257637a`; parked only on B4 (for pitchers with no changeup, an unaimed fastball strike no
   longer narrows the draw and the fastball chase-up takes more calls), to be decided with the filter numbers. Job 10c
   part 2 (base refit, bundle `eb1b64ac`) done at `a2cae1c9`: forecast check passes both splits; 3-0 calls lean a
-  little toward fastball-group pitches (off-speed still 52.7%). Job 10g (late on the fastball) building.
+  little toward fastball-group pitches (off-speed still 52.7%). Job 10g (late on the fastball, piece 6 at job 1's
+  size, contract revision 18) done at `f5f9bfcc`. Job 10f (setup 6 tag pairs pooled, D1-D5 option a; bundle
+  `74ae6669`) done at `925b9662`. Step 5 (filter re-run, three versions) building; it ends parked for Drew.

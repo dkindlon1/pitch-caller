@@ -51,3 +51,15 @@
 - Contract line 72: game_log holds all our pitchers "because piece 4"; piece 6 needs it too.
 - READTHROUGH_job10g.md:61 "1 rows (rows 39)".
 - Stale "piece 6 open" lines in the frozen spec (63, 98-99, 159) and the plan (48).
+
+## Job 10f, minors left at DONE (reviews 3 and 4, at 925b9662)
+- value_pulled* of setup 6 rows has no test (a breakage leaving them raw passes 53-61); bundle values are right
+  (recomputed) and the engine does not read them for setup 6.
+- test_pool.py:401: test 61 crashes (math domain error) instead of printing FAIL on two breakages (still no "0 failures").
+- REPORT_job10f.md: answer (:26) leaves row 36's lost setup 2 finish and row 41's lost chase sinkers to later sections;
+  "0 of 8,000 calls" should be 0 of 4,000 situations; "every changed call has a term" overstates (13 of 794 only in
+  the arsenal); section 2 term list leaves out some outcomes (row 41 called 0.9388 -> 0.9938); section 4 gives only the
+  guard's last line; commit list omits 925b9662.
+- READTHROUGH_job10f.md:79 row 36 "terms on the new call" cell contradicts itself.
+- SOURCES.md job 10f section says all 376 rows changed inplay_runs; 368 did.
+- Contract change-log line "no ... output changes" could read as "no call changes" (prompt's wording).

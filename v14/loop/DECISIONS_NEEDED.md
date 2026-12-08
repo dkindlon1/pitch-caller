@@ -378,3 +378,13 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
   changeup strike at 95.6% of the draw though the changeup is landing 2 of 4 and its 3-2 ball chance (0.3685) is now
   above the fastball's (0.3329); a reviewer reading as a coach would want the fastball (11 of 19) or curveball there.
   The refit did not cause the call.
+- Job D (tag pooling, D1-D5 option a) is DONE. Facts for Drew from its reviews (v14/REPORT_job10f.md):
+  - For pitchers with shape tags about 1 call in 8 to 1 in 11 changes (kept run 13.2%; a reviewer's own 8.7%); the mix
+    of pitch kinds moves at most about 1 point. Pitchers without shape tags are untouched.
+  - Row 36 (1-1, after a hard cutter in for a strike): the setup 2 finish the row was written to show (changeup away)
+    is gone; the call becomes a back-door cutter, a second cutter in a row. The changeup's edge came from a tag effect
+    at noise level (whiff +0.0875, error 0.193). A reviewer reading as a coach called the new call acceptable.
+  - Row 41 (1-2, after two changeups): the two sinker chase options leave the mix, so the call is the front-door
+    sinker every time (more predictable at 1-2).
+  - Your D1 wording "no tag pair can end larger than today" holds for every shift, but after the single rescale 77
+    rows have some outcome ratio further from 1 (90 cells; largest s6_SI.two-seam_CB.slow called 0.980 -> 0.937).
