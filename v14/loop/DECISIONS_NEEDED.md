@@ -332,3 +332,26 @@ and the better-valued fastball strike is left out of the draw (app/engine_v14.js
   proposed "doubtful").
 - Round 2 step 5, version (c) ("starting a setup only labels the call") measures exactly this side by side; the
   filter question will be parked for you with those numbers.
+
+### B4. Update from review 2 (job 10d): it is a general pattern for any pitcher with no changeup, and it goes against "how a great pitching coach thinks", so it is shown to you as a question
+Review 2's grid (blank grades, no tags, no coach choices, at-bat log of plain fastballs matching the count): after
+job 10d, an untagged fastball strike with no spot starts nothing unless a changeup is in the arsenal (setup 3). The
+fastball chase-up always starts setup 1. So for a fastball + slider or fastball + curveball pitcher, whenever the
+chase-up fastball is anywhere in the close list and nothing finishes or goes back to a missed pitch, it is drawn
+100% and the better-valued fastball strike is left out.
+- Fastball + slider, fastball chase-up called (of 720): 0-1 200 -> 370; 1-0 20 -> 110; 1-1 46 -> 160; 2-2 18 -> 80;
+  0-2 and 1-2 about the same. At 1-0 its smallest draw weight before narrowing was 0.001; at 1-1, 0.006.
+- The call changed on 1,374 of 5,760 situations for fastball + slider, 1,820 of 5,760 for fastball + curveball, and
+  0 of 5,760 with a changeup in the arsenal.
+- Why the read-through hid it: every read-through pitcher but one has a changeup.
+- Question: is a fastball above the zone, drawn every time because it "starts" fastball-up-then-off-speed-low,
+  what you want at 1-0 and 1-1 for a pitcher with no changeup? Options:
+  (a) keep it as built (B1 and "the filter stays", as ruled);
+  (b) starting a setup only labels the call and no longer narrows the draw (version (c) of round 2 step 5 measures
+      this side by side; it is the filter question again, for starts only);
+  (c) something else you name.
+- What each changes: (a) nothing; (b) the chase-up is drawn only by its own value, so it goes back to about its
+  old share (3.0% of pitches in review 1's games, against 6.8% now).
+- Recommendation (the loop's): decide with the three-column filter numbers from step 5, which show (b) directly.
+- Job B is otherwise correct as ruled: both reviews found the engine does exactly the five fixes; the report is being
+  amended to show this pattern. Job A (refit) does not depend on this choice and goes ahead.
