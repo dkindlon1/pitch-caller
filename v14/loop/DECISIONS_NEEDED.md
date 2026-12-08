@@ -355,3 +355,14 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
 - Recommendation (the loop's): decide with the three-column filter numbers from step 5, which show (b) directly.
 - Job B is otherwise correct as ruled: both reviews found the engine does exactly the five fixes; the report is being
   amended to show this pattern. Job A (refit) does not depend on this choice and goes ahead.
+- Correction from review 3 (job 10d): the "calls changed" totals in B4 are not all chase-ups. Review 3 sorted job 10d's
+  own grid (same seeds) by old -> new call. Fastball + slider (1,307 changed of 8,640): fastball strike -> fastball
+  chase-up 325; fastball strike -> off-speed strike (draw now open to all close calls) 636; fastball strike ->
+  off-speed chase-down 36; fastball strike -> breaking-ball strike at 0-0 (setup 9) 299; other 11. Fastball +
+  curveball (1,435): 481 / 538 / 109 / 298 / 9. So the larger effect for a pitcher with no changeup is that his
+  fastball strike no longer narrows the draw and the off-speed pitch takes more calls; the chase-up is the second
+  effect. Both follow B1 as ruled.
+- Scale note from review 5 (job 10d): the B4 grid is a best case for the pattern (its at-bat logs are plain fastballs
+  with no swings, so the missed-pitch group never steps in). In review 5's mixed sample (11 arsenals, real-looking
+  logs, tags, coach spots), the aim fix changed about 3% of calls for pitchers with no changeup, against about 15%
+  in the grid.
