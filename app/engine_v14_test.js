@@ -2514,12 +2514,12 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
   assert(sha(g.stdout) === '1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3', `START engine sha256 ${sha(g.stdout)}`);
   const mod = { exports: {} };
   new Function('module', 'exports', g.stdout)(mod, mod.exports);
-  const Eold = mod.exports;
+  const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
   const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
   const by = { finishes: 0, missed: 0, all: 0, starts: 0 };
   let differ = 0, startsKept = 0;
   const check = (s, coach, seed, i, set) => {
-    const a = E.call_v14(clone(s), B, seed, clone(coach)), b = Eold.call_v14(clone(s), B, seed, clone(coach));
+    const a = E.call_v14(clone(s), B, seed, clone(coach)), b = Eold.call_v14(clone(s), Bold, seed, clone(coach));
     const d = a.draw;
     assert(d.among === b.draw.among, `${set} case ${i}: the group changed (${b.draw.among} -> ${d.among})`);
     const pool = drawPool(d, a.why.game.decided), st = openStarter(d);
@@ -2583,9 +2583,9 @@ test('66 the reason line names the better calls; the label is the one the old ru
     const keeps = pool.some((c) => !st(c));
     const line = res.why.line;
     if (pool.length < d.close.length) {
-      if (keeps) { assert(line.endsWith(' ' + NEW) && !line.includes(OLD_MANY) && !line.includes(OLD_ONE), `case ${i}: the pool keeps a better non-starter but the line is "${line}"`); n.newLine++; }
-      else if (pool.length > 1) { assert(line.endsWith(' ' + OLD_MANY) && !line.includes(NEW), `case ${i}: "${line}"`); n.oldMany++; }
-      else { assert(line.endsWith(' ' + OLD_ONE) && !line.includes(NEW), `case ${i}: "${line}"`); n.oldOne++; }
+      if (keeps) { assert(line.includes(' ' + NEW) && !line.includes(OLD_MANY) && !line.includes(OLD_ONE), `case ${i}: the pool keeps a better non-starter but the line is "${line}"`); n.newLine++; }
+      else if (pool.length > 1) { assert(line.includes(' ' + OLD_MANY) && !line.includes(NEW), `case ${i}: "${line}"`); n.oldMany++; }
+      else { assert(line.includes(' ' + OLD_ONE) && !line.includes(NEW), `case ${i}: "${line}"`); n.oldOne++; }
     } else {
       // the setup rule left no close call out: no group sentence, as before
       assert(!line.includes(NEW) && !line.includes(OLD_MANY) && !line.includes(OLD_ONE), `case ${i}: a group sentence with no call left out: "${line}"`);

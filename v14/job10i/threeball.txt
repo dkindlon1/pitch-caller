@@ -1,0 +1,6 @@
+drawn 27992, game over 3745, dropped 75; kept 3-0 2000, 3-1 2000
+(a) hard rules on 8000 calls: ok
+(b) not group 3 with a kept better call, but changed: ok (none)
+3-0: 2000 situations; call changed 0; any change 0; group 3 old 0 new 0; keeps 0
+3-1: 2000 situations; call changed 0; any change 0; group 3 old 0 new 0; keeps 0
+-> v14/job10i/threeball.json, v14/job10i/threeball.md
