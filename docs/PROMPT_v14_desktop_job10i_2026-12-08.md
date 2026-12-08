@@ -150,3 +150,16 @@ chosen, why closest to existing code and contract, file and line, and **Flagged*
 section 2 is item 1 and is Flagged.
 
 Return: commit ids, the answer section, and anything you could not do.
+
+## Addendum after the first build (loop manager, Dec 8) - section 2's comparison corrected to option B
+
+The first build (commits 0970ca3b, 95d45231, c378d80f) did section 2 exactly and failed pass rule 5: comparing with the
+**best** starter S let a weaker starter stay in the draw while a better non-starter was left out (21 of 69,120 grid
+situations, one of them the fastball strike itself, against ruling 1's own B4 sentence). The loop's reading was wrong,
+not the rule. Corrected reading (option B): a close call that starts no open setup leaves the draw only when **every**
+close call that starts an open setup is at least as good as it, i.e. compare with the **worst-valued** starter. A tie
+with the worst starter still goes to the setup. So no starter is ever drawn while a better close call was left out, and a
+call that is no better than any setup call gives way to the setup. Consequence: when the best close call is a starter,
+the pool is no longer always the starters only (a non-starter better than a weaker starter stays in); section 2's third
+bullet and test 63's first half change to follow. Pass rules are not changed; pass rule 5 must now hold. Flagged for
+Drew under "Decided by the loop", with option A's numbers beside B's.
