@@ -1,0 +1,6318 @@
+{
+ "label": "c2_final",
+ "engine": "app/engine_v14.js",
+ "bundle": "app/engine_v14_bundle.json",
+ "run": {
+  "engine": "app/engine_v14.js",
+  "engine_sha256": "1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3",
+  "code_version": "engine_v14 job10g (contract rev 18)",
+  "bundle": "app/engine_v14_bundle.json",
+  "bundle_sha256": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "test_file": "app/engine_v14_test.js",
+  "test_file_sha256": "a9cfbafa8bd218abdcfa21234352a3cb468371b6d8c1857c4b5c57bcb28ebdfc",
+  "generator_slice_sha256": "ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa",
+  "commit": "2e0fbcad3ebd1a74bb25e4890151111fab6acddf",
+  "test_file_modified": false
+ },
+ "shells_skipped": 0,
+ "worlds": {
+  "P": {
+   "on": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 125300,
+       "den": 182109
+      },
+      "tt": {
+       "1": {
+        "num": 40627,
+        "den": 58985
+       },
+       "2": {
+        "num": 42437,
+        "den": 61552
+       },
+       "3": {
+        "num": 42236,
+        "den": 61572
+       }
+      },
+      "half": [
+       {
+        "num": 63350,
+        "den": 91650
+       },
+       {
+        "num": 61950,
+        "den": 90459
+       }
+      ],
+      "first": {
+       "num": 38428,
+       "den": 48600
+      },
+      "later": {
+       "num": 86872,
+       "den": 133509
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 139743,
+       "den": 182109
+      },
+      "tt": {
+       "1": {
+        "num": 46912,
+        "den": 58985
+       },
+       "2": {
+        "num": 47024,
+        "den": 61552
+       },
+       "3": {
+        "num": 45807,
+        "den": 61572
+       }
+      },
+      "half": [
+       {
+        "num": 70409,
+        "den": 91650
+       },
+       {
+        "num": 69459,
+        "den": 90459
+       }
+      ],
+      "first": {
+       "num": 40078,
+       "den": 48600
+      },
+      "later": {
+       "num": 99665,
+       "den": 133509
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 133190,
+       "den": 182109
+      },
+      "tt": {
+       "1": {
+        "num": 43182,
+        "den": 58985
+       },
+       "2": {
+        "num": 45002,
+        "den": 61552
+       },
+       "3": {
+        "num": 45006,
+        "den": 61572
+       }
+      },
+      "half": [
+       {
+        "num": 67250,
+        "den": 91650
+       },
+       {
+        "num": 65940,
+        "den": 90459
+       }
+      ],
+      "first": {
+       "num": 40078,
+       "den": 48600
+      },
+      "later": {
+       "num": 93112,
+       "den": 133509
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 144024,
+       "den": 182109
+      },
+      "tt": {
+       "1": {
+        "num": 48028,
+        "den": 58985
+       },
+       "2": {
+        "num": 48505,
+        "den": 61552
+       },
+       "3": {
+        "num": 47491,
+        "den": 61572
+       }
+      },
+      "half": [
+       {
+        "num": 72658,
+        "den": 91650
+       },
+       {
+        "num": 71567,
+        "den": 90459
+       }
+      ],
+      "first": {
+       "num": 40078,
+       "den": 48600
+      },
+      "later": {
+       "num": 103946,
+       "den": 133509
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 138850,
+      "den": 180309
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 44197,
+       "den": 57185
+      },
+      "2": {
+       "num": 47578,
+       "den": 61552
+      },
+      "3": {
+       "num": 47075,
+       "den": 61572
+      }
+     },
+     "half": [
+      {
+       "num": 70246,
+       "den": 90750
+      },
+      {
+       "num": 68604,
+       "den": 89559
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 16700,
+       "den": 19802
+      },
+      "learner": {
+       "num": 15986,
+       "den": 19602
+      },
+      "n32": 994,
+      "one_kind32": 892,
+      "kinds32": {
+       "FB": 530,
+       "CH": 190,
+       "CB": 274
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 16798,
+       "den": 19740
+      },
+      "learner": {
+       "num": 16120,
+       "den": 19540
+      },
+      "n32": 956,
+      "one_kind32": 888,
+      "kinds32": {
+       "FB": 602,
+       "CH": 198,
+       "SL": 156
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 17980,
+       "den": 19996
+      },
+      "learner": {
+       "num": 17424,
+       "den": 19796
+      },
+      "n32": 1060,
+      "one_kind32": 954,
+      "kinds32": {
+       "FB": 814,
+       "CH": 246
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 14202,
+       "den": 20240
+      },
+      "learner": {
+       "num": 13602,
+       "den": 20040
+      },
+      "n32": 1052,
+      "one_kind32": 864,
+      "kinds32": {
+       "FB": 360,
+       "CH": 460,
+       "CB": 232
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 20618,
+       "den": 21542
+      },
+      "learner": {
+       "num": 20140,
+       "den": 21342
+      },
+      "n32": 942,
+      "one_kind32": 942,
+      "kinds32": {
+       "SL": 930,
+       "CH": 12
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 14588,
+       "den": 20399
+      },
+      "learner": {
+       "num": 13918,
+       "den": 20199
+      },
+      "n32": 1099,
+      "one_kind32": 961,
+      "kinds32": {
+       "CB": 413,
+       "CH": 334,
+       "FB": 352
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 14700,
+       "den": 19448
+      },
+      "learner": {
+       "num": 14136,
+       "den": 19248
+      },
+      "n32": 928,
+      "one_kind32": 860,
+      "kinds32": {
+       "CH": 594,
+       "FC": 287,
+       "SL": 47
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 14828,
+       "den": 20530
+      },
+      "learner": {
+       "num": 14183,
+       "den": 20330
+      },
+      "n32": 1138,
+      "one_kind32": 1036,
+      "kinds32": {
+       "CH": 986,
+       "SI": 152
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 13610,
+       "den": 20412
+      },
+      "learner": {
+       "num": 13341,
+       "den": 20212
+      },
+      "n32": 1036,
+      "one_kind32": 931,
+      "kinds32": {
+       "SL": 494,
+       "CH": 333,
+       "FB": 209
+      }
+     }
+    },
+    "pool": {
+     "n": 182109,
+     "close_n": 347219,
+     "pool_n": 245318,
+     "one_call": 131102,
+     "one_kind": 155435,
+     "close_one_kind": 98331,
+     "max_call": 165750.18116675562,
+     "max_kind": 173693.85555016316,
+     "sumsq": 171458.31150921402,
+     "narrowed": {
+      "starts": 30810,
+      "finishes": 16878,
+      "missed": 15725
+     },
+     "made_sure": {
+      "starts": 27286,
+      "finishes": 14495,
+      "missed": 15323
+     }
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 40342,
+      "scout_num": 40078
+     },
+     "0-1": {
+      "n": 20715,
+      "one_kind": 17745,
+      "scout_num": 14754
+     },
+     "0-2": {
+      "n": 10092,
+      "one_kind": 8386,
+      "scout_num": 7111
+     },
+     "1-0": {
+      "n": 21223,
+      "one_kind": 19471,
+      "scout_num": 17926
+     },
+     "1-1": {
+      "n": 17515,
+      "one_kind": 15662,
+      "scout_num": 14758
+     },
+     "1-2": {
+      "n": 14717,
+      "one_kind": 12281,
+      "scout_num": 9917
+     },
+     "2-0": {
+      "n": 8202,
+      "one_kind": 7114,
+      "scout_num": 6547
+     },
+     "2-1": {
+      "n": 10279,
+      "one_kind": 8733,
+      "scout_num": 8184
+     },
+     "2-2": {
+      "n": 12760,
+      "one_kind": 11237,
+      "scout_num": 8865
+     },
+     "3-0": {
+      "n": 3219,
+      "one_kind": 1939,
+      "scout_num": 2343
+     },
+     "3-1": {
+      "n": 5582,
+      "one_kind": 4197,
+      "scout_num": 3437
+     },
+     "3-2": {
+      "n": 9205,
+      "one_kind": 8328,
+      "scout_num": 5823
+     }
+    },
+    "c32": {
+     "n": 9205,
+     "one_call": 7329,
+     "one_kind": 8328,
+     "close_one_kind": 7095,
+     "max_kind": 8930.512770969199,
+     "scout_num": 5823,
+     "kinds": {
+      "FB": 2867,
+      "CH": 3353,
+      "CB": 919,
+      "SL": 1627,
+      "FC": 287,
+      "SI": 152
+     }
+    },
+    "gen": {
+     "pitches": 182109,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 104435,
+     "kinds": {
+      "FB": 80602,
+      "CH": 30631,
+      "CB": 11555,
+      "SL": 35488,
+      "FC": 12579,
+      "SI": 11254
+     },
+     "decided_calls": 0,
+     "at_bats_first_decided": 0
+    },
+    "g": {
+     "n": 182109,
+     "fin": {
+      "open": 9372,
+      "used": 4284,
+      "all": 13656
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 967,
+       "foul": 2101,
+       "other": 6304
+      },
+      "used": {
+       "whiff": 201,
+       "foul": 910,
+       "other": 3173
+      },
+      "all": {
+       "whiff": 1168,
+       "foul": 3011,
+       "other": 9477
+      }
+     },
+     "after": {
+      "whiff": 7535,
+      "foul": 15574,
+      "both": 23109
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 967,
+       "used": 201,
+       "all": 1168
+      },
+      "foul": {
+       "open": 2101,
+       "used": 910,
+       "all": 3011
+      },
+      "both": {
+       "open": 3068,
+       "used": 1111,
+       "all": 4179
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 688,
+         "CH strike": 279
+        },
+        "pick": {
+         "FB strike": 270,
+         "FB chase down": 236,
+         "FB chase up": 110,
+         "FB chase away": 86,
+         "none": 32,
+         "CH chase down": 4,
+         "CB chase down": 4,
+         "FC chase up": 41,
+         "FC strike": 66,
+         "FC chase away": 1,
+         "SI strike": 72,
+         "SI chase down": 42,
+         "SI chase away": 2,
+         "SI chase up": 1
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 97,
+         "CH strike": 100,
+         "CH chase away": 4
+        },
+        "pick": {
+         "CH chase down": 66,
+         "CH strike": 29,
+         "none": 38,
+         "FB strike": 1,
+         "FB chase away": 2,
+         "FC chase up": 13,
+         "FC strike": 7,
+         "SI chase down": 27,
+         "SI strike": 16,
+         "SI chase away": 1,
+         "FB chase down": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 785,
+         "CH strike": 379,
+         "CH chase away": 4
+        },
+        "pick": {
+         "FB strike": 271,
+         "FB chase down": 237,
+         "FB chase up": 110,
+         "FB chase away": 88,
+         "CH chase down": 70,
+         "none": 70,
+         "CH strike": 29,
+         "CB chase down": 4,
+         "FC chase up": 54,
+         "FC strike": 73,
+         "FC chase away": 1,
+         "SI strike": 88,
+         "SI chase down": 69,
+         "SI chase away": 3,
+         "SI chase up": 1
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH chase down": 1117,
+         "CH strike": 982,
+         "CH chase away": 2
+        },
+        "pick": {
+         "none": 2070,
+         "CH chase down": 9,
+         "CB chase down": 10,
+         "CH strike": 4,
+         "CB strike": 1,
+         "SL strike": 5,
+         "SL chase down": 2
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 377,
+         "CH strike": 533
+        },
+        "pick": {
+         "none": 695,
+         "CH strike": 109,
+         "CH chase down": 106
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 1494,
+         "CH strike": 1515,
+         "CH chase away": 2
+        },
+        "pick": {
+         "none": 2765,
+         "CH strike": 113,
+         "CH chase down": 115,
+         "CB chase down": 10,
+         "CB strike": 1,
+         "SL strike": 5,
+         "SL chase down": 2
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH chase down": 1805,
+         "CH strike": 1261,
+         "CH chase away": 2
+        },
+        "pick": {
+         "FB strike": 270,
+         "FB chase down": 236,
+         "FB chase up": 110,
+         "none": 2102,
+         "FB chase away": 86,
+         "CH chase down": 13,
+         "CB chase down": 14,
+         "CH strike": 4,
+         "CB strike": 1,
+         "FC chase up": 41,
+         "FC strike": 66,
+         "SL strike": 5,
+         "FC chase away": 1,
+         "SI strike": 72,
+         "SI chase down": 42,
+         "SI chase away": 2,
+         "SI chase up": 1,
+         "SL chase down": 2
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 474,
+         "CH strike": 633,
+         "CH chase away": 4
+        },
+        "pick": {
+         "CH chase down": 172,
+         "none": 733,
+         "CH strike": 138,
+         "FB strike": 1,
+         "FB chase away": 2,
+         "FC chase up": 13,
+         "FC strike": 7,
+         "SI chase down": 27,
+         "SI strike": 16,
+         "SI chase away": 1,
+         "FB chase down": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 2279,
+         "CH strike": 1894,
+         "CH chase away": 6
+        },
+        "pick": {
+         "FB strike": 271,
+         "FB chase down": 237,
+         "FB chase up": 110,
+         "none": 2835,
+         "FB chase away": 88,
+         "CH chase down": 185,
+         "CH strike": 142,
+         "CB chase down": 14,
+         "CB strike": 1,
+         "FC chase up": 54,
+         "FC strike": 73,
+         "SL strike": 5,
+         "FC chase away": 1,
+         "SI strike": 88,
+         "SI chase down": 69,
+         "SI chase away": 3,
+         "SI chase up": 1,
+         "SL chase down": 2
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 4421,
+       "FB chase down": 492,
+       "FB chase up": 217,
+       "FB chase away": 113,
+       "CH chase down": 70,
+       "none": 498,
+       "CB chase down": 81,
+       "CB strike": 14,
+       "SL chase down": 79,
+       "SL strike": 31,
+       "CH strike": 29,
+       "FC strike": 573,
+       "FC chase up": 255,
+       "FC chase away": 5,
+       "SI strike": 434,
+       "SI chase down": 215,
+       "SI chase up": 3,
+       "SI chase away": 5
+      },
+      "foul": {
+       "none": 14954,
+       "CB chase down": 94,
+       "CB strike": 85,
+       "CH strike": 113,
+       "CH chase down": 115,
+       "SL chase down": 129,
+       "SL strike": 84
+      },
+      "both": {
+       "FB strike": 4421,
+       "none": 15452,
+       "FB chase down": 492,
+       "FB chase up": 217,
+       "CB chase down": 175,
+       "FB chase away": 113,
+       "CH chase down": 185,
+       "CB strike": 99,
+       "CH strike": 142,
+       "SL chase down": 208,
+       "SL strike": 115,
+       "FC strike": 573,
+       "FC chase up": 255,
+       "FC chase away": 5,
+       "SI strike": 434,
+       "SI chase down": 215,
+       "SI chase up": 3,
+       "SI chase away": 5
+      }
+     },
+     "offcheck": {
+      "n": 0,
+      "same": 0
+     }
+    }
+   },
+   "off": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 125453,
+       "den": 183194
+      },
+      "tt": {
+       "1": {
+        "num": 40880,
+        "den": 59291
+       },
+       "2": {
+        "num": 42389,
+        "den": 61770
+       },
+       "3": {
+        "num": 42184,
+        "den": 62133
+       }
+      },
+      "half": [
+       {
+        "num": 63481,
+        "den": 92147
+       },
+       {
+        "num": 61972,
+        "den": 91047
+       }
+      ],
+      "first": {
+       "num": 35097,
+       "den": 48600
+      },
+      "later": {
+       "num": 90356,
+       "den": 134594
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 137033,
+       "den": 183194
+      },
+      "tt": {
+       "1": {
+        "num": 45022,
+        "den": 59291
+       },
+       "2": {
+        "num": 46137,
+        "den": 61770
+       },
+       "3": {
+        "num": 45874,
+        "den": 62133
+       }
+      },
+      "half": [
+       {
+        "num": 69114,
+        "den": 92147
+       },
+       {
+        "num": 67927,
+        "den": 91047
+       }
+      ],
+      "first": {
+       "num": 35097,
+       "den": 48600
+      },
+      "later": {
+       "num": 101936,
+       "den": 134594
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 137957,
+       "den": 183194
+      },
+      "tt": {
+       "1": {
+        "num": 44051,
+        "den": 59291
+       },
+       "2": {
+        "num": 46551,
+        "den": 61770
+       },
+       "3": {
+        "num": 47355,
+        "den": 62133
+       }
+      },
+      "half": [
+       {
+        "num": 69471,
+        "den": 92147
+       },
+       {
+        "num": 68542,
+        "den": 91047
+       }
+      ],
+      "first": {
+       "num": 35097,
+       "den": 48600
+      },
+      "later": {
+       "num": 102860,
+       "den": 134594
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 146307,
+       "den": 183194
+      },
+      "tt": {
+       "1": {
+        "num": 47122,
+        "den": 59291
+       },
+       "2": {
+        "num": 49328,
+        "den": 61770
+       },
+       "3": {
+        "num": 49857,
+        "den": 62133
+       }
+      },
+      "half": [
+       {
+        "num": 73800,
+        "den": 92147
+       },
+       {
+        "num": 72612,
+        "den": 91047
+       }
+      ],
+      "first": {
+       "num": 35097,
+       "den": 48600
+      },
+      "later": {
+       "num": 111210,
+       "den": 134594
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 138528,
+      "den": 181394
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 41964,
+       "den": 57491
+      },
+      "2": {
+       "num": 47577,
+       "den": 61770
+      },
+      "3": {
+       "num": 48987,
+       "den": 62133
+      }
+     },
+     "half": [
+      {
+       "num": 69882,
+       "den": 91247
+      },
+      {
+       "num": 68646,
+       "den": 90147
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 16394,
+       "den": 19836
+      },
+      "learner": {
+       "num": 15424,
+       "den": 19636
+      },
+      "n32": 1018,
+      "one_kind32": 726,
+      "kinds32": {
+       "FB": 450,
+       "CB": 362,
+       "CH": 206
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 16570,
+       "den": 20026
+      },
+      "learner": {
+       "num": 15498,
+       "den": 19826
+      },
+      "n32": 1026,
+      "one_kind32": 820,
+      "kinds32": {
+       "FB": 618,
+       "SL": 238,
+       "CH": 170
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 18172,
+       "den": 19794
+      },
+      "learner": {
+       "num": 17502,
+       "den": 19594
+      },
+      "n32": 978,
+      "one_kind32": 826,
+      "kinds32": {
+       "FB": 786,
+       "CH": 192
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 14676,
+       "den": 20334
+      },
+      "learner": {
+       "num": 13670,
+       "den": 20134
+      },
+      "n32": 1072,
+      "one_kind32": 768,
+      "kinds32": {
+       "FB": 288,
+       "CB": 284,
+       "CH": 500
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 20504,
+       "den": 21580
+      },
+      "learner": {
+       "num": 19788,
+       "den": 21380
+      },
+      "n32": 994,
+      "one_kind32": 992,
+      "kinds32": {
+       "SL": 986,
+       "FB": 4,
+       "CH": 4
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 14291,
+       "den": 20660
+      },
+      "learner": {
+       "num": 13493,
+       "den": 20460
+      },
+      "n32": 1128,
+      "one_kind32": 832,
+      "kinds32": {
+       "CB": 499,
+       "FB": 313,
+       "CH": 316
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 14732,
+       "den": 19641
+      },
+      "learner": {
+       "num": 13952,
+       "den": 19441
+      },
+      "n32": 975,
+      "one_kind32": 741,
+      "kinds32": {
+       "FC": 356,
+       "CH": 533,
+       "SL": 86
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 15448,
+       "den": 20402
+      },
+      "learner": {
+       "num": 14618,
+       "den": 20202
+      },
+      "n32": 1111,
+      "one_kind32": 979,
+      "kinds32": {
+       "SI": 174,
+       "CH": 937
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 15520,
+       "den": 20921
+      },
+      "learner": {
+       "num": 14583,
+       "den": 20721
+      },
+      "n32": 1028,
+      "one_kind32": 843,
+      "kinds32": {
+       "FB": 188,
+       "SL": 606,
+       "CH": 234
+      }
+     }
+    },
+    "pool": {
+     "n": 183194,
+     "close_n": 350575,
+     "pool_n": 322079,
+     "one_call": 93238,
+     "one_kind": 118992,
+     "close_one_kind": 100248,
+     "max_call": 151958.01975168375,
+     "max_kind": 162737.86927665584,
+     "sumsq": 156984.9764043142,
+     "narrowed": {
+      "missed": 18975
+     },
+     "made_sure": {
+      "missed": 18744
+     }
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 21675,
+      "scout_num": 35097
+     },
+     "0-1": {
+      "n": 20857,
+      "one_kind": 12600,
+      "scout_num": 15164
+     },
+     "0-2": {
+      "n": 10341,
+      "one_kind": 6776,
+      "scout_num": 7434
+     },
+     "1-0": {
+      "n": 21563,
+      "one_kind": 17458,
+      "scout_num": 19143
+     },
+     "1-1": {
+      "n": 17628,
+      "one_kind": 13493,
+      "scout_num": 14135
+     },
+     "1-2": {
+      "n": 14630,
+      "one_kind": 9821,
+      "scout_num": 10375
+     },
+     "2-0": {
+      "n": 8287,
+      "one_kind": 6551,
+      "scout_num": 7041
+     },
+     "2-1": {
+      "n": 10413,
+      "one_kind": 8555,
+      "scout_num": 8536
+     },
+     "2-2": {
+      "n": 12643,
+      "one_kind": 9158,
+      "scout_num": 8056
+     },
+     "3-0": {
+      "n": 3261,
+      "one_kind": 1796,
+      "scout_num": 2469
+     },
+     "3-1": {
+      "n": 5641,
+      "one_kind": 3582,
+      "scout_num": 3668
+     },
+     "3-2": {
+      "n": 9330,
+      "one_kind": 7527,
+      "scout_num": 5915
+     }
+    },
+    "c32": {
+     "n": 9330,
+     "one_call": 6480,
+     "one_kind": 7527,
+     "close_one_kind": 7006,
+     "max_kind": 8736.632806927137,
+     "scout_num": 5915,
+     "kinds": {
+      "FB": 2647,
+      "CB": 1145,
+      "CH": 3092,
+      "SL": 1916,
+      "FC": 356,
+      "SI": 174
+     }
+    },
+    "gen": {
+     "pitches": 183194,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 99797,
+     "kinds": {
+      "FB": 75627,
+      "CB": 14797,
+      "CH": 26070,
+      "SL": 42530,
+      "FC": 12246,
+      "SI": 11924
+     },
+     "decided_calls": 0,
+     "at_bats_first_decided": 0
+    },
+    "g": {
+     "n": 183194,
+     "fin": {
+      "open": 4339,
+      "used": 1494,
+      "all": 5833
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 48,
+       "foul": 1088,
+       "other": 3203
+      },
+      "used": {
+       "whiff": 34,
+       "foul": 324,
+       "other": 1136
+      },
+      "all": {
+       "whiff": 82,
+       "foul": 1412,
+       "other": 4339
+      }
+     },
+     "after": {
+      "whiff": 7130,
+      "foul": 14931,
+      "both": 22061
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 48,
+       "used": 34,
+       "all": 82
+      },
+      "foul": {
+       "open": 1088,
+       "used": 324,
+       "all": 1412
+      },
+      "both": {
+       "open": 1136,
+       "used": 358,
+       "all": 1494
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 35,
+         "CH strike": 13
+        },
+        "pick": {
+         "none": 33,
+         "CH chase down": 12,
+         "CH strike": 3
+        }
+       },
+       "used": {
+        "call": {
+         "CH strike": 22,
+         "CH chase down": 12
+        },
+        "pick": {
+         "CH strike": 11,
+         "CH chase down": 7,
+         "none": 16
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 47,
+         "CH strike": 35
+        },
+        "pick": {
+         "none": 49,
+         "CH chase down": 19,
+         "CH strike": 14
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH strike": 406,
+         "CH chase down": 676,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 1060,
+         "CH chase down": 8,
+         "CH strike": 20
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 150,
+         "CH strike": 174
+        },
+        "pick": {
+         "none": 277,
+         "CH strike": 28,
+         "CH chase down": 19
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 580,
+         "CH chase down": 826,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 1337,
+         "CH chase down": 27,
+         "CH strike": 48
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH strike": 419,
+         "CH chase down": 711,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 1093,
+         "CH chase down": 20,
+         "CH strike": 23
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 162,
+         "CH strike": 196
+        },
+        "pick": {
+         "none": 293,
+         "CH strike": 39,
+         "CH chase down": 26
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 615,
+         "CH chase down": 873,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 1386,
+         "CH chase down": 46,
+         "CH strike": 62
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 4137,
+       "FB chase down": 496,
+       "FB chase up": 217,
+       "FB chase away": 113,
+       "CB chase down": 33,
+       "none": 485,
+       "CB strike": 11,
+       "CH chase down": 19,
+       "SL chase down": 44,
+       "SL strike": 23,
+       "CH strike": 14,
+       "FC strike": 541,
+       "FC chase up": 263,
+       "SI strike": 492,
+       "SI chase down": 233,
+       "SI chase up": 5,
+       "SI chase away": 4
+      },
+      "foul": {
+       "none": 14554,
+       "CB chase down": 56,
+       "CB strike": 73,
+       "CH chase down": 27,
+       "SL chase down": 85,
+       "SL strike": 88,
+       "CH strike": 48
+      },
+      "both": {
+       "FB strike": 4137,
+       "none": 15039,
+       "FB chase down": 496,
+       "CB chase down": 89,
+       "FB chase up": 217,
+       "FB chase away": 113,
+       "CB strike": 84,
+       "CH chase down": 46,
+       "SL chase down": 129,
+       "SL strike": 111,
+       "CH strike": 62,
+       "FC strike": 541,
+       "FC chase up": 263,
+       "SI strike": 492,
+       "SI chase down": 233,
+       "SI chase up": 5,
+       "SI chase away": 4
+      }
+     },
+     "offcheck": {
+      "n": 44652,
+      "same": 44652
+     }
+    }
+   },
+   "none": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 126111,
+       "den": 182471
+      },
+      "tt": {
+       "1": {
+        "num": 40340,
+        "den": 59365
+       },
+       "2": {
+        "num": 42733,
+        "den": 61379
+       },
+       "3": {
+        "num": 43038,
+        "den": 61727
+       }
+      },
+      "half": [
+       {
+        "num": 63656,
+        "den": 91912
+       },
+       {
+        "num": 62455,
+        "den": 90559
+       }
+      ],
+      "first": {
+       "num": 36602,
+       "den": 48600
+      },
+      "later": {
+       "num": 89509,
+       "den": 133871
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 141301,
+       "den": 182471
+      },
+      "tt": {
+       "1": {
+        "num": 45438,
+        "den": 59365
+       },
+       "2": {
+        "num": 47701,
+        "den": 61379
+       },
+       "3": {
+        "num": 48162,
+        "den": 61727
+       }
+      },
+      "half": [
+       {
+        "num": 71217,
+        "den": 91912
+       },
+       {
+        "num": 70099,
+        "den": 90559
+       }
+      ],
+      "first": {
+       "num": 36602,
+       "den": 48600
+      },
+      "later": {
+       "num": 104699,
+       "den": 133871
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 134634,
+       "den": 182471
+      },
+      "tt": {
+       "1": {
+        "num": 43060,
+        "den": 59365
+       },
+       "2": {
+        "num": 45489,
+        "den": 61379
+       },
+       "3": {
+        "num": 46085,
+        "den": 61727
+       }
+      },
+      "half": [
+       {
+        "num": 67882,
+        "den": 91912
+       },
+       {
+        "num": 66761,
+        "den": 90559
+       }
+      ],
+      "first": {
+       "num": 36602,
+       "den": 48600
+      },
+      "later": {
+       "num": 98032,
+       "den": 133871
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 146429,
+       "den": 182471
+      },
+      "tt": {
+       "1": {
+        "num": 47021,
+        "den": 59365
+       },
+       "2": {
+        "num": 49511,
+        "den": 61379
+       },
+       "3": {
+        "num": 49897,
+        "den": 61727
+       }
+      },
+      "half": [
+       {
+        "num": 73976,
+        "den": 91912
+       },
+       {
+        "num": 72580,
+        "den": 90559
+       }
+      ],
+      "first": {
+       "num": 36602,
+       "den": 48600
+      },
+      "later": {
+       "num": 109827,
+       "den": 133871
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 140176,
+      "den": 180671
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 42067,
+       "den": 57565
+      },
+      "2": {
+       "num": 48353,
+       "den": 61379
+      },
+      "3": {
+       "num": 49756,
+       "den": 61727
+      }
+     },
+     "half": [
+      {
+       "num": 70784,
+       "den": 91012
+      },
+      {
+       "num": 69392,
+       "den": 89659
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 16604,
+       "den": 19698
+      },
+      "learner": {
+       "num": 15686,
+       "den": 19498
+      },
+      "n32": 1018,
+      "one_kind32": 650,
+      "kinds32": {
+       "CB": 360,
+       "FB": 424,
+       "CH": 234
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 16914,
+       "den": 19870
+      },
+      "learner": {
+       "num": 15922,
+       "den": 19670
+      },
+      "n32": 1020,
+      "one_kind32": 730,
+      "kinds32": {
+       "FB": 600,
+       "SL": 220,
+       "CH": 200
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 17982,
+       "den": 19734
+      },
+      "learner": {
+       "num": 17460,
+       "den": 19534
+      },
+      "n32": 972,
+      "one_kind32": 792,
+      "kinds32": {
+       "FB": 762,
+       "CH": 210
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 14734,
+       "den": 20190
+      },
+      "learner": {
+       "num": 13862,
+       "den": 19990
+      },
+      "n32": 1080,
+      "one_kind32": 724,
+      "kinds32": {
+       "FB": 286,
+       "CB": 292,
+       "CH": 502
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 20386,
+       "den": 21586
+      },
+      "learner": {
+       "num": 19720,
+       "den": 21386
+      },
+      "n32": 988,
+      "one_kind32": 976,
+      "kinds32": {
+       "SL": 980,
+       "CH": 8
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 14454,
+       "den": 20545
+      },
+      "learner": {
+       "num": 13838,
+       "den": 20345
+      },
+      "n32": 1134,
+      "one_kind32": 762,
+      "kinds32": {
+       "CB": 480,
+       "FB": 312,
+       "CH": 342
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 14877,
+       "den": 19597
+      },
+      "learner": {
+       "num": 14315,
+       "den": 19397
+      },
+      "n32": 998,
+      "one_kind32": 665,
+      "kinds32": {
+       "FC": 362,
+       "CH": 559,
+       "SL": 77
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 15137,
+       "den": 20413
+      },
+      "learner": {
+       "num": 14677,
+       "den": 20213
+      },
+      "n32": 1129,
+      "one_kind32": 946,
+      "kinds32": {
+       "CH": 944,
+       "SI": 185
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 15341,
+       "den": 20838
+      },
+      "learner": {
+       "num": 14696,
+       "den": 20638
+      },
+      "n32": 1024,
+      "one_kind32": 763,
+      "kinds32": {
+       "FB": 194,
+       "SL": 604,
+       "CH": 226
+      }
+     }
+    },
+    "pool": {
+     "n": 182471,
+     "close_n": 347511,
+     "pool_n": 347511,
+     "one_call": 80108,
+     "one_kind": 99860,
+     "close_one_kind": 99860,
+     "max_call": 145944.40089731858,
+     "max_kind": 156089.97989752245,
+     "sumsq": 148691.6325072445,
+     "narrowed": {},
+     "made_sure": {}
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 16065,
+      "scout_num": 36602
+     },
+     "0-1": {
+      "n": 20817,
+      "one_kind": 9470,
+      "scout_num": 15955
+     },
+     "0-2": {
+      "n": 10294,
+      "one_kind": 5160,
+      "scout_num": 7815
+     },
+     "1-0": {
+      "n": 21447,
+      "one_kind": 16381,
+      "scout_num": 19443
+     },
+     "1-1": {
+      "n": 17420,
+      "one_kind": 11410,
+      "scout_num": 14560
+     },
+     "1-2": {
+      "n": 14559,
+      "one_kind": 7995,
+      "scout_num": 11097
+     },
+     "2-0": {
+      "n": 8258,
+      "one_kind": 6196,
+      "scout_num": 7049
+     },
+     "2-1": {
+      "n": 10262,
+      "one_kind": 7702,
+      "scout_num": 8615
+     },
+     "2-2": {
+      "n": 12662,
+      "one_kind": 7981,
+      "scout_num": 8309
+     },
+     "3-0": {
+      "n": 3250,
+      "one_kind": 1551,
+      "scout_num": 2485
+     },
+     "3-1": {
+      "n": 5539,
+      "one_kind": 2941,
+      "scout_num": 3516
+     },
+     "3-2": {
+      "n": 9363,
+      "one_kind": 7008,
+      "scout_num": 5855
+     }
+    },
+    "c32": {
+     "n": 9363,
+     "one_call": 5984,
+     "one_kind": 7008,
+     "close_one_kind": 7008,
+     "max_kind": 8584.438738706447,
+     "scout_num": 5855,
+     "kinds": {
+      "CB": 1132,
+      "FB": 2578,
+      "CH": 3225,
+      "SL": 1881,
+      "FC": 362,
+      "SI": 185
+     }
+    },
+    "gen": {
+     "pitches": 182471,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 101161,
+     "kinds": {
+      "FB": 76455,
+      "CB": 14486,
+      "CH": 24997,
+      "SL": 41827,
+      "FC": 12446,
+      "SI": 12260
+     },
+     "decided_calls": 0,
+     "at_bats_first_decided": 0
+    },
+    "g": {
+     "n": 182471,
+     "fin": {
+      "open": 4914,
+      "used": 2131,
+      "all": 7045
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 423,
+       "foul": 1000,
+       "other": 3491
+      },
+      "used": {
+       "whiff": 221,
+       "foul": 425,
+       "other": 1485
+      },
+      "all": {
+       "whiff": 644,
+       "foul": 1425,
+       "other": 4976
+      }
+     },
+     "after": {
+      "whiff": 7453,
+      "foul": 15027,
+      "both": 22480
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 423,
+       "used": 221,
+       "all": 644
+      },
+      "foul": {
+       "open": 1000,
+       "used": 425,
+       "all": 1425
+      },
+      "both": {
+       "open": 1423,
+       "used": 646,
+       "all": 2069
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 316,
+         "CH strike": 107
+        },
+        "pick": {
+         "FB chase down": 85,
+         "CH chase down": 23,
+         "FB chase away": 87,
+         "FB strike": 53,
+         "none": 23,
+         "CH strike": 16,
+         "CB chase down": 3,
+         "FB chase up": 27,
+         "FC chase up": 19,
+         "FC strike": 18,
+         "SL chase down": 2,
+         "SI strike": 8,
+         "SI chase down": 54,
+         "SI chase away": 3,
+         "SL strike": 2
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 120,
+         "CH strike": 101
+        },
+        "pick": {
+         "FB chase away": 15,
+         "CH strike": 55,
+         "FB chase down": 17,
+         "CH chase down": 43,
+         "FB chase up": 9,
+         "FB strike": 6,
+         "FC chase up": 10,
+         "FC strike": 10,
+         "none": 7,
+         "SI chase down": 40,
+         "SI strike": 9
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 436,
+         "CH strike": 208
+        },
+        "pick": {
+         "FB chase down": 102,
+         "CH chase down": 66,
+         "FB chase away": 102,
+         "CH strike": 71,
+         "FB strike": 59,
+         "none": 30,
+         "CB chase down": 3,
+         "FB chase up": 36,
+         "FC chase up": 29,
+         "FC strike": 28,
+         "SL chase down": 2,
+         "SI strike": 17,
+         "SI chase down": 94,
+         "SI chase away": 3,
+         "SL strike": 2
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH strike": 363,
+         "CH chase down": 631,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 937,
+         "CH chase down": 41,
+         "CH strike": 15,
+         "CB chase down": 2,
+         "CB strike": 1,
+         "SL strike": 4
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 200,
+         "CH strike": 225
+        },
+        "pick": {
+         "none": 267,
+         "CH strike": 84,
+         "CH chase down": 74
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 588,
+         "CH chase down": 831,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 1204,
+         "CH chase down": 115,
+         "CH strike": 99,
+         "CB chase down": 2,
+         "CB strike": 1,
+         "SL strike": 4
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH chase down": 947,
+         "CH strike": 470,
+         "CH chase away": 6
+        },
+        "pick": {
+         "FB chase down": 85,
+         "none": 960,
+         "CH chase down": 64,
+         "FB chase away": 87,
+         "FB strike": 53,
+         "CH strike": 31,
+         "CB chase down": 5,
+         "FB chase up": 27,
+         "CB strike": 1,
+         "FC chase up": 19,
+         "SL strike": 6,
+         "FC strike": 18,
+         "SL chase down": 2,
+         "SI strike": 8,
+         "SI chase down": 54,
+         "SI chase away": 3
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 320,
+         "CH strike": 326
+        },
+        "pick": {
+         "none": 274,
+         "FB chase away": 15,
+         "CH strike": 139,
+         "FB chase down": 17,
+         "CH chase down": 117,
+         "FB chase up": 9,
+         "FB strike": 6,
+         "FC chase up": 10,
+         "FC strike": 10,
+         "SI chase down": 40,
+         "SI strike": 9
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 1267,
+         "CH strike": 796,
+         "CH chase away": 6
+        },
+        "pick": {
+         "FB chase down": 102,
+         "none": 1234,
+         "CH chase down": 181,
+         "FB chase away": 102,
+         "CH strike": 170,
+         "FB strike": 59,
+         "CB chase down": 5,
+         "FB chase up": 36,
+         "CB strike": 1,
+         "FC chase up": 29,
+         "SL strike": 6,
+         "FC strike": 28,
+         "SL chase down": 2,
+         "SI strike": 17,
+         "SI chase down": 94,
+         "SI chase away": 3
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 4229,
+       "FB chase down": 476,
+       "FB chase up": 217,
+       "FB chase away": 114,
+       "CB chase down": 94,
+       "none": 416,
+       "CB strike": 19,
+       "CH chase down": 79,
+       "CH strike": 80,
+       "SL chase down": 138,
+       "SL strike": 53,
+       "FC strike": 549,
+       "FC chase up": 261,
+       "SI chase up": 5,
+       "SI strike": 494,
+       "SI chase down": 226,
+       "SI chase away": 3
+      },
+      "foul": {
+       "none": 13799,
+       "CB chase down": 167,
+       "CB strike": 197,
+       "CH chase down": 156,
+       "CH strike": 239,
+       "SL chase down": 239,
+       "SL strike": 230
+      },
+      "both": {
+       "FB strike": 4229,
+       "none": 14215,
+       "FB chase down": 476,
+       "CB chase down": 261,
+       "FB chase up": 217,
+       "FB chase away": 114,
+       "CB strike": 216,
+       "CH chase down": 235,
+       "CH strike": 319,
+       "SL chase down": 377,
+       "SL strike": 283,
+       "FC strike": 549,
+       "FC chase up": 261,
+       "SI chase up": 5,
+       "SI strike": 494,
+       "SI chase down": 226,
+       "SI chase away": 3
+      }
+     },
+     "offcheck": {
+      "n": 0,
+      "same": 0
+     }
+    }
+   },
+   "startlabel": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 120724,
+       "den": 183506
+      },
+      "tt": {
+       "1": {
+        "num": 38357,
+        "den": 59674
+       },
+       "2": {
+        "num": 41155,
+        "den": 61882
+       },
+       "3": {
+        "num": 41212,
+        "den": 61950
+       }
+      },
+      "half": [
+       {
+        "num": 61254,
+        "den": 92379
+       },
+       {
+        "num": 59470,
+        "den": 91127
+       }
+      ],
+      "first": {
+       "num": 34880,
+       "den": 48600
+      },
+      "later": {
+       "num": 85844,
+       "den": 134906
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 135076,
+       "den": 183506
+      },
+      "tt": {
+       "1": {
+        "num": 43879,
+        "den": 59674
+       },
+       "2": {
+        "num": 45672,
+        "den": 61882
+       },
+       "3": {
+        "num": 45525,
+        "den": 61950
+       }
+      },
+      "half": [
+       {
+        "num": 68432,
+        "den": 92379
+       },
+       {
+        "num": 66711,
+        "den": 91127
+       }
+      ],
+      "first": {
+       "num": 34880,
+       "den": 48600
+      },
+      "later": {
+       "num": 100196,
+       "den": 134906
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 126341,
+       "den": 183506
+      },
+      "tt": {
+       "1": {
+        "num": 39502,
+        "den": 59674
+       },
+       "2": {
+        "num": 43003,
+        "den": 61882
+       },
+       "3": {
+        "num": 43836,
+        "den": 61950
+       }
+      },
+      "half": [
+       {
+        "num": 63931,
+        "den": 92379
+       },
+       {
+        "num": 62414,
+        "den": 91127
+       }
+      ],
+      "first": {
+       "num": 34880,
+       "den": 48600
+      },
+      "later": {
+       "num": 91461,
+       "den": 134906
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 140152,
+       "den": 183506
+      },
+      "tt": {
+       "1": {
+        "num": 45117,
+        "den": 59674
+       },
+       "2": {
+        "num": 47397,
+        "den": 61882
+       },
+       "3": {
+        "num": 47638,
+        "den": 61950
+       }
+      },
+      "half": [
+       {
+        "num": 71191,
+        "den": 92379
+       },
+       {
+        "num": 69173,
+        "den": 91127
+       }
+      ],
+      "first": {
+       "num": 34880,
+       "den": 48600
+      },
+      "later": {
+       "num": 105272,
+       "den": 134906
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 134397,
+      "den": 181706
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 40589,
+       "den": 57874
+      },
+      "2": {
+       "num": 46652,
+       "den": 61882
+      },
+      "3": {
+       "num": 47156,
+       "den": 61950
+      }
+     },
+     "half": [
+      {
+       "num": 68233,
+       "den": 91479
+      },
+      {
+       "num": 66164,
+       "den": 90227
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 15874,
+       "den": 19980
+      },
+      "learner": {
+       "num": 15012,
+       "den": 19780
+      },
+      "n32": 1086,
+      "one_kind32": 876,
+      "kinds32": {
+       "FB": 484,
+       "CB": 314,
+       "CH": 288
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 16036,
+       "den": 19990
+      },
+      "learner": {
+       "num": 15200,
+       "den": 19790
+      },
+      "n32": 1026,
+      "one_kind32": 914,
+      "kinds32": {
+       "FB": 620,
+       "SL": 218,
+       "CH": 188
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 17830,
+       "den": 19884
+      },
+      "learner": {
+       "num": 17200,
+       "den": 19684
+      },
+      "n32": 1028,
+      "one_kind32": 932,
+      "kinds32": {
+       "FB": 802,
+       "CH": 226
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 14402,
+       "den": 20488
+      },
+      "learner": {
+       "num": 13778,
+       "den": 20288
+      },
+      "n32": 1122,
+      "one_kind32": 890,
+      "kinds32": {
+       "CH": 476,
+       "FB": 376,
+       "CB": 270
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 19894,
+       "den": 21534
+      },
+      "learner": {
+       "num": 19042,
+       "den": 21334
+      },
+      "n32": 996,
+      "one_kind32": 982,
+      "kinds32": {
+       "SL": 964,
+       "FB": 4,
+       "CH": 28
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 13522,
+       "den": 20611
+      },
+      "learner": {
+       "num": 12976,
+       "den": 20411
+      },
+      "n32": 1100,
+      "one_kind32": 870,
+      "kinds32": {
+       "CB": 451,
+       "FB": 305,
+       "CH": 344
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 13873,
+       "den": 19621
+      },
+      "learner": {
+       "num": 13442,
+       "den": 19421
+      },
+      "n32": 954,
+      "one_kind32": 837,
+      "kinds32": {
+       "CH": 605,
+       "FC": 291,
+       "SL": 58
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 14381,
+       "den": 20481
+      },
+      "learner": {
+       "num": 13936,
+       "den": 20281
+      },
+      "n32": 1131,
+      "one_kind32": 1021,
+      "kinds32": {
+       "SI": 179,
+       "CH": 952
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 14340,
+       "den": 20917
+      },
+      "learner": {
+       "num": 13811,
+       "den": 20717
+      },
+      "n32": 1055,
+      "one_kind32": 906,
+      "kinds32": {
+       "FB": 177,
+       "SL": 607,
+       "CH": 271
+      }
+     }
+    },
+    "pool": {
+     "n": 183506,
+     "close_n": 348421,
+     "pool_n": 293920,
+     "one_call": 105267,
+     "one_kind": 130666,
+     "close_one_kind": 100722,
+     "max_call": 157441.61439274743,
+     "max_kind": 166801.6660004499,
+     "sumsq": 162158.0931558427,
+     "narrowed": {
+      "finishes": 16214,
+      "missed": 16163
+     },
+     "made_sure": {
+      "finishes": 14153,
+      "missed": 15791
+     }
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 22187,
+      "scout_num": 34880
+     },
+     "0-1": {
+      "n": 20890,
+      "one_kind": 14780,
+      "scout_num": 14431
+     },
+     "0-2": {
+      "n": 10152,
+      "one_kind": 8005,
+      "scout_num": 7419
+     },
+     "1-0": {
+      "n": 21540,
+      "one_kind": 18035,
+      "scout_num": 18465
+     },
+     "1-1": {
+      "n": 17664,
+      "one_kind": 14988,
+      "scout_num": 14643
+     },
+     "1-2": {
+      "n": 14691,
+      "one_kind": 11478,
+      "scout_num": 10399
+     },
+     "2-0": {
+      "n": 8278,
+      "one_kind": 7496,
+      "scout_num": 6741
+     },
+     "2-1": {
+      "n": 10375,
+      "one_kind": 8994,
+      "scout_num": 8244
+     },
+     "2-2": {
+      "n": 12875,
+      "one_kind": 10163,
+      "scout_num": 8256
+     },
+     "3-0": {
+      "n": 3277,
+      "one_kind": 2011,
+      "scout_num": 2306
+     },
+     "3-1": {
+      "n": 5666,
+      "one_kind": 4301,
+      "scout_num": 3331
+     },
+     "3-2": {
+      "n": 9498,
+      "one_kind": 8228,
+      "scout_num": 5961
+     }
+    },
+    "c32": {
+     "n": 9498,
+     "one_call": 7203,
+     "one_kind": 8228,
+     "close_one_kind": 7280,
+     "max_kind": 9100.12185217635,
+     "scout_num": 5961,
+     "kinds": {
+      "FB": 2768,
+      "CB": 1035,
+      "CH": 3378,
+      "SL": 1847,
+      "FC": 291,
+      "SI": 179
+     }
+    },
+    "gen": {
+     "pitches": 183506,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 96617,
+     "kinds": {
+      "FB": 74432,
+      "CB": 13445,
+      "CH": 33633,
+      "SL": 39811,
+      "FC": 11392,
+      "SI": 10793
+     },
+     "decided_calls": 0,
+     "at_bats_first_decided": 0
+    },
+    "g": {
+     "n": 183506,
+     "fin": {
+      "open": 8456,
+      "used": 3479,
+      "all": 11935
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 900,
+       "foul": 1998,
+       "other": 5558
+      },
+      "used": {
+       "whiff": 139,
+       "foul": 849,
+       "other": 2491
+      },
+      "all": {
+       "whiff": 1039,
+       "foul": 2847,
+       "other": 8049
+      }
+     },
+     "after": {
+      "whiff": 6949,
+      "foul": 14678,
+      "both": 21627
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 900,
+       "used": 139,
+       "all": 1039
+      },
+      "foul": {
+       "open": 1998,
+       "used": 849,
+       "all": 2847
+      },
+      "both": {
+       "open": 2898,
+       "used": 988,
+       "all": 3886
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 694,
+         "CH strike": 206
+        },
+        "pick": {
+         "FB strike": 259,
+         "FB chase up": 106,
+         "FB chase down": 214,
+         "FB chase away": 75,
+         "none": 33,
+         "CH chase down": 10,
+         "CH strike": 6,
+         "CB chase down": 6,
+         "FC strike": 49,
+         "FC chase up": 34,
+         "SL chase down": 1,
+         "FC chase away": 2,
+         "SI chase down": 51,
+         "SI strike": 47,
+         "SI chase away": 6,
+         "SL strike": 1
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 60,
+         "CH strike": 78,
+         "CH chase away": 1
+        },
+        "pick": {
+         "CH chase down": 48,
+         "none": 21,
+         "CH strike": 21,
+         "FB strike": 1,
+         "FB chase away": 1,
+         "FC chase up": 8,
+         "FC strike": 4,
+         "SI chase down": 18,
+         "SI strike": 14,
+         "FB chase down": 3
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 754,
+         "CH strike": 284,
+         "CH chase away": 1
+        },
+        "pick": {
+         "FB strike": 260,
+         "FB chase up": 106,
+         "FB chase down": 217,
+         "FB chase away": 76,
+         "CH chase down": 58,
+         "none": 54,
+         "CH strike": 27,
+         "CB chase down": 6,
+         "FC strike": 53,
+         "FC chase up": 42,
+         "SL chase down": 1,
+         "FC chase away": 2,
+         "SI chase down": 69,
+         "SI strike": 61,
+         "SI chase away": 6,
+         "SL strike": 1
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH chase down": 1180,
+         "CH strike": 812,
+         "CH chase away": 6
+        },
+        "pick": {
+         "none": 1910,
+         "CH chase down": 51,
+         "CH strike": 19,
+         "CB strike": 3,
+         "SL strike": 7,
+         "CB chase down": 8
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 370,
+         "CH strike": 477,
+         "CH chase away": 2
+        },
+        "pick": {
+         "none": 650,
+         "CH strike": 95,
+         "CH chase down": 104
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 1550,
+         "CH strike": 1289,
+         "CH chase away": 8
+        },
+        "pick": {
+         "none": 2560,
+         "CH chase down": 155,
+         "CH strike": 114,
+         "CB strike": 3,
+         "SL strike": 7,
+         "CB chase down": 8
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH chase down": 1874,
+         "CH strike": 1018,
+         "CH chase away": 6
+        },
+        "pick": {
+         "FB strike": 259,
+         "FB chase up": 106,
+         "FB chase down": 214,
+         "none": 1943,
+         "FB chase away": 75,
+         "CH chase down": 61,
+         "CH strike": 25,
+         "CB strike": 3,
+         "SL strike": 8,
+         "CB chase down": 14,
+         "FC strike": 49,
+         "FC chase up": 34,
+         "SL chase down": 1,
+         "FC chase away": 2,
+         "SI chase down": 51,
+         "SI strike": 47,
+         "SI chase away": 6
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 430,
+         "CH strike": 555,
+         "CH chase away": 3
+        },
+        "pick": {
+         "CH chase down": 152,
+         "none": 671,
+         "CH strike": 116,
+         "FB strike": 1,
+         "FB chase away": 1,
+         "FC chase up": 8,
+         "FC strike": 4,
+         "SI chase down": 18,
+         "SI strike": 14,
+         "FB chase down": 3
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 2304,
+         "CH strike": 1573,
+         "CH chase away": 9
+        },
+        "pick": {
+         "FB strike": 260,
+         "FB chase up": 106,
+         "FB chase down": 217,
+         "none": 2614,
+         "FB chase away": 76,
+         "CH chase down": 213,
+         "CH strike": 141,
+         "CB strike": 3,
+         "SL strike": 8,
+         "CB chase down": 14,
+         "FC strike": 53,
+         "FC chase up": 42,
+         "SL chase down": 1,
+         "FC chase away": 2,
+         "SI chase down": 69,
+         "SI strike": 61,
+         "SI chase away": 6
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 4021,
+       "FB chase down": 462,
+       "FB chase up": 199,
+       "FB chase away": 99,
+       "CH chase down": 58,
+       "CB chase down": 79,
+       "none": 478,
+       "CB strike": 12,
+       "SL chase down": 85,
+       "SL strike": 31,
+       "CH strike": 27,
+       "FC strike": 523,
+       "FC chase up": 234,
+       "FC chase away": 3,
+       "SI strike": 434,
+       "SI chase down": 195,
+       "SI chase up": 2,
+       "SI chase away": 7
+      },
+      "foul": {
+       "none": 13931,
+       "CB chase down": 111,
+       "CB strike": 85,
+       "CH chase down": 155,
+       "CH strike": 116,
+       "SL chase down": 180,
+       "SL strike": 100
+      },
+      "both": {
+       "FB strike": 4021,
+       "none": 14409,
+       "FB chase down": 462,
+       "CB chase down": 190,
+       "FB chase up": 199,
+       "FB chase away": 99,
+       "CH chase down": 213,
+       "CB strike": 97,
+       "CH strike": 143,
+       "SL chase down": 265,
+       "SL strike": 131,
+       "FC strike": 523,
+       "FC chase up": 234,
+       "FC chase away": 3,
+       "SI strike": 434,
+       "SI chase down": 195,
+       "SI chase up": 2,
+       "SI chase away": 7
+      }
+     },
+     "offcheck": {
+      "n": 0,
+      "same": 0
+     }
+    }
+   }
+  },
+  "R": {
+   "on": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 115527,
+       "den": 184877
+      },
+      "tt": {
+       "1": {
+        "num": 37929,
+        "den": 60162
+       },
+       "2": {
+        "num": 38630,
+        "den": 61929
+       },
+       "3": {
+        "num": 38968,
+        "den": 62786
+       }
+      },
+      "half": [
+       {
+        "num": 57747,
+        "den": 92141
+       },
+       {
+        "num": 57780,
+        "den": 92736
+       }
+      ],
+      "first": {
+       "num": 34576,
+       "den": 48600
+      },
+      "later": {
+       "num": 80951,
+       "den": 136277
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 130688,
+       "den": 184877
+      },
+      "tt": {
+       "1": {
+        "num": 45006,
+        "den": 60162
+       },
+       "2": {
+        "num": 43093,
+        "den": 61929
+       },
+       "3": {
+        "num": 42589,
+        "den": 62786
+       }
+      },
+      "half": [
+       {
+        "num": 65489,
+        "den": 92141
+       },
+       {
+        "num": 65206,
+        "den": 92736
+       }
+      ],
+      "first": {
+       "num": 38492,
+       "den": 48600
+      },
+      "later": {
+       "num": 92196,
+       "den": 136277
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 124839,
+       "den": 184877
+      },
+      "tt": {
+       "1": {
+        "num": 42091,
+        "den": 60162
+       },
+       "2": {
+        "num": 41136,
+        "den": 61929
+       },
+       "3": {
+        "num": 41612,
+        "den": 62786
+       }
+      },
+      "half": [
+       {
+        "num": 62366,
+        "den": 92141
+       },
+       {
+        "num": 62475,
+        "den": 92736
+       }
+      ],
+      "first": {
+       "num": 38492,
+       "den": 48600
+      },
+      "later": {
+       "num": 86347,
+       "den": 136277
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 134773,
+       "den": 184877
+      },
+      "tt": {
+       "1": {
+        "num": 46169,
+        "den": 60162
+       },
+       "2": {
+        "num": 44486,
+        "den": 61929
+       },
+       "3": {
+        "num": 44118,
+        "den": 62786
+       }
+      },
+      "half": [
+       {
+        "num": 67428,
+        "den": 92141
+       },
+       {
+        "num": 67490,
+        "den": 92736
+       }
+      ],
+      "first": {
+       "num": 38492,
+       "den": 48600
+      },
+      "later": {
+       "num": 96281,
+       "den": 136277
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 126332,
+      "den": 183077
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 41115,
+       "den": 58362
+      },
+      "2": {
+       "num": 42327,
+       "den": 61929
+      },
+      "3": {
+       "num": 42890,
+       "den": 62786
+      }
+     },
+     "half": [
+      {
+       "num": 62971,
+       "den": 91241
+      },
+      {
+       "num": 63361,
+       "den": 91836
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 14931,
+       "den": 20271
+      },
+      "learner": {
+       "num": 13872,
+       "den": 20071
+      },
+      "n32": 1079,
+      "one_kind32": 861,
+      "kinds32": {
+       "FB": 362,
+       "CH": 316,
+       "CB": 401
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 15333,
+       "den": 20286
+      },
+      "learner": {
+       "num": 14254,
+       "den": 20086
+      },
+      "n32": 1079,
+      "one_kind32": 900,
+      "kinds32": {
+       "FB": 522,
+       "CH": 310,
+       "SL": 247
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 16381,
+       "den": 20239
+      },
+      "learner": {
+       "num": 15610,
+       "den": 20039
+      },
+      "n32": 1053,
+      "one_kind32": 918,
+      "kinds32": {
+       "FB": 660,
+       "CH": 393
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 12664,
+       "den": 20841
+      },
+      "learner": {
+       "num": 11726,
+       "den": 20641
+      },
+      "n32": 1153,
+      "one_kind32": 881,
+      "kinds32": {
+       "CH": 613,
+       "CB": 325,
+       "FB": 215
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 19918,
+       "den": 21431
+      },
+      "learner": {
+       "num": 19315,
+       "den": 21231
+      },
+      "n32": 918,
+      "one_kind32": 914,
+      "kinds32": {
+       "SL": 907,
+       "CH": 10,
+       "FB": 1
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 13509,
+       "den": 20752
+      },
+      "learner": {
+       "num": 12303,
+       "den": 20552
+      },
+      "n32": 1180,
+      "one_kind32": 970,
+      "kinds32": {
+       "CB": 600,
+       "CH": 326,
+       "FB": 254
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 13779,
+       "den": 19649
+      },
+      "learner": {
+       "num": 12743,
+       "den": 19449
+      },
+      "n32": 939,
+      "one_kind32": 837,
+      "kinds32": {
+       "CH": 599,
+       "SL": 97,
+       "FC": 243
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 14346,
+       "den": 20867
+      },
+      "learner": {
+       "num": 13480,
+       "den": 20667
+      },
+      "n32": 1173,
+      "one_kind32": 1085,
+      "kinds32": {
+       "CH": 1070,
+       "SI": 103
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 13912,
+       "den": 20541
+      },
+      "learner": {
+       "num": 13029,
+       "den": 20341
+      },
+      "n32": 1021,
+      "one_kind32": 931,
+      "kinds32": {
+       "SL": 659,
+       "CH": 196,
+       "FB": 166
+      }
+     }
+    },
+    "pool": {
+     "n": 184877,
+     "close_n": 452293,
+     "pool_n": 290216,
+     "one_call": 117389,
+     "one_kind": 151213,
+     "close_one_kind": 84397,
+     "max_call": 160989.4519233573,
+     "max_kind": 173708.32681516558,
+     "sumsq": 170846.39083608173,
+     "narrowed": {
+      "starts": 31913,
+      "finishes": 22374,
+      "missed": 20005
+     },
+     "made_sure": {
+      "starts": 29000,
+      "finishes": 18467,
+      "missed": 19349
+     }
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 39843,
+      "scout_num": 38492
+     },
+     "0-1": {
+      "n": 20238,
+      "one_kind": 16543,
+      "scout_num": 12261
+     },
+     "0-2": {
+      "n": 9674,
+      "one_kind": 8171,
+      "scout_num": 6837
+     },
+     "1-0": {
+      "n": 21728,
+      "one_kind": 18540,
+      "scout_num": 15184
+     },
+     "1-1": {
+      "n": 18150,
+      "one_kind": 15185,
+      "scout_num": 13301
+     },
+     "1-2": {
+      "n": 13900,
+      "one_kind": 11576,
+      "scout_num": 9746
+     },
+     "2-0": {
+      "n": 9137,
+      "one_kind": 6759,
+      "scout_num": 6823
+     },
+     "2-1": {
+      "n": 11209,
+      "one_kind": 8903,
+      "scout_num": 7948
+     },
+     "2-2": {
+      "n": 12777,
+      "one_kind": 10741,
+      "scout_num": 8157
+     },
+     "3-0": {
+      "n": 3622,
+      "one_kind": 2341,
+      "scout_num": 2282
+     },
+     "3-1": {
+      "n": 6247,
+      "one_kind": 4314,
+      "scout_num": 3626
+     },
+     "3-2": {
+      "n": 9595,
+      "one_kind": 8297,
+      "scout_num": 6031
+     }
+    },
+    "c32": {
+     "n": 9595,
+     "one_call": 7198,
+     "one_kind": 8297,
+     "close_one_kind": 7048,
+     "max_kind": 9191.896495547673,
+     "scout_num": 6031,
+     "kinds": {
+      "FB": 2180,
+      "CH": 3833,
+      "CB": 1326,
+      "SL": 1910,
+      "FC": 243,
+      "SI": 103
+     }
+    },
+    "gen": {
+     "pitches": 184877,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 92423,
+     "kinds": {
+      "FB": 70870,
+      "CH": 36942,
+      "CB": 16669,
+      "SL": 38843,
+      "FC": 11611,
+      "SI": 9942
+     },
+     "decided_calls": 5228,
+     "at_bats_first_decided": 1296
+    },
+    "g": {
+     "n": 184877,
+     "fin": {
+      "open": 10969,
+      "used": 5551,
+      "all": 16520
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 873,
+       "foul": 2065,
+       "other": 8031
+      },
+      "used": {
+       "whiff": 233,
+       "foul": 1090,
+       "other": 4228
+      },
+      "all": {
+       "whiff": 1106,
+       "foul": 3155,
+       "other": 12259
+      }
+     },
+     "after": {
+      "whiff": 6664,
+      "foul": 13924,
+      "both": 20588
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 873,
+       "used": 233,
+       "all": 1106
+      },
+      "foul": {
+       "open": 2065,
+       "used": 1090,
+       "all": 3155
+      },
+      "both": {
+       "open": 2938,
+       "used": 1323,
+       "all": 4261
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 254,
+         "CH strike": 600,
+         "CH chase away": 11,
+         "CH chase up": 8
+        },
+        "pick": {
+         "FB strike": 328,
+         "FB chase down": 70,
+         "FB chase up": 212,
+         "FB chase away": 30,
+         "none": 15,
+         "CB strike": 1,
+         "CH chase down": 1,
+         "SL strike": 1,
+         "CH strike": 2,
+         "CB chase down": 2,
+         "CB chase away": 1,
+         "FC strike": 55,
+         "FC chase up": 40,
+         "FC chase down": 1,
+         "FC chase away": 2,
+         "SI strike": 72,
+         "SI chase away": 2,
+         "SI chase down": 20,
+         "SI chase up": 18
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 62,
+         "CH strike": 168,
+         "CH chase up": 1,
+         "CH chase away": 2
+        },
+        "pick": {
+         "FB chase away": 5,
+         "CH chase down": 27,
+         "CH strike": 37,
+         "FB chase up": 11,
+         "FB chase down": 33,
+         "FB strike": 19,
+         "none": 36,
+         "FC strike": 14,
+         "FC chase up": 7,
+         "CH chase up": 1,
+         "SI chase down": 17,
+         "SI strike": 17,
+         "SI chase up": 7,
+         "SI chase away": 2
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 316,
+         "CH strike": 768,
+         "CH chase away": 13,
+         "CH chase up": 9
+        },
+        "pick": {
+         "FB strike": 347,
+         "FB chase down": 103,
+         "FB chase up": 223,
+         "FB chase away": 35,
+         "CH chase down": 28,
+         "CH strike": 39,
+         "none": 51,
+         "CB strike": 1,
+         "SL strike": 1,
+         "CB chase down": 2,
+         "CB chase away": 1,
+         "FC strike": 69,
+         "FC chase up": 47,
+         "FC chase down": 1,
+         "CH chase up": 1,
+         "FC chase away": 2,
+         "SI strike": 89,
+         "SI chase away": 4,
+         "SI chase down": 37,
+         "SI chase up": 25
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH strike": 1437,
+         "CH chase down": 581,
+         "CH chase up": 14,
+         "CH chase away": 33
+        },
+        "pick": {
+         "none": 2028,
+         "CB strike": 2,
+         "CB chase away": 1,
+         "CB chase down": 6,
+         "SL strike": 14,
+         "SL chase down": 2,
+         "CH chase down": 6,
+         "CH strike": 6
+        }
+       },
+       "used": {
+        "call": {
+         "CH strike": 779,
+         "CH chase down": 295,
+         "CH chase away": 14,
+         "CH chase up": 2
+        },
+        "pick": {
+         "none": 811,
+         "CH strike": 175,
+         "CH chase down": 99,
+         "CH chase away": 3,
+         "SL strike": 1,
+         "SL chase away": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 2216,
+         "CH chase down": 876,
+         "CH chase up": 16,
+         "CH chase away": 47
+        },
+        "pick": {
+         "none": 2839,
+         "CH strike": 181,
+         "CH chase down": 105,
+         "CB strike": 2,
+         "CB chase away": 1,
+         "CB chase down": 6,
+         "SL strike": 15,
+         "SL chase down": 2,
+         "CH chase away": 3,
+         "SL chase away": 1
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH chase down": 835,
+         "CH strike": 2037,
+         "CH chase up": 22,
+         "CH chase away": 44
+        },
+        "pick": {
+         "FB strike": 328,
+         "none": 2043,
+         "FB chase down": 70,
+         "FB chase up": 212,
+         "FB chase away": 30,
+         "CB strike": 3,
+         "CB chase away": 2,
+         "CB chase down": 8,
+         "SL strike": 15,
+         "SL chase down": 2,
+         "CH chase down": 7,
+         "CH strike": 8,
+         "FC strike": 55,
+         "FC chase up": 40,
+         "FC chase down": 1,
+         "FC chase away": 2,
+         "SI strike": 72,
+         "SI chase away": 2,
+         "SI chase down": 20,
+         "SI chase up": 18
+        }
+       },
+       "used": {
+        "call": {
+         "CH strike": 947,
+         "CH chase down": 357,
+         "CH chase away": 16,
+         "CH chase up": 3
+        },
+        "pick": {
+         "none": 847,
+         "CH strike": 212,
+         "FB chase away": 5,
+         "CH chase down": 126,
+         "FB chase up": 11,
+         "FB chase down": 33,
+         "FB strike": 19,
+         "CH chase away": 3,
+         "FC strike": 14,
+         "FC chase up": 7,
+         "CH chase up": 1,
+         "SL strike": 1,
+         "SI chase down": 17,
+         "SI strike": 17,
+         "SI chase up": 7,
+         "SI chase away": 2,
+         "SL chase away": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 1192,
+         "CH strike": 2984,
+         "CH chase up": 25,
+         "CH chase away": 60
+        },
+        "pick": {
+         "FB strike": 347,
+         "none": 2890,
+         "FB chase down": 103,
+         "FB chase up": 223,
+         "CH strike": 220,
+         "FB chase away": 35,
+         "CH chase down": 133,
+         "CB strike": 3,
+         "CB chase away": 2,
+         "CB chase down": 8,
+         "SL strike": 16,
+         "SL chase down": 2,
+         "CH chase away": 3,
+         "FC strike": 69,
+         "FC chase up": 47,
+         "FC chase down": 1,
+         "CH chase up": 1,
+         "FC chase away": 2,
+         "SI strike": 89,
+         "SI chase away": 4,
+         "SI chase down": 37,
+         "SI chase up": 25,
+         "SL chase away": 1
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 3796,
+       "FB chase down": 214,
+       "FB chase up": 468,
+       "FB chase away": 100,
+       "none": 487,
+       "CB strike": 20,
+       "CB chase down": 40,
+       "CH chase down": 28,
+       "CH strike": 40,
+       "CB chase away": 2,
+       "SL strike": 52,
+       "SL chase down": 59,
+       "SL chase away": 5,
+       "FC strike": 475,
+       "FC chase up": 253,
+       "FC chase down": 3,
+       "FC chase away": 13,
+       "CH chase up": 1,
+       "SI strike": 434,
+       "SI chase away": 12,
+       "SI chase down": 118,
+       "SI chase up": 44
+      },
+      "foul": {
+       "none": 13170,
+       "CH strike": 182,
+       "CB chase down": 88,
+       "CB strike": 109,
+       "CH chase down": 107,
+       "CB chase away": 5,
+       "SL chase down": 115,
+       "SL strike": 138,
+       "SL chase away": 7,
+       "CH chase away": 3
+      },
+      "both": {
+       "FB strike": 3796,
+       "none": 13657,
+       "FB chase down": 214,
+       "FB chase up": 468,
+       "CH strike": 222,
+       "FB chase away": 100,
+       "CB chase down": 128,
+       "CB strike": 129,
+       "CH chase down": 135,
+       "CB chase away": 7,
+       "SL chase down": 174,
+       "SL strike": 190,
+       "SL chase away": 12,
+       "CH chase away": 3,
+       "FC strike": 475,
+       "FC chase up": 253,
+       "FC chase down": 3,
+       "FC chase away": 13,
+       "CH chase up": 1,
+       "SI strike": 434,
+       "SI chase away": 12,
+       "SI chase down": 118,
+       "SI chase up": 44
+      }
+     },
+     "offcheck": {
+      "n": 0,
+      "same": 0
+     }
+    }
+   },
+   "off": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 115073,
+       "den": 185709
+      },
+      "tt": {
+       "1": {
+        "num": 37664,
+        "den": 60365
+       },
+       "2": {
+        "num": 38661,
+        "den": 62490
+       },
+       "3": {
+        "num": 38748,
+        "den": 62854
+       }
+      },
+      "half": [
+       {
+        "num": 57879,
+        "den": 92584
+       },
+       {
+        "num": 57460,
+        "den": 93125
+       }
+      ],
+      "first": {
+       "num": 31317,
+       "den": 48600
+      },
+      "later": {
+       "num": 83756,
+       "den": 137109
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 129369,
+       "den": 185709
+      },
+      "tt": {
+       "1": {
+        "num": 43029,
+        "den": 60365
+       },
+       "2": {
+        "num": 43076,
+        "den": 62490
+       },
+       "3": {
+        "num": 43264,
+        "den": 62854
+       }
+      },
+      "half": [
+       {
+        "num": 64982,
+        "den": 92584
+       },
+       {
+        "num": 64441,
+        "den": 93125
+       }
+      ],
+      "first": {
+       "num": 31875,
+       "den": 48600
+      },
+      "later": {
+       "num": 97494,
+       "den": 137109
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 132952,
+       "den": 185709
+      },
+      "tt": {
+       "1": {
+        "num": 42097,
+        "den": 60365
+       },
+       "2": {
+        "num": 44900,
+        "den": 62490
+       },
+       "3": {
+        "num": 45955,
+        "den": 62854
+       }
+      },
+      "half": [
+       {
+        "num": 66378,
+        "den": 92584
+       },
+       {
+        "num": 66611,
+        "den": 93125
+       }
+      ],
+      "first": {
+       "num": 31875,
+       "den": 48600
+      },
+      "later": {
+       "num": 101077,
+       "den": 137109
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 139908,
+       "den": 185709
+      },
+      "tt": {
+       "1": {
+        "num": 45320,
+        "den": 60365
+       },
+       "2": {
+        "num": 47005,
+        "den": 62490
+       },
+       "3": {
+        "num": 47583,
+        "den": 62854
+       }
+      },
+      "half": [
+       {
+        "num": 70191,
+        "den": 92584
+       },
+       {
+        "num": 69819,
+        "den": 93125
+       }
+      ],
+      "first": {
+       "num": 31875,
+       "den": 48600
+      },
+      "later": {
+       "num": 108033,
+       "den": 137109
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 128964,
+      "den": 183909
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 39007,
+       "den": 58565
+      },
+      "2": {
+       "num": 44071,
+       "den": 62490
+      },
+      "3": {
+       "num": 45886,
+       "den": 62854
+      }
+     },
+     "half": [
+      {
+       "num": 64462,
+       "den": 91684
+      },
+      {
+       "num": 64502,
+       "den": 92225
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 15015,
+       "den": 20334
+      },
+      "learner": {
+       "num": 13672,
+       "den": 20134
+      },
+      "n32": 1075,
+      "one_kind32": 741,
+      "kinds32": {
+       "FB": 328,
+       "CH": 310,
+       "CB": 437
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 15437,
+       "den": 20379
+      },
+      "learner": {
+       "num": 14108,
+       "den": 20179
+      },
+      "n32": 1052,
+      "one_kind32": 752,
+      "kinds32": {
+       "FB": 491,
+       "CH": 275,
+       "SL": 286
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 17255,
+       "den": 20136
+      },
+      "learner": {
+       "num": 16319,
+       "den": 19936
+      },
+      "n32": 1045,
+      "one_kind32": 824,
+      "kinds32": {
+       "FB": 632,
+       "CH": 413
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 13942,
+       "den": 20672
+      },
+      "learner": {
+       "num": 12513,
+       "den": 20472
+      },
+      "n32": 1144,
+      "one_kind32": 814,
+      "kinds32": {
+       "CH": 563,
+       "CB": 332,
+       "FB": 249
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 19969,
+       "den": 21566
+      },
+      "learner": {
+       "num": 19167,
+       "den": 21366
+      },
+      "n32": 972,
+      "one_kind32": 964,
+      "kinds32": {
+       "SL": 964,
+       "CH": 7,
+       "FB": 1
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 13532,
+       "den": 21049
+      },
+      "learner": {
+       "num": 12176,
+       "den": 20849
+      },
+      "n32": 1171,
+      "one_kind32": 852,
+      "kinds32": {
+       "CB": 636,
+       "CH": 362,
+       "FB": 173
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 13970,
+       "den": 19874
+      },
+      "learner": {
+       "num": 12606,
+       "den": 19674
+      },
+      "n32": 968,
+      "one_kind32": 723,
+      "kinds32": {
+       "FC": 269,
+       "CH": 543,
+       "SL": 156
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 15016,
+       "den": 20764
+      },
+      "learner": {
+       "num": 14037,
+       "den": 20564
+      },
+      "n32": 1168,
+      "one_kind32": 1041,
+      "kinds32": {
+       "SI": 118,
+       "CH": 1050
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 15772,
+       "den": 20935
+      },
+      "learner": {
+       "num": 14366,
+       "den": 20735
+      },
+      "n32": 1028,
+      "one_kind32": 871,
+      "kinds32": {
+       "SL": 739,
+       "FB": 132,
+       "CH": 157
+      }
+     }
+    },
+    "pool": {
+     "n": 185709,
+     "close_n": 452894,
+     "pool_n": 406735,
+     "one_call": 82532,
+     "one_kind": 110149,
+     "close_one_kind": 87167,
+     "max_call": 144004.04910693635,
+     "max_kind": 158894.281299422,
+     "sumsq": 152090.29050422207,
+     "narrowed": {
+      "missed": 23325
+     },
+     "made_sure": {
+      "missed": 22982
+     }
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 19422,
+      "scout_num": 31875
+     },
+     "0-1": {
+      "n": 20450,
+      "one_kind": 11590,
+      "scout_num": 13303
+     },
+     "0-2": {
+      "n": 9931,
+      "one_kind": 6990,
+      "scout_num": 7372
+     },
+     "1-0": {
+      "n": 22019,
+      "one_kind": 14052,
+      "scout_num": 17490
+     },
+     "1-1": {
+      "n": 18112,
+      "one_kind": 12003,
+      "scout_num": 13023
+     },
+     "1-2": {
+      "n": 14122,
+      "one_kind": 10063,
+      "scout_num": 10302
+     },
+     "2-0": {
+      "n": 9120,
+      "one_kind": 5773,
+      "scout_num": 6989
+     },
+     "2-1": {
+      "n": 11196,
+      "one_kind": 7795,
+      "scout_num": 7961
+     },
+     "2-2": {
+      "n": 12683,
+      "one_kind": 9339,
+      "scout_num": 8629
+     },
+     "3-0": {
+      "n": 3596,
+      "one_kind": 1822,
+      "scout_num": 2499
+     },
+     "3-1": {
+      "n": 6257,
+      "one_kind": 3718,
+      "scout_num": 3871
+     },
+     "3-2": {
+      "n": 9623,
+      "one_kind": 7582,
+      "scout_num": 6055
+     }
+    },
+    "c32": {
+     "n": 9623,
+     "one_call": 6386,
+     "one_kind": 7582,
+     "close_one_kind": 6966,
+     "max_kind": 8953.53470516545,
+     "scout_num": 6055,
+     "kinds": {
+      "FB": 2006,
+      "CH": 3680,
+      "CB": 1405,
+      "SL": 2145,
+      "FC": 269,
+      "SI": 118
+     }
+    },
+    "gen": {
+     "pitches": 185709,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 88146,
+     "kinds": {
+      "FB": 66899,
+      "CB": 19487,
+      "CH": 32190,
+      "SL": 45886,
+      "FC": 10883,
+      "SI": 10364
+     },
+     "decided_calls": 5313,
+     "at_bats_first_decided": 1296
+    },
+    "g": {
+     "n": 185709,
+     "fin": {
+      "open": 4764,
+      "used": 1745,
+      "all": 6509
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 45,
+       "foul": 1020,
+       "other": 3699
+      },
+      "used": {
+       "whiff": 30,
+       "foul": 390,
+       "other": 1325
+      },
+      "all": {
+       "whiff": 75,
+       "foul": 1410,
+       "other": 5024
+      }
+     },
+     "after": {
+      "whiff": 6480,
+      "foul": 13338,
+      "both": 19818
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 45,
+       "used": 30,
+       "all": 75
+      },
+      "foul": {
+       "open": 1020,
+       "used": 390,
+       "all": 1410
+      },
+      "both": {
+       "open": 1065,
+       "used": 420,
+       "all": 1485
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 16,
+         "CH strike": 29
+        },
+        "pick": {
+         "CH chase down": 5,
+         "none": 39,
+         "CH strike": 1
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 12,
+         "CH strike": 18
+        },
+        "pick": {
+         "CH chase down": 6,
+         "none": 15,
+         "CH strike": 9
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 28,
+         "CH strike": 47
+        },
+        "pick": {
+         "CH chase down": 11,
+         "none": 54,
+         "CH strike": 10
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH strike": 550,
+         "CH chase down": 443,
+         "CH chase away": 24,
+         "CH chase up": 3
+        },
+        "pick": {
+         "none": 989,
+         "CH chase down": 4,
+         "CH strike": 27
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 105,
+         "CH strike": 270,
+         "CH chase away": 10,
+         "CH chase up": 5
+        },
+        "pick": {
+         "none": 330,
+         "CH chase down": 21,
+         "CH strike": 38,
+         "CH chase away": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 820,
+         "CH chase down": 548,
+         "CH chase away": 34,
+         "CH chase up": 8
+        },
+        "pick": {
+         "none": 1319,
+         "CH chase down": 25,
+         "CH strike": 65,
+         "CH chase away": 1
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH strike": 579,
+         "CH chase down": 459,
+         "CH chase away": 24,
+         "CH chase up": 3
+        },
+        "pick": {
+         "none": 1028,
+         "CH chase down": 9,
+         "CH strike": 28
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 117,
+         "CH strike": 288,
+         "CH chase away": 10,
+         "CH chase up": 5
+        },
+        "pick": {
+         "none": 345,
+         "CH chase down": 27,
+         "CH strike": 47,
+         "CH chase away": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 867,
+         "CH chase down": 576,
+         "CH chase away": 34,
+         "CH chase up": 8
+        },
+        "pick": {
+         "none": 1373,
+         "CH chase down": 36,
+         "CH strike": 75,
+         "CH chase away": 1
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 3717,
+       "FB chase down": 213,
+       "none": 460,
+       "FB chase up": 456,
+       "FB chase away": 135,
+       "CB strike": 18,
+       "CB chase down": 21,
+       "CH chase down": 11,
+       "SL strike": 34,
+       "SL chase down": 25,
+       "CH strike": 10,
+       "FC strike": 467,
+       "FC chase up": 238,
+       "FC chase away": 9,
+       "FC chase down": 2,
+       "SI strike": 467,
+       "SI chase down": 126,
+       "SI chase away": 24,
+       "SI chase up": 47
+      },
+      "foul": {
+       "none": 12981,
+       "CB chase down": 37,
+       "CB strike": 80,
+       "CH chase down": 25,
+       "CH strike": 65,
+       "SL chase down": 54,
+       "SL strike": 92,
+       "SL chase away": 1,
+       "CB chase away": 2,
+       "CH chase away": 1
+      },
+      "both": {
+       "FB strike": 3717,
+       "none": 13441,
+       "FB chase down": 213,
+       "CB chase down": 58,
+       "FB chase up": 456,
+       "FB chase away": 135,
+       "CB strike": 98,
+       "CH chase down": 36,
+       "CH strike": 75,
+       "SL chase down": 79,
+       "SL strike": 126,
+       "SL chase away": 1,
+       "CB chase away": 2,
+       "FC strike": 467,
+       "FC chase up": 238,
+       "FC chase away": 9,
+       "FC chase down": 2,
+       "SI strike": 467,
+       "SI chase down": 126,
+       "SI chase away": 24,
+       "SI chase up": 47,
+       "CH chase away": 1
+      }
+     },
+     "offcheck": {
+      "n": 47137,
+      "same": 47137
+     }
+    }
+   },
+   "none": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 115418,
+       "den": 184964
+      },
+      "tt": {
+       "1": {
+        "num": 37815,
+        "den": 60318
+       },
+       "2": {
+        "num": 38759,
+        "den": 62254
+       },
+       "3": {
+        "num": 38844,
+        "den": 62392
+       }
+      },
+      "half": [
+       {
+        "num": 57549,
+        "den": 92303
+       },
+       {
+        "num": 57869,
+        "den": 92661
+       }
+      ],
+      "first": {
+       "num": 32945,
+       "den": 48600
+      },
+      "later": {
+       "num": 82473,
+       "den": 136364
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 133244,
+       "den": 184964
+      },
+      "tt": {
+       "1": {
+        "num": 43564,
+        "den": 60318
+       },
+       "2": {
+        "num": 44565,
+        "den": 62254
+       },
+       "3": {
+        "num": 45115,
+        "den": 62392
+       }
+      },
+      "half": [
+       {
+        "num": 66720,
+        "den": 92303
+       },
+       {
+        "num": 66550,
+        "den": 92661
+       }
+      ],
+      "first": {
+       "num": 32945,
+       "den": 48600
+      },
+      "later": {
+       "num": 100299,
+       "den": 136364
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 127725,
+       "den": 184964
+      },
+      "tt": {
+       "1": {
+        "num": 41185,
+        "den": 60318
+       },
+       "2": {
+        "num": 42771,
+        "den": 62254
+       },
+       "3": {
+        "num": 43769,
+        "den": 62392
+       }
+      },
+      "half": [
+       {
+        "num": 63944,
+        "den": 92303
+       },
+       {
+        "num": 63797,
+        "den": 92661
+       }
+      ],
+      "first": {
+       "num": 32945,
+       "den": 48600
+      },
+      "later": {
+       "num": 94780,
+       "den": 136364
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 138645,
+       "den": 184964
+      },
+      "tt": {
+       "1": {
+        "num": 45074,
+        "den": 60318
+       },
+       "2": {
+        "num": 46442,
+        "den": 62254
+       },
+       "3": {
+        "num": 47129,
+        "den": 62392
+       }
+      },
+      "half": [
+       {
+        "num": 69480,
+        "den": 92303
+       },
+       {
+        "num": 69261,
+        "den": 92661
+       }
+      ],
+      "first": {
+       "num": 32945,
+       "den": 48600
+      },
+      "later": {
+       "num": 105700,
+       "den": 136364
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 128814,
+      "den": 183164
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 38917,
+       "den": 58518
+      },
+      "2": {
+       "num": 44312,
+       "den": 62254
+      },
+      "3": {
+       "num": 45585,
+       "den": 62392
+      }
+     },
+     "half": [
+      {
+       "num": 64427,
+       "den": 91403
+      },
+      {
+       "num": 64387,
+       "den": 91761
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 15057,
+       "den": 20223
+      },
+      "learner": {
+       "num": 13873,
+       "den": 20023
+      },
+      "n32": 1088,
+      "one_kind32": 642,
+      "kinds32": {
+       "FB": 311,
+       "CH": 342,
+       "CB": 435
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 15442,
+       "den": 20237
+      },
+      "learner": {
+       "num": 14311,
+       "den": 20037
+      },
+      "n32": 1069,
+      "one_kind32": 710,
+      "kinds32": {
+       "CH": 300,
+       "SL": 283,
+       "FB": 486
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 17018,
+       "den": 20130
+      },
+      "learner": {
+       "num": 16320,
+       "den": 19930
+      },
+      "n32": 1066,
+      "one_kind32": 781,
+      "kinds32": {
+       "FB": 640,
+       "CH": 426
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 13713,
+       "den": 20582
+      },
+      "learner": {
+       "num": 12557,
+       "den": 20382
+      },
+      "n32": 1163,
+      "one_kind32": 719,
+      "kinds32": {
+       "CH": 604,
+       "CB": 348,
+       "FB": 211
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 19605,
+       "den": 21469
+      },
+      "learner": {
+       "num": 18822,
+       "den": 21269
+      },
+      "n32": 946,
+      "one_kind32": 937,
+      "kinds32": {
+       "SL": 945,
+       "CH": 1
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 13609,
+       "den": 21028
+      },
+      "learner": {
+       "num": 12226,
+       "den": 20828
+      },
+      "n32": 1176,
+      "one_kind32": 775,
+      "kinds32": {
+       "CB": 622,
+       "CH": 392,
+       "FB": 162
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 14088,
+       "den": 19794
+      },
+      "learner": {
+       "num": 12798,
+       "den": 19594
+      },
+      "n32": 1000,
+      "one_kind32": 676,
+      "kinds32": {
+       "FC": 280,
+       "CH": 583,
+       "SL": 137
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 14691,
+       "den": 20683
+      },
+      "learner": {
+       "num": 13784,
+       "den": 20483
+      },
+      "n32": 1171,
+      "one_kind32": 1008,
+      "kinds32": {
+       "SI": 114,
+       "CH": 1057
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 15422,
+       "den": 20818
+      },
+      "learner": {
+       "num": 14123,
+       "den": 20618
+      },
+      "n32": 1008,
+      "one_kind32": 806,
+      "kinds32": {
+       "SL": 722,
+       "FB": 121,
+       "CH": 165
+      }
+     }
+    },
+    "pool": {
+     "n": 184964,
+     "close_n": 450803,
+     "pool_n": 450803,
+     "one_call": 68064,
+     "one_kind": 86369,
+     "close_one_kind": 86369,
+     "max_call": 136102.29845233363,
+     "max_kind": 150045.8089020291,
+     "sumsq": 141185.72466989027,
+     "narrowed": {},
+     "made_sure": {}
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 13012,
+      "scout_num": 32945
+     },
+     "0-1": {
+      "n": 20335,
+      "one_kind": 7629,
+      "scout_num": 13794
+     },
+     "0-2": {
+      "n": 9859,
+      "one_kind": 5654,
+      "scout_num": 7708
+     },
+     "1-0": {
+      "n": 21981,
+      "one_kind": 12198,
+      "scout_num": 17988
+     },
+     "1-1": {
+      "n": 17986,
+      "one_kind": 9093,
+      "scout_num": 13399
+     },
+     "1-2": {
+      "n": 13948,
+      "one_kind": 8219,
+      "scout_num": 10775
+     },
+     "2-0": {
+      "n": 9088,
+      "one_kind": 5043,
+      "scout_num": 7122
+     },
+     "2-1": {
+      "n": 11067,
+      "one_kind": 6228,
+      "scout_num": 8105
+     },
+     "2-2": {
+      "n": 12633,
+      "one_kind": 7965,
+      "scout_num": 9005
+     },
+     "3-0": {
+      "n": 3582,
+      "one_kind": 1445,
+      "scout_num": 2509
+     },
+     "3-1": {
+      "n": 6198,
+      "one_kind": 2829,
+      "scout_num": 3800
+     },
+     "3-2": {
+      "n": 9687,
+      "one_kind": 7054,
+      "scout_num": 6094
+     }
+    },
+    "c32": {
+     "n": 9687,
+     "one_call": 5952,
+     "one_kind": 7054,
+     "close_one_kind": 7054,
+     "max_kind": 8833.818100256241,
+     "scout_num": 6094,
+     "kinds": {
+      "FB": 1931,
+      "CH": 3870,
+      "CB": 1405,
+      "SL": 2087,
+      "FC": 280,
+      "SI": 114
+     }
+    },
+    "gen": {
+     "pitches": 184964,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 89983,
+     "kinds": {
+      "FB": 67989,
+      "CB": 19337,
+      "CH": 31084,
+      "SL": 44560,
+      "FC": 11235,
+      "SI": 10759
+     },
+     "decided_calls": 5281,
+     "at_bats_first_decided": 1296
+    },
+    "g": {
+     "n": 184964,
+     "fin": {
+      "open": 5444,
+      "used": 2547,
+      "all": 7991
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 350,
+       "foul": 983,
+       "other": 4111
+      },
+      "used": {
+       "whiff": 197,
+       "foul": 498,
+       "other": 1852
+      },
+      "all": {
+       "whiff": 547,
+       "foul": 1481,
+       "other": 5963
+      }
+     },
+     "after": {
+      "whiff": 6837,
+      "foul": 13638,
+      "both": 20475
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 350,
+       "used": 197,
+       "all": 547
+      },
+      "foul": {
+       "open": 983,
+       "used": 498,
+       "all": 1481
+      },
+      "both": {
+       "open": 1333,
+       "used": 695,
+       "all": 2028
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH chase down": 144,
+         "CH strike": 193,
+         "CH chase away": 8,
+         "CH chase up": 5
+        },
+        "pick": {
+         "FB chase away": 56,
+         "none": 28,
+         "CH strike": 21,
+         "CH chase down": 18,
+         "CB chase away": 1,
+         "FB chase down": 38,
+         "FB chase up": 45,
+         "FB strike": 43,
+         "CH chase away": 1,
+         "CB chase down": 2,
+         "FC chase up": 25,
+         "FC strike": 15,
+         "SI strike": 16,
+         "SI chase down": 30,
+         "SI chase away": 7,
+         "SI chase up": 3,
+         "SL strike": 1
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 55,
+         "CH strike": 135,
+         "CH chase up": 4,
+         "CH chase away": 3
+        },
+        "pick": {
+         "FB strike": 19,
+         "FB chase down": 15,
+         "CH strike": 53,
+         "FB chase up": 8,
+         "none": 12,
+         "FB chase away": 5,
+         "CH chase down": 28,
+         "CB chase down": 1,
+         "FC chase up": 6,
+         "SL strike": 1,
+         "FC strike": 2,
+         "SI strike": 20,
+         "SI chase up": 4,
+         "SI chase away": 3,
+         "SI chase down": 19,
+         "CH chase up": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH chase down": 199,
+         "CH strike": 328,
+         "CH chase away": 11,
+         "CH chase up": 9
+        },
+        "pick": {
+         "FB chase away": 61,
+         "none": 40,
+         "FB strike": 62,
+         "CH strike": 74,
+         "CH chase down": 46,
+         "CB chase away": 1,
+         "FB chase down": 53,
+         "FB chase up": 53,
+         "CH chase away": 1,
+         "CB chase down": 3,
+         "FC chase up": 31,
+         "FC strike": 17,
+         "SL strike": 2,
+         "SI strike": 36,
+         "SI chase down": 49,
+         "SI chase away": 10,
+         "SI chase up": 7,
+         "CH chase up": 1
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH strike": 515,
+         "CH chase down": 436,
+         "CH chase away": 28,
+         "CH chase up": 4
+        },
+        "pick": {
+         "none": 881,
+         "CB chase down": 3,
+         "CH chase down": 45,
+         "CH chase away": 8,
+         "CH strike": 35,
+         "CB chase away": 2,
+         "SL chase away": 3,
+         "CB strike": 3,
+         "SL strike": 3
+        }
+       },
+       "used": {
+        "call": {
+         "CH strike": 336,
+         "CH chase down": 146,
+         "CH chase up": 5,
+         "CH chase away": 11
+        },
+        "pick": {
+         "CH strike": 117,
+         "none": 301,
+         "CH chase down": 74,
+         "CH chase away": 4,
+         "SL strike": 1,
+         "CH chase up": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 851,
+         "CH chase down": 582,
+         "CH chase away": 39,
+         "CH chase up": 9
+        },
+        "pick": {
+         "CH strike": 152,
+         "none": 1182,
+         "CB chase down": 3,
+         "CH chase down": 119,
+         "CH chase away": 12,
+         "CB chase away": 2,
+         "SL chase away": 3,
+         "CB strike": 3,
+         "SL strike": 4,
+         "CH chase up": 1
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH chase down": 580,
+         "CH strike": 708,
+         "CH chase away": 36,
+         "CH chase up": 9
+        },
+        "pick": {
+         "FB chase away": 56,
+         "none": 909,
+         "CB chase down": 5,
+         "CH strike": 56,
+         "CH chase down": 63,
+         "CB chase away": 3,
+         "FB chase down": 38,
+         "FB chase up": 45,
+         "CH chase away": 9,
+         "FB strike": 43,
+         "SL chase away": 3,
+         "CB strike": 3,
+         "FC chase up": 25,
+         "FC strike": 15,
+         "SL strike": 4,
+         "SI strike": 16,
+         "SI chase down": 30,
+         "SI chase away": 7,
+         "SI chase up": 3
+        }
+       },
+       "used": {
+        "call": {
+         "CH strike": 471,
+         "CH chase down": 201,
+         "CH chase up": 9,
+         "CH chase away": 14
+        },
+        "pick": {
+         "CH strike": 170,
+         "none": 313,
+         "FB strike": 19,
+         "FB chase down": 15,
+         "FB chase up": 8,
+         "CH chase down": 102,
+         "FB chase away": 5,
+         "CH chase away": 4,
+         "CB chase down": 1,
+         "FC chase up": 6,
+         "SL strike": 2,
+         "FC strike": 2,
+         "SI strike": 20,
+         "SI chase up": 4,
+         "SI chase away": 3,
+         "SI chase down": 19,
+         "CH chase up": 2
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 1179,
+         "CH chase down": 781,
+         "CH chase away": 50,
+         "CH chase up": 18
+        },
+        "pick": {
+         "CH strike": 226,
+         "FB chase away": 61,
+         "none": 1222,
+         "FB strike": 62,
+         "CB chase down": 6,
+         "CH chase down": 165,
+         "CB chase away": 3,
+         "FB chase down": 53,
+         "FB chase up": 53,
+         "CH chase away": 13,
+         "SL chase away": 3,
+         "CB strike": 3,
+         "FC chase up": 31,
+         "FC strike": 17,
+         "SL strike": 6,
+         "SI strike": 36,
+         "SI chase down": 49,
+         "SI chase away": 10,
+         "SI chase up": 7,
+         "CH chase up": 2
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 3760,
+       "FB chase down": 222,
+       "FB chase up": 445,
+       "FB chase away": 136,
+       "none": 415,
+       "CB strike": 51,
+       "CH strike": 79,
+       "CB chase down": 77,
+       "CH chase down": 56,
+       "CB chase away": 2,
+       "SL strike": 98,
+       "SL chase down": 96,
+       "SL chase away": 2,
+       "CH chase away": 2,
+       "FC strike": 473,
+       "FC chase up": 236,
+       "FC chase away": 6,
+       "FC chase down": 1,
+       "SI strike": 486,
+       "SI chase down": 129,
+       "SI chase away": 21,
+       "SI chase up": 43,
+       "CH chase up": 1
+      },
+      "foul": {
+       "none": 12149,
+       "CB chase down": 131,
+       "CH strike": 400,
+       "CB strike": 255,
+       "CH chase down": 155,
+       "CH chase away": 17,
+       "CB chase away": 4,
+       "CB chase up": 1,
+       "SL chase down": 178,
+       "SL strike": 340,
+       "SL chase away": 6,
+       "CH chase up": 2
+      },
+      "both": {
+       "FB strike": 3760,
+       "none": 12564,
+       "FB chase down": 222,
+       "CB chase down": 208,
+       "FB chase up": 445,
+       "CH strike": 479,
+       "FB chase away": 136,
+       "CB strike": 306,
+       "CH chase down": 211,
+       "CB chase away": 6,
+       "CH chase away": 19,
+       "CB chase up": 1,
+       "SL chase down": 274,
+       "SL strike": 438,
+       "SL chase away": 8,
+       "FC strike": 473,
+       "FC chase up": 236,
+       "CH chase up": 3,
+       "FC chase away": 6,
+       "FC chase down": 1,
+       "SI strike": 486,
+       "SI chase down": 129,
+       "SI chase away": 21,
+       "SI chase up": 43
+      }
+     },
+     "offcheck": {
+      "n": 0,
+      "same": 0
+     }
+    }
+   },
+   "startlabel": {
+    "scout": {
+     "nothing": {
+      "all": {
+       "num": 111317,
+       "den": 185667
+      },
+      "tt": {
+       "1": {
+        "num": 35887,
+        "den": 60601
+       },
+       "2": {
+        "num": 37389,
+        "den": 62355
+       },
+       "3": {
+        "num": 38041,
+        "den": 62711
+       }
+      },
+      "half": [
+       {
+        "num": 55497,
+        "den": 92411
+       },
+       {
+        "num": 55820,
+        "den": 93256
+       }
+      ],
+      "first": {
+       "num": 31140,
+       "den": 48600
+      },
+      "later": {
+       "num": 80177,
+       "den": 137067
+      }
+     },
+     "the count": {
+      "all": {
+       "num": 125515,
+       "den": 185667
+      },
+      "tt": {
+       "1": {
+        "num": 41077,
+        "den": 60601
+       },
+       "2": {
+        "num": 41935,
+        "den": 62355
+       },
+       "3": {
+        "num": 42503,
+        "den": 62711
+       }
+      },
+      "half": [
+       {
+        "num": 62678,
+        "den": 92411
+       },
+       {
+        "num": 62871,
+        "den": 93256
+       }
+      ],
+      "first": {
+       "num": 31648,
+       "den": 48600
+      },
+      "later": {
+       "num": 93867,
+       "den": 137067
+      }
+     },
+     "the last pitch": {
+      "all": {
+       "num": 118199,
+       "den": 185667
+      },
+      "tt": {
+       "1": {
+        "num": 36778,
+        "den": 60601
+       },
+       "2": {
+        "num": 39538,
+        "den": 62355
+       },
+       "3": {
+        "num": 41883,
+        "den": 62711
+       }
+      },
+      "half": [
+       {
+        "num": 58789,
+        "den": 92411
+       },
+       {
+        "num": 59425,
+        "den": 93256
+       }
+      ],
+      "first": {
+       "num": 31648,
+       "den": 48600
+      },
+      "later": {
+       "num": 86551,
+       "den": 137067
+      }
+     },
+     "the count and the last pitch": {
+      "all": {
+       "num": 129770,
+       "den": 185667
+      },
+      "tt": {
+       "1": {
+        "num": 42121,
+        "den": 60601
+       },
+       "2": {
+        "num": 43363,
+        "den": 62355
+       },
+       "3": {
+        "num": 44286,
+        "den": 62711
+       }
+      },
+      "half": [
+       {
+        "num": 64784,
+        "den": 92411
+       },
+       {
+        "num": 65078,
+        "den": 93256
+       }
+      ],
+      "first": {
+       "num": 31648,
+       "den": 48600
+      },
+      "later": {
+       "num": 98122,
+       "den": 137067
+      }
+     }
+    },
+    "learner": {
+     "all": {
+      "num": 120652,
+      "den": 183867
+     },
+     "left_out": 1800,
+     "tt": {
+      "1": {
+       "num": 36720,
+       "den": 58801
+      },
+      "2": {
+       "num": 41212,
+       "den": 62355
+      },
+      "3": {
+       "num": 42720,
+       "den": 62711
+      }
+     },
+     "half": [
+      {
+       "num": 60035,
+       "den": 91511
+      },
+      {
+       "num": 60617,
+       "den": 92356
+      }
+     ]
+    },
+    "by_pitcher": {
+     "1": {
+      "scout": {
+       "num": 14057,
+       "den": 20302
+      },
+      "learner": {
+       "num": 12923,
+       "den": 20102
+      },
+      "n32": 1063,
+      "one_kind32": 782,
+      "kinds32": {
+       "FB": 347,
+       "CH": 312,
+       "CB": 404
+      }
+     },
+     "2": {
+      "scout": {
+       "num": 14253,
+       "den": 20393
+      },
+      "learner": {
+       "num": 13087,
+       "den": 20193
+      },
+      "n32": 1083,
+      "one_kind32": 874,
+      "kinds32": {
+       "FB": 492,
+       "CH": 358,
+       "SL": 233
+      }
+     },
+     "3": {
+      "scout": {
+       "num": 16059,
+       "den": 20184
+      },
+      "learner": {
+       "num": 15276,
+       "den": 19984
+      },
+      "n32": 1036,
+      "one_kind32": 897,
+      "kinds32": {
+       "FB": 651,
+       "CH": 385
+      }
+     },
+     "4": {
+      "scout": {
+       "num": 12664,
+       "den": 20722
+      },
+      "learner": {
+       "num": 11676,
+       "den": 20522
+      },
+      "n32": 1151,
+      "one_kind32": 834,
+      "kinds32": {
+       "CH": 595,
+       "FB": 241,
+       "CB": 315
+      }
+     },
+     "5": {
+      "scout": {
+       "num": 19238,
+       "den": 21476
+      },
+      "learner": {
+       "num": 18232,
+       "den": 21276
+      },
+      "n32": 953,
+      "one_kind32": 944,
+      "kinds32": {
+       "SL": 945,
+       "CH": 8
+      }
+     },
+     "6": {
+      "scout": {
+       "num": 12167,
+       "den": 21090
+      },
+      "learner": {
+       "num": 11412,
+       "den": 20890
+      },
+      "n32": 1202,
+      "one_kind32": 911,
+      "kinds32": {
+       "CB": 636,
+       "CH": 370,
+       "FB": 196
+      }
+     },
+     "7": {
+      "scout": {
+       "num": 13157,
+       "den": 19879
+      },
+      "learner": {
+       "num": 11877,
+       "den": 19679
+      },
+      "n32": 977,
+      "one_kind32": 814,
+      "kinds32": {
+       "FC": 285,
+       "CH": 601,
+       "SL": 91
+      }
+     },
+     "8": {
+      "scout": {
+       "num": 13529,
+       "den": 20774
+      },
+      "learner": {
+       "num": 12919,
+       "den": 20574
+      },
+      "n32": 1156,
+      "one_kind32": 1055,
+      "kinds32": {
+       "SI": 121,
+       "CH": 1035
+      }
+     },
+     "9": {
+      "scout": {
+       "num": 14646,
+       "den": 20847
+      },
+      "learner": {
+       "num": 13250,
+       "den": 20647
+      },
+      "n32": 1010,
+      "one_kind32": 888,
+      "kinds32": {
+       "SL": 675,
+       "FB": 135,
+       "CH": 200
+      }
+     }
+    },
+    "pool": {
+     "n": 185667,
+     "close_n": 451100,
+     "pool_n": 368452,
+     "one_call": 95503,
+     "one_kind": 123947,
+     "close_one_kind": 87394,
+     "max_call": 150211.34019393634,
+     "max_kind": 163879.2757958357,
+     "sumsq": 158409.55182817747,
+     "narrowed": {
+      "missed": 20040,
+      "finishes": 19842
+     },
+     "made_sure": {
+      "missed": 19466,
+      "finishes": 17087
+     }
+    },
+    "by_count": {
+     "0-0": {
+      "n": 48600,
+      "one_kind": 19813,
+      "scout_num": 31648
+     },
+     "0-1": {
+      "n": 20381,
+      "one_kind": 14446,
+      "scout_num": 12240
+     },
+     "0-2": {
+      "n": 9793,
+      "one_kind": 7760,
+      "scout_num": 7182
+     },
+     "1-0": {
+      "n": 22074,
+      "one_kind": 15574,
+      "scout_num": 16068
+     },
+     "1-1": {
+      "n": 18223,
+      "one_kind": 14230,
+      "scout_num": 13287
+     },
+     "1-2": {
+      "n": 13954,
+      "one_kind": 10942,
+      "scout_num": 10137
+     },
+     "2-0": {
+      "n": 9198,
+      "one_kind": 7487,
+      "scout_num": 6800
+     },
+     "2-1": {
+      "n": 11214,
+      "one_kind": 8868,
+      "scout_num": 7898
+     },
+     "2-2": {
+      "n": 12659,
+      "one_kind": 9979,
+      "scout_num": 8368
+     },
+     "3-0": {
+      "n": 3625,
+      "one_kind": 2369,
+      "scout_num": 2237
+     },
+     "3-1": {
+      "n": 6315,
+      "one_kind": 4480,
+      "scout_num": 3616
+     },
+     "3-2": {
+      "n": 9631,
+      "one_kind": 7999,
+      "scout_num": 6034
+     }
+    },
+    "c32": {
+     "n": 9631,
+     "one_call": 6856,
+     "one_kind": 7999,
+     "close_one_kind": 7049,
+     "max_kind": 9109.665732018786,
+     "scout_num": 6034,
+     "kinds": {
+      "FB": 2062,
+      "CH": 3864,
+      "CB": 1355,
+      "SL": 1944,
+      "FC": 285,
+      "SI": 121
+     }
+    },
+    "gen": {
+     "pitches": 185667,
+     "at_bats": 48600,
+     "games": 1800,
+     "fast": 84192,
+     "kinds": {
+      "FB": 64166,
+      "CB": 18456,
+      "CH": 40517,
+      "SL": 42502,
+      "FC": 10617,
+      "SI": 9409
+     },
+     "decided_calls": 5268,
+     "at_bats_first_decided": 1296
+    },
+    "g": {
+     "n": 185667,
+     "fin": {
+      "open": 9738,
+      "used": 4208,
+      "all": 13946
+     },
+     "fin_prev": {
+      "open": {
+       "whiff": 785,
+       "foul": 1883,
+       "other": 7070
+      },
+      "used": {
+       "whiff": 136,
+       "foul": 951,
+       "other": 3121
+      },
+      "all": {
+       "whiff": 921,
+       "foul": 2834,
+       "other": 10191
+      }
+     },
+     "after": {
+      "whiff": 6196,
+      "foul": 12915,
+      "both": 19111
+     },
+     "after_fin": {
+      "whiff": {
+       "open": 785,
+       "used": 136,
+       "all": 921
+      },
+      "foul": {
+       "open": 1883,
+       "used": 951,
+       "all": 2834
+      },
+      "both": {
+       "open": 2668,
+       "used": 1087,
+       "all": 3755
+      }
+     },
+     "g5": {
+      "whiff": {
+       "open": {
+        "call": {
+         "CH strike": 475,
+         "CH chase down": 294,
+         "CH chase away": 12,
+         "CH chase up": 4
+        },
+        "pick": {
+         "FB chase up": 139,
+         "FB chase away": 39,
+         "FB strike": 298,
+         "CB strike": 2,
+         "FB chase down": 75,
+         "CB chase down": 8,
+         "CH chase down": 15,
+         "none": 9,
+         "CH strike": 4,
+         "SL chase down": 1,
+         "SL strike": 2,
+         "FC chase up": 36,
+         "FC strike": 57,
+         "FC chase away": 4,
+         "SI chase down": 31,
+         "SI strike": 52,
+         "SI chase up": 13
+        }
+       },
+       "used": {
+        "call": {
+         "CH strike": 87,
+         "CH chase down": 48,
+         "CH chase away": 1
+        },
+        "pick": {
+         "FB chase down": 10,
+         "CH chase down": 22,
+         "none": 38,
+         "FB chase away": 2,
+         "CH strike": 25,
+         "FB chase up": 3,
+         "FB strike": 7,
+         "FC strike": 5,
+         "FC chase up": 1,
+         "SI chase down": 16,
+         "SI strike": 4,
+         "SI chase away": 2,
+         "SI chase up": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 562,
+         "CH chase down": 342,
+         "CH chase away": 13,
+         "CH chase up": 4
+        },
+        "pick": {
+         "FB chase up": 142,
+         "FB chase away": 41,
+         "FB strike": 305,
+         "FB chase down": 85,
+         "CB strike": 2,
+         "CH chase down": 37,
+         "none": 47,
+         "CB chase down": 8,
+         "CH strike": 29,
+         "SL chase down": 1,
+         "SL strike": 2,
+         "FC chase up": 37,
+         "FC strike": 62,
+         "FC chase away": 4,
+         "SI chase down": 47,
+         "SI strike": 56,
+         "SI chase away": 2,
+         "SI chase up": 14
+        }
+       }
+      },
+      "foul": {
+       "open": {
+        "call": {
+         "CH strike": 1227,
+         "CH chase down": 605,
+         "CH chase up": 10,
+         "CH chase away": 41
+        },
+        "pick": {
+         "none": 1794,
+         "CB strike": 4,
+         "CH chase down": 35,
+         "CH strike": 30,
+         "CB chase down": 4,
+         "SL strike": 15,
+         "SL chase down": 1
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 299,
+         "CH strike": 625,
+         "CH chase away": 24,
+         "CH chase up": 3
+        },
+        "pick": {
+         "none": 734,
+         "CH chase down": 80,
+         "CH strike": 132,
+         "CH chase away": 4,
+         "CH chase up": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 1852,
+         "CH chase down": 904,
+         "CH chase up": 13,
+         "CH chase away": 65
+        },
+        "pick": {
+         "none": 2528,
+         "CB strike": 4,
+         "CH chase down": 115,
+         "CH strike": 162,
+         "CB chase down": 4,
+         "SL strike": 15,
+         "CH chase away": 4,
+         "SL chase down": 1,
+         "CH chase up": 1
+        }
+       }
+      },
+      "both": {
+       "open": {
+        "call": {
+         "CH strike": 1702,
+         "CH chase down": 899,
+         "CH chase up": 14,
+         "CH chase away": 53
+        },
+        "pick": {
+         "none": 1803,
+         "FB chase up": 139,
+         "FB chase away": 39,
+         "FB strike": 298,
+         "CB strike": 6,
+         "FB chase down": 75,
+         "CH chase down": 50,
+         "CB chase down": 12,
+         "CH strike": 34,
+         "SL chase down": 2,
+         "SL strike": 17,
+         "FC chase up": 36,
+         "FC strike": 57,
+         "FC chase away": 4,
+         "SI chase down": 31,
+         "SI strike": 52,
+         "SI chase up": 13
+        }
+       },
+       "used": {
+        "call": {
+         "CH chase down": 347,
+         "CH strike": 712,
+         "CH chase away": 25,
+         "CH chase up": 3
+        },
+        "pick": {
+         "none": 772,
+         "FB chase down": 10,
+         "CH chase down": 102,
+         "CH strike": 157,
+         "FB chase away": 2,
+         "CH chase away": 4,
+         "FB chase up": 3,
+         "FB strike": 7,
+         "FC strike": 5,
+         "FC chase up": 1,
+         "SI chase down": 16,
+         "SI strike": 4,
+         "SI chase away": 2,
+         "SI chase up": 1,
+         "CH chase up": 1
+        }
+       },
+       "all": {
+        "call": {
+         "CH strike": 2414,
+         "CH chase down": 1246,
+         "CH chase up": 17,
+         "CH chase away": 78
+        },
+        "pick": {
+         "none": 2575,
+         "FB chase up": 142,
+         "FB chase away": 41,
+         "FB strike": 305,
+         "FB chase down": 85,
+         "CB strike": 6,
+         "CH chase down": 152,
+         "CH strike": 191,
+         "CB chase down": 12,
+         "SL chase down": 2,
+         "SL strike": 17,
+         "CH chase away": 4,
+         "FC chase up": 37,
+         "FC strike": 62,
+         "FC chase away": 4,
+         "SI chase down": 47,
+         "SI strike": 56,
+         "SI chase away": 2,
+         "SI chase up": 14,
+         "CH chase up": 1
+        }
+       }
+      }
+     },
+     "g6": {
+      "whiff": {
+       "FB strike": 3562,
+       "FB chase down": 193,
+       "none": 387,
+       "FB chase up": 389,
+       "FB chase away": 102,
+       "CB strike": 20,
+       "CB chase down": 52,
+       "CH chase down": 37,
+       "SL strike": 57,
+       "SL chase down": 70,
+       "CH strike": 29,
+       "FC strike": 467,
+       "FC chase up": 220,
+       "FC chase away": 12,
+       "SL chase away": 3,
+       "FC chase down": 1,
+       "SI chase down": 118,
+       "SI strike": 425,
+       "SI chase up": 37,
+       "SI chase away": 15
+      },
+      "foul": {
+       "none": 12118,
+       "CB chase down": 90,
+       "CB strike": 124,
+       "CH chase down": 118,
+       "CB chase away": 4,
+       "CH strike": 167,
+       "SL chase down": 131,
+       "SL strike": 155,
+       "CH chase away": 4,
+       "SL chase away": 3,
+       "CH chase up": 1
+      },
+      "both": {
+       "FB strike": 3562,
+       "none": 12505,
+       "FB chase down": 193,
+       "CB chase down": 142,
+       "FB chase up": 389,
+       "FB chase away": 102,
+       "CB strike": 144,
+       "CH chase down": 155,
+       "CB chase away": 4,
+       "CH strike": 196,
+       "SL chase down": 201,
+       "SL strike": 212,
+       "CH chase away": 4,
+       "SL chase away": 6,
+       "FC strike": 467,
+       "FC chase up": 220,
+       "FC chase away": 12,
+       "FC chase down": 1,
+       "SI chase down": 118,
+       "SI strike": 425,
+       "SI chase up": 37,
+       "SI chase away": 15,
+       "CH chase up": 1
+      }
+     },
+     "offcheck": {
+      "n": 0,
+      "same": 0
+     }
+    }
+   }
+  }
+ },
+ "paired": {
+  "P": {
+   "off": {
+    "n": 182109,
+    "diff_call": 25253,
+    "diff_kind": 23492,
+    "by_group": {
+     "finishes": {
+      "n": 16878,
+      "diff_call": 12482,
+      "diff_kind": 12114
+     },
+     "missed": {
+      "n": 15725,
+      "diff_call": 0,
+      "diff_kind": 0
+     },
+     "starts": {
+      "n": 30810,
+      "diff_call": 12771,
+      "diff_kind": 11378
+     },
+     "not narrowed": {
+      "n": 118696,
+      "diff_call": 0,
+      "diff_kind": 0
+     }
+    },
+    "on_kinds": {
+     "FB": 9615,
+     "CH": 7884,
+     "CB": 1566,
+     "SL": 1382,
+     "FC": 1705,
+     "SI": 1340
+    },
+    "other_kinds": {
+     "CB": 4087,
+     "FB": 5949,
+     "CH": 4964,
+     "SL": 6007,
+     "FC": 1035,
+     "SI": 1450
+    }
+   },
+   "none": {
+    "n": 182109,
+    "diff_call": 32316,
+    "diff_kind": 30044,
+    "by_group": {
+     "finishes": {
+      "n": 16878,
+      "diff_call": 11571,
+      "diff_kind": 11149
+     },
+     "missed": {
+      "n": 15725,
+      "diff_call": 7974,
+      "diff_kind": 7517
+     },
+     "starts": {
+      "n": 30810,
+      "diff_call": 12771,
+      "diff_kind": 11378
+     },
+     "not narrowed": {
+      "n": 118696,
+      "diff_call": 0,
+      "diff_kind": 0
+     }
+    },
+    "on_kinds": {
+     "FB": 11034,
+     "CH": 10341,
+     "CB": 2587,
+     "SL": 2559,
+     "FC": 1965,
+     "SI": 1558
+    },
+    "other_kinds": {
+     "CB": 5353,
+     "FB": 7840,
+     "CH": 6096,
+     "SL": 7246,
+     "FC": 1490,
+     "SI": 2019
+    }
+   },
+   "startlabel": {
+    "n": 182109,
+    "diff_call": 12771,
+    "diff_kind": 11378,
+    "by_group": {
+     "finishes": {
+      "n": 16878,
+      "diff_call": 0,
+      "diff_kind": 0
+     },
+     "missed": {
+      "n": 15725,
+      "diff_call": 0,
+      "diff_kind": 0
+     },
+     "starts": {
+      "n": 30810,
+      "diff_call": 12771,
+      "diff_kind": 11378
+     },
+     "not narrowed": {
+      "n": 118696,
+      "diff_call": 0,
+      "diff_kind": 0
+     }
+    },
+    "on_kinds": {
+     "FB": 7506,
+     "CB": 798,
+     "CH": 146,
+     "SL": 536,
+     "FC": 1433,
+     "SI": 959
+    },
+    "other_kinds": {
+     "CB": 2426,
+     "CH": 3790,
+     "SL": 4100,
+     "FB": 1062
+    }
+   }
+  },
+  "R": {
+   "off": {
+    "n": 184877,
+    "diff_call": 34152,
+    "diff_kind": 30492,
+    "by_group": {
+     "finishes": {
+      "n": 22374,
+      "diff_call": 17007,
+      "diff_kind": 16423
+     },
+     "missed": {
+      "n": 20005,
+      "diff_call": 0,
+      "diff_kind": 0
+     },
+     "starts": {
+      "n": 31913,
+      "diff_call": 17144,
+      "diff_kind": 14068
+     },
+     "not narrowed": {
+      "n": 110585,
+      "diff_call": 1,
+      "diff_kind": 1
+     }
+    },
+    "on_kinds": {
+     "FB": 12022,
+     "CH": 10131,
+     "CB": 2243,
+     "SL": 2154,
+     "FC": 2194,
+     "SI": 1748
+    },
+    "other_kinds": {
+     "CB": 5181,
+     "CH": 7008,
+     "FB": 8162,
+     "SL": 7283,
+     "FC": 1249,
+     "SI": 1609
+    }
+   },
+   "none": {
+    "n": 184877,
+    "diff_call": 43834,
+    "diff_kind": 38985,
+    "by_group": {
+     "finishes": {
+      "n": 22374,
+      "diff_call": 15925,
+      "diff_kind": 15164
+     },
+     "missed": {
+      "n": 20005,
+      "diff_call": 10765,
+      "diff_kind": 9753
+     },
+     "starts": {
+      "n": 31913,
+      "diff_call": 17144,
+      "diff_kind": 14068
+     },
+     "not narrowed": {
+      "n": 110585,
+      "diff_call": 0,
+      "diff_kind": 0
+     }
+    },
+    "on_kinds": {
+     "FB": 13619,
+     "CH": 13778,
+     "CB": 3579,
+     "SL": 3491,
+     "FC": 2542,
+     "SI": 1976
+    },
+    "other_kinds": {
+     "CB": 7085,
+     "CH": 8469,
+     "FB": 10684,
+     "SL": 8754,
+     "FC": 1711,
+     "SI": 2282
+    }
+   },
+   "startlabel": {
+    "n": 184877,
+    "diff_call": 17144,
+    "diff_kind": 14068,
+    "by_group": {
+     "finishes": {
+      "n": 22374,
+      "diff_call": 0,
+      "diff_kind": 0
+     },
+     "missed": {
+      "n": 20005,
+      "diff_call": 0,
+      "diff_kind": 0
+     },
+     "starts": {
+      "n": 31913,
+      "diff_call": 17144,
+      "diff_kind": 14068
+     },
+     "not narrowed": {
+      "n": 110585,
+      "diff_call": 0,
+      "diff_kind": 0
+     }
+    },
+    "on_kinds": {
+     "FB": 9074,
+     "CB": 1020,
+     "CH": 132,
+     "SL": 752,
+     "FC": 1836,
+     "SI": 1254
+    },
+    "other_kinds": {
+     "CB": 3121,
+     "CH": 5193,
+     "SL": 4682,
+     "FB": 1072
+    }
+   }
+  }
+ },
+ "measure": {
+  "P": {
+   "on": {
+    "pitches": 182109,
+    "perAb": 3.747098765432099,
+    "offAfterFb": 0.2855508479903446,
+    "afterFb": 79541,
+    "alt4": 0.03506172839506173,
+    "guess": 0.6891595323161734,
+    "guess12": 0.7507987982259526,
+    "at_bats": 48600
+   },
+   "off": {
+    "pitches": 183194,
+    "perAb": 3.769423868312757,
+    "offAfterFb": 0.2034687586818188,
+    "afterFb": 75589,
+    "alt4": 0.017407407407407406,
+    "guess": 0.7629314828298438,
+    "guess12": 0.774021687883074,
+    "at_bats": 48600
+   },
+   "none": {
+    "pitches": 182471,
+    "perAb": 3.7545473251028807,
+    "offAfterFb": 0.23401884176288407,
+    "afterFb": 77169,
+    "alt4": 0.02,
+    "guess": 0.7276183788871377,
+    "guess12": 0.7605290554609123,
+    "at_bats": 48600
+   },
+   "startlabel": {
+    "pitches": 183506,
+    "perAb": 3.775843621399177,
+    "offAfterFb": 0.292623991481345,
+    "afterFb": 73251,
+    "alt4": 0.03277777777777778,
+    "guess": 0.67040013046121,
+    "guess12": 0.7161442375677587,
+    "at_bats": 48600
+   }
+  },
+  "R": {
+   "on": {
+    "pitches": 184877,
+    "perAb": 3.804053497942387,
+    "offAfterFb": 0.38781416389204987,
+    "afterFb": 71181,
+    "alt4": 0.057901234567901236,
+    "guess": 0.6228490500964946,
+    "guess12": 0.6361578420626222,
+    "at_bats": 48600
+   },
+   "off": {
+    "pitches": 185709,
+    "perAb": 3.821172839506173,
+    "offAfterFb": 0.2457835610753772,
+    "afterFb": 67474,
+    "alt4": 0.020534979423868314,
+    "guess": 0.7348022376357497,
+    "guess12": 0.7231156843815489,
+    "at_bats": 48600
+   },
+   "none": {
+    "pitches": 184964,
+    "perAb": 3.805843621399177,
+    "offAfterFb": 0.28683085515236134,
+    "afterFb": 69473,
+    "alt4": 0.02602880658436214,
+    "guess": 0.6819101815728491,
+    "guess12": 0.6787503544758484,
+    "at_bats": 48600
+   },
+   "startlabel": {
+    "pitches": 185667,
+    "perAb": 3.8203086419753087,
+    "offAfterFb": 0.37420938942330106,
+    "afterFb": 64349,
+    "alt4": 0.04230452674897119,
+    "guess": 0.6198793290872348,
+    "guess12": 0.6213873513131551,
+    "at_bats": 48600
+   }
+  }
+ }
+}

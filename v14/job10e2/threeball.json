@@ -1,0 +1,317 @@
+{
+ "engine": "app/engine_v14.js",
+ "code_version": "engine_v14 job10g (contract rev 18)",
+ "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true
+ },
+ "generated": {
+  "3-0": {
+   "n": 2000,
+   "off": {
+    "differ": 14,
+    "groups": {
+     "SI strike -> CH strike": 1,
+     "CH strike -> FC strike": 3,
+     "CH strike -> FB strike": 3,
+     "CH strike -> CB strike": 3,
+     "CH strike -> SL strike": 3,
+     "CH strike -> SI strike": 1
+    }
+   },
+   "startlabel": {
+    "differ": 0,
+    "groups": {}
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "off": {
+    "differ": 8,
+    "groups": {
+     "CH strike -> SL strike": 1,
+     "CH strike -> FB strike": 3,
+     "CH strike -> SI strike": 2,
+     "CH strike -> CB strike": 1,
+     "CH strike -> FC strike": 1
+    }
+   },
+   "startlabel": {
+    "differ": 0,
+    "groups": {}
+   }
+  }
+ },
+ "games": {
+  "on": {
+   "3-0": 6841,
+   "3-1": 11829
+  },
+  "off": {
+   "3-0": 6857,
+   "3-1": 11898
+  },
+  "none": {
+   "3-0": 6832,
+   "3-1": 11737
+  },
+  "startlabel": {
+   "3-0": 6902,
+   "3-1": 11981
+  }
+ },
+ "readthrough": [
+  {
+   "n": 4,
+   "title": "3-0, fastball landing",
+   "count": "3-0",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Fastball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Fastball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Fastball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "title": "3-0, breaking ball landing better today",
+   "count": "3-0",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Slider strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Slider strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Slider strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "title": "3-1, fastball landing",
+   "count": "3-1",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Fastball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Fastball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Fastball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "title": "3-1, breaking ball landing better today",
+   "count": "3-1",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Slider strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Slider strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Slider strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 19,
+   "title": "3-1, tie game in the 7th",
+   "count": "3-1",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 20,
+   "title": "The same 3-1, up 8 in the 2nd",
+   "count": "3-1",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Changeup strike",
+     "spot": null,
+     "among": "finishes",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Changeup strike",
+     "spot": null,
+     "among": "finishes",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 31,
+   "title": "Walk spot: tie, runner on third, bottom 7th",
+   "count": "3-0",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Changeup strike",
+     "spot": null,
+     "among": "finishes",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Changeup strike",
+     "spot": null,
+     "among": "finishes",
+     "rule": "holds"
+    }
+   }
+  },
+  {
+   "n": 32,
+   "title": "Walk spot: up 1, second and third, bottom 7th",
+   "count": "3-0",
+   "coach": {
+    "pitch_around": false,
+    "off_today": [],
+    "spot": null
+   },
+   "calls": {
+    "on": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "off": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    },
+    "startlabel": {
+     "call": "Curveball strike",
+     "spot": null,
+     "among": "all",
+     "rule": "holds"
+    }
+   }
+  }
+ ],
+ "violations": {
+  "a": [],
+  "b": [],
+  "c": []
+ }
+}

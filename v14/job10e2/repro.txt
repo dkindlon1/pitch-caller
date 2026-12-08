@@ -1,0 +1,4 @@
+summary.json: ok (1522 values of the old file compared; label and run left out)
+atbats.md: ok (5 rows x on, off, none)
+readthrough.json: ok (42 rows, 1502 values of the old rows compared)
+ok

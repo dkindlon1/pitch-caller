@@ -1,0 +1,75 @@
+Part A. Grid: 12 counts x 4 arsenals x 720 situations, blank grades, no tags, no coach choices, plain-fastball at-bat log.
+Columns per engine: CU = fastball chase-up called; WHOLE = the chase-up is the whole pool while a better-valued
+fastball strike is close and left out; minW = the chase-up's smallest draw weight before narrowing in those WHOLE cases
+(weight = 1 - gap / margin); minShare = the same as a share of all close weights (what it would get drawn among all).
+
+FB+SL
+count | CU old -> new | WHOLE old -> new | minW old / new | minShare old / new | call changed
+0-0 | 9 -> 13 | 0 -> 0 | - / - | - / - | 403
+0-1 | 63 -> 275 | 0 -> 275 | - / 0.0133 | - / 0.0085 | 285
+0-2 | 27 -> 44 | 0 -> 31 | - / 0.0427 | - / 0.0234 | 21
+1-0 | 6 -> 51 | 0 -> 51 | - / 0.0077 | - / 0.0043 | 122
+1-1 | 19 -> 76 | 0 -> 76 | - / 0.0060 | - / 0.0041 | 199
+1-2 | 12 -> 26 | 0 -> 26 | - / 0.0186 | - / 0.0091 | 39
+2-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-2 | 7 -> 25 | 0 -> 25 | - / 0.0759 | - / 0.0251 | 132
+3-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 131
+
+FB+CB
+count | CU old -> new | WHOLE old -> new | minW old / new | minShare old / new | call changed
+0-0 | 8 -> 14 | 0 -> 0 | - / - | - / - | 298
+0-1 | 65 -> 255 | 0 -> 255 | - / 0.0022 | - / 0.0012 | 308
+0-2 | 42 -> 108 | 0 -> 85 | - / 0.0065 | - / 0.0051 | 107
+1-0 | 13 -> 32 | 0 -> 32 | - / 0.0077 | - / 0.0041 | 127
+1-1 | 17 -> 77 | 0 -> 77 | - / 0.0030 | - / 0.0016 | 230
+1-2 | 13 -> 32 | 0 -> 32 | - / 0.0176 | - / 0.0090 | 52
+2-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-2 | 7 -> 40 | 0 -> 40 | - / 0.0398 | - / 0.0143 | 149
+3-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 38
+
+FB+CH
+count | CU old -> new | WHOLE old -> new | minW old / new | minShare old / new | call changed
+0-0 | 16 -> 16 | 0 -> 0 | - / - | - / - | 0
+0-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+0-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+1-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+1-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+1-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+
+FB+SL+CH
+count | CU old -> new | WHOLE old -> new | minW old / new | minShare old / new | call changed
+0-0 | 6 -> 6 | 0 -> 0 | - / - | - / - | 0
+0-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+0-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+1-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+1-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+1-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+2-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-0 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-1 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+3-2 | 0 -> 0 | 0 -> 0 | - / - | - / - | 0
+
+Calls changed old -> new (pitch, intent or spot), of 8,640 per arsenal (12 counts); in brackets of 5,760 (the 8 counts where setups can start):
+  FB+SL: 1332 (1332)
+  FB+CB: 1309 (1309)
+  FB+CH: 0 (0)
+  FB+SL+CH: 0 (0)
+Decided-game situations in the grid (both engines together): 88
+
+Part B. Test 38's generator (seed 20261209, 20,000 draws, copied; test file untouched):
+  old: 16905 calls; fastball-type (FB, SI, FC) chase-ups picked 945, of them from the starts group 52 (kind FB alone: 19)
+  new: 16905 calls; fastball-type (FB, SI, FC) chase-ups picked 986, of them from the starts group 170 (kind FB alone: 58)

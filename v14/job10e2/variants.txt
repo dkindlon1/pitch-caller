@@ -1,0 +1,30 @@
+engine app/engine_v14.js sha256 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3
+on: copy engine_v14_on.js sha256 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3; in-memory text sha256 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3; 0 line edit(s); loads true; same
+off: copy engine_v14_off.js sha256 243d17740d7be3cafb231974b1d739a8210a28edd357fa77c75d1eb85efb489b; in-memory text sha256 243d17740d7be3cafb231974b1d739a8210a28edd357fa77c75d1eb85efb489b; 3 line edit(s); loads true; same
+none: copy engine_v14_none.js sha256 f89b4a2d74ad365c604411f7b85992849e910fd465193dee28dd637ec462d078; in-memory text sha256 f89b4a2d74ad365c604411f7b85992849e910fd465193dee28dd637ec462d078; 3 line edit(s); loads true; same
+startlabel: copy engine_v14_startlabel.js sha256 f5ba742357222f0cbf7913e045900369b65846b03b9f28c7870f701a2d74f3a6; in-memory text sha256 f5ba742357222f0cbf7913e045900369b65846b03b9f28c7870f701a2d74f3a6; 1 line edit(s); loads true; same
+ok
+== on
+== off
+1172,1174c1172,1174
+<   if (fin.length) { among = 'finishes'; pool = fin; }
+<   else if (mis.length) { among = 'missed'; pool = mis; }
+<   else if (sta.length) { among = 'starts'; pool = sta; }
+---
+>   
+>   if (mis.length) { among = 'missed'; pool = mis; }
+>   
+== none
+1172,1174c1172,1174
+<   if (fin.length) { among = 'finishes'; pool = fin; }
+<   else if (mis.length) { among = 'missed'; pool = mis; }
+<   else if (sta.length) { among = 'starts'; pool = sta; }
+---
+>   
+>   
+>   
+== startlabel
+1174c1174
+<   else if (sta.length) { among = 'starts'; pool = sta; }
+---
+>   

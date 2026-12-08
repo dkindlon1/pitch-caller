@@ -1,0 +1,1828 @@
+{
+ "engine": "app/engine_v14.js",
+ "bundle": "app/engine_v14_bundle.json",
+ "code_version": "engine_v14 job10g (contract rev 18)",
+ "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+ "per_cell": 720,
+ "versions": [
+  "on",
+  "off",
+  "startlabel"
+ ],
+ "check": {
+  "ok": true,
+  "agree": 48,
+  "checked": 48,
+  "bad": []
+ },
+ "grid": {
+  "FB+SL": {
+   "cells": {
+    "0-0": {
+     "on": {
+      "cu": 13,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 14,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 10,
+      "whole": 0,
+      "minW": null,
+      "open": 696,
+      "open_off": 296,
+      "fs": 402,
+      "changed": 401,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 10,
+      "whole": 0,
+      "minW": null,
+      "open": 696,
+      "open_off": 296,
+      "fs": 402,
+      "changed": 401,
+      "decided": 0
+     }
+    },
+    "0-1": {
+     "on": {
+      "cu": 275,
+      "whole": 275,
+      "minW": 0.013319802938061787,
+      "open": 310,
+      "open_off": 73,
+      "fs": 372,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 41,
+      "whole": 0,
+      "minW": null,
+      "open": 585,
+      "open_off": 175,
+      "fs": 493,
+      "changed": 234,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 41,
+      "whole": 0,
+      "minW": null,
+      "open": 585,
+      "open_off": 175,
+      "fs": 493,
+      "changed": 234,
+      "decided": 2
+     }
+    },
+    "0-2": {
+     "on": {
+      "cu": 44,
+      "whole": 31,
+      "minW": 0.042703396190725385,
+      "open": 385,
+      "open_off": 385,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 429,
+      "open_off": 414,
+      "fs": 8,
+      "changed": 41,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 429,
+      "open_off": 414,
+      "fs": 8,
+      "changed": 41,
+      "decided": 1
+     }
+    },
+    "1-0": {
+     "on": {
+      "cu": 51,
+      "whole": 51,
+      "minW": 0.0076729483208448634,
+      "open": 317,
+      "open_off": 77,
+      "fs": 592,
+      "changed": 0,
+      "decided": 3
+     },
+     "off": {
+      "cu": 8,
+      "whole": 0,
+      "minW": null,
+      "open": 368,
+      "open_off": 90,
+      "fs": 622,
+      "changed": 43,
+      "decided": 3
+     },
+     "startlabel": {
+      "cu": 8,
+      "whole": 0,
+      "minW": null,
+      "open": 368,
+      "open_off": 90,
+      "fs": 622,
+      "changed": 43,
+      "decided": 3
+     }
+    },
+    "1-1": {
+     "on": {
+      "cu": 76,
+      "whole": 76,
+      "minW": 0.0059875201486868646,
+      "open": 415,
+      "open_off": 142,
+      "fs": 496,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 13,
+      "whole": 0,
+      "minW": null,
+      "open": 491,
+      "open_off": 168,
+      "fs": 533,
+      "changed": 63,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 13,
+      "whole": 0,
+      "minW": null,
+      "open": 491,
+      "open_off": 168,
+      "fs": 533,
+      "changed": 63,
+      "decided": 0
+     }
+    },
+    "1-2": {
+     "on": {
+      "cu": 26,
+      "whole": 26,
+      "minW": 0.01864020517913434,
+      "open": 488,
+      "open_off": 483,
+      "fs": 5,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 514,
+      "open_off": 503,
+      "fs": 7,
+      "changed": 23,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 514,
+      "open_off": 503,
+      "fs": 7,
+      "changed": 23,
+      "decided": 0
+     }
+    },
+    "2-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 289,
+      "open_off": 73,
+      "fs": 647,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 289,
+      "open_off": 73,
+      "fs": 647,
+      "changed": 0,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 289,
+      "open_off": 73,
+      "fs": 647,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "2-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 421,
+      "open_off": 149,
+      "fs": 563,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 421,
+      "open_off": 149,
+      "fs": 563,
+      "changed": 0,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 421,
+      "open_off": 149,
+      "fs": 563,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "2-2": {
+     "on": {
+      "cu": 25,
+      "whole": 25,
+      "minW": 0.0759331344171511,
+      "open": 514,
+      "open_off": 498,
+      "fs": 16,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 539,
+      "open_off": 511,
+      "fs": 24,
+      "changed": 22,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 539,
+      "open_off": 511,
+      "fs": 24,
+      "changed": 22,
+      "decided": 1
+     }
+    },
+    "3-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 419,
+      "open_off": 293,
+      "fs": 126,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 419,
+      "open_off": 293,
+      "fs": 126,
+      "changed": 0,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 419,
+      "open_off": 293,
+      "fs": 126,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "3-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 671,
+      "open_off": 281,
+      "fs": 415,
+      "changed": 0,
+      "decided": 3
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 671,
+      "open_off": 281,
+      "fs": 415,
+      "changed": 0,
+      "decided": 3
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 671,
+      "open_off": 281,
+      "fs": 415,
+      "changed": 0,
+      "decided": 3
+     }
+    },
+    "3-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 235,
+      "open_off": 153,
+      "fs": 82,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 235,
+      "open_off": 153,
+      "fs": 82,
+      "changed": 0,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 235,
+      "open_off": 153,
+      "fs": 82,
+      "changed": 0,
+      "decided": 0
+     }
+    }
+   },
+   "total12": {
+    "on": {
+     "cu": 510,
+     "whole": 484,
+     "minW": 0.0059875201486868646,
+     "open": 4464,
+     "open_off": 2607,
+     "fs": 3328,
+     "changed": 0,
+     "decided": 16
+    },
+    "off": {
+     "cu": 81,
+     "whole": 0,
+     "minW": null,
+     "open": 5657,
+     "open_off": 3106,
+     "fs": 3922,
+     "changed": 827,
+     "decided": 16
+    },
+    "startlabel": {
+     "cu": 81,
+     "whole": 0,
+     "minW": null,
+     "open": 5657,
+     "open_off": 3106,
+     "fs": 3922,
+     "changed": 827,
+     "decided": 16
+    }
+   },
+   "total8": {
+    "on": {
+     "cu": 510,
+     "whole": 484,
+     "minW": 0.0059875201486868646,
+     "open": 2664,
+     "open_off": 1811,
+     "fs": 1577,
+     "changed": 0,
+     "decided": 7
+    },
+    "off": {
+     "cu": 81,
+     "whole": 0,
+     "minW": null,
+     "open": 3857,
+     "open_off": 2310,
+     "fs": 2171,
+     "changed": 827,
+     "decided": 7
+    },
+    "startlabel": {
+     "cu": 81,
+     "whole": 0,
+     "minW": null,
+     "open": 3857,
+     "open_off": 2310,
+     "fs": 2171,
+     "changed": 827,
+     "decided": 7
+    }
+   }
+  },
+  "FB+CB": {
+   "cells": {
+    "0-0": {
+     "on": {
+      "cu": 14,
+      "whole": 0,
+      "minW": null,
+      "open": 1,
+      "open_off": 0,
+      "fs": 206,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 509,
+      "open_off": 211,
+      "fs": 496,
+      "changed": 301,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 509,
+      "open_off": 211,
+      "fs": 496,
+      "changed": 301,
+      "decided": 1
+     }
+    },
+    "0-1": {
+     "on": {
+      "cu": 255,
+      "whole": 255,
+      "minW": 0.0022391843427230773,
+      "open": 307,
+      "open_off": 118,
+      "fs": 343,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 41,
+      "whole": 0,
+      "minW": null,
+      "open": 562,
+      "open_off": 217,
+      "fs": 450,
+      "changed": 214,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 41,
+      "whole": 0,
+      "minW": null,
+      "open": 562,
+      "open_off": 217,
+      "fs": 450,
+      "changed": 214,
+      "decided": 0
+     }
+    },
+    "0-2": {
+     "on": {
+      "cu": 108,
+      "whole": 85,
+      "minW": 0.0064946907727961856,
+      "open": 231,
+      "open_off": 227,
+      "fs": 3,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 14,
+      "whole": 0,
+      "minW": null,
+      "open": 339,
+      "open_off": 286,
+      "fs": 19,
+      "changed": 94,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 14,
+      "whole": 0,
+      "minW": null,
+      "open": 339,
+      "open_off": 286,
+      "fs": 19,
+      "changed": 94,
+      "decided": 0
+     }
+    },
+    "1-0": {
+     "on": {
+      "cu": 32,
+      "whole": 32,
+      "minW": 0.0076729483208448634,
+      "open": 333,
+      "open_off": 108,
+      "fs": 579,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 2,
+      "whole": 0,
+      "minW": null,
+      "open": 365,
+      "open_off": 121,
+      "fs": 594,
+      "changed": 30,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 2,
+      "whole": 0,
+      "minW": null,
+      "open": 365,
+      "open_off": 121,
+      "fs": 594,
+      "changed": 30,
+      "decided": 1
+     }
+    },
+    "1-1": {
+     "on": {
+      "cu": 77,
+      "whole": 77,
+      "minW": 0.0030060979664507936,
+      "open": 461,
+      "open_off": 170,
+      "fs": 450,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 15,
+      "whole": 0,
+      "minW": null,
+      "open": 538,
+      "open_off": 195,
+      "fs": 487,
+      "changed": 62,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 15,
+      "whole": 0,
+      "minW": null,
+      "open": 538,
+      "open_off": 195,
+      "fs": 487,
+      "changed": 62,
+      "decided": 1
+     }
+    },
+    "1-2": {
+     "on": {
+      "cu": 32,
+      "whole": 32,
+      "minW": 0.01755948616718106,
+      "open": 397,
+      "open_off": 391,
+      "fs": 6,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 429,
+      "open_off": 409,
+      "fs": 13,
+      "changed": 28,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 429,
+      "open_off": 409,
+      "fs": 13,
+      "changed": 28,
+      "decided": 0
+     }
+    },
+    "2-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 251,
+      "open_off": 77,
+      "fs": 643,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 251,
+      "open_off": 77,
+      "fs": 643,
+      "changed": 0,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 251,
+      "open_off": 77,
+      "fs": 643,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "2-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 386,
+      "open_off": 146,
+      "fs": 571,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 386,
+      "open_off": 146,
+      "fs": 571,
+      "changed": 0,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 386,
+      "open_off": 146,
+      "fs": 571,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "2-2": {
+     "on": {
+      "cu": 40,
+      "whole": 40,
+      "minW": 0.03977162989572858,
+      "open": 483,
+      "open_off": 448,
+      "fs": 35,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 2,
+      "whole": 0,
+      "minW": null,
+      "open": 523,
+      "open_off": 472,
+      "fs": 48,
+      "changed": 38,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 2,
+      "whole": 0,
+      "minW": null,
+      "open": 523,
+      "open_off": 472,
+      "fs": 48,
+      "changed": 38,
+      "decided": 0
+     }
+    },
+    "3-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 192,
+      "open_off": 147,
+      "fs": 45,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 192,
+      "open_off": 147,
+      "fs": 45,
+      "changed": 0,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 192,
+      "open_off": 147,
+      "fs": 45,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "3-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 206,
+      "open_off": 160,
+      "fs": 46,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 206,
+      "open_off": 160,
+      "fs": 46,
+      "changed": 0,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 206,
+      "open_off": 160,
+      "fs": 46,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "3-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 56,
+      "open_off": 46,
+      "fs": 10,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 56,
+      "open_off": 46,
+      "fs": 10,
+      "changed": 0,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 56,
+      "open_off": 46,
+      "fs": 10,
+      "changed": 0,
+      "decided": 0
+     }
+    }
+   },
+   "total12": {
+    "on": {
+     "cu": 558,
+     "whole": 521,
+     "minW": 0.0022391843427230773,
+     "open": 3304,
+     "open_off": 2038,
+     "fs": 2937,
+     "changed": 0,
+     "decided": 10
+    },
+    "off": {
+     "cu": 82,
+     "whole": 0,
+     "minW": null,
+     "open": 4356,
+     "open_off": 2487,
+     "fs": 3422,
+     "changed": 767,
+     "decided": 10
+    },
+    "startlabel": {
+     "cu": 82,
+     "whole": 0,
+     "minW": null,
+     "open": 4356,
+     "open_off": 2487,
+     "fs": 3422,
+     "changed": 767,
+     "decided": 10
+    }
+   },
+   "total8": {
+    "on": {
+     "cu": 558,
+     "whole": 521,
+     "minW": 0.0022391843427230773,
+     "open": 2269,
+     "open_off": 1508,
+     "fs": 1632,
+     "changed": 0,
+     "decided": 3
+    },
+    "off": {
+     "cu": 82,
+     "whole": 0,
+     "minW": null,
+     "open": 3321,
+     "open_off": 1957,
+     "fs": 2117,
+     "changed": 767,
+     "decided": 3
+    },
+    "startlabel": {
+     "cu": 82,
+     "whole": 0,
+     "minW": null,
+     "open": 3321,
+     "open_off": 1957,
+     "fs": 2117,
+     "changed": 767,
+     "decided": 3
+    }
+   }
+  },
+  "FB+CH": {
+   "cells": {
+    "0-0": {
+     "on": {
+      "cu": 16,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 701,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 12,
+      "whole": 0,
+      "minW": null,
+      "open": 585,
+      "open_off": 175,
+      "fs": 530,
+      "changed": 190,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 12,
+      "whole": 0,
+      "minW": null,
+      "open": 585,
+      "open_off": 175,
+      "fs": 530,
+      "changed": 190,
+      "decided": 0
+     }
+    },
+    "0-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 223,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 55,
+      "whole": 0,
+      "minW": null,
+      "open": 497,
+      "open_off": 134,
+      "fs": 520,
+      "changed": 376,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 223,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "0-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 38,
+      "whole": 0,
+      "minW": null,
+      "open": 461,
+      "open_off": 326,
+      "fs": 55,
+      "changed": 201,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "1-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 313,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 407,
+      "open_off": 122,
+      "fs": 594,
+      "changed": 285,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 313,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "1-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 377,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 11,
+      "whole": 0,
+      "minW": null,
+      "open": 343,
+      "open_off": 99,
+      "fs": 608,
+      "changed": 247,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 377,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "1-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 584,
+      "open_off": 537,
+      "fs": 38,
+      "changed": 72,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "2-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 714,
+      "open_off": 292,
+      "fs": 422,
+      "changed": 422,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "2-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 126,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 587,
+      "open_off": 212,
+      "fs": 501,
+      "changed": 375,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 126,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "2-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 2,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 5,
+      "whole": 0,
+      "minW": null,
+      "open": 675,
+      "open_off": 478,
+      "fs": 194,
+      "changed": 226,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 2,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "3-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 593,
+      "open_off": 359,
+      "fs": 234,
+      "changed": 234,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "3-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 249,
+      "open_off": 192,
+      "fs": 57,
+      "changed": 57,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "3-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 43,
+      "open_off": 31,
+      "fs": 12,
+      "changed": 12,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    }
+   },
+   "total12": {
+    "on": {
+     "cu": 16,
+     "whole": 0,
+     "minW": null,
+     "open": 0,
+     "open_off": 0,
+     "fs": 1742,
+     "changed": 0,
+     "decided": 7
+    },
+    "off": {
+     "cu": 129,
+     "whole": 0,
+     "minW": null,
+     "open": 5738,
+     "open_off": 2957,
+     "fs": 3765,
+     "changed": 2697,
+     "decided": 7
+    },
+    "startlabel": {
+     "cu": 12,
+     "whole": 0,
+     "minW": null,
+     "open": 585,
+     "open_off": 175,
+     "fs": 1571,
+     "changed": 190,
+     "decided": 7
+    }
+   },
+   "total8": {
+    "on": {
+     "cu": 16,
+     "whole": 0,
+     "minW": null,
+     "open": 0,
+     "open_off": 0,
+     "fs": 1616,
+     "changed": 0,
+     "decided": 5
+    },
+    "off": {
+     "cu": 129,
+     "whole": 0,
+     "minW": null,
+     "open": 3595,
+     "open_off": 1902,
+     "fs": 2551,
+     "changed": 1609,
+     "decided": 5
+    },
+    "startlabel": {
+     "cu": 12,
+     "whole": 0,
+     "minW": null,
+     "open": 585,
+     "open_off": 175,
+     "fs": 1445,
+     "changed": 190,
+     "decided": 5
+    }
+   }
+  },
+  "FB+SL+CH": {
+   "cells": {
+    "0-0": {
+     "on": {
+      "cu": 6,
+      "whole": 0,
+      "minW": null,
+      "open": 1,
+      "open_off": 1,
+      "fs": 404,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 7,
+      "whole": 0,
+      "minW": null,
+      "open": 693,
+      "open_off": 355,
+      "fs": 347,
+      "changed": 175,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 7,
+      "whole": 0,
+      "minW": null,
+      "open": 693,
+      "open_off": 355,
+      "fs": 347,
+      "changed": 175,
+      "decided": 1
+     }
+    },
+    "0-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 221,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 33,
+      "whole": 0,
+      "minW": null,
+      "open": 580,
+      "open_off": 222,
+      "fs": 451,
+      "changed": 424,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 81,
+      "open_off": 7,
+      "fs": 214,
+      "changed": 7,
+      "decided": 0
+     }
+    },
+    "0-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 308,
+      "open_off": 308,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 466,
+      "open_off": 454,
+      "fs": 4,
+      "changed": 127,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 308,
+      "open_off": 308,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "1-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 333,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 3,
+      "whole": 0,
+      "minW": null,
+      "open": 387,
+      "open_off": 152,
+      "fs": 564,
+      "changed": 306,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 333,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "1-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 394,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 8,
+      "whole": 0,
+      "minW": null,
+      "open": 495,
+      "open_off": 200,
+      "fs": 511,
+      "changed": 294,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 170,
+      "open_off": 18,
+      "fs": 376,
+      "changed": 18,
+      "decided": 2
+     }
+    },
+    "1-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 277,
+      "open_off": 277,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 4,
+      "whole": 0,
+      "minW": null,
+      "open": 560,
+      "open_off": 551,
+      "fs": 5,
+      "changed": 243,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 277,
+      "open_off": 277,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    },
+    "2-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 720,
+      "open_off": 338,
+      "fs": 382,
+      "changed": 418,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "2-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 127,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 593,
+      "open_off": 263,
+      "fs": 457,
+      "changed": 417,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 127,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "2-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 412,
+      "open_off": 412,
+      "fs": 29,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 1,
+      "whole": 0,
+      "minW": null,
+      "open": 558,
+      "open_off": 536,
+      "fs": 21,
+      "changed": 135,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 441,
+      "open_off": 440,
+      "fs": 1,
+      "changed": 28,
+      "decided": 2
+     }
+    },
+    "3-0": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 2,
+      "open_off": 2,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 572,
+      "open_off": 489,
+      "fs": 83,
+      "changed": 398,
+      "decided": 1
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 2,
+      "open_off": 2,
+      "fs": 0,
+      "changed": 0,
+      "decided": 1
+     }
+    },
+    "3-1": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 2
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 299,
+      "open_off": 256,
+      "fs": 43,
+      "changed": 85,
+      "decided": 2
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 2
+     }
+    },
+    "3-2": {
+     "on": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     },
+     "off": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 111,
+      "open_off": 102,
+      "fs": 9,
+      "changed": 32,
+      "decided": 0
+     },
+     "startlabel": {
+      "cu": 0,
+      "whole": 0,
+      "minW": null,
+      "open": 0,
+      "open_off": 0,
+      "fs": 0,
+      "changed": 0,
+      "decided": 0
+     }
+    }
+   },
+   "total12": {
+    "on": {
+     "cu": 6,
+     "whole": 0,
+     "minW": null,
+     "open": 1000,
+     "open_off": 1000,
+     "fs": 1508,
+     "changed": 0,
+     "decided": 11
+    },
+    "off": {
+     "cu": 59,
+     "whole": 0,
+     "minW": null,
+     "open": 6034,
+     "open_off": 3918,
+     "fs": 2877,
+     "changed": 3054,
+     "decided": 11
+    },
+    "startlabel": {
+     "cu": 7,
+     "whole": 0,
+     "minW": null,
+     "open": 1972,
+     "open_off": 1407,
+     "fs": 1398,
+     "changed": 228,
+     "decided": 11
+    }
+   },
+   "total8": {
+    "on": {
+     "cu": 6,
+     "whole": 0,
+     "minW": null,
+     "open": 998,
+     "open_off": 998,
+     "fs": 1381,
+     "changed": 0,
+     "decided": 6
+    },
+    "off": {
+     "cu": 59,
+     "whole": 0,
+     "minW": null,
+     "open": 3850,
+     "open_off": 2572,
+     "fs": 1912,
+     "changed": 1736,
+     "decided": 6
+    },
+    "startlabel": {
+     "cu": 7,
+     "whole": 0,
+     "minW": null,
+     "open": 1970,
+     "open_off": 1405,
+     "fs": 1271,
+     "changed": 228,
+     "decided": 6
+    }
+   }
+  }
+ }
+}

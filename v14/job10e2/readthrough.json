@@ -1,0 +1,2442 @@
+[
+ {
+  "n": 1,
+  "title": "First pitch to a new hitter",
+  "count": "0-0",
+  "log_source": "first",
+  "try": null,
+  "at_bat": [],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "starts",
+  "narrowed": false,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44540526045664897,
+  "best_value": 0.49316098075709924,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball: best pitch here.",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 2,
+  "title": "0-2, two strikes",
+  "count": "0-2",
+  "log_source": "made",
+  "try": 10,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   }
+  ],
+  "call": "Curveball chase_down",
+  "kind": "CB",
+  "spot": "chase_down",
+  "spot_source": "pro data",
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5050136669824686,
+  "best_value": 0.5501019486670068,
+  "off_call": "Curveball chase_down",
+  "off_spot": "chase_down",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball chase_down",
+  "job9c_spot": "chase_down",
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball chase_down",
+  "sl_spot": "chase_down",
+  "sl_spot_source": "pro data",
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball, Curveball (chase down) or Changeup (chase down): too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 3,
+  "title": "1-2, two strikes, runner on first",
+  "count": "1-2",
+  "log_source": "made",
+  "try": 10,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "chase_down",
+     "spot": "chase_down"
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Curveball chase_down",
+  "kind": "CB",
+  "spot": "chase_down",
+  "spot_source": "pro data",
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5757107212878176,
+  "best_value": 0.6450588568605466,
+  "off_call": "Curveball chase_down",
+  "off_spot": "chase_down",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball chase_down",
+  "job9c_spot": "chase_down",
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball chase_down",
+  "sl_spot": "chase_down",
+  "sl_spot_source": "pro data",
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball, Curveball (chase down) or Changeup (chase down): too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 4,
+  "title": "3-0, fastball landing",
+  "count": "3-0",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44760648107870465,
+  "best_value": 0.4657005185507194,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 5,
+  "title": "3-0, breaking ball landing better today",
+  "count": "3-0",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Slider strike",
+  "kind": "SL",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44760648107870465,
+  "best_value": 0.4666337738324119,
+  "off_call": "Slider strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Slider strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Slider strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Slider: best pitch here (landing today, 8 of 9 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 6,
+  "title": "3-1, fastball landing",
+  "count": "3-1",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44861589613404973,
+  "best_value": 0.47668389282250356,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Fastball: best pitch here (landing today, 11 of 16 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 7,
+  "title": "3-1, breaking ball landing better today",
+  "count": "3-1",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Slider",
+    "kind": "SL",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Slider strike",
+  "kind": "SL",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44861589613404973,
+  "best_value": 0.4764347205443441,
+  "off_call": "Slider strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Slider strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Slider strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Slider: best pitch here (landing today, 9 of 10 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 8,
+  "title": "2-2 late",
+  "count": "2-2",
+  "log_source": "made",
+  "try": 0,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   }
+  ],
+  "call": "Curveball chase_down",
+  "kind": "CB",
+  "spot": "chase_down",
+  "spot_source": "pro data",
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5450489539950734,
+  "best_value": 0.5909042529312832,
+  "off_call": "Curveball chase_down",
+  "off_spot": "chase_down",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball chase_down",
+  "job9c_spot": "chase_down",
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball chase_down",
+  "sl_spot": "chase_down",
+  "sl_spot_source": "pro data",
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball or Curveball (chase down): too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 9,
+  "title": "3-2 late",
+  "count": "3-2",
+  "log_source": "made",
+  "try": 0,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "chase_down",
+     "spot": "chase_down"
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Changeup strike",
+  "kind": "CH",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.663749727519099,
+  "best_value": 0.7943742733040504,
+  "off_call": "Changeup strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": true,
+  "sl_call": "Changeup strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 10,
+  "title": "Runner on third, 1 out",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.38675742186314493,
+  "best_value": 0.42604698928001367,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 11,
+  "title": "Runner on third, nobody out",
+  "count": "0-0",
+  "log_source": "first",
+  "try": null,
+  "at_bat": [],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "starts",
+  "narrowed": true,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.16722542206409208,
+  "best_value": 0.19903395837770937,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 12,
+  "title": "Bases loaded",
+  "count": "2-1",
+  "log_source": "made",
+  "try": 0,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.12143402454465749,
+  "best_value": 0.18498909024092428,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Fastball: best pitch here (landing today, 10 of 18 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 13,
+  "title": "Bases loaded, full count, late",
+  "count": "3-2",
+  "log_source": "made",
+  "try": 1,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.18626613789233462,
+  "best_value": 0.3936458499565672,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 14,
+  "title": "A pitch shaken off",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5054476970560035,
+  "best_value": 0.5435612757778369,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball, Curveball (chase down) or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 15,
+  "title": "Hitter who missed a slider earlier",
+  "count": "0-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Slider",
+    "kind": "SL",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Follows the first-pitch breaking ball he took for a strike.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.4393462327068456,
+  "best_value": 0.5213896881141126,
+  "off_call": "Slider strike",
+  "off_spot": null,
+  "off_among": "missed",
+  "off_same": false,
+  "job9c_call": "Slider strike",
+  "job9c_spot": null,
+  "job9c_among": "missed",
+  "differs_from_job9c": true,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "finishes",
+  "sl_label": "Follows the first-pitch breaking ball he took for a strike.",
+  "sl_reason_line": "Fastball or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+  "sl_same": true,
+  "label_on": "Follows the first-pitch breaking ball he took for a strike.",
+  "off_label": "Back to the pitch he missed earlier."
+ },
+ {
+  "n": 16,
+  "title": "Pitch-around on",
+  "count": "1-0",
+  "log_source": "made",
+  "try": 0,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "chase_up",
+     "spot": "chase_up"
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball chase_up",
+  "kind": "FB",
+  "spot": "chase_up",
+  "spot_source": "pro data",
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.43771271323443456,
+  "best_value": 0.44124898462936213,
+  "off_call": "Fastball chase_up",
+  "off_spot": "chase_up",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball chase_up",
+  "job9c_spot": "chase_up",
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball chase_up",
+  "sl_spot": "chase_up",
+  "sl_spot_source": "pro data",
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Pitching around: chase pitches only. Fastball (chase up): best pitch here (landing today, 9 of 16 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 17,
+  "title": "A two-pitch pitcher",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "starts",
+  "narrowed": false,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.45758743894988857,
+  "best_value": 0.5088342162095627,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball: best pitch here (landing today, 7 of 12 for strikes).",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 18,
+  "title": "Every grade blank",
+  "count": "0-0",
+  "log_source": "first",
+  "try": null,
+  "at_bat": [],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "starts",
+  "narrowed": true,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.46086092529842543,
+  "best_value": 0.493217669259933,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 19,
+  "title": "3-1, tie game in the 7th",
+  "count": "3-1",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.41981535706774553,
+  "best_value": 0.4291087168665437,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 20,
+  "title": "The same 3-1, up 8 in the 2nd",
+  "count": "3-1",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Changeup strike",
+  "kind": "CH",
+  "spot": null,
+  "spot_source": null,
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: fastball, now the changeup.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.9421846972499832,
+  "best_value": 0.9470577367608788,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": true,
+  "sl_call": "Changeup strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: fastball, now the changeup.",
+  "sl_reason_line": "Changeup: best pitch here (landing today, 2 of 4 for strikes). Of the close calls, this one finishes a setup.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: fastball, now the changeup.",
+  "off_label": null
+ },
+ {
+  "n": 21,
+  "title": "Power-5 hitter, first base open, 9-hole on deck",
+  "count": "2-1",
+  "log_source": "made",
+  "try": 0,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5342641221357404,
+  "best_value": 0.5516540434213061,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 22,
+  "title": "Contact-5 leadoff hitter at 1-2",
+  "count": "1-2",
+  "log_source": "made",
+  "try": 10,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "chase_down",
+     "spot": "chase_down"
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Curveball chase_down",
+  "kind": "CB",
+  "spot": "chase_down",
+  "spot_source": "pro data",
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.43437986378680177,
+  "best_value": 0.5073723834098657,
+  "off_call": "Curveball chase_down",
+  "off_spot": "chase_down",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball chase_down",
+  "job9c_spot": "chase_down",
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball chase_down",
+  "sl_spot": "chase_down",
+  "sl_spot_source": "pro data",
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Curveball or Curveball (chase down): too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 23,
+  "title": "Up 11 in the 7th (blowout)",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": true,
+  "walk_option": null,
+  "walk_value": 1.131210498494134,
+  "best_value": 0.6653867905803652,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Up 11, 7th: game decided, ranking pitches by runs allowed. Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 24,
+  "title": "Up 12 in the 7th (decided game)",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": true,
+  "walk_option": null,
+  "walk_value": 1.131210498494134,
+  "best_value": 0.6653867905803652,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Up 12, 7th: game decided, ranking pitches by runs allowed. Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 25,
+  "title": "2-0, nobody on",
+  "count": "2-0",
+  "log_source": "made",
+  "try": 0,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5050136669824686,
+  "best_value": 0.5251951935101006,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "Fastball: best pitch here (landing today, 9 of 17 for strikes).",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 26,
+  "title": "Coach picks the spot (down and away)",
+  "count": "0-0",
+  "log_source": "first",
+  "try": null,
+  "at_bat": [],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": "down_away",
+  "spot_source": "coach",
+  "among": "starts",
+  "narrowed": true,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44760648107870465,
+  "best_value": 0.5084101918091827,
+  "off_call": "Fastball strike",
+  "off_spot": "down_away",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": "down_away",
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": "down_away",
+  "sl_spot_source": "coach",
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 27,
+  "title": "Curveball off today",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball chase_up",
+  "kind": "FB",
+  "spot": "chase_up",
+  "spot_source": "pro data",
+  "among": "starts",
+  "narrowed": true,
+  "label": "Good setup pitch: fastball up sets up the off-speed pitch low.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5054476970560035,
+  "best_value": 0.5439856175599377,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": true,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+  "sl_reason_line": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+  "sl_same": false,
+  "label_on": "Good setup pitch: fastball up sets up the off-speed pitch low.",
+  "off_label": "Good setup pitch: sets up the changeup next (he's seen this one)."
+ },
+ {
+  "n": 28,
+  "title": "Strong slider, wild fastball (grades)",
+  "count": "0-2",
+  "log_source": "made",
+  "try": 10,
+  "at_bat": [
+   {
+    "pitch": "Slider",
+    "kind": "SL",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Slider",
+    "kind": "SL",
+    "aim": {
+     "intent": "chase_down",
+     "spot": "chase_down"
+    },
+    "result": "whiff"
+   }
+  ],
+  "call": "Slider chase_down",
+  "kind": "SL",
+  "spot": "chase_down",
+  "spot_source": "pro data",
+  "among": "missed",
+  "narrowed": false,
+  "label": "Back to the pitch he missed earlier.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.504658188664751,
+  "best_value": 0.5482611711411602,
+  "off_call": "Slider chase_down",
+  "off_spot": "chase_down",
+  "off_among": "missed",
+  "off_same": true,
+  "job9c_call": "Slider chase_down",
+  "job9c_spot": "chase_down",
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Slider chase_down",
+  "sl_spot": "chase_down",
+  "sl_spot_source": "pro data",
+  "sl_among": "missed",
+  "sl_label": "Back to the pitch he missed earlier.",
+  "sl_reason_line": "Slider (chase down): best pitch here (landing today, 2 of 2 for strikes).",
+  "sl_same": true,
+  "label_on": "Back to the pitch he missed earlier.",
+  "off_label": "Back to the pitch he missed earlier."
+ },
+ {
+  "n": 29,
+  "title": "Switch hitter at 1-1",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "starts",
+  "narrowed": false,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.453350406952547,
+  "best_value": 0.5097758706566389,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 30,
+  "title": "Coach tap: late on the fastball",
+  "count": "1-1",
+  "log_source": "made",
+  "try": 5,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.4557655473083985,
+  "best_value": 0.5040756459821449,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+  "sl_reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next (he's seen this one).",
+  "off_label": "Good setup pitch: sets up the changeup next (he's seen this one)."
+ },
+ {
+  "n": 31,
+  "title": "Walk spot: tie, runner on third, bottom 7th",
+  "count": "3-0",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Changeup strike",
+  "kind": "CH",
+  "spot": null,
+  "spot_source": null,
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: fastball, now the changeup.",
+  "decided": false,
+  "walk_option": {
+   "better_by": 0.17034885303282218,
+   "reasons": [
+    "Sets up a double play",
+    "Winning (or tying) run is already on third: the walk's runner doesn't matter",
+    "Already 3-0: he walks a lot of the time from here anyway"
+   ],
+   "line": "Option: walk him. Sets up a double play. Winning (or tying) run is already on third: the walk's runner doesn't matter. Already 3-0: he walks a lot of the time from here anyway. Win chance 5.5% if walked vs 5.4% pitching to him."
+  },
+  "walk_value": 0.05536811741908524,
+  "best_value": 0.05366462888875702,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": true,
+  "sl_call": "Changeup strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: fastball, now the changeup.",
+  "sl_reason_line": "3-0: throw a strike. Changeup: best pitch here (landing today, 2 of 4 for strikes). Of the close calls, this one finishes a setup. Tie game, 7th, runner on third: the score and inning change the best pitch here.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: fastball, now the changeup.",
+  "off_label": null
+ },
+ {
+  "n": 32,
+  "title": "Walk spot: up 1, second and third, bottom 7th",
+  "count": "3-0",
+  "log_source": "made",
+  "try": 6,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": null,
+  "spot_source": null,
+  "among": "all",
+  "narrowed": false,
+  "label": null,
+  "decided": false,
+  "walk_option": {
+   "better_by": 0.05753713532711535,
+   "reasons": [
+    "Loads the bases: a force at every base",
+    "Sets up a double play",
+    "Winning (or tying) run is already on third: the walk's runner doesn't matter",
+    "Already 3-0: he walks a lot of the time from here anyway"
+   ],
+   "line": "Option: walk him. Loads the bases: a force at every base. Sets up a double play. Winning (or tying) run is already on third: the walk's runner doesn't matter. Already 3-0: he walks a lot of the time from here anyway. Win chance 18.8% if walked vs 18.7% pitching to him."
+  },
+  "walk_value": 0.18767570654614346,
+  "best_value": 0.1871003351928723,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": null,
+  "job9c_among": "all",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": null,
+  "sl_reason_line": "3-0: throw a strike. Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one. Up 1, 7th, runner on third: the score and inning change the best pitch here.",
+  "sl_same": true,
+  "label_on": null,
+  "off_label": null
+ },
+ {
+  "n": 33,
+  "title": "Setup 1: fastball up, then off-speed",
+  "count": "0-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": "up"
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": "down",
+  "spot_source": "setup",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.453350406952547,
+  "best_value": 0.5162124798201317,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": "down",
+  "job9c_among": "finishes",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": "down",
+  "sl_spot_source": "setup",
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "sl_reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes). Of the close calls, this one finishes a setup.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 34,
+  "title": "Setup 1 bonus: riding fastball up, then 12-6 curve or split",
+  "count": "1-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "chase_down",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": "up"
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": "down",
+  "spot_source": "setup",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5054476970560035,
+  "best_value": 0.5446641204893381,
+  "off_call": "Fastball strike",
+  "off_spot": "up",
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Curveball strike",
+  "job9c_spot": "down",
+  "job9c_among": "finishes",
+  "differs_from_job9c": false,
+  "sl_call": "Curveball strike",
+  "sl_spot": "down",
+  "sl_spot_source": "setup",
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "sl_reason_line": "Curveball: best pitch here (landing today, 3 of 7 for strikes). Of the close calls, this one finishes a setup.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "off_label": "Good setup pitch: fastball up sets up the off-speed pitch low."
+ },
+ {
+  "n": 35,
+  "title": "Setup 2: fastball in, then off-speed away",
+  "count": "0-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": "in"
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Slider strike",
+  "kind": "SL",
+  "spot": "away",
+  "spot_source": "setup",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: fastball in, now the off-speed pitch for a strike.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.45758743894988857,
+  "best_value": 0.5146932176572689,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Slider strike",
+  "job9c_spot": "away",
+  "job9c_among": "finishes",
+  "differs_from_job9c": false,
+  "sl_call": "Slider strike",
+  "sl_spot": "away",
+  "sl_spot_source": "setup",
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: fastball in, now the off-speed pitch for a strike.",
+  "sl_reason_line": "Slider: best pitch here. Of the close calls, this one finishes a setup.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: fastball in, now the off-speed pitch for a strike.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 36,
+  "title": "Setup 2 bonus: hard cutter in to a lefty, then fading changeup",
+  "count": "1-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Cutter",
+    "kind": "FC",
+    "aim": {
+     "intent": "strike",
+     "spot": "in"
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Cutter strike",
+  "kind": "FC",
+  "spot": "away",
+  "spot_source": "door",
+  "among": "starts",
+  "narrowed": false,
+  "label": "Back door: starts off the outside edge, comes back over the outside corner.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5940250646802696,
+  "best_value": 0.6587769098665182,
+  "off_call": "Cutter strike",
+  "off_spot": "away",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Changeup strike",
+  "job9c_spot": "away",
+  "job9c_among": "finishes",
+  "differs_from_job9c": true,
+  "sl_call": "Cutter strike",
+  "sl_spot": "away",
+  "sl_spot_source": "door",
+  "sl_among": "all",
+  "sl_label": "Back door: starts off the outside edge, comes back over the outside corner.",
+  "sl_reason_line": "Cutter: best pitch here (landing today, 10 of 16 for strikes).",
+  "sl_same": true,
+  "label_on": "Back door: starts off the outside edge, comes back over the outside corner.",
+  "off_label": "Back door: starts off the outside edge, comes back over the outside corner."
+ },
+ {
+  "n": 37,
+  "title": "Setup 3: fastball, then changeup",
+  "count": "1-0",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "starts",
+  "narrowed": false,
+  "label": "Good setup pitch: sets up the changeup next.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5050136669824686,
+  "best_value": 0.5336755320184089,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "starts",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "all",
+  "sl_label": "Good setup pitch: sets up the changeup next.",
+  "sl_reason_line": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+  "sl_same": true,
+  "label_on": "Good setup pitch: sets up the changeup next.",
+  "off_label": "Good setup pitch: sets up the changeup next."
+ },
+ {
+  "n": 38,
+  "title": "Setup 4: two off-speed, then the fastball",
+  "count": "1-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "strike",
+     "spot": "down"
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "chase_down",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Fastball strike",
+  "kind": "FB",
+  "spot": null,
+  "spot_source": null,
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: two off-speed pitches, now the fastball.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44760648107870465,
+  "best_value": 0.5103785381825087,
+  "off_call": "Fastball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Fastball strike",
+  "job9c_spot": null,
+  "job9c_among": "finishes",
+  "differs_from_job9c": false,
+  "sl_call": "Fastball strike",
+  "sl_spot": null,
+  "sl_spot_source": null,
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: two off-speed pitches, now the fastball.",
+  "sl_reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one finishes a setup.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: two off-speed pitches, now the fastball.",
+  "off_label": "Finishes the setup: two off-speed pitches, now the fastball."
+ },
+ {
+  "n": 39,
+  "title": "Setup 7: two strikes, fastball high in the zone, then above it",
+  "count": "1-2",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "chase_up",
+     "spot": null
+    },
+    "result": "ball"
+   },
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": "up"
+    },
+    "result": "foul"
+   }
+  ],
+  "call": "Curveball strike",
+  "kind": "CB",
+  "spot": "down",
+  "spot_source": "setup",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5605495531863375,
+  "best_value": 0.5857957920508265,
+  "off_call": "Curveball strike",
+  "off_spot": "down",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Curveball chase_down",
+  "job9c_spot": "chase_down",
+  "job9c_among": "finishes",
+  "differs_from_job9c": true,
+  "sl_call": "Curveball strike",
+  "sl_spot": "down",
+  "sl_spot_source": "setup",
+  "sl_among": "finishes",
+  "sl_label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "sl_reason_line": "Fastball (chase up), Curveball, Curveball (chase down), Changeup or Changeup (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+  "sl_same": true,
+  "label_on": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+  "off_label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone."
+ },
+ {
+  "n": 40,
+  "title": "Setup 9: first-pitch curveball taken for a strike",
+  "count": "0-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Curveball",
+    "kind": "CB",
+    "aim": {
+     "intent": "strike",
+     "spot": "down"
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Fastball chase_up",
+  "kind": "FB",
+  "spot": "chase_up",
+  "spot_source": "pro data",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Follows the first-pitch breaking ball he took for a strike.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.255764895604485,
+  "best_value": 0.3127136187014071,
+  "off_call": "Curveball strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Changeup strike",
+  "job9c_spot": null,
+  "job9c_among": "finishes",
+  "differs_from_job9c": true,
+  "sl_call": "Fastball chase_up",
+  "sl_spot": "chase_up",
+  "sl_spot_source": "pro data",
+  "sl_among": "finishes",
+  "sl_label": "Follows the first-pitch breaking ball he took for a strike.",
+  "sl_reason_line": "Fastball, Fastball (chase up), Changeup or Changeup (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. Down 1, 6th: the score and inning change the best pitch here.",
+  "sl_same": true,
+  "label_on": "Follows the first-pitch breaking ball he took for a strike.",
+  "off_label": null
+ },
+ {
+  "n": 41,
+  "title": "Front door: sinker to a lefty",
+  "count": "1-2",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Sinker",
+    "kind": "SI",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "called"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "strike",
+     "spot": null
+    },
+    "result": "foul"
+   },
+   {
+    "pitch": "Changeup",
+    "kind": "CH",
+    "aim": {
+     "intent": "chase_down",
+     "spot": null
+    },
+    "result": "ball"
+   }
+  ],
+  "call": "Sinker strike",
+  "kind": "SI",
+  "spot": "in",
+  "spot_source": "door",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Front door sinker: starts at his hip, comes back over the inside corner.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.5050136669824686,
+  "best_value": 0.5462110765127884,
+  "off_call": "Changeup strike",
+  "off_spot": null,
+  "off_among": "all",
+  "off_same": false,
+  "job9c_call": "Sinker strike",
+  "job9c_spot": "in",
+  "job9c_among": "finishes",
+  "differs_from_job9c": false,
+  "sl_call": "Sinker strike",
+  "sl_spot": "in",
+  "sl_spot_source": "door",
+  "sl_among": "finishes",
+  "sl_label": "Front door sinker: starts at his hip, comes back over the inside corner.",
+  "sl_reason_line": "Sinker: best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one finishes a setup.",
+  "sl_same": true,
+  "label_on": "Front door sinker: starts at his hip, comes back over the inside corner.",
+  "off_label": null
+ },
+ {
+  "n": 42,
+  "title": "Back door: slider to a lefty",
+  "count": "0-1",
+  "log_source": "job9",
+  "try": null,
+  "at_bat": [
+   {
+    "pitch": "Fastball",
+    "kind": "FB",
+    "aim": {
+     "intent": "strike",
+     "spot": "in"
+    },
+    "result": "called"
+   }
+  ],
+  "call": "Slider strike",
+  "kind": "SL",
+  "spot": "away",
+  "spot_source": "door",
+  "among": "finishes",
+  "narrowed": true,
+  "label": "Back door: starts off the outside edge, comes back over the outside corner.",
+  "decided": false,
+  "walk_option": null,
+  "walk_value": 0.44760648107870465,
+  "best_value": 0.5180711764386535,
+  "off_call": "Slider strike",
+  "off_spot": "away",
+  "off_among": "all",
+  "off_same": true,
+  "job9c_call": "Slider strike",
+  "job9c_spot": "away",
+  "job9c_among": "finishes",
+  "differs_from_job9c": false,
+  "sl_call": "Slider strike",
+  "sl_spot": "away",
+  "sl_spot_source": "door",
+  "sl_among": "finishes",
+  "sl_label": "Back door: starts off the outside edge, comes back over the outside corner.",
+  "sl_reason_line": "Slider or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+  "sl_same": true,
+  "label_on": "Back door: starts off the outside edge, comes back over the outside corner.",
+  "off_label": "Back door: starts off the outside edge, comes back over the outside corner."
+ }
+]
