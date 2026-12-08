@@ -11,7 +11,8 @@ Nothing is refit. Every number comes from:
     gives back job 8's stored values (checked: pro within 5e-4 per 100, the JSON's 6-digit rounding; HS exact);
   - the bundle's existing `k`;
   - the prompt: setup_start_runs 0.0017 (setup 9's stored value, 0.17 runs per 100 payoff pitches).
-The base bundle is the job 5 bundle (hash 1c1d1a16...); every field it has is kept as it is.
+The base bundle is the job 10c part 2 first-stage bundle (hash d8484c6e...: the job 5 bundle with the base refit); every
+field it has is kept as it is.
 """
 import json
 import os
@@ -25,7 +26,7 @@ from v14.bundle.common import OUT, log
 MEASURED = os.path.join(ROOT, "v14", "job8", "setups_measured.json")
 J8 = os.path.join(DATA, "fits", "v14", "job8")
 BASE_BUNDLE = os.path.join(OUT, "bundle_v14.json")
-BASE_HASH = "1c1d1a162bf250cfc17c986aeadeeff5988e8845d28d5c20e5923556a2302393"
+BASE_HASH = "d8484c6e22396730bbab335eb0d32f20c396faf4009d230bac2f133d64e0f2cb"
 OUT_BUNDLE = os.path.join(OUT, "bundle_v14_job9.json")
 APP_COPY = os.path.join(ROOT, "app", "engine_v14_bundle.json")
 REPORT_JSON = os.path.join(OUT, "setups_job9_build.json")
@@ -121,7 +122,7 @@ def main():
     V = json.load(open(os.path.join(J8, "value.json"), encoding="utf-8"))
     M = json.load(open(os.path.join(J8, "main.json"), encoding="utf-8"))
     base = json.load(open(BASE_BUNDLE, encoding="utf-8"))
-    assert base["hash"] == BASE_HASH == bundle_hash(base), "base bundle is not the job 5 bundle"
+    assert base["hash"] == BASE_HASH == bundle_hash(base), "base bundle is not the job 10c part 2 first-stage bundle"
     for k in ("setups", "profiles", "doors"):
         assert k not in base
     k = np.array(base["k"], float)
