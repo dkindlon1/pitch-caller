@@ -360,7 +360,7 @@ In and away are relative to the hitter, everywhere.
   kinds: ["Fastball", "Curveball", "Slider", "Change-Up", "other"],
   count_groups: { "0-0": "first", "0-2": "two_strikes", "1-2": "two_strikes", "2-2": "two_strikes", "3-2": "two_strikes",
                   "0-1": "ahead", "1-1": "even", "1-0": "behind", "2-0": "behind", "2-1": "behind", "3-0": "behind", "3-1": "behind" },
-  base:        { "<b>-<s>": { "<kind>": [6] } },           // HS model A, fit on 2022 + 2023
+  base:        { "<b>-<s>": { "<kind>": [6] } },           // HS 2022 + 2023: Fastball and other from model A (pooled); Curveball, Slider, Change-Up = the Fastball cell plus that kind's within-pitcher difference (job 10c part 2)
   k:           [6],                                       // pull strength per outcome
   strike_rate: { "<kind>": m_t },
   pieces:      { p2_ball: beta, p4_whiff: beta },
@@ -410,6 +410,12 @@ more runs for the batting team); `value_pulled` = job 8's value formula with w_o
 bundle keeps the fields"):** `spots`, `settings.spot_margin_runs`, `settings.spot_min_se`, `settings.setup_start_runs`,
 each term's `start_share`, and the `location` profile terms. The engine no longer refuses a bundle without
 `setup_start_runs`.
+
+**The base refit (job 10c part 2, Drew, Dec 7).** In `base`, each Curveball, Slider and Change-Up cell is the Fastball
+cell at that count plus that kind's within-pitcher difference per outcome (job 10a's season-long method: each pitcher
+against himself over HS 2022-23, pitcher intercepts, all six outcomes, one method at every count); Fastball and other
+cells are model A as before. `k`, `strike_rate`, `pieces`, `grades` and `groups.ratio` are still as built against the
+pooled model A table (Drew, Dec 7: "A1: base table only").
 ```
 ```
 `<bases>` is three characters, first/second/third, `1` or `0` (for example `101`). Every number the engine uses is in
@@ -475,6 +481,10 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 7 (no revision change, Drew):** base refit, job 10c part 2: in `base`, the Curveball, Slider and Change-Up
+  cells are the Fastball cell plus the within-pitcher difference (job 10a's season-long method, all six outcomes, every
+  count); Fastball and other cells and every other bundle field unchanged ("A1: base table only"). No input, formula or
+  output changes.
 - **Dec 7 (revision 17, Drew):** five engine fixes, no bundle change. (1) A call starts a setup only if its own aim
   fits: every close call gets the spot it would be given (4.3), and it starts setup 1, 2 or 7 only if that spot, with
   its intent, passes the setup's area test (4.2 step 4 (e)). (2) The label is one sentence: door, else finishes, else

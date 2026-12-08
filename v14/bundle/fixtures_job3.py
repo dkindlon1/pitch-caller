@@ -21,6 +21,7 @@ import numpy as np
 
 from v14.bundle.build import COUNTS, KINDS, assert_no_ids, bundle_hash
 from v14.job1 import run as J
+from v14.job10c2.refit import refit_table
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUNDLE = os.path.join(ROOT, "app", "engine_v14_bundle.json")
@@ -84,9 +85,10 @@ def main():
     assert b["outcomes"] == list(J.OUTC)
     d = J.features(J.load_seasons())                       # 2022 + 2023 only; asserts and guards inside
     assert sorted(d["season"].unique().tolist()) == [2022, 2023]
-    # the bundle's base: job 1's fit_A on these rows is the bundle's table (asserted), and it gives the "missing"
-    # column job 1's person_stats needs for the hitter's E
-    A = J.fit_A(d)
+    # the bundle's base: job 1's fit_A on these rows with the off-speed cells refit (job 10c part 2: Fastball cell plus
+    # the within-pitcher difference; Fastball, other and "missing" stay fit_A) is the bundle's table (asserted), and it
+    # gives the "missing" column job 1's person_stats needs for the hitter's E
+    A, _ = refit_table(J.fit_A(d), d)
     for ci, (bb, ss) in enumerate(COUNTS):
         for t in (1, 2, 3, 4, 5):
             assert np.array_equal(A[ci, t], np.array(b["base"][f"{bb}-{ss}"][KINDS[t - 1]])), (ci, t)

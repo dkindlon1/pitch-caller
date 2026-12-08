@@ -9,7 +9,7 @@ base table). Choices: `v14/REPORT_job2.md` sections 0, 0b and 0c.
 | Field | Source | Seasons | Rows | How |
 |---|---|---|---|---|
 | `outcomes`, `kinds`, `count_groups` | contract section 5 | | | fixed by the contract; outcome order = job 1's `OUTC` (asserted) |
-| `base` | `$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet`, `hs_2023.parquet` via job 1's `load_seasons` / `features` | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | job 1's `fit_A` (count × type, 5 pseudo-pitches toward the count's mix); type "missing" (43,918 pitches) is in the fit but not the bundle |
+| `base` | `$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet`, `hs_2023.parquet` via job 1's `load_seasons` / `features` | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | Fastball and other: job 1's `fit_A` (count × type, 5 pseudo-pitches toward the count's mix); Curveball, Slider and Change-Up: the Fastball cell plus that kind's within-pitcher difference per outcome (job 10c part 2: job 10c1's `six`, each pitcher against himself over 2022-23, unknown pitchers left out); type "missing" (43,918 pitches) is in the fit but not the bundle |
 | `k` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043); folds 930,829 / 932,895 | job 1's `fit_k_and_crossfit` (grid 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 100000, two game folds, seed 20261204 + 2022) |
 | `strike_rate` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | job 1's `piece_x` m_t: share of called / whiff / foul / in play per type |
 | `pieces` | same | HS 2022 + 2023 | 1,863,724 pitches (2022: 923,681; 2023: 940,043) | job 1's `fit_beta` on the cross-fitted model B chances, x2 → ball and x4 → whiff, fitted together (as C-all) |

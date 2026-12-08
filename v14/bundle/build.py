@@ -26,6 +26,7 @@ from hitter_data.guard_2026 import check_rows
 from hitter_data.v14_common import CACHE, DATA, ROOT, WORKERS, pool_map
 from v14.bundle.common import OUT, OUTC, PARTS, group_of, log, sql
 from v14.job1 import run as J
+from v14.job10c2.refit import info_plain, refit_table
 
 BUNDLE = os.path.join(OUT, "bundle_v14.json")
 BUNDLE_SERIAL = os.path.join(OUT, "bundle_v14_serial.json")
@@ -87,6 +88,7 @@ def dist_mean(p):
 def task_b12(_=None):
     d = J.features(J.load_seasons())
     A = J.fit_A(d)
+    Ar, refit = refit_table(A, d)                      # job 10c part 2: the bundle's base only; everything else uses A
     k, Bcf, kloss, fo = J.fit_k_and_crossfit(d)
     info = J.piece_x(d, d)
     y = d["y"].to_numpy()
@@ -95,7 +97,7 @@ def task_b12(_=None):
     dx2 = float(d["x2"].to_numpy()[d["n2"].to_numpy() > 0].std())
     pp2 = float(J.typical_pp(beta[0], dx2, float((y == J.BALL).mean())))
     pp4 = float(J.typical_pp(beta[1], 1.0, float((y == J.WHIFF).mean())))
-    return dict(A=A.tolist(), k=k.tolist(), k_loss={OUTC[o]: dict(zip(map(str, J.K_GRID), kloss[:, o].tolist()))
+    return dict(A=A.tolist(), A_refit=Ar.tolist(), refit=clean(info_plain(refit)), k=k.tolist(), k_loss={OUTC[o]: dict(zip(map(str, J.K_GRID), kloss[:, o].tolist()))
                                                      for o in range(6)},
                 beta=[float(b) for b in beta], m_t=info["m_t"], rows=int(len(d)),
                 rows_by_season={int(s): int(n) for s, n in d["season"].value_counts().sort_index().items()},
@@ -875,7 +877,8 @@ def clean(o):
 
 def code_commit():
     c = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "v14/bundle", "v14/job1", "hitter_data", "run_tables.py"],
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "v14/bundle", "v14/job1", "hitter_data", "run_tables.py",
+                            "v14/job10a/run.py", "v14/job10c1/run.py", "v14/job10c2/refit.py"],
                            cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if dirty:
         raise SystemExit(f"refusing to build from uncommitted code:\n{dirty}")
@@ -883,7 +886,7 @@ def code_commit():
 
 
 def assemble(r12, r3, r4, r4b, r56, r7, commit):
-    A = np.asarray(r12["A"])
+    A = np.asarray(r12["A_refit"])                     # job 10c part 2: off-speed cells refit; Fastball and other = fit_A
     base = {f"{b}-{s}": {KINDS[t - 1]: [float(x) for x in A[ci, t]] for t in (1, 2, 3, 4, 5)}
             for ci, (b, s) in enumerate(COUNTS)}
     b = dict(
