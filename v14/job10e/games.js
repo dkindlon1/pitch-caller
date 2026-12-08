@@ -16,7 +16,8 @@ const N_TASKS = 18 + 90;
 const MEM_GUARD_BYTES = 48 * Math.pow(2, 30);                              // hitter_data/v14_common.py:38
 const COLUMNS = ['world', 'pitcher', 'unit', 'game', 'variant', 'ab', 'ab_pitch', 'game_pitch', 'time_through', 'count', 'prev',
   'pitch', 'kind', 'intent', 'spot', 'among', 'close_n', 'pool_n', 'close_kinds', 'pool_kinds', 'max_call', 'max_kind', 'sumsq',
-  'narrowed', 'decided', 'result', 'off_pitch', 'off_kind', 'off_intent', 'none_pitch', 'none_kind', 'none_intent'];
+  'narrowed', 'decided', 'result', 'off_pitch', 'off_kind', 'off_intent', 'none_pitch', 'none_kind', 'none_intent',
+  'sl_pitch', 'sl_kind', 'sl_intent', 'fin3', 'missed_pick'];                // job 10e2: startlabel paired call; setup 3; missed group's pick
 const blank = () => ({ contact: null, power: null, eye: null });
 const noTaps = () => ({ late_fastball: false, out_front_offspeed: false, crowds_plate: false });
 const seedOf = (g, a, j) => 30000000 + 10000 * g + 100 * a + j;
@@ -76,18 +77,19 @@ function playGame(ens, path0, pitcher, makeSit, g, rowHead, rows) {
     for (let j = 0; ; j++) {
       const seed = seedOf(g, a, j);
       const count = lib.cnt(s);
-      let paired = [null, null, null, null, null, null];
+      let paired = [null, null, null, null, null, null, null, null, null];
       if (path0 === 'on') {
         const o = ens.off.E.call_v14(s, ens.off.B, seed, lib.noCoach()).call;
         const n = ens.none.E.call_v14(s, ens.none.B, seed, lib.noCoach()).call;
-        paired = [o.pitch, o.kind, o.intent, n.pitch, n.kind, n.intent];
+        const l = ens.startlabel.E.call_v14(s, ens.startlabel.B, seed, lib.noCoach()).call;
+        paired = [o.pitch, o.kind, o.intent, n.pitch, n.kind, n.intent, l.pitch, l.kind, l.intent];
       }
       const t = lib.throwPitch(en, s, seed, lib.noCoach());
       const r = t.res, ps = lib.poolStats(r, pitcher.arsenal, en.B);
       gp++;
       rows.push(rowHead.concat([g, path0, a, j + 1, gp, Math.floor(a / 9) + 1, count, prev, r.call.pitch, r.call.kind, r.call.intent,
         r.call.spot, r.draw.among, ps.close_n, ps.pool_n, ps.close_kinds, ps.pool_kinds, ps.max_call, ps.max_kind, ps.sumsq,
-        ps.narrowed, r.why.game.decided, t.result], paired));
+        ps.narrowed, r.why.game.decided, t.result], paired, [lib.fin3(r, en.B), lib.missedPick(r)]));
       prev = r.call.kind;
       if (t.ended) break;
       lib.tooLong(j);

@@ -23,7 +23,8 @@ function args(argv) {
   if (!a.label) throw new Error('--label is required');
   return a;
 }
-const labelDir = (label) => path.join(__dirname, label);
+// job 10e2: --outdir <dir> puts a label's outputs in that folder; without it, v14/job10e/<label> as before
+const labelDir = (label, a) => (a && a.outdir ? path.resolve(a.outdir) : path.join(__dirname, label));
 function dataDir(label) {
   if (!process.env.PITCHIQ_DATA) throw new Error('PITCHIQ_DATA is not set');
   return path.join(process.env.PITCHIQ_DATA, 'fits', 'v14', 'job10e', label);
@@ -33,7 +34,7 @@ function shellsPath() {
   return path.join(process.env.PITCHIQ_DATA, 'fits', 'v14', 'job10e', 'shells.json');
 }
 
-// ---------------------------------------------------------------- the three variants (prompt step 2)
+// ---------------------------------------------------------------- the variants (prompt step 2; job 10e2 adds startlabel)
 const L1 = "if (fin.length) { among = 'finishes'; pool = fin; }";
 const L2 = "else if (mis.length) { among = 'missed'; pool = mis; }";
 const L3 = "else if (sta.length) { among = 'starts'; pool = sta; }";
@@ -41,11 +42,13 @@ const VARIANTS = {
   on: [],
   off: [[L1, ''], [L2, "if (mis.length) { among = 'missed'; pool = mis; }"], [L3, '']],
   none: [[L1, ''], [L2, ''], [L3, '']],
+  startlabel: [[L3, '']],                                                   // job 10e2, version (c): starting a setup only labels the call
 };
-const VARIANT_NAMES = ['on', 'off', 'none'];
+const VARIANT_NAMES = ['on', 'off', 'none', 'startlabel'];
 function lineCounts(src) { return [L1, L2, L3].map((l) => src.split(l).length - 1); }
 
-function loadEngine(enginePath, bundlePath, variant) {
+// the edited engine text of a variant (job 10e2 split this out of loadEngine; behaviour and messages unchanged)
+function variantSource(enginePath, variant) {
   if (!VARIANTS[variant]) throw new Error('unknown variant ' + variant);
   let src = fs.readFileSync(enginePath, 'utf8');
   const n = lineCounts(src);
@@ -53,6 +56,10 @@ function loadEngine(enginePath, bundlePath, variant) {
   const edits = VARIANTS[variant];
   // every edit is applied to the original positions: the lines do not overlap, and each was found exactly once
   edits.forEach(([from, to]) => { src = src.split(from).join(to); });
+  return { src, edits };
+}
+function loadEngine(enginePath, bundlePath, variant) {
+  const { src, edits } = variantSource(enginePath, variant);
   const mod = { exports: {} };
   new Function('module', 'exports', src)(mod, mod.exports);                 // as app/engine_v14_test.js:1138-1143
   const E = mod.exports;
@@ -158,6 +165,29 @@ function poolStats(res, arsenal, B) {
     narrowed: pool.length < d.close.length && d.among !== 'all' };
 }
 
+// ---------------------------------------------------------------- job 10e2: setup 3 finished by the call, and the missed group's pick
+// fin3: 'open' when the called pitch's own draw.close entry (same pitch and intent) lists a finishes id whose setup number
+// is 3 and 3 is not in draw.used (app/engine_v14.js:1169); 'used' when it lists one and 3 is in draw.used; '' otherwise.
+function fin3(res, B) {
+  const NUM = Object.fromEntries((B.setups || []).map((t) => [t.id, t.number]));
+  const d = res.draw;
+  const own = d.close.find((c) => c.pitch === res.call.pitch && c.intent === res.call.intent);
+  if (!own || !own.finishes.some((id) => NUM[id] === 3)) return '';
+  return (d.used || []).indexOf(3) >= 0 ? 'used' : 'open';
+}
+// missedPick: null when no close call is marked missed; else 'pitch|intent' of the call the engine's draw rule
+// (app/engine_v14.js:1175-1179) picks among the missed entries, in their order, with draw.u and their weights.
+function missedPick(res) {
+  const d = res.draw;
+  const pool = d.close.filter((c) => c.missed);
+  if (!pool.length) return null;
+  let tot = 0;
+  pool.forEach((c) => { tot += c.weight; });
+  let pick = pool[pool.length - 1], run = 0;
+  for (let k = 0; k < pool.length; k++) { run += pool[k].weight; if (run > d.u * tot) { pick = pool[k]; break; } }
+  return pick.pitch + '|' + pick.intent;
+}
+
 // ---------------------------------------------------------------- the nine pitchers (the read-through's arsenals)
 function pitchers() {
   const { cases } = require('../job9/cases.js');
@@ -179,5 +209,5 @@ function kindOrder(arsenal) {
   return o;
 }
 
-module.exports = { ROOT, args, labelDir, dataDir, shellsPath, L1, L2, L3, VARIANTS, VARIANT_NAMES, lineCounts, loadEngine, GEN, cnt,
-  OUT, FAST, noCoach, throwPitch, tooLong, poolOf, poolStats, pitchers, kindOrder, runHeader, headerLine };
+module.exports = { ROOT, args, labelDir, dataDir, shellsPath, L1, L2, L3, VARIANTS, VARIANT_NAMES, lineCounts, variantSource, loadEngine, GEN, cnt,
+  OUT, FAST, noCoach, throwPitch, tooLong, poolOf, poolStats, pitchers, kindOrder, runHeader, headerLine, fin3, missedPick };

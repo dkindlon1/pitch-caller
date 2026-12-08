@@ -10,7 +10,7 @@ const lib = require('./lib.js');
 const a = lib.args();
 const checks = String(a.checks || '').split(',').filter((x) => x !== '').map(Number);
 if (!checks.length) throw new Error('--checks is required, for example --checks 1,2,3,4');
-const OUTDIR = lib.labelDir(a.label);
+const OUTDIR = lib.labelDir(a.label, a);
 fs.mkdirSync(OUTDIR, { recursive: true });
 const FILE = path.join(OUTDIR, 'selfcheck.txt');
 if (checks.includes(1)) fs.writeFileSync(FILE, lib.headerLine(lib.runHeader(a)) + '\n');
@@ -50,10 +50,10 @@ const RUN = {
     const n = lib.lineCounts(src);
     let loaded = 0, err = '';
     if (n.every((x) => x === 1)) {
-      ['off', 'none'].forEach((v) => { try { const en = lib.loadEngine(a.engine, a.bundle, v); if (en.B.hash && en.E.call_v14) loaded++; } catch (e) { err = e.message; } });
+      ['off', 'none', 'startlabel'].forEach((v) => { try { const en = lib.loadEngine(a.engine, a.bundle, v); if (en.B.hash && en.E.call_v14) loaded++; } catch (e) { err = e.message; } });
     }
-    result(1, 'the three filter lines are each found exactly once, and the two edited engines load', n.every((x) => x === 1) && loaded === 2,
-      `found L1 ${n[0]}, L2 ${n[1]}, L3 ${n[2]}; edited engines loaded ${loaded} of 2${err ? '; ' + err : ''}`);
+    result(1, 'the three filter lines are each found exactly once, and the three edited engines load', n.every((x) => x === 1) && loaded === 3,
+      `found L1 ${n[0]}, L2 ${n[1]}, L3 ${n[2]}; edited engines loaded ${loaded} of 3${err ? '; ' + err : ''}`);
   },
   2() {
     const plain = require(path.resolve(a.engine));
@@ -73,9 +73,12 @@ const RUN = {
     const on = lib.loadEngine(a.engine, a.bundle, 'on');
     const S = situations();
     const res = S.map((x) => on.E.call_v14(x.s, on.B, x.seed, x.coach));
-    ['off', 'none'].forEach((v) => {
+    ['off', 'none', 'startlabel'].forEach((v) => {
       const en = lib.loadEngine(a.engine, a.bundle, v);
       let sameParts = 0, pickOk = 0, differ = 0, amongOk = 0;
+      // job 10e2 additions: startlabel never draws among starts, never says it, and keeps on's spot and label when its pick is on's;
+      // off's call equals lib.missedPick(on result) whenever a close call is marked missed
+      let noStarts = 0, noStartWords = 0, samePick = 0, samePickSame = 0, misN = 0, misOk = 0;
       S.forEach((x, i) => {
         const r0 = res[i], r1 = en.E.call_v14(x.s, en.B, x.seed, x.coach);
         if (JSON.stringify(r0.draw.close) === JSON.stringify(r1.draw.close) && r0.draw.u === r1.draw.u &&
@@ -83,8 +86,20 @@ const RUN = {
         // the pick worked out outside the engine, from the `on` result (contract 4.2 step 6)
         const close = r0.draw.close;
         const mis = close.filter((c) => c.missed);
-        const pool = v === 'off' && mis.length ? mis : close;
-        const want = v === 'off' && mis.length ? 'missed' : 'all';
+        let pool = v === 'off' && mis.length ? mis : close;
+        let want = v === 'off' && mis.length ? 'missed' : 'all';
+        if (v === 'startlabel') {
+          // finishes (open, as lib.poolOf decides it), else missed, else all
+          const fin = lib.poolOf(Object.assign({}, r0.draw, { among: 'finishes' }), on.B);
+          if (fin.length) { pool = fin; want = 'finishes'; } else if (mis.length) { pool = mis; want = 'missed'; } else { pool = close; want = 'all'; }
+          if (r1.draw.among !== 'starts') noStarts++;
+          if (!/start a setup|starts a setup/.test(r1.why.line)) noStartWords++;
+          if (r1.call.pitch === r0.call.pitch && r1.call.intent === r0.call.intent) {
+            samePick++;
+            if (r1.call.spot === r0.call.spot && r1.call.spot_source === r0.call.spot_source && r1.why.setup.line === r0.why.setup.line) samePickSame++;
+          }
+        }
+        if (v === 'off' && mis.length) { misN++; if (lib.missedPick(r0) === r1.call.pitch + '|' + r1.call.intent) misOk++; }
         let tot = 0;
         pool.forEach((c) => { tot += c.weight; });
         let pick = pool[pool.length - 1], run = 0;
@@ -93,8 +108,11 @@ const RUN = {
         if (r1.draw.among === want) amongOk++;
         if (r1.call.pitch !== r0.call.pitch || r1.call.intent !== r0.call.intent) differ++;
       });
-      result(3, `filter ${v === 'off' ? 'off' : 'none'} does exactly what step 2 says (variant ${v})`, sameParts === S.length && pickOk === S.length && amongOk === S.length,
-        `of ${S.length}: draw.close, draw.u, values and walk_option identical to on in ${sameParts}; pick equals the pick worked out outside the engine in ${pickOk}; draw.among as expected in ${amongOk}; picks that differ from on: ${differ} (a count, not judged)`);
+      const extraOk = v === 'startlabel' ? noStarts === S.length && noStartWords === S.length && samePickSame === samePick : v === 'off' ? misOk === misN : true;
+      const extra = v === 'startlabel' ? `; draw.among never starts in ${noStarts}; no "start a setup" / "starts a setup" in the reason line in ${noStartWords}; pick the same as on in ${samePick}, of them spot, spot source and label the same as on in ${samePickSame}`
+        : v === 'off' ? `; a close call marked missed in ${misN}, of them the call equals lib.missedPick(on result) in ${misOk}` : '';
+      result(3, `filter ${v === 'off' ? 'off' : v === 'none' ? 'none' : 'starts only label'} does exactly what step 2 says (variant ${v})`, sameParts === S.length && pickOk === S.length && amongOk === S.length && extraOk,
+        `of ${S.length}: draw.close, draw.u, values and walk_option identical to on in ${sameParts}; pick equals the pick worked out outside the engine in ${pickOk}; draw.among as expected in ${amongOk}; picks that differ from on: ${differ} (a count, not judged)${extra}`);
     });
   },
   4() {

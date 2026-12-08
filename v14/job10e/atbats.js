@@ -88,7 +88,7 @@ function measure(seqs) {
 
 const rows = ENG.map((en) => { const x = runEngine(en); return Object.assign({ name: en.name, calls: x.calls }, measure(x.seqs)); });
 const pct = (x) => (100 * x).toFixed(1) + '%';
-const md = `# Job 10e at-bat check (label \`${a.label}\`): ${N_AB} at-bats per variant, the same at-bats for all three
+const md = `# Job 10e at-bat check (label \`${a.label}\`): ${N_AB} at-bats per variant, the same at-bats for all four
 
 ${lib.headerLine(lib.runHeader(a))}
 
@@ -99,8 +99,8 @@ hitter id unique to the at-bat, no coach choices. Pitch j of at-bat i: seed 1400
 engine's own six chances for the called pitch, mulberry32 seeded by seed + 7. Each at-bat has a different random
 pitcher. Nothing here is judged.
 
-| | \`on\` (the engine as it is) | \`off\` (setups do not narrow the draw) | \`none\` (nothing narrows; reference) |
-|---|---|---|---|
+| | \`on\` (the engine as it is) | \`off\` (setups do not narrow the draw) | \`none\` (nothing narrows; reference) | \`startlabel\` ("starts only label": finishing a setup and the missed pitch narrow the draw; starting a setup only labels) |
+|---|---|---|---|---|
 | Pitches (per at-bat) | ${rows.map((x) => `${x.pitches} (${x.perAb.toFixed(2)})`).join(' | ')} |
 | Right after a fastball (FB, SI, FC): share off-speed (SL, CB, CH) | ${rows.map((x) => `${pct(x.offAfterFb)} of ${x.afterFb}`).join(' | ')} |
 | At-bats with four pitches in a row alternating fastball / off-speed | ${rows.map((x) => pct(x.alt4)).join(' | ')} |
@@ -109,6 +109,6 @@ pitcher. Nothing here is judged.
 
 Job 9c's own column (\`v14/job9c/predictability.md\`): 7416 (3.71); 20.7% of 2758; 2.9%; 70.4%; 66.4%.
 `;
-fs.mkdirSync(lib.labelDir(a.label), { recursive: true });
-fs.writeFileSync(path.join(lib.labelDir(a.label), 'atbats.md'), md);
+fs.mkdirSync(lib.labelDir(a.label, a), { recursive: true });
+fs.writeFileSync(path.join(lib.labelDir(a.label, a), 'atbats.md'), md);
 console.log(md);

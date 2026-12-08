@@ -11,6 +11,7 @@ const lib = require('./lib.js');
 const a = lib.args();
 const on = lib.loadEngine(a.engine, a.bundle, 'on');
 const off = lib.loadEngine(a.engine, a.bundle, 'off');
+const sl = lib.loadEngine(a.engine, a.bundle, 'startlabel');                // job 10e2, version (c): starts only label
 const E = on.E, B = on.B;
 const { build, SEED } = require('./cases10e.js');
 const rows = build(on);
@@ -25,6 +26,8 @@ const bestLegal = (r) => r.values.filter((v) => v.legal).reduce((x, v) => ((r.wh
 const plain = (x) => x.toLowerCase().replace(/[^a-z]/g, '');
 const out = [];
 const diff9c = [], diffOff = [], walks = [];
+const diff3 = [];                                                          // job 10e2: rows where (a), (b), (c) are not all the same
+let reasonOnly = 0;
 const landNotes = [], labelNotes = [];                                     // added after review: plain notes for the top of the page
 let body = '';
 
@@ -32,6 +35,7 @@ rows.forEach((row) => {
   const { n, title, words, s, coach } = row;
   const r = E.call_v14(JSON.parse(JSON.stringify(s)), B, SEED, coach);
   const ro = off.E.call_v14(JSON.parse(JSON.stringify(s)), off.B, SEED, coach);
+  const rs = sl.E.call_v14(JSON.parse(JSON.stringify(s)), sl.B, SEED, coach);
   const d = r.draw;
   const pool = lib.poolOf(d, B);
   const ptot = pool.reduce((x, c) => x + c.weight, 0);
@@ -79,6 +83,15 @@ rows.forEach((row) => {
   // filter off, same state, same seed
   const same = ro.call.pitch === r.call.pitch && ro.call.intent === r.call.intent && ro.call.spot === r.call.spot;
   body += `- Filter off (same state, same seed): ${same ? 'same call' : `**${callTxt(ro.call)}**`} (drawn among: ${ro.draw.among})\n`;
+  // job 10e2: starts only label, same state, same seed (the label shown when it differs from the call's)
+  const slSame = rs.call.pitch === r.call.pitch && rs.call.intent === r.call.intent && rs.call.spot === r.call.spot;
+  const slLabelDiff = (rs.why.setup.line || null) !== (r.why.setup.line || null);
+  body += `- Starts only label (same state, same seed): ${slSame ? 'same call' : `**${callTxt(rs.call)}**`} (drawn among: ${rs.draw.among})${slLabelDiff ? `; label: ${rs.why.setup.line ? `"${rs.why.setup.line}"` : 'none'}` : ''}\n`;
+  const key3 = (x) => JSON.stringify([x.call.pitch, x.call.intent, x.call.spot, x.why.setup.line || null]);
+  if (key3(r) !== key3(ro) || key3(r) !== key3(rs)) {
+    const v3 = (x) => ({ call: callTxt(x.call), label: x.why.setup.line || null, among: x.draw.among });
+    diff3.push({ n, title, count: `${s.count.balls}-${s.count.strikes}`, a: v3(r), b: v3(ro), c: v3(rs) });
+  } else if (r.why.line !== ro.why.line || r.why.line !== rs.why.line) reasonOnly++;
   // job 9c's call for this row
   const o = OLD[n - 1];
   if (o.n !== n || o.title !== title) throw new Error('job 9c row ' + n + ' does not match');
@@ -95,11 +108,13 @@ rows.forEach((row) => {
     narrowed: d.among !== 'all' && pool.length < d.close.length, label: r.why.setup.line, decided,
     walk_option: wo ? { better_by: wo.better_by, reasons: wo.reasons, line: wo.line } : null, walk_value: walkV, best_value: bestV,
     off_call: `${ro.call.pitch} ${ro.call.intent}`, off_spot: ro.call.spot, off_among: ro.draw.among, off_same: same,
-    job9c_call: o.call, job9c_spot: o.spot, job9c_among: o.among, differs_from_job9c: differs });
+    job9c_call: o.call, job9c_spot: o.spot, job9c_among: o.among, differs_from_job9c: differs,
+    sl_call: `${rs.call.pitch} ${rs.call.intent}`, sl_spot: rs.call.spot, sl_spot_source: rs.call.spot_source, sl_among: rs.draw.among,
+    sl_label: rs.why.setup.line, sl_reason_line: rs.why.line, sl_same: slSame, label_on: r.why.setup.line, off_label: ro.why.setup.line });
 });
 
 const made = rows.filter((r) => r.source === 'made').length;
-let md = `# V1.4 job 10e: read-through for Drew (every row with an at-bat log and the walk option; filter on and off)
+let md = `# V1.4 job 10e: read-through for Drew (every row with an at-bat log and the walk option; filter on, filter off and starts only label)
 
 ${lib.headerLine(lib.runHeader(a))}
 
@@ -124,7 +139,9 @@ setup, ↺missed when it goes back to a pitch he missed, ▶start when it starts
 pool the draw was made among); the reason line; the notes; **the walk option** (what the engine shows, then the walk's
 number either way: winning chances, or runs allowed in a decided game, where lower is better; the engine's own line
 always shows winning chances); **filter off** (the call with setups no longer narrowing the draw, same state and seed;
-"same call" when pitch, intent and spot are the same); and job 9c's call for the row.
+"same call" when pitch, intent and spot are the same); **starts only label** (job 10e2's version (c): finishing a setup
+and the missed pitch still narrow the draw, starting a setup only labels the call; same state and seed; its label shown
+when it differs); and job 9c's call for the row.
 
 **Two things to know when reading (added after review; no call changed). Both are proposed remarks, not grades.**
 ${landNotes.length ? `- The made at-bat changes the fastball's landing record in ${landNotes.length} rows: ${landNotes.map((x) => x.text).join('; ')}.
@@ -142,6 +159,11 @@ ${labelNotes.length ? `- Proposed remark: a label that does not seem to fit its 
 `;
 if (diff9c.length) md += `| # | Situation | Job 9c call | Job 10e call | At-bat log |\n|---|---|---|---|---|\n${diff9c.map((c) => `| ${c.n} | ${c.title} | ${c.old} | ${c.now} | ${c.source === 'made' ? 'made by the engine' : c.source === 'first' ? 'first pitch' : "job 9's row"} |`).join('\n')}\n\n${diff9c.length} of ${rows.length} rows differ.\n`;
 else md += `**None.** All ${rows.length} calls are the same as in job 9c.\n`;
+md += `\n## Rows where the three versions differ\n\n(a) filter on, (b) filter off, (c) starts only label; same state, same seed; a row is listed when the three are not all the same in pitch, intent, spot or label. All proposed.\n\n`;
+const lab = (x) => (x ? `"${x}"` : 'none');
+if (diff3.length) md += `| # | Situation | Count | (a) filter on: call; label; drawn among | (b) filter off: call; label; drawn among | (c) starts only label: call; label; drawn among |\n|---|---|---|---|---|---|\n${diff3.map((c) => `| ${c.n} | ${c.title} | ${c.count} | ${[c.a, c.b, c.c].map((v) => `${v.call}; ${lab(v.label)}; ${v.among}`).join(' | ')} |`).join('\n')}\n\n${diff3.length} of ${rows.length} rows differ.\n`;
+else md += `**None.** In all ${rows.length} rows the three versions give the same call, spot and label.\n`;
+md += `\nRows where only the reason line differs (call, spot and label the same in all three): ${reasonOnly}.\n`;
 md += `\n## Rows where the filter-off call differs from the call (same state, same seed)\n\n`;
 if (diffOff.length) md += `| # | Situation | Call (filter on) | Filter off |\n|---|---|---|---|\n${diffOff.map((c) => `| ${c.n} | ${c.title} | ${c.on} | ${c.off} |`).join('\n')}\n\n${diffOff.length} of ${rows.length} rows differ.\n`;
 else md += `**None.** All ${rows.length} filter-off calls are the same.\n`;
@@ -149,9 +171,9 @@ md += `\n## Rows that show a walk option\n\n`;
 if (walks.length) md += `| # | Situation | Call | Better by | Reasons |\n|---|---|---|---|---|\n${walks.map((w) => `| ${w.n} | ${w.title} | ${w.call} | ${w.wo.better_by.toFixed(3)} ${w.decided ? 'runs' : 'points'} | ${w.wo.reasons.length ? w.wo.reasons.join(' / ') : 'none'} |`).join('\n')}\n\n${walks.length} of ${rows.length} rows show a walk option.\n`;
 else md += `**None.**\n`;
 md += `\n---\n\n${body}---\nEvery result also carries the note "Winning chance assumes a 7-inning game with plain extra innings"; it is left out above.\n`;
-const PAGE = a.readthrough ? path.resolve(a.readthrough) : path.join(lib.labelDir(a.label), 'READTHROUGH.md');
+const PAGE = a.readthrough ? path.resolve(a.readthrough) : path.join(lib.labelDir(a.label, a), 'READTHROUGH.md');
 fs.mkdirSync(path.dirname(PAGE), { recursive: true });
 fs.writeFileSync(PAGE, md);
-fs.mkdirSync(lib.labelDir(a.label), { recursive: true });
-fs.writeFileSync(path.join(lib.labelDir(a.label), 'readthrough.json'), JSON.stringify(out, null, 1) + '\n');
-console.log(`${path.relative(lib.ROOT, PAGE).split(path.sep).join('/')} written. Rows that differ from job 9c: ${diff9c.map((c) => c.n).join(', ') || 'none'} (${diff9c.length}). Rows where filter off differs: ${diffOff.map((c) => c.n).join(', ') || 'none'} (${diffOff.length}). Rows with a walk option: ${walks.map((w) => w.n).join(', ') || 'none'} (${walks.length}). Tries: ${rows.filter((r) => r.source === 'made').map((r) => r.n + ':' + r.try).join(' ')}`);
+fs.mkdirSync(lib.labelDir(a.label, a), { recursive: true });
+fs.writeFileSync(path.join(lib.labelDir(a.label, a), 'readthrough.json'), JSON.stringify(out, null, 1) + '\n');
+console.log(`${path.relative(lib.ROOT, PAGE).split(path.sep).join('/')} written. Rows that differ from job 9c: ${diff9c.map((c) => c.n).join(', ') || 'none'} (${diff9c.length}). Rows where filter off differs: ${diffOff.map((c) => c.n).join(', ') || 'none'} (${diffOff.length}). Rows where the three versions differ: ${diff3.map((c) => c.n).join(', ') || 'none'} (${diff3.length}); reason line only: ${reasonOnly}. Rows with a walk option: ${walks.map((w) => w.n).join(', ') || 'none'} (${walks.length}). Tries: ${rows.filter((r) => r.source === 'made').map((r) => r.n + ':' + r.try).join(' ')}`);
