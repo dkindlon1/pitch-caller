@@ -32,3 +32,13 @@
 - Review 8: true-by-rules label oddities: a start sentence can name a used setup "(he's seen this one)" while an open
   setup put the call in the pool (8-30 per 12,500 calls); section 1 "unless a changeup is in the arsenal" means a
   valid changeup payoff.
+
+## Job 10c part 2, minors left at DONE (reviews 5 and 6, at a2cae1c9)
+- REPORT_job10c2.md:31 "section 6" should be section 7; :148-149 lines 18-19 are printed by test 17, not test 6;
+  :239 pasted lines list misses line 48; :133 blank line splits the section 5 table.
+- Answer bullet does not set the 3-0 shift beside Drew's 3-0 rule (only section 6 does).
+- No "files changed, each with its reason" list (build.py, setups.py, sources.py, SOURCES.md, contract c26b299c,
+  bench, fixtures); Decided items 12-19 give no file/line. Reviewers checked those diffs: they match the prompt.
+- :67-69 drop cells.md's caveat that se_within leaves out the fastball cell's own SE (at most 0.0028).
+- :28 "off changeups (102)" includes 9 changeup-to-changeup; one more rounding note (3-2 curveball foul).
+- Layout differs from the prompt's report spec (no START in the answer, only last lines of engine tests).

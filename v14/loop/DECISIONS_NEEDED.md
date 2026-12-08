@@ -372,3 +372,9 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
   15 of 116 (test 41's random logs). Review 8, on at-bats the engine itself played, measured about half
   (980 of 1,878 such sentences). If you want it reworded (e.g. "another off-speed pitch sets up the fastball"),
   say so; it is a one-line label change for the app-hookup words.
+- Job A (base refit) is DONE. For Drew to see in its report (v14/REPORT_job10c2.md): calls at 3-0 move toward
+  fastball-group pitches (42.8% -> 47.3%; off-speed still 52.7%, so no fastball default); 3-2 changes most when
+  intent and spot count (10.1%). Information, not a question: row 13 (3-2, bases loaded, 2 outs, tie, 7th) stays a
+  changeup strike at 95.6% of the draw though the changeup is landing 2 of 4 and its 3-2 ball chance (0.3685) is now
+  above the fastball's (0.3329); a reviewer reading as a coach would want the fastball (11 of 19) or curveball there.
+  The refit did not cause the call.

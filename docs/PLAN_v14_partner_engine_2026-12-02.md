@@ -68,4 +68,5 @@ Prove an edge before games are logged. Open 2026. Build college or pro levels. K
 - **Dec 8 (engineering loop, round 2):** job 10d (engine fixes, contract revision 17) built as Drew ruled (B1-B3) and
   reviewed clean twice at `9257637a`; parked only on B4 (for pitchers with no changeup, an unaimed fastball strike no
   longer narrows the draw and the fastball chase-up takes more calls), to be decided with the filter numbers. Job 10c
-  part 2 (base refit, bundle `eb1b64ac`) built; forecast check passes both splits; under review.
+  part 2 (base refit, bundle `eb1b64ac`) done at `a2cae1c9`: forecast check passes both splits; 3-0 calls lean a
+  little toward fastball-group pitches (off-speed still 52.7%). Job 10g (late on the fastball) building.
