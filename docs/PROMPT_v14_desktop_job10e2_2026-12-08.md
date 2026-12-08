@@ -96,7 +96,8 @@ when the starts group narrowed the draw (`:1125-1131`).
 
 Job 10f's commit `07ac29ff` fixed all three named problems; this job only checks them:
 - **Overwrite:** `readthrough.js` writes the page given by `--readthrough`, else `<label folder>/READTHROUGH.md`
-  (`v14/job10e/readthrough.js:144-149`); no script writes `v14/READTHROUGH_job10e.md` any more.
+  (`v14/job10e/readthrough.js:152`; `readthrough.json` into the label folder, `:155-156`); no script writes
+  `v14/READTHROUGH_job10e.md` any more.
 - **File hashes:** `lib.runHeader` (`v14/job10e/lib.js:73-93`) puts the engine and bundle path and sha256, the bundle's
   own hash, `CODE_VERSION`, the test file's sha256, the generator slice's sha256, the commit and whether the test file
   differs from it into the first line of every part file (`games.js:104`), the headers of `tables.md`/`summary.json`
@@ -109,8 +110,8 @@ Job 10f's commit `07ac29ff` fixed all three named problems; this job only checks
 
 Two things the fix does not cover; this prompt handles both by procedure, with no code change:
 (1) the header does not record whether the **scripts themselves** were edited since the commit: so the script changes
-of step 2 are committed **and pushed before any run**, and `git status --porcelain v14/job10e v14/job10e2` must print
-nothing before each run (step 3); (2) `games.js` does not empty an old `parts/` folder and `tables.js` does not compare
+of step 2 are committed **and pushed before any run**, and `git status --porcelain v14/job10e v14/job10e2/*.js` must
+print nothing before steps 3, 4 and 5 (each step's first line); (2) `games.js` does not empty an old `parts/` folder and `tables.js` does not compare
 the part files' header with its own `--engine`/`--bundle`: so this job uses a **new label** (`c2_final`), checks the
 folder holds exactly 108 part files, and pass rule 7 requires every header of the label to carry the same values,
 equal to step 0's hashes.
@@ -151,9 +152,11 @@ What (c) keeps and loses, all following from that one line: the start label stay
 `START_WORDS[...]` when the picked call starts a setup and no door, finish or missed-group sentence comes first); each
 close call's spot, including a starting spot (`call_aim`, `:961-980`), stays; the reason line stays, except that its
 sentence "Mixing only among the close calls that start a setup" / "Of the close calls, this one starts a setup" can no
-longer appear, because no draw is narrowed by starts (`among` is never `'starts'`). This is how C1's option (b) was
-defined in round 1 ("labels, spots and measured chance changes stay", `v14/loop/DECISIONS_NEEDED.md:118-119`), applied
-to starts only.
+longer appear, because no draw is narrowed by starts (`among` is never `'starts'`); where starts had narrowed the draw,
+the reason line's "too close to call" list now covers all close calls in (c) (where starts had left one call, its
+"best pitch here" becomes that list), `app/engine_v14.js:1111-1124`. This is how C1's option (b) was defined in round 1 ("labels, spots and measured chance changes stay",
+`v14/loop/DECISIONS_NEEDED.md:119`), applied to starts only. Starting spots stay in (c) because of ruling B1 ("keep
+revision 16's starting spot", RULINGS.md line 33).
 
 **Each version plays its own games.** In the full games and the at-bat check, the four versions each play their own
 path from the same first state and seeds, so after the first call that differs their games drift apart (OPEN_MINORS
@@ -163,14 +166,17 @@ the same seed, on the `on` path.
 ## Fastball, then changeup, right after a fastball swing-and-miss or foul (Drew's extra question), exactly
 
 Counted in the full games (World P and World R), on each version's own path, for every pitch:
-- **"The call finishes fastball-then-changeup"**: the called pitch's own entry in `draw.close` (same pitch and intent)
-  lists a setup 3 term (`B.setups` id whose `number` is 3; today `s3_base` or `s3_bonus`) in `finishes`, **and setup 3
-  is not in `draw.used`**. That is the same test that puts a call in the finishes group (`app/engine_v14.js:1169`), so
-  in (a) and (c) such a call was drawn among `finishes`; in (b) it can still happen, drawn among missed or all.
-  Setup 3 is "a pitch of kind FB, SI or FC, then a changeup (CH)" (bundle row `s3_base`: setup kinds FB, SI, FC;
-  payoff kind CH).
+- **"The call finishes fastball-then-changeup"**: the called pitch's own `draw.close` entry (same pitch and intent)
+  lists a setup 3 term in `finishes` (`s3_base`; `finishes` holds only base terms, `app/engine_v14.js:847`, so
+  `s3_bonus` and any other non-base term never appear there; only `s3_base` can). Reported two ways, side by side:
+  **all** (used or not: what the label says, "Finishes the setup: fastball, now the changeup", with "(he's seen this
+  one)" when setup 3 is already used, `:656`, `:1191-1196`) and **open** (setup 3 not in `draw.used`: the engine's
+  finishes-group test, `:1169`; in (a) and (c) an open one was drawn among `finishes`; in (b) it can still happen, drawn
+  among missed or all). **used** = all minus open. Setup 3 is "a pitch of kind FB, SI or FC, then a changeup (CH)"
+  (bundle row `s3_base`: setup kinds FB, SI, FC; payoff kind CH).
 - **"Right after a fastball swing-and-miss or foul"**: the previous pitch **of the same at-bat** (the row before it in
-  the same game and at-bat, `ab_pitch` one less) had kind FB, SI or FC and result `whiff` or `foul`. This is piece 6's
+  the same game and at-bat, same pitcher and variant, `ab_pitch` one less) had kind FB, SI or FC and result `whiff` or
+  `foul`. This is piece 6's
   trigger (`late`, `app/engine_v14.js:436-437`) and Drew's ruling "the next pitch after a fastball swing-and-miss or
   foul, same at-bat" (RULINGS.md lines 14-15). Whiff and foul are reported apart and together.
 - **"What the missed-pitch group would have called there"**: in that same call's result, take the close calls marked
@@ -231,7 +237,7 @@ list is never changed afterwards.
 7. Every output header of label `c2_final` (the 108 part files, `tables.md`, `summary.json`, `atbats.md`,
    `READTHROUGH.md`, `selfcheck.txt`, `serial_vs_parallel.txt`) carries the same run-input values; they equal step 0's
    engine sha256, bundle sha256 and own hash, test file sha256 and generator slice sha256; `test_file_modified` is
-   false; the commit is the pushed scripts commit of step 2.
+   false; the commit is SCRIPTS, the last pushed commit of this job's scripts (step 2's, or a later fix's).
 8. `v14/job10e2/b4grid.js` prints `ok` on its check: version (a)'s CU and WHOLE in every cell equal the "new" column of
    `v14/job10d/chaseup.js` run on today's files.
 9. `v14/job10e2/threeball.js` prints `ok` on its three checks (the hard rules at 3-0 and 3-1 under (a), (b), (c) on
@@ -251,7 +257,9 @@ one plain sentence>"** only when:
 - `L1`, `L2` or `L3` is not found exactly once in the engine text;
 - a pass rule fails. The only fix you may make without parking is to your own new code (`v14/job10e2/*.js`) or your own
   edits of job 10e's scripts in this job, when the cause is a plain bug there; never change a pass rule, the engine,
-  the bundle or a test to make one pass; list every such fix in the report. If repro (pass rule 6) fails, do not
+  the bundle or a test to make one pass; list every such fix in the report. After such a fix, commit and push it as in
+  step 2, take the new SCRIPTS, and re-run step 3 from its first line (and step 4 or 5 if the fix is in their script),
+  so every header names the same commit. If repro (pass rule 6) fails, do not
   explain it away: PARK with the first field that differs;
 - a choice that changes a call, or a bundle number that changes calls, is not settled by `v14/loop/RULINGS.md` or this
   prompt, or two rulings conflict (anything else, such as wording, numbering, file layout or check formulas: take the
@@ -289,8 +297,9 @@ local and not pushed. Never guess a ruling to keep moving.
    under `$PITCHIQ_DATA/fits/v14/job10e/c2_final/` (`lib.dataDir`, unchanged).
 5. **Same games, seeds and states as job 10e** (step 3 lists them). No no-changeup pitcher is added to the games (it
    would change job 10e's settings); B4's size comes from job 10d's grid, copied verbatim, under the three versions.
-6. **The fastball-then-changeup definitions** are the ones above: setup 3 open in the call's own close entry (the
-   engine's finishes-group test, `:1169`); previous pitch of the same at-bat a fastball-kind whiff or foul (piece 6's
+6. **The fastball-then-changeup definitions** are the ones above: the call's own close entry lists `s3_base` in
+   `finishes` (`:847`), reported as **all** (what the label says, "(he's seen this one)" when used, `:1191-1196`) and
+   **open** (setup 3 not used: the engine's finishes-group test, `:1169`), with used = all minus open, side by side; previous pitch of the same at-bat a fastball-kind whiff or foul (piece 6's
    trigger, `:437`; RULINGS lines 14-15); the missed group's pick by the engine's own draw rule (`:1175-1179`) on the
    close calls marked missed, "none" when there are none. Counted on each version's own path.
 7. **"Open draw"** = drawn among all close calls with two or more of them (`draw.among === 'all'`, close list ≥ 2).
@@ -300,7 +309,8 @@ local and not pushed. Never guess a ruling to keep moving.
 9. **Soundness by reproduction:** the engine, bundle and test file are the ones label `rev18_job10f` ran on (same
    sha256), so `on`, `off` and `none` must come back field for field (pass rule 6).
 10. **The scripts commit is pushed before any run**, so every header names a commit on the branch and a later rebase
-    cannot rewrite it (the end-of-job rebase then only moves the outputs commit).
+    cannot rewrite it (the end-of-job rebase then only moves the outputs commit). A later fix to the job's own scripts
+    is pushed the same way and the runs it affects are repeated, so every header names the same SCRIPTS (pass rule 7).
 11. **`v14/REPORT_job10e.md` is not edited.** The new report stands alone and points to job 10e's sections 1, 2 and 11.
 12. **Rounding and layout** as job 10e's tables (`pct` to one decimal, counts in full, each cell World P / World R).
 
@@ -398,13 +408,15 @@ a. **`lib.js`**
      messages unchanged.
    - `labelDir` (`:26`): `(label, a) => (a && a.outdir ? path.resolve(a.outdir) : path.join(__dirname, label))`.
    - Two helpers next to `poolStats`, exported:
-     `fin3(res, B)` → true when the called pitch's own `draw.close` entry (same pitch and intent) lists a `finishes` id
-     whose `B.setups` number is 3 and 3 is not in `draw.used`;
+     `fin3(res, B)` → `'open'` when the called pitch's own `draw.close` entry (same pitch and intent) lists a
+     `finishes` id whose `B.setups` number is 3 and 3 is not in `draw.used`; `'used'` when it lists one and 3 is in
+     `draw.used`; `''` otherwise;
      `missedPick(res)` → `null` when no `draw.close` entry has `missed` true, else `'pitch|intent'` of the call the
      engine's draw rule (`app/engine_v14.js:1175-1179`) picks among the missed entries with `draw.u` and their weights.
 b. **`games.js`**
    - The `on` path's paired calls (`:79-84`) add the `startlabel` call in the same state with the same seed:
-     `paired` becomes nine values (off, none, startlabel: pitch, kind, intent each).
+     `paired` becomes nine values (off, none, startlabel: pitch, kind, intent each); the placeholder for the other paths
+     (`:79`, today six `null`s) becomes nine `null`s.
    - `COLUMNS` (`:17-19`): append `'sl_pitch', 'sl_kind', 'sl_intent', 'fin3', 'missed_pick'`; each row appends
      `lib.fin3(r, en.B)` and `lib.missedPick(r)` after `paired`.
    - Every `lib.labelDir(a.label)` call (if any) passes `a`. Nothing else.
@@ -416,16 +428,18 @@ c. **`tables.js`**
      (`:213-214`, `:315-327`) and D2 add a `startlabel` against `on` column for each world, from the `sl_*` columns,
      with the same group split.
    - New **section G, "Fastball then changeup, right after a fastball swing-and-miss or foul"** (per world and variant,
-     eight columns; "previous pitch" = the row before in the same game, unit and at-bat):
-     G1 calls; G2 calls with `fin3` true: count (share of calls); G3 of G2, previous pitch a fastball-kind (FB, SI, FC)
+     eight columns; "previous pitch" = the row before in the same game, unit and at-bat, same pitcher and variant;
+     each of G2-G6 is shown as **open**, **used** and **all** (`fin3` `'open'`, `'used'`, either), side by side):
+     G1 calls; G2 calls finishing setup 3: count (share of calls); G3 of G2, previous pitch a fastball-kind (FB, SI, FC)
      whiff / foul / anything else: count (share of G2) each; G4 pitches whose previous pitch was a fastball-kind whiff or
-     foul: count, and of those with `fin3` true: count (share), whiff and foul apart and together; G5 for the G2 calls
+     foul: count, and of those finishing setup 3: count (share), whiff and foul apart and together; G5 for the G2 calls
      right after a fastball-kind whiff or foul: the called pitch's kind and intent mix, and the missed group's pick:
      "none" count, then each kind and intent with its count (pick name to kind by the pitcher's arsenal), whiff and foul
-     apart; G6 the same missed-pick split for **all** G4 pitches (whatever the call).
+     apart; G6 the same missed-pick split for **all** G4 pitches (whatever the call), with the open / used / all split of
+     their calls.
      Below G, one line printed to the console and into `tables.md`: `ok` / `FAIL` "on the off path, calls drawn among
-     missed whose missed_pick equals the call: X of Y; G3's three parts add up to G2 in every column; G4's whiff and foul
-     parts add up" (pass rule 10).
+     missed whose missed_pick equals the call: X of Y; open plus used equals all, and G3's three parts add up to G2, in
+     every column; G4's whiff and foul parts add up" (pass rule 10).
    - `labelDir` calls pass `a`. `summary.json` keeps its layout; it gains the `startlabel` entries and section G's
      counts under each world and variant (key `g`).
 d. **`atbats.js`**: the table (`:91-104`) gets a fourth column, `startlabel` ("starts only label"), and the title says
@@ -448,7 +462,8 @@ f. **`selfcheck.js`**: check 1 (`:48-56`) loads `off`, `none` and `startlabel` (
    equals `off`'s call. `labelDir` passes `a`.
 
 New scripts in `v14/job10e2/` (each `require`s `../job10e/lib.js` and, where said, `../job10e/cases10e.js`, and nothing
-else from the repo; each writes only the files named):
+else from the repo; each writes only the files named; each parses its own arguments, since `lib.args` requires
+`--label`, `v14/job10e/lib.js:23`):
 - **`variants.js`** `--engine F --bundle F --out <dir>`: for each of the four variants writes `lib.variantSource(...).src`
   to `<dir>/engine_v14_<variant>.js`, loads it the way `lib.loadEngine` does, prints its sha256, the sha256 of the text
   `lib.loadEngine` uses, and `ok` when they match for all four; then the builder runs
@@ -489,7 +504,7 @@ git add v14/job10e/lib.js v14/job10e/games.js v14/job10e/tables.js v14/job10e/at
 git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "V1.4 job 10e2 scripts: version (c) (starts only label: engine line 1174 removed in memory), fastball-then-changeup counts, outputs by --outdir; B4 grid, 3-0/3-1 and reproduction checks" \
   -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01T2gZh9yUkAsmCixxGwMJne"
-git fetch origin && git log --oneline --stat HEAD..origin/feat/v14-partner    # PARK if an incoming commit touches app/, docs/SPEC_v14_output_contract.md, v14/job10e*, v14/job10d/, v14/job9/
+git fetch origin && git log --oneline --stat HEAD..origin/feat/v14-partner    # PARK if an incoming commit touches app/, docs/SPEC_v14_output_contract.md, v14/job10e*, v14/job10d/, v14/job9/, v14/job9c/, v14/job10f/threeball.js, v14/job10g/compare.js
 git pull --rebase origin feat/v14-partner && git push origin feat/v14-partner
 git rev-parse HEAD                                   # SCRIPTS: the commit every header must name (pass rule 7)
 ```
@@ -523,7 +538,7 @@ ls "$PITCHIQ_DATA/fits/v14/job10e/c2_final/parts/"*.jsonl | wc -l               
 node v14/job10e/selfcheck.js $A --checks 5          # serial equals parallel
 node v14/job10e/tables.js $A                        # section G's ok line (pass rule 10)
 node v14/job10e/atbats.js $A
-node v14/job10e/selfcheck.js $A --checks 6          # reported, not required
+node v14/job10e/selfcheck.js $A --checks 6          # reported, not required; will print FAIL (see below)
 node v14/job10e/readthrough.js $A                   # -> v14/job10e2/READTHROUGH.md and readthrough.json
 node v14/job10e/selfcheck.js $A --checks 7
 node v14/job10e2/repro.js --new v14/job10e2 --old v14/job10e/rev18_job10f | tee v14/job10e2/repro.txt
@@ -531,12 +546,16 @@ node v14/job10e2/repro.js --new v14/job10e2 --old v14/job10e/rev18_job10f | tee 
 
 - Checks 1, 2, 3 (three variants), 4, 5 and 7 must print `ok` (pass rule 5). If check 1 or 3 fails, do not patch the
   check: find the cause or PARK.
+- Check 6 **will print FAIL**: it compares with job 9c's values written into `selfcheck.js:128` (`7416 (3.71)` and four
+  more), and today's engine gives `7419 (3.71)` etc., as `v14/job10e/rev18_job10f/selfcheck.txt` line 8 already shows.
+  That is expected and is not a park; report the line as it prints.
 - Pass rule 7: print the first line of one part file and the header line of each output file of the label, and
   compare with step 0 and `SCRIPTS`. Paste.
 
 ### 4. B4's grid under the three versions
 
 ```
+test -z "$(git status --porcelain v14/job10e v14/job10e2/*.js)" && echo clean      # must print clean
 node v14/job10d/chaseup.js > v14/job10e2/chaseup_today.txt      # job 10d's own script on today's files (writes only a temp folder and stdout)
 node v14/job10e2/b4grid.js --engine app/engine_v14.js --bundle app/engine_v14_bundle.json --chaseup v14/job10e2/chaseup_today.txt
 ```
@@ -547,6 +566,7 @@ version (a) on today's files. `b4grid.js`'s check must print `ok` (pass rule 8).
 ### 5. The 3-0 / 3-1 hard rules under all three versions
 
 ```
+test -z "$(git status --porcelain v14/job10e v14/job10e2/*.js)" && echo clean      # must print clean
 node v14/job10e2/threeball.js --engine app/engine_v14.js --bundle app/engine_v14_bundle.json \
   --parts "$PITCHIQ_DATA/fits/v14/job10e/c2_final/parts"
 ```
@@ -573,9 +593,10 @@ off | (c) starts only label**, and nothing judged. At least these tables:
 4. **Same state, same seed** (table D on the `on` path): (b) against (a) and (c) against (a): different pitch or intent;
    different kind; split by the group that narrowed the (a) call.
 5. **The at-bat check's five lines** (2,000 at-bats; (a), (b), (c); one cell each).
-6. **Fastball then changeup** (section G): calls finishing setup 3 (count, share); of them right after a fastball-kind
-   whiff, after a foul (count, share); pitches right after a fastball-kind whiff or foul whose call finishes setup 3
-   (count, share); for those calls, what the missed group would have called (none / each kind and intent, counts).
+6. **Fastball then changeup** (section G), each line as open / used / all: calls finishing setup 3 (count, share); of
+   them right after a fastball-kind whiff, after a foul (count, share); pitches right after a fastball-kind whiff or foul
+   whose call finishes setup 3 (count, share); for those calls, what the missed group would have called (none / each
+   kind and intent, counts).
 7. **B4 (job 10d's grid)**, one cell per version (no World split): FB+SL and FB+CB, each at 0-1, 1-0, 1-1 and 2-2 and in
    total over the 8 counts where setups can start: CU, WHOLE, OPEN, OPEN with off-speed called, FS, calls changed from
    (a); FB+CH and FB+SL+CH totals for comparison.
@@ -608,8 +629,10 @@ git fetch origin && git log --oneline --stat HEAD..origin/feat/v14-partner
 ```
 
 - **Check the incoming commits first, before any pull.** If they touch any file this job reads (`app/`,
-  `docs/SPEC_v14_output_contract.md`, `v14/job10e/`, `v14/job10e2/`, `v14/job10d/`, `v14/job10f/`, `v14/job10g/`,
-  `v14/job9/`, `v14/job9c/`): do not pull; PARK (the numbers may belong to a superseded engine or bundle).
+  `docs/SPEC_v14_output_contract.md`, `v14/job10e/`, `v14/job10e2/`, `v14/job10d/`, `v14/job10f/threeball.js`,
+  `v14/job10g/`, `v14/job9/`, `v14/job9c/`): do not pull; PARK (the numbers may belong to a superseded engine or
+  bundle). Commits from job 10f's fix round that touch only other `v14/job10f/` files, `v14/REPORT_job10f.md`,
+  `v14/READTHROUGH_job10f.md` or `v14/REPORT_job10e.md` are not read for any number: pull them.
 - Otherwise `git pull --rebase origin feat/v14-partner` and `git push origin feat/v14-partner`. Never force. Paste
   `git log --oneline -6` and the push output.
 
@@ -639,14 +662,17 @@ revision 18) on job 10c part 2's refit bundle with `p6_whiff` and job 10f's tag 
      step 4, `app/engine_v14.js:1172-1174`, tests); that the same answer settles **B4** ((c) is B4's option (b); (a) is
      B4's option (a); (b) also removes the starts group).
    - The evidence with file and line (`three_columns.md`, `tables.md` sections, `b4grid.md`, `READTHROUGH.md`).
-   - A recommendation **only if marked "the builder's own; it changes nothing"**. The builder does not choose.
-3. **Fastball then changeup, right after a fastball swing-and-miss or foul:** section G for (a), (b), (c) with the
-   definitions in words; the whiff/foul note; what the missed group would have called.
+   - A recommendation, marked **"the builder's own; it changes nothing"** (HARD_LIMITS requires one in every park
+     entry). The builder does not choose: Drew rules.
+3. **Fastball then changeup, right after a fastball swing-and-miss or foul:** section G for (a), (b), (c), open, used
+   and all side by side, with the definitions in words; the whiff/foul note; what the missed group would have called.
 4. **B4's size under each version:** `b4grid.md`'s FB+SL and FB+CB tables, the totals, and the check line.
 5. **Read-through:** the "Rows where the three versions differ" table in full (all grades "proposed"); the 3-0/3-1 rows;
    the count of rows where only the reason line differs.
 6. **How it was measured:** the four versions and their lines; the games, seeds and states; that each version plays its
-   own games and they drift apart; table D's same-state comparison; the fastball-then-changeup and B4 definitions; that
+   own games and they drift apart; the reading of Drew's "on the same games" this job uses (the same starting states
+   and seeds, each version playing its own path, plus table D for calls in the same state with the same seed); table
+   D's same-state comparison; the fastball-then-changeup and B4 definitions; that
    no HS data was read (shells.json used as is) and nothing after 2023.
 7. **Proof:** guard; the last lines of `test_before.txt` and `test_after.txt` with tests 19 and 20; `hashes_before.txt`
    against `hashes_after.txt`; `variants.txt`; `selfcheck.txt`; `serial_vs_parallel.txt`'s last lines; `repro.txt`; the
@@ -677,9 +703,26 @@ differ between versions; the "Decided by the loop" list (the planner's and yours
 park:
 
 **"PARK: the filter question for Drew"** — the question exactly as in report section 2, options (a), (b), (c), what
-each changes in the calls (the numbers), the evidence with file and line, and a recommendation only if marked as your
-own. Say that everything is committed and pushed and no tracked file is left edited.
+each changes in the calls (the numbers), the evidence with file and line, and a recommendation, marked "the builder's
+own; it changes nothing". Say that everything is committed and pushed and no tracked file is left edited.
 
 If you parked early instead, return only that PARK message (question, options, what each changes in the calls,
 evidence with file and line, your recommendation marked as your own), and say which files are modified and
 uncommitted and which commits are local and not pushed.
+
+## Changes after the check (planner's fix round, Dec 8)
+
+1. "Finishes fastball-then-changeup" now counts every call whose own close entry lists `s3_base` in `finishes`
+   (`app/engine_v14.js:847`), reported as open (setup 3 unused, `:1169`), used ("(he's seen this one)") and all, side by
+   side; `fin3` returns `'open'`, `'used'` or `''`; section G, table 6, report section 3, pass rule 10's line and
+   "Decided by the loop" item 6 follow.
+2. Pass rule 7 names SCRIPTS as the last pushed commit of this job's scripts; a fix to them is pushed and step 3 (and 4
+   or 5 where touched) re-run, so every header names the same commit.
+3. Step 7's push check reads `v14/job10f/threeball.js` only; job 10f's fix-round commits touching other files are pulled.
+4. Smaller: `readthrough.js` line numbers (`:152`, `:155-156`); one `git status --porcelain v14/job10e v14/job10e2/*.js`
+   check before steps 3, 4 and 5; C1's option (b) at `DECISIONS_NEEDED.md:119` and ruling B1 as the reason starting
+   spots stay in (c); the reason line's "too close to call" list in (c); only `s3_base` can appear; "same pitcher and
+   variant" for the previous pitch; new scripts parse their own arguments; `games.js`'s placeholder becomes nine
+   `null`s; step 2's incoming check adds `v14/job9c/`, `v14/job10f/threeball.js`, `v14/job10g/compare.js`; a marked
+   recommendation is required in the park; self-check 6 will print FAIL (expected, not a park); the report states the
+   reading of "on the same games".
