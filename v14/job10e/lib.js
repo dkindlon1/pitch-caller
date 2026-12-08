@@ -43,15 +43,16 @@ const L3 = "else if (sta.length) { among = 'starts'; pool = sta; }";
 // engine, applied to an engine of revision 18 (app/engine_v14.js at job 10i's START)
 const C2_L3 = `  else if (sta.length) {
     // rev 19 (Drew, Dec 8, ruling 1): starting a setup never overrides a better pitch. A close call that starts no open
-    // setup leaves the draw only when a close call that starts one is at least as good (a tie goes to the setup).
-    var topSta = sta[0];
-    sta.forEach(function (c) { if (gap(c.j) < gap(topSta.j)) topSta = c; });
+    // setup leaves the draw only when every close call that starts one is at least as good, i.e. when it is no better
+    // than the worst-valued of them (a tie goes to the setup).
+    var lowSta = sta[0];
+    sta.forEach(function (c) { if (gap(c.j) > gap(lowSta.j)) lowSta = c; });
     among = 'starts';
-    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(topSta.j); });
+    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(lowSta.j); });
   }`;
 const C2_R_FROM = "      parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');";
-const C2_R_TO = `      // rev 19: the pool can hold a close call better than every call that starts a setup (it starts none itself)
-      if (r.better) parts.push('Mixing among the close calls that start a setup and the ones better than them.');
+const C2_R_TO = `      // rev 19: the pool can hold a close call that starts no open setup but is better than one that does
+      if (r.better) parts.push('Mixing among the close calls that start a setup and the ones better than at least one of them.');
       else parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');`;
 const C2_C_FROM = '    among: among, n_close: close.length,\n';
 const C2_C_TO = "    among: among, n_close: close.length, better: among === 'starts' && pool.length > sta.length,\n";
@@ -164,8 +165,8 @@ const poolOf18 = (d, B) => {
   return d.close;
 };
 // ---------------------------------------------------------------- the pool, revision 19 (job 10i; Drew, Dec 8, ruling 1)
-// Groups 1, 2 and 4 as poolOf18. Group 3: S = the best-valued close call that starts an open setup (the first in fixed order
-// on a tie); the pool is the close calls minus every one that starts no open setup and is not better than S. Gaps are
+// Groups 1, 2 and 4 as poolOf18. Group 3 (job 10i fix, option B): W = the worst-valued close call that starts an open setup;
+// the pool is the close calls minus every one that starts no open setup and is not better than W. Gaps are
 // worked out as the engine's gap(j) (best - value; in a decided game value - best), from draw.close's values.
 const poolOf = (d, B, decided) => {
   if (d.among !== 'starts') return poolOf18(d, B);
@@ -175,9 +176,9 @@ const poolOf = (d, B, decided) => {
   let best = d.close[0].value;
   d.close.forEach((c) => { if (decided ? c.value < best : c.value > best) best = c.value; });
   const gap = (c) => (decided ? c.value - best : best - c.value);
-  let top = sta[0];
-  sta.forEach((c) => { if (gap(c) < gap(top)) top = c; });
-  return d.close.filter((c) => sta.indexOf(c) >= 0 || gap(c) < gap(top));
+  let low = sta[0];
+  sta.forEach((c) => { if (gap(c) > gap(low)) low = c; });
+  return d.close.filter((c) => sta.indexOf(c) >= 0 || gap(c) < gap(low));
 };
 
 // ---------------------------------------------------------------- pool concentration of one result (prompt step 6 B)

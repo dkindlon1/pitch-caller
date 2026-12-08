@@ -1,10 +1,10 @@
-// V1.4 job 10i: information for the park (not a measurement any pass rule judges; changes no file but its output).
-//   node v14/job10i/park_optionB.js --old-engine <START's engine> --engine <job 10i's engine> --bundle <file>
-//   -> v14/job10i/park_optionB.md
-// Option A = job 10i's engine as built (the prompt's reading: a close call that starts nothing stays only when it is better
-// than the BEST starter). Option B = the same engine with one word of the rule changed in memory: it stays when it is better
-// than the WORST starter in the close list (it leaves only when every starter is at least as good; a tie goes to the
-// starter). Both are compared with START's engine on job 10d's B4 grid (b4grid.js's code), on 20,000 situations of the test
+// V1.4 job 10i: option A (the first build) beside option B (the fix), for Drew. Not judged by any pass rule.
+//   node v14/job10i/park_optionA.js --old-engine <START's engine> --engine <job 10i's engine> --bundle <file>
+//   -> v14/job10i/park_optionA.md
+// (First written as park_optionB.js for the park, when the engine held option A; turned round after the fix.)
+// Option B = job 10i's engine as fixed: a close call that starts nothing stays when it is better than the WORST starter.
+// Option A = the same engine with one comparison turned round in memory: it stays only when it is better than the BEST
+// starter (the first build, which failed pass rule 5). Both are compared with START's engine on job 10d's B4 grid (b4grid.js's code), on 20,000 situations of the test
 // file's own generator (rngFrom(20261218), as checks.js), and on the 42 read-through rows (compare.js's states).
 'use strict';
 const fs = require('fs');
@@ -14,14 +14,14 @@ const { execFileSync } = require('child_process');
 const lib = require('../job10e/lib.js');
 const C = require('./common.js');
 const A = C.argsOf(['old-engine', 'engine', 'bundle']);
-const FROM_A = "    var topSta = sta[0];\n    sta.forEach(function (c) { if (gap(c.j) < gap(topSta.j)) topSta = c; });";
-const TO_B = "    var topSta = sta[0];\n    sta.forEach(function (c) { if (gap(c.j) > gap(topSta.j)) topSta = c; });   // option B: the worst starter";
-const srcA = fs.readFileSync(A.engine, 'utf8');
-if (srcA.split(FROM_A).length !== 2) throw new Error('the rule line is not found once');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'job10i-optB-'));
-const fileB = path.join(tmp, 'engine_v14_optionB.js');
-fs.writeFileSync(fileB, srcA.replace(FROM_A, TO_B));
-const EN = { old: C.instrumented(A['old-engine'], A.bundle, 'on'), a: C.instrumented(A.engine, A.bundle, 'on'), b: C.instrumented(fileB, A.bundle, 'on') };
+const FROM_B = "    var lowSta = sta[0];\n    sta.forEach(function (c) { if (gap(c.j) > gap(lowSta.j)) lowSta = c; });";
+const TO_A = "    var lowSta = sta[0];\n    sta.forEach(function (c) { if (gap(c.j) < gap(lowSta.j)) lowSta = c; });   // option A: the best starter";
+const srcB = fs.readFileSync(A.engine, 'utf8');
+if (srcB.split(FROM_B).length !== 2) throw new Error('the rule line is not found once');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'job10i-optA-'));
+const fileA = path.join(tmp, 'engine_v14_optionA.js');
+fs.writeFileSync(fileA, srcB.replace(FROM_B, TO_A));
+const EN = { old: C.instrumented(A['old-engine'], A.bundle, 'on'), a: C.instrumented(fileA, A.bundle, 'on'), b: C.instrumented(A.engine, A.bundle, 'on') };
 const copy = C.copy;
 // ---- the grid: b4grid.js's code, read from its text (rngFrom ... callKey), so it is the same grid
 const G = fs.readFileSync(path.join(__dirname, 'b4grid.js'), 'utf8');
@@ -88,14 +88,14 @@ rows.forEach((row) => {
   if (t(c.a) !== t(c.old) || t(c.b) !== t(c.old)) rtLines.push(`| ${row.n} | ${t(c.old)} | ${t(c.a)} | ${t(c.b)} |`);
 });
 const pc = (n, d) => (100 * n / d).toFixed(2) + '%';
-const md = `# V1.4 job 10i: park information, option A (as built) against option B
+const md = `# V1.4 job 10i: option A (first build) against option B (the fix)
 
-Not a measurement any pass rule judges. ${lib.headerLine(lib.runHeader({ engine: A.engine, bundle: A.bundle }))}
+Not judged by any pass rule. ${lib.headerLine(lib.runHeader({ engine: A.engine, bundle: A.bundle }))}
 
-- **Option A** (job 10i as built, the prompt's reading): a close call that starts no open setup stays in the draw only when it
-  is better than the **best** close call that starts one.
-- **Option B** (one word changed, in memory only): it stays when it is better than the **worst** close call that starts one;
-  it leaves only when every such call is at least as good (a tie goes to the setup).
+- **Option A** (the first build, in memory only here): a close call that starts no open setup stays in the draw only when
+  it is better than the **best** close call that starts one.
+- **Option B** (job 10i's engine as fixed): it stays when it is better than the **worst** close call that starts one; it
+  leaves only when every such call is at least as good (a tie goes to the setup).
 
 ## Job 10d's B4 grid (${R.a.calls.toLocaleString('en-US')} situations, same as b4grid.js)
 
@@ -121,8 +121,8 @@ Not a measurement any pass rule judges. ${lib.headerLine(lib.runHeader({ engine:
 |---|---|---|---|
 ${rtLines.join('\n')}
 `;
-fs.writeFileSync(path.join(__dirname, 'park_optionB.md'), md);
+fs.writeFileSync(path.join(__dirname, 'park_optionA.md'), md);
 console.log(`grid A: CU ${R.a.cu} WHOLE ${R.a.whole} LEFT ${R.a.left} (FS ${R.a.left_fs}) changed ${R.a.changed}; B: CU ${R.b.cu} WHOLE ${R.b.whole} LEFT ${R.b.left} (FS ${R.b.left_fs}) changed ${R.b.changed}`);
 console.log(`generator A changed ${RG.a.changed}/${RG.a.calls}, B ${RG.b.changed}/${RG.b.calls}`);
 console.log('read-through rows: ' + rtLines.join(' '));
-console.log('-> v14/job10i/park_optionB.md');
+console.log('-> v14/job10i/park_optionA.md');

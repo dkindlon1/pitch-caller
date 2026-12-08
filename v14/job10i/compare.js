@@ -145,16 +145,16 @@ const checkD = dBad.length === 0;
 // ---------------------------------------------------------------- compare every row
 const view = (r, pf) => ({ pitch: r.call.pitch, intent: r.call.intent, spot: r.call.spot, spot_source: r.call.spot_source, label: r.why.setup.line,
   among: r.draw.among, reason_line: r.why.line, close: closeData(r, pf), close_list: closeLine(r, pf) });
-// why a row's pool changed: the best starter S and the close calls the new pool keeps that start nothing open
+// why a row's pool changed: the worst starter W and the close calls the new pool keeps that start nothing open
 function whyTxt(n) {
   if (!C.keeps(n.draw, poolNew(n))) return null;
   const d = n.draw, dec = n.why.game.decided;
   const sta = C.starterSet(d);
   let S = sta[0];
-  sta.forEach((c) => { if (dec ? c.value < S.value : c.value > S.value) S = c; });
+  sta.forEach((c) => { if (dec ? c.value > S.value : c.value < S.value) S = c; });
   const kept = poolNew(n).filter((c) => sta.indexOf(c) < 0);
   const out = d.close.filter((c) => poolNew(n).indexOf(c) < 0);
-  return `Group 3 (starting a setup). Best close call that starts an open setup: ${S.pitch} ${INT[S.intent]} (starts ${S.starts.join(',')}). ` +
+  return `Group 3 (starting a setup). Worst close call that starts an open setup: ${S.pitch} ${INT[S.intent]} (starts ${S.starts.join(',')}). ` +
     `Better than it and starting nothing open, so now kept in the draw: ${kept.map((c) => `${c.pitch} ${INT[c.intent]}`).join(', ')}. ` +
     `Still left out: ${out.length ? out.map((c) => `${c.pitch} ${INT[c.intent]}`).join(', ') : 'none'}.`;
 }

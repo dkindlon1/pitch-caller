@@ -14,15 +14,15 @@ if (!A.out) throw new Error('--out is required');
 const APP = path.join(__dirname, '..', '..', 'app');
 const ENG = fs.readFileSync(path.join(APP, 'engine_v14.js'), 'utf8');
 const TST = fs.readFileSync(path.join(APP, 'engine_v14_test.js'), 'utf8');
-const POOL = '    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(topSta.j); });';
-const TOP = '    sta.forEach(function (c) { if (gap(c.j) < gap(topSta.j)) topSta = c; });';
+const POOL = '    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(lowSta.j); });';
+const TOP = '    sta.forEach(function (c) { if (gap(c.j) > gap(lowSta.j)) lowSta = c; });';
 const SENT = "      if (r.better) parts.push(";
 const BREAK = {
   unbroken_baseline: [POOL, POOL],
   pool_is_starters_again: [POOL, '    pool = sta;'],
   group3_keeps_every_close_call: [POOL, '    pool = close;'],
-  tie_goes_to_the_non_starter: [POOL, '    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) <= gap(topSta.j); });'],
-  better_than_the_worst_starter: [TOP, '    sta.forEach(function (c) { if (gap(c.j) > gap(topSta.j)) topSta = c; });'],
+  tie_goes_to_the_non_starter: [POOL, '    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) <= gap(lowSta.j); });'],
+  better_than_the_best_starter_option_A: [TOP, '    sta.forEach(function (c) { if (gap(c.j) < gap(lowSta.j)) lowSta = c; });'],
   new_sentence_never_shown: [SENT, '      if (false && r.better) parts.push('],
   new_sentence_for_every_group3_pool: [SENT, "      if (r.among === 'starts') parts.push("],
 };

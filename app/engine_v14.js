@@ -1126,8 +1126,8 @@ function reason_line(s, r) {
     if (r.among === 'missed') parts.push(r.close.length > 1 ? 'Mixing only among the close calls that go back to the pitch he missed.' : 'Of the close calls, this one goes back to the pitch he missed.');
     else {
       var what = r.among === 'finishes' ? 'finish' : 'start';
-      // rev 19: the pool can hold a close call better than every call that starts a setup (it starts none itself)
-      if (r.better) parts.push('Mixing among the close calls that start a setup and the ones better than them.');
+      // rev 19: the pool can hold a close call that starts no open setup but is better than one that does
+      if (r.better) parts.push('Mixing among the close calls that start a setup and the ones better than at least one of them.');
       else parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');
     }
   }
@@ -1175,11 +1175,12 @@ function call_v14(situation, b, seed, coachIn) {
   else if (mis.length) { among = 'missed'; pool = mis; }
   else if (sta.length) {
     // rev 19 (Drew, Dec 8, ruling 1): starting a setup never overrides a better pitch. A close call that starts no open
-    // setup leaves the draw only when a close call that starts one is at least as good (a tie goes to the setup).
-    var topSta = sta[0];
-    sta.forEach(function (c) { if (gap(c.j) < gap(topSta.j)) topSta = c; });
+    // setup leaves the draw only when every close call that starts one is at least as good, i.e. when it is no better
+    // than the worst-valued of them (a tie goes to the setup).
+    var lowSta = sta[0];
+    sta.forEach(function (c) { if (gap(c.j) > gap(lowSta.j)) lowSta = c; });
     among = 'starts';
-    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(topSta.j); });
+    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(lowSta.j); });
   }
   var u = mulberry32_first(seed) / TWO32;
   var tot = 0;

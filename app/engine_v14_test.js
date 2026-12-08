@@ -12,6 +12,7 @@
 // Job 10f: setup 6 tag pairs pooled (bundle only); test 52 builds its zero-piece-6 bundle from the job 10g bundle.
 // Job 10i: contract revision 19 (Drew, Dec 8, ruling 1): drawPool follows the new group 3 (its callers pass why.game.decided);
 //   test 52 retired (it says a job that changes calls on purpose retires it); tests 62-66.
+//   Job 10i fix (prompt addendum, option B): group 3 compares with the worst starter; test 63's first half follows.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -165,7 +166,7 @@ const callKey = (c) => `${c.pitch}|${c.intent}`;
 // Job 9 (contract 4.2 rev 14, Drew's answer on the test conflict): draw.close stays the whole close list; the draw is made
 // among the close calls that finish a setup, else those that start one, else all of them (draw.among names which).
 // Job 9b (rev 15): only setups not already used against this hitter (draw.used) narrow the draw.
-// Job 10i (rev 19, Drew, Dec 8, ruling 1): group 3 keeps every close call better than the best starter; `decided` is the
+// Job 10i (rev 19, Drew, Dec 8, ruling 1; the fix: option B): group 3 keeps every close call better than the worst starter; `decided` is the
 // result's why.game.decided (better = higher value, or lower expected runs in a decided game).
 let NUM_OF = null;
 // the gap of a close call from the best, worked out as the engine does (app/engine_v14.js call_v14: gap(j))
@@ -185,9 +186,9 @@ function drawPool(d, decided) {
   if (want === 'starts') {
     assert(decided === true || decided === false, 'drawPool: group 3 needs the result why.game.decided');
     const g = gapsOf(d.close, decided), gap = (c) => g[d.close.indexOf(c)];
-    let top = sta[0];
-    sta.forEach((c) => { if (gap(c) < gap(top)) top = c; });
-    return d.close.filter((c) => sta.includes(c) || gap(c) < gap(top));
+    let low = sta[0];
+    sta.forEach((c) => { if (gap(c) > gap(low)) low = c; });
+    return d.close.filter((c) => sta.includes(c) || gap(c) < gap(low));
   }
   return want === 'finishes' ? fin : (want === 'missed' ? mis : d.close);
 }
@@ -2273,14 +2274,14 @@ test('51 with p6_whiff = 0, piece 6 is gone', () => {
 // 52 ------------------------------------------------------------------------------------------------
 // Retired by job 10i (contract revision 19, Drew, Dec 8, ruling 1). The test pinned job 10g's engine to the engine before
 // it and said: "A later job that changes calls on purpose retires this test, with that reason." Job 10i changes calls on
-// purpose (group 3 of the pool keeps a close call better than every starter), so the engine at p6_whiff = 0 no longer
+// purpose (group 3 of the pool keeps a close call better than a starter), so the engine at p6_whiff = 0 no longer
 // equals the engine before job 10g in those cases (first seen: test 1 case 252). Test 65 pins job 10i's engine to START's
 // engine (677976a7) everywhere the change does not reach.
 
 // ================================================================================================== job 10i (contract rev 19)
-// Drew, Dec 8, ruling 1: starting a setup never overrides a better pitch. Group 3 of the pool: S = the best-valued close
-// call that starts a setup not used against him (a starter); the draw is made among the close calls minus every close
-// call that starts no open setup and is not better than S (a tie goes to S). Tests 53-61 are in v14/job10f/test_pool.py.
+// Drew, Dec 8, ruling 1: starting a setup never overrides a better pitch. Group 3 of the pool (job 10i fix, option B):
+// W = the worst-valued close call that starts a setup not used against him (a starter); the draw is made among the close
+// calls minus every close call that starts no open setup and is not better than W (a tie goes to the setup). Tests 53-61 are in v14/job10f/test_pool.py.
 const START10I = '677976a78b023960dc66d43da614317788855f24';
 const openStarter = (d) => { const used = new Set(d.used || []); return (c) => c.starts.some((n) => !used.has(n)); };
 const betterThan = (decided) => (x, y) => (decided ? x.value < y.value : x.value > y.value);
@@ -2387,10 +2388,12 @@ test('62 B4: a fastball chase-up is never called over a better close call that s
 });
 
 // 63 ------------------------------------------------------------------------------------------------
-test('63 when the best close call starts an open setup, the pool is exactly the starters; a tie goes to the starter', () => {
-  // (a) random situations (test 38's generator): every group-3 result whose best close call starts an open setup
+test('63 the pool is the starters plus the calls that start nothing and are better than the worst starter; a tie goes to the starter', () => {
+  // (a) random situations (test 38's generator): every group-3 result. The pool is the starters plus the close calls that
+  // start nothing and are better than the worst starter; when no such call is better than any starter, the
+  // pool is exactly the starters (job 10i fix, option B; replaces 'best is a starter -> pool = starters')
   const r = rngFrom(20261215);
-  let n = 0, replays = 0;
+  let n = 0, onlyStarters = 0, withBetter = 0, replays = 0;
   for (let i = 0; i < 20000; i++) {
     const x = gen38(r);
     if (!x) continue;
@@ -2398,22 +2401,25 @@ test('63 when the best close call starts an open setup, the pool is exactly the 
     const d = q.draw;
     if (d.among !== 'starts') continue;
     const st = openStarter(d), bt = betterThan(q.why.game.decided);
-    let best = d.close[0];
-    d.close.forEach((c) => { if (bt(c, best)) best = c; });
-    if (!st(best)) continue;
     n++;
     const starters = d.close.filter(st);
+    let W = starters[0];
+    starters.forEach((c) => { if (bt(W, c)) W = c; });
+    const better = d.close.filter((c) => !st(c) && bt(c, W));
+    const want = d.close.filter((c) => st(c) || better.includes(c));
     const pool = drawPool(d, q.why.game.decided);
-    assert(JSON.stringify(pool.map(callKey)) === JSON.stringify(starters.map(callKey)), `case ${i}: the pool is not exactly the starters`);
+    assert(JSON.stringify(pool.map(callKey)) === JSON.stringify(want.map(callKey)), `case ${i}: the pool is not the starters plus the calls better than the worst starter`);
+    if (!better.length) { onlyStarters++; assert(JSON.stringify(pool.map(callKey)) === JSON.stringify(starters.map(callKey)), `case ${i}: no call beats a starter, but the pool is not exactly the starters`); }
+    else withBetter++;
     const seeds = n <= 300 ? [x.seed, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [x.seed];
     for (const sd of seeds) {
       const q2 = sd === x.seed ? q : E.call_v14(clone(x.s), B, sd, clone(x.coach));
-      assert(callKey(q2.call) === callKey(walkPool(starters, mulberryFirstU(sd))), `case ${i} seed ${sd}: call ${callKey(q2.call)} is not the starters' draw`);
+      assert(callKey(q2.call) === callKey(walkPool(want, mulberryFirstU(sd))), `case ${i} seed ${sd}: call ${callKey(q2.call)} is not the pool's draw`);
       replays++;
     }
   }
-  assert(n >= 50, `only ${n} group-3 results whose best close call is a starter`);
-  // (b) a tie between the best starter and a call that starts nothing: two fastballs that differ only in strike grade, on
+  assert(onlyStarters >= 50 && withBetter >= 50, `too few cases: starters only ${onlyStarters}, with a better call ${withBetter}`);
+  // (b) a tie between the worst starter and a call that starts nothing: two fastballs that differ only in strike grade, on
   // a test bundle whose fastball strike-grade spread is 0 (so the grade moves no chance and the values tie); a strike grade
   // under 5.5 means that fastball starts no setup (contract 4.2 step 4 (d))
   const zo = clone(BRAW); delete zo.hash; zo.grades.g_ball.Fastball = 0; zo.hash = crypto.createHash('sha256').update(sortedJSON(zo)).digest('hex');
@@ -2430,8 +2436,8 @@ test('63 when the best close call starts an open setup, the pool is exactly the 
     if (!a || !h || d.among !== 'starts' || !st(a) || st(h)) continue;
     assert(a.value === h.value, `${c}: the twin fastballs do not tie (${a.value} vs ${h.value})`);
     const g = gapsOf(d.close, q.why.game.decided);
-    const topGap = Math.min(...d.close.filter(st).map((x) => g[d.close.indexOf(x)]));
-    if (g[d.close.indexOf(a)] !== topGap) continue;                     // the Fastball strike is the best starter S
+    const lowGap = Math.max(...d.close.filter(st).map((x) => g[d.close.indexOf(x)]));
+    if (g[d.close.indexOf(a)] !== lowGap) continue;                     // the Fastball strike is the worst starter W
     ties++;
     const pool = drawPool(d, q.why.game.decided);
     assert(!pool.some((x) => x.pitch === 'Heater' && x.intent === 'strike'), `${c}: the tied Heater strike (starts nothing) is in the pool`);
@@ -2442,12 +2448,12 @@ test('63 when the best close call starts an open setup, the pool is exactly the 
     }
     if (tieTxt.length < 2) tieTxt.push(`${c}, ${outs} out, inning ${inning}`);
   }
-  assert(ties >= 1, 'no tie between the best starter and a call that starts nothing was built');
-  return `${n} random group-3 results with a starter on top: pool = the starters (${replays} draws replayed); ${ties} tied cases (e.g. ${tieTxt.join('; ')}): the tie went to the starter in 100 seeds each`;
+  assert(ties >= 1, 'no tie between the worst starter and a call that starts nothing was built');
+  return `${n} random group-3 results (pool = the starters only ${onlyStarters}, with a better call that starts nothing ${withBetter}; ${replays} draws replayed); ${ties} tied cases (e.g. ${tieTxt.join('; ')}): the tie went to the starter in 100 seeds each`;
 });
 
 // 64 ------------------------------------------------------------------------------------------------
-// section 2's rule, recomputed here from draw.close, the values and draw.used, without drawPool
+// the rule (job 10i fix, option B), recomputed here from draw.close, the values and draw.used, without drawPool
 function rule19(d, decided) {
   const used = new Set(d.used || []);
   const open = d.close.map((c) => c.starts.filter((k) => !used.has(k)).length > 0);
@@ -2455,11 +2461,11 @@ function rule19(d, decided) {
   const vals = d.close.map((c) => c.value);
   const best = decided ? Math.min(...vals) : Math.max(...vals);
   const gaps = vals.map((v) => (decided ? v - best : best - v));
-  let sGap = Infinity;
-  gaps.forEach((g, k) => { if (open[k] && g < sGap) sGap = g; });
-  return d.close.filter((c, k) => open[k] || gaps[k] < sGap);
+  let wGap = -Infinity;                                            // the worst starter's gap (job 10i fix, option B)
+  gaps.forEach((g, k) => { if (open[k] && g > wGap) wGap = g; });
+  return d.close.filter((c, k) => open[k] || gaps[k] < wGap);
 }
-test('64 20,000 random situations: the pool is section 2\'s rule, recomputed; better calls stay; hard rules; same inputs same result', () => {
+test('64 20,000 random situations: the pool is the rule (option B), recomputed; better calls stay; hard rules; same inputs same result', () => {
   const r = rngFrom(20261216);
   let calls = 0, g3 = 0, kept = 0, replays = 0;
   for (let i = 0; i < 20000; i++) {
@@ -2487,12 +2493,12 @@ test('64 20,000 random situations: the pool is section 2\'s rule, recomputed; be
     if (!want) continue;
     g3++;
     assert(JSON.stringify(pool.map(callKey)) === JSON.stringify(want.map(callKey)), `case ${i}: drawPool and the recomputed rule differ`);
-    // every close call better than the best starter is in it
+    // every close call better than the worst starter is in it; so no starter is drawn while a better call is left out
     const st = openStarter(d), bt = betterThan(dec);
     const starters = d.close.filter(st);
-    let S = starters[0];
-    starters.forEach((x2) => { if (bt(x2, S)) S = x2; });
-    d.close.filter((x2) => bt(x2, S)).forEach((x2) => assert(want.includes(x2), `case ${i}: ${callKey(x2)} is better than the best starter but outside the pool`));
+    let W = starters[0];
+    starters.forEach((x2) => { if (bt(W, x2)) W = x2; });
+    d.close.filter((x2) => bt(x2, W)).forEach((x2) => assert(want.includes(x2), `case ${i}: ${callKey(x2)} is better than the worst starter but outside the pool`));
     if (want.some((x2) => !st(x2))) kept++;
     // the engine drew from that pool: its own seed, and nine more seeds on the first 2,000 group-3 results
     const seeds = g3 <= 2000 ? [seed, 11, 22, 33, 44, 55, 66, 77, 88, 99] : [seed];
@@ -2547,7 +2553,7 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
 
 // 66 ------------------------------------------------------------------------------------------------
 test('66 the reason line names the better calls; the label is the one the old rules give for the call', () => {
-  const NEW = 'Mixing among the close calls that start a setup and the ones better than them.';
+  const NEW = 'Mixing among the close calls that start a setup and the ones better than at least one of them.';
   const OLD_MANY = 'Mixing only among the close calls that start a setup.', OLD_ONE = 'Of the close calls, this one starts a setup.';
   const FINW = { s1_base_chase_down: 'Finishes the setup: fastball up, now the off-speed pitch just below the zone.',
     s1_base_strike: 'Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.',
