@@ -43,6 +43,8 @@ def main(old_path, new_path):
                 bad.append("pieces.p6_whiff (must be in the new bundle only)")
         elif not same:
             bad.append(f"pieces.{k}")
+    if "p6_whiff" not in pb:
+        bad.append("pieces.p6_whiff missing in the new bundle")
     for k in ("code_commit", "hash"):
         print(f"  {k}: old {a.get(k)!r}  new {b.get(k)!r}")
     print("ok" if not bad else "FAIL " + ", ".join(bad))
