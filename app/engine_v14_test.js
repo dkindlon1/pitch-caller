@@ -10,6 +10,8 @@
 //   the starting weight, location hint and pro spot table are cut; tests 11, 22, 30, 37 follow; 25a is replaced by 43; tests 39-45.
 // Job 10g: contract revision 18: piece 6 (late on the fastball); test 8 logs the late fastball; tests 46-52.
 // Job 10f: setup 6 tag pairs pooled (bundle only); test 52 builds its zero-piece-6 bundle from the job 10g bundle.
+// Job 10i: contract revision 19 (Drew, Dec 8, ruling 1): drawPool follows the new group 3 (its callers pass why.game.decided);
+//   test 52 retired (it says a job that changes calls on purpose retires it); tests 62-66.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -163,8 +165,16 @@ const callKey = (c) => `${c.pitch}|${c.intent}`;
 // Job 9 (contract 4.2 rev 14, Drew's answer on the test conflict): draw.close stays the whole close list; the draw is made
 // among the close calls that finish a setup, else those that start one, else all of them (draw.among names which).
 // Job 9b (rev 15): only setups not already used against this hitter (draw.used) narrow the draw.
+// Job 10i (rev 19, Drew, Dec 8, ruling 1): group 3 keeps every close call better than the best starter; `decided` is the
+// result's why.game.decided (better = higher value, or lower expected runs in a decided game).
 let NUM_OF = null;
-function drawPool(d) {
+// the gap of a close call from the best, worked out as the engine does (app/engine_v14.js call_v14: gap(j))
+function gapsOf(close, decided) {
+  let best = close[0].value;
+  close.forEach((c) => { if (decided ? c.value < best : c.value > best) best = c.value; });
+  return close.map((c) => (decided ? c.value - best : best - c.value));
+}
+function drawPool(d, decided) {
   if (!NUM_OF) NUM_OF = Object.fromEntries(B.setups.map((t) => [t.id, t.number]));
   const used = new Set(d.used || []);
   const fin = d.close.filter((c) => c.finishes.some((id) => !used.has(NUM_OF[id])));
@@ -172,7 +182,14 @@ function drawPool(d) {
   const mis = d.close.filter((c) => c.missed);                    // job 9c (rev 16): back to a missed pitch, before starts; job 10d (rev 17): the flag includes the brake
   const want = fin.length ? 'finishes' : (mis.length ? 'missed' : (sta.length ? 'starts' : 'all'));
   assert(d.among === want, `draw.among ${d.among}, expected ${want}`);
-  return want === 'finishes' ? fin : (want === 'missed' ? mis : (want === 'starts' ? sta : d.close));
+  if (want === 'starts') {
+    assert(decided === true || decided === false, 'drawPool: group 3 needs the result why.game.decided');
+    const g = gapsOf(d.close, decided), gap = (c) => g[d.close.indexOf(c)];
+    let top = sta[0];
+    sta.forEach((c) => { if (gap(c) < gap(top)) top = c; });
+    return d.close.filter((c) => sta.includes(c) || gap(c) < gap(top));
+  }
+  return want === 'finishes' ? fin : (want === 'missed' ? mis : d.close);
 }
 
 // a pool of legal random situations with results, shared by several tests
@@ -261,7 +278,7 @@ test('2 the draw replays from the log (2,000 situations)', () => {
     // fixed order: arsenal order, then strike, chase_up, chase_down, chase_away
     const order = (c) => s.pitcher.arsenal.findIndex((a) => a.name === c.pitch) * 4 + INTENTS.indexOf(c.intent);
     for (let j = 1; j < d.close.length; j++) assert(order(d.close[j - 1]) < order(d.close[j]), `close list not in fixed order (case ${i})`);
-    const drawn = drawPool(d);
+    const drawn = drawPool(d, res.why.game.decided);
     const tot = drawn.reduce((a, c) => a + c.weight, 0);
     let run = 0, pick = null;
     for (const c of drawn) { run += c.weight; if (run > u * tot) { pick = c; break; } }
@@ -297,7 +314,7 @@ test("3 Drew's repeat check: 1,000 draws for 20 situations", () => {
     if (gameOver(x.s)) continue;
     if (x.coach.spot && CHASE.includes(x.coach.spot) && STRIKE_ONLY.has(cnt(x.s)) && !(x.coach.pitch_around && !x.s.bases.first)) continue;
     const res = E.call_v14(x.s, B, 1, x.coach);
-    const drawn = drawPool(res.draw);
+    const drawn = drawPool(res.draw, res.why.game.decided);
     if (drawn.length >= 2) found.push({ x, close: drawn });
   }
   assert(found.length === 20, `only ${found.length} situations with two or more close calls in ${tries} tries`);
@@ -670,7 +687,7 @@ test('11 spot', () => {
   }
   // the spot never changes the pitch or intent: the call equals the replayed draw (test 2) whatever the spot
   for (const x of pool().slice(0, 200)) {
-    const d = x.res.draw, u = d.u, drawn = drawPool(d), tot = drawn.reduce((a, c) => a + c.weight, 0);
+    const d = x.res.draw, u = d.u, drawn = drawPool(d, x.res.why.game.decided), tot = drawn.reduce((a, c) => a + c.weight, 0);
     let run = 0, pick = null;
     for (const c of drawn) { run += c.weight; if (run > u * tot) { pick = c; break; } }
     assert(callKey(pick) === callKey(x.res.call), 'spot changed the call');
@@ -767,7 +784,7 @@ test('14 reason lines', () => {
   for (const [i, x] of pool().entries()) {
     const w = x.res.why;
     assert(typeof w.line === 'string' && w.line.trim().length > 0, `empty reason line (case ${i})`);
-    if (drawPool(x.res.draw).length > 1) {
+    if (drawPool(x.res.draw, x.res.why.game.decided).length > 1) {
       mixed++;
       assert(w.mixed === true && /mix/i.test(w.line), `drawn result does not say it was mixed: "${w.line}" (case ${i})`);
     } else assert(w.mixed === false, `single close call marked mixed (case ${i})`);
@@ -1695,7 +1712,7 @@ test('38 20,000 random situations: hard rules, the group order, same inputs same
       }
     } else if (!coach.spot || CHASE.includes(coach.spot)) assert(CHASE.includes(it), `pitch-around: intent ${it} (case ${i})`);
     assert(res.values.find((v) => v.pitch === res.call.pitch && v.intent === it).legal, `call not legal (case ${i})`);
-    const pool = drawPool(res.draw);
+    const pool = drawPool(res.draw, res.why.game.decided);
     assert(pool.some((x) => callKey(x) === callKey(res.call)), `call outside its pool (case ${i})`);
     by[res.draw.among]++;
     src[res.call.spot_source] = (src[res.call.spot_source] || 0) + 1;
@@ -1954,7 +1971,7 @@ test('42 the missed-pitch brake: the group holds only while his latest swing at 
     const flags = [], among = [];
     for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) {
       const r = E.call_v14(mk(first, now, outs, inning), B, 1, noCoach());
-      drawPool(r.draw);
+      drawPool(r.draw, r.why.game.decided);
       const mine = r.draw.close.filter((c) => c.pitch === name);
       if (!mine.length) continue;
       mine.forEach((c) => flags.push(c.missed));
@@ -2057,7 +2074,7 @@ test('45 the reason line says "finishes a setup" and "starts a setup"', () => {
     s.pitcher.arsenal = [P9('Fastball', 'FB', null, 6), P9('Slider', 'SL', null, 5), P9('Changeup', 'CH', null, 5)];   // row 35's strike grades
     s.game_log = [aimEntry('p1', 'h1', 'Fastball', 'FB', 'called', { intent: 'strike', spot: 'in' })];
     const q = E.call_v14(s, B, 20261205, noCoach());
-    if (q.draw.among === 'finishes' && q.draw.close.length > 1 && drawPool(q.draw).length === 1) { fin = q; break; }
+    if (q.draw.among === 'finishes' && q.draw.close.length > 1 && drawPool(q.draw, q.why.game.decided).length === 1) { fin = q; break; }
   }
   assert(fin, 'no case where one of several close calls finishes a setup');
   assert(fin.why.line.endsWith(' ' + FIN_LINE), `reason line: "${fin.why.line}"`);
@@ -2067,7 +2084,7 @@ test('45 the reason line says "finishes a setup" and "starts a setup"', () => {
     const s = sit({ count: { balls: bb, strikes: ss }, outs, inning });
     s.pitcher.arsenal = ars.map((k) => P9(k, k));
     const q = E.call_v14(s, B, 1, noCoach());
-    if (q.draw.among === 'starts' && q.draw.close.length > 1 && drawPool(q.draw).length === 1) sta = q;
+    if (q.draw.among === 'starts' && q.draw.close.length > 1 && drawPool(q.draw, q.why.game.decided).length === 1) sta = q;
   }
   assert(sta, 'no case where one of several close calls starts a setup');
   assert(sta.why.line.endsWith(' ' + STA_LINE), `reason line: "${sta.why.line}"`);
@@ -2254,57 +2271,334 @@ test('51 with p6_whiff = 0, piece 6 is gone', () => {
 });
 
 // 52 ------------------------------------------------------------------------------------------------
-// Pins job 10g to the engine before it. A later job that changes calls on purpose retires this test, with that reason.
-// Job 10f: Z is built from the job 10g bundle (START of job 10f): job 10f changes the app bundle's setup 6 tag-pair rows on purpose; the engine code is pinned as before.
-test('52 with p6_whiff = 0, the engine is the engine before job 10g exactly', () => {
-  const START = '8d0f40f966f94689712e5a4c78a263da58dda7bf';
-  const show = (f) => {
-    const g = spawnSync('git', ['show', `${START}:${f}`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    assert(g.status === 0, `git show ${START.slice(0, 8)}:${f} failed: ${g.stderr}`);
-    return g.stdout;
+// Retired by job 10i (contract revision 19, Drew, Dec 8, ruling 1). The test pinned job 10g's engine to the engine before
+// it and said: "A later job that changes calls on purpose retires this test, with that reason." Job 10i changes calls on
+// purpose (group 3 of the pool keeps a close call better than every starter), so the engine at p6_whiff = 0 no longer
+// equals the engine before job 10g in those cases (first seen: test 1 case 252). Test 65 pins job 10i's engine to START's
+// engine (677976a7) everywhere the change does not reach.
+
+// ================================================================================================== job 10i (contract rev 19)
+// Drew, Dec 8, ruling 1: starting a setup never overrides a better pitch. Group 3 of the pool: S = the best-valued close
+// call that starts a setup not used against him (a starter); the draw is made among the close calls minus every close
+// call that starts no open setup and is not better than S (a tie goes to S). Tests 53-61 are in v14/job10f/test_pool.py.
+const START10I = '677976a78b023960dc66d43da614317788855f24';
+const openStarter = (d) => { const used = new Set(d.used || []); return (c) => c.starts.some((n) => !used.has(n)); };
+const betterThan = (decided) => (x, y) => (decided ? x.value < y.value : x.value > y.value);
+// the call the draw makes from a pool with this u (contract 4.2 steps 5-6), written here again
+function walkPool(pool, u) {
+  const tot = pool.reduce((a, c) => a + c.weight, 0);
+  let run = 0;
+  for (const c of pool) { run += c.weight; if (run > u * tot) return c; }
+  return pool[pool.length - 1];
+}
+// job 10d's grid situation (v14/job10e2/b4grid.js, copied from v14/job10d/chaseup.js:57-107)
+function logFor10d(balls, strikes, inning) {
+  const out = [];
+  let b = balls, s = strikes, next = 'called';
+  while (b + s > 0) {
+    let res = next;
+    if (res === 'called' && s === 0) res = 'ball';
+    if (res === 'ball' && b === 0) res = 'called';
+    if (res === 'called') s--; else b--;
+    out.push({ pitcher_id: 'p1', hitter_id: 'h1', pitch: 'Fastball', kind: 'FB', result: res, source: 'engine', shaken_off: [], inning });
+    next = res === 'called' ? 'ball' : 'called';
+  }
+  return out;
+}
+function sit10d(r, count, arsenal) {
+  const [balls, strikes] = count.split('-').map(Number);
+  const inning = ri(r, 1, 6);
+  const s = {
+    count: { balls, strikes }, outs: ri(r, 0, 2), bases: { first: r() < 0.5, second: r() < 0.5, third: r() < 0.5 },
+    inning, we_are_home: r() < 0.5, score_diff: ri(r, -3, 3),
+    hitter: { id: 'h1', hand: pickOne(r, ['L', 'R']), lineup_slot: null, opp_grades: { contact: null, power: null, eye: null }, history: null,
+      taps: { late_fastball: false, out_front_offspeed: false, crowds_plate: false } },
+    on_deck: null,
+    pitcher: { id: 'p1', hand: 'R', history: null, arsenal: clone(arsenal) },
+    game_log: logFor10d(balls, strikes, inning), shaken_off_now: [],
   };
-  const oldSrc = show('app/engine_v14.js'), oldBText = show('app/engine_v14_bundle.json');
-  const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
-  assert(sha(oldSrc) === 'c9d050e1bcd4bdd2673db292aa6338e2c3e5af95b9b1bd8cc51028a3565560a2', `old engine sha256 ${sha(oldSrc)}`);
-  assert(sha(oldBText) === '58632a42fddd2358d6e1510cb45d30a5378533bdefe4e456b4e69e27e0e8d44f', `old bundle sha256 ${sha(oldBText)}`);
-  const mod = { exports: {} };
-  new Function('module', 'exports', oldSrc)(mod, mod.exports);
-  const Eold = mod.exports, Bold = Eold.load_bundle(oldBText);
-  const START10F = '3bf7794d2ab35d7bcb6eb6e047daa9bfee6b5a78';
-  const show10f = (f) => {
-    const g = spawnSync('git', ['show', `${START10F}:${f}`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    assert(g.status === 0, `git show ${START10F.slice(0, 8)}:${f} failed: ${g.stderr}`);
-    return g.stdout;
-  };
-  const zText = show10f('app/engine_v14_bundle.json');
-  assert(sha(zText) === 'af62688dbb68c1f0a8ed7e9b6161ae838066b37512ac48bb2f9acc5bdb9f42c5', `job 10g bundle sha256 ${sha(zText)}`);
-  const zo = JSON.parse(zText); delete zo.hash; zo.pieces.p6_whiff = 0; zo.hash = crypto.createHash('sha256').update(sortedJSON(zo)).digest('hex');
+  return { s, seed: Math.floor(r() * 4294967296) };
+}
+const ARS10D = [
+  ['FB+SL', [P9('Fastball', 'FB'), P9('Slider', 'SL')]],
+  ['FB+CB', [P9('Fastball', 'FB'), P9('Curveball', 'CB')]],
+  ['FB+CH', [P9('Fastball', 'FB'), P9('Changeup', 'CH')]],
+  ['FB+SL+CH', [P9('Fastball', 'FB'), P9('Slider', 'SL'), P9('Changeup', 'CH')]],
+];
+const isFBCU = (s, c) => HS_OF[s.pitcher.arsenal.find((a) => a.name === c.pitch).kind] === 'Fastball' && c.intent === 'chase_up';
+
+// 62 ------------------------------------------------------------------------------------------------
+test('62 B4: a fastball chase-up is never called over a better close call that starts nothing, just to start a setup', () => {
+  // (a) fixed cases: fastball + slider and fastball + curveball, no changeup, the counts where setup 1 can start
+  const SEEDS = 200;
+  const found = {}, seen = {};
+  for (const [an, ars] of ARS10D.slice(0, 2)) {
+    found[an] = 0; seen[an] = 0;
+    for (const c of ['0-0', '0-1', '0-2', '1-0', '1-1', '1-2', '2-2', '3-2']) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) for (const home of [true, false]) {
+      const [bb, ss] = c.split('-').map(Number);
+      const s = sit({ count: { balls: bb, strikes: ss }, outs, inning, we_are_home: home });
+      s.pitcher.arsenal = clone(ars);
+      const q = E.call_v14(clone(s), B, 1, noCoach());
+      const d = q.draw, st = openStarter(d), bt = betterThan(q.why.game.decided);
+      const cu = d.close.find((x) => x.pitch === 'Fastball' && x.intent === 'chase_up');
+      const fs = d.close.find((x) => x.pitch === 'Fastball' && x.intent === 'strike');
+      if (!cu || !fs || !st(cu) || !cu.starts.includes(1) || st(fs) || !bt(fs, cu)) continue;
+      found[an]++;
+      const pool = drawPool(d, q.why.game.decided);
+      assert(pool.some((x) => callKey(x) === callKey(fs)), `${an} ${c}, ${outs} out, inning ${inning}: the better Fastball strike is outside the pool`);
+      if (seen[an] >= 3) continue;
+      // the engine's own draws over 200 seeds follow that pool (the chase-up is drawn only by its own weight)
+      seen[an]++;
+      let cuN = 0, fsN = 0;
+      for (let k = 1; k <= SEEDS; k++) {
+        const r = E.call_v14(clone(s), B, k, noCoach());
+        const want = walkPool(pool, mulberryFirstU(k));
+        assert(callKey(r.call) === callKey(want), `${an} ${c} seed ${k}: call ${callKey(r.call)}, the pool gives ${callKey(want)}`);
+        if (callKey(r.call) === callKey(cu)) cuN++;
+        if (callKey(r.call) === callKey(fs)) fsN++;
+      }
+      assert(fsN > 0, `${an} ${c}: the Fastball strike was never called in ${SEEDS} seeds`);
+    }
+    assert(found[an] >= 1, `${an}: no case where the fastball chase-up starts setup 1 and a better Fastball strike is close`);
+  }
+  // (b) job 10d's grid (12 counts x 4 arsenals), the first 60 situations of each cell (seed 20261208 + cell, as b4grid.js)
+  let calls = 0, cuCalls = 0, bad = 0;
+  const badTxt = [];
+  ARS10D.forEach(([an, ars], ai) => {
+    for (let ci = 0; ci < 12; ci++) {
+      const count = `${Math.floor(ci / 3)}-${ci % 3}`;
+      const r = rngFrom(20261208 + ai * 12 + ci);
+      for (let k = 0; k < 60; k++) {
+        const { s, seed } = sit10d(r, count, ars);
+        const q = E.call_v14(clone(s), B, seed, noCoach());
+        calls++;
+        if (!isFBCU(s, q.call)) continue;
+        cuCalls++;
+        const d = q.draw, st = openStarter(d), bt = betterThan(q.why.game.decided);
+        const pool = drawPool(d, q.why.game.decided), inPool = new Set(pool.map(callKey));
+        const cu = d.close.find((x) => callKey(x) === callKey(q.call));
+        const left = d.close.filter((x) => !inPool.has(callKey(x)) && !st(x) && bt(x, cu));
+        if (left.length) { bad++; if (badTxt.length < 5) badTxt.push(`${an} ${count} k ${k}: left out ${left.map(callKey).join(', ')} (group ${d.among})`); }
+      }
+    }
+  });
+  assert(bad === 0, `${bad} fastball chase-up calls with a better close call that starts nothing left out: ${badTxt.join('; ')}`);
+  return `fixed cases: FB+SL ${found['FB+SL']}, FB+CB ${found['FB+CB']} (the Fastball strike in the pool every time; ${SEEDS} seeds replayed on 3 of each); grid sample ${calls} calls, ${cuCalls} fastball chase-ups, none with a better non-starter left out`;
+});
+
+// 63 ------------------------------------------------------------------------------------------------
+test('63 when the best close call starts an open setup, the pool is exactly the starters; a tie goes to the starter', () => {
+  // (a) random situations (test 38's generator): every group-3 result whose best close call starts an open setup
+  const r = rngFrom(20261215);
+  let n = 0, replays = 0;
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    const q = E.call_v14(x.s, B, x.seed, x.coach);
+    const d = q.draw;
+    if (d.among !== 'starts') continue;
+    const st = openStarter(d), bt = betterThan(q.why.game.decided);
+    let best = d.close[0];
+    d.close.forEach((c) => { if (bt(c, best)) best = c; });
+    if (!st(best)) continue;
+    n++;
+    const starters = d.close.filter(st);
+    const pool = drawPool(d, q.why.game.decided);
+    assert(JSON.stringify(pool.map(callKey)) === JSON.stringify(starters.map(callKey)), `case ${i}: the pool is not exactly the starters`);
+    const seeds = n <= 300 ? [x.seed, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [x.seed];
+    for (const sd of seeds) {
+      const q2 = sd === x.seed ? q : E.call_v14(clone(x.s), B, sd, clone(x.coach));
+      assert(callKey(q2.call) === callKey(walkPool(starters, mulberryFirstU(sd))), `case ${i} seed ${sd}: call ${callKey(q2.call)} is not the starters' draw`);
+      replays++;
+    }
+  }
+  assert(n >= 50, `only ${n} group-3 results whose best close call is a starter`);
+  // (b) a tie between the best starter and a call that starts nothing: two fastballs that differ only in strike grade, on
+  // a test bundle whose fastball strike-grade spread is 0 (so the grade moves no chance and the values tie); a strike grade
+  // under 5.5 means that fastball starts no setup (contract 4.2 step 4 (d))
+  const zo = clone(BRAW); delete zo.hash; zo.grades.g_ball.Fastball = 0; zo.hash = crypto.createHash('sha256').update(sortedJSON(zo)).digest('hex');
   const Z = E.load_bundle(JSON.stringify(zo));
-  const strip = (res) => { const o = clone(res); delete o.bundle_hash; delete o.code_version; if (o.why && o.why.pieces) delete o.why.pieces.late_fastball; return JSON.stringify(o); };
-  const stripX = (e) => { const o = clone(e); delete o.x6; return JSON.stringify(o); };
-  const one = (s, coach, seed, i, set) => {
-    const a = E.call_v14(clone(s), Z, seed, clone(coach)), b = Eold.call_v14(clone(s), Bold, seed, clone(coach));
-    assert(strip(a) === strip(b), `${set} case ${i}: the new engine at p6_whiff = 0 differs from the old engine`);
-    const ea = E.explain(clone(s), Z, a.call.pitch, a.call.intent, clone(coach)), eb = Eold.explain(clone(s), Bold, b.call.pitch, b.call.intent, clone(coach));
-    assert(stripX(ea) === stripX(eb), `${set} case ${i}: explain differs from the old engine`);
+  let ties = 0;
+  const tieTxt = [];
+  for (const c of ['0-0', '0-1', '1-0', '1-1', '0-2', '1-2', '2-2', '3-2']) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 3, 5]) {
+    const [bb, ss] = c.split('-').map(Number);
+    const s = sit({ count: { balls: bb, strikes: ss }, outs, inning });
+    s.pitcher.arsenal = [P9('Fastball', 'FB'), P9('Heater', 'FB', null, 1), P9('Changeup', 'CH')];
+    const q = E.call_v14(clone(s), Z, 1, noCoach());
+    const d = q.draw, st = openStarter(d);
+    const a = d.close.find((x) => x.pitch === 'Fastball' && x.intent === 'strike'), h = d.close.find((x) => x.pitch === 'Heater' && x.intent === 'strike');
+    if (!a || !h || d.among !== 'starts' || !st(a) || st(h)) continue;
+    assert(a.value === h.value, `${c}: the twin fastballs do not tie (${a.value} vs ${h.value})`);
+    const g = gapsOf(d.close, q.why.game.decided);
+    const topGap = Math.min(...d.close.filter(st).map((x) => g[d.close.indexOf(x)]));
+    if (g[d.close.indexOf(a)] !== topGap) continue;                     // the Fastball strike is the best starter S
+    ties++;
+    const pool = drawPool(d, q.why.game.decided);
+    assert(!pool.some((x) => x.pitch === 'Heater' && x.intent === 'strike'), `${c}: the tied Heater strike (starts nothing) is in the pool`);
+    for (let k = 1; k <= 100; k++) {
+      const q2 = E.call_v14(clone(s), Z, k, noCoach());
+      assert(!(q2.call.pitch === 'Heater' && q2.call.intent === 'strike'), `${c} seed ${k}: the tied Heater strike was called`);
+      assert(callKey(q2.call) === callKey(walkPool(pool, mulberryFirstU(k))), `${c} seed ${k}: call ${callKey(q2.call)} is not the pool's draw`);
+    }
+    if (tieTxt.length < 2) tieTxt.push(`${c}, ${outs} out, inning ${inning}`);
+  }
+  assert(ties >= 1, 'no tie between the best starter and a call that starts nothing was built');
+  return `${n} random group-3 results with a starter on top: pool = the starters (${replays} draws replayed); ${ties} tied cases (e.g. ${tieTxt.join('; ')}): the tie went to the starter in 100 seeds each`;
+});
+
+// 64 ------------------------------------------------------------------------------------------------
+// section 2's rule, recomputed here from draw.close, the values and draw.used, without drawPool
+function rule19(d, decided) {
+  const used = new Set(d.used || []);
+  const open = d.close.map((c) => c.starts.filter((k) => !used.has(k)).length > 0);
+  if (d.among !== 'starts') return null;
+  const vals = d.close.map((c) => c.value);
+  const best = decided ? Math.min(...vals) : Math.max(...vals);
+  const gaps = vals.map((v) => (decided ? v - best : best - v));
+  let sGap = Infinity;
+  gaps.forEach((g, k) => { if (open[k] && g < sGap) sGap = g; });
+  return d.close.filter((c, k) => open[k] || gaps[k] < sGap);
+}
+test('64 20,000 random situations: the pool is section 2\'s rule, recomputed; better calls stay; hard rules; same inputs same result', () => {
+  const r = rngFrom(20261216);
+  let calls = 0, g3 = 0, kept = 0, replays = 0;
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    const { s, coach, seed } = x;
+    const c = cnt(s);
+    const paOn = coach.pitch_around && !s.bases.first;
+    const res = E.call_v14(s, B, seed, coach);
+    calls++;
+    const it = res.call.intent;
+    if (!paOn) {
+      assert(!(NO_CHASE.has(c) && CHASE.includes(it)), `chase intent ${it} at ${c} (case ${i})`);
+      if (STRIKE_ONLY.has(c)) {
+        assert(it === 'strike', `intent ${it} at ${c} (case ${i})`);
+        if (!coach.spot) assert(res.call.spot === null, `engine spot ${res.call.spot} at ${c} (case ${i})`);
+      }
+    } else if (!coach.spot || CHASE.includes(coach.spot)) assert(CHASE.includes(it), `pitch-around: intent ${it} (case ${i})`);
+    assert(res.values.find((v) => v.pitch === res.call.pitch && v.intent === it).legal, `call not legal (case ${i})`);
+    const again = E.call_v14(clone(s), B, seed, clone(coach));
+    assert(JSON.stringify(again) === JSON.stringify(res), `same inputs gave a different result (case ${i})`);
+    const d = res.draw, dec = res.why.game.decided;
+    const pool = drawPool(d, dec);
+    const want = rule19(d, dec);
+    if (!want) continue;
+    g3++;
+    assert(JSON.stringify(pool.map(callKey)) === JSON.stringify(want.map(callKey)), `case ${i}: drawPool and the recomputed rule differ`);
+    // every close call better than the best starter is in it
+    const st = openStarter(d), bt = betterThan(dec);
+    const starters = d.close.filter(st);
+    let S = starters[0];
+    starters.forEach((x2) => { if (bt(x2, S)) S = x2; });
+    d.close.filter((x2) => bt(x2, S)).forEach((x2) => assert(want.includes(x2), `case ${i}: ${callKey(x2)} is better than the best starter but outside the pool`));
+    if (want.some((x2) => !st(x2))) kept++;
+    // the engine drew from that pool: its own seed, and nine more seeds on the first 2,000 group-3 results
+    const seeds = g3 <= 2000 ? [seed, 11, 22, 33, 44, 55, 66, 77, 88, 99] : [seed];
+    for (const sd of seeds) {
+      const q2 = sd === seed ? res : E.call_v14(clone(s), B, sd, clone(coach));
+      assert(callKey(q2.call) === callKey(walkPool(want, mulberryFirstU(sd))), `case ${i} seed ${sd}: call ${callKey(q2.call)} is not the recomputed pool's draw`);
+      replays++;
+    }
+  }
+  report(`64 REPORT ${calls} calls: group 3 decided ${g3}, of them the pool keeps a better call that starts nothing ${kept}`);
+  return `${calls} calls; group 3 ${g3}, pool keeps a better non-starter ${kept}; ${replays} draws replayed from the recomputed pool`;
+});
+
+// 65 ------------------------------------------------------------------------------------------------
+test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s engine exactly', () => {
+  const g = spawnSync('git', ['show', `${START10I}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert(g.status === 0, `git show ${START10I.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
+  const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+  assert(sha(g.stdout) === '1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3', `START engine sha256 ${sha(g.stdout)}`);
+  const mod = { exports: {} };
+  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  const Eold = mod.exports;
+  const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
+  const by = { finishes: 0, missed: 0, all: 0, starts: 0 };
+  let differ = 0, startsKept = 0;
+  const check = (s, coach, seed, i, set) => {
+    const a = E.call_v14(clone(s), B, seed, clone(coach)), b = Eold.call_v14(clone(s), B, seed, clone(coach));
+    const d = a.draw;
+    assert(d.among === b.draw.among, `${set} case ${i}: the group changed (${b.draw.among} -> ${d.among})`);
+    const pool = drawPool(d, a.why.game.decided), st = openStarter(d);
+    const keeps = d.among === 'starts' && pool.some((x) => !st(x));
+    if (keeps) { startsKept++; if (strip(a) !== strip(b)) differ++; return; }
+    assert(strip(a) === strip(b), `${set} case ${i}: group ${d.among} with no better non-starter in the pool, but the result differs from START's engine`);
+    by[d.among]++;
   };
-  let n1 = 0, n2 = 0;
   let r = rngFrom(20261205);                                       // test 1's 20,000 random situations
   for (let i = 0; i < 20000; i++) {
     const { s, coach, seed } = randomSituation(r);
     if (gameOver(s)) continue;
     if (coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(cnt(s)) && !(coach.pitch_around && !s.bases.first)) continue;
-    one(s, coach, seed, i, 'test 1');
-    n1++;
+    check(s, coach, seed, i, 'test 1');
   }
-  r = rngFrom(20261209);                                           // test 51's 20,000 gen38 draws
+  r = rngFrom(20261209);                                           // test 38's 20,000 gen38 draws
   for (let i = 0; i < 20000; i++) {
     const x = gen38(r);
     if (!x) continue;
-    one(x.s, x.coach, x.seed, i, 'gen38');
-    n2++;
+    check(x.s, x.coach, x.seed, i, 'gen38');
   }
-  return `${n1} test-1 situations and ${n2} gen38 situations: same result as the engine at ${START.slice(0, 8)} on its bundle (bundle_hash, code_version, late_fastball taken out); explain of the call the same without x6`;
+  assert(by.finishes > 0 && by.missed > 0 && by.all > 0, `a group was never seen: ${JSON.stringify(by)}`);
+  return `same as START's engine (code_version taken out): finishes ${by.finishes}, missed ${by.missed}, all ${by.all}, starts with no better non-starter ${by.starts}; group 3 keeping a better non-starter ${startsKept} (of them ${differ} differ: call or reason line)`;
+});
+
+// 66 ------------------------------------------------------------------------------------------------
+test('66 the reason line names the better calls; the label is the one the old rules give for the call', () => {
+  const NEW = 'Mixing among the close calls that start a setup and the ones better than them.';
+  const OLD_MANY = 'Mixing only among the close calls that start a setup.', OLD_ONE = 'Of the close calls, this one starts a setup.';
+  const FINW = { s1_base_chase_down: 'Finishes the setup: fastball up, now the off-speed pitch just below the zone.',
+    s1_base_strike: 'Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.',
+    s2_base_chase_away: 'Finishes the setup: fastball in, now the off-speed pitch off the outside edge.',
+    s2_base_strike: 'Finishes the setup: fastball in, now the off-speed pitch for a strike.',
+    s3_base: 'Finishes the setup: fastball, now the changeup.', s4_base: 'Finishes the setup: two off-speed pitches, now the fastball.',
+    s7_base: 'Finishes the setup: fastball high in the zone, now the fastball above it.', s9_base: 'Follows the first-pitch breaking ball he took for a strike.' };
+  const STAW = { 1: 'Good setup pitch: fastball up sets up the off-speed pitch low.', 2: 'Good setup pitch: fastball in sets up the off-speed pitch away.',
+    3: 'Good setup pitch: sets up the changeup next.', 4: 'Good setup pitch: second off-speed in a row sets up the fastball.',
+    7: 'Good setup pitch: fastball high in the zone with two strikes sets up the fastball above it.',
+    9: 'Good setup pitch: a first-pitch breaking ball for a strike sets up the 0-1 pitch.' };
+  const DOORW = { front: 'Front door sinker: starts at his hip, comes back over the inside corner.', back: 'Back door: starts off the outside edge, comes back over the outside corner.' };
+  const NUM = Object.fromEntries(B.setups.map((t) => [t.id, t.number]));
+  const seen = (x, n, used) => (used.includes(n) ? x.replace(/\.$/, " (he's seen this one).") : x);
+  // 6.1a for the called pitch, from why.setup's door, finishes and starts (the lowest of each)
+  const label = (res) => {
+    const w = res.why.setup, used = w.used;
+    if (w.door) return DOORW[w.door];
+    if (w.finishes) return seen(w.finishes === 's1_base_strike' && !DOWN_SPOTS.includes(res.call.spot) ? 'Finishes the setup: fastball up, now the off-speed pitch for a strike.' : FINW[w.finishes], NUM[w.finishes], used);
+    if (w.group === 'missed') return 'Back to the pitch he missed earlier.';
+    if (w.starts) return seen(STAW[NUM[w.starts]], NUM[w.starts], used);
+    return null;
+  };
+  const r = rngFrom(20261217);
+  const n = { newLine: 0, wholeClose: 0, oldMany: 0, oldOne: 0, nonStarterCalled: 0, labels: 0 };
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    const res = E.call_v14(x.s, B, x.seed, x.coach);
+    const d = res.draw;
+    if (d.among !== 'starts') { assert(!res.why.line.includes(NEW), `case ${i}: the new sentence outside group 3`); continue; }
+    const pool = drawPool(d, res.why.game.decided), st = openStarter(d);
+    const keeps = pool.some((c) => !st(c));
+    const line = res.why.line;
+    if (pool.length < d.close.length) {
+      if (keeps) { assert(line.endsWith(' ' + NEW) && !line.includes(OLD_MANY) && !line.includes(OLD_ONE), `case ${i}: the pool keeps a better non-starter but the line is "${line}"`); n.newLine++; }
+      else if (pool.length > 1) { assert(line.endsWith(' ' + OLD_MANY) && !line.includes(NEW), `case ${i}: "${line}"`); n.oldMany++; }
+      else { assert(line.endsWith(' ' + OLD_ONE) && !line.includes(NEW), `case ${i}: "${line}"`); n.oldOne++; }
+    } else {
+      // the setup rule left no close call out: no group sentence, as before
+      assert(!line.includes(NEW) && !line.includes(OLD_MANY) && !line.includes(OLD_ONE), `case ${i}: a group sentence with no call left out: "${line}"`);
+      if (keeps) n.wholeClose++;
+    }
+    if (keeps) {
+      assert(res.why.setup.line === label(res), `case ${i}: label "${res.why.setup.line}", the old rules give "${label(res)}"`);
+      n.labels++;
+      if (!st(d.close.find((c) => callKey(c) === callKey(res.call)))) n.nonStarterCalled++;
+    }
+  }
+  assert(n.newLine >= 20, `only ${n.newLine} results with the new sentence`);
+  return `new sentence ${n.newLine}; pool keeps a non-starter but no call left out (no group sentence) ${n.wholeClose}; old sentences kept: several ${n.oldMany}, one ${n.oldOne}; labels checked ${n.labels} (of them the call starts nothing open ${n.nonStarterCalled})`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);

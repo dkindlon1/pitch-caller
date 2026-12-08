@@ -61,7 +61,7 @@ const plain = (x) => x.toLowerCase().replace(/[^a-z]/g, '');
 // the close-list line, as v14/job10d/readthrough.js:48-57 builds it
 function closeLine(r, B) {
   const d = r.draw;
-  const pool = lib.poolOf(d, B);
+  const pool = lib.poolOf18(d, B);
   const ptot = pool.reduce((x, c) => x + c.weight, 0);
   const inPool = new Set(pool.map((c) => c.pitch + '|' + c.intent));
   return d.close.map((c) => {
@@ -126,7 +126,7 @@ rows.forEach((row, i) => {
   if (THREE(s)) { const x = test1Rule(s, coach, r); if (x) ruleAfter.push(`row ${n}: ${x}`); }
   if (!!r.walk_option !== !!ro.walk_option) walkNotes.push(`row ${n}: the walk option ${r.walk_option ? 'appears' : 'goes away'}`);
   const d = r.draw;
-  const pool = lib.poolOf(d, Bnew);
+  const pool = lib.poolOf18(d, Bnew);
   const th = {};
   s.game_log.forEach((e) => {
     if (e.pitcher_id !== s.pitcher.id) return;

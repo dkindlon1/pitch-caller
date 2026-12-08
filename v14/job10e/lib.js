@@ -2,7 +2,8 @@
 //   loadEngine(enginePath, bundlePath, variant) -> { E, B, name, edits }   the engine's source text, edited in memory
 //   GEN: the test file's own generator, taken from its text (as v14/job9c/predictability.js:14-18 does)
 //   throwPitch(en, s, seed, coach): one simulated pitch, job 9b's definition (v14/job9c/predictability.js:42-56)
-//   poolOf(draw, B): the calls the draw was made among (text of v14/job9c/tilt.js:15-22)
+//   poolOf(draw, B, decided): the calls the draw was made among, contract revision 19 (job 10i); decided = why.game.decided
+//   poolOf18(draw, B): the same under revision 18 and before (text of v14/job9c/tilt.js:15-22), for engines before job 10i
 //   poolStats(res, arsenal, B): pool concentration of one result
 //   runHeader(a): the inputs of a run (engine, bundle, code version, test file, generator slice, commit), for output headers
 'use strict';
@@ -38,22 +39,43 @@ function shellsPath() {
 const L1 = "if (fin.length) { among = 'finishes'; pool = fin; }";
 const L2 = "else if (mis.length) { among = 'missed'; pool = mis; }";
 const L3 = "else if (sta.length) { among = 'starts'; pool = sta; }";
+// job 10i: c2 = contract revision 19's group 3 and its reason line (Drew, Dec 8, ruling 1), the exact text of job 10i's
+// engine, applied to an engine of revision 18 (app/engine_v14.js at job 10i's START)
+const C2_L3 = `  else if (sta.length) {
+    // rev 19 (Drew, Dec 8, ruling 1): starting a setup never overrides a better pitch. A close call that starts no open
+    // setup leaves the draw only when a close call that starts one is at least as good (a tie goes to the setup).
+    var topSta = sta[0];
+    sta.forEach(function (c) { if (gap(c.j) < gap(topSta.j)) topSta = c; });
+    among = 'starts';
+    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(topSta.j); });
+  }`;
+const C2_R_FROM = "      parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');";
+const C2_R_TO = `      // rev 19: the pool can hold a close call better than every call that starts a setup (it starts none itself)
+      if (r.better) parts.push('Mixing among the close calls that start a setup and the ones better than them.');
+      else parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');`;
+const C2_C_FROM = '    among: among, n_close: close.length,\n';
+const C2_C_TO = "    among: among, n_close: close.length, better: among === 'starts' && pool.length > sta.length,\n";
 const VARIANTS = {
   on: [],
   off: [[L1, ''], [L2, "if (mis.length) { among = 'missed'; pool = mis; }"], [L3, '']],
   none: [[L1, ''], [L2, ''], [L3, '']],
   startlabel: [[L3, '']],                                                   // job 10e2, version (c): starting a setup only labels the call
+  c2: [['  ' + L3, C2_L3], [C2_R_FROM, C2_R_TO], [C2_C_FROM, C2_C_TO]],     // job 10i: revision 19's group 3 (paired on the on path)
 };
-const VARIANT_NAMES = ['on', 'off', 'none', 'startlabel'];
+const VARIANT_NAMES = ['on', 'off', 'none', 'startlabel'];                // the paths games.js plays (c2 is paired on on, not played)
 function lineCounts(src) { return [L1, L2, L3].map((l) => src.split(l).length - 1); }
 
 // the edited engine text of a variant (job 10e2 split this out of loadEngine; behaviour and messages unchanged)
 function variantSource(enginePath, variant) {
   if (!VARIANTS[variant]) throw new Error('unknown variant ' + variant);
   let src = fs.readFileSync(enginePath, 'utf8');
+  const edits = VARIANTS[variant];
+  // job 10i: 'on' edits nothing, so it no longer needs the three lines (job 10i's engine of revision 19 has no line L3)
+  if (!edits.length) return { src, edits };
   const n = lineCounts(src);
   if (n.some((x) => x !== 1)) throw new Error('PARK: the three filter lines are not each found exactly once (found ' + n.join(', ') + ')');
-  const edits = VARIANTS[variant];
+  // job 10i: every edit's text is found exactly once (c2 edits more than the three lines)
+  edits.forEach(([from]) => { const k = src.split(from).length - 1; if (k !== 1) throw new Error('PARK: an edit of variant ' + variant + ' is found ' + k + ' times, not once: ' + from.slice(0, 60)); });
   // every edit is applied to the original positions: the lines do not overlap, and each was found exactly once
   edits.forEach(([from, to]) => { src = src.split(from).join(to); });
   return { src, edits };
@@ -132,8 +154,8 @@ function throwPitch(en, s, seed, coach) {
 // as v14/job9c/predictability.js:57: j counted from 0, checked after the pitch is thrown and the at-bat has not ended
 function tooLong(j) { if (j > 60) throw new Error('at-bat did not end'); }
 
-// ---------------------------------------------------------------- the pool (text of v14/job9c/tilt.js:15-22)
-const poolOf = (d, B) => {
+// ---------------------------------------------------------------- the pool, revision 18 and before (text of v14/job9c/tilt.js:15-22)
+const poolOf18 = (d, B) => {
   const NUM = Object.fromEntries((B.setups || []).map((t) => [t.id, t.number]));
   const used = new Set(d.used || []);
   if (d.among === 'finishes') return d.close.filter((c) => c.finishes.some((id) => !used.has(NUM[id])));
@@ -141,13 +163,31 @@ const poolOf = (d, B) => {
   if (d.among === 'starts') return d.close.filter((c) => c.starts.some((n) => !used.has(n)));
   return d.close;
 };
+// ---------------------------------------------------------------- the pool, revision 19 (job 10i; Drew, Dec 8, ruling 1)
+// Groups 1, 2 and 4 as poolOf18. Group 3: S = the best-valued close call that starts an open setup (the first in fixed order
+// on a tie); the pool is the close calls minus every one that starts no open setup and is not better than S. Gaps are
+// worked out as the engine's gap(j) (best - value; in a decided game value - best), from draw.close's values.
+const poolOf = (d, B, decided) => {
+  if (d.among !== 'starts') return poolOf18(d, B);
+  if (decided !== true && decided !== false) throw new Error('poolOf: group 3 (revision 19) needs the result\'s why.game.decided');
+  const used = new Set(d.used || []);
+  const sta = d.close.filter((c) => c.starts.some((n) => !used.has(n)));
+  let best = d.close[0].value;
+  d.close.forEach((c) => { if (decided ? c.value < best : c.value > best) best = c.value; });
+  const gap = (c) => (decided ? c.value - best : best - c.value);
+  let top = sta[0];
+  sta.forEach((c) => { if (gap(c) < gap(top)) top = c; });
+  return d.close.filter((c) => sta.indexOf(c) >= 0 || gap(c) < gap(top));
+};
 
 // ---------------------------------------------------------------- pool concentration of one result (prompt step 6 B)
-function poolStats(res, arsenal, B) {
+// job 10i: pf is the pool rule of the engine that made res (poolOf18 for engines before job 10i; else poolOf)
+function poolStats(res, arsenal, B, pf) {
   const kindOf = {};
   arsenal.forEach((a) => { kindOf[a.name] = a.kind; });
   const d = res.draw;
-  const pool = poolOf(d, B);
+  if (pf !== poolOf18 && pf !== poolOf) throw new Error('poolStats: name the pool rule (lib.poolOf18 or lib.poolOf)');
+  const pool = pf === poolOf ? poolOf(d, B, res.why.game.decided) : poolOf18(d, B);
   let tot = 0;
   pool.forEach((c) => { tot += c.weight; });
   const closeKinds = {}, kindChance = {};
@@ -210,4 +250,4 @@ function kindOrder(arsenal) {
 }
 
 module.exports = { ROOT, args, labelDir, dataDir, shellsPath, L1, L2, L3, VARIANTS, VARIANT_NAMES, lineCounts, variantSource, loadEngine, GEN, cnt,
-  OUT, FAST, noCoach, throwPitch, tooLong, poolOf, poolStats, pitchers, kindOrder, runHeader, headerLine, fin3, missedPick };
+  OUT, FAST, noCoach, throwPitch, tooLong, poolOf, poolOf18, poolStats, C2_L3, C2_R_TO, C2_C_TO, pitchers, kindOrder, runHeader, headerLine, fin3, missedPick };

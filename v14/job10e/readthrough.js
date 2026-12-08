@@ -37,7 +37,7 @@ rows.forEach((row) => {
   const ro = off.E.call_v14(JSON.parse(JSON.stringify(s)), off.B, SEED, coach);
   const rs = sl.E.call_v14(JSON.parse(JSON.stringify(s)), sl.B, SEED, coach);
   const d = r.draw;
-  const pool = lib.poolOf(d, B);
+  const pool = lib.poolOf18(d, B);
   const ptot = pool.reduce((x, c) => x + c.weight, 0);
   const inPool = new Set(pool.map((c) => c.pitch + '|' + c.intent));
   const closeTxt = d.close.map((c) => {

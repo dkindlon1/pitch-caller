@@ -47,7 +47,7 @@ const plain = (x) => x.toLowerCase().replace(/[^a-z]/g, '');
 // the close-list line, built for either engine the way v14/job10e/readthrough.js builds it
 function closeLine(r, B) {
   const d = r.draw;
-  const pool = lib.poolOf(d, B);
+  const pool = lib.poolOf18(d, B);
   const ptot = pool.reduce((x, c) => x + c.weight, 0);
   const inPool = new Set(pool.map((c) => c.pitch + '|' + c.intent));
   return d.close.map((c) => {
@@ -88,7 +88,7 @@ rows.forEach((row, i) => {
   const changed = FIELDS.filter((k) => now[k] !== was[k]);
   const callChanged = ['pitch', 'intent', 'spot'].some((k) => changed.includes(k));
   const d = r.draw;
-  const pool = lib.poolOf(d, newEn.B);
+  const pool = lib.poolOf18(d, newEn.B);
   // landing today, counting this at-bat: strikes of pitches by HS kind, over every log entry with his pitcher id
   const th = {};
   s.game_log.forEach((e) => {

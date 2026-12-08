@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 18 (Dec 8, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 19 (Dec 8, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -289,7 +289,19 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
      built**: the brake is to treat four-seam, cutter, and two-seam with sinker as three separate pitches and re-measure
      the effect under that split; round 3 job E2 stopped because the HS data has one fastball kind. Until it is built,
      the brake reads the HS kind as written here.) Piece 4 itself (3.2 step 3)
-     is unchanged; (3) close calls that start a setup not used against him; (4) otherwise all close calls. When group 2
+     is unchanged; (3) **revision 19 (Drew, Dec 8, ruling 1):** when any close call starts a setup not used against him
+     (a *starter*), take the best-valued starter S (best as in step 1: higher value; in a decided game lower expected
+     runs; a tie between starters keeps the first in fixed order). The pool is the close calls minus every close call
+     that starts no open setup and is not better than S. So a close call better than every starter stays in the draw,
+     every starter stays in, a close call that starts nothing and is not better than S leaves it (a tie between S and
+     such a call goes to S), and when the best close call is itself a starter the pool is exactly the starters, as in
+     revision 15. Drew's ruling, word for word: "C2, the filter question: starting a setup never overrides a better
+     pitch. When pitches are too close to tell apart, the engine should start the setup, and the call gets the setup
+     label. Finishing a setup is unchanged. Use the engine's existing "too close to tell apart" test; don't add a new
+     cutoff to define "close". This also settles B4: a fastball chase-up should never be called over a better fastball
+     strike just to start a setup." "Too close to tell apart" is the close list of step 2; the close test, the weights
+     and every number are unchanged, and no number is added. `draw.among` is still `starts` whenever group 3 applies;
+     (4) otherwise all close calls. When group 2
      decides, the label is "Back to the pitch he missed earlier." unless a door or a finishes sentence comes first (6.1a),
      and the reason line says the draw was made among the close calls that go back to the pitch he missed. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels. Contrast and validity
      change only the pool, spots and labels, never the measured terms of 3.2 step 5.
@@ -483,6 +495,12 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
 - pitch-around: "Pitching around: chase pitches only.";
 - the setup rule left one call of several close ones (two fixed sentences, revision 17): "Of the close calls, this one
   finishes a setup." and "Of the close calls, this one starts a setup."
+- the setup rule left out some close calls and the draw was made among several (revision 17): "Mixing only among the
+  close calls that finish a setup.", "Mixing only among the close calls that start a setup." (group 3, every call in the
+  pool starts a setup not used against him) and "Mixing only among the close calls that go back to the pitch he
+  missed."; revision 19: when group 3's pool holds a call that starts no open setup (one better than every starter),
+  "Mixing among the close calls that start a setup and the ones better than them." (A group-3 pool of one is always the
+  best starter alone, so "Of the close calls, this one starts a setup." stays true.)
 
 ### 6.1a The setup label (revision 14; proposed wording, for Drew)
 `finishes` = the applying base term of setup 1, 2, 3, 4, 7 or 9 with the lowest `value_pulled` (a tie takes the lower
@@ -504,6 +522,11 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 8 (revision 19, Drew, Dec 8: ruling 1):** starting a setup never overrides a better pitch (4.2 step 4, the pool,
+  group 3): a close call better than every close call that starts an open setup stays in the draw; close calls that
+  start nothing and are not better than the best starter leave it (a tie goes to the starter). Groups 1 and 2, the close
+  test, the weights, the draw, spots, `draw.among` and the label rules (6.1a) are unchanged; no number is added. One new
+  reason-line sentence (6.1) for a group-3 pool that holds such a better call. No input or output field changes.
 - **Dec 8 (no revision change, Drew, Dec 8: rulings 2, 3, 4):** wording only. Ruling 2 (tag pooling accepted) and ruling 4
   (piece 6 kept at its measured size) noted where they apply; ruling 3 (the brake's fastball split) noted in 4.2 step 4 as
   ruled and not built. No input, formula the engine runs, or output changes.

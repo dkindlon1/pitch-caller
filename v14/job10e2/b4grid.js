@@ -24,7 +24,7 @@ const VNAME = { on: '(a) filter on', off: '(b) filter off', startlabel: '(c) sta
 const EN = {};
 VERS.forEach((v) => { EN[v] = lib.loadEngine(A.engine, A.bundle, v); });
 const copy = (x) => JSON.parse(JSON.stringify(x));
-const poolOf = lib.poolOf;
+const poolOf = lib.poolOf18;
 
 // ------------------------------------------------------------------ copied from v14/job10d/chaseup.js:33-44
 // the test file's random numbers (app/engine_v14_test.js rngFrom), copied

@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 18). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 19). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10g (contract rev 18)';
+var CODE_VERSION = 'engine_v14 job10i (contract rev 19)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -1126,7 +1126,9 @@ function reason_line(s, r) {
     if (r.among === 'missed') parts.push(r.close.length > 1 ? 'Mixing only among the close calls that go back to the pitch he missed.' : 'Of the close calls, this one goes back to the pitch he missed.');
     else {
       var what = r.among === 'finishes' ? 'finish' : 'start';
-      parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');
+      // rev 19: the pool can hold a close call better than every call that starts a setup (it starts none itself)
+      if (r.better) parts.push('Mixing among the close calls that start a setup and the ones better than them.');
+      else parts.push(r.close.length > 1 ? 'Mixing only among the close calls that ' + what + ' a setup.' : 'Of the close calls, this one ' + (r.among === 'finishes' ? 'finishes' : 'starts') + ' a setup.');
     }
   }
   if (r.game_changed) parts.push(game_words(s) + ': the score and inning change the best pitch here.');
@@ -1171,7 +1173,14 @@ function call_v14(situation, b, seed, coachIn) {
   var mis = close.filter(function (c) { return c.missed; });                  // rev 16: before the setup starts
   if (fin.length) { among = 'finishes'; pool = fin; }
   else if (mis.length) { among = 'missed'; pool = mis; }
-  else if (sta.length) { among = 'starts'; pool = sta; }
+  else if (sta.length) {
+    // rev 19 (Drew, Dec 8, ruling 1): starting a setup never overrides a better pitch. A close call that starts no open
+    // setup leaves the draw only when a close call that starts one is at least as good (a tie goes to the setup).
+    var topSta = sta[0];
+    sta.forEach(function (c) { if (gap(c.j) < gap(topSta.j)) topSta = c; });
+    among = 'starts';
+    pool = close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c.j) < gap(topSta.j); });
+  }
   var u = mulberry32_first(seed) / TWO32;
   var tot = 0;
   pool.forEach(function (c) { tot += c.weight; });
@@ -1253,7 +1262,7 @@ function call_v14(situation, b, seed, coachIn) {
   var poolOut = pool.map(function (c) { return { pitch: c.pitch, intent: c.intent, value: c.value, weight: c.weight }; });
   if (!prep.sctx.replay_ok) notes.push("This at-bat's logged pitches don't add up to the count (a pitch may be missing): setups 7 and 9 not used.");
   var line = reason_line(s, { paOn: lc.paOn, rules: rules, cnt: cnt, decided: decided, mixed: pool.length > 1, close: poolOut,
-    among: among, n_close: close.length,
+    among: among, n_close: close.length, better: among === 'starts' && pool.length > sta.length,
     call: { pitch: chosen.pitch, intent: chosen.intent }, thrown: prep.pin.thrown[pc.kind], game_changed: gameChanged,
     on_deck_changed: onDeckChanged, on_deck: prep.groups.on_deck });
   return {

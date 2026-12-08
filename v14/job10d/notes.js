@@ -26,7 +26,7 @@ const rows = build(oldEn);
 const INT = { strike: 'strike', chase_up: 'chase up', chase_down: 'chase down', chase_away: 'chase away' };
 const pct = (x) => (100 * x).toFixed(1) + '%';
 const closeLine = (r, B) => {
-  const pool = lib.poolOf(r.draw, B), tot = pool.reduce((x, c) => x + c.weight, 0);
+  const pool = lib.poolOf18(r.draw, B), tot = pool.reduce((x, c) => x + c.weight, 0);
   const inPool = new Set(pool.map((c) => c.pitch + '|' + c.intent));
   return r.draw.close.map((c) => `${c.pitch} ${INT[c.intent]}${c.finishes.length ? ' fin ' + c.finishes.join('+') : ''}${c.missed ? ' missed' : ''}${c.starts.length ? ' start ' + c.starts.join(',') : ''} ${inPool.has(c.pitch + '|' + c.intent) ? pct(c.weight / tot) : '(outside the pool)'}`).join('; ');
 };
@@ -37,7 +37,7 @@ rows.forEach((row) => {
   const r = newEn.E.call_v14(copy(row.s), newEn.B, SEED, row.coach);
   const d = r.draw;
   if (d.among !== 'starts') return;
-  const used = new Set(d.used), pool = lib.poolOf(d, newEn.B);
+  const used = new Set(d.used), pool = lib.poolOf18(d, newEn.B);
   const fresh = (c) => c.starts.filter((n) => !used.has(n));
   if (pool.length < d.close.length && pool.every((c) => fresh(c).join() === '3')) { only3.push(row.n); console.log(`   row ${row.n} (${row.title}): ${closeLine(r, newEn.B)}`); }
 });

@@ -63,7 +63,7 @@ const callTxt = (c) => `${c.pitch}, ${INT[c.intent]}` + (c.spot ? `, spot ${sp(c
 // the close-list line, as v14/job10g/compare.js:58-67 builds it
 function closeLine(r, B) {
   const d = r.draw;
-  const pool = lib.poolOf(d, B);
+  const pool = lib.poolOf18(d, B);
   const ptot = pool.reduce((x, c) => x + c.weight, 0);
   const inPool = new Set(pool.map((c) => c.pitch + '|' + c.intent));
   return d.close.map((c) => {
@@ -74,7 +74,7 @@ function closeLine(r, B) {
 // the close list as numbers: members, marks, and the draw chance inside the group (null outside it)
 function closeData(r, B) {
   const d = r.draw;
-  const pool = lib.poolOf(d, B);
+  const pool = lib.poolOf18(d, B);
   const ptot = pool.reduce((x, c) => x + c.weight, 0);
   const inPool = new Set(pool.map((c) => c.pitch + '|' + c.intent));
   return d.close.map((c) => ({ pitch: c.pitch, intent: c.intent, finishes: c.finishes, missed: c.missed, starts: c.starts,

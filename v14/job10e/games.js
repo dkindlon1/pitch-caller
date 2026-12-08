@@ -1,6 +1,6 @@
 // V1.4 job 10e (measuring only): the full games. One pitcher, 27 at-bats, nine hitters three times, from an empty log.
 //   node v14/job10e/games.js --engine app/engine_v14.js --bundle app/engine_v14_bundle.json --label <label>
-//        [--serial] [--tasks 0,10,20] [--out <dir>]
+//        [--serial] [--tasks 0,10,20] [--out <dir>] [--c2check <engine file>]   (job 10i: c2 paired on the on path)
 // Writes one part file per task under $PITCHIQ_DATA/fits/v14/job10e/<label>/parts/ (or --out). No timestamps inside.
 // Tasks 0-17: World P (pitcher 1-9; for each, lineup R then L; 100 games each). Tasks 18-107: World R (pitcher 1-9; for
 // each, ten blocks of 20 accepted shells). Seed of pitch j of at-bat a of game g: 30000000 + 10000 g + 100 a + j.
@@ -17,7 +17,8 @@ const MEM_GUARD_BYTES = 48 * Math.pow(2, 30);                              // hi
 const COLUMNS = ['world', 'pitcher', 'unit', 'game', 'variant', 'ab', 'ab_pitch', 'game_pitch', 'time_through', 'count', 'prev',
   'pitch', 'kind', 'intent', 'spot', 'among', 'close_n', 'pool_n', 'close_kinds', 'pool_kinds', 'max_call', 'max_kind', 'sumsq',
   'narrowed', 'decided', 'result', 'off_pitch', 'off_kind', 'off_intent', 'none_pitch', 'none_kind', 'none_intent',
-  'sl_pitch', 'sl_kind', 'sl_intent', 'fin3', 'missed_pick'];                // job 10e2: startlabel paired call; setup 3; missed group's pick
+  'sl_pitch', 'sl_kind', 'sl_intent', 'fin3', 'missed_pick',                // job 10e2: startlabel paired call; setup 3; missed group's pick
+  'c2_pitch', 'c2_kind', 'c2_intent', 'c2_spot', 'c2_among', 'c2_better'];               // job 10i: c2 paired call; its group; its group-3 pool keeps a call that starts no open setup
 const blank = () => ({ contact: null, power: null, eye: null });
 const noTaps = () => ({ late_fastball: false, out_front_offspeed: false, crowds_plate: false });
 const seedOf = (g, a, j) => 30000000 + 10000 * g + 100 * a + j;
@@ -78,18 +79,31 @@ function playGame(ens, path0, pitcher, makeSit, g, rowHead, rows) {
       const seed = seedOf(g, a, j);
       const count = lib.cnt(s);
       let paired = [null, null, null, null, null, null, null, null, null];
+      let pairedC2 = [null, null, null, null, null, null];
       if (path0 === 'on') {
         const o = ens.off.E.call_v14(s, ens.off.B, seed, lib.noCoach()).call;
         const n = ens.none.E.call_v14(s, ens.none.B, seed, lib.noCoach()).call;
         const l = ens.startlabel.E.call_v14(s, ens.startlabel.B, seed, lib.noCoach()).call;
         paired = [o.pitch, o.kind, o.intent, n.pitch, n.kind, n.intent, l.pitch, l.kind, l.intent];
+        // job 10i: c2 (revision 19's group 3) on the same state and seed
+        const r2 = ens.c2.E.call_v14(s, ens.c2.B, seed, lib.noCoach());
+        const used2 = new Set(r2.draw.used || []);
+        const better2 = r2.draw.among === 'starts' && lib.poolOf(r2.draw, ens.c2.B, r2.why.game.decided).some((c) => !c.starts.some((k) => !used2.has(k)));
+        pairedC2 = [r2.call.pitch, r2.call.kind, r2.call.intent, r2.call.spot, r2.draw.among, better2];
+        // job 10i, --c2check <engine file>: that engine on the same state and seed equals c2 (code_version taken out)
+        if (ens.c2check) {
+          const rf = ens.c2check.E.call_v14(s, ens.c2check.B, seed, lib.noCoach());
+          const st = (x) => { const o = JSON.parse(JSON.stringify(x)); delete o.code_version; return JSON.stringify(o); };
+          ens.c2check.n++;
+          if (st(rf) !== st(r2)) ens.c2check.differ++;
+        }
       }
       const t = lib.throwPitch(en, s, seed, lib.noCoach());
-      const r = t.res, ps = lib.poolStats(r, pitcher.arsenal, en.B);
+      const r = t.res, ps = lib.poolStats(r, pitcher.arsenal, en.B, lib.poolOf18);   // job 10i: the on, off, none and startlabel paths run on an engine of revision 18
       gp++;
       rows.push(rowHead.concat([g, path0, a, j + 1, gp, Math.floor(a / 9) + 1, count, prev, r.call.pitch, r.call.kind, r.call.intent,
         r.call.spot, r.draw.among, ps.close_n, ps.pool_n, ps.close_kinds, ps.pool_kinds, ps.max_call, ps.max_kind, ps.sumsq,
-        ps.narrowed, r.why.game.decided, t.result], paired, [lib.fin3(r, en.B), lib.missedPick(r)]));
+        ps.narrowed, r.why.game.decided, t.result], paired, [lib.fin3(r, en.B), lib.missedPick(r)], pairedC2));
       prev = r.call.kind;
       if (t.ended) break;
       lib.tooLong(j);
@@ -101,6 +115,8 @@ function runTask(t, a, accepted, outDir, run) {
   const info = taskInfo(t);
   const ens = {};
   lib.VARIANT_NAMES.forEach((v) => { ens[v] = lib.loadEngine(a.engine, a.bundle, v); });
+  ens.c2 = lib.loadEngine(a.engine, a.bundle, 'c2');                         // job 10i: paired on the on path, not played
+  if (a.c2check) { ens.c2check = lib.loadEngine(a.c2check, a.bundle, 'on'); ens.c2check.n = 0; ens.c2check.differ = 0; }
   const pitcher = lib.pitchers()[info.pitcher - 1].pitcher;
   const rows = [];
   const head = { task: t, world: info.world, pitcher: info.pitcher, run: run };
@@ -122,6 +138,7 @@ function runTask(t, a, accepted, outDir, run) {
   games.forEach((gm) => {
     lib.VARIANT_NAMES.forEach((v) => playGame(ens, v, pitcher, gm.makeSit, gm.g, [info.world, info.pitcher, gm.unit], rows));
   });
+  if (ens.c2check) head.c2check = { engine: a.c2check, calls: ens.c2check.n, differ: ens.c2check.differ };
   const text = JSON.stringify(head) + '\n' + rows.map((r) => JSON.stringify(r)).join('\n') + '\n';
   fs.writeFileSync(path.join(outDir, partName(t)), text);
   return rows.length;

@@ -29,7 +29,7 @@ const newEn = load('new_engine_v14.js', NEWSRC);
 const offEn = load('off_engine_v14.js', NEWSRC.replace(BRAKE, 'c.missed = !!prep.pin.missed[HS_KIND[a0.kind]];'));
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const view = (r, B) => {
-  const pool = lib.poolOf(r.draw, B).map((c) => c.pitch + '|' + c.intent);
+  const pool = lib.poolOf18(r.draw, B).map((c) => c.pitch + '|' + c.intent);
   return { pitch: r.call.pitch, intent: r.call.intent, spot: r.call.spot, spot_source: r.call.spot_source, label: r.why.setup.line,
     reason_line: r.why.line, among: r.draw.among,
     close: r.draw.close.map((c) => [c.pitch, c.intent, c.finishes, c.missed, c.starts, c.weight, pool.includes(c.pitch + '|' + c.intent)]) };

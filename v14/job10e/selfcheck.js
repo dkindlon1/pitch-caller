@@ -90,7 +90,7 @@ const RUN = {
         let want = v === 'off' && mis.length ? 'missed' : 'all';
         if (v === 'startlabel') {
           // finishes (open, as lib.poolOf decides it), else missed, else all
-          const fin = lib.poolOf(Object.assign({}, r0.draw, { among: 'finishes' }), on.B);
+          const fin = lib.poolOf18(Object.assign({}, r0.draw, { among: 'finishes' }), on.B);
           if (fin.length) { pool = fin; want = 'finishes'; } else if (mis.length) { pool = mis; want = 'missed'; } else { pool = close; want = 'all'; }
           if (r1.draw.among !== 'starts') noStarts++;
           if (!/start a setup|starts a setup/.test(r1.why.line)) noStartWords++;
