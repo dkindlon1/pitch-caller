@@ -13,7 +13,8 @@ All five fixes are in, every pass rule holds, nothing is parked.
   the changeup next." Close list before: `Fastball strike ▶start 1,2,3`; after: `Fastball strike ▶start 3`.
 - **Fix 2, one label sentence.** Row 41 had three sentences; it now has the door sentence alone: "Front door sinker:
   starts at his hip, comes back over the inside corner." Rows 15, 28, 38 and 42 also went from two sentences to one.
-- **Fix 3, the missed-pitch brake.** No read-through row changes from it alone: in rows 15 and 28 the hitter's latest
+- **Fix 3, the missed-pitch brake.** No read-through row changes from it alone (`v14/job10d/brake_off.txt`: the
+  committed engine and a copy with only the brake line reverted give the same 42 rows in every field): in rows 15 and 28 the hitter's latest
   swing at the slider is still a miss, so the slider stays in the group (row 28's label is now "Back to the pitch he
   missed earlier." alone). Test 42 shows the brake: after a slider whiff, a later slider foul or ball in play takes the
   slider out of the group; pitches he took do not. In test 38's random situations the group decided 11,407 draws
@@ -29,8 +30,8 @@ field (mostly the start marks in the close list). The old engine reproduced job 
 
 **After review: row 27 is not a one-off; fix 1 moves many calls for a pitcher with no changeup (a question for Drew,
 nothing changed).** Both effects below follow fix 1 with "the filter stays" (C1) as ruled. After fix 1 an unaimed
-fastball strike starts no setup unless a changeup is in the arsenal (setup 3) and setup 3 is not yet used against this
-hitter. On a grid of 720 situations per count and arsenal, both engines, same states, the calls that changed were
+fastball strike starts no setup that is still open, so it no longer narrows the draw, unless a changeup is in the arsenal
+(setup 3) and setup 3 is not yet used against this hitter. On a grid of 720 situations per count and arsenal, both engines, same states, the calls that changed were
 1,307 of 8,640 (fastball + slider) and 1,435 of 8,640 (fastball + curveball), 0 with a changeup. Sorted by old call ->
 new call (`v14/job10d/chaseup_split.txt`), FB+SL / FB+CB:
 - **The draw opens (largest group): 636 / 538 go to an off-speed strike, 36 / 109 to an off-speed chase-down, 0 / 1 to a
@@ -64,11 +65,12 @@ is unchanged. Guard: `0 failures`. Bundle file hash before and after:
    - Worth knowing: the fastball strike was the best-valued call (it had 96% of the draw before) and is now left out
      of the draw.
    - **After review: a general pattern, not a one-off** (a question for Drew; it follows fix 1 with "the filter stays",
-     C1, as ruled). After fix 1 an unaimed fastball strike starts nothing unless a changeup is in the arsenal and setup 3
-     is not yet used against this hitter (row 27: used). Two effects, sized in section 1 from
+     C1, as ruled). After fix 1 an unaimed fastball strike starts no setup that is still open, so it no longer narrows
+     the draw, unless a changeup is in the arsenal and setup 3 is not yet used against this hitter (row 27: it starts
+     setup 3, already used). Two effects, sized in section 1 from
      `v14/job10d/chaseup_split.txt`: the draw opens to all close calls and the off-speed pitch takes more calls (the
      largest group), and the fastball chase-up takes the call (the second). Exactly when the chase-up starts setup 1:
-     `could_start` (`app/engine_v14.js:877-892`) gives it setup 1 at counts where setups can start (not 2-0, 2-1, 3-0,
+     `could_start` (`app/engine_v14.js:877-890`) gives it setup 1 at counts where setups can start (not 2-0, 2-1, 3-0,
      3-1), with no pitch-around, the game not decided, its strike grade blank or at least center, and a valid off-speed
      payoff for setup 1; `aim_fits` (`:896-902`) passes it (a chase-up counts as "up"). It counts only if setup 1 is
      not yet used against this hitter (`:1157-1161`). It is then drawn 100% only if no close call finishes a setup or
@@ -110,11 +112,8 @@ is unchanged. Guard: `0 failures`. Bundle file hash before and after:
    - Test 38's own generator (copied into the script; the test file is not touched; seed 20261209, 20,000 draws,
      16,905 calls): fastball-type (FB, SI, FC) chase-ups picked from the starts group old 48 -> new 159 (kind FB
      alone 17 -> 54); all fastball-type chase-ups picked 900 -> 925.
-   - Next to review 2's figures (FB+SL, of 720 per cell): 0-1 200 -> 370 (mine 45 -> 211), 1-0 20 -> 110 (6 -> 51), 1-1
-     46 -> 160 (18 -> 72); smallest weight 1-0 0.001 (mine 0.0077), 1-1 0.006 (mine 0.0060); calls changed FB+SL
-     1,374 of 5,760 (mine 1,307), FB+CB 1,820 of 5,760 (mine 1,435), 0 with a changeup (mine 0). Same direction and
-     the same order of size. My base counts are lower (different situation spread and log layout), so the rise is
-     larger as a ratio (0-1 about x4.7 here, x1.9 in review 2).
+   - An independent reviewer's own grid (different situation spread and log layout) found the same direction and
+     order of size: FB+SL 0-1 chase-ups 200 -> 370; calls changed FB+SL 1,374 and FB+CB 1,820 of 5,760, 0 with a changeup.
    - Row 27's reason line says "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes)." The call
      ranks third by value (`node v14/job10d/row27_rank.js`: Fastball strike 0.543986, Changeup strike 0.543032,
      Fastball chase up 0.542718). That is `reason_line`'s existing wording for a pool of one (`app/engine_v14.js:1112-1114`);
@@ -126,10 +125,13 @@ is unchanged. Guard: `0 failures`. Bundle file hash before and after:
    call.
 3. **Rows where the group changed: 17 and 30** (from "starts" to "all"). The fastball's only start is setup 3, already
    used against that hitter. Row 17 has one close call either way. Row 30 now mixes Fastball strike 55.7% and Curveball
-   strike 44.3%; before it was the fastball 100%. With seed 20261205 the call is still the fastball.
+   strike 44.3%; before it was the fastball 100%. With seed 20261205 the call is still the fastball. Both rows keep the
+   label "sets up the changeup next (he's seen this one)" although the draw is now among all close calls: that follows
+   the rulings (the call does start setup 3, already used against him), and it may read oddly.
 4. **A coach spot or a door can now change which close calls the draw is made among** (through fix 1). Row 30's
    state, same seed: no coach spot, drawn among all (Fastball 55.7%, Curveball 44.3%); coach spot `up` or `in`, drawn
-   among starts (Fastball 100%, the curveball left out); coach spot `down`, among all again. The output is in section 5
+   among starts (Fastball 100%, the curveball left out); coach spot `down`, among all again. No read-through row shows
+   the door case; tests 22 and 39 do (a front door aims the fastball in and it starts setup 2). The output is in section 5
    (`notes.js`).
 5. **How often the missed-pitch group decides** (test 38, 16,905 calls): job 9c 11,407; job 10d 5,788. The starts
    group went from 618 to 961 and "all" from 4,551 to 9,827. Finishes stayed at 329.
@@ -520,7 +522,7 @@ Chosen by the builder:
 ## 10. Anything not done exactly as written, and readings taken
 
 - **Nothing is parked.** No pass rule failed.
-- **`call_value`'s `ex` argument (`app/engine_v14.js:571`) left as is** (review 2 called it unused; the engine is not
+- **`call_value`'s `ex` argument (`app/engine_v14.js:571`) left as is** (a reviewer called it unused; the engine is not
   changed in this job). It is still read for the in-play change (`ex.ip_runs`, line 575); what the starting-weight cut
   left unread is the old `ex.start_runs`, which `setup_effects` no longer returns (line 846). Tidying it is for a later job.
 - **`START` is `367c4b72`**, the loop's last commit; its engine and bundle are the same as job 9c's
@@ -638,7 +640,7 @@ New read-only files: `v14/job10d/chaseup_split.js` / `chaseup_split.txt` (every 
 section 10).
 
 1. **Size of the pattern** (blocker): confirmed. The 1,307 / 1,435 changed calls are not all chase-ups; split from the
-   kept file (FB+SL / FB+CB), matching review 2's tally on every line: fastball strike -> off-speed strike (drawn among
+   kept file (FB+SL / FB+CB), matching an independent reviewer's count on every line: fastball strike -> off-speed strike (drawn among
    all) 636 / 538; fastball strike -> fastball chase-up 325 / 481; fastball strike -> breaking-ball strike at 0-0
    (setup 9) 299 / 298; fastball strike -> off-speed chase-down 36 / 109; fastball chase-up -> breaking-ball strike
    (0-0) 11 / 8; fastball strike -> curveball chase-away 0 / 1. Totals 1,307 / 1,435. The scratch "299 of 322" and
@@ -661,6 +663,46 @@ Tests (`node app/engine_v14_test.js`, exit 0, 45 `ok` lines), last lines:
 
 ```
 ok   45 the reason line says "finishes a setup" and "starts a setup" (fixed cases read "Of the close calls, this one finishes a setup." and "Of the close calls, this one starts a setup."; 4000 reason lines clean (28 say finishes, 90 say starts))
+ALL TESTS PASSED
+```
+
+```
+$ git diff --stat origin/feat/v14-partner -- app v14/bundle
+(prints nothing)
+```
+
+### After review 6 (report only, plus one read-only check)
+
+New read-only files: `v14/job10d/brake_off.js` / `brake_off.txt` (`node v14/job10d/brake_off.js > v14/job10d/brake_off.txt`).
+Changed: this report only.
+
+1. **Fastball strike "starts nothing"** (blocker): confirmed. With setup 3 already used it still starts setup 3 (row 27,
+   rows 17 and 30); it starts no setup that is still open, so it no longer narrows the draw. Sections 1 and 2 item 1 now
+   say that.
+2. **Reviewer talk** (minor): confirmed; the comparison in section 2 item 1 and in round 2 now says "an independent reviewer".
+3. **`could_start` lines** (minor): confirmed; it is `app/engine_v14.js:877-890`.
+4. **The brake alone** (minor): backed by a kept check: 42 of 42 rows the same with the brake on and off.
+5. **The door case** (minor): confirmed; section 2 item 4 points to tests 22 and 39.
+6. **Rows 17 and 30's label** (minor): confirmed; one sentence added to section 2 item 3.
+
+```
+$ node v14/job10d/brake_off.js
+rows: 42
+rows the same with the brake on and off (call, spot, label, reason line, group, close list with marks and pool): 42 of 42
+```
+
+Guard (`python tests_guard_2026.py`, exit 0), last lines:
+
+```
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+```
+
+Tests (`node app/engine_v14_test.js`, exit 0, 45 `ok` lines), last lines:
+
+```
+ok   45 the reason line says "finishes a setup" and "starts a setup" (fixed cases read "Of the close calls, this one finishes a setup." and "Of the close calls, this one starts a setup."; 4000 reason lines clean (26 say finishes, 88 say starts))
 ALL TESTS PASSED
 ```
 

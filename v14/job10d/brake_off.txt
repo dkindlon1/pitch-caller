@@ -1,0 +1,2 @@
+rows: 42
+rows the same with the brake on and off (call, spot, label, reason line, group, close list with marks and pool): 42 of 42
