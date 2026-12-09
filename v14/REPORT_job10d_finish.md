@@ -272,7 +272,7 @@ This report is new too. Part files and engine texts are outside the repo, under 
 - `engines/`: OLD 677976a7, 367c4b72, 9257637a, ccd61c9c and bundle bf8e56d9.
 - `flipped/`: the 22 flipped texts, with sha256 listed in `flipcheck.txt`.
 
-Nothing else changed.
+Nothing else of this job changed. (The loop's own files and job 10g2's files also changed on the branch in this time; the data folder also holds the run logs `games_parallel.log` and `games_serial.log`.)
 
 ## What I could not do
 
@@ -288,10 +288,12 @@ Other points from the reviews, for the reader:
 - Flip 6 tests only half of reading 6: "any of our pitchers" becomes "the current pitcher". "Whole game" is not flipped.
 - Flip 2 also stops no-spot off-speed strikes from starting setups 4 and 9, which is wider than the reading's example (a fastball starting setup 3). It follows the prompt.
 - Reading 3: the games use no coach choices, so only its door half can show in the games. The coach-spot half shows only in the read-through, which has one coach spot (row 26, spot down-away), where it changes nothing; Drew's example (a coach spot "up") is not tested anywhere.
-- Chase-up split: most of the drop from 1,307 to 544 (FB+SL) comes from the bundle change since job 10d (1,307 -> 980 with job 10d's own engine on today's bundle), and the rest from ruling 1 (980 -> 544). FB+CB: 1,435 -> 1,226 -> 770. "Still differ" means any difference from the pre-10d call; in some cases NEW makes a third call.
+- Chase-up split [corrected after review 7]: of the drop from 1,307 to 544 (FB+SL), less than half comes from the bundle change since job 10d (1,307 -> 980 with job 10d's own engine on today's bundle: 327 of 763) and most from the engine change since then (980 -> 544: 436), which in this grid is ruling 1 (job 10g's piece 6 is also in that change, but the grid's logs have no swings, so it can't fire). FB+CB: 1,435 -> 1,226 -> 770 (bundle 209 of 665, engine 456). "Still differ" means any difference from the pre-10d call; in some cases NEW makes a third call.
 - Pass rules 1 and 2 were run on `22769c29`. `0d2d1d48` and `e4d2f327` add only output files and this report; both reviewers' fresh runs on `e4d2f327` pass.
 
 After reviews 3 and 4 (fresh, at `135d3cd8`; review 3 clean, review 4 one blocker): the read-through check never compared the group or the draw chances, so "flip 2 changes labels only" was untrue; flip 2 changes the draw on rows 11 and 18 and the group on rows 1, 11, 18, 29 and 37. Added `readthrough_draw.js` / `readthrough_draw.txt` and corrected the text. Also: the table row for 9 now reads "yes through 9b"; flips 2, 3 and 6's scope sits beside their rows; flip 8's mechanism stated as in the body; 5 and 6 also can't act in the read-through. No call verdict and no number changed.
 
 After reviews 5 and 6 (fresh, at `280e5416`; review 6 clean, review 5 one blocker): the top note and "Files changed" were out of date after the script added for review 4; both fixed, with the commit list. Also: reading 9's wording in the answer; row 18's draw change is OLD only in the table; row 27's draw chances under OLD+1 added. No verdict or number changed.
+
+After reviews 7 and 8 (fresh, at `245f442b`; review 8 clean; review 7 one blocker): the chase-up split sentence added after review 2 said most of the drop came from the bundle; by the report's own numbers most came from ruling 1 (FB+SL 436 of 763, FB+CB 456 of 665). Fixed. Also "Nothing else changed" made exact. Flip 5's `:1166` is NEW's line (OLD's is `:1164`). The pasted guard and tests ran on `22769c29`; later commits add only outputs, text and `readthrough_draw.js`, and every reviewer's fresh run on later commits passed.
 
