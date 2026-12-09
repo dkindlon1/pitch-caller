@@ -21,8 +21,8 @@ Today the app treats all three as one fastball. Example: he swings through a sin
 | (c) | As today: all three count as one fastball | nothing (keeps them merged, as today) |
 
 How often it matters: in this round's test games, never (each hitter there faces one pitcher with one fastball). In
-random test situations at 3-0 and 3-1, (a) changes 104 and 78 of 2,000 calls, and (a2) 114 and 92. Real games with
-one fastball per pitcher and one pitcher per hitter would see it rarely.
+random test situations at 3-0 and 3-1, (a) changes 104 and 78 of 2,000 calls, and (a2) 114 and 92. Real games can see it only when a hitter has swung at one kind of fastball and the pitcher now has another kind close to
+the best call (for example a sinker pitcher, then a four-seam reliever); the loop has not measured how often that is.
 
 Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
 cutter, stop". The loop read it as "if either can't" (the HS data can't). Read as "if neither can", the bundle can
