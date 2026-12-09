@@ -2,7 +2,7 @@ ok   1 hard rules never broken (20,000 random situations) (16902 calls, 2701 gam
 ok   2 the draw replays from the log (2,000 situations) (2000 replayed, 300 recomputed identically)
 ok   3 Drew's repeat check: 1,000 draws for 20 situations (54 calls checked, alpha per call 1.85e-5, smallest p 3.10e-2)
 ok   4 weights fall in a straight line to 0 at 0.010 x L (2,000 results)
-ok   5 coach choices act before the values (shake-off checked on 290 situations; came back as the call after in 214)
+ok   5 coach choices act before the values (shake-off checked on 290 situations; came back as the call after in 212)
 ok   6 manual entry builds on like an engine pitch (whiff, called, ball)
 ok   7 pieces 2 and 4 match the contract formulas (hand-worked) (piece 2 (plain, other pitcher, sinker, shake-off inside / outside 10, before any pitch, now), piece 4 (5 cases))
 ok   8 chances match job 1's own code (fixtures from v14/bundle/fixtures_job3.py) (plain 5000 (max diff 2.2e-16), group 200 (1.1e-16), grade 200 (1.7e-16))
@@ -10,8 +10,8 @@ ok   9 grades are the starting point (six kinds x 12 grades; pull from grade 9 t
 ok   10 winning chance is worked out as written (L tied 7th 0.2978, up 10 in 3rd 8.39e-3; decided at up 9 in the 5th (top))
 ok   11 spot (1404 strike calls, 20 with a setup spot, none from the pro spot table (cut))
 ok   12 no hidden inputs (body search clean, 2 processes identical, 12 errors clear, summary ok)
-     speed in Node: median 0.940 ms, slowest 12.438 ms per call (bar: under 2,000 ms on an iPad)
-ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.940 ms, slowest 12.438 ms)
+     speed in Node: median 0.882 ms, slowest 26.405 ms per call (bar: under 2,000 ms on an iPad)
+ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.882 ms, slowest 26.405 ms)
 ok   14 reason lines (878 of 2,000 drawn)
 ok   15 bundle checks on load (real bundle loads; swapped outcomes and a changed number refused)
 ok   16 value pieces: chase in-play adjustment and wild-pitch cost (in-play adjustment x3, wild pitch: not ball four, ball four with runner on 2nd / 3rd / loaded, nobody on, strike call)
@@ -47,14 +47,14 @@ ok   19 coach-logic checks (12 checks: 54 three-ball chase/strike pairs, 15 kind
      20.4 16902 situations compared; call, draw, runner_up and values identical with the option off. Walk option shown in 106 (33 in decided games); reasons: Loads the bases 30; Two outs, first base open 37; Already 3-0 76; Brings up a weaker hitter 59; Sets up a double play 60; Winning (or tying) run is already on third 4; Already 3-1 1
 ok   20 the walk option (2 spots shown, 3rd-inning 0-0 absent, 16902 compared, 106 with the option, 108 lines checked)
 ok   21 a close call that finishes a setup is picked (fastball up, then the off-speed pitch below the zone) (2 of 384 situations had exactly one finishing call; it was picked on every seed and labelled s1_base_chase_down)
-ok   22 an untagged fastball strike: no door, no spot and it starts neither setup 1 nor 2; the front door aims it in, it starts setup 2, door label (rev 17) (453 fastball strikes with no setup spot and no start (untagged, rev 17), 210 front doors that start setup 2)
+ok   22 an untagged fastball strike: no door, no spot and it starts neither setup 1 nor 2; the front door aims it in, it starts setup 2, door label (rev 17) (453 fastball strikes with no setup spot and no start (untagged, rev 17), 157 front doors that start setup 2)
 ok   23 a null aim on the pitch before: setups 1, 2 and 7 never apply (7200 calls checked)
 ok   24 a null or empty shape: only base terms apply (7200 calls, 7044 with base terms only)
 ok   25 door spots: the five counts, opposite side only (54 kind x side x count cells checked)
 ok   26 a bundle missing setups, profiles or doors is refused with a clear error (three missing fields refused; empty lists load)
 ok   27 a log whose replayed count doesn't match: setups 7 and 9 don't apply, and the result says so (setup 7 and 9 off on mismatched logs, on with matching ones; note shown)
-     28 REPORT 16947 calls: draw among finishers 2013, among starters 840; door spots 937, setup spots 559
-ok   28 20,000 random situations with random game logs: hard rules, spots, same inputs same result (16947 calls; finishers decided 2013, starters 840; door spots 937, setup spots 559)
+     28 REPORT 16947 calls: draw among finishers 2013, among starters 840; door spots 942, setup spots 560
+ok   28 20,000 random situations with random game logs: hard rules, spots, same inputs same result (16947 calls; finishers decided 2013, starters 840; door spots 942, setup spots 560)
 ok   29 no setup starts at 2-0, 2-1, 3-0, 3-1, with pitch-around in force, or in a decided game (fixed cases plus 1611 random situations at those counts / pitch-around / decided)
 ok   30 validity: payoff available and working, setup pitch locatable (off today, shaken now, the 3-in-2-innings + thrown-badly rule (and its exceptions), strike grade 4 / 5.5 / blank)
 ok   31 contrast: speed or movement (SI -> CH firm and FC big -> CB power fail; FB rides -> CH firm, FB -> CB, FC -> SL pass)
@@ -64,17 +64,17 @@ ok   33 a setup already finished against this hitter does not narrow the draw ag
 ok   34 20,000 random situations (innings, shake-offs, grades, shapes, aims): hard rules, same inputs same result (16884 calls; finishers decided 307, starters 957)
 ok   35 back to the pitch he missed beats starting a setup (0-1, whiffed at a slider earlier) (120 draws: the slider every time, labelled "Back to the pitch he missed earlier.")
 ok   36 a call that finishes an unused setup beats one that goes back to the missed pitch (120 draws, every one a finishing call)
-ok   37 a fastball strike with untagged pitches and no door: no setup spot, it starts neither setup 1 nor 2, and the label names neither (rev 17) (185 calls: no setup spot, no start of setup 1 or 2, no "fastball in" or "fastball up" label)
-     38 REPORT 16905 calls: draw among finishers 317, missed pitch 5800, starters 989, all 9799; spot sources null 8586, coach 3042, door 904, pro data 4106, setup 267
+ok   37 a fastball strike with untagged pitches and no door: no setup spot, it starts neither setup 1 nor 2, and the label names neither (rev 17) (148 calls: no setup spot, no start of setup 1 or 2, no "fastball in" or "fastball up" label)
+     38 REPORT 16905 calls: draw among finishers 317, missed pitch 5800, starters 989, all 9799; spot sources null 8587, coach 3042, door 901, pro data 4110, setup 265
 ok   38 20,000 random situations: hard rules, the group order, same inputs same result (16905 calls; finishes 317, missed 5800, starts 989, all 9799)
-ok   39 a call starts a setup only if its own aim fits (fixed cases) (13 fixed starts; picked fastball strikes: 565 untagged (no spot, no "fastball in / up" label), 81 riding (spot up, starts 1), 56 running (spot in, starts 2))
-     40 REPORT 16996 calls. Close calls that start each setup: S1 661, S2 333, S3 1597, S4 349, S7 241, S9 278. Picked calls that start each setup: S1 197, S2 164, S3 683, S4 173, S7 173, S9 130
-ok   40 20,000 random situations: a call that starts setup 1, 2 or 7 is aimed there (16996 picked calls and 9331 other close calls checked; picked calls start S1 197, S2 164, S3 683, S4 173, S7 173, S9 130)
-     41 REPORT 16960 calls, 7674 with a label (door 993, finishes 329, missed pitch 5573, starts 779). The setup 4 start sentence ("second off-speed in a row") shows on 101 calls; on 15 of them the two pitches before the call (this at-bat, this pitcher) were already off-speed
-ok   41 the label is one sentence: door, else finishes, else the missed pitch, else starts (16960 calls, 7674 labels, each one fixed sentence (door 993, finishes 329, missed 5573, starts 779); setup 4 start sentence 101, of them third off-speed in a row 15; 7 fixed cases)
+ok   39 a call starts a setup only if its own aim fits (fixed cases) (13 fixed starts; picked fastball strikes: 456 untagged (no spot, no "fastball in / up" label), 81 riding (spot up, starts 1), 47 running (spot in, starts 2))
+     40 REPORT 16996 calls. Close calls that start each setup: S1 661, S2 333, S3 1597, S4 349, S7 241, S9 278. Picked calls that start each setup: S1 193, S2 160, S3 667, S4 170, S7 173, S9 124
+ok   40 20,000 random situations: a call that starts setup 1, 2 or 7 is aimed there (16996 picked calls and 9322 other close calls checked; picked calls start S1 193, S2 160, S3 667, S4 170, S7 173, S9 124)
+     41 REPORT 16960 calls, 7642 with a label (door 982, finishes 329, missed pitch 5573, starts 758). The setup 4 start sentence ("second off-speed in a row") shows on 100 calls; on 15 of them the two pitches before the call (this at-bat, this pitcher) were already off-speed
+ok   41 the label is one sentence: door, else finishes, else the missed pitch, else starts (16960 calls, 7642 labels, each one fixed sentence (door 982, finishes 329, missed 5573, starts 758); setup 4 start sentence 100, of them third off-speed in a row 15; 7 fixed cases)
 ok   42 the missed-pitch brake: the group holds only while his latest swing at that pitch type was a miss (slider close in 18 of 18 control situations (missed every time); foul or in play after the whiff: out of the group; taken pitches and a second whiff: in; by HS kind across pitchers; piece 4 unchanged)
 ok   43 no starting weight: a finished setup with ratio 1 and no in-play change leaves the value where it was (replaces 25a) (value equal with and without the finished setup (normal and decided game); explain has no start_runs / start_value; a bundle without setup_start_runs loads)
-ok   44 the engine reads none of the cut fields (starting weight, location terms, pro spot table) (4000 situations: same result without the cut fields; a spot table that always passes changes no spot; "pro data" only on 940 chase calls)
+ok   44 the engine reads none of the cut fields (starting weight, location terms, pro spot table) (4000 situations: same result without the cut fields; a spot table that always passes changes no spot; "pro data" only on 938 chase calls)
 ok   45 the reason line says "finishes a setup" and "starts a setup" (fixed cases read "Of the close calls, this one finishes a setup." and "Of the close calls, this one starts a setup."; 4000 reason lines clean (29 say finishes, 36 say starts))
 ok   46 piece 6 applies on the next pitch after a fastball swing-and-miss or foul, same at-bat (24 cases (FB / SI / FC before; whiff / foul; p1 / p2; alone / after a ball and a called strike): x6 = 1 on SL, CB, CH and 0 on FB, SI, FC; hand formula within 1e-15; late_fastball true)
 ok   47 piece 6 applies at no other time (10 cases: empty log; fastball called; fastball ball; fastball in play; slider whiff; curveball foul; changeup whiff; two pitches later; the next at-bat; another hitter)
@@ -84,10 +84,10 @@ ok   49 piece 6's size is the bundle's number, and only the bundle's (shift on t
 ok   50 piece 6 adds no words, and the late-on-the-fastball tap still moves nothing (24 cases with the piece on: no words about it; tap on against off in 201 situations: only the tap's note differs)
      51 REPORT 16905 situations: the trigger held in 695; in 17 of those the call (pitch or intent) differs between the real bundle and p6_whiff = 0
 ok   51 with p6_whiff = 0, piece 6 is gone (16905 situations, 59535 arsenal pitches: two-piece formula within 1e-15 at p6_whiff = 0; no trigger -> same result)
-FAIL 62 B4: a fastball chase-up is never called over a better close call that starts nothing, just to start a setup: 1 fastball chase-up calls with a better close call that starts nothing left out: FB+CH 0-0 k 54: left out Changeup|strike (group starts)
-ok   63 when the best close call starts an open setup, the pool is exactly the starters; a tie goes to the starter (686 random group-3 results with a starter on top: pool = the starters (3386 draws replayed); 61 tied cases (e.g. 0-0, 0 out, inning 1; 0-0, 0 out, inning 3): the tie went to the starter in 100 seeds each)
-     64 REPORT 16902 calls: group 3 decided 1001, of them the pool keeps a better call that starts nothing 312
-ok   64 20,000 random situations: the pool is section 2's rule, recomputed; better calls stay; hard rules; same inputs same result (16902 calls; group 3 1001, pool keeps a better non-starter 312; 10010 draws replayed from the recomputed pool)
-ok   65 groups 1 and 2, and a pool with no better non-starter, are START's engine exactly (same as START's engine (code_version taken out): finishes 502, missed 11760, all 19503, starts with no better non-starter 1448; group 3 keeping a better non-starter 594 (of them 594 differ: call or reason line))
-ok   66 the reason line names the better calls; the label is the one the old rules give for the call (new sentence 142; pool keeps a non-starter but no call left out (no group sentence) 131; old sentences kept: several 90, one 130; labels checked 273 (of them the call starts nothing open 183))
-1 FAILED
+ok   62 B4: a fastball chase-up is never called over a better close call that starts nothing, just to start a setup (fixed cases: FB+SL 91, FB+CB 102 (the Fastball strike in the pool every time; 200 seeds replayed on 3 of each); grid sample 2880 calls, 16 fastball chase-ups, none with a better non-starter left out)
+ok   63 the pool is the starters plus the calls that start nothing and are better than the worst starter; a tie goes to the starter (960 random group-3 results (pool = the starters only 613, with a better call that starts nothing 347; 3660 draws replayed); 36 tied cases (e.g. 0-0, 0 out, inning 1; 0-0, 0 out, inning 3): the tie went to the starter in 100 seeds each)
+     64 REPORT 16902 calls: group 3 decided 1001, of them the pool keeps a better call that starts nothing 401
+ok   64 20,000 random situations: the pool is the rule (option B), recomputed; better calls stay; hard rules; same inputs same result (16902 calls; group 3 1001, pool keeps a better non-starter 401; 10010 draws replayed from the recomputed pool)
+ok   65 groups 1 and 2, and a pool with no better non-starter, are START's engine exactly (same as START's engine (code_version taken out): finishes 502, missed 11760, all 19503, starts with no better non-starter 1292; group 3 keeping a better non-starter 750 (of them 750 differ: call or reason line))
+ok   66 the reason line names the better calls; the label is the one the old rules give for the call (new sentence 142; pool keeps a non-starter but no call left out (no group sentence) 195; old sentences kept: several 26, one 130; labels checked 337 (of them the call starts nothing open 211))
+ALL TESTS PASSED
