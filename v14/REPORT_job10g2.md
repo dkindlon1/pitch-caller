@@ -1,4 +1,4 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 14.
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 16.
 
 # V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, under one reading of ruling 3
 
@@ -22,8 +22,8 @@ Example: he swings through a sinker. Today a four-seam counts as "the pitch he m
 
 | Choice | After he swings through a sinker, the four-seam... | What it needs |
 |---|---|---|
-| (a) | no longer counts in the near-tie rule, but still gets the whiff bump | nothing new |
-| (a2) | counts in neither; the sinker keeps both, at today's size | nothing new |
+| (a) | no longer counts in the near-tie rule, but still gets the whiff bump | your word; nothing new measured |
+| (a2) | counts in neither; the sinker keeps both, at their current size | your word; nothing new measured |
 | (b) | as (a2), with each fastball's bump measured on pro (Statcast) data; likely ends up close to (a2) if pulled toward the HS size (which way to pull is your call too) | your OK to use pro data for this |
 | (c) | as today: all three count as one pitch in both places | your word, since ruling 3 asked for the split |
 
@@ -35,7 +35,7 @@ How often it matters:
 - In real games it can happen only when a hitter has swung at one kind of fastball and the pitcher now throws another
   kind (for example a sinker pitcher, then a four-seam reliever). The loop has not measured how often that is.
 
-Where ruling 3 came from: it answered the loop's flagged item 22 from round 2 (`v14/loop/SUMMARY.md`, round 2 summary), which was only about the near-tie rule: "a foul on a sinker would not release the brake for a four-seam call". Item 8, which you did not overrule, keeps the whiff bump outside the near-tie rule. Both point to the near-tie rule alone, which is (a); (a2) goes beyond the item.
+Where ruling 3 may have come from (the loop's guess; the ruling names no item): its wording ("the brake", "the same fastball") matches the loop's flagged item 22 in the round 2 summary (`v14/loop/SUMMARY.md`), which was only about the near-tie rule: "a foul on a sinker would not release the brake for a four-seam call". Job B's reading 8 (`v14/loop/DECISIONS_NEEDED.md`, Round 2, Job B readings), which you did not overrule, keeps the whiff bump outside the near-tie rule. The ruling's sentence "re-measure the effect under the split" is what could also reach the whiff bump; how far it reaches is your call.
 
 Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
 cutter, stop". The loop read it as "if either can't": the HS data can't, so it stopped. Read as "if neither can", the
@@ -205,7 +205,11 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
   line's; it is the "missed before" detail): fixed. Also: the near-tie rule named as the brake; its order after setup
   finishers; the question no longer reopens ruling 3; (c) needs Drew's word; the piece 6 reading named in section 0.
 - After reviews 13 and 14 (fresh, at `733532ac`; review 13 clean; review 14 one blocker: the top note said "reviews 1
-  to 8"): fixed. Also: section 0 says ruling 3 answered round 2's item 22 (the near-tie rule only) and that item 8 keeps
-  the whiff bump outside it; row (b) shortened; other HS text fields named as searched by reviewers; HS-measured setups
+  to 8"): fixed. Also: section 0 names round 2's item 22 and job B's reading 8 (first written as "item 8" and as fact;
+  corrected after reviews 15 and 16); row (b) shortened; other HS text fields named as searched by reviewers; HS-measured setups
   named in the bundle item.
+- After reviews 15 and 16 (fresh, at `ea8bd3bc`; both found the paragraph on where ruling 3 came from wrong): "item 8"
+  pointed at an unrelated summary item (the point is job B's reading 8 in DECISIONS_NEEDED); "it answered item 22" was
+  a guess stated as fact; "which is (a); (a2) goes beyond the item" leaned outside the recommendation. All fixed. Also
+  the table's "what it needs" now says (a) and (a2) need Drew's word too.
 
