@@ -1,4 +1,4 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 22.
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 24.
 
 # V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, under one reading of ruling 3
 
@@ -35,14 +35,16 @@ How often it matters:
 - In real games it can happen only when a hitter has swung at one kind of fastball and the pitcher now throws another
   kind (for example a sinker pitcher, then a four-seam reliever). The loop has not measured how often that is.
 
-**What the HS data says on carry-over, which runs partly against ruling 3's idea.** Job 1 also measured "he swung
-through a *different* pitch type earlier today": it still raises his whiff chance, by about +0.7 to +0.8 points
-(`v14/REPORT_job1.md:64`, dummy 4; built at `v14/job1/run.py:95`), about a third of the same-type bump (+2.4). That
-compares different HS kinds (for example a curveball miss, then a fastball), not one fastball kind with another, so it
-can't settle the question. But it is the closest HS evidence: in HS games a miss on one pitch partly carries over to
-another. Under (a2), and under (a) for the near-tie rule, a sinker miss gives the four-seam nothing; that zero is not
-measured, it follows from ruling 3's words. Also, the +2.4 was measured with the three fastballs counted as one, so it
-already includes cases like a four-seam after a sinker miss.
+**What the HS data says on carry-over (it points both ways on ruling 3's idea).** Job 1 also measured, on its own, "he
+swung through a *different* pitch type earlier today": about +0.7 to +0.8 points of whiff chance (`v14/REPORT_job1.md:65`,
+dummy 4, fitted alone; built at `v14/job1/run.py:95`), against +2.5 for the same type fitted alone (`:43`). Job 1's own
+reading (`:68-71`): a hitter who is missing today misses a bit more on other pitches, but the same-type piece is roughly
+four to ten times stronger, so most of the signal is tied to the specific pitch type. The first half runs partly
+against ruling 3's idea, the second half partly supports it. It compares different HS kinds (for example a curveball
+miss, then a fastball), not one fastball kind with another, so it can't settle the question. Today the app already
+gives zero bump for a miss on a different HS kind; under (a2), and under (a) for the near-tie rule, a sinker miss would
+give the four-seam zero the same way. That zero is not measured; it follows from ruling 3's words. The +2.4 was
+measured with the three fastballs counted as one, so it would include any cases of a four-seam after a sinker miss.
 
 Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
 cutter, stop". The loop read it as "if either can't": the HS data can't, so it stopped. Read as "if neither can", the
@@ -251,4 +253,8 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
   on carry-over, which runs partly against ruling 3's idea (hard limits: show Drew, never settle quietly). Added to
   section 0 and to the recommendation. Also: the ruling quote and candidate sources moved below the recommendation as
   background; reading 8 at :319-320; item 22 at SUMMARY.md:100-102.
+- After reviews 23 and 24 (fresh, at `78f6aff9`; both one blocker, the same: the dummy 4 row is at
+  `v14/REPORT_job1.md:65`, not :64): fixed. The carry-over paragraph now gives job 1's own reading (most of the signal is
+  tied to the same type, which partly supports ruling 3), says dummy 4 was fitted alone and compares it with piece 4
+  fitted alone, and says the app already gives zero across HS kinds; "carries over" no longer stated as fact.
 
