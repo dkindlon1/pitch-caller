@@ -1,0 +1,181 @@
+flip 1 under OLD, row 34 (Setup 1 bonus: riding fastball up, then 12-6 curve or split), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 1 under OLD, row 39 (Setup 7: two strikes, fastball high in the zone, then above it), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+flip 1 under OLD, row 40 (Setup 9: first-pitch curveball taken for a strike), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+  close list after:  Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+flip 1 under OLD, row 42 (Back door: slider to a lefty), call Slider, strike, spot away (door):
+  close list before: Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+  close list after:  Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+flip 1 under NEW, row 27 (Curveball off today), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 1,3 3.8%; Changeup strike 6.2%
+  close list after:  Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 3 3.8%; Changeup strike 6.2%
+flip 1 under NEW, row 34 (Setup 1 bonus: riding fastball up, then 12-6 curve or split), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 1 under NEW, row 39 (Setup 7: two strikes, fastball high in the zone, then above it), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+flip 1 under NEW, row 40 (Setup 9: first-pitch curveball taken for a strike), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+  close list after:  Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+flip 1 under NEW, row 42 (Back door: slider to a lefty), call Slider, strike, spot away (door):
+  close list before: Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+  close list after:  Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+flip 1b under OLD, row 34 (Setup 1 bonus: riding fastball up, then 12-6 curve or split), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 1b under OLD, row 39 (Setup 7: two strikes, fastball high in the zone, then above it), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+flip 1b under OLD, row 40 (Setup 9: first-pitch curveball taken for a strike), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+  close list after:  Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+flip 1b under OLD, row 42 (Back door: slider to a lefty), call Slider, strike, spot away (door):
+  close list before: Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+  close list after:  Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+flip 1b under NEW, row 27 (Curveball off today), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 1,3 3.8%; Changeup strike 6.2%
+  close list after:  Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 3 3.8%; Changeup strike 6.2%
+flip 1b under NEW, row 34 (Setup 1 bonus: riding fastball up, then 12-6 curve or split), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 1b under NEW, row 39 (Setup 7: two strikes, fastball high in the zone, then above it), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+flip 1b under NEW, row 40 (Setup 9: first-pitch curveball taken for a strike), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+  close list after:  Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+flip 1b under NEW, row 42 (Back door: slider to a lefty), call Slider, strike, spot away (door):
+  close list before: Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+  close list after:  Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+flip 2 under OLD, row 1 (First pitch to a new hitter), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under OLD, row 11 (Runner on third, nobody out), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)
+  close list after:  Fastball strike 58.5%; Curveball strike 41.5%
+flip 2 under OLD, row 15 (Hitter who missed a slider earlier), call Fastball, strike, no spot:
+  close list before: Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+  close list after:  Fastball strike ✔fin s9_base 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+flip 2 under OLD, row 17 (A two-pitch pitcher), call Fastball, strike, no spot:
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under OLD, row 18 (Every grade blank), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 96.2%; Curveball strike ▶start 9 3.8%; Changeup strike (not drawn: outside the pool)
+  close list after:  Fastball strike 88.7%; Curveball strike 3.5%; Changeup strike 7.8%
+flip 2 under OLD, row 27 (Curveball off today), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 100.0%; Changeup strike (not drawn: outside the pool)
+  close list after:  Fastball strike (not drawn: outside the pool); Fastball chase up ▶start 1,3 100.0%; Changeup strike (not drawn: outside the pool)
+flip 2 under OLD, row 29 (Switch hitter at 1-1), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under OLD, row 30 (Coach tap: late on the fastball), call Fastball, strike, no spot:
+  close list before: Fastball strike ▶start 3 58.9%; Curveball strike 41.1%
+  close list after:  Fastball strike 58.9%; Curveball strike 41.1%
+flip 2 under OLD, row 33 (Setup 1: fastball up, then off-speed), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 2 under OLD, row 35 (Setup 2: fastball in, then off-speed away), call Slider, strike, spot away (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 100.0%
+  close list after:  Fastball strike (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 100.0%
+flip 2 under OLD, row 37 (Setup 3: fastball, then changeup), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under OLD, row 38 (Setup 4: two off-speed, then the fastball), call Fastball, strike, no spot:
+  close list before: Fastball strike ✔fin s4_base ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)
+  close list after:  Fastball strike ✔fin s4_base 100.0%; Curveball strike (not drawn: outside the pool)
+flip 2 under OLD, row 39 (Setup 7: two strikes, fastball high in the zone, then above it), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+  close list after:  Fastball strike (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+flip 2 under OLD, row 40 (Setup 9: first-pitch curveball taken for a strike), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+  close list after:  Fastball strike ✔fin s9_base 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+flip 2 under NEW, row 1 (First pitch to a new hitter), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under NEW, row 11 (Runner on third, nobody out), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)
+  close list after:  Fastball strike 58.5%; Curveball strike 41.5%
+flip 2 under NEW, row 15 (Hitter who missed a slider earlier), call Fastball, strike, no spot:
+  close list before: Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+  close list after:  Fastball strike ✔fin s9_base 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+flip 2 under NEW, row 17 (A two-pitch pitcher), call Fastball, strike, no spot:
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under NEW, row 18 (Every grade blank), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 88.7%; Curveball strike ▶start 9 3.5%; Changeup strike 7.8%
+  close list after:  Fastball strike 88.7%; Curveball strike 3.5%; Changeup strike 7.8%
+flip 2 under NEW, row 27 (Curveball off today), call Fastball, strike, no spot:
+  close list before: Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 1,3 3.8%; Changeup strike 6.2%
+  close list after:  Fastball strike 90.0%; Fastball chase up ▶start 1,3 3.8%; Changeup strike 6.2%
+flip 2 under NEW, row 29 (Switch hitter at 1-1), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under NEW, row 30 (Coach tap: late on the fastball), call Fastball, strike, no spot:
+  close list before: Fastball strike ▶start 3 58.9%; Curveball strike 41.1%
+  close list after:  Fastball strike 58.9%; Curveball strike 41.1%
+flip 2 under NEW, row 33 (Setup 1: fastball up, then off-speed), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 2 under NEW, row 35 (Setup 2: fastball in, then off-speed away), call Slider, strike, spot away (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 100.0%
+  close list after:  Fastball strike (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 100.0%
+flip 2 under NEW, row 37 (Setup 3: fastball, then changeup), call Fastball, strike, no spot:
+  group: starts -> all
+  close list before: Fastball strike ▶start 3 100.0%
+  close list after:  Fastball strike 100.0%
+flip 2 under NEW, row 38 (Setup 4: two off-speed, then the fastball), call Fastball, strike, no spot:
+  close list before: Fastball strike ✔fin s4_base ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)
+  close list after:  Fastball strike ✔fin s4_base 100.0%; Curveball strike (not drawn: outside the pool)
+flip 2 under NEW, row 39 (Setup 7: two strikes, fastball high in the zone, then above it), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+  close list after:  Fastball strike (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%
+flip 2 under NEW, row 40 (Setup 9: first-pitch curveball taken for a strike), call Fastball, chase up, spot chase up (pro data):
+  close list before: Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+  close list after:  Fastball strike ✔fin s9_base 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%
+flip 3 under OLD, row 36 (Setup 2 bonus: hard cutter in to a lefty, then fading changeup), call Cutter, strike, spot away (door):
+  close list before: Cutter strike ▶start 3 100.0%
+  close list after:  Cutter strike ▶start 2,3 100.0%
+flip 3 under OLD, row 41 (Front door: sinker to a lefty), call Sinker, strike, spot in (door):
+  close list before: Sinker strike ✔fin s4_base ▶start 2,3 100.0%; Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool)
+  close list after:  Sinker strike ✔fin s4_base ▶start 3 100.0%; Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool)
+flip 3 under NEW, row 36 (Setup 2 bonus: hard cutter in to a lefty, then fading changeup), call Cutter, strike, spot away (door):
+  close list before: Cutter strike ▶start 3 100.0%
+  close list after:  Cutter strike ▶start 2,3 100.0%
+flip 3 under NEW, row 41 (Front door: sinker to a lefty), call Sinker, strike, spot in (door):
+  close list before: Sinker strike ✔fin s4_base ▶start 2,3 100.0%; Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool)
+  close list after:  Sinker strike ✔fin s4_base ▶start 3 100.0%; Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool)
+flip 4 under OLD, row 34 (Setup 1 bonus: riding fastball up, then 12-6 curve or split), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 4 under OLD, row 42 (Back door: slider to a lefty), call Slider, strike, spot away (door):
+  close list before: Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+flip 4 under NEW, row 34 (Setup 1 bonus: riding fastball up, then 12-6 curve or split), call Curveball, strike, spot down (setup):
+  close list before: Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%
+flip 4 under NEW, row 42 (Back door: slider to a lefty), call Slider, strike, spot away (door):
+  close list before: Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+  close list after:  Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%
+flip 7 under OLD, row 15 (Hitter who missed a slider earlier), call Fastball, strike, no spot:
+  close list before: Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+  close list after:  Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike (not drawn: outside the pool); Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+flip 7 under NEW, row 15 (Hitter who missed a slider earlier), call Fastball, strike, no spot:
+  close list before: Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+  close list after:  Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike (not drawn: outside the pool); Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%
+56 flip x engine x row cases with the same call and a different group or draw chances
