@@ -1,4 +1,4 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 16.
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 18.
 
 # V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, under one reading of ruling 3
 
@@ -8,15 +8,15 @@ Nothing was built: no engine, bundle, contract formula or test changed.
 
 **The question:** the high school data calls every fastball just "Fastball", so it can't measure four-seam, cutter and
 sinker separately. Today the app treats all three as one pitch when it asks "has he missed this same pitch?". Your
-ruling 3 said to treat them as three; the loop stopped because it can't measure each one's size. How should the split
-be built: which of the choices below?
+ruling 3 said to treat them as three; the loop stopped because it can't measure each one's size. Which of the choices
+below do you want?
 
 Two places in the app ask "has he missed this same pitch?":
 - **the near-tie rule** (what your ruling calls the brake): when several calls are too close to tell apart, and his latest swing at a pitch was a miss,
   the app draws among the calls that go back to that pitch (after any close call that finishes a setup, which comes
   first);
-- **the whiff bump:** a pitch he has swung through earlier in the game gets a small bump in his chance of swinging
-  through it again (one size, measured on HS data).
+- **the whiff bump:** a pitch he has swung through earlier in the game gets a bump in his chance of swinging
+  through it again (one size, measured on HS data: about +2.5 points of whiff chance, `v14/REPORT_job1.md`).
 
 Example: he swings through a sinker. Today a four-seam counts as "the pitch he missed" in both places.
 
@@ -35,7 +35,18 @@ How often it matters:
 - In real games it can happen only when a hitter has swung at one kind of fastball and the pitcher now throws another
   kind (for example a sinker pitcher, then a four-seam reliever). The loop has not measured how often that is.
 
-Where ruling 3 may have come from (the loop's guess; the ruling names no item): its wording ("the brake", "the same fastball") matches the loop's flagged item 22 in the round 2 summary (`v14/loop/SUMMARY.md`), which was only about the near-tie rule: "a foul on a sinker would not release the brake for a four-seam call". Job B's reading 8 (`v14/loop/DECISIONS_NEEDED.md`, Round 2, Job B readings), which you did not overrule, keeps the whiff bump outside the near-tie rule. The ruling's sentence "re-measure the effect under the split" is what could also reach the whiff bump; how far it reaches is your call.
+Your ruling 3, in full (`v14/loop/RULINGS.md`; its three-line list written on one line here): "Late on the fastball: the brake must treat these as three separate
+pitches: four-seam; cutter; two-seam and sinker, which count as one pitch. Being late on one of these doesn't count as
+being late on another. Wherever the brake asks "was it the same fastball?", use this split. Re-measure the effect under
+the split. If one pitch has too little data, pull it toward the pooled value with the engine's existing method; don't
+add a cutoff or a floor. If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't merge
+them." It names the brake (the near-tie rule). "Being late on one of these doesn't count as being late on another"
+and "re-measure the effect" are not limited to the brake in their words; how far they reach (the whiff bump, the
+late-on-the-fastball piece) is your call. The ruling names no earlier item. Two earlier items are close to it: the
+loop's flagged item 22 in the round 2 summary (`v14/loop/SUMMARY.md`: the brake's "pitch type" is the HS kind, "a foul
+on a sinker would not release the brake for a four-seam call"), and job E's reading ""Fastball" is FB, SI and FC"
+(`v14/loop/DECISIONS_NEEDED.md`, Round 2, Job E), job E being the late-on-the-fastball piece. Job B's reading 8 (same
+file, Job B readings), which you did not overrule, keeps the whiff bump outside the brake.
 
 Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
 cutter, stop". The loop read it as "if either can't": the HS data can't, so it stopped. Read as "if neither can", the
@@ -47,8 +58,9 @@ fallback ("pull it toward the pooled value") gives depends on what "the effect" 
 - the whiff bump, measured anew on pro (Statcast) data, which the bundle does not hold for this: (b).
 
 Ruling 3 is headed "Late on the fastball", the project's name for a different piece (the off-speed whiff chance right
-after a fastball swing-and-miss or foul, ruling 4). That piece never asks "the same fastball?", so the split doesn't
-touch it; if you meant it, re-measuring it by fastball kind would also need pro data.
+after a fastball swing-and-miss or foul, ruling 4). As built, that piece never asks "the same fastball?" (any
+fastball triggers it), so the split as built doesn't touch it. If you meant it: with HS data only, the fallback pulls
+each fastball to the one shared size, which leaves it as today; measuring it by fastball kind would need pro data.
 
 **Recommendation (the loop manager's own, not a ruling): (a2).** It splits the three fastballs in both places that
 ask "has he missed this same pitch?", where ruling 3 names only the near-tie rule; the loop manager reads "re-measure
@@ -212,4 +224,9 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
   pointed at an unrelated summary item (the point is job B's reading 8 in DECISIONS_NEEDED); "it answered item 22" was
   a guess stated as fact; "which is (a); (a2) goes beyond the item" leaned outside the recommendation. All fixed. Also
   the table's "what it needs" now says (a) and (a2) need Drew's word too.
+- After reviews 17 and 18 (fresh, at `f045a9e9`; review 17 clean; review 18 one blocker): the paragraph on where ruling 3
+  came from said its wording "the same fastball" matches item 22 (it doesn't), named only item 22 (job E's reading
+  ""Fastball" is FB, SI and FC" is a second candidate), and left out the ruling's sentence "being late on one of these
+  doesn't count as being late on another". Replaced by the ruling in full and both candidates, neutrally. Also the whiff
+  bump's size (+2.5 points, job 1) given; piece 6 "as built"; the question fits all four choices.
 
