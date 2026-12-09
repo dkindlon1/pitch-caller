@@ -1,10 +1,10 @@
-> Note from the loop manager: the builder's tool refused to write this file, so the builder returned its full text and the loop manager saved it here verbatim. After reviews 1 and 2 the loop manager corrected the report text (marked "[corrected after review]" and listed in the last section). No script, output or number changed.
+> Note from the loop manager: the builder's tool refused to write this file, so the builder returned its full text and the loop manager saved it here verbatim. After reviews 1 to 6 the loop manager corrected the report text (marked "[corrected after review]" and listed in the last section) and added one script with its output (`readthrough_draw.js`, `readthrough_draw.txt`, after review 4). No other script, output or number changed.
 
 # V1.4 job 10d, finish (round 3, job B): job 10d under ruling 1, and its nine readings re-checked
 
 Branch `feat/v14-partner`. START = `9aa6c0d88ead0040d9bbb862122aa16888deef1c` (job C2's last commit). OLD = `677976a7`'s engine (revision 18, sha256 1f8d8e41...). NEW = START's engine (revision 19, sha256 af5657a4...). Same bundle (own hash 74ae6669...). This job changed no engine, bundle, contract or test. Pass rules are in `v14/job10d_finish/PASS_RULES.md`, committed in `bae2928b` with the flips (`v14/job10d_finish/flips.js`) before any measurement.
 
-Commits: `bae2928b`, `91a8f98c`, `24b9dda7`, `22769c29`, `0d2d1d48`.
+Commits: `bae2928b`, `91a8f98c`, `24b9dda7`, `22769c29`, `0d2d1d48` (builder); report saved `e4d2f327`; loop manager's corrections `135d3cd8`, `280e5416` and the commit that adds this line.
 
 ## Answer
 
@@ -16,7 +16,7 @@ Commits: `bae2928b`, `91a8f98c`, `24b9dda7`, `22769c29`, `0d2d1d48`.
 - B4 on NEW reproduces job 10i's grid: whole-pool chase-ups go from 1,005 to 0, and 0 chase-ups are called with a better non-starter left out.
 
 **The nine readings.** By the rule fixed in the pass-rules file:
-- Seven readings **changed under ruling 1**: 1, 2, 3, 4, 7, 8 and 9. [corrected after review] Reading 9 counts through flip 9b. The line reading 9 names ("engine :802" when the reading was written, `setup_applies` at `:815` today) is flipped only by 9b. The main flip 9 edits `aim_fits` (`:909`), a line that can never act, because `could_start` (`:896`) offers setup 7 only to strike calls. So "9 did not change" was a result of a flip that tests nothing.
+- Seven readings **changed under ruling 1**: 1, 2, 3, 4, 7, 8 and 9. [corrected after review] Reading 9 counts through flip 9b. Reading 9 as worded (setup 7's start aim test) changes no call; the wider 9b, which also flips the older pitch-before test that job 10d copied, does. The line reading 9 names ("engine :802" when the reading was written, `setup_applies` at `:815` today) is flipped only by 9b. The main flip 9 edits `aim_fits` (`:909`), a line that can never act, because `could_start` (`:896`) offers setup 7 only to strike calls. So "9 did not change" was a result of a flip that tests nothing.
 - Two did not change: 5 and 6. [corrected after review] For these two, "did not change" means "can't be seen here", not "ruling 1 leaves them alone". In the games no pitcher has two fastball kinds and every hitter faces one pitcher, so flips 5 and 6 never act there; the same holds in the 42 read-through states (review 3 checked). In the 3-0 / 3-1 stream they do act, but no setup starts at 3-0 or 3-1, so ruling 1 (which only changes the pool of calls that start a setup) can't act there. No measurement in this job could show these two changing under ruling 1. Readings 7 and 8, the same kind of brake reading, did change, through group 3.
 
 Only one read-through row changes its call anywhere. Under OLD, flipping reading 1 changes row 27's call. Under NEW it doesn't, because job 10i already made row 27 "Fastball, strike". [corrected after review] Some flips change other fields on rows Drew was shown, with the same call; most visibly flip 2 changes the draw chances on rows 11 and 18 (see "Same call, other fields").
@@ -33,7 +33,7 @@ A call "changes" when E+f's pitch or intent differs from E's on the same state a
 | # | Reading (as built) | Flip | Read-through rows, OLD / NEW | Plain share, OLD / NEW | Real share, OLD / NEW | 3-0, 3-1, OLD / NEW | Changed under ruling 1 |
 |---|---|---|---|---|---|---|---|
 | 1 | A chase-up fastball counts as "up" for setup 1 | Only zone spots count as "up" (`areas_of`) | 27 / none | 0.88% / 0.33% | 3.15% / 1.90% | 0, 0 / 0, 0 | **yes** (rows and games) |
-| 2 | Setups 3, 4, 9 have no area, so a fastball with no spot still starts setup 3 | A strike call with no spot starts none of 3, 4, 9 (this also stops no-spot off-speed strikes from starting 4 and 9, wider than the reading's example) | none / none (draw chances change on rows 11, 18) | 4.35% / 2.35% | 6.03% / 2.03% | 0, 0 / 0, 0 | **yes** (games) |
+| 2 | Setups 3, 4, 9 have no area, so a fastball with no spot still starts setup 3 | A strike call with no spot starts none of 3, 4, 9 (this also stops no-spot off-speed strikes from starting 4 and 9, wider than the reading's example) | none / none (draw chances change on row 11, and on row 18 under OLD only) | 4.35% / 2.35% | 6.03% / 2.03% | 0, 0 / 0, 0 | **yes** (games) |
 | 3 | A coach spot or a door counts as the call's own aim | The aim test ignores coach spots and doors (the games use no coach choices, so only the door half shows there; one read-through row has a coach spot, row 26, spot down-away; Drew's example, a coach spot "up", is not tested) | none / none | 0.12% / 0.06% | 0.09% / 0.03% | 0, 0 / 0, 0 | **yes** (games) |
 | 4 | The starting spot (4.3 step 3) is worked out before the aim test | The aim test uses the spot without step 3 | none / none | 0.16% / 0.08% | 0.18% / 0.07% | 0, 0 / 0, 0 | **yes** (games) |
 | 5 | Brake "pitch type" = HS kind (FB, SI, FC one kind) | The app's kind, in the brake only | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 104, 78 / 104, 78 | no (can't be seen here) [corrected after review] |
@@ -82,6 +82,7 @@ There is one: row 27, and only under OLD. Flips 1 and 1b give the same row.
 | Group | starts | all |
 | Reason line | "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one starts a setup." | "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one." |
 | Label | "Good setup pitch: fastball up sets up the off-speed pitch low." | "Good setup pitch: sets up the changeup next (he's seen this one)." |
+| Draw chances [added after review] | Fastball chase up 100% | Fastball strike 90.0%, Fastball chase up 3.8%, Changeup 6.2% (as job 10i's row 27; the chase-up's start marks go from 1,3 to 3; checked by review 6, not in `readthrough.json`) |
 
 Under NEW, row 27 is already "Fastball, strike, no spot" (job 10i), and NEW+1 and NEW+1b keep it.
 
@@ -263,11 +264,12 @@ Each flip's exact edit is a loop choice. Every flip is measured in memory only a
 New, all in `v14/job10d_finish/`:
 - `PASS_RULES.md`.
 - Scripts: `flips.js`, `flipcheck.js`, `readthrough.js`, `threeball.js`, `games.js`, `games_summary.js`, `b4grid_rerun.js`, `chaseup_new.js`.
+- Added by the loop manager after review 4: script `readthrough_draw.js`, output `readthrough_draw.txt`.
 - Outputs: `flipcheck.txt`, `readthrough.json`, `readthrough.txt`, `threeball.json`, `threeball.txt`, `games_summary.json`, `games_summary.txt`, `serial_vs_parallel.txt`, `b4grid.json`, `b4grid.md`, `b4grid_rerun.txt`, `chaseup_new.txt`, `hashes.txt`, `guard_after.txt`, `test_after.txt`.
 
 This report is new too. Part files and engine texts are outside the repo, under `$PITCHIQ_DATA/fits/v14/job10d_finish/`:
 - `games/parts` (108 files) and `games/serial` (4).
-- `engines/`: OLD 677976a7, 367c4b72, ccd61c9c and bundle bf8e56d9.
+- `engines/`: OLD 677976a7, 367c4b72, 9257637a, ccd61c9c and bundle bf8e56d9.
 - `flipped/`: the 22 flipped texts, with sha256 listed in `flipcheck.txt`.
 
 Nothing else changed.
@@ -290,4 +292,6 @@ Other points from the reviews, for the reader:
 - Pass rules 1 and 2 were run on `22769c29`. `0d2d1d48` and `e4d2f327` add only output files and this report; both reviewers' fresh runs on `e4d2f327` pass.
 
 After reviews 3 and 4 (fresh, at `135d3cd8`; review 3 clean, review 4 one blocker): the read-through check never compared the group or the draw chances, so "flip 2 changes labels only" was untrue; flip 2 changes the draw on rows 11 and 18 and the group on rows 1, 11, 18, 29 and 37. Added `readthrough_draw.js` / `readthrough_draw.txt` and corrected the text. Also: the table row for 9 now reads "yes through 9b"; flips 2, 3 and 6's scope sits beside their rows; flip 8's mechanism stated as in the body; 5 and 6 also can't act in the read-through. No call verdict and no number changed.
+
+After reviews 5 and 6 (fresh, at `280e5416`; review 6 clean, review 5 one blocker): the top note and "Files changed" were out of date after the script added for review 4; both fixed, with the commit list. Also: reading 9's wording in the answer; row 18's draw change is OLD only in the table; row 27's draw chances under OLD+1 added. No verdict or number changed.
 
