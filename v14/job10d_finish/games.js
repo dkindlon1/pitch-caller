@@ -15,7 +15,36 @@ const os = require('os');
 const path = require('path');
 const wt = require('worker_threads');
 const lib = require('../job10e/lib.js');
-const G = require('../job10e/games.js');
+// copied from v14/job10e/games.js (taskInfo, partName, sitP, sitR, seedOf, N_TASKS): requiring that file inside a worker
+// thread would start its own worker code (its last lines run whenever it is not the main thread)
+const blank = () => ({ contact: null, power: null, eye: null });
+const noTaps = () => ({ late_fastball: false, out_front_offspeed: false, crowds_plate: false });
+const G = {
+  N_TASKS: 18 + 90,
+  seedOf: (g, a, j) => 30000000 + 10000 * g + 100 * a + j,
+  partName: (t) => 'part_' + String(t).padStart(3, '0') + '.jsonl',
+  taskInfo(t) {
+    if (t < 18) return { world: 'P', pitcher: Math.floor(t / 2) + 1, lineup: t % 2 === 0 ? 'R' : 'L' };
+    const i = t - 18;
+    return { world: 'R', pitcher: Math.floor(i / 10) + 1, block: i % 10 };
+  },
+  sitP(pitcher, hand, a, log) {
+    const k = (a % 9) + 1;
+    return { count: { balls: 0, strikes: 0 }, outs: 0, bases: { first: false, second: false, third: false }, inning: 3, we_are_home: true,
+      score_diff: 0,
+      hitter: { id: 'slot-' + k, hand: hand, lineup_slot: k, opp_grades: blank(), history: null, taps: noTaps() },
+      on_deck: { lineup_slot: (k % 9) + 1, opp_grades: blank() },
+      pitcher: pitcher, game_log: log, shaken_off_now: [] };
+  },
+  sitR(pitcher, pa, log) {
+    return { count: { balls: 0, strikes: 0 }, outs: pa.outs,
+      bases: { first: pa.bases[0] === '1', second: pa.bases[1] === '1', third: pa.bases[2] === '1' },
+      inning: pa.inning, we_are_home: pa.home, score_diff: pa.diff,
+      hitter: { id: 'b' + pa.hitter, hand: pa.hand, lineup_slot: pa.slot, opp_grades: blank(), history: null, taps: noTaps() },
+      on_deck: pa.next_slot === null ? null : { lineup_slot: pa.next_slot, opp_grades: blank() },
+      pitcher: pitcher, game_log: log, shaken_off_now: [] };
+  },
+};
 const F = require('./flips.js');
 
 const N_P_GAMES = 100, N_SHELLS = 200, BLOCK = 20, N_AB = 27;
