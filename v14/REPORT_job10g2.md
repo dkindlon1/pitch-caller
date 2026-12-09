@@ -1,8 +1,37 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 and 2.
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 8.
 
-# V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, as ruling 3 says
+# V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, under one reading of ruling 3
 
 Nothing was built: no engine, bundle, contract formula or test changed.
+
+## 0. For Drew, in plain words
+
+**The question:** the high school data calls every fastball just "Fastball", so it can't measure four-seam, cutter and
+sinker separately. Should the app still treat them as three separate pitches when it asks "did he just miss this same
+pitch?", and if so, how big should the "he missed it before" bump be for each?
+
+Today the app treats all three as one fastball. Example: he swings through a sinker. Today, a four-seam next counts as
+"back to the pitch he missed": it gets a small bump in its whiff chance, and the app may pick it for that reason.
+
+| Choice | What the app does after he swings through a sinker | What it needs |
+|---|---|---|
+| (a) | The four-seam no longer counts as "the pitch he missed" for picking, but still gets the whiff bump | nothing new |
+| (a2) | The four-seam neither counts as "the pitch he missed" nor gets the whiff bump; the sinker keeps both, at today's size | nothing new |
+| (b) | As (a2), with each fastball's bump measured on pro data | your OK to use pro data for this |
+| (c) | As today: all three count as one fastball | nothing (keeps them merged, as today) |
+
+How often it matters: in this round's test games, never (each hitter there faces one pitcher with one fastball). In
+random test situations at 3-0 and 3-1, (a) changes 104 and 78 of 2,000 calls, and (a2) 114 and 92. Real games with
+one fastball per pitcher and one pitcher per hitter would see it rarely.
+
+Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
+cutter, stop". The loop read it as "if either can't" (the HS data can't). Read as "if neither can", the bundle can
+(from pro data), and your fallback (pull toward the pooled value) would have given (a2).
+
+**Recommendation (the loop manager's own, not a ruling): (a2).** It splits the pitches everywhere the app asks "the
+same pitch?", which is what ruling 3 asks for. It uses the size the HS data can measure (one shared size), which is
+what the engine's existing pull gives when there is no data per pitch. It adds no cutoff and uses no pro data. If you
+want each fastball's size measured, (b) is the way, but it needs pro data.
 
 ## 1. The answer
 
@@ -16,10 +45,12 @@ Nothing was built: no engine, bundle, contract formula or test changed.
   `app/engine_v14.js:420-423`). Re-measuring it under
   the split, with each fastball pulled toward the pooled value, needs HS pitches labelled by fastball type, and there
   are none. Ruling 3 is headed "Late on the fastball", the project's name for piece 6, so Drew may have meant piece 6.
-  Piece 6 never asks "the same fastball?": it fires after any fastball whiff or foul
+  Piece 6 never asks "the same fastball?": it fires when the last pitch of this at-bat was any fastball swung through
+  or fouled
   and acts on the off-speed pitch (`app/engine_v14.js:437`), and ruling 4 keeps it as measured. Re-measuring it by
-  fastball kind would also need HS fastball types, so it stops the same way. Under every reading that re-measures
-  something, the stop holds; the brake and piece 4 are where "the same fastball?" is asked.
+  fastball kind would also need HS fastball types, so it stops the same way. Under the "either" reading of the stop
+  clause (below), the stop holds for every reading of the effect; the brake and piece 4 are where "the same fastball?"
+  is asked.
 - **Another reading** (named by review 2): "the effect" is the brake's effect on calls, which the engine can work out
   with the app's own kinds and no HS fastball types. Under that reading the split could be built now (options (a) and
   (a2) below).
@@ -58,7 +89,7 @@ cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, i
 2. **Source database** (`hs_pitch`, read only for each season's games from `hitter_data/fit_count_hs.hs_games`): the
    only pitch-naming column is `pitch_type`, and it holds no subtype in either season. The parser has a mapping ready for
    "sinker" and "cutter" (`hitter_data/hs_parse.py:37`) and stores `pitch_type` raw (`:591`), so the source never used
-   those labels. `pitch_class` is derived from `pitch_type`. The frozen spec has the same, as a proposed line: "HS data has only five pitch types, so the app's sinker and cutter count as fastballs"
+   those labels in the 2022 and 2023 games. `pitch_class` is derived from `pitch_type`. The frozen spec has the same, as a proposed line: "HS data has only five pitch types, so the app's sinker and cutter count as fastballs"
    (`docs/SPEC_v14_frozen_standard_2026-12-02.md:50`).
 3. **The bundle** (`app/engine_v14_bundle.json`, own hash `74ae6669...`). Every number measured on HS data uses the HS
    kinds: `kinds` (Fastball, Curveball, Slider, Change-Up, other), `base`, `chase`, `strike_rate`, and the pieces
@@ -87,8 +118,8 @@ cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, i
   (`docs/SPEC_v14_frozen_standard_2026-12-02.md:58`). With no HS pitches per fastball type, a pro measurement counted
   as the research size would pass through whole; pulled toward the HS pooled size at 2.4's weights it would come out
   close to pooled, near (a2). Using pro data for a piece needs Drew's word. It is not a hard limit.
-- **(c) Leave it as it is** (one fastball) until HS data with fastball types exists. This keeps the kinds merged, which
-  ruling 3 said not to do; it would be Drew's own choice.
+- **(c) Leave it as it is** (one fastball) until HS data with fastball types exists. This is what the stop leaves in
+  place today; it keeps the kinds merged, which ruling 3 asked to undo, so it would be Drew's own choice.
 - What each changes in calls: (a) changes calls where this hitter has swung at a fastball this game (against any of
   our pitchers: the brake counts swings against every pitcher, all game, job B's reading 6) and a close call is a
   fastball of a different app kind from his latest fastball swing. One fastball kind is enough: if his only fastball
@@ -99,7 +130,9 @@ cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, i
   3-0 and 78 at 3-1, the same under the old and the new filter, and the hard rules hold on every call (at 3-0 and 3-1
   every call is a strike with no spot, so each of these is a change of pitch). This condition is needed for a change,
   not enough for one: a sinker foul as his only fastball swing, for example, meets it and changes nothing.
-- (a2) changes the calls (a) changes, and also moves piece 4's whiff chance: after a whiff on one fastball kind, the
+- (a) can also change the reason line ("back to the pitch he missed") and the group shown, sometimes with the same
+  pitch; it can't change chances or the best pitch.
+- (a2) does what (a) does, and also moves piece 4's whiff chance: after a whiff on one fastball kind, the
   other fastball kinds lose piece 4's bump. That changes those pitches' chances and values, so it can change the best
   pitch, the chances shown and the reason line, not only the draw among close calls. Measured in memory
   (`v14/job10g2/options.js`, output `options.txt`, HEAD's engine and bundle): on the same 3-0 / 3-1 stream (a2) changes
@@ -129,3 +162,10 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
 - After reviews 5 and 6 (fresh, at `49275f4f`): (a2)'s calls measured and described (kept script `options.js`); both
   readings of the stop clause named; the 104 / 78 are pitch changes (the spot note was wrong); (a)'s condition marked as
   needed, not enough; the random streams marked as stress counts; (b)'s relation to spec 2.4 stated more exactly.
+- After reviews 7 and 8 (fresh, at `93b6d7d1`; review 7 clean, review 8 two blockers): removed "under every reading the
+  stop holds" (untrue under the "neither" reading) and "as ruling 3 says" from the title; added section 0 (one plain
+  question, a table of choices, how often it matters, why the loop stopped, and a recommendation marked as the loop
+  manager's own, as the park format asks); piece 6's trigger stated exactly; (a)'s reason-line effect stated; (c)
+  stated as what stays in place. If (a2) is built, the reason-line list of missed pitches (`app/engine_v14.js:1260`)
+  would need a choice (split or not); `options.js` leaves it on HS kinds, which changes no call.
+
