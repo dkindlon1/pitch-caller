@@ -1,0 +1,81 @@
+Engines: pre-10d engine_v14 job9c (contract rev 16); job 10d engine_v14 job10d (contract rev 17); NEW engine_v14 job10i (contract rev 19). Bundles: part A bf8e56d92e10, part B 74ae666977c6.
+Part A reproduces chaseup_split.txt's totals: ok
+
+FB+SL: part A 1307 changed calls of 8,640 (chaseup_split.txt: 1307; ok). Part B: still differ from pre-10d under NEW 544; NEW's call = job 10d's 471; under job 10d's engine on today's bundle still differ 980.
+  Whole grid on today's bundle: NEW differs from pre-10d on 902; job 10d's engine differs from pre-10d on 1332.
+    591  Fastball strike (starts: 1,2) -> Slider strike (all): still differ under NEW 306, NEW = job 10d's call 299 (job 10d's engine, today's bundle: 310)
+           NEW:  285  same as pre-10d
+           NEW:  274  Slider strike (all)
+           NEW:   25  Slider strike (starts: 1)
+           NEW:    7  Fastball chase_up (starts: 1)
+    290  Fastball strike (starts: 1,2,9) -> Slider strike (starts: 9): still differ under NEW 50, NEW = job 10d's call 50 (job 10d's engine, today's bundle: 280)
+           NEW:  240  same as pre-10d
+           NEW:   50  Slider strike (starts: 9)
+    265  Fastball strike (starts: 1,2) -> Fastball chase_up (starts: 1): still differ under NEW 90, NEW = job 10d's call 49 (job 10d's engine, today's bundle: 253)
+           NEW:  175  same as pre-10d
+           NEW:   48  Fastball chase_up (starts: 1)
+           NEW:   41  Slider strike (starts: 1)
+           NEW:    1  Fastball chase_down (starts: 1)
+     48  Fastball strike (starts: 1,2,7) -> Fastball chase_up (starts: 1): still differ under NEW 31, NEW = job 10d's call 9 (job 10d's engine, today's bundle: 38)
+           NEW:   17  same as pre-10d
+           NEW:   14  Slider strike (starts: 1)
+           NEW:    9  Fastball chase_up (starts: 1)
+           NEW:    8  Slider chase_down (starts: 1)
+     45  Fastball strike (starts: 1,2,7) -> Slider strike (all): still differ under NEW 31, NEW = job 10d's call 31 (job 10d's engine, today's bundle: 31)
+           NEW:   29  Slider strike (all)
+           NEW:   14  same as pre-10d
+           NEW:    2  Slider strike (starts: 1)
+     36  Fastball strike (starts: 1,2,7) -> Slider chase_down (all): still differ under NEW 36, NEW = job 10d's call 33 (job 10d's engine, today's bundle: 36)
+           NEW:   28  Slider chase_down (all)
+           NEW:    5  Slider chase_down (starts: 1)
+           NEW:    3  Slider strike (all)
+     12  Fastball strike (starts: 1,2,9) -> Fastball chase_up (starts: 1,9): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 12)
+           NEW:   12  same as pre-10d
+     11  Fastball chase_up (starts: 1,2,9) -> Slider strike (starts: 1,9): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 11)
+           NEW:   11  same as pre-10d
+      9  Fastball strike (starts: 1,2,9) -> Slider strike (starts: 1,9): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 9)
+           NEW:    9  same as pre-10d
+
+FB+CB: part A 1435 changed calls of 8,640 (chaseup_split.txt: 1435; ok). Part B: still differ from pre-10d under NEW 770; NEW's call = job 10d's 707; under job 10d's engine on today's bundle still differ 1226.
+  Whole grid on today's bundle: NEW differs from pre-10d on 970; job 10d's engine differs from pre-10d on 1309.
+    424  Fastball strike (starts: 1,2) -> Curveball strike (all): still differ under NEW 372, NEW = job 10d's call 381 (job 10d's engine, today's bundle: 372)
+           NEW:  372  Curveball strike (all)
+           NEW:   52  same as pre-10d
+    282  Fastball strike (starts: 1,2) -> Fastball chase_up (starts: 1): still differ under NEW 93, NEW = job 10d's call 44 (job 10d's engine, today's bundle: 274)
+           NEW:  189  same as pre-10d
+           NEW:   44  Fastball chase_up (starts: 1)
+           NEW:   40  Curveball strike (starts: 1)
+           NEW:    9  Curveball strike (all)
+    277  Fastball strike (starts: 1,2,9) -> Curveball strike (starts: 9): still differ under NEW 42, NEW = job 10d's call 42 (job 10d's engine, today's bundle: 234)
+           NEW:  235  same as pre-10d
+           NEW:   42  Curveball strike (starts: 9)
+    185  Fastball strike (starts: 1,2,7) -> Fastball chase_up (starts: 1): still differ under NEW 106, NEW = job 10d's call 31 (job 10d's engine, today's bundle: 146)
+           NEW:   79  same as pre-10d
+           NEW:   31  Fastball chase_up (starts: 1)
+           NEW:   28  Curveball strike (starts: 1)
+           NEW:   23  Curveball strike (all)
+           NEW:   10  Curveball chase_down (all)
+           NEW:   10  Curveball chase_down (starts: 1)
+           NEW:    4  Fastball chase_down (starts: 1)
+    114  Fastball strike (starts: 1,2,7) -> Curveball strike (all): still differ under NEW 84, NEW = job 10d's call 102 (job 10d's engine, today's bundle: 84)
+           NEW:   83  Curveball strike (all)
+           NEW:   30  same as pre-10d
+           NEW:    1  Curveball chase_down (all)
+    109  Fastball strike (starts: 1,2,7) -> Curveball chase_down (all): still differ under NEW 73, NEW = job 10d's call 107 (job 10d's engine, today's bundle: 73)
+           NEW:   71  Curveball chase_down (all)
+           NEW:   36  same as pre-10d
+           NEW:    2  Curveball strike (all)
+     21  Fastball strike (starts: 1,2,9) -> Curveball strike (starts: 1,9): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 21)
+           NEW:   21  same as pre-10d
+     14  Fastball strike (starts: 1,2,9) -> Fastball chase_up (starts: 1,9): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 14)
+           NEW:   14  same as pre-10d
+      8  Fastball chase_up (starts: 1,2,9) -> Curveball strike (starts: 1,9): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 8)
+           NEW:    8  same as pre-10d
+      1  Fastball strike (starts: 1,2,7) -> Curveball chase_away (all): still differ under NEW 0, NEW = job 10d's call 0 (job 10d's engine, today's bundle: 0)
+           NEW:    1  same as pre-10d
+
+FB+CH: part A 0 changed calls of 8,640 (chaseup_split.txt: 0; ok). Part B: still differ from pre-10d under NEW 0; NEW's call = job 10d's 0; under job 10d's engine on today's bundle still differ 0.
+  Whole grid on today's bundle: NEW differs from pre-10d on 64; job 10d's engine differs from pre-10d on 0.
+
+FB+SL+CH: part A 0 changed calls of 8,640 (chaseup_split.txt: 0; ok). Part B: still differ from pre-10d under NEW 0; NEW's call = job 10d's 0; under job 10d's engine on today's bundle still differ 0.
+  Whole grid on today's bundle: NEW differs from pre-10d on 73; job 10d's engine differs from pre-10d on 0.

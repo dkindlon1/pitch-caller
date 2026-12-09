@@ -1,0 +1,6 @@
+ok the pool rules (lib.poolOf18 for today, lib.poolOf for job 10i) equal the engines' own pools on 69,120 calls (0 differ)
+ok today's CU and WHOLE equal v14/job10e2/b4grid.json's (a) in 48 of 48 cells
+today (START): CU 1090, WHOLE 1005, LEFT 1090 (group 3 1090), FS 9515, group 3 5587, keeps 0, changed -, hard-rule breaks 0
+job 10i: CU 212, WHOLE 0, LEFT 0 (group 3 0), FS 10439, group 3 5587, keeps 2131, changed 1575, hard-rule breaks 0
+-> v14/job10i/b4grid.md, v14/job10i/b4grid.json
+rerun's b4grid.json equal to v14/job10i/b4grid.json (run header left out): ok

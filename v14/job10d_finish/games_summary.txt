@@ -1,0 +1,58 @@
+part files 108; states 366986 (job 10i on-path rows 366986); replay differs from job 10i 0; NEW differs from job 10i's c2 columns 0; hard rules at 2-0 / 3-0 / 3-1 on 864216 calls of every engine: 0 broken
+World P: 182109 states; OLD's call differs from NEW's (pitch or intent) on 7049 (3.87%)
+World R: 184877 states; OLD's call differs from NEW's (pitch or intent) on 12336 (6.67%)
+
+flip 1: only zone spots count as "up" (areas_of: the pitch before and the start aim test)
+  World P: OLD+1 changes 1601 (0.88%), NEW+1 changes 610 (0.33%); both with the same pair 504, both with another pair 67, only OLD 1030, only NEW 39 (of these 1136: OLD's call = NEW's on 32, differs on 1104); spot-only changes OLD 101, NEW 108
+  World R: OLD+1 changes 5830 (3.15%), NEW+1 changes 3516 (1.90%); both with the same pair 2911, both with another pair 362, only OLD 2557, only NEW 243 (of these 3162: OLD's call = NEW's on 123, differs on 3039); spot-only changes OLD 1111, NEW 1155
+  changed under ruling 1 by rule (b): yes
+
+flip 1b: only zone spots count as "up" in the start aim test (aim_fits); the pitch before keeps areas_of
+  World P: OLD+1b changes 1111 (0.61%), NEW+1b changes 147 (0.08%); both with the same pair 46, both with another pair 65, only OLD 1000, only NEW 36 (of these 1101: OLD's call = NEW's on 2, differs on 1099); spot-only changes OLD 0, NEW 0
+  World R: OLD+1b changes 3047 (1.65%), NEW+1b changes 823 (0.45%); both with the same pair 261, both with another pair 326, only OLD 2460, only NEW 236 (of these 3022: OLD's call = NEW's on 16, differs on 3006); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
+
+flip 2: a strike call with no spot starts none of setups 3, 4, 9 (their area is null)
+  World P: OLD+2 changes 7917 (4.35%), NEW+2 changes 4272 (2.35%); both with the same pair 4199, both with another pair 50, only OLD 3668, only NEW 23 (of these 3741: OLD's call = NEW's on 1196, differs on 2545); spot-only changes OLD 0, NEW 0
+  World R: OLD+2 changes 11156 (6.03%), NEW+2 changes 3748 (2.03%); both with the same pair 3592, both with another pair 122, only OLD 7442, only NEW 34 (of these 7598: OLD's call = NEW's on 3215, differs on 4383); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
+
+flip 3: the aim test ignores coach spots and doors: it uses the chase intent, else (not at 2-0 / 3-0 / 3-1) the spot of 4.3 steps 2-4
+  World P: OLD+3 changes 222 (0.12%), NEW+3 changes 106 (0.06%); both with the same pair 100, both with another pair 4, only OLD 118, only NEW 2 (of these 124: OLD's call = NEW's on 11, differs on 113); spot-only changes OLD 0, NEW 0
+  World R: OLD+3 changes 159 (0.09%), NEW+3 changes 63 (0.03%); both with the same pair 57, both with another pair 6, only OLD 96, only NEW 0 (of these 102: OLD's call = NEW's on 30, differs on 72); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
+
+flip 4: the aim test uses the spot without step 3 (a spot from step 3 counts as no spot in the test; the call keeps it)
+  World P: OLD+4 changes 290 (0.16%), NEW+4 changes 139 (0.08%); both with the same pair 117, both with another pair 22, only OLD 151, only NEW 0 (of these 173: OLD's call = NEW's on 4, differs on 169); spot-only changes OLD 0, NEW 0
+  World R: OLD+4 changes 337 (0.18%), NEW+4 changes 122 (0.07%); both with the same pair 86, both with another pair 36, only OLD 215, only NEW 0 (of these 251: OLD's call = NEW's on 28, differs on 223); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
+
+flip 5: the brake keys by the app's kind (FB, SI, FC separate); piece 4 keeps the HS kind
+  World P: OLD+5 changes 0 (0.00%), NEW+5 changes 0 (0.00%); both with the same pair 0, both with another pair 0, only OLD 0, only NEW 0 (of these 0: OLD's call = NEW's on 0, differs on 0); spot-only changes OLD 0, NEW 0
+  World R: OLD+5 changes 0 (0.00%), NEW+5 changes 0 (0.00%); both with the same pair 0, both with another pair 0, only OLD 0, only NEW 0 (of these 0: OLD's call = NEW's on 0, differs on 0); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): no
+
+flip 6: the brake counts only swings against the current pitcher
+  World P: OLD+6 changes 0 (0.00%), NEW+6 changes 0 (0.00%); both with the same pair 0, both with another pair 0, only OLD 0, only NEW 0 (of these 0: OLD's call = NEW's on 0, differs on 0); spot-only changes OLD 0, NEW 0
+  World R: OLD+6 changes 0 (0.00%), NEW+6 changes 0 (0.00%); both with the same pair 0, both with another pair 0, only OLD 0, only NEW 0 (of these 0: OLD's call = NEW's on 0, differs on 0); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): no
+
+flip 7: the latest pitch of that kind decides, taken or swung (a taken pitch releases it too)
+  World P: OLD+7 changes 4028 (2.21%), NEW+7 changes 3971 (2.18%); both with the same pair 3485, both with another pair 187, only OLD 356, only NEW 299 (of these 842: OLD's call = NEW's on 842, differs on 0); spot-only changes OLD 0, NEW 0
+  World R: OLD+7 changes 5897 (3.19%), NEW+7 changes 5574 (3.01%); both with the same pair 4682, both with another pair 555, only OLD 660, only NEW 337 (of these 1552: OLD's call = NEW's on 1552, differs on 0); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
+
+flip 8: piece 4 (x4) is also off while the brake is released
+  World P: OLD+8 changes 3486 (1.91%), NEW+8 changes 3526 (1.94%); both with the same pair 2704, both with another pair 242, only OLD 540, only NEW 580 (of these 1362: OLD's call = NEW's on 510, differs on 852); spot-only changes OLD 0, NEW 0
+  World R: OLD+8 changes 3899 (2.11%), NEW+8 changes 4020 (2.17%); both with the same pair 3248, both with another pair 180, only OLD 471, only NEW 592 (of these 1243: OLD's call = NEW's on 460, differs on 783); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
+
+flip 9: chase-up also passes setup 7's start aim test (aim_fits)
+  World P: OLD+9 changes 0 (0.00%), NEW+9 changes 0 (0.00%); both with the same pair 0, both with another pair 0, only OLD 0, only NEW 0 (of these 0: OLD's call = NEW's on 0, differs on 0); spot-only changes OLD 0, NEW 0
+  World R: OLD+9 changes 0 (0.00%), NEW+9 changes 0 (0.00%); both with the same pair 0, both with another pair 0, only OLD 0, only NEW 0 (of these 0: OLD's call = NEW's on 0, differs on 0); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): no
+
+flip 9b: chase-up also passes setup 7's area test, in the start aim test and on the pitch before (setup_applies)
+  World P: OLD+9b changes 164 (0.09%), NEW+9b changes 217 (0.12%); both with the same pair 161, both with another pair 2, only OLD 1, only NEW 54 (of these 57: OLD's call = NEW's on 0, differs on 57); spot-only changes OLD 0, NEW 0
+  World R: OLD+9b changes 227 (0.12%), NEW+9b changes 253 (0.14%); both with the same pair 220, both with another pair 4, only OLD 3, only NEW 29 (of these 36: OLD's call = NEW's on 0, differs on 36); spot-only changes OLD 0, NEW 0
+  changed under ruling 1 by rule (b): yes
