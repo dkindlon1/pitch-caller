@@ -1,4 +1,4 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 20.
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 22.
 
 # V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, under one reading of ruling 3
 
@@ -35,21 +35,14 @@ How often it matters:
 - In real games it can happen only when a hitter has swung at one kind of fastball and the pitcher now throws another
   kind (for example a sinker pitcher, then a four-seam reliever). The loop has not measured how often that is.
 
-Your ruling 3, in full (`v14/loop/RULINGS.md`; its three-line list written on one line here): "Late on the fastball: the brake must treat these as three separate
-pitches: four-seam; cutter; two-seam and sinker, which count as one pitch. Being late on one of these doesn't count as
-being late on another. Wherever the brake asks "was it the same fastball?", use this split. Re-measure the effect under
-the split. If one pitch has too little data, pull it toward the pooled value with the engine's existing method; don't
-add a cutoff or a floor. If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't merge
-them." It names the brake (the near-tie rule). "Being late on one of these doesn't count as being late on another"
-and "re-measure the effect" are not limited to the brake in their words; how far they reach (the whiff bump, the
-late-on-the-fastball piece) is your call. The ruling names no earlier item. Earlier items close to it: job B's reading 5,
-put to you to overrule (`v14/loop/DECISIONS_NEEDED.md:314-315`, "# Round 2", Job B readings: the brake's "pitch type"
-is the HS kind, "a foul on a sinker releases the brake for the four-seamer"), and the loop's flagged item 22 in the
-round 2 summary (`v14/loop/SUMMARY.md`), which says the same; and job E's reading ""Fastball" is FB, SI and FC"
-(`v14/loop/DECISIONS_NEEDED.md:292`, the earlier "Job E" section, "For your eyes"), job E being the
-late-on-the-fastball piece. Job B's reading 8 (`v14/loop/DECISIONS_NEEDED.md:318-320`), which you did not overrule,
-keeps the whiff bump outside the brake. ("Pull it toward the pooled value" means: when a pitch has too little data of
-its own, use the size measured on all fastballs together.)
+**What the HS data says on carry-over, which runs partly against ruling 3's idea.** Job 1 also measured "he swung
+through a *different* pitch type earlier today": it still raises his whiff chance, by about +0.7 to +0.8 points
+(`v14/REPORT_job1.md:64`, dummy 4; built at `v14/job1/run.py:95`), about a third of the same-type bump (+2.4). That
+compares different HS kinds (for example a curveball miss, then a fastball), not one fastball kind with another, so it
+can't settle the question. But it is the closest HS evidence: in HS games a miss on one pitch partly carries over to
+another. Under (a2), and under (a) for the near-tie rule, a sinker miss gives the four-seam nothing; that zero is not
+measured, it follows from ruling 3's words. Also, the +2.4 was measured with the three fastballs counted as one, so it
+already includes cases like a four-seam after a sinker miss.
 
 Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
 cutter, stop". The loop read it as "if either can't": the HS data can't, so it stopped. Read as "if neither can", the
@@ -67,10 +60,27 @@ each fastball to the one shared size, which leaves it as today; measuring it by 
 
 **Recommendation (the loop manager's own, not a ruling): (a2).** It splits the three fastballs in both places that
 ask "has he missed this same pitch?", where ruling 3 names only the near-tie rule; the loop manager reads "re-measure
-the effect" as also covering the whiff bump. It keeps the one size the HS data can measure, adds no cutoff and uses no
-pro data. Other places that look at pitch type (for example the "missed before" list in the detail view, "working
+the effect" as also covering the whiff bump. It keeps the one size the HS data can measure for the same kind, adds no
+cutoff and uses no pro data. The zero it gives a different fastball kind is not measured; job 1's carry-over result
+(above) runs partly against it, and (a2) follows ruling 3's words there, not the data. Other places that look at pitch type (for example the "missed before" list in the detail view, "working
 today", the pitcher's history by kind, the late-on-the-fastball trigger) would stay as they are, one fastball; building (a2) would list that as a choice. If you
 want each fastball's bump measured separately, (b) is the way, but it needs pro data.
+
+**Background: ruling 3 and where it may come from.** Your ruling 3, in full (`v14/loop/RULINGS.md`; its three-line list written on one line here): "Late on the fastball: the brake must treat these as three separate
+pitches: four-seam; cutter; two-seam and sinker, which count as one pitch. Being late on one of these doesn't count as
+being late on another. Wherever the brake asks "was it the same fastball?", use this split. Re-measure the effect under
+the split. If one pitch has too little data, pull it toward the pooled value with the engine's existing method; don't
+add a cutoff or a floor. If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't merge
+them." It names the brake (the near-tie rule). "Being late on one of these doesn't count as being late on another"
+and "re-measure the effect" are not limited to the brake in their words; how far they reach (the whiff bump, the
+late-on-the-fastball piece) is your call. The ruling names no earlier item. Earlier items close to it: job B's reading 5,
+put to you to overrule (`v14/loop/DECISIONS_NEEDED.md:314-315`, "# Round 2", Job B readings: the brake's "pitch type"
+is the HS kind, "a foul on a sinker releases the brake for the four-seamer"), and the loop's flagged item 22 in the
+round 2 summary (`v14/loop/SUMMARY.md:100-102`), which says the same; and job E's reading ""Fastball" is FB, SI and FC"
+(`v14/loop/DECISIONS_NEEDED.md:292`, the earlier "Job E" section, "For your eyes"), job E being the
+late-on-the-fastball piece. Job B's reading 8 (`v14/loop/DECISIONS_NEEDED.md:319-320`), which you did not overrule,
+keeps the whiff bump outside the brake. ("Pull it toward the pooled value" means: when a pitch has too little data of
+its own, use the size measured on all fastballs together.)
 
 ## 1. The answer
 
@@ -236,4 +246,9 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
   under "Round 2" in DECISIONS_NEEDED, where it is not; it is at :292 in the earlier Job E section): fixed with line
   numbers. Also: job B's reading 5 (the most direct candidate) named; "pull toward the pooled value" explained; the
   whiff bump's size given as job 1's joint fit (+2.4 points).
+- After reviews 21 and 22 (fresh, at `247170b5`; review 21 clean; review 22 one blocker): the report left out job 1's
+  "missed a different type" result (+0.7 / +0.8 points, about a third of the same-type bump), the closest HS evidence
+  on carry-over, which runs partly against ruling 3's idea (hard limits: show Drew, never settle quietly). Added to
+  section 0 and to the recommendation. Also: the ruling quote and candidate sources moved below the recommendation as
+  background; reading 8 at :319-320; item 22 at SUMMARY.md:100-102.
 
