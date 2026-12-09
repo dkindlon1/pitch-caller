@@ -7,12 +7,14 @@ Nothing was built: no engine, bundle, contract formula or test changed.
 ## 0. For Drew, in plain words
 
 **The question:** the high school data calls every fastball just "Fastball", so it can't measure four-seam, cutter and
-sinker separately. Today the app treats all three as one pitch when it asks "has he missed this same pitch?". Should it
-treat them as three separate pitches there, and if so, how big should the "he missed it before" bump be for each?
+sinker separately. Today the app treats all three as one pitch when it asks "has he missed this same pitch?". Your
+ruling 3 said to treat them as three; the loop stopped because it can't measure each one's size. How should the split
+be built: which of the choices below?
 
 Two places in the app ask "has he missed this same pitch?":
-- **the near-tie rule:** when several calls are too close to tell apart, and his latest swing at a pitch was a miss,
-  the app draws among the calls that go back to that pitch;
+- **the near-tie rule** (what your ruling calls the brake): when several calls are too close to tell apart, and his latest swing at a pitch was a miss,
+  the app draws among the calls that go back to that pitch (after any close call that finishes a setup, which comes
+  first);
 - **the whiff bump:** a pitch he has swung through earlier in the game gets a small bump in his chance of swinging
   through it again (one size, measured on HS data).
 
@@ -23,7 +25,7 @@ Example: he swings through a sinker. Today a four-seam counts as "the pitch he m
 | (a) | no longer counts in the near-tie rule, but still gets the whiff bump | nothing new |
 | (a2) | counts in neither; the sinker keeps both, at today's size | nothing new |
 | (b) | as (a2), with each fastball's bump measured on pro (Statcast) data; blended toward the HS size as the spec blends sizes, it may come out close to (a2); whether to blend toward the HS or the pro shared size is your call too | your OK to use pro data for this |
-| (c) | as today: all three count as one pitch in both places | nothing |
+| (c) | as today: all three count as one pitch in both places | your word, since ruling 3 asked for the split |
 
 How often it matters:
 - In this round's test games, never: each hitter there faces one pitcher with one kind of fastball (run for (a);
@@ -40,13 +42,17 @@ fallback ("pull it toward the pooled value") gives depends on what "the effect" 
 - the whiff bump, using HS data only: no HS data per fastball, so each is pulled all the way to the one shared size,
   which is (a2);
 - the near-tie rule alone (it has no measured size): (a);
-- the whiff bump, measured from the bundle's pro numbers: (b).
+- the whiff bump, measured anew on pro (Statcast) data, which the bundle does not hold for this: (b).
+
+Ruling 3 is headed "Late on the fastball", the project's name for a different piece (the off-speed whiff chance right
+after a fastball swing-and-miss or foul, ruling 4). That piece never asks "the same fastball?", so the split doesn't
+touch it; if you meant it, re-measuring it by fastball kind would also need pro data.
 
 **Recommendation (the loop manager's own, not a ruling): (a2).** It splits the three fastballs in both places that
 ask "has he missed this same pitch?", where ruling 3 names only the near-tie rule; the loop manager reads "re-measure
 the effect" as also covering the whiff bump. It keeps the one size the HS data can measure, adds no cutoff and uses no
-pro data. Other places that look at pitch type (the reason line's list of missed pitches, "working today", the
-pitcher's history by kind) would stay as they are, one fastball; building (a2) would list that as a choice. If you
+pro data. Other places that look at pitch type (for example the "missed before" list in the detail view, "working
+today", the pitcher's history by kind, the late-on-the-fastball trigger) would stay as they are, one fastball; building (a2) would list that as a choice. If you
 want each fastball's bump measured separately, (b) is the way, but it needs pro data.
 
 ## 1. The answer
@@ -63,7 +69,7 @@ want each fastball's bump measured separately, (b) is the way, but it needs pro 
   are none. Ruling 3 is headed "Late on the fastball", the project's name for piece 6, so Drew may have meant piece 6.
   Piece 6 never asks "the same fastball?": it fires when the last pitch of this at-bat was any fastball swung through
   or fouled
-  and acts on the off-speed pitch (`app/engine_v14.js:437`), and ruling 4 keeps it as measured. Re-measuring it by
+  and acts on the off-speed pitch (`app/engine_v14.js:437` trigger, `:484` effect), and ruling 4 keeps it as measured. Re-measuring it by
   fastball kind would also need HS fastball types, so it stops the same way. Under the "either" reading of the stop
   clause (below), the stop holds for every reading of the effect; the brake and piece 4 are where "the same fastball?"
   is asked.
@@ -74,7 +80,7 @@ want each fastball's bump measured separately, (b) is the way, but it needs pro 
   cutter" can mean "if either can't" or "if neither can". Under "either", the HS data can't, so the job stops. Under
   "neither", the bundle can (in pro-data numbers, section 2, item 3), so the stop would not fire, and the ruling's
   fallback would apply: with too little data, pull toward the pooled value. Under the piece 4 reading with HS data
-  only, that gives (a2); under the brake-only reading, (a); with the bundle's pro numbers, (b). The loop read "either" and stopped, so nothing was built either way; the choice is Drew's.
+  only, that gives (a2); under the brake-only reading, (a); with a new measurement on pro data (the bundle holds none for this), (b). The loop read "either" and stopped, so nothing was built either way; the choice is Drew's.
 - No call changed. The brake still reads the HS kind (four-seam, cutter and sinker count as one fastball), as revision
   17 wrote it. The contract notes ruling 3 in the brake paragraph as "**not built**" (loop commit `677976a7`; change-log
   line "ruled and not built").
@@ -182,11 +188,15 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
   stop holds" (untrue under the "neither" reading) and "as ruling 3 says" from the title; added section 0 (one plain
   question, a table of choices, how often it matters, why the loop stopped, and a recommendation marked as the loop
   manager's own, as the park format asks); piece 6's trigger stated exactly; (a)'s reason-line effect stated; (c)
-  stated as what stays in place. If (a2) is built, the reason-line list of missed pitches (`app/engine_v14.js:1260`)
+  stated as what stays in place. If (a2) is built, the "missed before" list in the detail view (`why.pieces.missed_before`, `app/engine_v14.js:1260`, `:1280`; first called "the reason-line list", corrected after review 11)
   would need a choice (split or not); `options.js` leaves it on HS kinds, which changes no call.
 - After reviews 9 and 10 (fresh, at `9c55865e`; both two blockers, the same two): section 0 rewritten. The "neither"
   reading now shows what the fallback gives under each reading of "the effect" ((a2), (a) or (b)), not (a2) alone;
   the recommendation no longer says (a2) splits "everywhere" or is "what ruling 3 asks for", and names what it leaves
   on one fastball; the two places that ask "the same pitch?" are explained; (b)'s row says it may land near (a2); the
   all-counts numbers added; "worked out, not run" for (a2) in the games.
+- After reviews 11 and 12 (fresh, at `19b9cba6`; both found that (b) was said to come "from the bundle's pro numbers",
+  untrue: the bundle holds no per-fastball whiff number; review 11 also found the :1260 list misnamed as the reason
+  line's; it is the "missed before" detail): fixed. Also: the near-tie rule named as the brake; its order after setup
+  finishers; the question no longer reopens ruling 3; (c) needs Drew's word; the piece 6 reading named in section 0.
 

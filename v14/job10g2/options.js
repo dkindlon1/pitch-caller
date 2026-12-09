@@ -2,7 +2,7 @@
 //   node v14/job10g2/options.js > v14/job10g2/options.txt
 // (a)  = job B's flip 5 (v14/job10d_finish/flips.js): the brake keys by the app's kind (FB, SI, FC separate).
 // (a2) = (a) plus piece 4's trigger keyed by the app's kind at the pooled size: the 'missed' map also records the app
-//        kind (under a separate '@' key, so the reason-line list of missed HS kinds at :1260 is unchanged), and x4 reads
+//        kind (under a separate '@' key, so the "missed before" detail list of missed HS kinds at :1260 is unchanged), and x4 reads
 //        the candidate's app kind. 'p4 only' = that piece 4 edit alone.
 // Engine: HEAD's app/engine_v14.js and bundle. Streams: job 10i's 3-0 / 3-1 stream (lib.GEN, rngFrom(20261207), 2,000 at
 // each count, as v14/job10d_finish/threeball.js), and one all-counts stream (rngFrom(20261208), the first 4,000
