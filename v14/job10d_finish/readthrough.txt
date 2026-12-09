@@ -1,0 +1,60 @@
+engines: OLD engine_v14 job10g (contract rev 18); NEW engine_v14 job10i (contract rev 19); bundle 74ae666977c6; seed 20261205; 24 engines
+(4) OLD and NEW give back job 10i's page (v14/job10i/readthrough.json old / new sides), 42 rows x 8 fields each: ok
+(5) test 1's rule on the rows at 2-0 / 3-0 / 3-1, every engine (216 calls): ok
+
+flip 1: only zone spots count as "up" (areas_of: the pitch before and the start aim test)
+  OLD+1: call changes on rows [27]
+    row 27 (1-1): Fastball, chase up, spot chase up (pro data) -> Fastball, strike, no spot
+  NEW+1: call changes on rows [none]
+  same rows under OLD and NEW: false; same calls: false
+
+flip 1b: only zone spots count as "up" in the start aim test (aim_fits); the pitch before keeps areas_of
+  OLD+1b: call changes on rows [27]
+    row 27 (1-1): Fastball, chase up, spot chase up (pro data) -> Fastball, strike, no spot
+  NEW+1b: call changes on rows [none]
+  same rows under OLD and NEW: false; same calls: false
+
+flip 2: a strike call with no spot starts none of setups 3, 4, 9 (their area is null)
+  OLD+2: call changes on rows [none]; same call, other change on rows 1 (label), 11 (label, reason line), 17 (label), 18 (label, reason line), 29 (label), 30 (label), 37 (label)
+  NEW+2: call changes on rows [none]; same call, other change on rows 1 (label), 11 (label, reason line), 17 (label), 18 (label), 27 (label), 29 (label), 30 (label), 37 (label)
+  same rows under OLD and NEW: true; same calls: true
+
+flip 3: the aim test ignores coach spots and doors: it uses the chase intent, else (not at 2-0 / 3-0 / 3-1) the spot of 4.3 steps 2-4
+  OLD+3: call changes on rows [none]
+  NEW+3: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 4: the aim test uses the spot without step 3 (a spot from step 3 counts as no spot in the test; the call keeps it)
+  OLD+4: call changes on rows [none]
+  NEW+4: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 5: the brake keys by the app's kind (FB, SI, FC separate); piece 4 keeps the HS kind
+  OLD+5: call changes on rows [none]
+  NEW+5: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 6: the brake counts only swings against the current pitcher
+  OLD+6: call changes on rows [none]
+  NEW+6: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 7: the latest pitch of that kind decides, taken or swung (a taken pitch releases it too)
+  OLD+7: call changes on rows [none]
+  NEW+7: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 8: piece 4 (x4) is also off while the brake is released
+  OLD+8: call changes on rows [none]
+  NEW+8: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 9: chase-up also passes setup 7's start aim test (aim_fits)
+  OLD+9: call changes on rows [none]
+  NEW+9: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true
+
+flip 9b: chase-up also passes setup 7's area test, in the start aim test and on the pitch before (setup_applies)
+  OLD+9b: call changes on rows [none]
+  NEW+9b: call changes on rows [none]
+  same rows under OLD and NEW: true; same calls: true

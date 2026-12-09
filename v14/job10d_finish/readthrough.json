@@ -1,0 +1,445 @@
+{
+ "seed": 20261205,
+ "check_page": {
+  "ok": true,
+  "bad": []
+ },
+ "check_hard": {
+  "ok": true,
+  "calls": 216,
+  "bad": []
+ },
+ "flips": {
+  "1": {
+   "OLD": {
+    "rows": [
+     27
+    ],
+    "changed": [
+     {
+      "row": 27,
+      "title": "Curveball off today",
+      "count": "1-1",
+      "call": "Fastball, chase up, spot chase up (pro data)",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one starts a setup.",
+      "flipped_reason": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: fastball up sets up the off-speed pitch low.",
+      "flipped_label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "among": "starts",
+      "flipped_among": "all"
+     }
+    ],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": false,
+   "same_calls": false
+  },
+  "2": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": [
+     {
+      "row": 1,
+      "title": "First pitch to a new hitter",
+      "count": "0-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here.",
+      "flipped_reason": "Fastball: best pitch here.",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 11,
+      "title": "Runner on third, nobody out",
+      "count": "0-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one starts a setup.",
+      "flipped_reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label",
+       "reason line"
+      ]
+     },
+     {
+      "row": 17,
+      "title": "A two-pitch pitcher",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 7 of 11 for strikes).",
+      "flipped_reason": "Fastball: best pitch here (landing today, 7 of 11 for strikes).",
+      "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "flipped_label": null,
+      "among": "all",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 18,
+      "title": "Every grade blank",
+      "count": "0-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one. Mixing only among the close calls that start a setup.",
+      "flipped_reason": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label",
+       "reason line"
+      ]
+     },
+     {
+      "row": 29,
+      "title": "Switch hitter at 1-1",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+      "flipped_reason": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 30,
+      "title": "Coach tap: late on the fastball",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+      "flipped_reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "flipped_label": null,
+      "among": "all",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 37,
+      "title": "Setup 3: fastball, then changeup",
+      "count": "1-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+      "flipped_reason": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     }
+    ]
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": [
+     {
+      "row": 1,
+      "title": "First pitch to a new hitter",
+      "count": "0-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here.",
+      "flipped_reason": "Fastball: best pitch here.",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 11,
+      "title": "Runner on third, nobody out",
+      "count": "0-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one starts a setup.",
+      "flipped_reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label",
+       "reason line"
+      ]
+     },
+     {
+      "row": 17,
+      "title": "A two-pitch pitcher",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 7 of 11 for strikes).",
+      "flipped_reason": "Fastball: best pitch here (landing today, 7 of 11 for strikes).",
+      "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "flipped_label": null,
+      "among": "all",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 18,
+      "title": "Every grade blank",
+      "count": "0-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+      "flipped_reason": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 27,
+      "title": "Curveball off today",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+      "flipped_reason": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "starts",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 29,
+      "title": "Switch hitter at 1-1",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+      "flipped_reason": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 30,
+      "title": "Coach tap: late on the fastball",
+      "count": "1-1",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+      "flipped_reason": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "flipped_label": null,
+      "among": "all",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     },
+     {
+      "row": 37,
+      "title": "Setup 3: fastball, then changeup",
+      "count": "1-0",
+      "call": "Fastball, strike, no spot",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+      "flipped_reason": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+      "label": "Good setup pitch: sets up the changeup next.",
+      "flipped_label": null,
+      "among": "starts",
+      "flipped_among": "all",
+      "what": [
+       "label"
+      ]
+     }
+    ]
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "3": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "4": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "5": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "6": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "7": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "8": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "9": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  },
+  "1b": {
+   "OLD": {
+    "rows": [
+     27
+    ],
+    "changed": [
+     {
+      "row": 27,
+      "title": "Curveball off today",
+      "count": "1-1",
+      "call": "Fastball, chase up, spot chase up (pro data)",
+      "flipped_call": "Fastball, strike, no spot",
+      "reason": "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one starts a setup.",
+      "flipped_reason": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+      "label": "Good setup pitch: fastball up sets up the off-speed pitch low.",
+      "flipped_label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+      "among": "starts",
+      "flipped_among": "all"
+     }
+    ],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": false,
+   "same_calls": false
+  },
+  "9b": {
+   "OLD": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "NEW": {
+    "rows": [],
+    "changed": [],
+    "same_call_other_change": []
+   },
+   "same_rows": true,
+   "same_calls": true
+  }
+ }
+}
