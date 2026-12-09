@@ -1,4 +1,4 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 8.
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 to 14.
 
 # V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, under one reading of ruling 3
 
@@ -24,7 +24,7 @@ Example: he swings through a sinker. Today a four-seam counts as "the pitch he m
 |---|---|---|
 | (a) | no longer counts in the near-tie rule, but still gets the whiff bump | nothing new |
 | (a2) | counts in neither; the sinker keeps both, at today's size | nothing new |
-| (b) | as (a2), with each fastball's bump measured on pro (Statcast) data; blended toward the HS size as the spec blends sizes, it may come out close to (a2); whether to blend toward the HS or the pro shared size is your call too | your OK to use pro data for this |
+| (b) | as (a2), with each fastball's bump measured on pro (Statcast) data; likely ends up close to (a2) if pulled toward the HS size (which way to pull is your call too) | your OK to use pro data for this |
 | (c) | as today: all three count as one pitch in both places | your word, since ruling 3 asked for the split |
 
 How often it matters:
@@ -34,6 +34,8 @@ How often it matters:
   at all counts, (a) 181 and (a2) 234 of 4,000.
 - In real games it can happen only when a hitter has swung at one kind of fastball and the pitcher now throws another
   kind (for example a sinker pitcher, then a four-seam reliever). The loop has not measured how often that is.
+
+Where ruling 3 came from: it answered the loop's flagged item 22 from round 2 (`v14/loop/SUMMARY.md`, round 2 summary), which was only about the near-tie rule: "a foul on a sinker would not release the brake for a four-seam call". Item 8, which you did not overrule, keeps the whiff bump outside the near-tie rule. Both point to the near-tie rule alone, which is (a); (a2) goes beyond the item.
 
 Why the loop stopped instead of building: your ruling says "if the HS data or the bundle can't tell four-seam from
 cutter, stop". The loop read it as "if either can't": the HS data can't, so it stopped. Read as "if neither can", the
@@ -109,13 +111,16 @@ cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, i
    `kind`; `velo`, `vrel` and `vday` are speeds only (splitting fastballs by speed would need a new cutoff, which the
    rules forbid). No column holds a fastball type.
 2. **Source database** (`hs_pitch`, read only for each season's games from `hitter_data/fit_count_hs.hs_games`): the
-   only pitch-naming column is `pitch_type`, and it holds no subtype in either season. The parser has a mapping ready for
+   only pitch-naming column in `hs_pitch` is `pitch_type`, and it holds no subtype in either season. (Reviews 4, 6, 12
+   and 14 also searched `hs_pa.last_pitch_type`, `hs_pa.text` and `hs_unparsed.text` for 2022 and 2023 in their own
+   scratch runs, not kept here: the only hits were players named "Cutter".) The parser has a mapping ready for
    "sinker" and "cutter" (`hitter_data/hs_parse.py:37`) and stores `pitch_type` raw (`:591`), so the source never used
    those labels in the 2022 and 2023 games. `pitch_class` is derived from `pitch_type`. The frozen spec has the same, as a proposed line: "HS data has only five pitch types, so the app's sinker and cutter count as fastballs"
    (`docs/SPEC_v14_frozen_standard_2026-12-02.md:50`).
 3. **The bundle** (`app/engine_v14_bundle.json`, own hash `74ae6669...`). Every number measured on HS data uses the HS
    kinds: `kinds` (Fastball, Curveball, Slider, Change-Up, other), `base`, `chase`, `strike_rate`, and the pieces
-   (`p2_ball`, `p4_whiff` = 0.268, `p6_whiff` = -0.125). The bundle does tell FB, SI and FC apart in numbers measured on
+   (`p2_ball`, `p4_whiff` = 0.268, `p6_whiff` = -0.125), and the setups measured on HS data (`s3_base`, `s4_base`,
+   `s5_base`, `hs_used: true`) group FB, SI and FC as one. The bundle does tell FB, SI and FC apart in numbers measured on
    pro data: the setup 6 kind pairs and tag pairs (for example `s6_SI_SL`, `s6_FC_CB`, `s6_SI.two-seam_CB.slow`; job 8,
    pro Statcast, every setup 6 row `hs_used: false`), the platoon / location / chase `profiles` (job 9 / job 8 Part B),
    the `spots` table (Single-A Statcast, `v14/bundle/SOURCES.md:27`; cut since revision 17 but kept), and the `doors`
@@ -199,4 +204,8 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
   untrue: the bundle holds no per-fastball whiff number; review 11 also found the :1260 list misnamed as the reason
   line's; it is the "missed before" detail): fixed. Also: the near-tie rule named as the brake; its order after setup
   finishers; the question no longer reopens ruling 3; (c) needs Drew's word; the piece 6 reading named in section 0.
+- After reviews 13 and 14 (fresh, at `733532ac`; review 13 clean; review 14 one blocker: the top note said "reviews 1
+  to 8"): fixed. Also: section 0 says ruling 3 answered round 2's item 22 (the near-tie rule only) and that item 8 keeps
+  the whiff bump outside it; row (b) shortened; other HS text fields named as searched by reviewers; HS-measured setups
+  named in the bundle item.
 
