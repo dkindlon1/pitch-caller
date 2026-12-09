@@ -1,13 +1,14 @@
 > Note from the loop manager: the builder's tool refused to write this file, so the builder returned its full text
-> and the loop manager saved it here verbatim (only this note added). Fix commits `8a7289eb`, `ad97782b`, `afcae26d`.
+> and the loop manager saved it here verbatim (only this note added). Fix commits `8a7289eb`, `ad97782b`, `afcae26d`;
+> review fixes `caf6c27e`, `0e8dd6fa`.
 
 # V1.4 job 10i (round 3, job C2): starting a setup never overrides a better pitch
 
-**Status: PASS** (fixed engine, option B, after the prompt addendum dfec9cc2). Every pass rule in `v14/job10i/PASS_RULES.md` holds, unchanged since commit 0970ca3b. The guard shows 0 failures and the engine tests end ALL TESTS PASSED, both run fresh on ad97782b.
+**Status: PASS** (fixed engine, option B, after the prompt addendum dfec9cc2). Every pass rule in `v14/job10i/PASS_RULES.md` holds, unchanged since commit 0970ca3b. The guard shows 0 failures and the engine tests end ALL TESTS PASSED, both run fresh on caf6c27e (the review fixes; no engine or test change since ad97782b).
 
 ## Answer
 
-**What changed in the engine.** One rule changed: group 3 of the draw, where a close call starts a setup (`app/engine_v14.js:1176-1184`). Every close call that starts an open setup stays in the draw. A close call that starts nothing stays too, when it is better than at least one of the setup calls: the engine compares it with the worst-valued setup call. It leaves the draw only when every setup call is at least as good as it, and a tie goes to the setup. So no setup call is ever drawn while a better pitch is left out, and pitches too close to tell apart still give way to the setup.
+**What changed in the engine.** One rule changed: group 3 of the draw, where a close call starts a setup (`app/engine_v14.js:1176-1184`). Every close call that starts an open setup stays in the draw. A close call that starts nothing stays too, when it is better than at least one of the setup calls: the engine compares it with the worst-valued setup call. It leaves the draw only when every setup call is at least as good as it, and a tie goes to the setup. So no setup call is ever drawn while a better pitch is left out. "Better" means any edge in value: every close call is "too close to tell apart" by the engine's only test, so the setup wins only on an exact tie, or against a call that is worse than every setup call. On job 10d's grid the edge that keeps such a call is under 1% of the close margin in 34 of 2,131 draws and under 10% in 331 (see "What the ruling's two sentences do together").
 
 The "too close to tell apart" test, the weights, groups 1 and 2, spots and the label rules did not change, and no number was added. The reason line has one new sentence: "Mixing among the close calls that start a setup and the ones better than at least one of them." (`app/engine_v14.js:1130`). The contract is now revision 19.
 
@@ -25,7 +26,7 @@ Every changed call is a group-3 call whose new draw keeps a better pitch that st
 
 **3-0 and 3-1.** 0 of 2,000 calls changed at 3-0 and 0 of 2,000 at 3-1. That is expected: no setup starts at those counts. The hard rules (intent strike, no spot) hold on all 8,000 calls.
 
-**B4** (job 10d's grid, 69,120 situations):
+**B4** (job 10d's grid, 34,560 situations; 69,120 calls over both engines):
 - Fastball chase-up calls fall from 1,090 to 212.
 - "Chase-up is the whole draw while a better fastball strike is left out" falls from 1,005 to 0.
 - Chase-ups called while a better close call that starts nothing is left out: **0** (pass rule 5 holds). `b4left.md` lists no situations.
@@ -41,7 +42,7 @@ Every changed call is a group-3 call whose new draw keeps a better pitch that st
   | Reason line | "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one starts a setup." | "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one." |
   | Label | "Good setup pitch: fastball up sets up the off-speed pitch low." | "Good setup pitch: sets up the changeup next (he's seen this one)." |
 
-  - Why: the only call that starts an open setup is the fastball chase-up (setups 1 and 3). The fastball strike (its setup 3 was already used against him) and the changeup strike are both better, so they now stay in the draw.
+  - Why: the only call that starts an open setup is the fastball chase-up (it starts setups 1 and 3; only setup 1 is open, setup 3 was already used against him). The fastball strike (its setup 3 was already used against him) and the changeup strike are both better, so they now stay in the draw.
   - New draw chances: fastball strike 90.0%, chase-up 3.8%, changeup strike 6.2%.
 - **Row 18, "Every grade blank" (0-0): same call (Fastball, strike, no spot), same label.**
   - The worst setup call is the curveball strike (setup 9). The changeup strike, which starts nothing, is better than it, so it now stays in the draw.
@@ -49,6 +50,50 @@ Every changed call is a group-3 call whose new draw keeps a better pitch that st
   - Old reason line: "Fastball or Curveball: too close to call, mixing so he can't sit on one. Mixing only among the close calls that start a setup."
   - New reason line: "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one."
   - No label or spot changed in any other row.
+
+## What the ruling's two sentences do together
+
+Drew's ruling has two parts: starting a setup never overrides a better pitch, and pitches too close to tell apart give way to the setup. The close list is the engine's only "too close" test, and every call in it is close. So, as built, every close call that is better than a setup call by any edge, however small, counts as "a better pitch" and stays in the draw. "Start the setup" wins only on an exact tie and against calls that are worse than every setup call.
+
+How big the edges are (`v14/job10i/edges.js`, output `edges.md` / `edges.txt`). For every group-3 draw that keeps a call that starts nothing: its edge over the worst setup call, as a share of the close margin (gap / margin = 1 - weight, so the share is the weight difference). Per draw the smallest edge is counted, the kept call nearest the worst setup call.
+
+| Source | Draws | under 1% | under 5% | under 10% | under 25% | under 50% | 50% or more |
+|---|---|---|---|---|---|---|---|
+| Job 10d's B4 grid (34,560 situations, same states and seeds as `b4grid.js`) | 2,131 | 34 (1.6%) | 143 (6.7%) | 331 (15.5%) | 708 (33.2%) | 1,332 (62.5%) | 799 (37.5%) |
+| Games, World P (plain) | 10,479 | 214 (2.0%) | 1,075 (10.3%) | 2,100 (20.0%) | 4,741 (45.2%) | 7,734 (73.8%) | 2,745 (26.2%) |
+| Games, World R (real) | 17,988 | 538 (3.0%) | 2,536 (14.1%) | 4,623 (25.7%) | 9,168 (51.0%) | 13,901 (77.3%) | 4,087 (22.7%) |
+
+The "under" columns are cumulative. The grid counts agree with review 2's (34 / 143 / 331 of 2,131).
+- Row 27: the changeup strike is kept over the fastball chase-up by 2.69% of the margin.
+- Row 18: the changeup strike is kept over the curveball strike by 4.84% of the margin.
+- Review 2's case (FB+SL 0-1, k 678): the slider strike, 0.16912796734, starts nothing; the fastball chase-up, 0.16912789087, starts setup 1. The edge is 0.012% of the margin. The slider stays in, and it is the call, with no setup label.
+
+To give "too close to tell apart" more room, the engine would need a new cutoff: a second, smaller "too close" test inside the close list. The ruling rules that out, so the loop has not added one. Whether Drew wants it is a question for him; the loop does not decide it.
+
+**The boost.** When a setup call is drawn, the calls worse than every setup call are dropped. That can raise a chase-up's chance next to a better fastball strike, though the ratio between those two stays the same (both keep their own weights).
+- Example, FB+CB 0-1, k 320: chase-up 42.0% now, against 19.1% if all close calls were mixed (100% before job 10i). The strike / chase-up weight ratio is 1.383 either way.
+- Draws that hold a fastball chase-up and a better strike of the same fastball:
+
+  | Source | Such draws | Raised (some close call dropped) |
+  |---|---|---|
+  | B4 grid, group-3 draws | 1,322 | 603 (45.6%) |
+  | B4 grid, all draws | 1,335 | 603 (the other 13 mix all close calls, so nothing is dropped) |
+  | Games, World P (plain) | 3,993 | 1,917 (48.0%) |
+  | Games, World R (real) | 17,517 | 8,540 (48.8%) |
+
+  The grid matches review 2's 603 of 1,322.
+
+**The other reading (information only, not built).** Review 2 named a third reading, option C: when a call that starts nothing beats a setup call, drop the setup narrowing altogether and draw among all close calls; otherwise draw among the setup calls. Measured in memory (`v14/job10i/park_optionA.js`, output `park_optionA.md`):
+
+| | Option A (first build) | Option B (built) | Option C |
+|---|---|---|---|
+| B4 grid: calls changed from today | 1,468 (4.25%) | 1,575 (4.56%) | 1,607 (4.65%) |
+| B4 grid: fastball chase-up calls (today 1,090) | 216 | 212 | 182 |
+| B4 grid: LEFT (chase-up called, a better non-starter left out) | 21 | 0 | 0 |
+| Generator sample: calls changed (of 16,891) | 250 | 279 | 295 |
+| Read-through: calls changed | row 27 only | row 27 only | row 27 only |
+
+Under option C, a draw in which a call that starts nothing beats a setup call drops nothing, so the boost does not happen there.
 
 ## First build (option A) and why it changed
 
@@ -78,11 +123,11 @@ That broke the last sentence of Drew's ruling. Of the other 20, 19 left out a ch
 | 1 | Guard 0 failures | ok (pasted below) |
 | 2 | Engine tests ALL TESTS PASSED | ok (tests 1-51 and 62-66; 52 retired) |
 | 3 | Tests 19 and 20 text unchanged | ok (`tests19_20.txt`) |
-| 4 | Hard rules on every measured call | ok: 3-0/3-1 8,000 calls; grid 69,120 calls on each engine; games 0 breaks on today's and job 10i's calls; read-through rows at 3-0/3-1 |
+| 4 | Hard rules on every measured call | ok: 3-0/3-1 8,000 calls; grid 34,560 situations, 69,120 calls over both engines; games 0 breaks on today's and job 10i's calls; read-through rows at 3-0/3-1 |
 | 5 | B4: zero chase-ups with a better close non-starter left out | ok: 0 (`b4grid.txt`) |
 | 6 | Every changed call is a group-3 call that keeps a better non-starter | ok: read-through check (c) (rows 18, 27), 3-0/3-1 check (b), games 0 / 0 |
 | 7 | Read-through old side = job 10f's page; generator unchanged | ok: 42 of 42; generator sha256 the same |
-| 8 | `poolOf` = the engine's own pool | ok: 42 rows on both engines; 33,890 random situations (of 40,000 drawn; 6,110 skipped as game over or a chase coach spot at 2-0/3-0/3-1) on both engines; 69,120 grid calls on each engine |
+| 8 | `poolOf` = the engine's own pool | ok: 42 rows on both engines; 33,890 random situations (of 40,000 drawn; 6,110 skipped as game over or a chase coach spot at 2-0/3-0/3-1) on both engines; grid 34,560 situations, 69,120 calls over both engines |
 | 9 | Variant `c2` is the new engine | ok: text equal; 33,890 random situations, 0 differ; 366,986 game states, 0 differ |
 | 10 | Bundle and `app/engine.js` unchanged | ok (`hashes.txt`: bundle 7c9f5b16…, own hash 74ae6669…; engine.js 6ed771bb…) |
 | 11 | Serial = parallel | ok: 11 of 11 part files equal (`serial_vs_parallel.txt`) |
@@ -90,11 +135,11 @@ That broke the last sentence of Drew's ruling. Of the other 20, 19 left out a ch
 ## Tests changed and added (`app/engine_v14_test.js`)
 
 **Changed**, each because the change needs it:
-- `drawPool` (:177) is the test file's own copy of the pool rule. Its group 3 now follows option B: starters, plus calls that start nothing and are better than the worst starter.
+- `drawPool` (:178) is the test file's own copy of the pool rule. Its group 3 now follows option B: starters, plus calls that start nothing and are better than the worst starter.
   - It now takes the result's `why.game.decided`, because "better" depends on it.
-  - The new helper `gapsOf` (:172) works out gaps the way the engine does.
+  - The new helper `gapsOf` (:173) works out gaps the way the engine does.
   - Its 8 callers (tests 2, 3, 11, 14, 38, 42, and two in 45) pass `why.game.decided`; nothing else in those tests changed.
-- Test 52 is retired, with its reason (:2273). Its own comment asks that a job that changes calls on purpose retire it. Test 65 now pins the engine to START's everywhere the change does not reach.
+- Test 52 is retired, with its reason (:2274-2279). Its own comment asks that a job that changes calls on purpose retire it. Test 65 now pins the engine to START's everywhere the change does not reach.
 - Tests 28, 34, 38 and 45 needed nothing beyond the `drawPool` argument.
 - The header comment names job 10i and the fix.
 
@@ -116,6 +161,8 @@ That broke the last sentence of Drew's ruling. Of the other 20, 19 left out a ch
   - The new sentence appears exactly when a group-3 draw holds a call that starts nothing and leaves some close call out; other group-3 results keep their old sentence.
   - The label is the one the old rules give for the called pitch (337 checked).
 
+A note on tests 62 and 63: they compare values, while the engine compares gaps (the best value minus each value). The two orders are the same by definition and never differed in any sample. This is harmless, and the tests are unchanged.
+
 **Breakages** (`v14/job10i/breakages.txt`). The unbroken engine passes tests 62-66. Each breakage fails at least one:
 
 | Breakage | Tests that fail |
@@ -127,7 +174,7 @@ That broke the last sentence of Drew's ruling. Of the other 20, 19 left out a ch
 | New sentence never shown | 66 |
 | New sentence for every group-3 draw | 65, 66 |
 
-## Guard and engine tests, run fresh on commit ad97782b (saved in afcae26d as `v14/job10i/guard_after.txt` and `test_after.txt`)
+## Guard and engine tests, run fresh on commit caf6c27e (saved in 0e8dd6fa as `v14/job10i/guard_after.txt` and `test_after.txt`)
 
 `python tests_guard_2026.py`:
 ```
@@ -160,7 +207,7 @@ ok   9 grades are the starting point (six kinds x 12 grades; pull from grade 9 t
 ok   10 winning chance is worked out as written (L tied 7th 0.2978, up 10 in 3rd 8.39e-3; decided at up 9 in the 5th (top))
 ok   11 spot (1404 strike calls, 20 with a setup spot, none from the pro spot table (cut))
 ok   12 no hidden inputs (body search clean, 2 processes identical, 12 errors clear, summary ok)
-ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.882 ms, slowest 26.405 ms)
+ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.882 ms, slowest 16.458 ms)
 ok   14 reason lines (878 of 2,000 drawn)
 ok   15 bundle checks on load (real bundle loads; swapped outcomes and a changed number refused)
 ok   16 value pieces: chase in-play adjustment and wild-pitch cost (in-play adjustment x3, wild pitch: not ball four, ball four with runner on 2nd / 3rd / loaded, nobody on, strike call)
@@ -209,11 +256,12 @@ ALL TESTS PASSED
 
 ## Files changed
 
-- `app/engine_v14.js`: group 3 (:1176-1184); the reason line (:1130, :1265); `CODE_VERSION` ('engine_v14 job10i (contract rev 19)'); the header revision.
+- `app/engine_v14.js`: group 3 (:1176-1184); the reason line (:1130, the `better` flag :1266); `CODE_VERSION` ('engine_v14 job10i (contract rev 19)'); the header revision.
 - `docs/SPEC_v14_output_contract.md`: revision 19.
   - Status line.
   - 4.2 step 4 item (3): option B, with Drew's ruling word for word. It says the close test and every number are unchanged, and notes the first build.
   - The 6.1 sentence and the change-log line.
+  - Wording fix (review, `caf6c27e`): 4.2 step 4 (3) said "When every close call that starts nothing is no better than every starter, the pool is exactly the starters", which can be misread. It now says "When no close call that starts nothing is better than W (so none is better than any starter), the pool is exactly the starters". The meaning is the same.
 - `app/engine_v14_test.js`: as listed above.
 - `v14/job10e/lib.js`:
   - `poolOf(d, B, decided)` follows revision 19 (option B); `poolOf18` keeps the old rule.
@@ -221,17 +269,17 @@ ALL TESTS PASSED
   - `'on'` (no edits) no longer needs the three filter lines.
   - Every variant edit must be found exactly once.
   - `poolStats` is told which pool rule to use.
-- `v14/job10e/games.js`: `c2` is paired on the `on` path (columns `c2_*`), plus the `--c2check` option.
+- `v14/job10e/games.js`: `c2` is paired on the `on` path (columns `c2_*`), plus the `--c2check` option. In the review fixes it gained two columns, `c2_edge` and `c2_boost`, for `edges.js`. The games were rerun, and the summary is unchanged (`v14/job10i/games_rerun_same.txt`).
 - `lib.poolOf` renamed to `lib.poolOf18`, so these scripts for older engines keep their rule:
   - `v14/job10c2/readthrough.js`
   - `v14/job10d/{brake_off,notes,readthrough}.js`
   - `v14/job10e/{readthrough,selfcheck}.js`
   - `v14/job10e2/b4grid.js`
   - `v14/job10f/compare.js`, `v14/job10g/compare.js`
-- New scripts in `v14/job10i/`: `PASS_RULES.md`, `common.js`, `compare.js`, `checks.js`, `games_summary.js`, `threeball.js`, `b4grid.js`, `b4left.js`, `park_optionA.js` (first written as `park_optionB.js`, turned round after the fix), `breakages.js`.
-- New outputs in `v14/job10i/`: `readthrough.json`, `compare.txt`, `checks.txt`, `games.json`, `games.md`, `games_summary.txt`, `threeball.*`, `b4grid.*`, `b4left.md`, `park_optionA.md`, `breakages.txt`, `serial_vs_parallel.txt`, `hashes.txt`, `tests19_20.txt`, `guard_after.txt`, `test_after.txt`.
+- New scripts in `v14/job10i/`: `PASS_RULES.md`, `common.js`, `compare.js`, `checks.js`, `games_summary.js`, `threeball.js`, `b4grid.js`, `b4left.js`, `park_optionA.js` (first written as `park_optionB.js`, turned round after the fix; option C added in the review fixes), `breakages.js`, `edges.js` (review fixes).
+- New outputs in `v14/job10i/`: `readthrough.json`, `compare.txt`, `checks.txt`, `games.json`, `games.md`, `games_summary.txt`, `threeball.*`, `b4grid.*`, `b4left.md`, `park_optionA.md`, `breakages.txt`, `edges.md`, `edges.txt`, `games_rerun_same.txt`, `serial_vs_parallel.txt`, `hashes.txt`, `tests19_20.txt`, `guard_after.txt`, `test_after.txt`.
 - New: `v14/READTHROUGH_job10i.md`.
-- Part files: under `$PITCHIQ_DATA/fits/v14/job10i/fix/`. START's engine copy is at `$PITCHIQ_DATA/fits/v14/job10i/engine_old.js`.
+- Part files: under `$PITCHIQ_DATA/fits/v14/job10i/fix/`; the review rerun, with the edge columns, is under `$PITCHIQ_DATA/fits/v14/job10i/review/`. START's engine copy is at `$PITCHIQ_DATA/fits/v14/job10i/engine_old.js`.
 
 ## Fixes I made (technical)
 
@@ -249,27 +297,34 @@ ALL TESTS PASSED
    - What was chosen: option B. A pitch that starts nothing stays in the draw when it is better than the worst setup call, and a tie goes to the setup.
    - Why closest: the loop manager's addendum (dfec9cc2). Option A (compare with the best setup call) was built first and failed pass rule 5 (21 cases, one of them B4's own pattern). Option B is the reading under which the ruling's B4 sentence holds.
    - Where: `app/engine_v14.js:1176-1184`.
+   - Process point (both reviews): option A failed pass rule 5. The prompt says a failed pass rule means PARK. Instead of parking, the loop manager chose option B (dfec9cc2) and the job went on. Drew is to confirm both the reading and that step.
    - **Flagged**: it changes calls.
 2. **Reason-line wording.**
    - What was open: the sentence for a group-3 draw that holds a call that starts nothing.
    - What was chosen: "Mixing among the close calls that start a setup and the ones better than at least one of them."
    - Why: the first sentence ("…and the ones better than them") became untrue under option B, because the kept call need only beat one setup call. Only "at least one of" was added. It is passed through the existing `r` object as `better`.
-   - Where: `app/engine_v14.js:1130, 1265`.
+   - Where: `app/engine_v14.js:1130, 1266`.
    - No call changes.
 3. **No group sentence when the draw is every close call.**
    - What was open: whether to add a group sentence when a group-3 draw holds a pitch that starts nothing but leaves no close call out (rows 18 and 27; 195 of test 66's sample).
    - What was chosen: no group sentence, as before.
    - Why: the existing rule shows a group sentence only when the setup rule left a call out (`r.n_close > r.close.length`, unchanged).
-   - Where: `app/engine_v14.js:1126`.
+   - Where: `app/engine_v14.js:1125`.
    - No call changes.
-4. **Retiring test 52.**
+4. **`draw.among` stays 'starts' when the group-3 draw is the whole close list.**
+   - What was open: rows 18 and 27 draw from every close call, yet group 3 decided the draw.
+   - What was chosen: `draw.among` stays 'starts' there.
+   - Why: group 3 is the group that decided the draw. The existing group names are unchanged, and no new value was added.
+   - Where: `app/engine_v14.js:1182`.
+   - No call changes.
+5. **Retiring test 52.**
    - What was chosen: retire it, with its reason.
    - Why: its own comment asks for this when a job changes calls on purpose.
-   - Where: `app/engine_v14_test.js:2273`.
+   - Where: `app/engine_v14_test.js:2274-2279`.
    - No call changes.
 
 ## What I could not do
 
-Nothing is outstanding. Two small notes:
-- Pass rules 8 and 9 name 40,000 random situations. 40,000 were drawn, but only 33,890 could be called; the other 6,110 were game-over or carried a chase coach spot at 2-0, 3-0 or 3-1, which the engine refuses.
-- The text above is `v14/REPORT_job10i.md`. The Write tool refuses report files, so it is not in the repo yet.
+Nothing is outstanding. One small note: pass rules 8 and 9 name 40,000 random situations. 40,000 were drawn, but only 33,890 could be called; the other 6,110 were game-over or carried a chase coach spot at 2-0, 3-0 or 3-1, which the engine refuses.
+
+One question is for Drew, not the loop: whether "too close to tell apart" should get more room than any edge at all (see "What the ruling's two sentences do together"). That would need a new cutoff, which the ruling rules out.
