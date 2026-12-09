@@ -95,3 +95,18 @@
 - flips.js comment: "written outside the repo by engines.js" (no engines.js committed) and "edits are applied to the original text" (applied in sequence; no overlap, no effect).
 - b4grid_rerun.txt prints "(run header left out)"; the "-> v14/job10i/b4grid.md" line is second to last, not last.
 - Flip 5's :1166 is NEW's line; OLD's is :1164.
+
+## Job 10g2 (round 3, job E2), minors left at DONE (reviews 27 and 28, at 46292737)
+
+- "About three times" spans 3.0 (split 2) to 3.6 (split 1); "three to three and a half" would be more exact.
+- Dummy 4 is "missed a different type", not "only a different type" (`v14/job1/run.py:95`); dummy 4 and piece 4 were each fitted alone, never together. Review 28's own check puts the overlap's effect at about 0.1 point. Job 1 also counts a miss with no recorded type as "different".
+- Job 1's log-loss comparison (piece 4 about 11 to 15 times stronger than dummy 4) is HS evidence for ruling 3 that section 0 shows only in words.
+- "It follows from ruling 3's words" (zero for the whiff bump): for the whiff bump the zero follows from the loop manager's reading that "re-measure the effect" reaches it; the reach is stated as Drew's call elsewhere.
+- "Zero" for the near-tie rule is loose (it has no size); "would not count it" is closer.
+- Section 0 line 19: the app's size is the bundle's refit (p4_whiff 0.268, both seasons), not job 1's joint fit; "about +2.4" still holds.
+- Spec 2.4 cited at `:58` (heading at :55-56); the spec `:50` quote stops mid-sentence without an ellipsis.
+- check_kinds.py reads only `hs_games` games (quality-checked); reviews 26 and 28 scanned all 2022 and 2023 games (4,587 / 4,589) and found the same labels.
+- The question in section 0 is four sentences; the ask itself is one. Carry-over and stop-clause paragraphs are dense for a coach.
+- DECISIONS_NEEDED reading 5 still cites "engine :425-426" (stale line numbers, outside the report).
+- LOG lines 119 and 130 (early E2 entries) list only (a), (b), (c); history, superseded by the report.
+- Inconsistency across jobs: a stale review range in a top note was graded a blocker in E2 (review 14) and minor in job B (review 9).

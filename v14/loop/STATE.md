@@ -24,4 +24,6 @@ Order: C2, B, E2; one change per job; each job done only after two clean reviews
 |---|---|---|---|---|---|
 | 1 | C2 | Engine: starting a setup never overrides a better pitch (ruling 1; contract rev 19) | DONE | clean reviews 3 and 4 on 9aa6c0d8 | 0970ca3b, 95d45231, c378d80f, 8a7289eb, ad97782b, afcae26d, caf6c27e, 0e8dd6fa, report 9aa6c0d8 |
 | 2 | B | Job 10d: finish under ruling 1; re-check its nine call-changing readings | DONE | clean reviews 9 and 10 on 645b9d5f (10 reviews; blockers in 2, 4, 5, 7 were report text, fixed by the loop manager) | bae2928b..0d2d1d48, report e4d2f327, fixes 135d3cd8, 280e5416, 245f442b, 645b9d5f |
-| 3 | E2 | The brake's fastball split (ruling 3) | STOPPED (ruling 3's stop: HS has one fastball kind); REVIEW | stop report; reviews 1 and 2 | report |
+| 3 | E2 | The brake's fastball split (ruling 3) | DONE, STOPPED as ruled (HS 2022-2023 has one fastball kind; nothing built; choices (a)/(a2)/(b)/(c) for Drew) | clean reviews 27 and 28 on 46292737 (28 reviews; every blocker was report text, fixed by the loop manager) | c6ebc863..46292737 |
+
+Round 3 ended 2026-12-08: C2 and B done; E2 stopped as ruled and reported. G stays parked.

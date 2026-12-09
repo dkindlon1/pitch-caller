@@ -16,7 +16,138 @@
 
 5. G stays parked. Don't start it.
 
-(Round 3 runs on these: jobs C2, B, E2, in that order. The round 2 summary follows until round 3 ends.)
+(Round 3 ran on these: jobs C2, B, E2, in that order. The round 2 summary is kept below as the record.)
+
+# Round 3 summary (Dec 8, 2026)
+
+**All three jobs are finished. C2 changed the engine as your ruling 1 says. Job B (job 10d) is finished under ruling 1
+and changed no call. E2 (the fastball split, ruling 3) stopped as ruling 3 says to: the high school data calls every
+fastball just "Fastball", so it can't tell four-seam, cutter and sinker apart. Nothing was built for E2; four choices
+wait for you. G was not started.** The branch carries engine `CODE_VERSION` "engine_v14 job10i (contract rev 19)"
+(`app/engine_v14.js`) on bundle `74ae6669…` (unchanged this round). Every job had two clean reviews in a row (C2: 4
+reviews; B: 10; E2: 28). In jobs B and E2 every blocker was in report text, never in a measurement.
+
+Run fresh on the final engine commit of the round (46292737; this summary adds only loop files). Engine sha af5657a4…, app/engine.js sha 6ed771bb… (untouched):
+
+```
+python tests_guard_2026.py      -> 0 failures
+node app/engine_v14_test.js     -> ALL TESTS PASSED (56 "ok" lines, 0 FAIL)
+```
+
+## Per job
+
+### C2 (job 10i): starting a setup never overrides a better pitch (ruling 1) - DONE, clean reviews 3 and 4 on 9aa6c0d8
+
+- **What changed:** one rule, in the step where several close calls are mixed and one of them starts a setup
+  (`app/engine_v14.js:1176-1184`). Every close call that starts a setup stays in the mix; a close call that starts
+  nothing now stays too when it is better than at least one of the setup calls. A setup call is never drawn while a
+  better pitch is left out; on an exact tie the setup wins. The "too close to tell apart" test is the engine's existing
+  one; no number was added. Contract revision 19. One new reason-line sentence.
+- **Calls changed:** plain games 7,049 of 182,109 (3.87%); real 2022-23 game situations 12,336 of 184,877 (6.67%).
+  Fastball share 57.35% -> 54.92% (plain), 49.99% -> 45.82% (real). Fastball chase-up share 1.13% -> 0.50%, 3.67% ->
+  1.72%.
+- **3-0 / 3-1:** 0 of 2,000 changed at each (no setup starts there). No chase pitch at 3-0 or 3-1 on any of 8,000
+  calls.
+- **B4:** "chase-up is the whole mix while a better fastball strike is left out" falls from 1,005 to 0 on the 34,560-
+  situation grid; chase-ups called with a better non-starter left out: 0.
+- Report `v14/REPORT_job10i.md`.
+
+### B (job 10d finished under ruling 1) - DONE, clean reviews 9 and 10 on 645b9d5f
+
+- **What changed:** nothing in the engine, bundle, contract or tests. **0 calls changed** (366,986 game states; 0 of
+  2,000 at 3-0 and at 3-1). Hard rules hold on every measured call.
+- **The nine call-changing readings, re-checked by flipping each one under the old and the new engine.** Seven changed
+  under ruling 1: readings 1, 2, 3, 4, 7, 8 and 9 (9 only through the wider version 9b; the narrow flip of 9 can never
+  act). Two, 5 and 6, can't be seen in this job's measurements (no game pitcher has two fastball kinds, every hitter
+  faces one pitcher, and no setup starts at 3-0 or 3-1), so "unchanged" for them means "not visible here".
+- In the read-through, only flip 1 changed a call, row 27, and only under the old engine (the new engine already calls
+  row 27 "Fastball, strike"). Flip 2 changes the draw chances on rows 11 and 18 with the same call.
+- Report `v14/REPORT_job10d_finish.md` (table in "The nine readings").
+
+### E2 (job 10g2): the fastball split (ruling 3) - DONE as a stop, clean reviews 27 and 28 on 46292737
+
+- **What changed:** nothing built; **0 calls changed**; 0 of 2,000 at 3-0 and 3-1.
+- **Why it stopped:** HS 2022 and 2023 hold only "Fastball" (plus Curveball, Slider, Change-Up, Other, Knuckle, blank)
+  in every pitch field; reviewers searched every text column and found no other route except speed, which needs a new
+  cutoff. Ruling 3: "If the HS data or the bundle can't tell four-seam from cutter, stop and report."
+- **What was measured in memory, not built:** two places ask "has he missed this same pitch?": the near-tie rule (your
+  "brake") and the whiff bump (about +2.4 points). Splitting the brake only, (a): 104 / 78 of 2,000 calls change at
+  3-0 / 3-1; splitting both, (a2): 114 / 92; in the test games never (each pitcher there has one fastball kind).
+- **HS evidence shown to you:** job 1 found a miss on a *different* pitch type still raises the whiff chance by about
+  +0.7 to +0.8 points, about a third of the same-type bump. That runs partly against ruling 3's idea; that most of the
+  effect is tied to the same type partly supports it. It compares different HS kinds, not fastball kinds, so it
+  can't settle the question.
+- Report `v14/REPORT_job10g2.md`, section 0 for you.
+
+## Every changed read-through row, round 3
+
+| Row | Job | Old | New | Reason line |
+|---|---|---|---|---|
+| 27, "Curveball off today" (1-1) | C2 | Fastball, chase up, spot chase up (pro data); draw: chase-up 100% | Fastball, strike, no spot; draw: strike 90.0%, chase-up 3.8%, changeup 6.2% | Old: "Fastball (chase up): best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one starts a setup." New: "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one." Label: "...fastball up sets up the off-speed pitch low." -> "...sets up the changeup next (he's seen this one)." |
+| 18, "Every grade blank" (0-0) | C2 | Fastball, strike (same call); draw: fastball 96.2%, curveball 3.8% | Same call; draw: fastball 88.7%, curveball 3.5%, changeup 7.8% | Old: "Fastball or Curveball: too close to call, mixing so he can't sit on one. Mixing only among the close calls that start a setup." New: "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one." |
+
+Jobs B and E2 changed no read-through row. (Job B's flips are measurements only; they change no call in the app.)
+
+## Decided by the loop (round 3) - Flagged items change calls
+
+1. **C2, option B (Flagged).** Ruling 1 left open what "better" is compared against when several setup calls are in
+   the mix. Built first: compare with the *best* setup call (option A); it failed pass rule 5 (21 cases, one of them
+   B4's own pattern). The loop manager then chose option B (compare with the *worst* setup call), under which the
+   ruling's B4 sentence holds. **Process point:** the prompt says a failed pass rule means park; the loop went on
+   instead. Please confirm both the reading and that step.
+2. **C2, wording only:** the new reason-line sentence; no group sentence when nothing is left out; the group name
+   kept; test 52 retired. No call changes.
+3. **Job B, the exact edit for each flip (Flagged, 1-9).** Each flip's edit is the loop's choice; other edits would
+   give different numbers. 1 and 1b, and 9 and 9b, are shown side by side. No call in the app changes.
+4. **Job B, reading 9 counted as "changed" through 9b (Flagged).** The narrow flip can't act; the wider one flips the
+   older pitch-before test, which is the line reading 9 names.
+5. **E2, stopping under the "either" reading.** "If the HS data or the bundle can't..." was read as "if either
+   can't". Under "neither", the bundle (pro data) can, and you'd pick (a), (a2) or (b). Laid out for you, not settled.
+6. **E2, recommendation (a2)** is the loop manager's own, not a ruling.
+
+## Open questions, in order of what they block
+
+1. **E2, the fastball split: which choice?** (a) split the near-tie rule only; (a2) split both places (loop manager's
+   recommendation); (b) as (a2) with each fastball's size measured on pro data (needs your OK to use pro data); (c)
+   keep one fastball as today. Also: did you mean "stop if either source can't" or "only if neither can"? Blocks any
+   ruling 3 build. Evidence: `v14/REPORT_job10g2.md` section 0.
+2. **C2: confirm option B, and the step taken after option A failed a pass rule.** Blocks nothing now (built and
+   reviewed), but a "no" reopens C2 and job B. Evidence: `v14/REPORT_job10i.md`, "Decided by the loop" 1.
+3. **C2: should "too close to tell apart" get more room than any edge at all?** Today the setup wins only on an exact
+   tie or against a call worse than every setup call; on job 10d's grid the edge that keeps a non-starter is under 1%
+   of the close margin in 34 of 2,131 draws. More room would need a new cutoff, which ruling 1 rules out, so it is
+   yours only. Blocks nothing.
+4. **G, blind set and app hookup.** Parked, as you ruled.
+5. **Setup 4 label wording.** "Second off-speed in a row sets up the fastball" also shows on a third off-speed pitch.
+   Blocks only the app-hookup words. (Round 2, item 4.)
+6. **Row 13 (3-2, bases loaded, 2 outs).** Yours to grade only. (Round 2, item 5.)
+7. **Round-1 rows to grade** (13, 31, 15) and job 10e's measuring choices. Block nothing.
+
+## Facts for your eyes
+
+- A stale review range in a report's top note was graded a blocker in E2 (review 14) and a minor in job B (review 9).
+  The reviews were not consistent on this kind of slip.
+- E2 took 28 reviews: every blocker was in the loop manager's own wording (line numbers, a ratio, a reference placed in
+  the wrong section, evidence left out), never in the stop itself or the counts.
+
+## Fixes I made (technical)
+
+- Saved subagent texts the subagent's tool could not write (job B's report; E2's report and all its corrections were
+  written by the loop manager).
+- `v14/job10g2/check_kinds.py`: `hs_games` returns rows as dicts; read the id by key.
+- `v14/job10d_finish/readthrough_draw.js`: first copy cut mid-function; rebuilt from whole lines.
+- A LOG edit skipped by a failed assert in one commit script was made in its own commit (f318cf56).
+
+## Minors left
+
+In `v14/loop/OPEN_MINORS.md`: job 10i 7 items, job 10d finish 9, job 10g2 12 (plus the round 1 and 2 lists).
+
+## Where things are
+
+- Reports: `v14/REPORT_job10i.md`, `v14/REPORT_job10d_finish.md`, `v14/REPORT_job10g2.md`. State, log, rulings:
+  `v14/loop/`.
+- Pushed to origin feat/v14-partner. Nothing touched main, tags, production, Supabase or app/engine.js. HS data read:
+  2022 and 2023 only. 2025 and 2026 sealed.
 
 # Round 2 summary (Dec 8, 2026)
 

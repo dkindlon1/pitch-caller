@@ -147,3 +147,5 @@
 - 2026-12-08 job E2: REVIEW 21 (rev3 at 247170b5): BLOCKERS none. REVIEW 22 (rev4): 1 BLOCKER: job 1's different-type miss result (+0.7 / +0.8 pp) left out; it runs partly against ruling 3's idea and must be shown. Not two clean in a row. FIX by the loop manager. REVIEW 23 and 24 to start.
 - 2026-12-08 job E2: REVIEW 23 and 24 (rev3 / rev4 at 78f6aff9): both 1 BLOCKER, the same (dummy 4 cited at REPORT_job1.md:64; it is :65). FIX by the loop manager; carry-over paragraph balanced with job 1's own reading. REVIEW 25 and 26 to start.
 - 2026-12-08 job E2: REVIEW 25 and 26 (rev3 / rev4 at 8d266228): both 1 BLOCKER, the same ("four to ten times" from job 1 applied to piece 4 alone; its own numbers give about three times). FIX by the loop manager. REVIEW 27 and 28 to start.
+- 2026-12-08 job E2: REVIEW 27 and 28 (rev3 / rev4 at 46292737): BLOCKERS none, both. Two clean in a row: E2 DONE (stopped as ruled; nothing built; 0 calls changed). Minors to OPEN_MINORS.
+- 2026-12-08 round 3 END: C2 DONE (9aa6c0d8), B DONE (645b9d5f), E2 DONE as a stop (46292737). SUMMARY round 3 section written by the loop manager.
