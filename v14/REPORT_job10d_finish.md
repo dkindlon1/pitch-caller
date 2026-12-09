@@ -1,4 +1,4 @@
-> Note from the loop manager: the builder's tool refused to write this file, so the builder returned its full text and the loop manager saved it here verbatim (only this note added).
+> Note from the loop manager: the builder's tool refused to write this file, so the builder returned its full text and the loop manager saved it here verbatim. After reviews 1 and 2 the loop manager corrected the report text (marked "[corrected after review]" and listed in the last section). No script, output or number changed.
 
 # V1.4 job 10d, finish (round 3, job B): job 10d under ruling 1, and its nine readings re-checked
 
@@ -16,12 +16,12 @@ Commits: `bae2928b`, `91a8f98c`, `24b9dda7`, `22769c29`, `0d2d1d48`.
 - B4 on NEW reproduces job 10i's grid: whole-pool chase-ups go from 1,005 to 0, and 0 chase-ups are called with a better non-starter left out.
 
 **The nine readings.** By the rule fixed in the pass-rules file:
-- Six readings **changed under ruling 1**: 1, 2, 3, 4, 7 and 8.
-- Three did not change: 5, 6 and 9.
+- Seven readings **changed under ruling 1**: 1, 2, 3, 4, 7, 8 and 9. [corrected after review] Reading 9 counts through flip 9b. The line reading 9 names ("engine :802" when the reading was written, `setup_applies` at `:815` today) is flipped only by 9b. The main flip 9 edits `aim_fits` (`:909`), a line that can never act, because `could_start` (`:896`) offers setup 7 only to strike calls. So "9 did not change" was a result of a flip that tests nothing.
+- Two did not change: 5 and 6. [corrected after review] For these two, "did not change" means "can't be seen here", not "ruling 1 leaves them alone". In the games no pitcher has two fastball kinds and every hitter faces one pitcher, so flips 5 and 6 never act there. In the 3-0 / 3-1 stream they do act, but no setup starts at 3-0 or 3-1, so ruling 1 (which only changes the pool of calls that start a setup) can't act there. No measurement in this job could show these two changing under ruling 1. Readings 7 and 8, the same kind of brake reading, did change, through group 3.
 
 Only one read-through row is involved anywhere. Under OLD, flipping reading 1 changes row 27's call. Under NEW it changes nothing, because job 10i already made row 27 "Fastball, strike".
 
-Every other change shows only in the games' shares: the same flip changes a different set of states under OLD than under NEW. For readings 1 to 4, most of those states are ones where ruling 1 itself changed the call. Readings 7 and 8 are different (see below).
+Every other change shows only in the games' shares: the same flip changes a different set of states under OLD than under NEW. For readings 1 to 4, most of those states are ones where ruling 1 itself changed the call. Readings 7 and 8 are different: they involve no setup themselves. They change between OLD and NEW only because, once the flipped brake lets the draw reach group 3, group 3 uses ruling 1's pool (see below).
 
 ## The nine readings, each flipped under OLD and under NEW
 
@@ -36,11 +36,11 @@ A call "changes" when E+f's pitch or intent differs from E's on the same state a
 | 2 | Setups 3, 4, 9 have no area, so a fastball with no spot still starts setup 3 | A strike call with no spot starts none of 3, 4, 9 | none / none | 4.35% / 2.35% | 6.03% / 2.03% | 0, 0 / 0, 0 | **yes** (games) |
 | 3 | A coach spot or a door counts as the call's own aim | The aim test ignores coach spots and doors | none / none | 0.12% / 0.06% | 0.09% / 0.03% | 0, 0 / 0, 0 | **yes** (games) |
 | 4 | The starting spot (4.3 step 3) is worked out before the aim test | The aim test uses the spot without step 3 | none / none | 0.16% / 0.08% | 0.18% / 0.07% | 0, 0 / 0, 0 | **yes** (games) |
-| 5 | Brake "pitch type" = HS kind (FB, SI, FC one kind) | The app's kind, in the brake only | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 104, 78 / 104, 78 | no |
-| 6 | Brake counts swings against any of our pitchers, whole game | The current pitcher only | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 62, 47 / 62, 47 | no |
+| 5 | Brake "pitch type" = HS kind (FB, SI, FC one kind) | The app's kind, in the brake only | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 104, 78 / 104, 78 | no (can't be seen here) [corrected after review] |
+| 6 | Brake counts swings against any of our pitchers, whole game | The current pitcher only | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 62, 47 / 62, 47 | no (can't be seen here) [corrected after review] |
 | 7 | Only a foul or ball in play releases the brake (latest swing) | The latest pitch of that kind, taken or swung | none / none | 2.21% / 2.18% | 3.19% / 3.01% | 79, 56 / 79, 56 | **yes** (games) |
 | 8 | Only the group is braked; piece 4 stays on | Piece 4 (x4) also off while the brake is released | none / none | 1.91% / 1.94% | 2.11% / 2.17% | 15, 38 / 15, 38 | **yes** (games) |
-| 9 | Setup 7's aim test is zone spots only | Chase-up also passes setup 7's start aim test | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 0, 0 / 0, 0 | no |
+| 9 | Setup 7's aim test is zone spots only | Chase-up also passes setup 7's start aim test | none / none | 0.00% / 0.00% | 0.00% / 0.00% | 0, 0 / 0, 0 | no; this flip can't act (see 9b) [corrected after review] |
 | 1b | (information) as 1, start aim test only | Only zone spots count as "up" in `aim_fits` | 27 / none | 0.61% / 0.08% | 1.65% / 0.45% | 0, 0 / 0, 0 | yes |
 | 9b | (information) as 9, and on the pitch before | Chase-up passes setup 7's area test in `aim_fits` and `setup_applies` | none / none | 0.09% / 0.12% | 0.12% / 0.14% | 0, 0 / 0, 0 | yes |
 
@@ -99,7 +99,7 @@ Same call, other fields (information only):
   - At 3-0 / 3-1 the engine file is START's (sha256 af5657a4...), and OLD against NEW changes 0 of 2,000 at each count.
   - The hard rules (intent strike, no spot) hold on 96,000 calls (24 engines x 4,000).
 - **B4 on NEW.** Job 10i's result: whole-pool chase-ups 1,005 -> 0, and 0 chase-ups with a better non-starter left out. The rerun of `v14/job10i/b4grid.js` (`b4grid_rerun.txt`) reproduces it:
-  - Today: CU 1,090, WHOLE 1,005.
+  - OLD (the rerun's own output calls it "today (START)", from job 10i's text) [corrected after review]: CU 1,090, WHOLE 1,005.
   - NEW: CU 212, WHOLE 0, LEFT 0, changed 1,575.
   - Hard-rule breaks: 0.
   - The pool rules equal the engines' own pools on 69,120 calls.
@@ -120,7 +120,7 @@ Same call, other fields (information only):
   | Fastball strike (starts 1,2,7) -> Fastball chase-up (starts 1) | 31 of 48 (9 chase-up) | 106 of 185 (31 chase-up) |
   | Fastball strike (starts 1,2,7) -> off-speed strike (all) | 31 of 45 | 84 of 114 |
   | Fastball strike (starts 1,2,7) -> off-speed chase-down (all) | 36 of 36 | 73 of 109 |
-  | 0-0 groups that start 1 and 9 (12+11+9 / 21+14+8+1) | 0 of 32 | 0 of 44 |
+  | 0-0 groups that start 1 and 9 (12+11+9 / 21+14+8), and for FB+CB one more case: Fastball strike (starts 1,2,7) -> Curveball chase-away (all), at 0-2 [corrected after review] | 0 of 32 | 0 of 44 |
 
   - Fastball chase-up calls left from job 10d's chase-up causes: FB+SL 57 of 313, FB+CB 75 of 467.
   - Whole grid on today's bundle: NEW differs from the pre-10d engine on 902 (FB+SL), 970 (FB+CB), 64 (FB+CH) and 73 (FB+SL+CH). Job 10d's engine differs on 1,332, 1,309, 0 and 0.
@@ -272,3 +272,17 @@ Nothing else changed.
 ## What I could not do
 
 Nothing is outstanding. One point to read with care: part B of the chase-up split runs on today's bundle, because NEW cannot load job 10d's bundle.
+
+## Corrections after review (loop manager)
+
+Reviews 1 and 2 (fresh, at `e4d2f327`) reproduced every number; review 2 found two untrue statements, now corrected above:
+1. The answer said reading 9 did not change. The main flip 9 edits a line that can never act. Flip 9b flips the line reading 9 names, and it changed under ruling 1 (plain 0.09% / 0.12%, real 0.12% / 0.14%; split P only-OLD 1, only-NEW 54, other pair 2; R 3 / 29 / 4). Reading 9 now counts as changed. **Flagged** (decided by the loop): the verdict for reading 9 follows 9b, not the main flip; this changes no call. Pass rule 6 checks that a flip's text is found and differs, not that the flip can act, so it could not catch this.
+2. Readings 5 and 6 are now marked "can't be seen here" (reason in the answer).
+
+Other points from the reviews, for the reader:
+- Flip 6 tests only half of reading 6: "any of our pitchers" becomes "the current pitcher". "Whole game" is not flipped.
+- Flip 2 also stops no-spot off-speed strikes from starting setups 4 and 9, which is wider than the reading's example (a fastball starting setup 3). It follows the prompt.
+- Reading 3: the games use no coach choices, so only its door half can show in the games. The coach-spot half shows only in the read-through, where it changes nothing.
+- Chase-up split: most of the drop from 1,307 to 544 (FB+SL) comes from the bundle change since job 10d (1,307 -> 980 with job 10d's own engine on today's bundle), and the rest from ruling 1 (980 -> 544). FB+CB: 1,435 -> 1,226 -> 770. "Still differ" means any difference from the pre-10d call; in some cases NEW makes a third call.
+- Pass rules 1 and 2 were run on `22769c29`. `0d2d1d48` and `e4d2f327` add only output files and this report; both reviewers' fresh runs on `e4d2f327` pass.
+
