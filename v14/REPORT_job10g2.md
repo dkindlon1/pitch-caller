@@ -37,7 +37,7 @@ How often it matters:
 
 **What the HS data says on carry-over (it points both ways on ruling 3's idea).** Job 1 also measured, on its own, "he
 swung through a *different* pitch type earlier today": about +0.7 to +0.8 points of whiff chance (`v14/REPORT_job1.md:65`,
-dummy 4, fitted alone; built at `v14/job1/run.py:95`), against +2.5 for the same type fitted alone (`:43`). Job 1's own
+dummy 4, fitted alone; built at `v14/job1/run.py:95`), against +2.4 to +2.5 for the same type fitted alone (`:43`). Job 1's own
 reading (`:68-71`): a hitter who is missing today misses a bit more on other pitches, but the same-type piece is roughly
 four to ten times stronger, so most of the signal is tied to the specific pitch type. The first half runs partly
 against ruling 3's idea, the second half partly supports it. It compares different HS kinds (for example a curveball
