@@ -8,8 +8,8 @@ Nothing was built: no engine, bundle, contract formula or test changed.
 
 - **Stopped.** Ruling 3 says: "If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't
   merge them." The HS data can't. In HS 2022 and 2023 every pitch is recorded as Fastball, Curveball, Slider,
-  Change-Up, Other, Knuckle or blank. There is no four-seam, cutter, sinker or two-seam, and no other field names a
-  pitch type (section 2). The bundle does tell them apart, but only in numbers measured on pro data (section 2, item 3).
+  Change-Up, Other, Knuckle or blank. There is no four-seam, cutter, sinker or two-seam, and no field holds a
+  fastball subtype (section 2). The bundle does tell them apart, but only in numbers measured on pro data (section 2, item 3).
 - **The effect read here** is piece 4, "back to the missed pitch": the measured whiff bump after he has missed that
   same pitch type: the one effect in the engine keyed on this hitter's earlier misses of the same type
   (`v14/job1/run.py:44, 89-94`; job 1 also keys pieces 3 and 5 by type, and piece 2 is keyed by the pitcher's HS kind,
@@ -22,8 +22,12 @@ Nothing was built: no engine, bundle, contract formula or test changed.
   something, the stop holds; the brake and piece 4 are where "the same fastball?" is asked.
 - **Another reading** (named by review 2): "the effect" is the brake's effect on calls, which the engine can work out
   with the app's own kinds and no HS fastball types. Under that reading the split could be built now (options (a) and
-  (a2) below). The stop clause still holds as written ("the HS data or the bundle can't"), so the loop stopped and leaves
-  the choice to Drew.
+  (a2) below).
+- **Two readings of the stop clause** (named by review 6). "If the HS data or the bundle can't tell four-seam from
+  cutter" can mean "if either can't" or "if neither can". Under "either", the HS data can't, so the job stops. Under
+  "neither", the bundle can (in pro-data numbers, section 2, item 3), so the stop would not fire, and the ruling's
+  fallback would apply: with too little data, pull toward the pooled value; with no HS pitches per fastball type that
+  gives (a2). The loop read "either" and stopped, so nothing was built either way; the choice is Drew's.
 - No call changed. The brake still reads the HS kind (four-seam, cutter and sinker count as one fastball), as revision
   17 wrote it. The contract notes ruling 3 in the brake paragraph as "**not built**" (loop commit `677976a7`; change-log
   line "ruled and not built").
@@ -79,8 +83,10 @@ cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, i
   what ruling 3's pull gives: with no HS pitches per fastball type, each fastball is pulled all the way to the pooled
   value. (a) and (a2) both need nothing new measured.
 - **(b) Measure the split on pro data** (Statcast tells FF, FC and SI apart), pooled toward the all-fastball value (HS
-  or pro: Drew to say). This departs from spec 2.4, where each piece's size blends a research size with the HS size
-  (`docs/SPEC_v14_frozen_standard_2026-12-02.md:58`), so only Drew can allow it. It is not a hard limit.
+  or pro: Drew to say). Spec 2.4 blends each piece's research size with its HS size
+  (`docs/SPEC_v14_frozen_standard_2026-12-02.md:58`). With no HS pitches per fastball type, a pro measurement counted
+  as the research size would pass through whole; pulled toward the HS pooled size at 2.4's weights it would come out
+  close to pooled, near (a2). Using pro data for a piece needs Drew's word. It is not a hard limit.
 - **(c) Leave it as it is** (one fastball) until HS data with fastball types exists. This keeps the kinds merged, which
   ruling 3 said not to do; it would be Drew's own choice.
 - What each changes in calls: (a) changes calls where this hitter has swung at a fastball this game (against any of
@@ -90,9 +96,19 @@ cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, i
   `v14/REPORT_job10d_finish.md`, reading 5) measured this flip in memory as information, without building it. In job
   10i's whole games it changes 0 calls, because none of the nine game pitchers has two fastball kinds and every hitter
   faces one pitcher. In the 3-0 / 3-1 stream (random arsenals, 2,000 situations at each count) it changes 104 calls at
-  3-0 and 78 at 3-1 (there a change also counts a spot-only change), the same under the old and the new filter, and
-  the hard rules hold on every call. (a2) and (b) are
-  not measured. (c) changes nothing.
+  3-0 and 78 at 3-1, the same under the old and the new filter, and the hard rules hold on every call (at 3-0 and 3-1
+  every call is a strike with no spot, so each of these is a change of pitch). This condition is needed for a change,
+  not enough for one: a sinker foul as his only fastball swing, for example, meets it and changes nothing.
+- (a2) changes the calls (a) changes, and also moves piece 4's whiff chance: after a whiff on one fastball kind, the
+  other fastball kinds lose piece 4's bump. That changes those pitches' chances and values, so it can change the best
+  pitch, the chances shown and the reason line, not only the draw among close calls. Measured in memory
+  (`v14/job10g2/options.js`, output `options.txt`, HEAD's engine and bundle): on the same 3-0 / 3-1 stream (a2) changes
+  114 calls at 3-0 and 92 at 3-1, hard rules hold on every call; piece 4's split alone changes 10 and 25. On an
+  all-counts stream (4,000 random situations, seed 20261208): (a) 181, (a2) 234, piece 4's split alone 76. In job 10i's
+  games (a2) can change no call, for the same reason as (a): a hitter there sees one pitcher with one fastball kind, so
+  he never has a fastball swing of another kind (worked out, not run).
+- These random streams are stress counts: their game logs can hold fastball kinds the current pitcher doesn't throw.
+  They are not a guess at how often this happens in real games. (b) is not measured. (c) changes nothing.
 - Loop's note (its own, changes nothing): ruling 3 asked for the split and the re-measure together, so (a) and (a2)
   each need Drew's word.
 
@@ -109,5 +125,7 @@ Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first t
 - The guard and the check's output are now pasted and kept.
 - After reviews 3 and 4 (fresh, at `f318cf56`): also corrected "the one measured effect keyed on same type" (pieces 3
   and 5 are keyed by type too); the pull under the piece 4 reading gives (a2), not (a), and the loop's note no longer
-  leans to (a); ruling 3's heading and piece 6 named; the spec line marked as proposed; spot-only changes noted in the
-  104 / 78.
+  leans to (a); ruling 3's heading and piece 6 named; the spec line marked as proposed.
+- After reviews 5 and 6 (fresh, at `49275f4f`): (a2)'s calls measured and described (kept script `options.js`); both
+  readings of the stop clause named; the 104 / 78 are pitch changes (the spot note was wrong); (a)'s condition marked as
+  needed, not enough; the random streams marked as stress counts; (b)'s relation to spec 2.4 stated more exactly.

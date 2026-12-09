@@ -1,0 +1,9 @@
+3-0 / 3-1 stream (rngFrom(20261207), 2,000 at each count): 4000 situations
+  a: 182 calls changed (3-0 104, 3-1 78)
+  a2: 206 calls changed (3-0 114, 3-1 92)
+  p4only: 35 calls changed (3-0 10, 3-1 25)
+  hard rules (intent strike, no spot) on 16000 calls: ok
+all-counts stream (rngFrom(20261208), first 4,000 not over): 4000 situations
+  a: 181 calls changed
+  a2: 234 calls changed
+  p4only: 76 calls changed
