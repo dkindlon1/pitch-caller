@@ -6,7 +6,7 @@
   "code_version": "engine_v14 job10g (contract rev 18)"
  },
  "new_engine": {
-  "sha256": "a5d44dfece30befb6f6df888ca19d39e7d5f667e8bcd59b39f77fe25aa160025",
+  "sha256": "af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d",
   "code_version": "engine_v14 job10i (contract rev 19)"
  },
  "bundle": {
@@ -1658,9 +1658,12 @@
    "words": "0-0, nobody on, 0 outs, 1st, tie. Fastball, curveball, changeup with no grades entered; first batter of the game.",
    "count": "0-0",
    "at_bat": [],
-   "keeps_better_non_starter": false,
-   "why": null,
-   "changed": [],
+   "keeps_better_non_starter": true,
+   "why": "Group 3 (starting a setup). Worst close call that starts an open setup: Curveball strike (starts 9). Better than it and starting nothing open, so now kept in the draw: Changeup strike. Still left out: none.",
+   "changed": [
+    "reason line",
+    "close list members or marks"
+   ],
    "old": {
     "pitch": "Fastball",
     "intent": "strike",
@@ -1711,7 +1714,7 @@
     "spot_source": null,
     "label": "Good setup pitch: sets up the changeup next.",
     "among": "starts",
-    "reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one. Mixing only among the close calls that start a setup.",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
     "close": [
      {
       "pitch": "Fastball",
@@ -1722,7 +1725,7 @@
       "starts": [
        3
       ],
-      "chance": 0.9620416162182196
+      "chance": 0.8871009513517367
      },
      {
       "pitch": "Curveball",
@@ -1733,7 +1736,7 @@
       "starts": [
        9
       ],
-      "chance": 0.03795838378178048
+      "chance": 0.03500151947372075
      },
      {
       "pitch": "Changeup",
@@ -1742,10 +1745,10 @@
       "finishes": [],
       "missed": false,
       "starts": [],
-      "chance": null
+      "chance": 0.0778975291745426
      }
     ],
-    "close_list": "Fastball strike ▶start 3 96.2%; Curveball strike ▶start 9 3.8%; Changeup strike (not drawn: outside the pool)"
+    "close_list": "Fastball strike ▶start 3 88.7%; Curveball strike ▶start 9 3.5%; Changeup strike 7.8%"
    },
    "old_call": "Fastball, strike, no spot",
    "new_call": "Fastball, strike, no spot",
@@ -2596,7 +2599,7 @@
     }
    ],
    "keeps_better_non_starter": true,
-   "why": "Group 3 (starting a setup). Best close call that starts an open setup: Fastball chase up (starts 1,3). Better than it and starting nothing open, so now kept in the draw: Fastball strike, Changeup strike. Still left out: none.",
+   "why": "Group 3 (starting a setup). Worst close call that starts an open setup: Fastball chase up (starts 1,3). Better than it and starting nothing open, so now kept in the draw: Fastball strike, Changeup strike. Still left out: none.",
    "changed": [
     "call",
     "spot",

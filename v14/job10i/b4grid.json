@@ -4,7 +4,7 @@
   "code_version": "engine_v14 job10g (contract rev 18)"
  },
  "new_engine": {
-  "sha256": "a5d44dfece30befb6f6df888ca19d39e7d5f667e8bcd59b39f77fe25aa160025",
+  "sha256": "af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d",
   "code_version": "engine_v14 job10i (contract rev 19)"
  },
  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
@@ -12,7 +12,7 @@
  "checks": {
   "pool": true,
   "ref": "ok today's CU and WHOLE equal v14/job10e2/b4grid.json's (a) in 48 of 48 cells",
-  "left_zero": false,
+  "left_zero": true,
   "hard_rules": true
  },
  "all": {
@@ -28,14 +28,14 @@
    "hard_bad": 0
   },
   "new": {
-   "cu": 216,
+   "cu": 212,
    "whole": 0,
-   "left": 21,
-   "left_g3": 21,
-   "fs": 10469,
-   "changed": 1468,
+   "left": 0,
+   "left_g3": 0,
+   "fs": 10439,
+   "changed": 1575,
    "g3": 5587,
-   "keeps": 1919,
+   "keeps": 2131,
    "hard_bad": 0
   }
  },
@@ -57,12 +57,12 @@
      "new": {
       "cu": 9,
       "whole": 0,
-      "left": 1,
-      "left_g3": 1,
+      "left": 0,
+      "left_g3": 0,
       "fs": 323,
-      "changed": 318,
+      "changed": 320,
       "g3": 706,
-      "keeps": 454,
+      "keeps": 455,
       "hard_bad": 0
      }
     },
@@ -346,12 +346,12 @@
     "new": {
      "cu": 95,
      "whole": 0,
-     "left": 1,
-     "left_g3": 1,
+     "left": 0,
+     "left_g3": 0,
      "fs": 3865,
-     "changed": 729,
+     "changed": 731,
      "g3": 1203,
-     "keeps": 951,
+     "keeps": 952,
      "hard_bad": 0
     }
    },
@@ -370,12 +370,12 @@
     "new": {
      "cu": 95,
      "whole": 0,
-     "left": 1,
-     "left_g3": 1,
+     "left": 0,
+     "left_g3": 0,
      "fs": 2114,
-     "changed": 729,
+     "changed": 731,
      "g3": 1203,
-     "keeps": 951,
+     "keeps": 952,
      "hard_bad": 0
     }
    }
@@ -395,14 +395,14 @@
       "hard_bad": 0
      },
      "new": {
-      "cu": 9,
+      "cu": 8,
       "whole": 0,
-      "left": 1,
-      "left_g3": 1,
-      "fs": 442,
-      "changed": 244,
+      "left": 0,
+      "left_g3": 0,
+      "fs": 454,
+      "changed": 256,
       "g3": 514,
-      "keeps": 368,
+      "keeps": 401,
       "hard_bad": 0
      }
     },
@@ -684,14 +684,14 @@
      "hard_bad": 0
     },
     "new": {
-     "cu": 102,
+     "cu": 101,
      "whole": 0,
-     "left": 1,
-     "left_g3": 1,
-     "fs": 3395,
-     "changed": 695,
+     "left": 0,
+     "left_g3": 0,
+     "fs": 3407,
+     "changed": 707,
      "g3": 1058,
-     "keeps": 912,
+     "keeps": 945,
      "hard_bad": 0
     }
    },
@@ -708,14 +708,14 @@
      "hard_bad": 0
     },
     "new": {
-     "cu": 102,
+     "cu": 101,
      "whole": 0,
-     "left": 1,
-     "left_g3": 1,
-     "fs": 2090,
-     "changed": 695,
+     "left": 0,
+     "left_g3": 0,
+     "fs": 2102,
+     "changed": 707,
      "g3": 1058,
-     "keeps": 912,
+     "keeps": 945,
      "hard_bad": 0
     }
    }
@@ -735,14 +735,14 @@
       "hard_bad": 0
      },
      "new": {
-      "cu": 13,
+      "cu": 11,
       "whole": 0,
-      "left": 13,
-      "left_g3": 13,
-      "fs": 688,
-      "changed": 16,
+      "left": 0,
+      "left_g3": 0,
+      "fs": 656,
+      "changed": 64,
       "g3": 720,
-      "keeps": 27,
+      "keeps": 130,
       "hard_bad": 0
      }
     },
@@ -1024,14 +1024,14 @@
      "hard_bad": 0
     },
     "new": {
-     "cu": 13,
+     "cu": 11,
      "whole": 0,
-     "left": 13,
-     "left_g3": 13,
-     "fs": 1729,
-     "changed": 16,
+     "left": 0,
+     "left_g3": 0,
+     "fs": 1697,
+     "changed": 64,
      "g3": 1633,
-     "keeps": 27,
+     "keeps": 130,
      "hard_bad": 0
     }
    },
@@ -1048,14 +1048,14 @@
      "hard_bad": 0
     },
     "new": {
-     "cu": 13,
+     "cu": 11,
      "whole": 0,
-     "left": 13,
-     "left_g3": 13,
-     "fs": 1603,
-     "changed": 16,
+     "left": 0,
+     "left_g3": 0,
+     "fs": 1571,
+     "changed": 64,
      "g3": 1633,
-     "keeps": 27,
+     "keeps": 130,
      "hard_bad": 0
     }
    }
@@ -1075,14 +1075,14 @@
       "hard_bad": 0
      },
      "new": {
-      "cu": 6,
+      "cu": 5,
       "whole": 0,
-      "left": 6,
-      "left_g3": 6,
-      "fs": 404,
-      "changed": 0,
+      "left": 0,
+      "left_g3": 0,
+      "fs": 394,
+      "changed": 45,
       "g3": 719,
-      "keeps": 0,
+      "keeps": 75,
       "hard_bad": 0
      }
     },
@@ -1364,14 +1364,14 @@
      "hard_bad": 0
     },
     "new": {
-     "cu": 6,
+     "cu": 5,
      "whole": 0,
-     "left": 6,
-     "left_g3": 6,
-     "fs": 1480,
-     "changed": 28,
+     "left": 0,
+     "left_g3": 0,
+     "fs": 1470,
+     "changed": 73,
      "g3": 1693,
-     "keeps": 29,
+     "keeps": 104,
      "hard_bad": 0
     }
    },
@@ -1388,14 +1388,14 @@
      "hard_bad": 0
     },
     "new": {
-     "cu": 6,
+     "cu": 5,
      "whole": 0,
-     "left": 6,
-     "left_g3": 6,
-     "fs": 1353,
-     "changed": 28,
+     "left": 0,
+     "left_g3": 0,
+     "fs": 1343,
+     "changed": 73,
      "g3": 1693,
-     "keeps": 29,
+     "keeps": 104,
      "hard_bad": 0
     }
    }

@@ -1,4 +1,4 @@
 parts 108; c2check 366986 calls, 0 differ
-World P: 182109 calls; changed 6206 (3.41%), kind 5439 (2.99%); changed not group 3 with a kept better call 0; vs startlabel 7160 (3.93%), kind 6179; FB 57.35% -> 55.21%; FB chase-up 1.13% -> 0.51%; group 3 64848 -> 64848, keeps 8750; hard-rule breaks today 0, job 10i 0
-World R: 184877 calls; changed 9161 (4.96%), kind 7222 (3.91%); changed not group 3 with a kept better call 0; vs startlabel 9759 (5.28%), kind 7388; FB 49.99% -> 46.87%; FB chase-up 3.67% -> 1.95%; group 3 55844 -> 55844, keeps 12626; hard-rule breaks today 0, job 10i 0
+World P: 182109 calls; changed 7049 (3.87%), kind 6132 (3.37%); changed not group 3 with a kept better call 0; vs startlabel 6227 (3.42%), kind 5471; FB 57.35% -> 54.92%; FB chase-up 1.13% -> 0.50%; group 3 64848 -> 64848, keeps 10479; hard-rule breaks today 0, job 10i 0
+World R: 184877 calls; changed 12336 (6.67%), kind 9624 (5.21%); changed not group 3 with a kept better call 0; vs startlabel 6199 (3.35%), kind 4840; FB 49.99% -> 45.82%; FB chase-up 3.67% -> 1.72%; group 3 55844 -> 55844, keeps 17988; hard-rule breaks today 0, job 10i 0
 -> v14/job10i/games.json, v14/job10i/games.md

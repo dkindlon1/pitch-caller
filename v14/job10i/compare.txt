@@ -1,8 +1,8 @@
 old engine engine_v14 job10g (contract rev 18); new engine engine_v14 job10i (contract rev 19); bundle 74ae666977c6
 (a) at-bat logs equal to v14/job10f/readthrough.json 42 of 42; old side gives back its rows 42 of 42: ok
 (b) generator sha256 now ba5f1aa01c83c407..., at START ba5f1aa01c83c407...: ok
-(c) rows whose new pool keeps a better non-starter: 27; other rows that changed: none: ok
+(c) rows whose new pool keeps a better non-starter: 18, 27; other rows that changed: none: ok
 (d) test 1's rule at 3-0 / 3-1 (rows 4, 5, 6, 7, 19, 20, 31, 32), both sides: ok
 (e) poolOf / poolOf18 against the engines' own pools on 42 rows, both sides: ok
-rows changed: 27 [call, spot, label, reason line, close list members or marks] Fastball, chase up, spot chase up (pro data) -> Fastball, strike, no spot
+rows changed: 18 [reason line, close list members or marks] Fastball, strike, no spot -> Fastball, strike, no spot; 27 [call, spot, label, reason line, close list members or marks] Fastball, chase up, spot chase up (pro data) -> Fastball, strike, no spot
 -> v14/job10i/readthrough.json, v14/READTHROUGH_job10i.md

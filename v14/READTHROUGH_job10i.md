@@ -2,10 +2,10 @@
 
 Every row and every remark is proposed. Drew grades them; nothing here is marked right or wrong.
 
-Run inputs: engine `app/engine_v14.js` sha256 a5d44dfece30befb6f6df888ca19d39e7d5f667e8bcd59b39f77fe25aa160025 (engine_v14 job10i (contract rev 19)); bundle `app/engine_v14_bundle.json` sha256 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3, own hash 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266; test file `app/engine_v14_test.js` sha256 42312c1605b4a0e3b8f51195260efeb84344083f603ab4b8d3fe38c72b645420; generator slice sha256 ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa; commit 0970ca3b5757a32aa5fe3614a131cf278269fd12 (test file modified: false).
+Run inputs: engine `app/engine_v14.js` sha256 af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d (engine_v14 job10i (contract rev 19)); bundle `app/engine_v14_bundle.json` sha256 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3, own hash 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266; test file `app/engine_v14_test.js` sha256 9c767e9e4a08d26d50db89a991f474d527685b6db01df38f8d9a4c13cc32bc4f; generator slice sha256 ba5f1aa01c83c4075a02d06041b60579be027a0b04f4592c962e6caa26435cfa; commit 8a7289ebeae58b7969083ff91d65c8294d1a25db (test file modified: false).
 
 - Old engine (START 677976a7): `1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3` (engine_v14 job10g (contract rev 18))
-- New engine: `a5d44dfece30befb6f6df888ca19d39e7d5f667e8bcd59b39f77fe25aa160025` (engine_v14 job10i (contract rev 19))
+- New engine: `af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d` (engine_v14 job10i (contract rev 19))
 - Bundle (both sides): `74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266`
 - Seed 20261205 for every call; each row's own coach choices.
 
@@ -34,7 +34,7 @@ Checks: (a) old side is job 10f's page: ok; (b) generator unchanged: ok; (c) onl
 | 15 | 0-1 | finishes | no | Fastball, strike, no spot | Fastball, strike, no spot | same |
 | 16 | 1-0 | all | no | Fastball, chase up, spot chase up (pro data) | Fastball, chase up, spot chase up (pro data) | same |
 | 17 | 1-1 | all | no | Fastball, strike, no spot | Fastball, strike, no spot | same |
-| 18 | 0-0 | starts | no | Fastball, strike, no spot | Fastball, strike, no spot | same |
+| 18 | 0-0 | starts | yes | Fastball, strike, no spot | Fastball, strike, no spot | reason line, close list members or marks |
 | 19 | 3-1 | all | no | Curveball, strike, no spot | Curveball, strike, no spot | same |
 | 20 | 3-1 | all | no | Curveball, strike, no spot | Curveball, strike, no spot | same |
 | 21 | 2-1 | all | no | Curveball, strike, no spot | Curveball, strike, no spot | same |
@@ -60,9 +60,25 @@ Checks: (a) old side is job 10f's page: ok; (b) generator unchanged: ok; (c) onl
 | 41 | 1-2 | finishes | no | Sinker, strike, spot in (door) | Sinker, strike, spot in (door) | same |
 | 42 | 0-1 | finishes | no | Slider, strike, spot away (door) | Slider, strike, spot away (door) | same |
 
-New pool keeps a better call that starts nothing in 1 rows (rows 27). Rows whose call changed: 1 (rows 27). Rows where anything changed: 1 (rows 27).
+New pool keeps a better call that starts nothing in 2 rows (rows 18, 27). Rows whose call changed: 1 (rows 27). Rows where anything changed: 2 (rows 18, 27).
 
 ## Every changed row, old and new side by side
+
+### Row 18. Every grade blank (0-0) — proposed
+
+0-0, nobody on, 0 outs, 1st, tie. Fastball, curveball, changeup with no grades entered; first batter of the game.
+
+- This at-bat's log: empty
+- What changed: reason line, close list members or marks
+- Why: Group 3 (starting a setup). Worst close call that starts an open setup: Curveball strike (starts 9). Better than it and starting nothing open, so now kept in the draw: Changeup strike. Still left out: none.
+
+| | Old (START, revision 18) | New (job 10i, revision 19) |
+|---|---|---|
+| Call | Fastball, strike, no spot | Fastball, strike, no spot |
+| Label | Good setup pitch: sets up the changeup next. | Good setup pitch: sets up the changeup next. |
+| Group (draw among) | starts | starts |
+| Close list | Fastball strike ▶start 3 96.2%; Curveball strike ▶start 9 3.8%; Changeup strike (not drawn: outside the pool) | Fastball strike ▶start 3 88.7%; Curveball strike ▶start 9 3.5%; Changeup strike 7.8% |
+| Reason line | Fastball or Curveball: too close to call, mixing so he can't sit on one. Mixing only among the close calls that start a setup. | Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one. |
 
 ### Row 27. Curveball off today (1-1) — proposed
 
@@ -70,7 +86,7 @@ New pool keeps a better call that starts nothing in 1 rows (rows 27). Rows whose
 
 - This at-bat's log: Fastball (FB) aimed at the zone, called → Changeup (CH) aimed at the zone, ball
 - What changed: call, spot, label, reason line, close list members or marks
-- Why: Group 3 (starting a setup). Best close call that starts an open setup: Fastball chase up (starts 1,3). Better than it and starting nothing open, so now kept in the draw: Fastball strike, Changeup strike. Still left out: none.
+- Why: Group 3 (starting a setup). Worst close call that starts an open setup: Fastball chase up (starts 1,3). Better than it and starting nothing open, so now kept in the draw: Fastball strike, Changeup strike. Still left out: none.
 
 | | Old (START, revision 18) | New (job 10i, revision 19) |
 |---|---|---|
