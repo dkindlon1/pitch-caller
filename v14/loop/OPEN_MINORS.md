@@ -83,3 +83,15 @@
 - games.json / games.md headers name 8a7289eb (fix parts); the review rerun gives the same numbers.
 - REPORT_job10i.md: "When a setup call is drawn, the calls worse than every setup call are dropped" should be "When group 3 decides the draw"; "harmless" and "the same by definition" (values vs gaps); one sentence could say the pairwise close test gives back today's engine; the contract rewording "removes a misreading" rather than "same meaning".
 - Pass rules 8 and 9 name 40,000 situations; 33,890 were called (disclosed).
+
+## Job 10d finish (round 3, job B), minors left at DONE (645b9d5f)
+
+- Report top note says "After reviews 1 to 6"; the commit list stops before 645b9d5f (the review-7 fix). In job E2 the same kind of slip was counted as a blocker; here review 9 graded it minor.
+- Answer line on flip 8 ("that holds for only 510 of 1,362") reads as if the mechanism held on 510 states; the 510 / 460 are states where OLD and NEW make the same call without the flip. Line 20's "7 and 8 did change, through group 3" overstates for flip 8 (852 / 783 of its differing states are where ruling 1 already changed the call).
+- "Every other case changes only which setups a close call is marked as starting" is not literally complete: flip 1 (OLD and NEW) also moves the values of four non-drawn close calls on row 16 (about 3e-4); readthrough_draw.js does not compare values. Not a page field.
+- Reading 9's "yes" rests on 9b, whose aim_fits half can't act; in effect 9b flips only the older pitch-before test.
+- Flip 7's "letting the draw reach group 3" is reasoned from OLD = NEW base calls, not measured directly.
+- Pasted guard and tests ran on 22769c29; later commits add outputs, text and readthrough_draw.js only; every reviewer's fresh run passed.
+- flips.js comment: "written outside the repo by engines.js" (no engines.js committed) and "edits are applied to the original text" (applied in sequence; no overlap, no effect).
+- b4grid_rerun.txt prints "(run header left out)"; the "-> v14/job10i/b4grid.md" line is second to last, not last.
+- Flip 5's :1166 is NEW's line; OLD's is :1164.
