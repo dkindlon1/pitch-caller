@@ -294,8 +294,8 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
      expected runs). The pool is the close calls minus every close call that starts no open setup and is not better
      than W. So every starter stays in; a close call that starts nothing stays in when it is better than at least one
      starter, so no starter is ever drawn while a better close call was left out; it leaves only when every starter is
-     at least as good (a tie with W goes to the setup). When every close call that starts nothing is no better than
-     every starter, the pool is exactly the starters, as in revision 15. (Job 10i's first build compared with the
+     at least as good (a tie with W goes to the setup). When no close call that starts nothing is better than W (so
+     none is better than any starter), the pool is exactly the starters, as in revision 15. (Job 10i's first build compared with the
      best-valued starter instead; it let a weaker starter, among them a fastball chase-up, be drawn while a better
      fastball strike was left out, against the ruling's last sentence, and was corrected before release.) Drew's ruling, word for word: "C2, the filter question: starting a setup never overrides a better
      pitch. When pitches are too close to tell apart, the engine should start the setup, and the call gets the setup

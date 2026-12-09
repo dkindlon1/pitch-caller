@@ -1,0 +1,7 @@
+grid: 2131 draws keep a call that starts nothing (group 3 5587); cumulative under 1/5/10/25/50%: 34 / 143 / 331 / 708 / 1332; review 2 check: agree
+games P: 10479 draws; cumulative 214 / 1075 / 2100 / 4741 / 7734
+games R: 17988 draws; cumulative 538 / 2536 / 4623 / 9168 / 13901
+read-through: row 18 edge 4.84%; row 27 edge 2.69%
+boost grid 603 of 1335 (group 3: 1322); games P 1917 of 3993; R 8540 of 17517
+FB+SL 0-1 678: call Slider strike (label null); kept Slider|strike 0.16912796733871874 over worst starter Fastball|chase_up 0.16912789086757157, edge 0.012% of the margin; chase-up chance now 23.7%, if every close call were mixed 19.1%, strike / chase-up weight ratio 2.220 either way
+FB+CB 0-1 320: call Fastball strike (label null); kept Fastball|strike 0.48126637205389045 over worst starter Fastball|chase_up 0.4804784132520966, edge 27.675% of the margin; chase-up chance now 42.0%, if every close call were mixed 19.1%, strike / chase-up weight ratio 1.383 either way

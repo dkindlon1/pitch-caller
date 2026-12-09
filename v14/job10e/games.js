@@ -18,7 +18,8 @@ const COLUMNS = ['world', 'pitcher', 'unit', 'game', 'variant', 'ab', 'ab_pitch'
   'pitch', 'kind', 'intent', 'spot', 'among', 'close_n', 'pool_n', 'close_kinds', 'pool_kinds', 'max_call', 'max_kind', 'sumsq',
   'narrowed', 'decided', 'result', 'off_pitch', 'off_kind', 'off_intent', 'none_pitch', 'none_kind', 'none_intent',
   'sl_pitch', 'sl_kind', 'sl_intent', 'fin3', 'missed_pick',                // job 10e2: startlabel paired call; setup 3; missed group's pick
-  'c2_pitch', 'c2_kind', 'c2_intent', 'c2_spot', 'c2_among', 'c2_better'];               // job 10i: c2 paired call; its group; its group-3 pool keeps a call that starts no open setup
+  'c2_pitch', 'c2_kind', 'c2_intent', 'c2_spot', 'c2_among', 'c2_better',
+  'c2_edge', 'c2_boost'];                                                    // job 10i review: see v14/job10i/edges.js               // job 10i: c2 paired call; its group; its group-3 pool keeps a call that starts no open setup
 const blank = () => ({ contact: null, power: null, eye: null });
 const noTaps = () => ({ late_fastball: false, out_front_offspeed: false, crowds_plate: false });
 const seedOf = (g, a, j) => 30000000 + 10000 * g + 100 * a + j;
@@ -79,7 +80,7 @@ function playGame(ens, path0, pitcher, makeSit, g, rowHead, rows) {
       const seed = seedOf(g, a, j);
       const count = lib.cnt(s);
       let paired = [null, null, null, null, null, null, null, null, null];
-      let pairedC2 = [null, null, null, null, null, null];
+      let pairedC2 = [null, null, null, null, null, null, null, null];
       if (path0 === 'on') {
         const o = ens.off.E.call_v14(s, ens.off.B, seed, lib.noCoach()).call;
         const n = ens.none.E.call_v14(s, ens.none.B, seed, lib.noCoach()).call;
@@ -89,7 +90,24 @@ function playGame(ens, path0, pitcher, makeSit, g, rowHead, rows) {
         const r2 = ens.c2.E.call_v14(s, ens.c2.B, seed, lib.noCoach());
         const used2 = new Set(r2.draw.used || []);
         const better2 = r2.draw.among === 'starts' && lib.poolOf(r2.draw, ens.c2.B, r2.why.game.decided).some((c) => !c.starts.some((k) => !used2.has(k)));
-        pairedC2 = [r2.call.pitch, r2.call.kind, r2.call.intent, r2.call.spot, r2.draw.among, better2];
+        // job 10i review: c2_edge = the smallest edge, as a share of the close margin (weight difference), between a kept
+        // call that starts nothing and the worst starter; c2_boost = for a pool holding a fastball's chase-up and a better
+        // strike of the same pitch: 'raised' when the pool is smaller than the close list (the chase-up's chance is higher
+        // than if every close call were mixed), else 'same'
+        const pool2 = lib.poolOf(r2.draw, ens.c2.B, r2.why.game.decided);
+        const open2 = (c) => c.starts.some((k) => !used2.has(k));
+        let edge2 = null, boost2 = null;
+        if (better2) {
+          const wW = Math.min(...pool2.filter(open2).map((c) => c.weight));
+          edge2 = Math.min(...pool2.filter((c) => !open2(c)).map((c) => c.weight - wW));
+        }
+        const fastNames = new Set(pitcher.arsenal.filter((x) => lib.FAST[x.kind]).map((x) => x.name));
+        pool2.forEach((cu) => {
+          if (boost2 || cu.intent !== 'chase_up' || !fastNames.has(cu.pitch)) return;
+          const st = pool2.find((c) => c.pitch === cu.pitch && c.intent === 'strike');
+          if (st && (r2.why.game.decided ? st.value < cu.value : st.value > cu.value)) boost2 = pool2.length < r2.draw.close.length ? 'raised' : 'same';
+        });
+        pairedC2 = [r2.call.pitch, r2.call.kind, r2.call.intent, r2.call.spot, r2.draw.among, better2, edge2, boost2];
         // job 10i, --c2check <engine file>: that engine on the same state and seed equals c2 (code_version taken out)
         if (ens.c2check) {
           const rf = ens.c2check.E.call_v14(s, ens.c2check.B, seed, lib.noCoach());
