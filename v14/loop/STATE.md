@@ -22,6 +22,6 @@ Order: C2, B, E2; one change per job; each job done only after two clean reviews
 
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
-| 1 | C2 | Engine: starting a setup never overrides a better pitch (ruling 1; contract rev 19) | REVIEW | fix built (option B); reviews 1 and 2 on the report commit | 0970ca3b, 95d45231, c378d80f, 8a7289eb, ad97782b, afcae26d |
-| 2 | B | Job 10d: finish under ruling 1; re-check its nine call-changing readings | WAITING (C2) | - | - |
+| 1 | C2 | Engine: starting a setup never overrides a better pitch (ruling 1; contract rev 19) | DONE | clean reviews 3 and 4 on 9aa6c0d8 | 0970ca3b, 95d45231, c378d80f, 8a7289eb, ad97782b, afcae26d, caf6c27e, 0e8dd6fa, report 9aa6c0d8 |
+| 2 | B | Job 10d: finish under ruling 1; re-check its nine call-changing readings | BUILD | builder started on 9aa6c0d8 | - |
 | 3 | E2 | The brake's fastball split (ruling 3) | WAITING | - | - |

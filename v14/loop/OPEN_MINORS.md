@@ -74,3 +74,12 @@
   denominators 7,535 / 6,664 that the report never shows; ":50" setup 3 not shown in a file (verified 21 of 22);
   "110 s" parallel time printed to console only; "all = what the label says" (label uses the lowest finishing setup).
 - Header comments in atbats.js / readthrough.js and REPORT_job10e.md still say three variants / "filter-off call".
+
+## Job 10i (C2), minors left at DONE (reviews 3 and 4, at 9aa6c0d8)
+- Test 66 rebuilds the "old rules" label from `why.setup.starts`, which the engine fills itself; it never checks `starts` against the called pitch's own `draw.close` entry (review 4: a breakage giving 87 wrong labels in 16,866 situations passes every test).
+- No test catches a hidden "too close" cutoff below about 1e-4 of the close margin (8 of 28,467 game draws have an edge that small).
+- `v14/job10e/games.js` always loads variant `c2`, so it now runs only on START's engine text (job 10i); an older engine stops with an error.
+- Test 52 retired, not narrowed: nothing checks piece 6 at 0 against the engine before job 10g any more (test 51's formula check remains).
+- games.json / games.md headers name 8a7289eb (fix parts); the review rerun gives the same numbers.
+- REPORT_job10i.md: "When a setup call is drawn, the calls worse than every setup call are dropped" should be "When group 3 decides the draw"; "harmless" and "the same by definition" (values vs gaps); one sentence could say the pairwise close test gives back today's engine; the contract rewording "removes a misreading" rather than "same meaning".
+- Pass rules 8 and 9 name 40,000 situations; 33,890 were called (disclosed).
