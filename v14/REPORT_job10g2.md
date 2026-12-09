@@ -1,50 +1,98 @@
-> Written by the loop manager (no subagent build was needed: the job stopped at step 0).
+> Written by the loop manager (no subagent build was needed: the job stopped at step 0). Revised after reviews 1 and 2.
 
 # V1.4 job 10g2 (round 3, job E2): the brake's fastball split - STOPPED at step 0, as ruling 3 says
 
-Written by the loop manager. Nothing was built: no engine, bundle, contract formula or test changed.
+Nothing was built: no engine, bundle, contract formula or test changed.
 
 ## 1. The answer
 
-- **Stopped.** Ruling 3 says: "If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't merge
-  them." The HS data can't. Every HS pitch is recorded as one of Fastball, Curveball, Slider, Change-Up, other or
-  unknown. There is no four-seam, cutter, sinker or two-seam in the HS data.
-- So the effect can't be re-measured under the split on HS data, and nothing was merged or guessed.
+- **Stopped.** Ruling 3 says: "If the HS data or the bundle can't tell four-seam from cutter, stop and report; don't
+  merge them." The HS data can't. In HS 2022 and 2023 every pitch is recorded as Fastball, Curveball, Slider,
+  Change-Up, Other, Knuckle or blank. There is no four-seam, cutter, sinker or two-seam, and no other field names a
+  pitch type (section 2). The bundle does tell them apart, but only in numbers measured on pro data (section 2, item 3).
+- **The effect read here** is piece 4, "back to the missed pitch": the measured whiff bump after he has missed that
+  same pitch type, and the one measured effect keyed on "same type" (`v14/job1/run.py:44, 89-94`). Re-measuring it under
+  the split, with each fastball pulled toward the pooled value, needs HS pitches labelled by fastball type, and there
+  are none. Piece 6 (late on the fastball) never asks "the same fastball?": it fires after any fastball whiff or foul
+  and acts on the off-speed pitch (`app/engine_v14.js:437`), and ruling 4 keeps it as measured. So only the brake and
+  piece 4 are in scope.
+- **Another reading** (named by review 2): "the effect" is the brake's effect on calls, which the engine can work out
+  with the app's own kinds and no HS fastball types. Under that reading the split could be built now (option (a)
+  below). The stop clause still holds as written ("the HS data or the bundle can't"), so the loop stopped and leaves
+  the choice to Drew.
 - No call changed. The brake still reads the HS kind (four-seam, cutter and sinker count as one fastball), as revision
-  17 wrote it. The contract now notes ruling 3 in the brake paragraph as "ruled, not built" (loop commit `677976a7`).
+  17 wrote it. The contract notes ruling 3 in the brake paragraph as "**not built**" (loop commit `677976a7`; change-log
+  line "ruled and not built").
 
-## 2. Evidence (run in this loop)
+## 2. Evidence, run in this loop (`v14/job10g2/check_kinds.py`, output `v14/job10g2/check_kinds.txt`)
 
-1. The HS files the pieces are fitted on, `$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet` and `hs_2023.parquet`, column
-   `kind` (job 1 reads this column, `v14/job1/run.py:59-63`), season checked on each file before counting:
-   - 2022: `{0: 678973, 1: 145644, 2: 41376, 3: 34180, -1: 23080, 4: 428}`
-   - 2023: `{0: 687013, 1: 140930, 2: 50716, 3: 40186, -1: 20838, 4: 360}`
-   - 0 = Fastball, 1 = Curveball, 2 = Slider, 3 = Change-Up, 4 = other, -1 = unknown. One fastball code.
-2. The HS source report `$PITCHIQ_DATA/hs/reports/pitch_types.csv` lists the pitch types as Fastball (3,277,885),
-   Curveball, Slider, Change-Up, blank (unknown), Other and Knuckle. No fastball subtypes.
-3. The bundle (`app/engine_v14_bundle.json`, own hash `74ae6669...`): `kinds` = Fastball, Curveball, Slider,
-   Change-Up, other. `base`, `chase`, `strike_rate` and the pieces (`p2_ball`, `p4_whiff` = 0.268, `p6_whiff` = -0.125)
-   are by these HS kinds. Piece 4 ("back to the missed pitch") is job 1's fit with "same type" = the HS kind
-   (`v14/job1/run.py:44, 94`).
-4. The only bundle numbers that tell FB, FC and SI apart are the setup 6 tag pairs (for example
-   `s6_SI.two-seam_CB.slow`). Those come from pro Statcast data (job 8, `v14/job8/run.py:1-2`), not HS data.
-5. The engine itself does know the three pitches: the app sends each pitch's kind as FB, SI or FC
-   (`app/engine_v14.js:23`, at START `677976a7`). The brake throws that away by reading the HS kind (`app/engine_v14.js:433, 1164` at `677976a7`).
+`python tests_guard_2026.py` first, then the check, which reads HS 2022 and 2023 only and asserts the season before
+counting anything. Output, as run (the whole of `check_kinds.txt`):
+
+```
+0 failures
+cache hs_2022.parquet: season asserted 2022; columns: g, game_id, pa, pn, seq, inning, top, ci, o, bi, sd, lt, y, run_ok, rr, cls, kind, velo, pid, bid, fld, bats, throws, br, bt, bip_dir, lev, season, vrel, vday
+  kind counts: -1 unknown 23080; 0 Fastball 678973; 1 Curveball 145644; 2 Slider 41376; 3 Change-Up 34180; 4 other 428
+  source hs_pitch columns: game_id, seq, pa_idx, pitch_no, inning, half, bat_side, batter, batter_id, pitcher, pitcher_id, slot, bats, throws, outs_before, bases_before, bat_score_before, fld_score_before, balls, strikes, letter, outcome, result, pitch_type, pitch_class, velo, balls_after, strikes_after, count_ok, runs_on_row, runs_rest_inning
+  source pitch_type over the 4483 games of 2022: Fastball 690026; Curveball 147410; Slider 41829; Change-Up 34648; (blank) 23629; Other 255; Knuckle 183
+cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, inning, top, ci, o, bi, sd, lt, y, run_ok, rr, cls, kind, velo, pid, bid, fld, bats, throws, br, bt, bip_dir, lev, season, vrel, vday
+  kind counts: -1 unknown 20838; 0 Fastball 687013; 1 Curveball 140930; 2 Slider 50716; 3 Change-Up 40186; 4 other 360
+  source hs_pitch columns: game_id, seq, pa_idx, pitch_no, inning, half, bat_side, batter, batter_id, pitcher, pitcher_id, slot, bats, throws, outs_before, bases_before, bat_score_before, fld_score_before, balls, strikes, letter, outcome, result, pitch_type, pitch_class, velo, balls_after, strikes_after, count_ok, runs_on_row, runs_rest_inning
+  source pitch_type over the 4472 games of 2023: Fastball 698126; Curveball 142659; Slider 51268; Change-Up 40718; (blank) 21360; Other 237; Knuckle 137
+```
+
+1. **Cache files the pieces are fitted on** (`$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet`, `hs_2023.parquet`, built
+   by `hitter_data/v14_cache.py` `build_hs`; job 1 reads `kind`, `v14/job1/run.py:59-63`). Codes 0-4 are Fastball,
+   Curveball, Slider, Change-Up, other (`hitter_data/fit_count_hs.py:61, 82-86`); -1 is unknown. `cls` is coarser than
+   `kind`; `velo`, `vrel` and `vday` are speeds only (splitting fastballs by speed would need a new cutoff, which the
+   rules forbid). No column holds a fastball type.
+2. **Source database** (`hs_pitch`, read only for each season's games from `hitter_data/fit_count_hs.hs_games`): the
+   only pitch-naming column is `pitch_type`, and it holds no subtype in either season. The parser has a mapping ready for
+   "sinker" and "cutter" (`hitter_data/hs_parse.py:37`), but the source never uses those labels. The frozen spec says
+   the same: "HS data has only five pitch types, so the app's sinker and cutter count as fastballs"
+   (`docs/SPEC_v14_frozen_standard_2026-12-02.md:50`).
+3. **The bundle** (`app/engine_v14_bundle.json`, own hash `74ae6669...`). Every number measured on HS data uses the HS
+   kinds: `kinds` (Fastball, Curveball, Slider, Change-Up, other), `base`, `chase`, `strike_rate`, and the pieces
+   (`p2_ball`, `p4_whiff` = 0.268, `p6_whiff` = -0.125). The bundle does tell FB, SI and FC apart in numbers measured on
+   pro data: the setup 6 kind pairs and tag pairs (for example `s6_SI_SL`, `s6_FC_CB`, `s6_SI.two-seam_CB.slow`; job 8,
+   pro Statcast, every setup 6 row `hs_used: false`), the platoon / location / chase `profiles` (job 9 / job 8 Part B),
+   the `spots` table (Single-A Statcast, `v14/bundle/SOURCES.md:27`; cut since revision 17 but kept), and the `doors`
+   (front `SI`, back `SL`, `FC`). None of these is a measure of the brake or piece 4.
+4. **The engine** knows the three pitches: the app sends each pitch's kind as FB, SI or FC (`app/engine_v14.js:23`).
+   The brake throws that away by reading the HS kind (`app/engine_v14.js:433` and `:1166` at HEAD; `:1164` at round 3's
+   start `677976a7`), and so does piece 4's trigger (`:483`).
 
 ## 3. What Drew could choose (the loop does not choose)
 
-- **(a) Split only the brake's question, measure nothing new.** The brake asks "was his latest swing at this same
-  pitch a miss?" using the app's own kinds: four-seam (FB), cutter (FC), two-seam and sinker (SI). A foul on a sinker
-  would no longer release the brake for a four-seam call. Piece 4's size stays the pooled HS number. This needs no
-  data, but it drops the "re-measure" part of ruling 3.
-- **(b) Measure the split on pro data** (Statcast tells FF, FC and SI apart), pooled toward the all-fastball value.
-  This breaks the rule that the pieces are measured on HS data, so only Drew can allow it.
-- **(c) Leave it as it is** (one fastball) until HS data with fastball types exists.
-- What each changes in calls: (a) changes only calls where the hitter's latest swing at another fastball differs
-  from his latest swing at this one, so it needs a pitcher with two or more fastball kinds. Job B (round 3,
+- **(a) Split the brake's question, measure nothing new.** The brake asks "was his latest swing at this same pitch a
+  miss?" using the app's own kinds: four-seam (FB), cutter (FC), two-seam and sinker (SI). A whiff on a sinker would no
+  longer put the four-seam into the missed-pitch group, and a foul on a sinker would no longer release it. Piece 4 keeps
+  its pooled HS size and its trigger stays on the HS kind (job B's reading 8 is why piece 4 counts as outside the
+  brake); so after a sinker whiff a four-seam call would leave the missed-pitch group but keep piece 4's higher whiff
+  chance. With no HS pitches per fastball type, the pull ruling 3 names would give each fastball the pooled value, so
+  (a) is also what that pull produces.
+- **(a2) As (a), and piece 4's trigger split the same way,** at the pooled size.
+- **(b) Measure the split on pro data** (Statcast tells FF, FC and SI apart), pooled toward the all-fastball value (HS
+  or pro: Drew to say). This departs from spec 2.4, where the pieces are measured on HS data
+  (`docs/SPEC_v14_frozen_standard_2026-12-02.md:58`), so only Drew can allow it. It is not a hard limit.
+- **(c) Leave it as it is** (one fastball) until HS data with fastball types exists. This keeps the kinds merged, which
+  ruling 3 said not to do; it would be Drew's own choice.
+- What each changes in calls: (a) changes only calls where this hitter swung at two different fastball kinds this game
+  (from any of our pitchers: the brake counts swings against every pitcher, all game, job B's reading 6). Job B (round 3,
   `v14/REPORT_job10d_finish.md`, reading 5) measured this flip in memory as information, without building it. In job
-  10i's whole games it changes 0 calls, because none of the nine game pitchers has two fastball kinds. In the 3-0 / 3-1
-  stream (random arsenals, 2,000 situations at each count) it changes 104 calls at 3-0 and 78 at 3-1, the same under
-  the old and the new filter, and the hard rules hold on every call. (b) is unknown until measured. (c) changes nothing.
+  10i's whole games it changes 0 calls, because none of the nine game pitchers has two fastball kinds and every hitter
+  faces one pitcher. In the 3-0 / 3-1 stream (random arsenals, 2,000 situations at each count) it changes 104 calls at
+  3-0 and 78 at 3-1, the same under the old and the new filter, and the hard rules hold on every call. (a2) and (b) are
+  not measured. (c) changes nothing.
 - Loop's note (its own, changes nothing): (a) is the part of ruling 3 the data allows. It needs Drew's word, because
   ruling 3 asked for the split and the re-measure together.
+
+## 4. Corrections after review
+
+Reviews 1 and 2 (fresh, at `c6ebc863`) both found the stop right and the first text partly untrue. Fixed here:
+- The bundle does split FB / SI / FC in pro-data numbers, not only in the setup 6 tag pairs.
+- (a) needs the hitter to have swung at two fastball kinds this game, not one pitcher with two kinds.
+- The first text cited `hs/reports/pitch_types.csv`, a report that pools every HS season in the database (2024 and
+  later included). That citation is withdrawn and replaced by the season-filtered check above (hard limit 2). The same
+  citation in `v14/loop/LOG.md` is corrected there.
+- The guard and the check's output are now pasted and kept.

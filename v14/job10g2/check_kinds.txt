@@ -1,0 +1,9 @@
+0 failures
+cache hs_2022.parquet: season asserted 2022; columns: g, game_id, pa, pn, seq, inning, top, ci, o, bi, sd, lt, y, run_ok, rr, cls, kind, velo, pid, bid, fld, bats, throws, br, bt, bip_dir, lev, season, vrel, vday
+  kind counts: -1 unknown 23080; 0 Fastball 678973; 1 Curveball 145644; 2 Slider 41376; 3 Change-Up 34180; 4 other 428
+  source hs_pitch columns: game_id, seq, pa_idx, pitch_no, inning, half, bat_side, batter, batter_id, pitcher, pitcher_id, slot, bats, throws, outs_before, bases_before, bat_score_before, fld_score_before, balls, strikes, letter, outcome, result, pitch_type, pitch_class, velo, balls_after, strikes_after, count_ok, runs_on_row, runs_rest_inning
+  source pitch_type over the 4483 games of 2022: Fastball 690026; Curveball 147410; Slider 41829; Change-Up 34648; (blank) 23629; Other 255; Knuckle 183
+cache hs_2023.parquet: season asserted 2023; columns: g, game_id, pa, pn, seq, inning, top, ci, o, bi, sd, lt, y, run_ok, rr, cls, kind, velo, pid, bid, fld, bats, throws, br, bt, bip_dir, lev, season, vrel, vday
+  kind counts: -1 unknown 20838; 0 Fastball 687013; 1 Curveball 140930; 2 Slider 50716; 3 Change-Up 40186; 4 other 360
+  source hs_pitch columns: game_id, seq, pa_idx, pitch_no, inning, half, bat_side, batter, batter_id, pitcher, pitcher_id, slot, bats, throws, outs_before, bases_before, bat_score_before, fld_score_before, balls, strikes, letter, outcome, result, pitch_type, pitch_class, velo, balls_after, strikes_after, count_ok, runs_on_row, runs_rest_inning
+  source pitch_type over the 4472 games of 2023: Fastball 698126; Curveball 142659; Slider 51268; Change-Up 40718; (blank) 21360; Other 237; Knuckle 137
