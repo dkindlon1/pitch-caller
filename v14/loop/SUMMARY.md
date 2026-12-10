@@ -14,6 +14,118 @@
 
 (Round 5 runs on these: job E3 (rulings 1-3), then job L5 (ruling 4), then job BENCH (rebuild app/engine_v14_bench.html to run the current engine; technical only), one change per job, each done only after two clean reviews in a row. Loop rules A and B hold. G stays parked.)
 
+# Round 5 summary (Dec 10, 2026)
+
+**All three jobs are done, each with two clean reviews in a row and no review that found a blocker. E3 put your fastball split into
+the engine. L5 put in your setup 4 wording. BENCH rebuilt the iPad speed-test page on today's engine. Only E3 changes
+calls, and only when a hitter has seen two kinds of fastball. In the 2022-23 game tests it changed none. G was not
+started.** The branch carries `CODE_VERSION` "engine_v14 job10l (contract rev 22)" on bundle `74ae6669…` (unchanged).
+
+Run fresh by the loop manager on the round's tip (a8633ee0; the last job commit changing code is aa4cf4fd), engine sha
+b8edccec…, app/engine.js sha 6ed771bb… (untouched), bench page sha 451a5f60…:
+
+```
+python tests_guard_2026.py      -> 0 failures (exit 0)
+node app/engine_v14_test.js     -> ALL TESTS PASSED (63 "ok" lines, 0 FAIL; exit 0)
+```
+
+## Per job
+
+### E3 (job 10j, restart): the brake's fastball split - DONE, clean reviews 1 and 2 on f6877238
+
+- **What changed:** the "has he missed this same pitch?" check now treats four-seam, cutter and two-seam/sinker as
+  three pitches (two engine lines, as built at dc9dba17). The swing-and-miss bump still treats every fastball as one,
+  as ruled. Test 71's check is your wording. Contract revision 21.
+- **Calls changed:** plain games 0 of 182,673; real 2022-23 game situations 0 of 185,239 (every pitcher there has one
+  kind of fastball).
+- **3-0 / 3-1:** 104 of 2,000 and 78 of 2,000 change (the same as round 3 measured), always to another strike. No chase
+  pitch at 3-0 or 3-1 on any of 32,000 calls checked.
+- **Two-fastball games** (test pitcher: four-seam, cutter, changeup, slider): about 7% of calls change when he pitches
+  alone (7.15% plain, 6.70% real); 2.6% to 4.1% in the pitching-change games (with pitcher 8, sinker; and pitcher 2,
+  four-seam).
+- Report `v14/REPORT_job10j.md`.
+
+### L5 (job 10l): setup 4 label - DONE, clean reviews 1 and 2 on 6a681f51
+
+- **What changed:** setup 4's sentence is now "Good setup pitch: off-speed again sets up the fastball." Contract
+  revision 22.
+- **Calls changed: 0 everywhere.** Plain 0 of 182,673; real 0 of 185,239; 3-0 0 of 2,000; 3-1 0 of 2,000; read-through
+  0 of 42; two-fastball games 0 of 203,453. No chase pitch at 3-0 or 3-1. Labels changed 7,084 / 7,643 / 8,230, all
+  this one sentence.
+- Report `v14/REPORT_job10l.md`.
+
+### BENCH: speed-test page - DONE, clean reviews 1 and 2 on a8633ee0
+
+- **What changed:** `app/engine_v14_bench.html` rebuilt with the existing builder. It had been running the job 10g
+  engine. Now its engine and bundle are the files byte for byte. Test 13 now checks the whole engine and bundle text,
+  so the page can't go stale unnoticed again.
+- **Calls changed: 0.** 20,000 random situations, 42 read-through rows, 2,000 at 3-0 and 2,000 at 3-1. No chase pitch
+  at 3-0 or 3-1. Games are 0 because the page's engine is the same bytes. The page ran 200 calls in Node (median
+  0.64 ms; no browser was used).
+- Report `v14/REPORT_bench.md`.
+
+## Every changed read-through row, round 5
+
+None. E3: no row's call, label, spot, close list or draw chances changed (only row 36 has two fastball kinds, and its
+close list is one call). L5: no row carries the setup 4 sentence. BENCH: same engine.
+
+## What readings 5 and 6 do (job 10d's, judged on the two-fastball games)
+
+- **Reading 5 ("pitch type" in the brake = the high-school kind, so all fastballs are one), now replaced by your
+  ruling 2.** With it gone, a whiff on the four-seam no longer counts as missing the cutter (or the sinker), and a foul
+  on one no longer releases another. It changes about 4% of calls in the two-fastball games (4.03% plain, 3.86% real).
+  It changes nothing when the pitcher has one kind of fastball.
+- **Reading 6 ("swings against any of our pitchers count"), kept.** When a reliever comes in, the hitter's earlier
+  swings against the starter still count. If he whiffed at the starter's four-seam, the reliever's four-seam counts as
+  "the pitch he missed" until he swings at a four-seam again. Example: pitcher 10 then pitcher 2. The reliever's first
+  pitch to a hitter who whiffed at the starter's four-seam is "Fastball, strike"; counting only the current pitcher, it
+  would be "Slider, strike". Counting only the current pitcher would change 1.9% (plain) and 2.3% (real) of calls in
+  the pitching-change games.
+- By job 10d's own test, both readings act differently under your Dec 8 setup ruling than before it ("changed under
+  ruling 1: yes"). This is information only; nothing was changed for it.
+
+## Decided by the loop (round 5) - Flagged items touch calls
+
+1. **E3, test 72's older engine also gets the two brake lines (Flagged only because it decides what test 72 compares
+   against; no app call changes).** It is the same as test 65's handling.
+2. **E3, flip 6 written on the new engine's brake line (Flagged only because it decides what the measurement sees).**
+   The old text isn't found in the new engine.
+3. **E3, the pitching-change task layout and the test pitcher's arsenal.** No app call changes.
+4. **L5, test 71 also rewords its older engine's setup 4 sentence before comparing.** No call changes.
+5. **BENCH, test 13 checks the whole page text; refused coach choices compared as output in the random check.** No call
+   changes.
+
+## Fixes I made (technical)
+
+- Saved all three builders' reports, which their tools refused to write.
+- E3: resolved the re-apply conflicts, keeping both sides (`CODE_VERSION`, contract, test file).
+- L5: escaped an apostrophe in test 73's name (before any number).
+- BENCH: `calls.js` compares a refused situation's message instead of stopping; `breakages.js` print pattern (both
+  before any count was read).
+
+## Minors left
+
+In `v14/loop/OPEN_MINORS.md`: E3 4, L5 4, BENCH 5. One of them is a comment in the engine's first line: it says
+"revision 21" while `CODE_VERSION` says rev 22. That is a comment only; fixing it means one more engine edit and a
+page rebuild.
+
+## What G is, and freezing without it
+
+G is two things. First, your blind set: you grade 40 situations alone, V1.4 against V1.3 and against the pitch really
+thrown; the plan's bar is 26 of 40 (`docs/PLAN_v14_partner_engine_2026-12-02.md`, step 6). Second, the app hookup: the screens, the logging and the words. The blind set
+needs a frozen engine, so the engine can be frozen without G; G comes after the freeze.
+
+## Is the engine ready to freeze?
+
+Yes, as far as the loop's work goes. Every ruled change is built and reviewed clean twice, every test passes, and the
+bench page runs the same engine. Nothing the loop knows of blocks a freeze. Left for you, none of them blocking:
+1. Say "freeze" (the loop tags nothing on its own).
+2. Optionally first: fix the engine's header comment (revision 21 -> 22), which needs one more engine edit and a bench
+   rebuild, no call change.
+3. Your grading, if you want it before the freeze: row 13 (3-2, bases loaded, 2 outs); round-1 rows 13, 31, 15; job
+   10e's measuring choices. None blocks unless you overrule something.
+4. Then G (blind set, then app hookup), on your word.
+
 ## Drew's rulings, Dec 9
 
 1. Setups: keep what's built. A setup starts only when it's at least as good as every other close pitch; on an exact tie the setup wins. Comparing against the worst setup pitch is confirmed. Going on after the failed check is accepted this one time only (see loop rule A). "Too close to tell apart" gets no extra room. Row 27's new call is accepted.

@@ -144,3 +144,13 @@
 - `v14/job10l/breakages.txt` prints "unbroken_baseline: NOT CAUGHT" for the unbroken engine passing (odd wording).
 - LOG says "All 9 pass rules hold"; PASS_RULES.md has 10 items, the 10th being "nothing else is a pass rule".
 - "Ending dropped" breakage is not caught by test 41 alone (65, 71, 72, 73 catch it; reported).
+
+## Job BENCH (round 5), minors left at DONE (reviews 1 and 2, at a8633ee0)
+
+- Report puts test 13's new checks at `app/engine_v14_test.js:787-788`; they are :786-787.
+- ebc22c5e ("script fixes before the counts are read") also committed some outputs (equality, runner, breakages);
+  all after the pass-rule commit; breakages rerun in aa4cf4fd.
+- Test 13 uses `includes`, so it does not check the page's runner block (no call effect; possible tightening).
+- `v14/bench/breakages.txt` prints empty "START's test 13 passes:" lines (shown, not judged).
+- `app/engine_v14.js` line 1 header comment says "revision 21" while `CODE_VERSION` says rev 22 (left by L5); the page
+  copies it. Fixing it is one engine edit plus a page rebuild; no call change.
