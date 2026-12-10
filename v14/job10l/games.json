@@ -1,0 +1,250 @@
+{
+ "run": {
+  "START": "539cc9cd0611eada1d18758f04e473f78d5149d95d837c63b77c2063bf6fc955",
+  "NEW": "b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "engines_js": "a03d8a6b8db4f98c4f0089f65a2b14eecbcb4218199bc5831a2adfbb2515df4e",
+  "commit": "3b56b088e3d9e46d89c610b9c06434d70a36a68a"
+ },
+ "checks": {
+  "zero_calls_changed": true,
+  "zero_draws_changed": true,
+  "zero_other_fields": true,
+  "every_label_is_the_rewording": true,
+  "hard_rules": true,
+  "headers_match_rows": true,
+  "serial_equals_parallel": true
+ },
+ "counter_mismatches": [],
+ "serial": {
+  "files": 17,
+  "equal": 17,
+  "differ": []
+ },
+ "worlds": {
+  "P": {
+   "states": 182673,
+   "hard_calls": 365346,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 7084,
+   "label_bad": 0,
+   "label_third_off": 3512,
+   "label_seen": 875,
+   "rows_check": 182673,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 6209,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 875
+   }
+  },
+  "R": {
+   "states": 185239,
+   "hard_calls": 370478,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 7643,
+   "label_bad": 0,
+   "label_third_off": 3990,
+   "label_seen": 1362,
+   "rows_check": 185239,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 6281,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 1362
+   }
+  },
+  "TF": {
+   "states": 203453,
+   "hard_calls": 406906,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 8230,
+   "label_bad": 0,
+   "label_third_off": 3231,
+   "label_seen": 1532,
+   "rows_check": 203453,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 6698,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 1532
+   }
+  }
+ },
+ "two_fastball_split": {
+  "alone 10 P": {
+   "states": 20136,
+   "hard_calls": 40272,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 1152,
+   "label_bad": 0,
+   "label_third_off": 409,
+   "label_seen": 196,
+   "rows_check": 20136,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 956,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 196
+   }
+  },
+  "alone 10 R": {
+   "states": 20564,
+   "hard_calls": 41128,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 1564,
+   "label_bad": 0,
+   "label_third_off": 671,
+   "label_seen": 331,
+   "rows_check": 20564,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 1233,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 331
+   }
+  },
+  "change 10-8 P": {
+   "states": 20329,
+   "hard_calls": 40658,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 587,
+   "label_bad": 0,
+   "label_third_off": 189,
+   "label_seen": 61,
+   "rows_check": 20329,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 526,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 61
+   }
+  },
+  "change 8-10 P": {
+   "states": 20320,
+   "hard_calls": 40640,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 641,
+   "label_bad": 0,
+   "label_third_off": 241,
+   "label_seen": 140,
+   "rows_check": 20320,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 501,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 140
+   }
+  },
+  "change 10-8 R": {
+   "states": 20758,
+   "hard_calls": 41516,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 787,
+   "label_bad": 0,
+   "label_third_off": 301,
+   "label_seen": 82,
+   "rows_check": 20758,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 705,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 82
+   }
+  },
+  "change 8-10 R": {
+   "states": 20544,
+   "hard_calls": 41088,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 785,
+   "label_bad": 0,
+   "label_third_off": 349,
+   "label_seen": 230,
+   "rows_check": 20544,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 555,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 230
+   }
+  },
+  "change 10-2 P": {
+   "states": 19994,
+   "hard_calls": 39988,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 587,
+   "label_bad": 0,
+   "label_third_off": 189,
+   "label_seen": 61,
+   "rows_check": 19994,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 526,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 61
+   }
+  },
+  "change 2-10 P": {
+   "states": 20008,
+   "hard_calls": 40016,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 566,
+   "label_bad": 0,
+   "label_third_off": 227,
+   "label_seen": 132,
+   "rows_check": 20008,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 434,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 132
+   }
+  },
+  "change 10-2 R": {
+   "states": 20444,
+   "hard_calls": 40888,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 787,
+   "label_bad": 0,
+   "label_third_off": 301,
+   "label_seen": 82,
+   "rows_check": 20444,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 705,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 82
+   }
+  },
+  "change 2-10 R": {
+   "states": 20356,
+   "hard_calls": 40712,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 774,
+   "label_bad": 0,
+   "label_third_off": 354,
+   "label_seen": 217,
+   "rows_check": 20356,
+   "pairs": {
+    "Off-speed again: sets up the fastball. -> Good setup pitch: off-speed again sets up the fastball.": 557,
+    "Off-speed again: sets up the fastball (he's seen this one). -> Good setup pitch: off-speed again sets up the fastball (he's seen this one).": 217
+   }
+  }
+ }
+}
