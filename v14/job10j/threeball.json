@@ -1,0 +1,97 @@
+{
+ "run": {
+  "OLD": "1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3",
+  "START": "b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d",
+  "NEW": "539cc9cd0611eada1d18758f04e473f78d5149d95d837c63b77c2063bf6fc955",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "flips_js": "959d8d9c6bfff367e3ebdb21d6b55b0f47bf54115cbe6e99d8ffdf8961022c48",
+  "engines_js": "863f784e5dc31316fdcbbec535b13972cbcfe68321083fac40353c8614a355e0",
+  "commit": "75407744fa2b1732d5a2b8c7376e01253049c5bf"
+ },
+ "engines": {
+  "OLD": "engine_v14 job10g (contract rev 18)",
+  "START": "engine_v14 job10k (contract rev 20)",
+  "NEW": "engine_v14 job10j (contract rev 21)",
+  "OLD+5": "engine_v14 job10g (contract rev 18)",
+  "OLD+6": "engine_v14 job10g (contract rev 18)",
+  "START+5": "engine_v14 job10k (contract rev 20)",
+  "START+6": "engine_v14 job10k (contract rev 20)",
+  "NEW+6": "engine_v14 job10j (contract rev 21)"
+ },
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "hard_rule_calls_checked": 32000,
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true
+ },
+ "failures": {
+  "a": [],
+  "b": [],
+  "c": [],
+  "d": []
+ },
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "changed": 104,
+   "two_fastball": 1898,
+   "changed_two_fastball": 104,
+   "group2_START": 668,
+   "group2_NEW": 697,
+   "chase_calls": 0,
+   "flips": {
+    "OLD+5": 104,
+    "OLD+6": 62,
+    "START+5": 104,
+    "START+6": 62,
+    "NEW+6": 70
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "changed": 78,
+   "two_fastball": 1891,
+   "changed_two_fastball": 78,
+   "group2_START": 673,
+   "group2_NEW": 666,
+   "chase_calls": 0,
+   "flips": {
+    "OLD+5": 78,
+    "OLD+6": 47,
+    "START+5": 78,
+    "START+6": 47,
+    "NEW+6": 49
+   }
+  }
+ },
+ "examples": [
+  {
+   "index": 15,
+   "count": "3-1",
+   "arsenal": "Changeup SI, Cutter FC, Sinker FB",
+   "START": "Cutter|strike|null",
+   "NEW": "Changeup|strike|null"
+  },
+  {
+   "index": 20,
+   "count": "3-1",
+   "arsenal": "Sweeper CB, Sinker FC, Splitter CH, Knuckle-curve CH, Slider FB",
+   "START": "Sinker|strike|null",
+   "NEW": "Sweeper|strike|null"
+  },
+  {
+   "index": 32,
+   "count": "3-1",
+   "arsenal": "Curveball FB, Splitter FC",
+   "START": "Splitter|strike|null",
+   "NEW": "Curveball|strike|null"
+  }
+ ]
+}

@@ -11,4 +11,3 @@
   ok   check_season 2025 passes
   ok   pandas column with 2026 raises
 0 failures
-exit 0

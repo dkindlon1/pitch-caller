@@ -1,0 +1,7 @@
+(1) step 1: engine HS_KIND :23, checked at :301 (arsenal), :311 (game log), :389 (history); app KINDS :79; two-seam a shape tag of SI :101; game log keeps kind at :456, :569 -> holds
+(3) test 19 text same as START: true (13034 chars); test 20: true (7273 chars)
+(4) bundle sha256 now 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3, at START 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3, own hash 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266: unchanged; app/engine.js now 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165, at START 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165: unchanged
+    saved START engine (C:\dev\pitchiq-data-final\fits\v14\job10j\engine_old.js) sha256 b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d equals git show START: true
+(7, 9, 13) test 71's stream: {"calls":17028,"changed":729,"pool_bad":0,"brake_bad":0,"changed_same_flags":0,"result_differs_same_flags":0,"changed_not_two_fast":0,"group2_START":5908,"group2_NEW":6063} -> ok
+engines: START engine_v14 job10k (contract rev 20) b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d; NEW engine_v14 job10j (contract rev 21) 539cc9cd0611eada1d18758f04e473f78d5149d95d837c63b77c2063bf6fc955; commit 75407744fa2b1732d5a2b8c7376e01253049c5bf
+all checks ok

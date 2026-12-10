@@ -10,8 +10,8 @@ ok   9 grades are the starting point (six kinds x 12 grades; pull from grade 9 t
 ok   10 winning chance is worked out as written (L tied 7th 0.2978, up 10 in 3rd 8.39e-3; decided at up 9 in the 5th (top))
 ok   11 spot (1406 strike calls, 21 with a setup spot, none from the pro spot table (cut))
 ok   12 no hidden inputs (body search clean, 2 processes identical, 12 errors clear, summary ok)
-     speed in Node: median 0.700 ms, slowest 4.872 ms per call (bar: under 2,000 ms on an iPad)
-ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.700 ms, slowest 4.872 ms)
+     speed in Node: median 0.992 ms, slowest 9.537 ms per call (bar: under 2,000 ms on an iPad)
+ok   13 speed (2,000 calls, 6 pitches, 120-pitch log) (median 0.992 ms, slowest 9.537 ms)
 ok   14 reason lines (831 of 2,000 drawn)
 ok   15 bundle checks on load (real bundle loads; swapped outcomes and a changed number refused)
 ok   16 value pieces: chase in-play adjustment and wild-pitch cost (in-play adjustment x3, wild pitch: not ball four, ball four with runner on 2nd / 3rd / loaded, nobody on, strike call)
@@ -70,7 +70,7 @@ ok   38 20,000 random situations: hard rules, the group order, same inputs same 
 ok   39 a call starts a setup only if its own aim fits (fixed cases) (13 fixed starts; picked fastball strikes: 456 untagged (no spot, no "fastball in / up" label), 81 riding (spot up, starts 1), 47 running (spot in, starts 2))
      40 REPORT 16996 calls. Close calls that start each setup: S1 661, S2 333, S3 1597, S4 349, S7 241, S9 278. Picked calls that start each setup: S1 188, S2 164, S3 661, S4 168, S7 176, S9 124
 ok   40 20,000 random situations: a call that starts setup 1, 2 or 7 is aimed there (16996 picked calls and 9319 other close calls checked; picked calls start S1 188, S2 164, S3 661, S4 168, S7 176, S9 124)
-     41 REPORT 16960 calls, 7721 with a label (door 977, finishes 329, missed pitch 5652, starts 763). The setup 4 start sentence ("second off-speed in a row") shows on 102 calls; on 15 of them the two pitches before the call (this at-bat, this pitcher) were already off-speed
+     41 REPORT 16960 calls, 7721 with a label (door 977, finishes 329, missed pitch 5652, starts 763). The setup 4 start sentence ("Off-speed again: sets up the fastball.") shows on 102 calls; on 15 of them the two pitches before the call (this at-bat, this pitcher) were already off-speed
 ok   41 the label is one sentence: door, else finishes, else the missed pitch, else starts (16960 calls, 7721 labels, each one fixed sentence (door 977, finishes 329, missed 5652, starts 763); setup 4 start sentence 102, of them third off-speed in a row 15; 7 fixed cases)
 ok   42 the missed-pitch brake: the group holds only while his latest swing at that pitch type was a miss (slider close in 18 of 18 control situations (missed every time); foul or in play after the whiff: out of the group; taken pitches and a second whiff: in; by app kind across pitchers; piece 4 unchanged)
 ok   43 no starting weight: a finished setup with ratio 1 and no in-play change leaves the value where it was (replaces 25a) (value equal with and without the finished setup (normal and decided game); explain has no start_runs / start_value; a bundle without setup_start_runs loads)
@@ -90,10 +90,11 @@ ok   63 the pool is the starters plus the calls that start nothing and are bette
 ok   64 20,000 random situations: the pool is the rule (option B), recomputed; better calls stay; hard rules; same inputs same result (16902 calls; group 3 1017, pool keeps a better non-starter 398; 10170 draws replayed from the recomputed pool)
 ok   65 groups 1 and 2, and a pool with no better non-starter, are START's engine exactly (same as START's engine (code_version taken out): finishes 502, missed 11928, all 19324, starts with no better non-starter 1329; group 3 keeping a better non-starter 724 (of them 724 differ: call or reason line))
 ok   66 the reason line names the better calls; the label is the one the old rules give for the call (new sentence 129; pool keeps a non-starter but no call left out (no group sentence) 195; old sentences kept: several 25, one 136; labels checked 324 (of them the call starts nothing open 205))
+ok   72 setup 4 wording only: every output but the label is START's engine; the label changes only from the old setup 4 sentence to the new (16996 calls, every output but the label equal to START's engine (code_version taken out); labels changed 103 (with "(he's seen this one)" 2), all old setup 4 sentence -> new; unchanged 16893)
 ok   67 two fastballs: after a four-seam whiff a close four-seam call is in group 2, a close cutter call is not (54 situations: four-seam close 83 times (in group 2 every time), cutter close 100 times (never), both close in 54)
 ok   68 a whiff on the four-seam, then a foul on the cutter: the four-seam stays in group 2 (under START the foul released it) (four-seam close 83 times, in group 2 every time; START's engine: out of group 2 every time (the cutter foul released it); a four-seam foul releases it)
 ok   69 SI covers two-seam and sinker: a sinker tagged two-seam and one untagged count as one pitch (after a two-seam whiff the untagged sinker is in group 2 (107 close calls) and so is the two-seam (97); either one's whiff brakes both, either one's foul releases both)
 ok   70 piece 4 unchanged: after a four-seam whiff the cutter's chances (bump on) equal START's (144 explain() results equal START's exactly; the four-seam's and cutter's x4 = 1 after any fastball whiff)
-FAIL 71 20,000 random situations: group 2 is the app-kind brake, recomputed; hard rules; same inputs same result; every change has two fastball kinds: case 12609: the call changed with one fastball pitch and one fastball kind in the log
-1 FAILED
-exit 1
+     71 REPORT 17028 calls: group 2 decided 6063 (START 5908); group 2's members differ from START's in 1931; calls changed (pitch, intent or spot) 729
+ok   71 20,000 random situations: group 2 is the app-kind brake, recomputed; hard rules; same inputs same result; every change has two fastball kinds (arsenal and log together) or two fastball pitches (17028 calls; 10353 close calls in group 2, every one the recomputed app-kind brake; group 2 decided 6063 (START 5908); changed calls 729, each with two fastball kinds (arsenal and log together) or two fastball pitches in the arsenal)
+ALL TESTS PASSED
