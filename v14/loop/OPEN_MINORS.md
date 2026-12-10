@@ -154,3 +154,12 @@
 - `v14/bench/breakages.txt` prints empty "START's test 13 passes:" lines (shown, not judged).
 - `app/engine_v14.js` line 1 header comment says "revision 21" while `CODE_VERSION` says rev 22 (left by L5); the page
   copies it. Fixing it is one engine edit plus a page rebuild; no call change.
+
+## Job 10m (R13 restart), round 6
+1. checks.js gives tests 19/20 as 13034 / 7273 chars; reviewer extraction 12424 / 7095 (line endings; text identical to START). (review 1)
+2. Measurement .md files and part headers record the script commit (47ec655e); rerun at tip changes only that line. (review 1)
+3. Report's breakage list names test 20 under "rule with first base open" (it fails only on the broken copy). (review 1)
+4. PASS_RULES.md, engines.js and new tests name START 520a7fba; the restart began at 42dacfed (same engine bytes). (review 2)
+5. Report's guard/test output is from 47ec655e, not f5f5bab2 (identical engine, tests, bench, bundle). (review 2)
+6. Engine line numbers in "Decided by the loop" off by a line or two. (review 2)
+7. Runner-up in BL3 measured from the value-best call (as the prompt said); noted for Drew under facts. (review 2)

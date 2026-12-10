@@ -64,3 +64,4 @@ condition holds. Loop rules A and B. G and the blind set not started.
 Round 6 ended 2026-12-10: R13 STOPPED (loop rule A, test 20); engine NOT frozen. G and the blind set not started.
 
 Round 6 restart (2026-12-10, Drew's answer: option (b)): R13 restarts from c3308a8f. Status: BUILD.
+R13 restart DONE: clean reviews 1 and 2 on 39be2633 (f5f5bab2, 47ec655e, 39be2633). Engine FROZEN: tag v14-engine-frozen on the round 6 end commit. G and the blind set not started.

@@ -18,6 +18,86 @@ Add to the report: how many bases-loaded three-ball calls changed, and how often
 
 Then stop. Don't start G or the blind set.
 
+# Round 6 summary, R13 restart (Dec 10, 2026)
+
+**R13 is done: two clean reviews in a row (reviews 1 and 2 on 39be2633, no blockers), row 13 calls the fastball, the guard
+and every engine test pass, and the only read-through row that changed is row 13 (the one bases-loaded three-ball row).
+Every freeze condition holds, so the engine is frozen: tag `v14-engine-frozen` on the round 6 end commit (the commit that
+carries this summary), pushed.**
+
+## Frozen engine
+- Engine version: `VERSION` '1.4.0', `CODE_VERSION` 'engine_v14 job10m (contract rev 23)'; `app/engine_v14.js` sha256
+  cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee.
+- Bundle hash (own): 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266 (file sha256 7c9f5b16..., unchanged).
+- Commit: engine code last changed in f5f5bab2; tag `v14-engine-frozen` on the round 6 end commit on feat/v14-partner
+  (the commit carrying this summary; its id is given in the report to Drew and by `git rev-list -n1 v14-engine-frozen`).
+- Bench page sha256 363f465f...; `app/engine.js` (V1.3) untouched, sha256 6ed771bb....
+
+## Row 13 now
+- Call: **Fastball, strike, no spot.** Mix: that one call, 100% (`among` 'best_strike').
+- Reason line: "Bases loaded, 3-2: a walk forces in a run. Fastball: the pitch most likely to land for a strike (landing
+  today, 11 of 19 for strikes)." Label: "Finishes the setup: two off-speed pitches, now the fastball."
+- Strike chances: fastball 67.6%, changeup 61.2%, curveball 58.0%.
+
+## Every changed read-through row, round 6
+| Row | Situation | Old | New | New reason line |
+|---|---|---|---|---|
+| 13 | 3-2, bases loaded, 2 outs, tie, 7th | Changeup, strike, no spot (curveball 4.4% / changeup 95.6%); "Curveball or Changeup: too close to call, mixing so he can't sit on one. Tie game, 7th: the score and inning change the best pitch here." | Fastball, strike, no spot (100%) | "Bases loaded, 3-2: a walk forces in a run. Fastball: the pitch most likely to land for a strike (landing today, 11 of 19 for strikes)." |
+
+No other row changed in any field but `code_version`.
+
+## Calls changed (BL3 = bases loaded, three balls)
+| Where | Calls changed | BL3 calls changed (3-0 / 3-1 / 3-2) |
+|---|---|---|
+| Read-through | 1 of 42 | 1 (0 / 0 / 1) |
+| Plain games (World P) | 0 of 182,673 | none: every at-bat there starts at 0-0 with nobody on |
+| Real game situations (World R) | 478 of 185,239 | 478 of 1,090 (23 of 161 / 44 of 329 / 411 of 600) |
+| 3-0 / 3-1 stream | 14 of 4,000 | 14 of 110 (8 of 52 / 6 of 58) |
+| Two-fastball games | 264 of 203,453 | 264 of 619 (33 of 96 / 45 of 190 / 186 of 333) |
+| Bases-loaded stream | 1,473 of 6,000 | 327 / 193 / 953, of 2,000 each |
+
+Every changed output is a BL3 state; in each BL3 state the call is the best strike pitch (recomputed by both reviewers
+from `explain()`); no chase pitch; hard rules hold on both engines. At bases-loaded 3-2 a coach chase spot is ignored with
+"Chase spot ignored: a walk forces in a run."; at 3-0 / 3-1 the existing error stays.
+
+## Why the changeup won before (report only)
+Its swing-and-miss chance is twice the fastball's (19.2% vs 9.3%), and strike three (worth 66.8% winning chance against
+18.6% for a walk) outweighed its higher walk chance (38.8% vs 32.4%). The fastball's extra strikes are mostly fouls (no
+change at 3-2) and balls in play. Setup terms after two curveballs widened the gap (fastball -0.0043, changeup +0.0064).
+"Today" barely mattered: the changeup's 2 of 4 is from the row's made-up earlier at-bats and moves its ball chance half a
+point.
+
+## The 96/4 mix (report only; nothing changed)
+Close margin 0.010 x 0.2121 = 0.00212; the curveball was 0.00202 behind (95.4% of the margin), weight 0.0464, so 4.4% /
+95.6%. "Too close to call, mixing so he can't sit on one" is true only in that the curveball can come up; at 96/4 it
+overstates the mixing. In full games, a mixed call with its top call at 90% or more of the draw: plain 5,299 of 57,989
+(9.1%); real 5,577 of 76,644 (7.3%; START 5,593 of 76,766).
+
+## Decided by the loop (round 6) - Flagged items touch calls
+1. **Flagged.** Strike chance = 1 - ball chance - hit-by-pitch chance of the strike call (a hit batter also forces the run).
+2. **Flagged.** A tie counts only on exactly equal strike chances; then value, then arsenal order.
+3. **Flagged.** No spot, no door, no setup spot unless the coach picked a zone spot (that shows, source coach).
+4. **Flagged.** Chase intents marked `removed_by` 'walk_forces_run' where no earlier rule removed them.
+5. Option (b) is Drew's; how it is built (the spot treated as no coach spot from the legal calls on) is the builder's.
+6. Output: one-call draw, `among` 'best_strike', `why.rules` entry 'best_strike_walk_forces_run'; missed-pitch label when
+   the call carries the missed mark; reason-line wording; contract revision 23; `explain()` unchanged.
+7. Existing tests changed only in BL3 states (helper drawPool; tests 2, 4, 11, 14, 38, 41, 64, 65, 71, 72, 73); tests
+   74-78 added. Each listed with its reason in `v14/REPORT_job10m.md`.
+
+## Facts for your eyes
+- In a BL3 state the runner-up and its "runs behind" are still measured from the highest-valued legal call, not from the
+  call made (as the prompt said: "as today"). Row 13: runner-up Changeup, 0 runs behind. Information only (review 2).
+
+## Guard and engine tests, run fresh by the loop manager on 39be2633 (engine, tests, bench, bundle as f5f5bab2) and again on the tagged commit
+Full output: `v14/loop/freeze/guard_fresh.txt`, `v14/loop/freeze/engine_test_fresh.txt`.
+```
+python tests_guard_2026.py      -> 12 ok, 0 failures (exit 0)
+node app/engine_v14_test.js     -> 68 ok, 0 FAIL, ALL TESTS PASSED (exit 0)
+```
+
+## Minors left
+In `v14/loop/OPEN_MINORS.md`, job 10m: 7 (wording only).
+
 ## Drew's rulings, Dec 10, round 6
 
 1. Reading 6 is kept as built. Drew: "if the starter throws a four-seam fastball and the reliever throws a four-seam fastball and a hitter has an issue with a four-seam fastball, then that is an identified weakness that can carry over to the reliever." Same kind of pitch (as split in E3) is enough.
