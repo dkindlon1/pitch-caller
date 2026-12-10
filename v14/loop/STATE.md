@@ -46,6 +46,6 @@ Order: E3, L5, BENCH; one change per job; two clean reviews in a row each. Loop 
 
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
-| 1 | E3 | Job 10j restart: re-apply dc9dba17, test 71 fix (1), four-seam reliever, full measuring, readings 5 and 6 | STARTED | PROMPT | - |
+| 1 | E3 | Job 10j restart: re-apply dc9dba17, test 71 fix (1), four-seam reliever, full measuring, readings 5 and 6 | STARTED | BUILD | - |
 | 2 | L5 | Job 10l: setup 4 label "Good setup pitch: off-speed again sets up the fastball." (ruling 4); wording only | WAITING | - | - |
 | 3 | BENCH | Rebuild app/engine_v14_bench.html on the current engine; technical only | WAITING | - | - |
