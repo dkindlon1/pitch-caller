@@ -436,3 +436,9 @@ with pitcher 8 (sinker), which share no fastball kind, so they can't show readin
 pitcher putting the other pitcher's same fastball in group 2). The loop manager would add a second reliever with a
 four-seam (e.g. pitcher 2: four-seam, slider, changeup) to the pitching-change games. Evidence: `v14/REPORT_job10j.md`
 ("Why test 71 fails"), `v14/job10j/case12609.txt`.
+
+# Round 4 questions, ruled Dec 10 (RULINGS.md, "Drew's rulings, Dec 10")
+- [CLOSED - rulings 1-3] E3: restart from dc9dba17 with test 71's check as fix (1); add a four-seam reliever to the
+  pitching-change games; measuring plan approved as written. Built in round 5.
+- [CLOSED - ruling 4] Setup 4 label: "Good setup pitch: off-speed again sets up the fastball." (replaces round 4's).
+- Still open: G (parked), row 13, round-1 rows (13, 31, 15), job 10e's measuring choices.

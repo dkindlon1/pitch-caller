@@ -75,3 +75,17 @@ B. Wording slips in the loop's own reports (line numbers, section references, ou
 
 (Round 4 runs on these: job E3 (ruling 2), then job L4 (ruling 3), one change per job, each done only after two clean reviews in a row. G stays parked.)
 
+## Drew's rulings, Dec 10
+
+1. E3 restarts from its build (dc9dba17) with test 71's check reworded as fix (1): "two fastball kinds counting the arsenal and the game log together, or two fastball pitches in the arsenal." Stopping under rule A was right. The two calls that tripped the old check are correct under ruling 2.
+
+2. Add a reliever with a four-seam to the pitching-change games, so reading 6 can actually be seen.
+
+3. E3's measuring plan is approved as the loop wrote it: play the games with the old engine and ask both engines for their call on the same states, as job B did.
+
+4. Setup 4 label: use "Good setup pitch: off-speed again sets up the fastball." This matches the other setup labels and replaces the round 4 wording.
+
+5. G stays parked.
+
+(Round 5 runs on these: job E3 (rulings 1-3), then job L5 (ruling 4), then job BENCH (rebuild app/engine_v14_bench.html to run the current engine; technical only), one change per job, each done only after two clean reviews in a row. Loop rules A and B hold. G stays parked.)
+

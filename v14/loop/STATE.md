@@ -39,3 +39,13 @@ Order: E3, L4; one change per job; each job done only after two clean reviews in
 | 2 | L4 | Job 10k: setup 4 label wording (ruling 3); wording only | DONE | clean reviews 1 and 2 on ab52bfbc | 4ee2e857, 2f9c0a80, 8d1158b2, report ab52bfbc |
 
 Round 4 ended 2026-12-10: E3 STOPPED (loop rule A, test 71; waits for Drew); L4 DONE. G stays parked.
+
+# Round 5 (started 2026-12-10, on Drew's rulings of Dec 10)
+
+Order: E3, L5, BENCH; one change per job; two clean reviews in a row each. Loop rules A and B. G stays parked.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | E3 | Job 10j restart: re-apply dc9dba17, test 71 fix (1), four-seam reliever, full measuring, readings 5 and 6 | STARTED | PROMPT | - |
+| 2 | L5 | Job 10l: setup 4 label "Good setup pitch: off-speed again sets up the fastball." (ruling 4); wording only | WAITING | - | - |
+| 3 | BENCH | Rebuild app/engine_v14_bench.html on the current engine; technical only | WAITING | - | - |
