@@ -9,6 +9,40 @@
 
 (Round 6 runs on these: job R13 (ruling 2), done only after two clean reviews in a row. Freeze on Drew's advance go only if R13 finishes with two clean reviews, row 13 calls the fastball, the guard and tests pass, and no other read-through row changes except bases-loaded three-ball rows; the tag v14-engine-frozen is the only tag allowed. Loop rules A and B hold. G and the blind set are not started.)
 
+# Round 6 summary (Dec 10, 2026)
+
+**R13 stopped under loop rule A, so the engine is NOT frozen.** The rule is built (c3308a8f), and in a development run
+row 13 calls the fastball. But test 20 (the walk option, which must pass unchanged) fails. The cause is the loop
+manager's own wording in the prompt: a coach chase spot with the bases loaded and three balls was set to give an error,
+copying the 3-0 / 3-1 rule. Six of test 20's random situations are exactly that, so the engine throws there. Nothing was
+measured or reviewed. The engine, tests, bench page and contract are set back to START (520a7fba), so the branch's tests
+pass. The build is kept at c3308a8f for your answer. No tag was made.
+
+- **New row 13 (development run, not measured):** Fastball, strike, no spot. The mix is that one call, 100%. Reason
+  line: "Bases loaded, 3-2: a walk forces in a run. Fastball: the pitch most likely to land for a strike (landing today,
+  11 of 19 for strikes)." Label: "Finishes the setup: two off-speed pitches, now the fastball."
+- **Why the changeup won before:** its swing-and-miss chance is twice the fastball's (19.2% vs 9.3%). Strike three ends
+  the inning (worth 66.8% winning chance against 18.6% for a walk), and that outweighed its higher walk chance (38.8% vs
+  32.4%). Most of the fastball's extra strikes are fouls (no change at 3-2) or balls in play, which are worth less than
+  strike three. Setup terms after two curveballs widened the gap (fastball -0.0043, changeup +0.0064). "Today" barely
+  mattered: the changeup's 2 of 4 comes from the row's made-up earlier at-bats and moves its ball chance half a point.
+  The fastball is the pitch most likely to land for a strike: 67.6%, against 61.2% for the changeup and 58.0% for the
+  curveball.
+- **The 96/4 mix:** the close margin is 0.010 x run worth (0.2121) = 0.00212. The curveball is 0.00202 behind, 95% of
+  the way to the edge, and the weights fall in a straight line to 0 at the edge. So it gets 4.4%. "Too close to call,
+  mixing so he can't sit on one" is true only in that the curveball can be drawn. At 96/4 it overstates the mixing. How
+  often a mixed call has its top call at 90% or more was not measured (the games did not run). Nothing was changed.
+- **Calls changed:** not measured.
+- **Question for you:** with the bases loaded and three balls, if the coach picks a chase spot, should the engine
+  (a) give an error (then test 20's skip line must change), (b) ignore the chase spot with a note and still call the
+  best strike pitch (test 20 passes unchanged), or (c) keep the chase spot (against your rule)? The builder and the loop
+  manager recommend (b). `DECISIONS_NEEDED.md`, Round 6.
+- **Decided by the loop (as built; flagged items touch calls):** see `v14/REPORT_job10m.md`, "Decided by the loop":
+  strike chance = 1 - ball - hit-by-pitch chance (Flagged); a tie only on exactly equal strike chances goes to value,
+  then arsenal order (Flagged); no spot unless a coach zone spot (Flagged); coach chase spot refused (Flagged, and the
+  cause of the stop); one-call draw, `among` 'best_strike'; label and reason-line wording.
+- Ruling 1 (reading 6 kept) needed no build.
+
 ## Drew's rulings, Dec 10
 
 1. E3 restarts from its build (dc9dba17) with test 71's check reworded as fix (1): "two fastball kinds counting the arsenal and the game log together, or two fastball pitches in the arsenal." Stopping under rule A was right. The two calls that tripped the old check are correct under ruling 2.

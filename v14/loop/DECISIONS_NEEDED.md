@@ -442,3 +442,20 @@ four-seam (e.g. pitcher 2: four-seam, slider, changeup) to the pitching-change g
   pitching-change games; measuring plan approved as written. Built in round 5.
 - [CLOSED - ruling 4] Setup 4 label: "Good setup pitch: off-speed again sets up the fastball." (replaces round 4's).
 - Still open: G (parked), row 13, round-1 rows (13, 31, 15), job 10e's measuring choices.
+
+# Round 6
+
+## R13 (job 10m) - STOPPED under loop rule A (test 20 failed); built at c3308a8f, not measured, no freeze
+**Question:** when the bases are loaded with three balls and the coach picks a chase spot, should the engine refuse
+(error) or ignore the chase spot with a note and still call the best strike pitch?
+- (a) Refuse with an error (what the loop manager's prompt said, copying the 3-0 / 3-1 rule). Test 20 (the walk option,
+  which must pass unchanged) then fails on 6 of its 20,000 situations (bases loaded, 3-2, coach chase spot); its skip line
+  would have to change, which the hard limits forbid without your word. No call is made in that state.
+- (b) Ignore it with a note, as the engine already does for pitch-around, off today and shake-off ("Chase spot ignored: a
+  walk forces in a run."). The call is the best strike pitch, zone, no spot. Test 20 passes unchanged. At 3-0 and 3-1 the
+  existing error stays.
+- (c) Keep the coach's chase spot. Goes against your rule ("aimed at the zone").
+The rest of the rule is built and row 13 calls Fastball, strike, no spot in a development run (not a measurement).
+Recommendation (builder's and the loop manager's own): (b). The failure comes from the loop manager's wording in the
+prompt, not from your rule. Evidence: `v14/REPORT_job10m.md`; `v14/job10m/test_after.txt`; `app/engine_v14.js:990` at
+c3308a8f.
