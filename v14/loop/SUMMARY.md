@@ -20,6 +20,116 @@ B. Wording slips in the loop's own reports (line numbers, section references, ou
 
 (Round 4 runs on these: job E3 (ruling 2), then job L4 (ruling 3), one change per job, each done only after two clean reviews in a row. G stays parked.)
 
+# Round 4 summary (Dec 10, 2026)
+
+**E3 (the fastball split, ruling 2) stopped under loop rule A: one of its own checks, test 71, failed. The engine change
+was built, but nothing was measured or reviewed, and it is not on the branch tip (set back to START, kept at
+dc9dba17). The failing check was the loop manager's own wording, not the engine: in the 2 failing cases the engine does
+what ruling 2 says. L4 (setup 4 label, ruling 3) is done: wording only, 0 calls changed anywhere. G was not started.**
+The branch carries `CODE_VERSION` "engine_v14 job10k (contract rev 20)" on bundle `74ae6669…` (unchanged).
+
+Run fresh by the loop manager on the round's final engine (job commit ab52bfbc; later commits add only loop files),
+engine sha b3b13056…, app/engine.js sha 6ed771bb… (untouched):
+
+```
+python tests_guard_2026.py      -> 0 failures
+node app/engine_v14_test.js     -> ALL TESTS PASSED (57 "ok" lines, 0 FAIL; exit 0)
+```
+
+## Per job
+
+### E3 (job 10j): the brake's fastball split, option (a) - STOPPED (loop rule A), not reviewed
+
+- **Pitch lists:** they hold the three. Engine kinds FB, SI, FC, SL, CB, CH (`app/engine_v14.js:23`); the app's list
+  has Fastball (FB), Sinker (SI) and Cutter (FC), with "two-seam" a sinker shape tag (`app/index.src.html:79`, :101,
+  :106). So four-seam = FB, cutter = FC, two-seam and sinker = SI.
+- **Built (dc9dba17):** the brake keys by the app kind in two lines; the whiff bump stays one fastball group, as ruled;
+  contract revision 20; tests 42 and 65 follow; new tests 67-71 with a test pitcher (four-seam, cutter, changeup,
+  slider) and a sinker pitcher (a two-seam-tagged sinker and a plain sinker). Tests 67-70 pass: after a four-seam whiff,
+  the four-seam is in the missed group and the cutter is not; a cutter foul no longer releases the four-seam; two-seam
+  and sinker act as one pitch; the whiff bump equals START's.
+- **What failed:** test 71's last check, as the loop manager wrote it: "every changed call has a fastball kind twice in
+  the arsenal, or two fastball kinds in the game log". 729 of 17,028 random calls changed; 2 did not meet it. In both,
+  the pitcher throws only a cutter and the hitter had whiffed at another pitcher's four-seam: before, the cutter counted
+  as "the pitch he missed"; now it doesn't, as ruling 2 says. All 729 changed calls have a different missed group from
+  before.
+- **Not done (the stop came first):** pass rules, read-through, plain/real games, 3-0/3-1, the test pitcher's games,
+  readings 5 and 6. So there are no call counts for E3 yet. Round 3 measured option (a) at 104 / 78 of 2,000 calls
+  changed at 3-0 / 3-1 (to another strike, hard rules ok); E3 has not confirmed that number.
+- **Set back:** so L4 could run on a branch whose tests pass, the loop manager put the engine, tests and contract back
+  to START (17522cbc). No other approach was tried for E3.
+- Report `v14/REPORT_job10j.md`.
+
+### L4 (job 10k): setup 4 label - DONE, clean reviews 1 and 2 on ab52bfbc
+
+- **What changed:** setup 4's start sentence is now "Off-speed again: sets up the fastball." (with "(he's seen this
+  one)" when it applies). Before: "Good setup pitch: second off-speed in a row sets up the fastball." Contract
+  revision 20; tests 41, 65, 66 follow; test 72 checks that only that sentence changes.
+- **Calls changed: 0 everywhere.** Plain games 0 of 182,673; real 2022-23 game situations 0 of 185,239; 3-0 0 of 2,000;
+  3-1 0 of 2,000; read-through 0 of 42. Draws, close lists and every other field are the same too. Both reviewers
+  re-counted on their own (one also on 100,000 random situations: 0 calls changed).
+- **No chase pitch at 3-0 or 3-1:** every one of the 8,000 calls there (two engines) is a strike with no spot.
+- **Labels changed:** 7,084 (plain) and 7,643 (real), all the old setup 4 sentence turned into the new one. About half
+  (3,512 and 3,990) were on a third-or-later off-speed pitch in a row, where the old words were wrong; the new words are
+  true there.
+- Report `v14/REPORT_job10k.md`.
+
+## Every changed read-through row, round 4
+
+None. L4: no row of the 42 carries the setup 4 sentence, before or after. E3: not measured (stopped).
+
+## Decided by the loop (round 4) - Flagged items touch calls
+
+1. **E3, restoring START after the stop (not flagged; no call changes against round 3).** Rule A says stop the job;
+   it does not say what to do with a half-built engine on the branch. The loop manager set the three files back so
+   the branch's tests pass and L4 could be judged on its own. E3's build is kept at dc9dba17.
+2. **L4, the ruling's words are the whole sentence** ("Good setup pitch:" dropped). No call changes.
+3. **L4, test 41 finds start sentences by name instead of by the "Good setup pitch" prefix; test 65 reads its older
+   engine's setup 4 sentence as the new one.** No call changes.
+4. **L4, contract revision 20.** E3's revision 20 is not on the branch; if E3 restarts it takes revision 21.
+5. **E3 (planned, not run; Flagged only because it chooses which game states are measured):** games played by START's
+   engine, every engine called on each state, as job B did.
+
+## Open questions, in order of what they block
+
+1. **E3: may it restart with test 71's check fixed?** Blocks ruling 2 being built. Options (neither changes a call):
+   (1) "two fastball kinds among the arsenal and the game log together, or two fastball pitches in the arsenal" (all
+   729 meet it; builder's and loop manager's recommendation); (2) drop that check and keep "every changed call has a
+   different missed group" (all 729 meet it). For the restart the loop manager would also add a pitcher with a
+   four-seam (e.g. pitcher 2: four-seam, slider, changeup) to the pitching-change games, since the planned pair (cutter
+   and four-seam, then sinker) shares no fastball kind and can't show reading 6's example. Evidence:
+   `v14/REPORT_job10j.md`, `v14/job10j/case12609.txt`, `DECISIONS_NEEDED.md` "Round 4".
+2. **Readings 5 and 6 (job 10d)** wait on E3's restart. Reading 5 is replaced by ruling 2 once built.
+3. **G, blind set and app hookup.** Parked, as you ruled.
+4. **Row 13 (3-2, bases loaded, 2 outs).** Yours to grade; blocks nothing.
+5. **Round-1 rows to grade (13, 31, 15) and job 10e's measuring choices.** Block nothing.
+
+## Facts for your eyes
+
+- Under rule B both L4 reviews were clean on the first pass (2 reviews), against 4, 10 and 28 in round 3.
+- In E3's random test, option (a) changed 729 of 17,028 calls (about 4%). The random situations mix fastball kinds far
+  more than real games do; the games measurement was not reached.
+
+## Fixes I made (technical)
+
+- Saved both builders' reports, which their tools refused to write (`v14/REPORT_job10j.md`, `v14/REPORT_job10k.md`;
+  the L4 test block is the committed `test_after.txt`).
+- L4's builder fixed a regex escape in `v14/job10k/breakages.js` before it gave any output.
+
+## Minors left
+
+In `v14/loop/OPEN_MINORS.md`: job 10j 3 items, job 10k 6 items.
+
+## Still left before the engine can be frozen for your blind set
+
+1. Your answer on E3, then E3 rebuilt from dc9dba17 with the fixed check, measured (read-through, plain/real games,
+   3-0/3-1, the test pitcher's games) and reviewed clean twice.
+2. Readings 5 and 6 judged on the two-fastball games (part of E3).
+3. Rebuild `app/engine_v14_bench.html` from the final engine (stale since job 10g; technical, no calls).
+4. Your grading, if you want it before the freeze: row 13; round-1 rows 13, 31, 15; job 10e's measuring choices. None
+   blocks the freeze unless you overrule something.
+5. Then freeze: tag nothing until you say so; G (blind set and app hookup) starts only on your word.
+
 ## Drew's rulings, Dec 8
 
 1. C2, the filter question: starting a setup never overrides a better pitch. When pitches are too close to tell apart, the engine should start the setup, and the call gets the setup label. Finishing a setup is unchanged. Use the engine's existing "too close to tell apart" test; don't add a new cutoff to define "close". This also settles B4: a fastball chase-up should never be called over a better fastball strike just to start a setup.

@@ -110,3 +110,22 @@
 - DECISIONS_NEEDED reading 5 still cites "engine :425-426" (stale line numbers, outside the report).
 - LOG lines 119 and 130 (early E2 entries) list only (a), (b), (c); history, superseded by the report.
 - Inconsistency across jobs: a stale review range in a top note was graded a blocker in E2 (review 14) and minor in job B (review 9).
+
+## Job 10j (round 4, job E3), STOPPED under loop rule A (not reviewed)
+
+- The builder ran `v14/job10j/games.js` once on one task before any pass rule existed (header counters only; no
+  calls-changed number read). Disclosed in its report.
+- The prompt's pitching-change pair (pitcher 10: four-seam, cutter; pitcher 8: sinker) shares no fastball kind, so it
+  can't show reading 6's example; to fix at a restart (DECISIONS_NEEDED, Round 4).
+- `app/engine_v14_bench.html` still inlines the job 10g engine (stale since job 10g; test 13 reads only the engine).
+
+## Job 10k (round 4, job L4), minors left at DONE (reviews 1 and 2, at ab52bfbc)
+
+- Report says the final commit is 8d1158b2; the final job commit is ab52bfbc (report and LOG only). Guard and tests
+  pasted from 2f9c0a80; both reviewers' fresh runs on ab52bfbc match.
+- `v14/job10k/breakages.js` was edited after the pass-rule commit (regex escape), before it gave any output; disclosed.
+- `app/engine_v14_bench.html` still has the old setup 4 wording (stale since job 10g).
+- Old-wording checks in closed jobs' scripts (`v14/job10e/readthrough.js:59-61`, `v14/job10d/readthrough.js:104`) now
+  find nothing.
+- Test 72's minimum of 20 changed labels (1 with the ending) is a sanity floor inside the test, not an engine rule.
+- The reviewers' prompt context sentence about E3 was garbled ("job E3 (10j) before it stopped"); both read it right.

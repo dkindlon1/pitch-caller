@@ -36,4 +36,6 @@ Order: E3, L4; one change per job; each job done only after two clean reviews in
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
 | 1 | E3 | Job 10j: the brake's fastball split, option (a) (ruling 2); two-fastball test pitcher; readings 5 and 6 | STOPPED (loop rule A: test 71 failed); waits for Drew | built, not measured, not reviewed; engine, tests and contract set back to START for L4 | dc9dba17, 363e68dc, report and set-back (this commit) |
-| 2 | L4 | Job 10k: setup 4 label wording (ruling 3); wording only | STARTED | BUILD | - |
+| 2 | L4 | Job 10k: setup 4 label wording (ruling 3); wording only | DONE | clean reviews 1 and 2 on ab52bfbc | 4ee2e857, 2f9c0a80, 8d1158b2, report ab52bfbc |
+
+Round 4 ended 2026-12-10: E3 STOPPED (loop rule A, test 71; waits for Drew); L4 DONE. G stays parked.
