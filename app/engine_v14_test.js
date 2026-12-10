@@ -171,6 +171,8 @@ function randomSituation(r) {
 }
 const cnt = (s) => `${s.count.balls}-${s.count.strikes}`;
 const callKey = (c) => `${c.pitch}|${c.intent}`;
+// job 10m (rev 23, Drew, Dec 10, round 6, ruling 2): a walk forces in a run (bases loaded, three balls); the draw is the one best strike call
+const walkForces = (s) => !!(s.bases.first && s.bases.second && s.bases.third) && s.count.balls === 3;
 // Job 9 (contract 4.2 rev 14, Drew's answer on the test conflict): draw.close stays the whole close list; the draw is made
 // among the close calls that finish a setup, else those that start one, else all of them (draw.among names which).
 // Job 9b (rev 15): only setups not already used against this hitter (draw.used) narrow the draw.
@@ -183,8 +185,13 @@ function gapsOf(close, decided) {
   close.forEach((c) => { if (decided ? c.value < best : c.value > best) best = c.value; });
   return close.map((c) => (decided ? c.value - best : best - c.value));
 }
-function drawPool(d, decided) {
+function drawPool(d, decided, s) {
   if (!NUM_OF) NUM_OF = Object.fromEntries(B.setups.map((t) => [t.id, t.number]));
+  if (s && walkForces(s)) {                                       // job 10m (rev 23, 4.2a): the one best strike call
+    assert(d.among === 'best_strike', `draw.among ${d.among}, expected best_strike (a walk forces in a run)`);
+    assert(d.close.length === 1 && d.close[0].weight === 1 && d.close[0].intent === 'strike', 'best strike draw is not one strike call with weight 1');
+    return d.close;
+  }
   const used = new Set(d.used || []);
   const fin = d.close.filter((c) => c.finishes.some((id) => !used.has(NUM_OF[id])));
   const sta = d.close.filter((c) => c.starts.some((n) => !used.has(n)));
@@ -287,7 +294,7 @@ test('2 the draw replays from the log (2,000 situations)', () => {
     // fixed order: arsenal order, then strike, chase_up, chase_down, chase_away
     const order = (c) => s.pitcher.arsenal.findIndex((a) => a.name === c.pitch) * 4 + INTENTS.indexOf(c.intent);
     for (let j = 1; j < d.close.length; j++) assert(order(d.close[j - 1]) < order(d.close[j]), `close list not in fixed order (case ${i})`);
-    const drawn = drawPool(d, res.why.game.decided);
+    const drawn = drawPool(d, res.why.game.decided, s);
     const tot = drawn.reduce((a, c) => a + c.weight, 0);
     let run = 0, pick = null;
     for (const c of drawn) { run += c.weight; if (run > u * tot) { pick = c; break; } }
@@ -356,6 +363,7 @@ test("3 Drew's repeat check: 1,000 draws for 20 situations", () => {
 test('4 weights fall in a straight line to 0 at 0.010 x L', () => {
   for (const [i, x] of pool().entries()) {
     const res = x.res;
+    if (walkForces(x.s)) { drawPool(res.draw, res.why.game.decided, x.s); continue; }   // job 10m (rev 23, 4.2a): the one best strike call, no margin
     const dec = res.why.game.decided;
     const margin = dec ? B.settings.close_runs : B.settings.close_runs * res.why.game.run_worth;
     const legal = res.values.filter((v) => v.legal);
@@ -677,7 +685,10 @@ test('11 spot', () => {
       continue;
     }
     strikeCalls++;
+    // job 10m (Drew's answer, Dec 10, option (b)): a coach chase spot is ignored when a walk forces in a run: no spot
+    if (coach.spot && CHASE.includes(coach.spot) && walkForces(s)) { assert(c.spot === null && c.spot_source === null, `chase spot not ignored (case ${i})`); continue; }
     if (coach.spot) { assert(c.spot === coach.spot && c.spot_source === 'coach', `coach spot not kept (case ${i})`); continue; }
+    if (walkForces(s)) { assert(c.spot === null && c.spot_source === null, `spot ${c.spot} when a walk forces in a run (case ${i})`); continue; }   // job 10m (rev 23, 4.2a)
     if (STRIKE_ONLY.has(cnt(s))) { assert(c.spot === null, `engine spot at ${cnt(s)} (case ${i})`); continue; }
     const kind = s.pitcher.arsenal.find((a) => a.name === c.pitch).kind;
     const side = (s.hitter.hand === 'S' || s.hitter.hand !== s.pitcher.hand) ? 'opp' : 'same';
@@ -696,7 +707,7 @@ test('11 spot', () => {
   }
   // the spot never changes the pitch or intent: the call equals the replayed draw (test 2) whatever the spot
   for (const x of pool().slice(0, 200)) {
-    const d = x.res.draw, u = d.u, drawn = drawPool(d, x.res.why.game.decided), tot = drawn.reduce((a, c) => a + c.weight, 0);
+    const d = x.res.draw, u = d.u, drawn = drawPool(d, x.res.why.game.decided, x.s), tot = drawn.reduce((a, c) => a + c.weight, 0);
     let run = 0, pick = null;
     for (const c of drawn) { run += c.weight; if (run > u * tot) { pick = c; break; } }
     assert(callKey(pick) === callKey(x.res.call), 'spot changed the call');
@@ -795,7 +806,7 @@ test('14 reason lines', () => {
   for (const [i, x] of pool().entries()) {
     const w = x.res.why;
     assert(typeof w.line === 'string' && w.line.trim().length > 0, `empty reason line (case ${i})`);
-    if (drawPool(x.res.draw, x.res.why.game.decided).length > 1) {
+    if (drawPool(x.res.draw, x.res.why.game.decided, x.s).length > 1) {
       mixed++;
       assert(w.mixed === true && /mix/i.test(w.line), `drawn result does not say it was mixed: "${w.line}" (case ${i})`);
     } else assert(w.mixed === false, `single close call marked mixed (case ${i})`);
@@ -1723,7 +1734,7 @@ test('38 20,000 random situations: hard rules, the group order, same inputs same
       }
     } else if (!coach.spot || CHASE.includes(coach.spot)) assert(CHASE.includes(it), `pitch-around: intent ${it} (case ${i})`);
     assert(res.values.find((v) => v.pitch === res.call.pitch && v.intent === it).legal, `call not legal (case ${i})`);
-    const pool = drawPool(res.draw, res.why.game.decided);
+    const pool = drawPool(res.draw, res.why.game.decided, s);
     assert(pool.some((x) => callKey(x) === callKey(res.call)), `call outside its pool (case ${i})`);
     by[res.draw.among]++;
     src[res.call.spot_source] = (src[res.call.spot_source] || 0) + 1;
@@ -1890,7 +1901,8 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
     lines++;
     assert(fixed.has(line), `the label is not one fixed sentence: "${line}" (case ${i})`);
     if (line === DOOR.front || line === DOOR.back) { assert(w.door !== null, `door sentence without a door (case ${i})`); kinds.door++; }
-    else if (line === MISSED) { assert(res.draw.among === 'missed', `missed-pitch sentence but the draw was among ${res.draw.among} (case ${i})`); kinds.missed++; }
+    // job 10m (rev 23, 6.1a): or, under 4.2a, the chosen call carries the missed mark
+    else if (line === MISSED) { assert(res.draw.among === 'missed' || (res.draw.among === 'best_strike' && closeOf(res).missed), `missed-pitch sentence but the draw was among ${res.draw.among} (case ${i})`); kinds.missed++; }
     // job 10k: setup 4's start sentence no longer begins "Good setup pitch", so the starts sentences are named one by one
     else if (STA.some((x) => line === x || line === seen(x))) { assert(w.starts !== null, `starts sentence without a start (case ${i})`); kinds.starts++; }
     else { assert(w.finishes !== null, `finishes sentence without a finish (case ${i})`); kinds.finishes++; }
@@ -2507,7 +2519,7 @@ test('64 20,000 random situations: the pool is the rule (option B), recomputed; 
     const again = E.call_v14(clone(s), B, seed, clone(coach));
     assert(JSON.stringify(again) === JSON.stringify(res), `same inputs gave a different result (case ${i})`);
     const d = res.draw, dec = res.why.game.decided;
-    const pool = drawPool(d, dec);
+    const pool = drawPool(d, dec, s);
     const want = rule19(d, dec);
     if (!want) continue;
     g3++;
@@ -2553,7 +2565,9 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
     return o; };
   const by = { finishes: 0, missed: 0, all: 0, starts: 0 };
   let differ = 0, startsKept = 0;
+  let skipped65 = 0;
   const check = (s, coach, seed, i, set) => {
+    if (walkForces(s)) { skipped65++; return; }                    // job 10m (rev 23): the rule changes these states on purpose
     const a = E.call_v14(clone(s), B, seed, clone(coach)), b = reword(Eold.call_v14(clone(s), Bold, seed, clone(coach)));
     const d = a.draw;
     assert(d.among === b.draw.among, `${set} case ${i}: the group changed (${b.draw.among} -> ${d.among})`);
@@ -2577,7 +2591,7 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
     check(x.s, x.coach, x.seed, i, 'gen38');
   }
   assert(by.finishes > 0 && by.missed > 0 && by.all > 0, `a group was never seen: ${JSON.stringify(by)}`);
-  return `same as START's engine (code_version taken out): finishes ${by.finishes}, missed ${by.missed}, all ${by.all}, starts with no better non-starter ${by.starts}; group 3 keeping a better non-starter ${startsKept} (of them ${differ} differ: call or reason line)`;
+  return `same as START's engine (code_version taken out): finishes ${by.finishes}, missed ${by.missed}, all ${by.all}, starts with no better non-starter ${by.starts}; group 3 keeping a better non-starter ${startsKept} (of them ${differ} differ: call or reason line); bases-loaded three-ball states skipped ${skipped65}`;
 });
 
 // 66 ------------------------------------------------------------------------------------------------
@@ -2659,6 +2673,7 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
   for (let i = 0; i < 20000; i++) {
     const x = gen38(r);
     if (!x) continue;
+    if (walkForces(x.s)) { n.skipped = (n.skipped || 0) + 1; continue; }   // job 10m (rev 23): the rule changes these states on purpose
     const a = E.call_v14(clone(x.s), B, x.seed, clone(x.coach)), b = Eold.call_v14(clone(x.s), Bold, x.seed, clone(x.coach));
     n.calls++;
     assert(noLabel(a) === noLabel(b), `case ${i}: an output other than the label differs from START's engine (call ${callKey(b.call)} -> ${callKey(a.call)})`);
@@ -2668,7 +2683,7 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
     else { assert(ln === lo, `case ${i}: START's label "${lo}" is not setup 4's sentence but the new label is "${ln}"`); n.same++; }
   }
   assert(n.changed >= 20 && n.changedSeen >= 1, `too few setup 4 start labels to check: ${JSON.stringify(n)}`);
-  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all old setup 4 sentence -> new; unchanged ${n.same}`;
+  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all old setup 4 sentence -> new; unchanged ${n.same}; bases-loaded three-ball states skipped ${n.skipped || 0}`;
 });
 
 // ================================================================================================== job 10j (contract rev 21)
@@ -2830,11 +2845,12 @@ test('71 20,000 random situations: group 2 is the app-kind brake, recomputed; ha
       assert(x.missed === want, `case ${i}: ${callKey(x)} missed ${x.missed}, the app-kind brake gives ${want}`);
       if (want) flagged++;
     });
-    drawPool(res.draw, res.why.game.decided);                              // checks draw.among against the flags
+    drawPool(res.draw, res.why.game.decided, s);                           // checks draw.among against the flags
     if (res.draw.among === 'missed') g2++;
     const again = E.call_v14(clone(s), B, seed, clone(coach));
     assert(JSON.stringify(again) === JSON.stringify(res), `same inputs gave a different result (case ${i})`);
     // against START's engine
+    if (walkForces(s)) continue;                                           // job 10m (rev 23): the rule changes these states on purpose
     // job 10l (Drew, Dec 10, ruling 4): START10J's engine has setup 4's round 4 start sentence; it is read as the new one
     const old = reword10l(S.E.call_v14(clone(s), S.B, seed, clone(coach)));
     if (old.draw.among === 'missed') g2old++;
@@ -2875,6 +2891,7 @@ test('73 setup 4 wording only (round 5): every output but the label is START\'s 
   for (let i = 0; i < 20000; i++) {
     const x = gen38(r);
     if (!x) continue;
+    if (walkForces(x.s)) { n.skipped = (n.skipped || 0) + 1; continue; }   // job 10m (rev 23): the rule changes these states on purpose
     const a = E.call_v14(clone(x.s), B, x.seed, clone(x.coach)), b = Eold.call_v14(clone(x.s), Bold, x.seed, clone(x.coach));
     n.calls++;
     assert(noLabel(a) === noLabel(b), `case ${i}: an output other than the label differs from START's engine (call ${callKey(b.call)} -> ${callKey(a.call)})`);
@@ -2884,7 +2901,195 @@ test('73 setup 4 wording only (round 5): every output but the label is START\'s 
     else { assert(ln === lo, `case ${i}: START's label "${lo}" is not setup 4's sentence but the new label is "${ln}"`); n.same++; }
   }
   assert(n.changed >= 20 && n.changedSeen >= 1, `too few setup 4 start labels to check: ${JSON.stringify(n)}`);
-  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all round 4 setup 4 sentence -> new; unchanged ${n.same}`;
+  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all round 4 setup 4 sentence -> new; unchanged ${n.same}; bases-loaded three-ball states skipped ${n.skipped || 0}`;
+});
+
+// ================================================================================================== job 10m (contract rev 23)
+// Drew, Dec 10, round 6, ruling 2: when a walk would force in a run (bases loaded with three balls) the call is the pitcher's
+// best strike pitch: the highest strike chance 1 - P[ball] - P[hbp] (explain().chances, today's results included), intent
+// strike, no spot; an exact tie goes to the better value. Drew's answer, Dec 10 (option (b)): a coach chase spot there is
+// ignored with the note "Chase spot ignored: a walk forces in a run." (at 3-0 / 3-1 the existing error stays).
+const START10M = '520a7fbaf795a3d45faa47c10db561b82c0ec9e0';
+let ESTART10M = null;
+function start10m() {                                                       // START's engine (revision 22, job 10l) and the same bundle
+  if (ESTART10M) return ESTART10M;
+  const g = spawnSync('git', ['show', `${START10M}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert(g.status === 0, `git show ${START10M.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
+  const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
+  assert(sha === 'b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c', `START engine sha256 ${sha}`);
+  const mod = { exports: {} };
+  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  ESTART10M = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
+  return ESTART10M;
+}
+const CHASE_NOTE = 'Chase spot ignored: a walk forces in a run.';
+// the best strike pitch, worked out from explain() only: the pitches legal at intent strike (off today, then shake-off, each
+// ignored if it would leave no pitch), the highest 1 - P[ball] - P[hbp]; an exact tie to the better value (lower in a decided
+// game), then the first in the arsenal
+function bestStrike10m(s, coach, b) {
+  let left = s.pitcher.arsenal.map((a) => a.name);
+  const off = left.filter((n) => coach.off_today.includes(n));
+  if (off.length && off.length < left.length) left = left.filter((n) => !off.includes(n));
+  const sh = left.filter((n) => (s.shaken_off_now || []).includes(n));
+  if (sh.length && sh.length < left.length) left = left.filter((n) => !sh.includes(n));
+  let best = null;
+  const rows = left.map((n) => { const x = E.explain(clone(s), b || B, n, 'strike'); return { pitch: n, sc: 1 - x.chances[0] - x.chances[1], value: x.value, decided: x.decided }; });
+  rows.forEach((r) => { if (!best || r.sc > best.sc || (r.sc === best.sc && (r.decided ? r.value < best.value : r.value > best.value))) best = r; });
+  return { best, rows };
+}
+// read-through row 13 (job 10e's state as v14/job10l/readthrough.js builds it, written out in full; seed 20261205, no coach choices)
+const ROW13 = {"count":{"balls":3,"strikes":2},"outs":2,"bases":{"first":true,"second":true,"third":true},"inning":7,"score_diff":0,"we_are_home":true,"pitcher":{"id":"p1","hand":"R","arsenal":[{"name":"Fastball","kind":"FB","shape":null,"velo":null,"strike_grade":6,"confidence_grade":5},{"name":"Curveball","kind":"CB","shape":null,"velo":null,"strike_grade":5,"confidence_grade":6},{"name":"Changeup","kind":"CH","shape":null,"velo":null,"strike_grade":5,"confidence_grade":5}],"history":null},"hitter":{"id":"h1","hand":"R","lineup_slot":5,"opp_grades":{"contact":null,"power":null,"eye":null},"history":null,"taps":{"late_fastball":false,"out_front_offspeed":false,"crowds_plate":false}},"on_deck":{"lineup_slot":6,"opp_grades":{"contact":null,"power":null,"eye":null}},"game_log":[{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"inplay","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"inplay","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Curveball","kind":"CB","result":"foul","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7}],"shaken_off_now":[]};
+
+// 74 ------------------------------------------------------------------------------------------------
+test('74 read-through row 13 (3-2, bases loaded, 2 outs, tie, 7th): Fastball, strike, no spot', () => {
+  const res = E.call_v14(clone(ROW13), B, 20261205, noCoach());
+  assert(res.call.pitch === 'Fastball' && res.call.intent === 'strike', `call ${callKey(res.call)}`);
+  assert(res.call.spot === null && res.call.spot_source === null, `spot ${res.call.spot} (${res.call.spot_source})`);
+  assert(res.draw.among === 'best_strike' && res.draw.close.length === 1 && res.draw.close[0].weight === 1 && res.why.mixed === false, 'the draw is not the one best strike call');
+  assert(res.why.setup.group === 'best_strike', `why.setup.group ${res.why.setup.group}`);
+  const bs = bestStrike10m(ROW13, noCoach());
+  assert(bs.best.pitch === 'Fastball', `explain() gives the best strike pitch ${bs.best.pitch}`);
+  const rule = res.why.rules.find((x) => x.rule === 'best_strike_walk_forces_run');
+  assert(rule && JSON.stringify(rule.removed.map(callKey)) === JSON.stringify(['Curveball|strike', 'Changeup|strike']), `why.rules ${JSON.stringify(res.why.rules)}`);
+  assert(res.why.line === 'Bases loaded, 3-2: a walk forces in a run. Fastball: the pitch most likely to land for a strike (landing today, 11 of 19 for strikes).', `reason line "${res.why.line}"`);
+  res.values.filter((v) => v.intent !== 'strike').forEach((v) => assert(!v.legal && v.removed_by === 'walk_forces_run', `${callKey(v)} legal ${v.legal}, removed_by ${v.removed_by}`));
+  const old = start10m().E.call_v14(clone(ROW13), start10m().B, 20261205, noCoach());
+  assert(old.call.pitch === 'Changeup', `START called ${callKey(old.call)} (the read-through has the changeup)`);
+  report('74 REPORT row 13: ' + bs.rows.map((r) => r.pitch + ' ' + (100 * r.sc).toFixed(2) + '% (value ' + r.value.toFixed(4) + ')').join(', ') + '; START ' + callKey(old.call) + ', now ' + callKey(res.call) + '; "' + res.why.line + '"');
+  return 'Fastball strike, no spot, one call in the draw; START called the changeup';
+});
+
+// 75 ------------------------------------------------------------------------------------------------
+test("75 bases-loaded 3-2 where today's log makes the curveball land most: the curveball is called", () => {
+  const L = (name, kind, result) => logEntry('p1', 'h0', name, kind, result);
+  let n = 0;
+  for (let outs = 0; outs < 3; outs++) for (const inning of [2, 5, 7]) for (const diff of [-1, 0, 2]) {
+    const s = sit({ count: { balls: 3, strikes: 2 }, outs, inning, score_diff: diff, bases: { first: true, second: true, third: true } });
+    s.pitcher.arsenal = [{ name: 'Fastball', kind: 'FB', shape: null, velo: null, strike_grade: 6, confidence_grade: 5 },
+      { name: 'Curveball', kind: 'CB', shape: null, velo: null, strike_grade: 5, confidence_grade: 6 },
+      { name: 'Changeup', kind: 'CH', shape: null, velo: null, strike_grade: 5, confidence_grade: 5 }];
+    if (gameOver(s)) continue;
+    const before = bestStrike10m(s, noCoach());
+    assert(before.best.pitch === 'Fastball', `with no log the best strike pitch is ${before.best.pitch}`);
+    s.game_log = [];
+    for (let k = 0; k < 12; k++) s.game_log.push(L('Fastball', 'FB', 'ball'));
+    for (let k = 0; k < 12; k++) s.game_log.push(L('Curveball', 'CB', k % 2 ? 'called' : 'foul'));
+    const bs = bestStrike10m(s, noCoach());
+    const sc = Object.fromEntries(bs.rows.map((r) => [r.pitch, r.sc]));
+    assert(sc.Curveball > sc.Fastball + 0.05 && sc.Curveball > sc.Changeup, `strike chances ${JSON.stringify(sc)}`);
+    for (const seed of [1, 2, 3]) {
+      const res = E.call_v14(clone(s), B, seed, noCoach());
+      assert(res.call.pitch === 'Curveball' && res.call.intent === 'strike' && res.call.spot === null, `outs ${outs} inning ${inning} diff ${diff} seed ${seed}: call ${callKey(res.call)} spot ${res.call.spot}`);
+      assert(res.draw.among === 'best_strike' && res.draw.close.length === 1, 'not the one best strike call');
+      assert(/^Bases loaded, 3-2: a walk forces in a run\. Curveball: the pitch most likely to land for a strike \(landing today, 12 of 12 for strikes\)\.$/.test(res.why.line), `reason line "${res.why.line}"`);
+      n++;
+    }
+  }
+  return `${n} calls, each the curveball strike (no log: the fastball)`;
+});
+
+// 76 ------------------------------------------------------------------------------------------------
+test('76 first base open at 3-2 and every state where a walk does not force in a run: START\'s engine exactly', () => {
+  const S = start10m();
+  const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
+  let fixed = 0;
+  for (const bases of [[false, true, true], [false, false, true], [false, true, false], [false, false, false], [true, true, false], [true, false, true]]) {
+    for (const c of ['3-0', '3-1', '3-2']) for (const seed of [1, 20261205]) {
+      const s = clone(ROW13);
+      s.bases = { first: bases[0], second: bases[1], third: bases[2] };
+      s.count = { balls: 3, strikes: Number(c[2]) };
+      const a = E.call_v14(clone(s), B, seed, noCoach()), b = S.E.call_v14(clone(s), S.B, seed, noCoach());
+      assert(strip(a) === strip(b), `row 13 with bases ${bases.map(Number).join("")} at ${c}: the result differs from START's engine`);
+      fixed++;
+    }
+  }
+  const r = rngFrom(20261219);
+  let calls = 0, same = 0, blt = 0;
+  for (let i = 0; i < 20000; i++) {
+    const { s, coach, seed } = randomSituation(r);
+    if (gameOver(s)) continue;
+    if (coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(cnt(s)) && !(coach.pitch_around && !s.bases.first)) continue;
+    calls++;
+    if (walkForces(s)) { blt++; continue; }
+    const a = E.call_v14(clone(s), B, seed, clone(coach)), b = S.E.call_v14(clone(s), S.B, seed, clone(coach));
+    assert(strip(a) === strip(b), `case ${i} (${cnt(s)}, bases ${[s.bases.first, s.bases.second, s.bases.third].map(Number).join("")}): the result differs from START's engine`);
+    same++;
+  }
+  return `${fixed} fixed open-first and not-loaded states; ${calls} random situations: ${same} equal to START's engine in every field but code_version, ${blt} bases-loaded three-ball (not compared)`;
+});
+
+// 77 ------------------------------------------------------------------------------------------------
+test('77 never a chase pitch when a walk forces in a run: random coach choices; the best strike pitch; a chase spot ignored at 3-2, refused at 3-0 / 3-1', () => {
+  const r = rngFrom(20261220);
+  const n = { calls: 0, ignored: 0, refused: 0, zone: 0, off: 0, shake: 0 };
+  for (let i = 0; i < 3000; i++) {
+    const { s, seed } = randomSituation(r);
+    s.bases = { first: true, second: true, third: true };
+    s.count = { balls: 3, strikes: ri(r, 0, 2) };
+    if (gameOver(s)) continue;
+    const coach = noCoach();
+    coach.pitch_around = r() < 0.2;
+    coach.off_today = r() < 0.3 ? [pickOne(r, s.pitcher.arsenal).name] : [];
+    s.shaken_off_now = r() < 0.3 ? [pickOne(r, s.pitcher.arsenal).name] : [];
+    const want = pickOne(r, INTENTS);                                       // all four intents
+    coach.spot = want === 'strike' ? (r() < 0.5 ? null : pickOne(r, ZONE_SPOTS)) : want;
+    const c = cnt(s);
+    if (CHASE.includes(coach.spot) && NO_CHASE.has(c)) {
+      let msg = null;
+      try { E.call_v14(clone(s), B, seed, clone(coach)); } catch (e) { msg = e.message; }
+      assert(msg && msg.includes('chase spots at 2-0, 3-0 and 3-1 need pitch-around'), `case ${i}: ${c} chase spot: ${msg}`);
+      n.refused++;
+      continue;
+    }
+    const res = E.call_v14(clone(s), B, seed, clone(coach));
+    n.calls++;
+    assert(res.call.intent === 'strike', `case ${i}: intent ${res.call.intent}`);
+    assert(res.draw.among === 'best_strike' && res.draw.close.length === 1 && !res.draw.close.some((x) => CHASE.includes(x.intent)), `case ${i}: draw ${res.draw.among}`);
+    assert(!res.values.some((v) => v.legal && CHASE.includes(v.intent)), `case ${i}: a chase call is legal`);
+    const bs = bestStrike10m(s, coach);
+    assert(res.call.pitch === bs.best.pitch, `case ${i}: call ${res.call.pitch}, best strike pitch ${bs.best.pitch}`);
+    if (coach.spot && ZONE_SPOTS.includes(coach.spot)) {
+      assert(res.call.spot === coach.spot && res.call.spot_source === 'coach' && res.why.coach.spot_used === true, `case ${i}: coach zone spot not kept`);
+      n.zone++;
+    } else assert(res.call.spot === null && res.call.spot_source === null, `case ${i}: spot ${res.call.spot}`);
+    if (CHASE.includes(coach.spot)) {
+      assert(c === '3-2' && res.why.coach.spot_used === false && res.why.notes.includes(CHASE_NOTE), `case ${i}: chase spot not ignored with the note`);
+      n.ignored++;
+    } else assert(!res.why.notes.includes(CHASE_NOTE), `case ${i}: the chase note without a chase spot`);
+    if (coach.off_today.length) n.off++;
+    if (s.shaken_off_now.length) n.shake++;
+  }
+  assert(n.ignored > 50 && n.refused > 50 && n.zone > 50, `too few cases: ${JSON.stringify(n)}`);
+  return `${n.calls} calls (coach zone spot ${n.zone}, off today ${n.off}, shake-off ${n.shake}), every one the best strike pitch at intent strike; chase spots ignored at 3-2 with the note ${n.ignored}, refused at 3-0 / 3-1 ${n.refused}`;
+});
+
+// 78 ------------------------------------------------------------------------------------------------
+test('78 tie: two pitches with exactly equal strike chances; the better value is called', () => {
+  // two curveballs, the same grades, one 12-6 and one slow; a bundle whose only setup is the FB rides -> CB 12-6 term with
+  // ratio 1 (the chances stay exactly equal) and an in-play change (only the 12-6's value moves); the fastball is off today
+  const t6 = B.setups.find((x) => x.id === 's6_FB.rides_CB.12-6');
+  let n = 0;
+  for (const ir of [0.05, -0.05]) {
+    const Z = E.load_bundle(fixtureBundle((o) => { o.profiles = []; o.setups = [Object.assign(clone(t6), { ratio: [1, 1, 1, 1, 1, 1], inplay_runs: ir })]; }));
+    for (const dec of [false, true]) for (const order of [0, 1]) {
+      const G5 = (name, kind, shape) => ({ name, kind, shape, velo: null, strike_grade: 5, confidence_grade: 5 });
+      const ars = [G5('Fastball', 'FB', 'rides'), G5('Curve A', 'CB', '12-6'), G5('Curve B', 'CB', 'slow')];
+      if (order) [ars[1], ars[2]] = [ars[2], ars[1]];
+      const s = sit({ count: { balls: 3, strikes: 2 }, outs: 1, bases: { first: true, second: true, third: true }, inning: dec ? 5 : 4, score_diff: dec ? 11 : 0 });
+      s.pitcher.arsenal = ars;
+      s.game_log = [logEntry('p1', 'h1', 'Fastball', 'FB', 'ball')];
+      const coach = { pitch_around: false, off_today: ['Fastball'], spot: null };
+      const xa = E.explain(clone(s), Z, 'Curve A', 'strike'), xb = E.explain(clone(s), Z, 'Curve B', 'strike');
+      assert(xa.setup.terms.includes('s6_FB.rides_CB.12-6') && !xb.setup.terms.length, 'the 12-6 term did not apply to Curve A only');
+      assert(1 - xa.chances[0] - xa.chances[1] === 1 - xb.chances[0] - xb.chances[1], 'the strike chances are not exactly equal');
+      assert(xa.value !== xb.value && xa.decided === dec, 'the values are equal');
+      const better = (dec ? xa.value < xb.value : xa.value > xb.value) ? 'Curve A' : 'Curve B';
+      const res = E.call_v14(clone(s), Z, 1, coach);
+      assert(res.call.pitch === better && res.call.intent === 'strike', `in-play ${ir}, decided ${dec}, order ${order}: call ${res.call.pitch}, better value ${better}`);
+      n++;
+    }
+  }
+  return `${n} ties (higher-valued first and second in the arsenal; normal and decided game): the better value called each time`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
