@@ -421,3 +421,18 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
   accepted this one time only; "too close to tell apart" gets no extra room; row 27's new call accepted.
 - [CLOSED - ruling 3] Setup 4 label wording: "Off-speed again: sets up the fastball." Built in round 4 as job L4.
 - Still open: G (parked), row 13, round-1 rows (13, 31, 15), job 10e's measuring choices.
+
+# Round 4
+
+## E3 (job 10j) - STOPPED under loop rule A (test 71 failed); built at dc9dba17, not measured
+**Question:** test 71's last check, written by the loop manager, is wrong for 2 of 729 changed calls, where the
+engine does exactly what ruling 2 says (a cutter-only pitcher after the hitter whiffed at another pitcher's four-seam:
+the cutter is no longer "the pitch he missed"). May the job restart with the check fixed?
+- (1) Reword the check: "two fastball kinds among the arsenal and the game log together, or two fastball pitches in the
+  arsenal" (all 729 meet it). Builder's recommendation, and the loop manager's.
+- (2) Drop it, keeping "every changed call has different group-2 members" (all 729 meet it).
+Neither changes a call. Also for the restart: the prompt's pitching-change games pair pitcher 10 (four-seam, cutter)
+with pitcher 8 (sinker), which share no fastball kind, so they can't show reading 6's example (a whiff against one
+pitcher putting the other pitcher's same fastball in group 2). The loop manager would add a second reliever with a
+four-seam (e.g. pitcher 2: four-seam, slider, changeup) to the pitching-change games. Evidence: `v14/REPORT_job10j.md`
+("Why test 71 fails"), `v14/job10j/case12609.txt`.

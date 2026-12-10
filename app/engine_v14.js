@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 20). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 19). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10j (contract rev 20)';
+var CODE_VERSION = 'engine_v14 job10i (contract rev 19)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -407,7 +407,6 @@ function logit(p) { return Math.log(p / (1 - p)); }
 
 // Piece 2 inputs (this pitcher, this game, by HS kind) with shake-offs, and piece 4 (kinds this hitter missed today).
 // miss_last (rev 17, the missed-pitch brake of 4.2 step 4): the kinds whose latest swing by this hitter today was a miss.
-// rev 20: keyed by the app kind (FB, FC and SI separate; Drew, Dec 9, ruling 2); piece 4's `missed` stays by HS kind.
 // late (rev 18, piece 6): the last pitch of this at-bat (the run of log entries at the end with this hitter_id, as in
 // setup_context; any of our pitchers) was a fastball swung through or fouled.
 function piece_inputs(s, b) {
@@ -431,7 +430,7 @@ function piece_inputs(s, b) {
   var missed = {};
   s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && e.result === 'whiff') missed[HS_KIND[e.kind]] = true; });
   var missLast = {};
-  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && SWING_RESULTS[e.result]) missLast[e.kind] = e.result === 'whiff'; });
+  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && SWING_RESULTS[e.result]) missLast[HS_KIND[e.kind]] = e.result === 'whiff'; });
   var ab = [];
   for (var i = s.game_log.length - 1; i >= 0 && s.game_log[i].hitter_id === s.hitter.id; i--) ab.unshift(s.game_log[i]);
   var lastAb = ab.length ? ab[ab.length - 1] : null;
@@ -1163,9 +1162,8 @@ function call_v14(situation, b, seed, coachIn) {
     c.fin = prep.fx[cl.i][cl.intent].finishes;
     c.aim = call_aim(a0, cl.intent, c.fin, cnt, s, coach, prep.sctx, b, lc.paOn, decided);   // rev 17: its spot, and what it starts with it
     c.sta = c.aim.starts;
-    // rev 16: back to a pitch he missed; rev 17 (the brake): only while his latest swing at that kind was a miss;
-    // rev 20: app kind (FB, FC and SI separate; Drew, Dec 9, ruling 2)
-    c.missed = !!prep.pin.miss_last[a0.kind];
+    // rev 16: back to a pitch he missed; rev 17 (the brake): only while his latest swing at that HS kind was a miss
+    c.missed = !!prep.pin.miss_last[HS_KIND[a0.kind]];
   });
   // 4.2 rev 15: only setups not already used against this hitter narrow the draw
   var used = prep.sctx.used;
