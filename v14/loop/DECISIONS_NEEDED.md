@@ -367,7 +367,7 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
   logs, tags, coach spots), the aim fix changed about 3% of calls for pitchers with no changeup, against about 15%
   in the grid.
 - Job B is built, reviewed clean twice (reviews 7 and 8 on 9257637a) and PARKED on B4 only.
-- Information for Drew (label wording; the loop does not park on it): the sentence "Good setup pitch: second off-speed
+- [CLOSED - ruled Dec 9, ruling 3: "Off-speed again: sets up the fastball."; built in round 4 as job L4] Information for Drew (label wording; the loop does not park on it): the sentence "Good setup pitch: second off-speed
   in a row sets up the fastball" also shows when the call is the THIRD off-speed pitch in a row. The report gives
   15 of 116 (test 41's random logs). Review 8, on at-bats the engine itself played, measured about half
   (980 of 1,878 such sentences). If you want it reworded (e.g. "another off-speed pitch sets up the fastball"),
@@ -413,3 +413,11 @@ chase-up fastball is anywhere in the close list and nothing finishes or goes bac
   job B (10d, parked on B4) can finish.
 - Builder's recommendation (its own; it changes nothing): (c). The loop does not choose.
 - Evidence: `v14/REPORT_job10e2.md` sections 1-2, `v14/job10e2/three_columns.md`, `b4grid.md`, `READTHROUGH.md`.
+
+# Round 3 questions, ruled Dec 9 (RULINGS.md, "Drew's rulings, Dec 9")
+- [CLOSED - ruling 2] E2, the fastball split: option (a), the "has he missed this same pitch?" check (the brake) only;
+  the whiff bump stays one fastball group. "Either can't" was meant. Built in round 4 as job E3.
+- [CLOSED - ruling 1] C2: option B (compare with the worst setup call) confirmed; going on after the failed check
+  accepted this one time only; "too close to tell apart" gets no extra room; row 27's new call accepted.
+- [CLOSED - ruling 3] Setup 4 label wording: "Off-speed again: sets up the fastball." Built in round 4 as job L4.
+- Still open: G (parked), row 13, round-1 rows (13, 31, 15), job 10e's measuring choices.

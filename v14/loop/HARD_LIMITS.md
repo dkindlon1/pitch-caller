@@ -35,3 +35,10 @@ and report it back under the heading "Decided by the loop" (what was open, what 
 to existing code and contract, file and line). The manager writes these into LOG.md; Drew reads that list afterwards.
 The other park conditions stand: a pass rule fails, a result goes against one of Drew's ideas, a step over an hour
 of compute.
+
+## Loop rules added by Drew (Dec 9, round 4) - these hold over anything above
+A. If one of a job's own checks fails, stop that job and report to Drew. Don't switch approaches and go on.
+B. Wording slips in the loop's own reports (line numbers, section references, out-of-date review ranges, phrasing) are
+   minor. They go in OPEN_MINORS.md and never block a job. Only something that touches a call, a count, a rule, a test
+   result or the data blocks.
+(Reviewers grade by rule B: a review is clean when it finds no blocker of that kind.)

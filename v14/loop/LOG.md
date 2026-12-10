@@ -149,3 +149,4 @@
 - 2026-12-08 job E2: REVIEW 25 and 26 (rev3 / rev4 at 8d266228): both 1 BLOCKER, the same ("four to ten times" from job 1 applied to piece 4 alone; its own numbers give about three times). FIX by the loop manager. REVIEW 27 and 28 to start.
 - 2026-12-08 job E2: REVIEW 27 and 28 (rev3 / rev4 at 46292737): BLOCKERS none, both. Two clean in a row: E2 DONE (stopped as ruled; nothing built; 0 calls changed). Minors to OPEN_MINORS.
 - 2026-12-08 round 3 END: C2 DONE (9aa6c0d8), B DONE (645b9d5f), E2 DONE as a stop (46292737). SUMMARY round 3 section written by the loop manager.
+- 2026-12-10 round 4 start: Drew's rulings of Dec 9 and loop rules A and B written word for word into SUMMARY.md ("Drew's rulings, Dec 9") and RULINGS.md; loop rules also in HARD_LIMITS.md; ruling 1 quoted in the contract 4.2 step 4 (no revision change; rulings 2 and 3 go into the contract with jobs E3 and L4); round 3 questions marked closed in DECISIONS_NEEDED.md. Order: E3, L4.

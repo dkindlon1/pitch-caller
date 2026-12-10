@@ -302,7 +302,11 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
      label. Finishing a setup is unchanged. Use the engine's existing "too close to tell apart" test; don't add a new
      cutoff to define "close". This also settles B4: a fastball chase-up should never be called over a better fastball
      strike just to start a setup." "Too close to tell apart" is the close list of step 2; the close test, the weights
-     and every number are unchanged, and no number is added. `draw.among` is still `starts` whenever group 3 applies;
+     and every number are unchanged, and no number is added. Drew confirmed this on Dec 9 (ruling 1), word for word:
+     "Setups: keep what's built. A setup starts only when it's at least as good as every other close pitch; on an exact
+     tie the setup wins. Comparing against the worst setup pitch is confirmed. Going on after the failed check is
+     accepted this one time only (see loop rule A). "Too close to tell apart" gets no extra room. Row 27's new call is
+     accepted." `draw.among` is still `starts` whenever group 3 applies;
      (4) otherwise all close calls. When group 2
      decides, the label is "Back to the pitch he missed earlier." unless a door or a finishes sentence comes first (6.1a),
      and the reason line says the draw was made among the close calls that go back to the pitch he missed. Setups 5 and 6 change chances (3.2 step 5) but never decide close calls or make labels. Contrast and validity
@@ -524,6 +528,8 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 9 (no revision change, Drew, Dec 9: ruling 1):** wording only. Ruling 1 (group 3 as built in revision 19,
+  compared with the worst-valued starter) quoted in 4.2 step 4. No input, formula the engine runs, or output changes.
 - **Dec 8 (revision 19, Drew, Dec 8: ruling 1):** starting a setup never overrides a better pitch (4.2 step 4, the pool,
   group 3): a close call that starts no open setup stays in the draw when it is better than at least one close call
   that starts an open setup (compared with the worst-valued starter); it leaves only when every starter is at least as

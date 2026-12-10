@@ -1,5 +1,25 @@
 # V1.4 loop summary
 
+## Drew's rulings, Dec 9
+
+1. Setups: keep what's built. A setup starts only when it's at least as good as every other close pitch; on an exact tie the setup wins. Comparing against the worst setup pitch is confirmed. Going on after the failed check is accepted this one time only (see loop rule A). "Too close to tell apart" gets no extra room. Row 27's new call is accepted.
+
+2. Fastball split: option (a). In the "has he missed this same pitch?" check, these are three separate pitches:
+   - four-seam
+   - cutter
+   - two-seam and sinker, which count as one pitch
+   The swing-and-miss bump stays one fastball group, as today, because the HS data can't measure it. Stopping in round 3 was right: "either can't" is what was meant.
+
+3. Setup 4 label: change the wording to "Off-speed again: sets up the fastball."
+
+4. G stays parked. Don't start it.
+
+### Loop rules, added by Drew (Dec 9)
+A. If one of a job's own checks fails, stop that job and report to Drew. Don't switch approaches and go on.
+B. Wording slips in the loop's own reports (line numbers, section references, out-of-date review ranges, phrasing) are minor. They go in OPEN_MINORS.md and never block a job. Only something that touches a call, a count, a rule, a test result or the data blocks.
+
+(Round 4 runs on these: job E3 (ruling 2), then job L4 (ruling 3), one change per job, each done only after two clean reviews in a row. G stays parked.)
+
 ## Drew's rulings, Dec 8
 
 1. C2, the filter question: starting a setup never overrides a better pitch. When pitches are too close to tell apart, the engine should start the setup, and the call gets the setup label. Finishing a setup is unchanged. Use the engine's existing "too close to tell apart" test; don't add a new cutoff to define "close". This also settles B4: a fastball chase-up should never be called over a better fastball strike just to start a setup.

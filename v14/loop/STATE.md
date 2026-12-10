@@ -27,3 +27,13 @@ Order: C2, B, E2; one change per job; each job done only after two clean reviews
 | 3 | E2 | The brake's fastball split (ruling 3) | DONE, STOPPED as ruled (HS 2022-2023 has one fastball kind; nothing built; choices (a)/(a2)/(b)/(c) for Drew) | clean reviews 27 and 28 on 46292737 (28 reviews; every blocker was report text, fixed by the loop manager) | c6ebc863..46292737 |
 
 Round 3 ended 2026-12-08: C2 and B done; E2 stopped as ruled and reported. G stays parked.
+
+# Round 4 (started 2026-12-10, on Drew's rulings of Dec 9)
+
+Order: E3, L4; one change per job; each job done only after two clean reviews in a row. Loop rules A and B
+(HARD_LIMITS.md). G stays parked.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | E3 | Job 10j: the brake's fastball split, option (a) (ruling 2); two-fastball test pitcher; readings 5 and 6 | STARTED | PROMPT | - |
+| 2 | L4 | Job 10k: setup 4 label wording (ruling 3); wording only | WAITING | - | - |
