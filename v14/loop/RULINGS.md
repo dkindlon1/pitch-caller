@@ -89,3 +89,12 @@ B. Wording slips in the loop's own reports (line numbers, section references, ou
 
 (Round 5 runs on these: job E3 (rulings 1-3), then job L5 (ruling 4), then job BENCH (rebuild app/engine_v14_bench.html to run the current engine; technical only), one change per job, each done only after two clean reviews in a row. Loop rules A and B hold. G stays parked.)
 
+## Drew's rulings, Dec 10, round 6
+
+1. Reading 6 is kept as built. Drew: "if the starter throws a four-seam fastball and the reliever throws a four-seam fastball and a hitter has an issue with a four-seam fastball, then that is an identified weakness that can carry over to the reliever." Same kind of pitch (as split in E3) is enough.
+
+2. Row 13 (3-2, bases loaded, 2 outs, tie, 7th) is graded WRONG by Drew. It should be the fastball. Drew: "it should throw the best pitch they can for a strike."
+   The rule: when a walk would force in a run (bases loaded with three balls), the call is the pitcher's best strike pitch. That means the pitch most likely to land for a strike, using the engine's own strike chances, today's results included, aimed at the zone with no spot. If two pitches are tied on strike chance, the normal value decides between them. This is Drew's rule, like the 3-0 / 3-1 rule. It isn't a loop override.
+
+(Round 6 runs on these: job R13 (ruling 2), done only after two clean reviews in a row. Freeze on Drew's advance go only if R13 finishes with two clean reviews, row 13 calls the fastball, the guard and tests pass, and no other read-through row changes except bases-loaded three-ball rows; the tag v14-engine-frozen is the only tag allowed. Loop rules A and B hold. G and the blind set are not started.)
+

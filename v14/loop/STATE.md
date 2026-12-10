@@ -51,3 +51,12 @@ Order: E3, L5, BENCH; one change per job; two clean reviews in a row each. Loop 
 | 3 | BENCH | Rebuild app/engine_v14_bench.html on the current engine; technical only | DONE | clean reviews 1 and 2 on a8633ee0 | 9b461146, 16afa316, ebc22c5e, aa4cf4fd, c7e0f628, report a8633ee0 |
 
 Round 5 ended 2026-12-10: E3, L5 and BENCH DONE. G stays parked. Engine ready to freeze on Drew's word.
+
+# Round 6 (started 2026-12-10, on Drew's rulings of Dec 10, round 6)
+
+Order: R13; done only after two clean reviews in a row. Then freeze on Drew's advance go, only if every freeze
+condition holds. Loop rules A and B. G and the blind set not started.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | R13 | Job 10m: best strike pitch when a walk forces in a run (ruling 2); row 13 explanation; 96/4 report | IN PROGRESS | BUILD | - |
