@@ -98,3 +98,21 @@ B. Wording slips in the loop's own reports (line numbers, section references, ou
 
 (Round 6 runs on these: job R13 (ruling 2), done only after two clean reviews in a row. Freeze on Drew's advance go only if R13 finishes with two clean reviews, row 13 calls the fastball, the guard and tests pass, and no other read-through row changes except bases-loaded three-ball rows; the tag v14-engine-frozen is the only tag allowed. Loop rules A and B hold. G and the blind set are not started.)
 
+## Drew's answer, Dec 10 (round 6, R13 restart)
+
+Drew's answer, Dec 10: option (b). With the bases loaded and three balls, if the coach picks a chase spot, the engine ignores it with the note "Chase spot ignored: a walk forces in a run." and still calls the best strike pitch. Test 20 stays unchanged. (If a coach really wants a chase pitch there, he uses a manual entry, as already built.)
+
+Restart job R13 from its build (c3308a8f) with option (b). Everything else in the round 6 prompt stands:
+- the tests listed there
+- measuring in full
+- two clean reviews
+- the guard and engine tests run fresh, with output pasted
+- every changed read-through row listed
+- the freeze conditions and tag, with Drew's go given in advance
+- rules A and B
+- the report to Drew
+
+Add to the report: how many bases-loaded three-ball calls changed, and how often in full games a "too close to call" mix is split 90/10 or worse. Count only; don't change the mix or the reason line.
+
+Then stop. Don't start G or the blind set.
+

@@ -149,3 +149,31 @@ changed and added; breakages; guard and `node app/engine_v14_test.js` output pas
 engine commit; files changed; "Fixes I made"; "Decided by the loop" (flag every item that touches a call).
 
 Return: commit ids, the answer section, every changed read-through row, and anything you could not do.
+
+## Addendum for the restart (Dec 10, after Drew's answer)
+
+Drew's answer (`v14/loop/SUMMARY.md`, "Drew's answer, Dec 10 (round 6, R13 restart)"), copy exactly into the contract
+and the report:
+
+> Drew's answer, Dec 10: option (b). With the bases loaded and three balls, if the coach picks a chase spot, the engine
+> ignores it with the note "Chase spot ignored: a walk forces in a run." and still calls the best strike pitch. Test 20
+> stays unchanged. (If a coach really wants a chase pitch there, he uses a manual entry, as already built.)
+
+What changes from the first build:
+- Restart from the first build: re-apply c3308a8f's engine, contract and bench-page changes onto START (the branch tip,
+  where those files are back at 520a7fba), keeping eb144c60's pass rules and scripts as committed. The pass rules stand
+  unchanged.
+- Section 3 item 4 becomes option (b): with the bases loaded and three balls, a coach chase spot is ignored. The call is
+  the best strike pitch, aimed at the zone with no spot; `why.coach.spot_used` is false; `why.notes` carries exactly
+  "Chase spot ignored: a walk forces in a run." Where the existing 3-0 / 3-1 rule already refuses a chase spot without
+  pitch-around (3-0 and 3-1), that error stays as it is (option (b) as put to Drew said so; test 1 checks it). So the
+  note shows at 3-2. A coach zone spot still shows, as section 3 says.
+- Test 20 stays unchanged and must pass. Test 77's last part becomes: a coach chase spot at bases-loaded 3-2 is ignored
+  with that note and the call is the best strike pitch with no spot; at 3-0 / 3-1 the existing error.
+- Everything else in sections 3-9 stands: tests 74-78, the needed changes to existing tests (each listed with its
+  reason), the four breakages, the bench rebuild, all of section 7, section 8.
+- Add to the report's answer section: how many bases-loaded three-ball calls changed (games plain and real, the 3-0 /
+  3-1 stream, the two-fastball games, the bases-loaded stream), and how often in the full games (World P and World R) a
+  "too close to call" mix (more than one call in the pool) has its top call at 90% of the draw or more (90/10 or worse).
+  Count only; change neither the mix nor the reason line.
+- "Decided by the loop": item 4 is now Drew's (b); list anything else you decide, flagged where it touches a call.

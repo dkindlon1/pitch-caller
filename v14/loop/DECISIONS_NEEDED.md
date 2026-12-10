@@ -445,7 +445,7 @@ four-seam (e.g. pitcher 2: four-seam, slider, changeup) to the pitching-change g
 
 # Round 6
 
-## R13 (job 10m) - STOPPED under loop rule A (test 20 failed); built at c3308a8f, not measured, no freeze
+## [CLOSED - Drew's answer, Dec 10: option (b)] R13 (job 10m) - STOPPED under loop rule A (test 20 failed); built at c3308a8f, not measured, no freeze
 **Question:** when the bases are loaded with three balls and the coach picks a chase spot, should the engine refuse
 (error) or ignore the chase spot with a note and still call the best strike pitch?
 - (a) Refuse with an error (what the loop manager's prompt said, copying the 3-0 / 3-1 rule). Test 20 (the walk option,

@@ -62,3 +62,5 @@ condition holds. Loop rules A and B. G and the blind set not started.
 | 1 | R13 | Job 10m: best strike pitch when a walk forces in a run (ruling 2); row 13 explanation; 96/4 report | STOPPED (loop rule A: test 20 failed); waits for Drew | built, not measured, not reviewed; engine, tests, bench page and contract set back to START | eb144c60, c3308a8f, ec731a3c, set-back (this commit) |
 
 Round 6 ended 2026-12-10: R13 STOPPED (loop rule A, test 20); engine NOT frozen. G and the blind set not started.
+
+Round 6 restart (2026-12-10, Drew's answer: option (b)): R13 restarts from c3308a8f. Status: BUILD.

@@ -1,5 +1,23 @@
 # V1.4 loop summary
 
+## Drew's answer, Dec 10 (round 6, R13 restart)
+
+Drew's answer, Dec 10: option (b). With the bases loaded and three balls, if the coach picks a chase spot, the engine ignores it with the note "Chase spot ignored: a walk forces in a run." and still calls the best strike pitch. Test 20 stays unchanged. (If a coach really wants a chase pitch there, he uses a manual entry, as already built.)
+
+Restart job R13 from its build (c3308a8f) with option (b). Everything else in the round 6 prompt stands:
+- the tests listed there
+- measuring in full
+- two clean reviews
+- the guard and engine tests run fresh, with output pasted
+- every changed read-through row listed
+- the freeze conditions and tag, with Drew's go given in advance
+- rules A and B
+- the report to Drew
+
+Add to the report: how many bases-loaded three-ball calls changed, and how often in full games a "too close to call" mix is split 90/10 or worse. Count only; don't change the mix or the reason line.
+
+Then stop. Don't start G or the blind set.
+
 ## Drew's rulings, Dec 10, round 6
 
 1. Reading 6 is kept as built. Drew: "if the starter throws a four-seam fastball and the reliever throws a four-seam fastball and a hitter has an issue with a four-seam fastball, then that is an identified weakness that can carry over to the reliever." Same kind of pitch (as split in E3) is enough.
