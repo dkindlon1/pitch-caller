@@ -1,0 +1,104 @@
+{
+ "run": {
+  "START": "b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c",
+  "NEW": "cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "engines_js": "ec9f4fbbfbbdb76aacfb80adc655c4e3d1e2cda4e53b8b3025f26f421310eb0d",
+  "commit": "47ec655efc63ea7800e6b5edaf75f949f1379c8e"
+ },
+ "engines": {
+  "START": "engine_v14 job10l (contract rev 22)",
+  "NEW": "engine_v14 job10m (contract rev 23)"
+ },
+ "generator_seed": 20261210,
+ "per_count": 2000,
+ "situations_drawn": 6890,
+ "game_over_skipped": 890,
+ "hard_rule_calls_checked": 8000,
+ "checks": {
+  "a": true,
+  "b": true
+ },
+ "failures_a": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "call": 327,
+   "other": 2000,
+   "old_best": 1673,
+   "rule_bad": 0,
+   "hard_bad": 0,
+   "chase_new": 0,
+   "mix_old": {
+    "SI strike": 321,
+    "CB strike": 480,
+    "FB strike": 278,
+    "SL strike": 374,
+    "CH strike": 227,
+    "FC strike": 320
+   },
+   "mix_new": {
+    "SI strike": 255,
+    "CB strike": 503,
+    "FB strike": 221,
+    "SL strike": 413,
+    "CH strike": 345,
+    "FC strike": 263
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "call": 193,
+   "other": 2000,
+   "old_best": 1807,
+   "rule_bad": 0,
+   "hard_bad": 0,
+   "chase_new": 0,
+   "mix_old": {
+    "FB strike": 342,
+    "SL strike": 295,
+    "SI strike": 304,
+    "CH strike": 389,
+    "FC strike": 336,
+    "CB strike": 334
+   },
+   "mix_new": {
+    "FB strike": 299,
+    "SL strike": 325,
+    "CB strike": 397,
+    "SI strike": 282,
+    "CH strike": 394,
+    "FC strike": 303
+   }
+  },
+  "3-2": {
+   "n": 2000,
+   "call": 953,
+   "other": 2000,
+   "old_best": 1179,
+   "rule_bad": 0,
+   "hard_bad": 0,
+   "chase_new": 0,
+   "mix_old": {
+    "SL strike": 255,
+    "FB strike": 269,
+    "CH strike": 368,
+    "SL chase_down": 156,
+    "CB chase_down": 93,
+    "CH chase_down": 49,
+    "CB strike": 275,
+    "SI strike": 286,
+    "FC strike": 249
+   },
+   "mix_new": {
+    "FB strike": 413,
+    "CH strike": 320,
+    "FC strike": 414,
+    "SI strike": 443,
+    "CB strike": 189,
+    "SL strike": 221
+   }
+  }
+ }
+}

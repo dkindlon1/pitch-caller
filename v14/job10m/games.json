@@ -1,0 +1,702 @@
+{
+ "run": {
+  "START": "b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c",
+  "NEW": "cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "engines_js": "ec9f4fbbfbbdb76aacfb80adc655c4e3d1e2cda4e53b8b3025f26f421310eb0d",
+  "commit": "47ec655efc63ea7800e6b5edaf75f949f1379c8e"
+ },
+ "checks": {
+  "every_change_in_a_bases_loaded_three_ball_state": true,
+  "rule_holds_in_every_bases_loaded_three_ball_state": true,
+  "hard_rules": true,
+  "headers_match_rows": true,
+  "serial_equals_parallel": true
+ },
+ "counter_mismatches": [],
+ "serial": {
+  "files": 17,
+  "equal": 17,
+  "differ": []
+ },
+ "worlds": {
+  "P": {
+   "states": 182673,
+   "hard_calls": 365346,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "blt": 0,
+   "blt_call": 0,
+   "blt_other": 0,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 0,
+   "mixed_old": 57989,
+   "top90_old": 5299,
+   "mixed_new": 57989,
+   "top90_new": 5299,
+   "rows_check": 182673,
+   "by_count": {
+    "3-0": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-1": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-2": {
+     "n": 0,
+     "changed": 0
+    }
+   },
+   "mix_old": {},
+   "mix_new": {},
+   "rule_bad_rows": []
+  },
+  "R": {
+   "states": 185239,
+   "hard_calls": 370478,
+   "hard_bad": 0,
+   "call": 478,
+   "draw": 1090,
+   "other": 1090,
+   "blt": 1090,
+   "blt_call": 478,
+   "blt_other": 1090,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 621,
+   "mixed_old": 76766,
+   "top90_old": 5593,
+   "mixed_new": 76644,
+   "top90_new": 5577,
+   "rows_check": 185239,
+   "by_count": {
+    "3-0": {
+     "n": 161,
+     "changed": 23
+    },
+    "3-1": {
+     "n": 329,
+     "changed": 44
+    },
+    "3-2": {
+     "n": 600,
+     "changed": 411
+    }
+   },
+   "mix_old": {
+    "3-2 Fastball strike": 107,
+    "3-2 Changeup strike": 217,
+    "3-1 Fastball strike": 114,
+    "3-2 Curveball strike": 106,
+    "3-1 Curveball strike": 55,
+    "3-0 Curveball strike": 50,
+    "3-1 Changeup strike": 84,
+    "3-0 Fastball strike": 37,
+    "3-0 Changeup strike": 16,
+    "3-2 Slider strike": 82,
+    "3-0 Slider strike": 43,
+    "3-2 Slider chase_down": 55,
+    "3-1 Slider strike": 46,
+    "3-2 Splitter strike": 21,
+    "3-1 Splitter strike": 6,
+    "3-2 Splitter chase_down": 3,
+    "3-0 Splitter strike": 1,
+    "3-1 Cutter strike": 19,
+    "3-0 Cutter strike": 3,
+    "3-2 Cutter strike": 7,
+    "3-1 Sinker strike": 5,
+    "3-0 Sinker strike": 11,
+    "3-2 Sinker strike": 2
+   },
+   "mix_new": {
+    "3-2 Fastball strike": 366,
+    "3-1 Fastball strike": 86,
+    "3-1 Curveball strike": 73,
+    "3-0 Curveball strike": 50,
+    "3-2 Changeup strike": 72,
+    "3-1 Changeup strike": 96,
+    "3-0 Fastball strike": 27,
+    "3-0 Changeup strike": 30,
+    "3-0 Slider strike": 49,
+    "3-1 Slider strike": 51,
+    "3-2 Curveball strike": 5,
+    "3-2 Slider strike": 59,
+    "3-2 Splitter strike": 11,
+    "3-1 Splitter strike": 6,
+    "3-0 Splitter strike": 1,
+    "3-2 Cutter strike": 58,
+    "3-1 Cutter strike": 13,
+    "3-0 Cutter strike": 2,
+    "3-1 Sinker strike": 4,
+    "3-0 Sinker strike": 2,
+    "3-2 Sinker strike": 29
+   },
+   "rule_bad_rows": []
+  },
+  "TF": {
+   "states": 203453,
+   "hard_calls": 406906,
+   "hard_bad": 0,
+   "call": 264,
+   "draw": 619,
+   "other": 619,
+   "blt": 619,
+   "blt_call": 264,
+   "blt_other": 619,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 355,
+   "mixed_old": 115284,
+   "top90_old": 5141,
+   "mixed_new": 115136,
+   "top90_new": 5129,
+   "rows_check": 203453,
+   "by_count": {
+    "3-0": {
+     "n": 96,
+     "changed": 33
+    },
+    "3-1": {
+     "n": 190,
+     "changed": 45
+    },
+    "3-2": {
+     "n": 333,
+     "changed": 186
+    }
+   },
+   "mix_old": {
+    "3-2 Changeup strike": 194,
+    "3-1 Changeup strike": 97,
+    "3-0 Slider strike": 41,
+    "3-2 Slider strike": 47,
+    "3-0 Cutter strike": 12,
+    "3-1 Fastball strike": 48,
+    "3-0 Fastball strike": 18,
+    "3-1 Slider strike": 8,
+    "3-1 Cutter strike": 30,
+    "3-2 Cutter strike": 44,
+    "3-2 Fastball strike": 46,
+    "3-0 Changeup strike": 14,
+    "3-1 Sinker strike": 7,
+    "3-0 Sinker strike": 11,
+    "3-2 Sinker strike": 2
+   },
+   "mix_new": {
+    "3-2 Changeup strike": 69,
+    "3-1 Changeup strike": 117,
+    "3-1 Slider strike": 17,
+    "3-0 Slider strike": 38,
+    "3-2 Cutter strike": 59,
+    "3-2 Fastball strike": 179,
+    "3-0 Changeup strike": 38,
+    "3-1 Fastball strike": 45,
+    "3-0 Fastball strike": 16,
+    "3-1 Cutter strike": 8,
+    "3-2 Sinker strike": 24,
+    "3-0 Sinker strike": 4,
+    "3-1 Sinker strike": 3,
+    "3-2 Slider strike": 2
+   },
+   "rule_bad_rows": []
+  }
+ },
+ "two_fastball_split": {
+  "alone 10 P": {
+   "states": 20136,
+   "hard_calls": 40272,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "blt": 0,
+   "blt_call": 0,
+   "blt_other": 0,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 0,
+   "mixed_old": 14020,
+   "top90_old": 424,
+   "mixed_new": 14020,
+   "top90_new": 424,
+   "rows_check": 20136,
+   "by_count": {
+    "3-0": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-1": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-2": {
+     "n": 0,
+     "changed": 0
+    }
+   },
+   "mix_old": {},
+   "mix_new": {},
+   "rule_bad_rows": []
+  },
+  "alone 10 R": {
+   "states": 20564,
+   "hard_calls": 41128,
+   "hard_bad": 0,
+   "call": 59,
+   "draw": 123,
+   "other": 123,
+   "blt": 123,
+   "blt_call": 59,
+   "blt_other": 123,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 64,
+   "mixed_old": 14509,
+   "top90_old": 458,
+   "mixed_new": 14466,
+   "top90_new": 455,
+   "rows_check": 20564,
+   "by_count": {
+    "3-0": {
+     "n": 19,
+     "changed": 7
+    },
+    "3-1": {
+     "n": 37,
+     "changed": 11
+    },
+    "3-2": {
+     "n": 67,
+     "changed": 41
+    }
+   },
+   "mix_old": {
+    "3-2 Changeup strike": 34,
+    "3-1 Changeup strike": 18,
+    "3-0 Slider strike": 12,
+    "3-2 Slider strike": 9,
+    "3-0 Cutter strike": 4,
+    "3-1 Fastball strike": 8,
+    "3-0 Fastball strike": 2,
+    "3-1 Slider strike": 1,
+    "3-1 Cutter strike": 10,
+    "3-2 Cutter strike": 14,
+    "3-2 Fastball strike": 10,
+    "3-0 Changeup strike": 1
+   },
+   "mix_new": {
+    "3-2 Changeup strike": 9,
+    "3-1 Changeup strike": 21,
+    "3-1 Slider strike": 4,
+    "3-0 Slider strike": 10,
+    "3-2 Cutter strike": 19,
+    "3-2 Fastball strike": 39,
+    "3-0 Changeup strike": 6,
+    "3-1 Fastball strike": 10,
+    "3-0 Fastball strike": 3,
+    "3-1 Cutter strike": 2
+   },
+   "rule_bad_rows": []
+  },
+  "change 10-8 P": {
+   "states": 20329,
+   "hard_calls": 40658,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "blt": 0,
+   "blt_call": 0,
+   "blt_other": 0,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 0,
+   "mixed_old": 11341,
+   "top90_old": 601,
+   "mixed_new": 11341,
+   "top90_new": 601,
+   "rows_check": 20329,
+   "by_count": {
+    "3-0": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-1": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-2": {
+     "n": 0,
+     "changed": 0
+    }
+   },
+   "mix_old": {},
+   "mix_new": {},
+   "rule_bad_rows": []
+  },
+  "change 8-10 P": {
+   "states": 20320,
+   "hard_calls": 40640,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "blt": 0,
+   "blt_call": 0,
+   "blt_other": 0,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 0,
+   "mixed_old": 10721,
+   "top90_old": 605,
+   "mixed_new": 10721,
+   "top90_new": 605,
+   "rows_check": 20320,
+   "by_count": {
+    "3-0": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-1": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-2": {
+     "n": 0,
+     "changed": 0
+    }
+   },
+   "mix_old": {},
+   "mix_new": {},
+   "rule_bad_rows": []
+  },
+  "change 10-8 R": {
+   "states": 20758,
+   "hard_calls": 41516,
+   "hard_bad": 0,
+   "call": 42,
+   "draw": 128,
+   "other": 128,
+   "blt": 128,
+   "blt_call": 42,
+   "blt_other": 128,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 86,
+   "mixed_old": 12732,
+   "top90_old": 510,
+   "mixed_new": 12708,
+   "top90_new": 507,
+   "rows_check": 20758,
+   "by_count": {
+    "3-0": {
+     "n": 19,
+     "changed": 4
+    },
+    "3-1": {
+     "n": 40,
+     "changed": 8
+    },
+    "3-2": {
+     "n": 69,
+     "changed": 30
+    }
+   },
+   "mix_old": {
+    "3-2 Changeup strike": 61,
+    "3-1 Changeup strike": 30,
+    "3-0 Slider strike": 9,
+    "3-0 Changeup strike": 4,
+    "3-1 Fastball strike": 2,
+    "3-2 Slider strike": 2,
+    "3-0 Fastball strike": 2,
+    "3-1 Sinker strike": 4,
+    "3-1 Cutter strike": 4,
+    "3-2 Cutter strike": 3,
+    "3-0 Sinker strike": 3,
+    "3-2 Sinker strike": 1,
+    "3-2 Fastball strike": 2,
+    "3-0 Cutter strike": 1
+   },
+   "mix_new": {
+    "3-2 Changeup strike": 34,
+    "3-1 Changeup strike": 35,
+    "3-1 Slider strike": 1,
+    "3-0 Slider strike": 7,
+    "3-2 Sinker strike": 18,
+    "3-2 Fastball strike": 13,
+    "3-0 Changeup strike": 8,
+    "3-1 Fastball strike": 3,
+    "3-0 Fastball strike": 2,
+    "3-2 Cutter strike": 4,
+    "3-0 Sinker strike": 2,
+    "3-1 Cutter strike": 1
+   },
+   "rule_bad_rows": []
+  },
+  "change 8-10 R": {
+   "states": 20544,
+   "hard_calls": 41088,
+   "hard_bad": 0,
+   "call": 48,
+   "draw": 114,
+   "other": 114,
+   "blt": 114,
+   "blt_call": 48,
+   "blt_other": 114,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 66,
+   "mixed_old": 11773,
+   "top90_old": 488,
+   "mixed_new": 11750,
+   "top90_new": 488,
+   "rows_check": 20544,
+   "by_count": {
+    "3-0": {
+     "n": 20,
+     "changed": 11
+    },
+    "3-1": {
+     "n": 38,
+     "changed": 8
+    },
+    "3-2": {
+     "n": 56,
+     "changed": 29
+    }
+   },
+   "mix_old": {
+    "3-2 Cutter strike": 12,
+    "3-2 Changeup strike": 35,
+    "3-1 Changeup strike": 22,
+    "3-1 Sinker strike": 3,
+    "3-0 Sinker strike": 8,
+    "3-2 Fastball strike": 3,
+    "3-0 Slider strike": 4,
+    "3-2 Slider strike": 5,
+    "3-0 Changeup strike": 5,
+    "3-1 Fastball strike": 4,
+    "3-1 Cutter strike": 8,
+    "3-2 Sinker strike": 1,
+    "3-0 Cutter strike": 3,
+    "3-1 Slider strike": 1
+   },
+   "mix_new": {
+    "3-2 Cutter strike": 12,
+    "3-2 Changeup strike": 15,
+    "3-1 Changeup strike": 23,
+    "3-1 Sinker strike": 3,
+    "3-0 Sinker strike": 2,
+    "3-2 Fastball strike": 23,
+    "3-2 Sinker strike": 6,
+    "3-0 Changeup strike": 14,
+    "3-1 Slider strike": 3,
+    "3-1 Fastball strike": 6,
+    "3-0 Slider strike": 3,
+    "3-1 Cutter strike": 3,
+    "3-0 Fastball strike": 1
+   },
+   "rule_bad_rows": []
+  },
+  "change 10-2 P": {
+   "states": 19994,
+   "hard_calls": 39988,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "blt": 0,
+   "blt_call": 0,
+   "blt_other": 0,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 0,
+   "mixed_old": 9724,
+   "top90_old": 516,
+   "mixed_new": 9724,
+   "top90_new": 516,
+   "rows_check": 19994,
+   "by_count": {
+    "3-0": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-1": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-2": {
+     "n": 0,
+     "changed": 0
+    }
+   },
+   "mix_old": {},
+   "mix_new": {},
+   "rule_bad_rows": []
+  },
+  "change 2-10 P": {
+   "states": 20008,
+   "hard_calls": 40016,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "blt": 0,
+   "blt_call": 0,
+   "blt_other": 0,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 0,
+   "mixed_old": 8292,
+   "top90_old": 486,
+   "mixed_new": 8292,
+   "top90_new": 486,
+   "rows_check": 20008,
+   "by_count": {
+    "3-0": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-1": {
+     "n": 0,
+     "changed": 0
+    },
+    "3-2": {
+     "n": 0,
+     "changed": 0
+    }
+   },
+   "mix_old": {},
+   "mix_new": {},
+   "rule_bad_rows": []
+  },
+  "change 10-2 R": {
+   "states": 20444,
+   "hard_calls": 40888,
+   "hard_bad": 0,
+   "call": 54,
+   "draw": 126,
+   "other": 126,
+   "blt": 126,
+   "blt_call": 54,
+   "blt_other": 126,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 72,
+   "mixed_old": 11749,
+   "top90_old": 529,
+   "mixed_new": 11720,
+   "top90_new": 524,
+   "rows_check": 20444,
+   "by_count": {
+    "3-0": {
+     "n": 19,
+     "changed": 5
+    },
+    "3-1": {
+     "n": 39,
+     "changed": 9
+    },
+    "3-2": {
+     "n": 68,
+     "changed": 40
+    }
+   },
+   "mix_old": {
+    "3-1 Changeup strike": 18,
+    "3-0 Slider strike": 10,
+    "3-2 Fastball strike": 17,
+    "3-2 Changeup strike": 33,
+    "3-2 Slider strike": 15,
+    "3-0 Fastball strike": 6,
+    "3-1 Fastball strike": 15,
+    "3-1 Cutter strike": 4,
+    "3-2 Cutter strike": 3,
+    "3-0 Changeup strike": 2,
+    "3-1 Slider strike": 2,
+    "3-0 Cutter strike": 1
+   },
+   "mix_new": {
+    "3-1 Changeup strike": 22,
+    "3-1 Slider strike": 5,
+    "3-0 Slider strike": 9,
+    "3-2 Fastball strike": 55,
+    "3-1 Fastball strike": 11,
+    "3-0 Fastball strike": 4,
+    "3-2 Changeup strike": 7,
+    "3-0 Changeup strike": 6,
+    "3-2 Cutter strike": 4,
+    "3-2 Slider strike": 2,
+    "3-1 Cutter strike": 1
+   },
+   "rule_bad_rows": []
+  },
+  "change 2-10 R": {
+   "states": 20356,
+   "hard_calls": 40712,
+   "hard_bad": 0,
+   "call": 61,
+   "draw": 128,
+   "other": 128,
+   "blt": 128,
+   "blt_call": 61,
+   "blt_other": 128,
+   "out_change": 0,
+   "rule_bad": 0,
+   "old_best": 67,
+   "mixed_old": 10423,
+   "top90_old": 524,
+   "mixed_new": 10394,
+   "top90_new": 523,
+   "rows_check": 20356,
+   "by_count": {
+    "3-0": {
+     "n": 19,
+     "changed": 6
+    },
+    "3-1": {
+     "n": 36,
+     "changed": 9
+    },
+    "3-2": {
+     "n": 73,
+     "changed": 46
+    }
+   },
+   "mix_old": {
+    "3-2 Slider strike": 16,
+    "3-2 Fastball strike": 14,
+    "3-1 Fastball strike": 19,
+    "3-2 Cutter strike": 12,
+    "3-0 Slider strike": 6,
+    "3-2 Changeup strike": 31,
+    "3-1 Changeup strike": 9,
+    "3-0 Fastball strike": 8,
+    "3-0 Cutter strike": 3,
+    "3-0 Changeup strike": 2,
+    "3-1 Cutter strike": 4,
+    "3-1 Slider strike": 4
+   },
+   "mix_new": {
+    "3-2 Fastball strike": 49,
+    "3-1 Fastball strike": 15,
+    "3-2 Cutter strike": 20,
+    "3-0 Slider strike": 9,
+    "3-1 Changeup strike": 16,
+    "3-0 Fastball strike": 6,
+    "3-2 Changeup strike": 4,
+    "3-0 Changeup strike": 4,
+    "3-1 Slider strike": 4,
+    "3-1 Cutter strike": 1
+   },
+   "rule_bad_rows": []
+  }
+ }
+}

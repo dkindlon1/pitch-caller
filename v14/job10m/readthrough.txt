@@ -1,0 +1,3 @@
+checks {"a":true,"b":true,"c":true,"d":true,"e":true}
+rows changed: 13 [Changeup, strike, no spot -> Fastball, strike, no spot; "Bases loaded, 3-2: a walk forces in a run. Fastball: the pitch most likely to land for a strike (landing today, 11 of 19 for strikes)."]
+-> v14/job10m/readthrough.json, v14/READTHROUGH_job10m.md
