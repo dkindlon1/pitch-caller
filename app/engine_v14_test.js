@@ -19,6 +19,8 @@
 //   test 42 (vi), test 65's and test 72's old engines follow; tests 67-71.
 // Job 10l: contract revision 22 (Drew, Dec 10, ruling 4): setup 4's start sentence is "Good setup pitch: off-speed again sets
 //   up the fastball."; tests 41, 65, 66, 71 and 72 follow (expected strings; 71 reads START10J's round 4 sentence as the new); test 73.
+// Job BENCH: test 13 checks that the bench page inlines the whole engine text and the bundle text exactly (it checked only
+//   the engine's last 30 lines and the bundle hash, so the page went stale unnoticed).
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -780,7 +782,9 @@ test('13 speed (2,000 calls, 6 pitches, 120-pitch log)', () => {
   assert(fs.existsSync(BENCH_PATH), 'app/engine_v14_bench.html missing');
   const html = fs.readFileSync(BENCH_PATH, 'utf8');
   const eng = fs.readFileSync(ENGINE_PATH, 'utf8');
-  assert(html.includes(eng.trim().split('\n').slice(-30).join('\n')) && html.includes(B.hash), 'bench page does not inline the current engine and bundle');
+  // job BENCH: the whole engine text and the whole bundle text, exactly as app/engine_v14_bench_build.js inlines them
+  assert(html.includes('<script>\n' + eng + '\n</script>'), 'bench page does not inline the whole current engine (run node app/engine_v14_bench_build.js)');
+  assert(html.includes('<script type="application/json" id="bundle">' + BTEXT + '</script>'), 'bench page does not inline the current bundle (run node app/engine_v14_bench_build.js)');
   assert(!/fetch\s*\(/.test(html) && !/<script[^>]+src=/.test(html), 'bench page fetches files');
   return `median ${med.toFixed(3)} ms, slowest ${max.toFixed(3)} ms`;
 });
