@@ -1,0 +1,7 @@
+old_page (page sha256 c3b4fe4b9f2b): new test 13 FAILS (must fail; 1 test run): FAIL 13 speed (2,000 calls, 6 pitches, 120-pitch log): bench page does not inline the whole current engine (run node app/engine_v14_bench_build.js)
+  shown, not judged: START's test 13 passes: 
+engine_char_changed (page sha256 34e3de8361e1): new test 13 FAILS (must fail; 1 test run): FAIL 13 speed (2,000 calls, 6 pitches, 120-pitch log): bench page does not inline the whole current engine (run node app/engine_v14_bench_build.js)
+  shown, not judged: START's test 13 passes: 
+rebuilt_page_unchanged (page sha256 451a5f604c10): new test 13 passes (must pass; 1 test run): 
+  shown, not judged: START's test 13 passes: 
+pass rule 8: ok; commit 16afa316bedc911c3eeb9443b570d6cbc6467d40

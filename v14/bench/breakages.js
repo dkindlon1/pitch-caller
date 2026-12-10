@@ -39,7 +39,7 @@ function runTest13(T, page, dir, tag) {
   const r = spawnSync(process.execPath, [tp], { encoding: 'utf8', maxBuffer: 1 << 28 });
   const lines = (r.stdout || '').split('\n');
   return { ran: lines.filter((l) => /^(ok|FAIL) /.test(l)).length, failed: !(r.stdout || '').includes('ALL TESTS PASSED'),
-    line: lines.filter((l) => /^(ok|FAIL) 13 /.test(l)).join(' ').slice(0, 300), stderr: (r.stderr || '').slice(0, 200) };
+    line: lines.filter((l) => /^(ok +|FAIL )13 /.test(l)).join(' ').slice(0, 300), stderr: (r.stderr || '').slice(0, 200) };
 }
 const out = [];
 let bad = false;

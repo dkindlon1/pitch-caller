@@ -1,0 +1,9 @@
+page sha256 451a5f604c10f8056f2f53bf585dd786dfc7025cb8a05027e3f63ddae44abe3a (1088384 bytes); commit 16afa316bedc911c3eeb9443b570d6cbc6467d40
+page's engine sha256 b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c (70295 bytes); app/engine_v14.js sha256 b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c (70295 bytes): byte for byte equal
+page's bundle sha256 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3 (1014979 bytes); app/engine_v14_bundle.json sha256 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3 (1014979 bytes): byte for byte equal
+CODE_VERSION in the page 'engine_v14 job10l (contract rev 22)', in app/engine_v14.js 'engine_v14 job10l (contract rev 22)': same
+old page (START 86803cf2) sha256 c3b4fe4b9f2b4fb876a2fd488462c425dc0f80a094f5c7df1f03c0aff04070bb; its engine sha256 1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3: not the current engine; its bundle equals the current bundle
+CODE_VERSION diff, old page -> new page:
+- var CODE_VERSION = 'engine_v14 job10g (contract rev 18)';
++ var CODE_VERSION = 'engine_v14 job10l (contract rev 22)';
+pass rules 1 and 6: ok

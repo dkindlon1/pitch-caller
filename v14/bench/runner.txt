@@ -1,0 +1,13 @@
+page sha256 451a5f604c10f8056f2f53bf585dd786dfc7025cb8a05027e3f63ddae44abe3a; commit 16afa316bedc911c3eeb9443b570d6cbc6467d40
+--- the page's output ---
+bundle 74ae666977c6... loaded and hash checked in 39 ms
+200 calls (6 pitches, 120-pitch log):
+  median  0.64 ms
+  slowest 3.20 ms
+  bar: under 2000 ms per call -> PASS
+device: Node v24.18.0 (vm stand-in, win32)
+---
+error: none
+call_v14 called 200 times
+lines found: {"bundle_line":true,"calls_200":true,"median":true,"slowest":true,"bar":true}
+pass rule 5: ok
