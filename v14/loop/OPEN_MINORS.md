@@ -137,3 +137,10 @@
   counts (disclosed).
 - START's engine header said "revision 19" while `CODE_VERSION` said rev 20 (left over from job 10k); now both say 21.
 - `v14/job10j/guard_after.txt` lacks the trailing "exit 0" line the round-4 copy had.
+
+## Job 10l (round 5, job L5), minors left at DONE (reviews 1 and 2, at 6a681f51)
+
+- Test 41's job 10k comment says setup 4's sentence "no longer begins Good setup pitch" (out of date; check right).
+- `v14/job10l/breakages.txt` prints "unbroken_baseline: NOT CAUGHT" for the unbroken engine passing (odd wording).
+- LOG says "All 9 pass rules hold"; PASS_RULES.md has 10 items, the 10th being "nothing else is a pass rule".
+- "Ending dropped" breakage is not caught by test 41 alone (65, 71, 72, 73 catch it; reported).
