@@ -1,0 +1,61 @@
+{
+ "run": {
+  "START": "af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d",
+  "NEW": "b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "engines_js": "454a1203709d66a4be2ce155a8bcf2cd848a4e3e6c6eae9a47433403ce6093f1",
+  "commit": "4ee2e857dddde65f1fa4bc28dea44691f0d02856"
+ },
+ "checks": {
+  "zero_calls_changed": true,
+  "zero_draws_changed": true,
+  "zero_other_fields": true,
+  "every_label_is_the_rewording": true,
+  "hard_rules": true,
+  "headers_match_rows": true,
+  "serial_equals_parallel": true
+ },
+ "counter_mismatches": [],
+ "serial": {
+  "files": 11,
+  "equal": 11,
+  "differ": []
+ },
+ "worlds": {
+  "P": {
+   "states": 182673,
+   "hard_calls": 365346,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 7084,
+   "label_bad": 0,
+   "label_third_off": 3512,
+   "label_seen": 875,
+   "rows_check": 182673,
+   "pairs": {
+    "Good setup pitch: second off-speed in a row sets up the fastball. -> Off-speed again: sets up the fastball.": 6209,
+    "Good setup pitch: second off-speed in a row sets up the fastball (he's seen this one). -> Off-speed again: sets up the fastball (he's seen this one).": 875
+   }
+  },
+  "R": {
+   "states": 185239,
+   "hard_calls": 370478,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 7643,
+   "label_bad": 0,
+   "label_third_off": 3990,
+   "label_seen": 1362,
+   "rows_check": 185239,
+   "pairs": {
+    "Good setup pitch: second off-speed in a row sets up the fastball. -> Off-speed again: sets up the fastball.": 6281,
+    "Good setup pitch: second off-speed in a row sets up the fastball (he's seen this one). -> Off-speed again: sets up the fastball (he's seen this one).": 1362
+   }
+  }
+ }
+}

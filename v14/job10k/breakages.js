@@ -16,12 +16,12 @@ const APP = path.join(__dirname, '..', '..', 'app');
 const ENG = fs.readFileSync(path.join(APP, 'engine_v14.js'), 'utf8');
 const TST = fs.readFileSync(path.join(APP, 'engine_v14_test.js'), 'utf8');
 const S4 = "  4: 'Off-speed again: sets up the fastball.',";
-const END = "  else if (staT) sline = START_WORDS[staT.number].replace(/\.$/, seen(staT.number) + '.');";
+const END = "  else if (staT) sline = START_WORDS[staT.number].replace(/\\.$/, seen(staT.number) + '.');";
 const S3 = "  3: 'Good setup pitch: sets up the changeup next.',";
 const BREAK = {
   unbroken_baseline: [S4, S4],
   typo_in_the_new_words: [S4, "  4: 'Off-speed again: set up the fastball.',"],
-  ending_dropped_for_setup_4: [END, "  else if (staT) sline = START_WORDS[staT.number].replace(/\.$/, (staT.number === 4 ? '' : seen(staT.number)) + '.');"],
+  ending_dropped_for_setup_4: [END, "  else if (staT) sline = START_WORDS[staT.number].replace(/\\.$/, (staT.number === 4 ? '' : seen(staT.number)) + '.');"],
   setup_3_sentence_changed: [S3, "  3: 'Good setup pitch: sets up the changeup.',"],
 };
 const outLines = [];

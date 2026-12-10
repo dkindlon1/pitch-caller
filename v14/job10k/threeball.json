@@ -1,0 +1,47 @@
+{
+ "run": {
+  "START": "af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d",
+  "NEW": "b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "engines_js": "454a1203709d66a4be2ce155a8bcf2cd848a4e3e6c6eae9a47433403ce6093f1",
+  "commit": "4ee2e857dddde65f1fa4bc28dea44691f0d02856"
+ },
+ "engines": {
+  "START": "engine_v14 job10i (contract rev 19)",
+  "NEW": "engine_v14 job10k (contract rev 20)"
+ },
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "hard_rule_calls_checked": 8000,
+ "checks": {
+  "a": true,
+  "b": true
+ },
+ "failures_b": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 0,
+   "label_bad": 0,
+   "chase_calls": 0,
+   "hard_bad": 0
+  },
+  "3-1": {
+   "n": 2000,
+   "call": 0,
+   "draw": 0,
+   "other": 0,
+   "label": 0,
+   "label_bad": 0,
+   "chase_calls": 0,
+   "hard_bad": 0
+  }
+ }
+}

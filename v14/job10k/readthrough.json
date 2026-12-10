@@ -1,0 +1,4495 @@
+{
+ "start": "836fefb86948b6a98ef11ce9aaed0ff81c4d27bf",
+ "seed": 20261205,
+ "run": {
+  "START": "af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d",
+  "NEW": "b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "engines_js": "454a1203709d66a4be2ce155a8bcf2cd848a4e3e6c6eae9a47433403ce6093f1",
+  "commit": "4ee2e857dddde65f1fa4bc28dea44691f0d02856"
+ },
+ "engines": {
+  "START": "engine_v14 job10i (contract rev 19)",
+  "NEW": "engine_v14 job10k (contract rev 20)"
+ },
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true
+ },
+ "failures": {
+  "a": [],
+  "b": [],
+  "c": [],
+  "d": []
+ },
+ "calls_changed": [],
+ "labels_changed": [],
+ "rows": [
+  {
+   "n": 1,
+   "title": "First pitch to a new hitter",
+   "words": "0-0, nobody on, nobody out, 1st inning, tie, leadoff hitter (no grades), our home game. Nothing thrown yet today.",
+   "count": "0-0",
+   "at_bat": [],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.49316098075709924,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.49316098075709924,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 2,
+   "title": "0-2, two strikes",
+   "words": "0-2, nobody on, 1 out, 3rd inning, tie, 5-hole hitter.",
+   "count": "0-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball, Curveball (chase down) or Changeup (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5491283905152097,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.12114111832789998
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5501019486670068,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.8729320728931868
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.5489791896907199,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.00592680877891343
+     }
+    ],
+    "close_list": "Curveball strike 12.1%; Curveball chase down 87.3%; Changeup chase down 0.6%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball, Curveball (chase down) or Changeup (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5491283905152097,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.12114111832789998
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5501019486670068,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.8729320728931868
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.5489791896907199,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.00592680877891343
+     }
+    ],
+    "close_list": "Curveball strike 12.1%; Curveball chase down 87.3%; Changeup chase down 0.6%"
+   },
+   "old_call": "Curveball, chase down, spot chase down (pro data)",
+   "new_call": "Curveball, chase down, spot chase down (pro data)",
+   "three": false
+  },
+  {
+   "n": 3,
+   "title": "1-2, two strikes, runner on first",
+   "words": "1-2, runner on first, 1 out, 4th, up 1.",
+   "count": "1-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "chase_down",
+      "spot": "chase_down"
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": true,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball, Curveball (chase down) or Changeup (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.6443852330365778,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.2825662813440528
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.6450588568605466,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6035786607549288
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.6440312033892143,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.11385505790101827
+     }
+    ],
+    "close_list": "Curveball strike 28.3%; Curveball chase down 60.4%; Changeup chase down 11.4%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball, Curveball (chase down) or Changeup (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.6443852330365778,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.2825662813440528
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.6450588568605466,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6035786607549288
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.6440312033892143,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.11385505790101827
+     }
+    ],
+    "close_list": "Curveball strike 28.3%; Curveball chase down 60.4%; Changeup chase down 11.4%"
+   },
+   "old_call": "Curveball, chase down, spot chase down (pro data)",
+   "new_call": "Curveball, chase down, spot chase down (pro data)",
+   "three": false
+  },
+  {
+   "n": 4,
+   "title": "3-0, fastball landing",
+   "words": "3-0, nobody on, 0 outs, 4th, tie. Fastball 10 of 12 for strikes today; curveball 2 of 6; changeup 1 of 4.",
+   "count": "3-0",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.4657005185507194,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.8009972645608407
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.4648233375258919,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.19900273543915925
+     }
+    ],
+    "close_list": "Fastball strike 80.1%; Curveball strike 19.9%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.4657005185507194,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.8009972645608407
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.4648233375258919,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.19900273543915925
+     }
+    ],
+    "close_list": "Fastball strike 80.1%; Curveball strike 19.9%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 5,
+   "title": "3-0, breaking ball landing better today",
+   "words": "3-0, nobody on, 0 outs, 4th, tie. Fastball 3 of 10 for strikes today; slider 8 of 9; changeup 2 of 4.",
+   "count": "3-0",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Slider",
+     "kind": "SL",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Slider: best pitch here (landing today, 8 of 10 for strikes).",
+    "close": [
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.46597605571123296,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Slider strike 100.0%"
+   },
+   "new": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Slider: best pitch here (landing today, 8 of 10 for strikes).",
+    "close": [
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.46597605571123296,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Slider strike 100.0%"
+   },
+   "old_call": "Slider, strike, no spot",
+   "new_call": "Slider, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 6,
+   "title": "3-1, fastball landing",
+   "words": "3-1, runner on first, 1 out, 5th, tie. Fastball 10 of 12 for strikes today; curveball 2 of 6.",
+   "count": "3-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 11 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.47668389282250356,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 11 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.47668389282250356,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 7,
+   "title": "3-1, breaking ball landing better today",
+   "words": "3-1, runner on first, 1 out, 5th, tie. Fastball 3 of 10 today; slider 8 of 9.",
+   "count": "3-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Slider",
+     "kind": "SL",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": true,
+   "changed": [],
+   "old": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Slider: best pitch here (landing today, 9 of 10 for strikes).",
+    "close": [
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.4764347205443441,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Slider strike 100.0%"
+   },
+   "new": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Slider: best pitch here (landing today, 9 of 10 for strikes).",
+    "close": [
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.4764347205443441,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Slider strike 100.0%"
+   },
+   "old_call": "Slider, strike, no spot",
+   "new_call": "Slider, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 8,
+   "title": "2-2 late",
+   "words": "2-2, runner on second, 2 outs, 7th, tie, our home game (we pitch the top).",
+   "count": "2-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Curveball (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5893914533248142,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3624365802081113
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5909042529312832,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6375634197918887
+     }
+    ],
+    "close_list": "Curveball strike 36.2%; Curveball chase down 63.8%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Curveball (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5893914533248142,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3624365802081113
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5909042529312832,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6375634197918887
+     }
+    ],
+    "close_list": "Curveball strike 36.2%; Curveball chase down 63.8%"
+   },
+   "old_call": "Curveball, chase down, spot chase down (pro data)",
+   "new_call": "Curveball, chase down, spot chase down (pro data)",
+   "three": false
+  },
+  {
+   "n": 9,
+   "title": "3-2 late",
+   "words": "3-2, runners on first and second, 2 outs, 7th, up 1, away game (we pitch the bottom).",
+   "count": "3-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "chase_down",
+      "spot": "chase_down"
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.788378890255004,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.42597703397575176
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.7894547475236686,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.5740229660242482
+     }
+    ],
+    "close_list": "Curveball strike 42.6%; Changeup strike 57.4%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.788378890255004,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.42597703397575176
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.7894547475236686,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.5740229660242482
+     }
+    ],
+    "close_list": "Curveball strike 42.6%; Changeup strike 57.4%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 10,
+   "title": "Runner on third, 1 out",
+   "words": "1-1, runner on third, 1 out, 5th, tie.",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes).",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.42604698928001367,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Curveball strike 100.0%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes).",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.42604698928001367,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Curveball strike 100.0%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 11,
+   "title": "Runner on third, nobody out",
+   "words": "0-0, runner on third, 0 outs, 6th, down 1.",
+   "count": "0-0",
+   "at_bat": [],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one starts a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.19903395837770937,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.19880693493902518,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one starts a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.19903395837770937,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.19880693493902518,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 12,
+   "title": "Bases loaded",
+   "words": "2-1, bases loaded, 1 out, 6th, down 1.",
+   "count": "2-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 10 of 18 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.18498909024092428,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 10 of 18 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.18498909024092428,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 13,
+   "title": "Bases loaded, full count, late",
+   "words": "3-2, bases loaded, 2 outs, 7th, tie, our home game.",
+   "count": "3-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": true,
+   "changed": [],
+   "old": {
+    "pitch": "Changeup",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Changeup: too close to call, mixing so he can't sit on one. Tie game, 7th: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.3924594725919115,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.04431956760463162
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.39448196771713756,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.9556804323953684
+     }
+    ],
+    "close_list": "Curveball strike 4.4%; Changeup strike 95.6%"
+   },
+   "new": {
+    "pitch": "Changeup",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Changeup: too close to call, mixing so he can't sit on one. Tie game, 7th: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.3924594725919115,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.04431956760463162
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.39448196771713756,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.9556804323953684
+     }
+    ],
+    "close_list": "Curveball strike 4.4%; Changeup strike 95.6%"
+   },
+   "old_call": "Changeup, strike, no spot",
+   "new_call": "Changeup, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 14,
+   "title": "A pitch shaken off",
+   "words": "1-1, nobody on, 1 out, 4th, tie. He just shook off the fastball.",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball, Curveball (chase down) or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5435612757778369,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6537784705262588
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5424229879669107,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.09147974982033594
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5427534869911886,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.2547417796534054
+     }
+    ],
+    "close_list": "Curveball strike 65.4%; Curveball chase down 9.1%; Changeup strike 25.5%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball, Curveball (chase down) or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5435612757778369,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6537784705262588
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5424229879669107,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.09147974982033594
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5427534869911886,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.2547417796534054
+     }
+    ],
+    "close_list": "Curveball strike 65.4%; Curveball chase down 9.1%; Changeup strike 25.5%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 15,
+   "title": "Hitter who missed a slider earlier",
+   "words": "0-1, nobody on, 0 outs, 5th, tie. This hitter swung through a slider in his first at-bat.",
+   "count": "0-1",
+   "at_bat": [
+    {
+     "pitch": "Slider",
+     "kind": "SL",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Follows the first-pitch breaking ball he took for a strike.",
+    "among": "finishes",
+    "reason_line": "Fastball or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5205372187093236,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.6694070188360136
+     },
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.5213896881141126,
+      "finishes": [],
+      "missed": true,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Slider",
+      "intent": "chase_down",
+      "value": 0.52112580057917,
+      "finishes": [],
+      "missed": true,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5201691879079942,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3305929811639864
+     }
+    ],
+    "close_list": "Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Follows the first-pitch breaking ball he took for a strike.",
+    "among": "finishes",
+    "reason_line": "Fastball or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5205372187093236,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.6694070188360136
+     },
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.5213896881141126,
+      "finishes": [],
+      "missed": true,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Slider",
+      "intent": "chase_down",
+      "value": 0.52112580057917,
+      "finishes": [],
+      "missed": true,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5201691879079942,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3305929811639864
+     }
+    ],
+    "close_list": "Fastball strike ✔fin s9_base ▶start 3 66.9%; Slider strike ↺missed (not drawn: outside the pool); Slider chase down ↺missed (not drawn: outside the pool); Changeup strike ✔fin s9_base 33.1%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 16,
+   "title": "Pitch-around on",
+   "words": "1-0, runner on second, 1 out, 6th, tie, 3-hole hitter. Coach pressed pitch-around (first base open).",
+   "count": "1-0",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "chase_up",
+      "spot": "chase_up"
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "chase_up",
+    "spot": "chase_up",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Pitching around: chase pitches only. Fastball (chase up): best pitch here (landing today, 9 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.44124898462936213,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball chase up 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "chase_up",
+    "spot": "chase_up",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Pitching around: chase pitches only. Fastball (chase up): best pitch here (landing today, 9 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.44124898462936213,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball chase up 100.0%"
+   },
+   "old_call": "Fastball, chase up, spot chase up (pro data)",
+   "new_call": "Fastball, chase up, spot chase up (pro data)",
+   "three": false
+  },
+  {
+   "n": 17,
+   "title": "A two-pitch pitcher",
+   "words": "1-1, nobody on, 0 outs, 2nd, tie. Fastball and changeup only.",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 7 of 11 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5085955442963668,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 7 of 11 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5085955442963668,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 18,
+   "title": "Every grade blank",
+   "words": "0-0, nobody on, 0 outs, 1st, tie. Fastball, curveball, changeup with no grades entered; first batter of the game.",
+   "count": "0-0",
+   "at_bat": [],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.493217669259933,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.8871009513517367
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.49240209185060174,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       9
+      ],
+      "chance": 0.03500151947372075
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.49244314928492644,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.0778975291745426
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 88.7%; Curveball strike ▶start 9 3.5%; Changeup strike 7.8%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.493217669259933,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.8871009513517367
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.49240209185060174,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       9
+      ],
+      "chance": 0.03500151947372075
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.49244314928492644,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.0778975291745426
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 88.7%; Curveball strike ▶start 9 3.5%; Changeup strike 7.8%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 19,
+   "title": "3-1, tie game in the 7th",
+   "words": "3-1, runner on second, 1 out, 7th, tie, our home game.",
+   "count": "3-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.4285018578136097,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3243317751964374
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.4291087168665437,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.437272839753727
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.428040101263489,
+      "finishes": [
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.23839538504983557
+     }
+    ],
+    "close_list": "Fastball strike 32.4%; Curveball strike 43.7%; Changeup strike ✔fin s3_base 23.8%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.4285018578136097,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3243317751964374
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.4291087168665437,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.437272839753727
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.428040101263489,
+      "finishes": [
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.23839538504983557
+     }
+    ],
+    "close_list": "Fastball strike 32.4%; Curveball strike 43.7%; Changeup strike ✔fin s3_base 23.8%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 20,
+   "title": "The same 3-1, up 8 in the 2nd",
+   "words": "3-1, runner on second, 1 out, 2nd, up 8, our home game.",
+   "count": "3-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.9469691992421945,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.12450797344287552
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.9471600468839783,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6424119823363716
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.9470092080533172,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.23308004422075282
+     }
+    ],
+    "close_list": "Fastball strike 12.5%; Curveball strike 64.2%; Changeup strike 23.3%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.9469691992421945,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.12450797344287552
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.9471600468839783,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6424119823363716
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.9470092080533172,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.23308004422075282
+     }
+    ],
+    "close_list": "Fastball strike 12.5%; Curveball strike 64.2%; Changeup strike 23.3%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 21,
+   "title": "Power-5 hitter, first base open, 9-hole on deck",
+   "words": "2-1, runner on second, 2 outs, 6th, tie. 8-hole hitter graded power 5; the 9-hole hitter is on deck.",
+   "count": "2-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5516540434213061,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.38315943880058945
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5515707695306853,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3689045409914836
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.550864098777714,
+      "finishes": [
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.24793602020792677
+     }
+    ],
+    "close_list": "Fastball strike 38.3%; Curveball strike 36.9%; Changeup strike ✔fin s3_base 24.8%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5516540434213061,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.38315943880058945
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5515707695306853,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3689045409914836
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.550864098777714,
+      "finishes": [
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.24793602020792677
+     }
+    ],
+    "close_list": "Fastball strike 38.3%; Curveball strike 36.9%; Changeup strike ✔fin s3_base 24.8%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 22,
+   "title": "Contact-5 leadoff hitter at 1-2",
+   "words": "1-2, nobody on, 0 outs, 3rd, tie. Leadoff hitter graded contact 5.",
+   "count": "1-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "chase_down",
+      "spot": "chase_down"
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Curveball (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5065079367643,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.1630086492908656
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5073723834098657,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.8369913507091344
+     }
+    ],
+    "close_list": "Curveball strike 16.3%; Curveball chase down 83.7%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": null,
+    "among": "all",
+    "reason_line": "Curveball or Curveball (chase down): too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5065079367643,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.1630086492908656
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5073723834098657,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.8369913507091344
+     }
+    ],
+    "close_list": "Curveball strike 16.3%; Curveball chase down 83.7%"
+   },
+   "old_call": "Curveball, chase down, spot chase down (pro data)",
+   "new_call": "Curveball, chase down, spot chase down (pro data)",
+   "three": false
+  },
+  {
+   "n": 23,
+   "title": "Up 11 in the 7th (blowout)",
+   "words": "1-1, runner on first, 1 out, 7th, up 11, our home game.",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Up 11, 7th: game decided, ranking pitches by runs allowed. Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.6653867905803652,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6064171055824473
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.6688964905740762,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.39358289441755273
+     }
+    ],
+    "close_list": "Fastball strike 60.6%; Curveball strike 39.4%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Up 11, 7th: game decided, ranking pitches by runs allowed. Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.6653867905803652,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6064171055824473
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.6688964905740762,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.39358289441755273
+     }
+    ],
+    "close_list": "Fastball strike 60.6%; Curveball strike 39.4%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 24,
+   "title": "Up 12 in the 7th (decided game)",
+   "words": "1-1, runner on first, 1 out, 7th, up 12, our home game.",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Up 12, 7th: game decided, ranking pitches by runs allowed. Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.6653867905803652,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6064171055824473
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.6688964905740762,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.39358289441755273
+     }
+    ],
+    "close_list": "Fastball strike 60.6%; Curveball strike 39.4%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Up 12, 7th: game decided, ranking pitches by runs allowed. Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.6653867905803652,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.6064171055824473
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.6688964905740762,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.39358289441755273
+     }
+    ],
+    "close_list": "Fastball strike 60.6%; Curveball strike 39.4%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 25,
+   "title": "2-0, nobody on",
+   "words": "2-0, nobody on, 1 out, 3rd, tie.",
+   "count": "2-0",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 17 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5251951935101006,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 17 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5251951935101006,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 26,
+   "title": "Coach picks the spot (down and away)",
+   "words": "0-0, nobody on, 0 outs, 4th, tie. Coach picked down-and-away; the engine picks the pitch.",
+   "count": "0-0",
+   "at_bat": [],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": "down_away",
+    "spot_source": "coach",
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one starts a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5084101918091827,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5072229803458634,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%; Changeup strike (not drawn: outside the pool)"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": "down_away",
+    "spot_source": "coach",
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one starts a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5084101918091827,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5072229803458634,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%; Changeup strike (not drawn: outside the pool)"
+   },
+   "old_call": "Fastball, strike, spot down away (coach)",
+   "new_call": "Fastball, strike, spot down away (coach)",
+   "three": false
+  },
+  {
+   "n": 27,
+   "title": "Curveball off today",
+   "words": "1-1, nobody on, 1 out, 4th, tie. Coach marked the curveball \"off today\".",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+    "among": "starts",
+    "reason_line": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5439856175599377,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.899990229130567
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5427178676620107,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": 0.03789394326883306
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5427534869911886,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.062115827600599666
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 1,3 3.8%; Changeup strike 6.2%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+    "among": "starts",
+    "reason_line": "Fastball, Fastball (chase up) or Changeup: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5439856175599377,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.899990229130567
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5427178676620107,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": 0.03789394326883306
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5427534869911886,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.062115827600599666
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 90.0%; Fastball chase up ▶start 1,3 3.8%; Changeup strike 6.2%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 28,
+   "title": "Strong slider, wild fastball (grades)",
+   "words": "0-2, nobody on, 1 out, 2nd, tie. Fastball strike grade 3; slider confidence grade 9. Nothing thrown yet.",
+   "count": "0-2",
+   "at_bat": [
+    {
+     "pitch": "Slider",
+     "kind": "SL",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Slider",
+     "kind": "SL",
+     "aim": {
+      "intent": "chase_down",
+      "spot": "chase_down"
+     },
+     "result": "whiff"
+    }
+   ],
+   "third_offspeed": true,
+   "changed": [],
+   "old": {
+    "pitch": "Slider",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": "Back to the pitch he missed earlier.",
+    "among": "missed",
+    "reason_line": "Slider (chase down): best pitch here (landing today, 2 of 2 for strikes).",
+    "close": [
+     {
+      "pitch": "Slider",
+      "intent": "chase_down",
+      "value": 0.5482611711411602,
+      "finishes": [],
+      "missed": true,
+      "starts": [
+       4
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Slider chase down ↺missed ▶start 4 100.0%"
+   },
+   "new": {
+    "pitch": "Slider",
+    "intent": "chase_down",
+    "spot": "chase_down",
+    "spot_source": "pro data",
+    "label": "Back to the pitch he missed earlier.",
+    "among": "missed",
+    "reason_line": "Slider (chase down): best pitch here (landing today, 2 of 2 for strikes).",
+    "close": [
+     {
+      "pitch": "Slider",
+      "intent": "chase_down",
+      "value": 0.5482611711411602,
+      "finishes": [],
+      "missed": true,
+      "starts": [
+       4
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Slider chase down ↺missed ▶start 4 100.0%"
+   },
+   "old_call": "Slider, chase down, spot chase down (pro data)",
+   "new_call": "Slider, chase down, spot chase down (pro data)",
+   "three": false
+  },
+  {
+   "n": 29,
+   "title": "Switch hitter at 1-1",
+   "words": "1-1, nobody on, 0 outs, 3rd, tie. Switch hitter (bats left against our right-hander).",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5097758706566389,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 10 of 17 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5097758706566389,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 30,
+   "title": "Coach tap: late on the fastball",
+   "words": "1-1, runner on first, 1 out, 4th, tie. Coach tapped \"late on the fastball\".",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+    "among": "all",
+    "reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5040756459821449,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.5893371121006531
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5036982021698871,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.4106628878993469
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 58.9%; Curveball strike 41.1%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next (he's seen this one).",
+    "among": "all",
+    "reason_line": "Fastball or Curveball: too close to call, mixing so he can't sit on one.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5040756459821449,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.5893371121006531
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5036982021698871,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.4106628878993469
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 58.9%; Curveball strike 41.1%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 31,
+   "title": "Walk spot: tie, runner on third, bottom 7th",
+   "words": "3-0, runner on third, 0 outs, bottom of the 7th, tie, away game (we pitch the bottom). 3-hole hitter up, 4-hole on deck.",
+   "count": "3-0",
+   "at_bat": [
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Changeup",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Finishes the setup: fastball, now the changeup.",
+    "among": "finishes",
+    "reason_line": "3-0: throw a strike. Changeup: best pitch here (landing today, 2 of 4 for strikes). Of the close calls, this one finishes a setup. Tie game, 7th, runner on third: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.05358663512332433,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.05349463845090353,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.05366462888875702,
+      "finishes": [
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike (not drawn: outside the pool); Curveball strike (not drawn: outside the pool); Changeup strike ✔fin s3_base 100.0%"
+   },
+   "new": {
+    "pitch": "Changeup",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Finishes the setup: fastball, now the changeup.",
+    "among": "finishes",
+    "reason_line": "3-0: throw a strike. Changeup: best pitch here (landing today, 2 of 4 for strikes). Of the close calls, this one finishes a setup. Tie game, 7th, runner on third: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.05358663512332433,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.05349463845090353,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.05366462888875702,
+      "finishes": [
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike (not drawn: outside the pool); Curveball strike (not drawn: outside the pool); Changeup strike ✔fin s3_base 100.0%"
+   },
+   "old_call": "Changeup, strike, no spot",
+   "new_call": "Changeup, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 32,
+   "title": "Walk spot: up 1, second and third, bottom 7th",
+   "words": "3-0, runners on second and third, 0 outs, bottom of the 7th, up 1, away game. 3-hole hitter up, 4-hole on deck.",
+   "count": "3-0",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "3-0: throw a strike. Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one. Up 1, 7th, runner on third: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.18666211073718203,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.261681031648161
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.18688544889078423,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.33424873363858393
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.1871003351928723,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.4040702347132552
+     }
+    ],
+    "close_list": "Fastball strike 26.2%; Curveball strike 33.4%; Changeup strike 40.4%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": null,
+    "among": "all",
+    "reason_line": "3-0: throw a strike. Fastball, Curveball or Changeup: too close to call, mixing so he can't sit on one. Up 1, 7th, runner on third: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.18666211073718203,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.261681031648161
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.18688544889078423,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.33424873363858393
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.1871003351928723,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": 0.4040702347132552
+     }
+    ],
+    "close_list": "Fastball strike 26.2%; Curveball strike 33.4%; Changeup strike 40.4%"
+   },
+   "old_call": "Curveball, strike, no spot",
+   "new_call": "Curveball, strike, no spot",
+   "three": true
+  },
+  {
+   "n": 33,
+   "title": "Setup 1: fastball up, then off-speed",
+   "words": "0-1, nobody on, 0 outs, 3rd, tie. Pitch 1 of this at-bat: fastball aimed up, called strike.",
+   "count": "0-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": "up"
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": "down",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+    "among": "finishes",
+    "reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5162124798201317,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5153271683476637,
+      "finishes": [
+       "s1_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": "down",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+    "among": "finishes",
+    "reason_line": "Curveball: best pitch here (landing today, 3 of 6 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5162124798201317,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5153271683476637,
+      "finishes": [
+       "s1_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%"
+   },
+   "old_call": "Curveball, strike, spot down (setup)",
+   "new_call": "Curveball, strike, spot down (setup)",
+   "three": false
+  },
+  {
+   "n": 34,
+   "title": "Setup 1 bonus: riding fastball up, then 12-6 curve or split",
+   "words": "1-1, nobody on, 1 out, 4th, tie. Riding fastball, 12-6 curveball, split changeup. This at-bat: curveball in the dirt (ball), riding fastball aimed up (called strike).",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "chase_down",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": "up"
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": "down",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+    "among": "finishes",
+    "reason_line": "Curveball: best pitch here (landing today, 3 of 7 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5446641204893381,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5434966273824007,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5439526093194837,
+      "finishes": [
+       "s1_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": "down",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+    "among": "finishes",
+    "reason_line": "Curveball: best pitch here (landing today, 3 of 7 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5446641204893381,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5434966273824007,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5439526093194837,
+      "finishes": [
+       "s1_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 1,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 100.0%"
+   },
+   "old_call": "Curveball, strike, spot down (setup)",
+   "new_call": "Curveball, strike, spot down (setup)",
+   "three": false
+  },
+  {
+   "n": 35,
+   "title": "Setup 2: fastball in, then off-speed away",
+   "words": "0-1, nobody on, 0 outs, 2nd, tie. Fastball, slider, changeup. This at-bat: fastball aimed in, called strike.",
+   "count": "0-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": "in"
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": "away",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball in, now the off-speed pitch for a strike.",
+    "among": "finishes",
+    "reason_line": "Slider: best pitch here. Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5146932176572689,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.5139325019945948,
+      "finishes": [
+       "s2_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 100.0%"
+   },
+   "new": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": "away",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball in, now the off-speed pitch for a strike.",
+    "among": "finishes",
+    "reason_line": "Slider: best pitch here. Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5146932176572689,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.5139325019945948,
+      "finishes": [
+       "s2_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 100.0%"
+   },
+   "old_call": "Slider, strike, spot away (setup)",
+   "new_call": "Slider, strike, spot away (setup)",
+   "three": false
+  },
+  {
+   "n": 36,
+   "title": "Setup 2 bonus: hard cutter in to a lefty, then fading changeup",
+   "words": "1-1, runner on first, 1 out, 5th, up 1. Left-handed hitter. Hard cutter, fading changeup, slider. This at-bat: changeup (ball), hard cutter aimed in (called strike).",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Cutter",
+     "kind": "FC",
+     "aim": {
+      "intent": "strike",
+      "spot": "in"
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Cutter",
+    "intent": "strike",
+    "spot": "away",
+    "spot_source": "door",
+    "label": "Back door: starts off the outside edge, comes back over the outside corner.",
+    "among": "starts",
+    "reason_line": "Cutter: best pitch here (landing today, 10 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Cutter",
+      "intent": "strike",
+      "value": 0.6587769098665182,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Cutter strike ▶start 3 100.0%"
+   },
+   "new": {
+    "pitch": "Cutter",
+    "intent": "strike",
+    "spot": "away",
+    "spot_source": "door",
+    "label": "Back door: starts off the outside edge, comes back over the outside corner.",
+    "among": "starts",
+    "reason_line": "Cutter: best pitch here (landing today, 10 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Cutter",
+      "intent": "strike",
+      "value": 0.6587769098665182,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Cutter strike ▶start 3 100.0%"
+   },
+   "old_call": "Cutter, strike, spot away (door)",
+   "new_call": "Cutter, strike, spot away (door)",
+   "three": false
+  },
+  {
+   "n": 37,
+   "title": "Setup 3: fastball, then changeup",
+   "words": "1-0, nobody on, 1 out, 3rd, tie. This at-bat: fastball for a strike that missed (ball).",
+   "count": "1-0",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5336755320184089,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Good setup pitch: sets up the changeup next.",
+    "among": "starts",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 16 for strikes).",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5336755320184089,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 100.0%"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 38,
+   "title": "Setup 4: two off-speed, then the fastball",
+   "words": "1-1, nobody on, 0 outs, 4th, tie. This at-bat: curveball (called strike), changeup in the dirt (ball).",
+   "count": "1-1",
+   "at_bat": [
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": "down"
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "chase_down",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Finishes the setup: two off-speed pitches, now the fastball.",
+    "among": "finishes",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5103785381825087,
+      "finishes": [
+       "s4_base"
+      ],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5100038366362688,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Fastball strike ✔fin s4_base ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "strike",
+    "spot": null,
+    "spot_source": null,
+    "label": "Finishes the setup: two off-speed pitches, now the fastball.",
+    "among": "finishes",
+    "reason_line": "Fastball: best pitch here (landing today, 9 of 15 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5103785381825087,
+      "finishes": [
+       "s4_base"
+      ],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5100038366362688,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Fastball strike ✔fin s4_base ▶start 3 100.0%; Curveball strike (not drawn: outside the pool)"
+   },
+   "old_call": "Fastball, strike, no spot",
+   "new_call": "Fastball, strike, no spot",
+   "three": false
+  },
+  {
+   "n": 39,
+   "title": "Setup 7: two strikes, fastball high in the zone, then above it",
+   "words": "1-2, nobody on, 2 outs, 5th, tie. This at-bat: fastball (called), curveball (foul), fastball above the zone (ball), fastball aimed up in the zone (foul).",
+   "count": "1-2",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "chase_up",
+      "spot": null
+     },
+     "result": "ball"
+    },
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": "up"
+     },
+     "result": "foul"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": "down",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+    "among": "finishes",
+    "reason_line": "Fastball (chase up), Curveball, Curveball (chase down), Changeup or Changeup (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5857287379862564,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5853952817240073,
+      "finishes": [
+       "s7_base"
+      ],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": 0.20400435479162085
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_down",
+      "value": 0.5850664362928875,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_away",
+      "value": 0.5844193843329083,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5856521588253977,
+      "finishes": [
+       "s1_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.24263104670291746
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_up",
+      "value": 0.5844760962266446,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5857957920508265,
+      "finishes": [
+       "s1_base_chase_down"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.2642292207590648
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_away",
+      "value": 0.584707666339527,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5850581502083435,
+      "finishes": [
+       "s1_base_strike",
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.15330978093255254
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.5849418760384792,
+      "finishes": [
+       "s1_base_chase_down",
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.13582559681384437
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%"
+   },
+   "new": {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "spot": "down",
+    "spot_source": "setup",
+    "label": "Finishes the setup: fastball up, now the off-speed pitch for a strike, low in the zone.",
+    "among": "finishes",
+    "reason_line": "Fastball (chase up), Curveball, Curveball (chase down), Changeup or Changeup (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5857287379862564,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5853952817240073,
+      "finishes": [
+       "s7_base"
+      ],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": 0.20400435479162085
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_down",
+      "value": 0.5850664362928875,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_away",
+      "value": 0.5844193843329083,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.5856521588253977,
+      "finishes": [
+       "s1_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.24263104670291746
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_up",
+      "value": 0.5844760962266446,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.5857957920508265,
+      "finishes": [
+       "s1_base_chase_down"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.2642292207590648
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_away",
+      "value": 0.584707666339527,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5850581502083435,
+      "finishes": [
+       "s1_base_strike",
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.15330978093255254
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.5849418760384792,
+      "finishes": [
+       "s1_base_chase_down",
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.13582559681384437
+     }
+    ],
+    "close_list": "Fastball strike ▶start 3 (not drawn: outside the pool); Fastball chase up ✔fin s7_base ▶start 1,3 20.4%; Fastball chase down ▶start 3 (not drawn: outside the pool); Fastball chase away ▶start 3 (not drawn: outside the pool); Curveball strike ✔fin s1_base_strike 24.3%; Curveball chase up (not drawn: outside the pool); Curveball chase down ✔fin s1_base_chase_down 26.4%; Curveball chase away (not drawn: outside the pool); Changeup strike ✔fin s1_base_strike+s3_base 15.3%; Changeup chase down ✔fin s1_base_chase_down+s3_base 13.6%"
+   },
+   "old_call": "Curveball, strike, spot down (setup)",
+   "new_call": "Curveball, strike, spot down (setup)",
+   "three": false
+  },
+  {
+   "n": 40,
+   "title": "Setup 9: first-pitch curveball taken for a strike",
+   "words": "0-1, nobody on, 0 outs, 6th, down 1. This at-bat: curveball aimed down, called strike.",
+   "count": "0-1",
+   "at_bat": [
+    {
+     "pitch": "Curveball",
+     "kind": "CB",
+     "aim": {
+      "intent": "strike",
+      "spot": "down"
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Fastball",
+    "intent": "chase_up",
+    "spot": "chase_up",
+    "spot_source": "pro data",
+    "label": "Follows the first-pitch breaking ball he took for a strike.",
+    "among": "finishes",
+    "reason_line": "Fastball, Fastball (chase up), Changeup or Changeup (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. Down 1, 6th: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.31257825059247557,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.3474667493070178
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.31187306734418774,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": 0.11409956286765985
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.3126414960363508,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.3122149877570816,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.3127136187014071,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3922642892254353
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.31196997518833997,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.14616939859988695
+     }
+    ],
+    "close_list": "Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%"
+   },
+   "new": {
+    "pitch": "Fastball",
+    "intent": "chase_up",
+    "spot": "chase_up",
+    "spot_source": "pro data",
+    "label": "Follows the first-pitch breaking ball he took for a strike.",
+    "among": "finishes",
+    "reason_line": "Fastball, Fastball (chase up), Changeup or Changeup (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup. Down 1, 6th: the score and inning change the best pitch here.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.31257825059247557,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": 0.3474667493070178
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.31187306734418774,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": 0.11409956286765985
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "strike",
+      "value": 0.3126414960363508,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Curveball",
+      "intent": "chase_down",
+      "value": 0.3122149877570816,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.3127136187014071,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.3922642892254353
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.31196997518833997,
+      "finishes": [
+       "s9_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.14616939859988695
+     }
+    ],
+    "close_list": "Fastball strike ✔fin s9_base ▶start 3 34.7%; Fastball chase up ✔fin s9_base ▶start 1,3 11.4%; Curveball strike (not drawn: outside the pool); Curveball chase down (not drawn: outside the pool); Changeup strike ✔fin s9_base 39.2%; Changeup chase down ✔fin s9_base 14.6%"
+   },
+   "old_call": "Fastball, chase up, spot chase up (pro data)",
+   "new_call": "Fastball, chase up, spot chase up (pro data)",
+   "three": false
+  },
+  {
+   "n": 41,
+   "title": "Front door: sinker to a lefty",
+   "words": "1-2, nobody on, 1 out, 3rd, tie. Left-handed hitter. Sinker and changeup. This at-bat: sinker (called), changeup (foul), changeup in the dirt (ball).",
+   "count": "1-2",
+   "at_bat": [
+    {
+     "pitch": "Sinker",
+     "kind": "SI",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "called"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "strike",
+      "spot": null
+     },
+     "result": "foul"
+    },
+    {
+     "pitch": "Changeup",
+     "kind": "CH",
+     "aim": {
+      "intent": "chase_down",
+      "spot": null
+     },
+     "result": "ball"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Sinker",
+    "intent": "strike",
+    "spot": "in",
+    "spot_source": "door",
+    "label": "Front door sinker: starts at his hip, comes back over the inside corner.",
+    "among": "finishes",
+    "reason_line": "Sinker: best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Sinker",
+      "intent": "strike",
+      "value": 0.5451184005493929,
+      "finishes": [
+       "s4_base"
+      ],
+      "missed": false,
+      "starts": [
+       2,
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5461817524333308,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.5462110765127884,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Sinker strike ✔fin s4_base ▶start 2,3 100.0%; Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool)"
+   },
+   "new": {
+    "pitch": "Sinker",
+    "intent": "strike",
+    "spot": "in",
+    "spot_source": "door",
+    "label": "Front door sinker: starts at his hip, comes back over the inside corner.",
+    "among": "finishes",
+    "reason_line": "Sinker: best pitch here (landing today, 10 of 16 for strikes). Of the close calls, this one finishes a setup.",
+    "close": [
+     {
+      "pitch": "Sinker",
+      "intent": "strike",
+      "value": 0.5451184005493929,
+      "finishes": [
+       "s4_base"
+      ],
+      "missed": false,
+      "starts": [
+       2,
+       3
+      ],
+      "chance": 1
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5461817524333308,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "chase_down",
+      "value": 0.5462110765127884,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     }
+    ],
+    "close_list": "Sinker strike ✔fin s4_base ▶start 2,3 100.0%; Changeup strike (not drawn: outside the pool); Changeup chase down (not drawn: outside the pool)"
+   },
+   "old_call": "Sinker, strike, spot in (door)",
+   "new_call": "Sinker, strike, spot in (door)",
+   "three": false
+  },
+  {
+   "n": 42,
+   "title": "Back door: slider to a lefty",
+   "words": "0-1, nobody on, 0 outs, 4th, tie. Left-handed hitter. Fastball, sweeper, changeup. This at-bat: fastball aimed in, called strike.",
+   "count": "0-1",
+   "at_bat": [
+    {
+     "pitch": "Fastball",
+     "kind": "FB",
+     "aim": {
+      "intent": "strike",
+      "spot": "in"
+     },
+     "result": "called"
+    }
+   ],
+   "third_offspeed": false,
+   "changed": [],
+   "old": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": "away",
+    "spot_source": "door",
+    "label": "Back door: starts off the outside edge, comes back over the outside corner.",
+    "among": "finishes",
+    "reason_line": "Slider or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5177284367579104,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       2,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5171157010171837,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_down",
+      "value": 0.5169471125213414,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.5180711764386535,
+      "finishes": [
+       "s2_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.5558638010211912
+     },
+     {
+      "pitch": "Slider",
+      "intent": "chase_down",
+      "value": 0.5177504425866847,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5178152470950234,
+      "finishes": [
+       "s2_base_strike",
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.44413619897880885
+     }
+    ],
+    "close_list": "Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%"
+   },
+   "new": {
+    "pitch": "Slider",
+    "intent": "strike",
+    "spot": "away",
+    "spot_source": "door",
+    "label": "Back door: starts off the outside edge, comes back over the outside corner.",
+    "among": "finishes",
+    "reason_line": "Slider or Changeup: too close to call, mixing so he can't sit on one. Mixing only among the close calls that finish a setup.",
+    "close": [
+     {
+      "pitch": "Fastball",
+      "intent": "strike",
+      "value": 0.5177284367579104,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       2,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_up",
+      "value": 0.5171157010171837,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       1,
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Fastball",
+      "intent": "chase_down",
+      "value": 0.5169471125213414,
+      "finishes": [],
+      "missed": false,
+      "starts": [
+       3
+      ],
+      "chance": null
+     },
+     {
+      "pitch": "Slider",
+      "intent": "strike",
+      "value": 0.5180711764386535,
+      "finishes": [
+       "s2_base_strike"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.5558638010211912
+     },
+     {
+      "pitch": "Slider",
+      "intent": "chase_down",
+      "value": 0.5177504425866847,
+      "finishes": [],
+      "missed": false,
+      "starts": [],
+      "chance": null
+     },
+     {
+      "pitch": "Changeup",
+      "intent": "strike",
+      "value": 0.5178152470950234,
+      "finishes": [
+       "s2_base_strike",
+       "s3_base"
+      ],
+      "missed": false,
+      "starts": [],
+      "chance": 0.44413619897880885
+     }
+    ],
+    "close_list": "Fastball strike ▶start 2,3 (not drawn: outside the pool); Fastball chase up ▶start 1,3 (not drawn: outside the pool); Fastball chase down ▶start 3 (not drawn: outside the pool); Slider strike ✔fin s2_base_strike 55.6%; Slider chase down (not drawn: outside the pool); Changeup strike ✔fin s2_base_strike+s3_base 44.4%"
+   },
+   "old_call": "Slider, strike, spot away (door)",
+   "new_call": "Slider, strike, spot away (door)",
+   "three": false
+  }
+ ]
+}
