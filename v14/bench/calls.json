@@ -1,0 +1,57 @@
+{
+ "run": {
+  "page": "451a5f604c10f8056f2f53bf585dd786dfc7025cb8a05027e3f63ddae44abe3a",
+  "engine": "b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c",
+  "bundle": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "commit": "ebc22c5e2f7e09aacc6eadb07a226f4bec7100ff"
+ },
+ "engines": {
+  "PAGE": "engine_v14 job10l (contract rev 22)",
+  "FILE": "engine_v14 job10l (contract rev 22)"
+ },
+ "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+ "checks": {
+  "random_0_changed": true,
+  "readthrough_0_changed": true,
+  "threeball_0_changed": true,
+  "threeball_hard_rules": true
+ },
+ "random": {
+  "n": 20000,
+  "drawn": 22920,
+  "over": 2920,
+  "refused_by_both": 464,
+  "results_differ": 0,
+  "calls_changed": 0,
+  "first_bad": []
+ },
+ "readthrough": {
+  "n": 42,
+  "refused": 0,
+  "results_differ": 0,
+  "calls_changed": 0,
+  "bad_rows": []
+ },
+ "threeball": {
+  "drawn": 27992,
+  "over": 3745,
+  "dropped": 75,
+  "hard_rule_calls_checked": 8000,
+  "3-0": {
+   "n": 2000,
+   "refused": 0,
+   "results_differ": 0,
+   "calls_changed": 0,
+   "chase_calls": 0,
+   "hard_bad": 0
+  },
+  "3-1": {
+   "n": 2000,
+   "refused": 0,
+   "results_differ": 0,
+   "calls_changed": 0,
+   "chase_calls": 0,
+   "hard_bad": 0
+  }
+ }
+}
