@@ -129,3 +129,11 @@
   find nothing.
 - Test 72's minimum of 20 changed labels (1 with the ending) is a sanity floor inside the test, not an engine rule.
 - The reviewers' prompt context sentence about E3 was garbled ("job E3 (10j) before it stopped"); both read it right.
+
+## Job 10j (round 5 restart, job E3), minors left at DONE (reviews 1 and 2, at f6877238)
+
+- Report: row 36's hitter "has swung at no fastball" not checked by a reviewer (row 36's call is the same either way).
+- `v14/job10j/case12609.js` kept as the round-4 record but reads the reworded condition; a re-run prints different
+  counts (disclosed).
+- START's engine header said "revision 19" while `CODE_VERSION` said rev 20 (left over from job 10k); now both say 21.
+- `v14/job10j/guard_after.txt` lacks the trailing "exit 0" line the round-4 copy had.
