@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 22 (Dec 10, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 23 (Dec 10, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -105,7 +105,10 @@ coach: { pitch_around: bool, off_today: [name], spot: location | null }
 - `spot`: the coach picked where; the engine picks only the pitch. A strike-zone spot (`up`, `down`, `in`, `away`, or a
   corner) means intent `strike`. A chase spot means that chase intent. **At 2-0, 3-0 and 3-1 without pitch-around, a
   chase spot is refused with a clear error** ("chase spots at 2-0, 3-0 and 3-1 need pitch-around"); the app shows it and
-  the coach can enter the pitch manually.
+  the coach can enter the pitch manually. **Revision 23: when a walk forces in a run (bases loaded with three balls) a
+  chase spot is refused too** ("chase spots are refused when a walk forces in a run (bases loaded, three balls): the call
+  is the best strike pitch"); at 3-0 and 3-1 the first message comes first. (Pitch-around never acts here: first base is
+  occupied.)
 - **Manual entry** (coach picks pitch and spot): the app does not call the engine. It writes the pitch to `game_log`
   with `source: "manual"`. The next call builds on it like any other pitch.
 
@@ -242,7 +245,18 @@ Start with every pitch × every intent. Then, in this order:
    decides the intent). **Skip rules 5 and 6;**
 5. **Hard rule 1 (Drew):** no chase intent at 3-0 or 3-1;
 6. **Hard rule 2 (Drew):** at 2-0, 3-0 and 3-1 the intent is `strike`, with no engine spot;
-7. if `coach.spot` is set: keep only the intent that spot implies.
+7. if `coach.spot` is set: keep only the intent that spot implies;
+8. **Revision 23 (Drew, Dec 10, round 6, ruling 2): a walk forces in a run** (first, second and third occupied and 3
+   balls: 3-0, 3-1 or 3-2; any outs, any score, decided game or not): remove every chase intent still legal, with
+   `removed_by` `walk_forces_run` (at 3-0 and 3-1 rule 5 has already removed them and its reason stays). A chase
+   `coach.spot` here is an error (2.2). The call is then the best strike pitch (4.2a).
+
+> 2. Row 13 (3-2, bases loaded, 2 outs, tie, 7th) is graded WRONG by Drew. It should be the fastball. Drew: "it should
+> throw the best pitch they can for a strike."
+>    The rule: when a walk would force in a run (bases loaded with three balls), the call is the pitcher's best strike
+> pitch. That means the pitch most likely to land for a strike, using the engine's own strike chances, today's results
+> included, aimed at the zone with no spot. If two pitches are tied on strike chance, the normal value decides between
+> them. This is Drew's rule, like the 3-0 / 3-1 rule. It isn't a loop override.
 
 There are no other rules. Nothing favours the fastball. Pitches are compared at every count by their values, which hold
 this pitcher's ball rate with each pitch and what's working today. A breaking ball is called at 3-0 when its value says so.
@@ -330,6 +344,23 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
 7. The seed, u, the whole close list with weights, which calls finish or start which setup, the setups used against him
    (`draw.used`), which close calls are in group 2 (`missed` = the call is in group 2, brake included), and the pool (`draw.among`, also
    `why.setup.group`) are logged. Anyone can recompute the pick.
+
+### 4.2a The best strike pitch when a walk forces in a run (revision 23)
+Drew's ruling 2 of Dec 10, round 6 (quoted in 4.1 rule 8), next to the 3-0 / 3-1 rule. When 4.1 rule 8 applies, steps
+2-6 of 4.2 are replaced by this:
+1. The candidates are the legal calls (all intent `strike`: coach "off today" and shake-off removed pitches as usual).
+2. A call's **strike chance** is `1 − P[ball] − P[hbp]`, with `P` the chances of 3.2 steps 1-5 for that call (today's
+   results included through piece 2). **The call is the candidate with the highest strike chance.**
+3. Only when two strike chances are exactly equal numbers, the better value decides (higher; in a decided game fewer
+   expected runs); if still equal, the first in the arsenal.
+4. No spot: `spot` and `spot_source` are null (no door, no setup spot), unless the coach chose a zone spot, which shows as
+   usual with source `coach`.
+5. The draw holds that one call: `draw.close` = [it] with weight 1, `draw.among` (and `why.setup.group`) =
+   `best_strike`, `why.mixed` false; `u` is still worked out and logged. `why.rules` gets
+   `{ rule: "best_strike_walk_forces_run", removed: [...] }` listing the legal strike calls valued above the chosen one
+   (only when there are any). The label (6.1a) is worked out from the chosen call's finishes, its missed mark and the
+   setups it starts with no spot (or the coach's spot). The runner-up and the walk option are worked out as usual over
+   the legal calls. The reason line is 6.1's best-strike line.
 
 ### 4.3 The spot for a strike call
 For intent `strike` only, never at 2-0, 3-0 or 3-1, and never when the coach picked the spot, **in this order.**
@@ -482,7 +513,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
   call:   { pitch: name, kind, intent: "strike" | "chase_up" | "chase_down" | "chase_away",
             spot: location | null, spot_source: "door" | "setup" | "pro data" | "coach" | null },   // rev 17: "pro data" only on chase calls
   draw:   { seed, u, close: [ { pitch, intent, value, weight, finishes: [term id], starts: [setup number], missed: bool } ],
-            among: "finishes" | "missed" | "starts" | "all",  // rev 14/16: the draw was made among these close calls
+            among: "finishes" | "missed" | "starts" | "all" | "best_strike",  // rev 14/16: the draw was made among these close calls; rev 23: best_strike (4.2a)
             used: [setup number] },                            // rev 15: setups already finished against this hitter
   runner_up: { pitch, intent, runs_behind } | null,       // the best legal call with a different pitch
   walk_option: { better_by, reasons: [text], line } | null,   // 4.4a; information only, never the call
@@ -490,6 +521,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
     line: text,
     mixed: bool,
     rules:  [ { rule: "no_chase_3_0_3_1" | "strike_only_2_0_3_0_3_1", removed: [call] } ],   // only when a rule removed the best call
+            // rev 23: also { rule: "best_strike_walk_forces_run", removed: [call] }: the legal strike calls valued above the call (4.2a)
     coach:  { pitch_around_used, pitch_around_ignored, off_today_used: [name], off_today_ignored,
               shake_off_removed: [name], shake_off_ignored, spot_used },
     pieces: { working_today: { kind, strikes, pitches }, missed_before: [kind], late_fastball: bool },
@@ -499,9 +531,9 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
     setup:  { finishes: term id | null, starts: term id | null, door: "front" | "back" | null,
               line: text | null,                                   // rev 17: one sentence or null (6.1a)
               terms: [term id], used: [setup number],
-              group: "finishes" | "missed" | "starts" | "all" }    // rev 14/15/16; rev 17: no `location`
+              group: "finishes" | "missed" | "starts" | "all" | "best_strike" }    // rev 14/15/16; rev 17: no `location`; rev 23: best_strike
   },
-  values: [ { pitch, intent, value, legal: bool, removed_by: text | null } ],
+  values: [ { pitch, intent, value, legal: bool, removed_by: text | null } ],   // rev 23: removed_by may be "walk_forces_run"
   diag:   { ms }
 }
 ```
@@ -512,6 +544,11 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
 - drawn: "Curveball or slider: too close to call, mixing so he can't sit on one";
 - a rule decided it: "3-1: throw a strike";
 - pitch-around: "Pitching around: chase pitches only.";
+- a walk forces in a run (revision 23, 4.2a): "Bases loaded, 3-2: a walk forces in a run. Fastball: the pitch most likely to
+  land for a strike (landing today, 11 of 19 for strikes)." (the count as it is; the landing count only when the pitch's
+  kind has been thrown today, as in the one-clear-best line). At 3-0 and 3-1 "3-1: throw a strike." comes first when the
+  3-0 / 3-1 rule removed the best call. No "too close to call", decided-game, game or on-deck sentence: value does not
+  choose the pitch here;
 - the setup rule left one call of several close ones (two fixed sentences, revision 17): "Of the close calls, this one
   finishes a setup." and "Of the close calls, this one starts a setup."
 - the setup rule left out some close calls and the draw was made among several (revision 17): "Mixing only among the
@@ -526,7 +563,8 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
 setup number); `starts` = among the setups the call starts, the one whose base term (for setups 1 and 2 the base term
 with payoff intent `strike`) has the lowest `value_pulled`, same tie rule. `line` is `null` or exactly **one** sentence (revision 17,
 Drew, Dec 7: "One label sentence"; "door sentence first"): the first that is present of the door sentence, the finishes
-sentence, "Back to the pitch he missed earlier." (only when the missed-pitch group decided the draw), the starts
+sentence, "Back to the pitch he missed earlier." (only when the missed-pitch group decided the draw; revision 23: or,
+under 4.2a, when the chosen call carries the missed mark), the starts
 sentence. Setup 1's strike finish says "for a strike, low in the zone" only when the call's spot is down (`down`,
 `down_in`, `down_away`); otherwise it reads "Finishes the setup: fastball up, now the off-speed pitch for a strike."
 (Drew: "the sentence with no height when the spot is not down"). `finishes`, `starts` and `door` still name everything
@@ -549,6 +587,10 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 10 (revision 23, Drew, Dec 10, round 6: ruling 2):** best strike pitch when a walk forces in a run; calls change only
+  with the bases loaded and three balls. New 4.1 rule 8 and 4.2a; a chase coach spot is refused in that state (2.2); new
+  `draw.among` / `why.setup.group` value `best_strike`, rule name `best_strike_walk_forces_run`, `removed_by` value
+  `walk_forces_run` (6); the best-strike reason line (6.1); the missed-pitch label under 4.2a (6.1a). No number changes.
 - **Dec 10 (revision 22, Drew, Dec 10: ruling 4):** wording only; no call changes. Setup 4's start sentence (6.1a) is
   "Good setup pitch: off-speed again sets up the fastball." (replaces revision 20's "Off-speed again: sets up the
   fastball.").

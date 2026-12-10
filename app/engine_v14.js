@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 21). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 23). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10l (contract rev 22)';
+var CODE_VERSION = 'engine_v14 job10m (contract rev 23)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -26,6 +26,8 @@ var STRIKE_RESULTS = { called: true, whiff: true, foul: true, inplay: true };   
 var SWING_RESULTS = { whiff: true, foul: true, inplay: true };                 // 4.2 step 4 (rev 17): a swing
 var STRIKE_ONLY = { '2-0': true, '3-0': true, '3-1': true };                  // hard rule 2 (Drew)
 var NO_CHASE = { '3-0': true, '3-1': true };                                 // hard rule 1 (Drew)
+// rev 23 (Drew, Dec 10, round 6, ruling 2): a walk forces in a run (bases loaded, three balls): the best strike pitch
+function walk_forces_run(s) { return !!(s.bases.first && s.bases.second && s.bases.third) && s.count.balls === 3; }
 var CLIP_LO = 1e-12, CLIP_HI = 1 - 1e-9;                                     // 3.2 step 3 (job 1's `shifted`)
 var TWO32 = 4294967296;                                                      // 4.2 step 5 and 2.4
 var VERIFIED = new WeakSet();
@@ -984,6 +986,8 @@ function call_aim(a, intent, fin, cnt, s, coach, sctx, b, paOn, decided) {
 function legal_calls(s, coach, cnt) {
   var paOn = coach.pitch_around && !s.bases.first;
   if (coach.spot && CHASE[coach.spot] && STRIKE_ONLY[cnt] && !paOn) fail('chase spots at 2-0, 3-0 and 3-1 need pitch-around');
+  var wfr = walk_forces_run(s);                                               // rev 23 (pitch-around is never on here: first is occupied)
+  if (coach.spot && CHASE[coach.spot] && wfr) fail('chase spots are refused when a walk forces in a run (bases loaded, three balls): the call is the best strike pitch');
   var names = s.pitcher.arsenal.map(function (a) { return a.name; });
   var info = { pitch_around_used: paOn, pitch_around_ignored: coach.pitch_around && s.bases.first,
     off_today_used: [], off_today_ignored: false, shake_off_removed: [], shake_off_ignored: false, spot_used: !!coach.spot };
@@ -1006,10 +1010,11 @@ function legal_calls(s, coach, cnt) {
         var want = CHASE[coach.spot] ? coach.spot : 'strike';
         if (it !== want) why = 'coach_spot';
       }
+      if (!why && wfr && CHASE[it]) why = 'walk_forces_run';                     // rev 23
       calls.push({ i: i, pitch: n, intent: it, removed_by: why });
     });
   });
-  return { calls: calls, info: info, paOn: paOn };
+  return { calls: calls, info: info, paOn: paOn, wfr: wfr };
 }
 
 // =================================================================================================== 4.2 draw
@@ -1108,6 +1113,12 @@ function reason_line(s, r) {
   var parts = [];
   if (r.paOn) parts.push('Pitching around: chase pitches only.');
   if (r.rules.length) parts.push(r.cnt + ': throw a strike.');
+  if (r.best_strike) {                                                          // rev 23: value does not choose the pitch here
+    var tb = r.thrown;
+    parts.push('Bases loaded, ' + r.cnt + ': a walk forces in a run.');
+    parts.push(r.call.pitch + ': the pitch most likely to land for a strike' + (tb.n > 0 ? ' (landing today, ' + tb.s + ' of ' + tb.n + ' for strikes)' : '') + '.');
+    return parts.join(' ');
+  }
   if (r.decided) parts.push(game_words(s) + ': game decided, ranking pitches by runs allowed.');
   if (r.mixed) {
     var multi = {};
@@ -1154,14 +1165,35 @@ function call_v14(situation, b, seed, coachIn) {
   var margin = decided ? b.settings.close_runs : b.settings.close_runs * prep.win.L;
   var gap = function (j) { return decided ? vals[j] - vals[bi] : vals[bi] - vals[j]; };
   var close = [];
-  legalIdx.forEach(function (j) {
-    if (gap(j) < margin) close.push({ j: j, pitch: lc.calls[j].pitch, intent: lc.calls[j].intent, value: vals[j], weight: 1 - gap(j) / margin });
-  });
+  // rev 23 (Drew, Dec 10, round 6, ruling 2): when a walk forces in a run (bases loaded, three balls) the call is the
+  // legal intent-strike call most likely to land for a strike, strike chance = 1 - P[ball] - P[hbp] of eval_call (steps
+  // 1-5, today's results included through piece 2); only an exact tie goes to the better value, then arsenal order. It is
+  // the draw's only call, with no spot unless the coach chose a zone spot.
+  var bsj = -1;
+  if (lc.wfr) {
+    var bsc = -1;
+    legalIdx.forEach(function (j) {
+      var cl = lc.calls[j];
+      if (cl.intent !== 'strike') return;
+      var P = eval_call(prep, cl.i, 'strike', wv, b).P;
+      var sc = 1 - P[0] - P[1];
+      if (bsj < 0 || sc > bsc || (sc === bsc && (decided ? vals[j] < vals[bsj] : vals[j] > vals[bsj]))) { bsj = j; bsc = sc; }
+    });
+    close.push({ j: bsj, pitch: lc.calls[bsj].pitch, intent: 'strike', value: vals[bsj], weight: 1 });
+  } else {
+    legalIdx.forEach(function (j) {
+      if (gap(j) < margin) close.push({ j: j, pitch: lc.calls[j].pitch, intent: lc.calls[j].intent, value: vals[j], weight: 1 - gap(j) / margin });
+    });
+  }
   // 4.2 rev 14: a close call that finishes a setup is drawn first; if none does, one that starts a setup
   close.forEach(function (c) {
     var cl = lc.calls[c.j], a0 = s.pitcher.arsenal[cl.i];
     c.fin = prep.fx[cl.i][cl.intent].finishes;
     c.aim = call_aim(a0, cl.intent, c.fin, cnt, s, coach, prep.sctx, b, lc.paOn, decided);   // rev 17: its spot, and what it starts with it
+    if (lc.wfr && !coach.spot) {                                               // rev 23: no spot (no door, no setup spot)
+      c.aim = { spot: null, source: null, door: null,
+        starts: setup_starts(could_start(a0, cl.intent, prep.sctx, s, coach, b, lc.paOn, decided), { intent: cl.intent, spot: null }, b) };
+    }
     c.sta = c.aim.starts;
     // rev 16: back to a pitch he missed; rev 17 (the brake): only while his latest swing at that kind was a miss;
     // rev 21: app kind (FB, FC and SI separate; Drew, Dec 9, ruling 2)
@@ -1173,7 +1205,8 @@ function call_v14(situation, b, seed, coachIn) {
   var fin = close.filter(function (c) { return c.fin.some(function (T) { return !used[T.number]; }); });
   var sta = close.filter(function (c) { return c.sta.some(function (n) { return !used[n]; }); });
   var mis = close.filter(function (c) { return c.missed; });                  // rev 16: before the setup starts
-  if (fin.length) { among = 'finishes'; pool = fin; }
+  if (lc.wfr) among = 'best_strike';                                           // rev 23: the one best strike call
+  else if (fin.length) { among = 'finishes'; pool = fin; }
   else if (mis.length) { among = 'missed'; pool = mis; }
   else if (sta.length) {
     // rev 19 (Drew, Dec 8, ruling 1): starting a setup never overrides a better pitch. A close call that starts no open
@@ -1207,7 +1240,7 @@ function call_v14(situation, b, seed, coachIn) {
     var finWords = (finT.id === 's1_base_strike' && !(spot && AREA_DOWN[spot])) ? S1_STRIKE_NO_HEIGHT : FINISH_WORDS[finT.id];
     sline = finWords.replace(/\.$/, seen(finT.number) + '.');
   }
-  else if (among === 'missed') sline = MISSED_WORDS;
+  else if (among === 'missed' || (among === 'best_strike' && pick.missed)) sline = MISSED_WORDS;   // rev 23: the call's missed mark
   else if (staT) sline = START_WORDS[staT.number].replace(/\.$/, seen(staT.number) + '.');
   var whySetup = { finishes: finT ? finT.id : null, starts: staT ? staT.id : null, door: door ? door.id : null, group: among,
     line: sline, terms: prep.fx[chosen.i][chosen.intent].terms.slice(),
@@ -1233,6 +1266,12 @@ function call_v14(situation, b, seed, coachIn) {
         .map(function (j) { return { pitch: lc.calls[j].pitch, intent: lc.calls[j].intent }; });
       if (rem.length) rules.push({ rule: rule, removed: rem });
     });
+  }
+  var nRules = rules.length;                                                    // the 3-0 / 3-1 rule's entries (reason line)
+  if (lc.wfr) {                                                                 // rev 23: the legal strike calls valued above the call
+    var remB = legalIdx.filter(function (j) { return lc.calls[j].intent === 'strike' && (decided ? vals[j] < vals[pick.j] : vals[j] > vals[pick.j]); })
+      .map(function (j) { return { pitch: lc.calls[j].pitch, intent: lc.calls[j].intent }; });
+    if (remB.length) rules.push({ rule: 'best_strike_walk_forces_run', removed: remB });
   }
   // text-only checks, after the call is fixed: did the game situation or the on-deck hitter change the best call?
   var bestCall = lc.calls[bi];
@@ -1264,7 +1303,7 @@ function call_v14(situation, b, seed, coachIn) {
     finishes: c.fin.map(function (T) { return T.id; }), starts: c.sta.slice(), missed: c.missed }; });
   var poolOut = pool.map(function (c) { return { pitch: c.pitch, intent: c.intent, value: c.value, weight: c.weight }; });
   if (!prep.sctx.replay_ok) notes.push("This at-bat's logged pitches don't add up to the count (a pitch may be missing): setups 7 and 9 not used.");
-  var line = reason_line(s, { paOn: lc.paOn, rules: rules, cnt: cnt, decided: decided, mixed: pool.length > 1, close: poolOut,
+  var line = reason_line(s, { paOn: lc.paOn, rules: rules.slice(0, nRules), best_strike: lc.wfr, cnt: cnt, decided: decided, mixed: pool.length > 1, close: poolOut,
     among: among, n_close: close.length, better: among === 'starts' && pool.length > sta.length,
     call: { pitch: chosen.pitch, intent: chosen.intent }, thrown: prep.pin.thrown[pc.kind], game_changed: gameChanged,
     on_deck_changed: onDeckChanged, on_deck: prep.groups.on_deck });
