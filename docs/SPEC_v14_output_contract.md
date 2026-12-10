@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 20 (Dec 10, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 21 (Dec 10, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -284,12 +284,25 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
      the rule above marks that setup number as used.
    - **The pool (revision 16, Drew, Dec 7).** The draw is made only among the first of these groups that is not empty:
      (1) close calls that finish a setup **not used** against him; (2) close calls that **go back to a pitch he missed, while his
-     latest swing at that HS kind was a miss** (revision 17, Drew): among this hitter's pitches of the call's HS kind this
-     game (any pitcher) that he swung at (whiff, foul or in play), the last one was a whiff. (Drew, Dec 8, ruling 3, **not
-     built**: the brake is to treat four-seam, cutter, and two-seam with sinker as three separate pitches and re-measure
-     the effect under that split; round 3 job E2 stopped because the HS data has one fastball kind. Until it is built,
-     the brake reads the HS kind as written here.) Piece 4 itself (3.2 step 3)
-     is unchanged; (3) **revision 19 (Drew, Dec 8, ruling 1):** when any close call starts a setup not used against him
+     latest swing at that kind was a miss** (revision 17, Drew; revision 21, Drew, Dec 9, ruling 2): among this hitter's
+     pitches of the call's kind as the app holds it (`kind`: FB, FC and SI are three separate pitches; SL, CB, CH as
+     before) this game (any pitcher) that he swung at (whiff, foul or in play), the last one was a whiff. FB is the
+     four-seam, FC the cutter, SI the two-seam and the sinker (two-seam is a shape tag of SI, so the two count as one
+     pitch). Drew's ruling, word for word:
+     > 2. Fastball split: option (a). In the "has he missed this same pitch?" check, these are three separate pitches:
+     >    - four-seam
+     >    - cutter
+     >    - two-seam and sinker, which count as one pitch
+     >    The swing-and-miss bump stays one fastball group, as today, because the HS data can't measure it. Stopping in round 3
+     >    was right: "either can't" is what was meant.
+
+     And Drew's ruling 1 of Dec 10, word for word:
+     > 1. E3 restarts from its build (dc9dba17) with test 71's check reworded as fix (1): "two fastball kinds counting the
+     > arsenal and the game log together, or two fastball pitches in the arsenal." Stopping under rule A was right. The two
+     > calls that tripped the old check are correct under ruling 2.
+
+     Piece 4 itself (3.2 step 3, the swing-and-miss bump) is unchanged and stays by HS kind (one fastball group);
+     (3) **revision 19 (Drew, Dec 8, ruling 1):** when any close call starts a setup not used against him
      (a *starter*), take the worst-valued starter W ("better" as in step 1: higher value; in a decided game lower
      expected runs). The pool is the close calls minus every close call that starts no open setup and is not better
      than W. So every starter stays in; a close call that starts nothing stays in when it is better than at least one
@@ -532,6 +545,11 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 10 (revision 21, Drew, Dec 9: ruling 2; Dec 10: rulings 1-3):** the missed-pitch brake (4.2 step 4, group 2)
+  reads the call's kind as the app holds it: four-seam (FB), cutter (FC) and two-seam with sinker (SI) are three
+  separate pitches there; SL, CB and CH as before. Piece 4 (the swing-and-miss bump) stays by HS kind, one fastball
+  group. Ruling 2 of Dec 9 and ruling 1 of Dec 10 quoted in 4.2 step 4. No input or output field changes; no number
+  changes.
 - **Dec 10 (revision 20, Drew, Dec 9: ruling 3):** wording only; no call changes. Setup 4's start sentence (6.1a) is
   "Off-speed again: sets up the fastball."
 - **Dec 9 (no revision change, Drew, Dec 9: ruling 1):** wording only. Ruling 1 (group 3 as built in revision 19,

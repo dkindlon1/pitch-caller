@@ -7,7 +7,7 @@
 // A call changes when pitch, intent or spot differs (as job 10i and job B at 3-0 / 3-1).
 // Checks: (a) hard rules (intent strike, spot null; so no chase pitch) on every call of every engine; (b) NEW equals START+5
 // on every situation (whole result, code_version out); (c) every situation whose NEW result differs from START's has group-2
-// members that differ.
+// members that differ; (d) lib.poolOf equals START's and NEW's own pools (pool_check) on every situation.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -37,7 +37,7 @@ const out = {};
   out[c] = { n: 0, changed: 0, two_fastball: 0, changed_two_fastball: 0, group2_START: 0, group2_NEW: 0, chase_calls: 0, flips: Object.fromEntries(FL.map((f) => [f, 0])) };
 });
 let hardCalls = 0;
-const hardBad = [], bBad = [], cBad = [], examples = [];
+const hardBad = [], bBad = [], cBad = [], dBad = [], examples = [];
 items.forEach((it) => {
   const R = {};
   X.NAMES.forEach((n) => { R[n] = EN[n].E.call_v14(X.copy(it.s), EN[n].B, it.seed, X.noCoach()); });
@@ -46,6 +46,7 @@ items.forEach((it) => {
     if (R[n].call.intent !== 'strike' || R[n].call.spot !== null) hardBad.push(`${n} index ${it.index}`);
   });
   if (X.strip(R.NEW) !== X.strip(R['START+5'])) bBad.push(it.index);
+  ['START', 'NEW'].forEach((n) => { if (JSON.stringify(lib.poolOf(R[n].draw, EN[n].B, R[n].why.game.decided).map((c) => c.pitch + '|' + c.intent)) !== JSON.stringify(R[n].draw.pool_check)) dBad.push(`${n} index ${it.index}`); });
   if (X.strip(R.NEW) !== X.strip(R.START) && X.flagsOf(R.NEW) === X.flagsOf(R.START)) cBad.push(it.index);
   const o = out[it.count];
   o.n++;
@@ -61,10 +62,10 @@ items.forEach((it) => {
   }
   FL.forEach((f) => { if (X.ck(R[f].call) !== X.ck(R[f.split('+')[0]].call)) o.flips[f]++; });
 });
-const checks = { a: hardBad.length === 0, b: bBad.length === 0, c: cBad.length === 0 };
+const checks = { a: hardBad.length === 0, b: bBad.length === 0, c: cBad.length === 0, d: dBad.length === 0 };
 const J = { run: X.runInfo(), engines: Object.fromEntries(X.NAMES.map((n) => [n, EN[n].E.CODE_VERSION])), generator_seed: 20261207, per_count: PER,
   situations_drawn: drawn, game_over_skipped: over, kept_beyond_2000_dropped: dropped, hard_rule_calls_checked: hardCalls, checks,
-  failures: { a: hardBad.slice(0, 20), b: bBad.slice(0, 20), c: cBad.slice(0, 20) }, paired: out, examples };
+  failures: { a: hardBad.slice(0, 20), b: bBad.slice(0, 20), c: cBad.slice(0, 20), d: dBad.slice(0, 20) }, paired: out, examples };
 fs.writeFileSync(path.join(__dirname, 'threeball.json'), JSON.stringify(J, null, 1) + '\n');
 const md = `# V1.4 job 10j: calls at 3-0 and 3-1, START's engine against job 10j's (same bundle)
 
@@ -72,9 +73,9 @@ Reported, not judged (the checks below are pass rules). Engines: START \`${J.run
 
 The test file's own generator, seed 20261207, one stream: ${drawn.toLocaleString('en-US')} situations drawn, ${over.toLocaleString('en-US')} skipped (game over), ${dropped.toLocaleString('en-US')} dropped (beyond ${PER.toLocaleString('en-US')} for their count). Each kept situation called with its own seed and no coach choices. A call changes when pitch, intent or spot differs.
 
-Checks: (a) hard rules (intent strike, no spot) on ${hardCalls.toLocaleString('en-US')} calls of every engine: ${checks.a ? 'ok' : 'FAIL'}; (b) new = START + flip 5 on every situation: ${checks.b ? 'ok' : 'FAIL'}; (c) every changed result has different group-2 members: ${checks.c ? 'ok' : 'FAIL'}.
+Checks: (a) hard rules (intent strike, no spot) on ${hardCalls.toLocaleString('en-US')} calls of every engine: ${checks.a ? 'ok' : 'FAIL'}; (b) new = START + flip 5 on every situation: ${checks.b ? 'ok' : 'FAIL'}; (c) every changed result has different group-2 members: ${checks.c ? 'ok' : 'FAIL'}; (d) poolOf equals the engines' own pools: ${checks.d ? 'ok' : 'FAIL'}.
 
-| Count | Situations | Calls changed (START -> new) | Situations with two fastball kinds | Changed among them | Group 2 decided (START / new) | Chase calls (new) |
+| Count | Situations | Calls changed (START -> new) | Situations with two fastball kinds (arsenal and log together, or two fastball pitches) | Changed among them | Group 2 decided (START / new) | Chase calls (new) |
 |---|---|---|---|---|---|---|
 ${['3-0', '3-1'].map((c) => `| ${c} | ${out[c].n} | ${out[c].changed} | ${out[c].two_fastball} | ${out[c].changed_two_fastball} | ${out[c].group2_START} / ${out[c].group2_NEW} | ${out[c].chase_calls} |`).join('\n')}
 

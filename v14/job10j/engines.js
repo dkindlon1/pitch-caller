@@ -1,7 +1,9 @@
 // V1.4 job 10j: the engines every measurement of this job runs, loaded from their text (nothing in the repo is changed).
 //   OLD   = 677976a7's engine (revision 18), job 10d's F.PATHS.OLD()
-//   START = df92ef14's engine (revision 19), saved as $PITCHIQ_DATA/fits/v14/job10j/engine_old.js
-//   NEW   = this job's app/engine_v14.js (revision 20)
+//   START = 39fee292's engine (revision 20, job 10k), saved as $PITCHIQ_DATA/fits/v14/job10j/engine_old.js
+//   NEW   = this job's app/engine_v14.js (revision 21)
+// (round 5 restart: START moved from df92ef14 (revision 19) to 39fee292; START's engine differs from df92ef14's only in
+// setup 4's start sentence (job 10k).)
 //   E+5, E+6 = job B's flips 5 and 6 (v14/job10d_finish/flips.js) on OLD and START. Flip 5 cannot be put on NEW (NEW is
 //   START + flip 5; its line is gone). NEW+6 = flip 6's own change (the brake counts only swings against the current
 //   pitcher) written on NEW's brake line (NEW_FLIP6 below; flip 6's text is not found in NEW).
@@ -14,7 +16,7 @@ const crypto = require('crypto');
 const F = require('../job10d_finish/flips.js');
 
 const ROOT = path.join(__dirname, '..', '..');
-const START = 'df92ef149169084ccef798c090b0e6cd4c95b55c';
+const START = '39fee292677fb0dc1b9db90190c4715b07ea1cf2';
 const DRAW_LINE = '    draw: { seed: seed, u: u, close: closeOut, among: among, used: whySetup.used },';
 const NEW_BRAKE = "  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && SWING_RESULTS[e.result]) missLast[e.kind] = e.result === 'whiff'; });";
 const NEW_FLIP6 = [[NEW_BRAKE, "  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && e.pitcher_id === s.pitcher.id && SWING_RESULTS[e.result]) missLast[e.kind] = e.result === 'whiff'; });"]];
@@ -77,13 +79,14 @@ const STRICT = { '2-0': true, '3-0': true, '3-1': true };
 const noCoach = () => ({ pitch_around: false, off_today: [], spot: null });
 // the hard rules with no coach choices (at 2-0, 3-0, 3-1: intent strike and no spot; no chase at 3-0 / 3-1)
 const hardBad = (count, call) => STRICT[count] && (call.intent !== 'strike' || call.spot !== null);
-// two fastball kinds: two or more fastball pitches in the arsenal, or two fastball app kinds in the game log
+// Drew, Dec 10, ruling 1: two fastball kinds counting the arsenal and the game log together, or two fastball pitches in
+// the arsenal (test 71's condition)
 function twoFast(s) {
   const n = s.pitcher.arsenal.filter((a) => FAST[a.kind]).length;
-  const k = new Set(s.game_log.filter((e) => FAST[e.kind]).map((e) => e.kind));
+  const k = new Set(s.pitcher.arsenal.map((a) => a.kind).concat(s.game_log.map((e) => e.kind)).filter((x) => FAST[x]));
   return n >= 2 || k.size >= 2;
 }
-// group 2 recomputed by the app kind (revision 20): the latest swing by this hitter at that kind, any pitcher, was a whiff
+// group 2 recomputed by the app kind (revision 21): the latest swing by this hitter at that kind, any pitcher, was a whiff
 function brakeApp(s) {
   const last = {};
   s.game_log.forEach((e) => { if (e.hitter_id === s.hitter.id && (e.result === 'whiff' || e.result === 'foul' || e.result === 'inplay')) last[e.kind] = e.result; });

@@ -14,12 +14,15 @@
 //   120-143 'change' a pitching change: at-bats 1-13 one pitcher, 14-27 the other. Order '10-8' = pitcher 10 then job 10e's
 //                    pitcher 8 (Sinker SI drop, Changeup CH fade; id p8); order '8-10' = the reverse. 120-123 World P
 //                    (10-8 R, 10-8 L, 8-10 R, 8-10 L); 124-133 World R order 10-8 blocks 0-9; 134-143 World R order 8-10.
+//   144-167 'change' (round 5, Drew, Dec 10, ruling 2: a reliever with a four-seam): order '10-2' = pitcher 10 then job
+//                    10e's pitcher 2 (Fastball FB, Slider SL, Changeup CH; id p2); '2-10' = the reverse. 144-147 World P
+//                    (10-2 R, 10-2 L, 2-10 R, 2-10 L); 148-157 World R order 10-2 blocks 0-9; 158-167 World R order 2-10.
 //   The game log keeps each pitch's pitcher_id (lib.throwPitch writes s.pitcher.id).
 // Row: [set, world, unit, order, game, ab, ab_pitch, count, pitcher_id, START ck, NEW ck, OLD ck, START among, NEW among,
 //       START kind, NEW kind, flags differ (group 2's members START vs NEW), {engine: ck} for OLD+5, OLD+6, START+5, START+6,
 //       NEW+6 when the call differs from its own engine's]   (ck = pitch|intent|spot)
 // Header counters (each must be 0 except the counts): hard rules on every call of every engine; NEW vs START+5 (whole result,
-// code_version and pool_check out); lib.poolOf (revision 19) against START's, NEW's and the flipped engines' own pools,
+// code_version and pool_check out); lib.poolOf (revision 19's pool, unchanged since) against START's, NEW's and the flipped engines' own pools,
 // lib.poolOf18 against OLD's; NEW's group 2 against the app-kind brake recomputed; a changed call (NEW vs START) whose group
 // 2 members are START's; a result that differs from START's while group 2's members are START's.
 'use strict';
@@ -31,7 +34,7 @@ const lib = require('../job10e/lib.js');
 const X = require('./engines.js');
 
 const N_P_GAMES = 100, N_SHELLS = 200, BLOCK = 20, N_AB = 27, SWITCH_AB = 13;
-const N_TASKS = 144;
+const N_TASKS = 168;
 const MEM_GUARD_BYTES = 48 * Math.pow(2, 30);                              // as v14/job10e/games.js (hitter_data/v14_common.py:38)
 const blank = () => ({ contact: null, power: null, eye: null });
 const noTaps = () => ({ late_fastball: false, out_front_offspeed: false, crowds_plate: false });
@@ -57,6 +60,7 @@ function sitR(pitcher, pa, log) {
 const P9 = (name, kind, shape) => ({ name, kind, shape: shape || null, velo: null, strike_grade: null, confidence_grade: null });
 const PITCHER10 = () => ({ id: 'p10', hand: 'R', history: null, arsenal: [P9('Fastball', 'FB'), P9('Cutter', 'FC'), P9('Changeup', 'CH'), P9('Slider', 'SL')] });
 function pitcher8() { const p = X.copy(lib.pitchers()[7].pitcher); p.id = 'p8'; return p; }
+function pitcher2() { const p = X.copy(lib.pitchers()[1].pitcher); p.id = 'p2'; return p; }
 
 function taskInfo(t) {
   if (t < 18) return { set: 'e10', world: 'P', pitcher: Math.floor(t / 2) + 1, lineup: t % 2 === 0 ? 'R' : 'L', order: '' };
@@ -64,15 +68,18 @@ function taskInfo(t) {
   if (t < 110) return { set: 'alone', world: 'P', lineup: t === 108 ? 'R' : 'L', order: '10' };
   if (t < 120) return { set: 'alone', world: 'R', block: t - 110, order: '10' };
   if (t < 124) { const i = t - 120; return { set: 'change', world: 'P', order: i < 2 ? '10-8' : '8-10', lineup: i % 2 === 0 ? 'R' : 'L' }; }
-  const i = t - 124;
-  return { set: 'change', world: 'R', order: i < 10 ? '10-8' : '8-10', block: i % 10 };
+  if (t < 144) { const i = t - 124; return { set: 'change', world: 'R', order: i < 10 ? '10-8' : '8-10', block: i % 10 }; }
+  if (t < 148) { const i = t - 144; return { set: 'change', world: 'P', order: i < 2 ? '10-2' : '2-10', lineup: i % 2 === 0 ? 'R' : 'L' }; }
+  const i = t - 148;
+  return { set: 'change', world: 'R', order: i < 10 ? '10-2' : '2-10', block: i % 10 };
 }
 // the pitcher of at-bat a (0-26)
 function pitcherFor(info) {
   if (info.set === 'e10') { const p = lib.pitchers()[info.pitcher - 1].pitcher; return () => p; }
-  const p10 = PITCHER10(), p8 = pitcher8();
+  const p10 = PITCHER10();
   if (info.set === 'alone') return () => p10;
-  const [first, second] = info.order === '10-8' ? [p10, p8] : [p8, p10];
+  const other = info.order.includes('8') ? pitcher8() : pitcher2();
+  const [first, second] = info.order.startsWith('10-') ? [p10, other] : [other, p10];
   return (a) => (a < SWITCH_AB ? first : second);
 }
 
@@ -99,7 +106,7 @@ function runTask(t, accepted, outDir, run) {
   const play = EN.START;
   const pitcherOf = pitcherFor(info);
   const H = { hard_calls: 0, hard_bad: 0, new_vs_start5_differ: 0, pool_bad: 0, brake_bad: 0, changed_same_flags: 0, result_differs_same_flags: 0, states: 0 };
-  const ex = { NEW_other_pitcher: null, START_other_pitcher: null, NEW6_changes: null };
+  const ex = { NEW_other_pitcher: null, NEW_other_pitcher_fastball: null, NEW_other_pitcher_fastball_decides: null, START_other_pitcher: null, NEW6_changes: null };
   const rows = [];
   const games = [];
   if (info.world === 'P') {
@@ -113,11 +120,11 @@ function runTask(t, accepted, outDir, run) {
   }
   // a missed close call whose latest swing at that kind (app kind for NEW, HS kind for START) was against another pitcher
   const HS = { FB: 'F', SI: 'F', FC: 'F', SL: 'SL', CB: 'CB', CH: 'CH' };
-  function otherPitcher(s, res, keyOf) {
+  function otherPitcher(s, res, keyOf, fastOnly) {
     const kindOf = Object.fromEntries(s.pitcher.arsenal.map((a) => [a.name, a.kind]));
     const last = {};
     s.game_log.forEach((e) => { if (e.hitter_id === s.hitter.id && (e.result === 'whiff' || e.result === 'foul' || e.result === 'inplay')) last[keyOf(e.kind)] = e; });
-    const c = res.draw.close.find((x) => x.missed && last[keyOf(kindOf[x.pitch])] && last[keyOf(kindOf[x.pitch])].pitcher_id !== s.pitcher.id);
+    const c = res.draw.close.find((x) => x.missed && (!fastOnly || X.FAST[kindOf[x.pitch]]) && last[keyOf(kindOf[x.pitch])] && last[keyOf(kindOf[x.pitch])].pitcher_id !== s.pitcher.id);
     if (!c) return null;
     return { close_call: c.pitch + '|' + c.intent, by: last[keyOf(kindOf[c.pitch])] };
   }
@@ -150,6 +157,8 @@ function runTask(t, accepted, outDir, run) {
         const diff = {};
         FLIPPED.forEach((n) => { if (X.ck(R[n].call) !== X.ck(R[BASE_OF[n]].call)) diff[n] = X.ck(R[n].call); });
         if (!ex.NEW_other_pitcher) { const o = otherPitcher(sNow, R.NEW, (k) => k); if (o) ex.NEW_other_pitcher = { game: gm.g, ab: a + 1, ab_pitch: j + 1, count, pitcher: s.pitcher.id, ...o, hitter_log: hitterLog(sNow), NEW: X.ck(R.NEW.call), NEW6: X.ck(R['NEW+6'].call) }; }
+        if (!ex.NEW_other_pitcher_fastball) { const o = otherPitcher(sNow, R.NEW, (k) => k, true); if (o) ex.NEW_other_pitcher_fastball = { game: gm.g, ab: a + 1, ab_pitch: j + 1, count, pitcher: s.pitcher.id, ...o, hitter_log: hitterLog(sNow), NEW_among: R.NEW.draw.among, NEW: X.ck(R.NEW.call), NEW6_among: R['NEW+6'].draw.among, NEW6: X.ck(R['NEW+6'].call) }; }
+        if (!ex.NEW_other_pitcher_fastball_decides && R.NEW.draw.among === 'missed') { const o = otherPitcher(sNow, R.NEW, (k) => k, true); if (o) ex.NEW_other_pitcher_fastball_decides = { game: gm.g, ab: a + 1, ab_pitch: j + 1, count, pitcher: s.pitcher.id, ...o, hitter_log: hitterLog(sNow), NEW_among: R.NEW.draw.among, NEW: X.ck(R.NEW.call), NEW6_among: R['NEW+6'].draw.among, NEW6: X.ck(R['NEW+6'].call) }; }
         if (!ex.START_other_pitcher) { const o = otherPitcher(sNow, R.START, (k) => HS[k]); if (o) ex.START_other_pitcher = { game: gm.g, ab: a + 1, ab_pitch: j + 1, count, pitcher: s.pitcher.id, ...o, hitter_log: hitterLog(sNow), START: X.ck(R.START.call), START6: X.ck(R['START+6'].call), NEW: X.ck(R.NEW.call) }; }
         if (!ex.NEW6_changes && diff['NEW+6'] && X.pi(R['NEW+6'].call) !== X.pi(R.NEW.call)) ex.NEW6_changes = { game: gm.g, ab: a + 1, ab_pitch: j + 1, count, pitcher: s.pitcher.id, hitter_log: hitterLog(sNow), NEW: X.ck(R.NEW.call), NEW6: diff['NEW+6'] };
         rows.push([info.set, info.world, gm.unit, info.order, gm.g, a, j + 1, count, s.pitcher.id, X.ck(R.START.call), X.ck(R.NEW.call), X.ck(R.OLD.call),

@@ -1,12 +1,12 @@
-// V1.4 job 10j, measurement 1: the read-through on job 10e's 42 states, START's engine (revision 19) against this job's
-// (revision 20), same bundle; and job B's flips 5 and 6 on the same rows (for measurement 5, rule (a)).
+// V1.4 job 10j, measurement 1: the read-through on job 10e's 42 states, START's engine (revision 20, job 10k) against this
+// job's (revision 21), same bundle; and job B's flips 5 and 6 on the same rows (for measurement 5, rule (a)).
 //   node v14/job10j/readthrough.js  -> v14/job10j/readthrough.json and v14/READTHROUGH_job10j.md   (nothing else is written)
 // The 42 states are built as v14/job10i/compare.js builds them: cases10e.build(en) with en = job 10e's engine 367c4b72 on its
 // own bundle (bf8e56d9..., from `git show`, written to a temp folder outside the repo); each row is called with seed
 // 20261205 and the row's own coach choices. Engines from v14/job10j/engines.js (pool_check line added, taken out before
 // anything is compared or shown).
-// Checks: (a) the old side equals job 10i's page (v14/job10i/readthrough.json, its "new" side: pitch, intent, spot, spot
-// source, label, group, reason line, close list with draw chances); (b) NEW equals START+5 on every row (whole result,
+// Checks: (a) the old side equals job 10k's page (v14/job10k/readthrough.json, its "new" side: pitch, intent, spot, spot
+// source, label, group, reason line, close list with draw chances; round 5 addendum item 5); (b) NEW equals START+5 on every row (whole result,
 // code_version out); (c) lib.poolOf equals START's and NEW's own pools, and NEW's group 2 equals the app-kind brake
 // recomputed, on every row; (d) test 1's hard rule at 3-0 and 3-1 (as v14/job10i/compare.js test1Rule), both sides;
 // (e) every changed row has group 2 members that differ (START vs NEW).
@@ -30,7 +30,7 @@ const LOGEN = lib.loadEngine(path.join(tmp, 'engine_v14.js'), path.join(tmp, 'en
 if (!LOGEN.B.hash.startsWith('bf8e56d9')) throw new Error("job 10e's bundle is not bf8e56d9: " + LOGEN.B.hash);
 const rows = build(LOGEN);
 if (rows.length !== 42) throw new Error('not 42 rows');
-const RT = JSON.parse(fs.readFileSync(path.join(ROOT, 'v14', 'job10i', 'readthrough.json'), 'utf8')).rows;
+const RT = JSON.parse(fs.readFileSync(path.join(ROOT, 'v14', 'job10k', 'readthrough.json'), 'utf8')).rows;
 
 const INT = { strike: 'strike', chase_up: 'chase up', chase_down: 'chase down', chase_away: 'chase away' };
 const pct = (x) => (100 * x).toFixed(1) + '%';
@@ -143,7 +143,7 @@ ${x.words}
 - What changed: ${x.changed.join(', ')}
 - Why: ${x.why}
 
-| | Old (START, revision 19) | New (job 10j, revision 20) |
+| | Old (START, revision 20) | New (job 10j, revision 21) |
 |---|---|---|
 | Call | ${cell(x.old_call)} | ${cell(x.new_call)} |
 | Label | ${cell(x.old.label)} | ${cell(x.new.label)} |
@@ -151,15 +151,15 @@ ${x.words}
 | Close list | ${cell(x.old.close_list)} | ${cell(x.new.close_list)} |
 | Reason line | ${cell(x.old.reason_line)} | ${cell(x.new.reason_line)} |
 `).join('\n');
-const md = `# V1.4 job 10j: read-through for Drew, the brake's fastball split (option (a), revision 20)
+const md = `# V1.4 job 10j: read-through for Drew, the brake's fastball split (option (a), revision 21)
 
 Every row and every remark is proposed. Drew grades them; nothing here is marked right or wrong.
 
 Engines: START ${X.START.slice(0, 8)} \`${J.run.START}\` (${J.engines.START}); new \`${J.run.NEW}\` (${J.engines.NEW}). Bundle (both sides) own hash ${J.run.bundle_hash}, sha256 ${J.run.bundle}. Script commit ${J.run.commit}. Seed ${SEED} for every call; each row's own coach choices. The at-bat logs are job 10e's (as in jobs 10d, 10f, 10g, 10i).
 
-Checks: (a) old side equals job 10i's page: ${checks.a ? 'ok' : 'FAIL ' + aBad.join('; ')}; (b) new = START + flip 5 on every row: ${checks.b ? 'ok' : 'FAIL rows ' + bBad.join(', ')}; (c) poolOf equals the engines' own pools and group 2 is the app-kind brake recomputed: ${checks.c ? 'ok' : 'FAIL ' + cBad.join('; ')}; (d) hard rules at 3-0 and 3-1: ${checks.d ? 'ok' : 'FAIL ' + dBad.join('; ')}; (e) every changed row has different group-2 members: ${checks.e ? 'ok' : 'FAIL rows ' + eBad.join(', ')}.
+Checks: (a) old side equals job 10k's page: ${checks.a ? 'ok' : 'FAIL ' + aBad.join('; ')}; (b) new = START + flip 5 on every row: ${checks.b ? 'ok' : 'FAIL rows ' + bBad.join(', ')}; (c) poolOf equals the engines' own pools and group 2 is the app-kind brake recomputed: ${checks.c ? 'ok' : 'FAIL ' + cBad.join('; ')}; (d) hard rules at 3-0 and 3-1: ${checks.d ? 'ok' : 'FAIL ' + dBad.join('; ')}; (e) every changed row has different group-2 members: ${checks.e ? 'ok' : 'FAIL rows ' + eBad.join(', ')}.
 
-Rows with two fastball kinds (two or more fastball pitches in the arsenal, or two fastball kinds in the game log): ${two.length}${two.length ? ` (rows ${two.map((x) => x.n).join(', ')})` : ''}.
+Rows with two fastball kinds (two fastball kinds counting the arsenal and the game log together, or two fastball pitches in the arsenal; Drew, Dec 10, ruling 1): ${two.length}${two.length ? ` (rows ${two.map((x) => x.n).join(', ')})` : ''}.
 
 ## All 42 rows
 

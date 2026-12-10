@@ -15,6 +15,8 @@
 //   Job 10i fix (prompt addendum, option B): group 3 compares with the worst starter; test 63's first half follows.
 // Job 10k: contract revision 20 (Drew, Dec 9, ruling 3): setup 4's start sentence is "Off-speed again: sets up the fastball.";
 //   tests 41, 65 and 66 follow (expected strings; 41's starts check; 65 reads START10I's old sentence as the new); test 72.
+// Job 10j: contract revision 21 (Drew, Dec 9, ruling 2; Dec 10, ruling 1): the missed-pitch brake keys by the app kind (FB, FC, SI separate);
+//   test 42 (vi), test 65's and test 72's old engines follow; tests 67-71.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -2003,17 +2005,20 @@ test('42 the missed-pitch brake: the group holds only while his latest swing at 
   all(look([WHIFF, H('p1', 'Slider', 'SL', 'inplay')], FB_CALLED, 'Slider'), false, '(iv) whiff, then a slider in play');
   // (v) whiff, foul, whiff again
   all(look([WHIFF, H('p1', 'Slider', 'SL', 'foul'), H('p1', 'Slider', 'SL', 'whiff'), PUT], FB_CALLED, 'Slider'), true, '(v) whiff, foul, whiff');
-  // (vi) by HS kind, any pitcher: he whiffed at our fastball, then fouled another pitcher's sinker
+  // (vi) by app kind (job 10j, rev 21, Drew, Dec 9, ruling 2), any pitcher: he whiffed at our fastball, then fouled another
+  // pitcher's sinker (another pitch: the fastball stays in), or another pitcher's four-seam (the same pitch: it is released)
   const fbWhiff = [H('p1', 'Fastball', 'FB', 'whiff'), H('p1', 'Slider', 'SL', 'inplay')];
   const sinker = [H('p2', 'Sinker', 'SI', 'foul'), H('p2', 'Curve', 'CB', 'inplay')];
+  const four = [H('p2', 'Heater', 'FB', 'foul'), H('p2', 'Curve', 'CB', 'inplay')];
   const SL_CALLED = [H('p1', 'Slider', 'SL', 'called')];
   all(look(fbWhiff, SL_CALLED, 'Fastball'), true, '(vi) control: fastball whiff earlier');
-  all(look(fbWhiff.concat(sinker), SL_CALLED, 'Fastball'), false, "(vi) fastball whiff, then another pitcher's sinker fouled");
+  all(look(fbWhiff.concat(sinker), SL_CALLED, 'Fastball'), true, "(vi) fastball whiff, then another pitcher's sinker fouled (another pitch)");
+  all(look(fbWhiff.concat(four), SL_CALLED, 'Fastball'), false, "(vi) fastball whiff, then another pitcher's four-seam fouled");
   // (vii) piece 4 itself is untouched: x_4 and missed_before still follow any earlier whiff
   const s2 = mk(foulFirst, FB_CALLED);
   assert(E.explain(s2, B, 'Slider', 'strike').x4 === 1, '(vii) x4 changed');
   assert(E.call_v14(s2, B, 1, noCoach()).why.pieces.missed_before.includes('Slider'), '(vii) missed_before lost the slider');
-  return `slider close in ${c1.among.length} of 18 control situations (missed every time); foul or in play after the whiff: out of the group; taken pitches and a second whiff: in; by HS kind across pitchers; piece 4 unchanged`;
+  return `slider close in ${c1.among.length} of 18 control situations (missed every time); foul or in play after the whiff: out of the group; taken pitches and a second whiff: in; by app kind across pitchers; piece 4 unchanged`;
 });
 
 // 43 ------------------------------------------------------------------------------------------------
@@ -2286,6 +2291,11 @@ test('51 with p6_whiff = 0, piece 6 is gone', () => {
 // W = the worst-valued close call that starts a setup not used against him (a starter); the draw is made among the close
 // calls minus every close call that starts no open setup and is not better than W (a tie goes to the setup). Tests 53-61 are in v14/job10f/test_pool.py.
 const START10I = '677976a78b023960dc66d43da614317788855f24';
+// job 10j: the two brake lines of revisions 17-20 and their revision-21 text (v14/job10d_finish/flips.js flip 5)
+const BRAKE_APP_KIND = [
+  ["  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && SWING_RESULTS[e.result]) missLast[HS_KIND[e.kind]] = e.result === 'whiff'; });",
+   "  s.game_log.forEach(function (e) { if (e.hitter_id === s.hitter.id && SWING_RESULTS[e.result]) missLast[e.kind] = e.result === 'whiff'; });"],
+  ['    c.missed = !!prep.pin.miss_last[HS_KIND[a0.kind]];', '    c.missed = !!prep.pin.miss_last[a0.kind];']];
 const openStarter = (d) => { const used = new Set(d.used || []); return (c) => c.starts.some((n) => !used.has(n)); };
 const betterThan = (decided) => (x, y) => (decided ? x.value < y.value : x.value > y.value);
 // the call the draw makes from a pool with this u (contract 4.2 steps 5-6), written here again
@@ -2521,8 +2531,11 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
   assert(g.status === 0, `git show ${START10I.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
   const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
   assert(sha(g.stdout) === '1f8d8e417ff9122223fb2e562b3b4cd5c140e58287f91836777490ea4f6c5bf3', `START engine sha256 ${sha(g.stdout)}`);
+  // job 10j (rev 21, Drew, Dec 9, ruling 2): START's engine with the brake keyed by the app kind, as this engine is
+  let oldText = g.stdout;
+  BRAKE_APP_KIND.forEach(([from, to]) => { assert(oldText.split(from).length === 2, `the brake line is not found once in ${START10I.slice(0, 8)}'s engine`); oldText = oldText.replace(from, to); });
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  new Function('module', 'exports', oldText)(mod, mod.exports);
   const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
   const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
   // job 10k (Drew, Dec 9, ruling 3): START10I's engine still has setup 4's old start sentence; it is read as the new one
@@ -2624,8 +2637,11 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
   assert(g.status === 0, `git show ${START10K.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
   const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
   assert(sha(g.stdout) === 'af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d', `START engine sha256 ${sha(g.stdout)}`);
+  // job 10j (rev 21, Drew, Dec 9, ruling 2): START10K's engine with the brake keyed by the app kind, as this engine is
+  let oldText = g.stdout;
+  BRAKE_APP_KIND.forEach(([from, to]) => { assert(oldText.split(from).length === 2, `the brake line is not found once in ${START10K.slice(0, 8)}'s engine`); oldText = oldText.replace(from, to); });
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  new Function('module', 'exports', oldText)(mod, mod.exports);
   const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
   const OLD4 = 'Good setup pitch: second off-speed in a row sets up the fastball.', NEW4 = 'Off-speed again: sets up the fastball.';
   const SEEN = " (he's seen this one).";
@@ -2645,6 +2661,182 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
   }
   assert(n.changed >= 20 && n.changedSeen >= 1, `too few setup 4 start labels to check: ${JSON.stringify(n)}`);
   return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all old setup 4 sentence -> new; unchanged ${n.same}`;
+});
+
+// ================================================================================================== job 10j (contract rev 21)
+// Drew, Dec 9, ruling 2: in the "has he missed this same pitch?" check (group 2, the brake) four-seam (FB), cutter (FC) and
+// two-seam with sinker (SI) are three separate pitches; piece 4 (the swing-and-miss bump) stays one fastball group.
+const START10J = '39fee292677fb0dc1b9db90190c4715b07ea1cf2';
+let ESTART10J = null;
+function start10j() {                                                       // START's engine (revision 20, job 10k) and the same bundle
+  if (ESTART10J) return ESTART10J;
+  const g = spawnSync('git', ['show', `${START10J}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert(g.status === 0, `git show ${START10J.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
+  const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
+  assert(sha === 'b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d', `START engine sha256 ${sha}`);
+  const mod = { exports: {} };
+  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  ESTART10J = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
+  return ESTART10J;
+}
+// the two-fastball test pitcher (four-seam, cutter, changeup, slider; hand R; no tags) and a sinker pitcher (two SI pitches,
+// one tagged two-seam, one untagged)
+const P10 = () => ({ id: 'p10', hand: 'R', history: null, arsenal: [P9('Fastball', 'FB'), P9('Cutter', 'FC'), P9('Changeup', 'CH'), P9('Slider', 'SL')] });
+const P_SI = () => ({ id: 'p8', hand: 'R', history: null, arsenal: [P9('Two-seam', 'SI', 'two-seam'), P9('Sinker', 'SI'), P9('Changeup', 'CH'), P9('Slider', 'SL')] });
+const H10 = (pid, name, kind, result) => logEntry(pid, 'h1', name, kind, result);
+// 54 situations (count 0-1, 1-1, 2-1; outs; innings): this hitter's earlier at-bat `first`, another hitter, then this at-bat
+// (balls, then a changeup called strike). For each pitch name: the missed flags of its close calls, and the groups drawn.
+function look10j(pitcher, first, eng) {
+  const en = eng || { E, B };
+  const out = { flags: {}, among: [], res: [] };
+  for (const balls of [0, 1, 2]) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) {
+    const now = [];
+    for (let k = 0; k < balls; k++) now.push(H10(pitcher.id, 'Changeup', 'CH', 'ball'));
+    now.push(H10(pitcher.id, 'Changeup', 'CH', 'called'));
+    const s = sit({ count: { balls, strikes: 1 }, outs, inning, pitcher });
+    s.game_log = first.concat([logEntry(pitcher.id, 'h5', 'Changeup', 'CH', 'inplay')], now);
+    const r = en.E.call_v14(s, en.B, 1, noCoach());
+    if (en.E === E) drawPool(r.draw, r.why.game.decided);
+    r.draw.close.forEach((c) => { (out.flags[c.pitch] = out.flags[c.pitch] || []).push(c.missed); });
+    out.among.push(r.draw.among);
+    out.res.push(r);
+  }
+  return out;
+}
+const allIs10j = (x, name, v, what) => {
+  const f = x.flags[name] || [];
+  assert(f.length > 0, `${what}: ${name} was never close`);
+  assert(f.every((y) => y === v), `${what}: ${name} missed flags ${f.join(',')}, expected all ${v}`);
+  return f.length;
+};
+
+// 67 ------------------------------------------------------------------------------------------------
+test('67 two fastballs: after a four-seam whiff a close four-seam call is in group 2, a close cutter call is not', () => {
+  const x = look10j(P10(), [H10('p10', 'Fastball', 'FB', 'whiff'), H10('p10', 'Changeup', 'CH', 'inplay')]);
+  const nFB = allIs10j(x, 'Fastball', true, 'four-seam whiff');
+  const nFC = allIs10j(x, 'Cutter', false, 'four-seam whiff');
+  let both = 0, cutterDrawn = 0;
+  x.res.forEach((r) => {
+    const fb = r.draw.close.some((c) => c.pitch === 'Fastball'), fc = r.draw.close.some((c) => c.pitch === 'Cutter');
+    if (fb && fc) both++;
+    if (r.draw.among === 'missed' && drawPool(r.draw, r.why.game.decided).some((c) => c.pitch === 'Cutter')) cutterDrawn++;
+  });
+  assert(both > 0, 'four-seam and cutter were never close together');
+  assert(cutterDrawn === 0, `the cutter was in group 2's pool ${cutterDrawn} times`);
+  assert(x.among.some((a) => a === 'missed'), 'group 2 never decided');
+  return `${x.res.length} situations: four-seam close ${nFB} times (in group 2 every time), cutter close ${nFC} times (never), both close in ${both}`;
+});
+
+// 68 ------------------------------------------------------------------------------------------------
+test('68 a whiff on the four-seam, then a foul on the cutter: the four-seam stays in group 2 (under START the foul released it)', () => {
+  const first = [H10('p10', 'Fastball', 'FB', 'whiff'), H10('p10', 'Cutter', 'FC', 'foul'), H10('p10', 'Changeup', 'CH', 'inplay')];
+  const x = look10j(P10(), first);
+  const nFB = allIs10j(x, 'Fastball', true, 'new: four-seam whiff, cutter foul');
+  allIs10j(x, 'Cutter', false, 'new: four-seam whiff, cutter foul');
+  const o = look10j(P10(), first, start10j());                           // START's engine (revision 20): one fastball kind
+  allIs10j(o, 'Fastball', false, "START: four-seam whiff, cutter foul");
+  allIs10j(o, 'Cutter', false, "START: four-seam whiff, cutter foul");
+  // and a four-seam foul releases it now too
+  const y = look10j(P10(), [H10('p10', 'Fastball', 'FB', 'whiff'), H10('p10', 'Fastball', 'FB', 'foul'), H10('p10', 'Changeup', 'CH', 'inplay')]);
+  allIs10j(y, 'Fastball', false, 'new: four-seam whiff, four-seam foul');
+  return `four-seam close ${nFB} times, in group 2 every time; START's engine: out of group 2 every time (the cutter foul released it); a four-seam foul releases it`;
+});
+
+// 69 ------------------------------------------------------------------------------------------------
+test('69 SI covers two-seam and sinker: a sinker tagged two-seam and one untagged count as one pitch', () => {
+  const p = P_SI();
+  const end = H10('p8', 'Changeup', 'CH', 'inplay');
+  const a = look10j(p, [H10('p8', 'Two-seam', 'SI', 'whiff'), end]);
+  const n1 = allIs10j(a, 'Sinker', true, 'whiff on the two-seam');
+  const n2 = allIs10j(a, 'Two-seam', true, 'whiff on the two-seam');
+  const b = look10j(p, [H10('p8', 'Sinker', 'SI', 'whiff'), end]);
+  allIs10j(b, 'Two-seam', true, 'whiff on the untagged sinker');
+  allIs10j(b, 'Sinker', true, 'whiff on the untagged sinker');
+  const c = look10j(p, [H10('p8', 'Two-seam', 'SI', 'whiff'), H10('p8', 'Sinker', 'SI', 'foul'), end]);
+  allIs10j(c, 'Two-seam', false, 'two-seam whiff, then a sinker foul');
+  allIs10j(c, 'Sinker', false, 'two-seam whiff, then a sinker foul');
+  // another pitcher's sinker whiff (the log holds the kind only) brakes in our two-seam
+  const d = look10j(p, [H10('p2', 'Sinker', 'SI', 'whiff'), end]);
+  allIs10j(d, 'Two-seam', true, "another pitcher's sinker whiff");
+  return `after a two-seam whiff the untagged sinker is in group 2 (${n1} close calls) and so is the two-seam (${n2}); either one's whiff brakes both, either one's foul releases both`;
+});
+
+// 70 ------------------------------------------------------------------------------------------------
+test("70 piece 4 unchanged: after a four-seam whiff the cutter's chances (bump on) equal START's", () => {
+  const S = start10j();
+  let n = 0;
+  for (const first of [[H10('p10', 'Fastball', 'FB', 'whiff')], [H10('p10', 'Fastball', 'FB', 'whiff'), H10('p10', 'Cutter', 'FC', 'foul')], [H10('p2', 'Sinker', 'SI', 'whiff')]]) {
+    for (const strikes of [0, 1, 2]) {
+      const s = sit({ count: { balls: 1, strikes }, pitcher: P10() });
+      s.game_log = first.concat([H10('p10', 'Changeup', 'CH', 'inplay')]);
+      for (const a of s.pitcher.arsenal) for (const it of INTENTS) {
+        const x = E.explain(clone(s), B, a.name, it), y = S.E.explain(clone(s), S.B, a.name, it);
+        assert(JSON.stringify(x) === JSON.stringify(y), `${a.name} ${it} at 1-${strikes}: explain differs from START's`);
+        if (a.kind === 'FC' || a.kind === 'FB') assert(x.x4 === 1, `${a.name}: x4 = ${x.x4}, the bump should be on`);
+        n++;
+      }
+    }
+  }
+  return `${n} explain() results equal START's exactly; the four-seam's and cutter's x4 = 1 after any fastball whiff`;
+});
+
+// 71 ------------------------------------------------------------------------------------------------
+test('71 20,000 random situations: group 2 is the app-kind brake, recomputed; hard rules; same inputs same result; every change has two fastball kinds (arsenal and log together) or two fastball pitches', () => {
+  const S = start10j();
+  const FBK10 = new Set(['FB', 'SI', 'FC']);
+  const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
+  const r = rngFrom(20261210);
+  let calls = 0, flagged = 0, g2 = 0, g2old = 0, differ = 0, flagDiffer = 0;
+  for (let i = 0; i < 20000; i++) {
+    const { s, coach, seed } = randomSituation(r);
+    if (gameOver(s)) continue;
+    const c = cnt(s);
+    const paOn = coach.pitch_around && !s.bases.first;
+    if (coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(c) && !paOn) continue;
+    const res = E.call_v14(clone(s), B, seed, clone(coach));
+    calls++;
+    // hard rules (as test 28)
+    const it = res.call.intent;
+    if (!paOn) {
+      assert(!(NO_CHASE.has(c) && CHASE.includes(it)), `chase intent ${it} at ${c} (case ${i})`);
+      if (STRIKE_ONLY.has(c)) {
+        assert(it === 'strike', `intent ${it} at ${c} (case ${i})`);
+        if (coach.spot && ZONE_SPOTS.includes(coach.spot)) assert(res.call.spot === coach.spot, `coach spot not kept at ${c} (case ${i})`);
+        else assert(res.call.spot === null, `spot ${res.call.spot} at ${c} (case ${i})`);
+      }
+    } else if (!coach.spot || CHASE.includes(coach.spot)) assert(CHASE.includes(it), `pitch-around: intent ${it} (case ${i})`);
+    // group 2 recomputed: the last swing (whiff, foul, in play) by this hitter at the call's app kind, any pitcher, was a whiff
+    const kindOf = Object.fromEntries(s.pitcher.arsenal.map((a) => [a.name, a.kind]));
+    const lastSwing = {};
+    s.game_log.forEach((e) => { if (e.hitter_id === s.hitter.id && ['whiff', 'foul', 'inplay'].includes(e.result)) lastSwing[e.kind] = e.result; });
+    res.draw.close.forEach((x) => {
+      const want = lastSwing[kindOf[x.pitch]] === 'whiff';
+      assert(x.missed === want, `case ${i}: ${callKey(x)} missed ${x.missed}, the app-kind brake gives ${want}`);
+      if (want) flagged++;
+    });
+    drawPool(res.draw, res.why.game.decided);                              // checks draw.among against the flags
+    if (res.draw.among === 'missed') g2++;
+    const again = E.call_v14(clone(s), B, seed, clone(coach));
+    assert(JSON.stringify(again) === JSON.stringify(res), `same inputs gave a different result (case ${i})`);
+    // against START's engine
+    const old = S.E.call_v14(clone(s), S.B, seed, clone(coach));
+    if (old.draw.among === 'missed') g2old++;
+    const flagsOf = (q) => JSON.stringify(q.draw.close.map((x) => [callKey(x), x.missed]));
+    const sameFlags = flagsOf(old) === flagsOf(res);
+    if (!sameFlags) flagDiffer++;
+    if (sameFlags) assert(strip(old) === strip(res), `case ${i}: group 2's members are START's but the result differs`);
+    if (callKey(old.call) !== callKey(res.call) || old.call.spot !== res.call.spot) {
+      differ++;
+      // Drew, Dec 10, ruling 1: two fastball kinds counting the arsenal and the game log together, or two fastball pitches in the arsenal
+      const nFast = s.pitcher.arsenal.filter((a) => FBK10.has(a.kind)).length;
+      const kinds = new Set(s.pitcher.arsenal.map((a) => a.kind).concat(s.game_log.map((e) => e.kind)).filter((k) => FBK10.has(k)));
+      assert(kinds.size >= 2 || nFast >= 2, `case ${i}: the call changed with fewer than two fastball kinds (arsenal and log together) and fewer than two fastball pitches`);
+      assert(!sameFlags, `case ${i}: the call changed but group 2's members did not`);
+    }
+  }
+  report(`71 REPORT ${calls} calls: group 2 decided ${g2} (START ${g2old}); group 2's members differ from START's in ${flagDiffer}; calls changed (pitch, intent or spot) ${differ}`);
+  assert(differ > 0, 'no call changed: the test cannot see the split');
+  return `${calls} calls; ${flagged} close calls in group 2, every one the recomputed app-kind brake; group 2 decided ${g2} (START ${g2old}); changed calls ${differ}, each with two fastball kinds (arsenal and log together) or two fastball pitches in the arsenal`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
