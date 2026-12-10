@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10i (contract rev 19)';
+var CODE_VERSION = 'engine_v14 job10k (contract rev 20)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -662,7 +662,7 @@ var START_WORDS = {
   1: 'Good setup pitch: fastball up sets up the off-speed pitch low.',
   2: 'Good setup pitch: fastball in sets up the off-speed pitch away.',
   3: 'Good setup pitch: sets up the changeup next.',
-  4: 'Good setup pitch: second off-speed in a row sets up the fastball.',
+  4: 'Off-speed again: sets up the fastball.',
   7: 'Good setup pitch: fastball high in the zone with two strikes sets up the fastball above it.',
   9: 'Good setup pitch: a first-pitch breaking ball for a strike sets up the 0-1 pitch.',
 };

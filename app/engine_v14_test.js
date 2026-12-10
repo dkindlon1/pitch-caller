@@ -13,6 +13,8 @@
 // Job 10i: contract revision 19 (Drew, Dec 8, ruling 1): drawPool follows the new group 3 (its callers pass why.game.decided);
 //   test 52 retired (it says a job that changes calls on purpose retires it); tests 62-66.
 //   Job 10i fix (prompt addendum, option B): group 3 compares with the worst starter; test 63's first half follows.
+// Job 10k: contract revision 20 (Drew, Dec 9, ruling 3): setup 4's start sentence is "Off-speed again: sets up the fastball.";
+//   tests 41, 65 and 66 follow (expected strings; 41's starts check; 65 reads START10I's old sentence as the new); test 72.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -1852,7 +1854,7 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
   const STA = ['Good setup pitch: fastball up sets up the off-speed pitch low.',
     'Good setup pitch: fastball in sets up the off-speed pitch away.',
     'Good setup pitch: sets up the changeup next.',
-    'Good setup pitch: second off-speed in a row sets up the fastball.',
+    'Off-speed again: sets up the fastball.',                      // job 10k (Drew, Dec 9, ruling 3): setup 4's start sentence
     'Good setup pitch: fastball high in the zone with two strikes sets up the fastball above it.',
     'Good setup pitch: a first-pitch breaking ball for a strike sets up the 0-1 pitch.'];
   const S4_START = STA[3];
@@ -1881,7 +1883,8 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
     assert(fixed.has(line), `the label is not one fixed sentence: "${line}" (case ${i})`);
     if (line === DOOR.front || line === DOOR.back) { assert(w.door !== null, `door sentence without a door (case ${i})`); kinds.door++; }
     else if (line === MISSED) { assert(res.draw.among === 'missed', `missed-pitch sentence but the draw was among ${res.draw.among} (case ${i})`); kinds.missed++; }
-    else if (/^Good setup pitch/.test(line)) { assert(w.starts !== null, `starts sentence without a start (case ${i})`); kinds.starts++; }
+    // job 10k: setup 4's start sentence no longer begins "Good setup pitch", so the starts sentences are named one by one
+    else if (STA.some((x) => line === x || line === seen(x))) { assert(w.starts !== null, `starts sentence without a start (case ${i})`); kinds.starts++; }
     else { assert(w.finishes !== null, `finishes sentence without a finish (case ${i})`); kinds.finishes++; }
     if (/low in the zone/.test(line)) assert(DOWN_SPOTS.includes(res.call.spot), `"low in the zone" with spot ${res.call.spot} (case ${i})`);
     if (line === S4_START || line === seen(S4_START)) {
@@ -1893,7 +1896,7 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
     }
   }
   report(`41 REPORT ${calls} calls, ${lines} with a label (door ${kinds.door}, finishes ${kinds.finishes}, missed pitch ${kinds.missed}, starts ${kinds.starts}). ` +
-    `The setup 4 start sentence ("second off-speed in a row") shows on ${s4} calls; on ${s4third} of them the two pitches before the call (this at-bat, this pitcher) were already off-speed`);
+    `The setup 4 start sentence ("Off-speed again: sets up the fastball.") shows on ${s4} calls; on ${s4third} of them the two pitches before the call (this at-bat, this pitcher) were already off-speed`);
   // fixed cases: search a small grid of situations for the call each case is about
   const find = (build, want, coach) => {
     // job 10c part 2: seeds 1-6 (was 1-5); on the refit base, case (iii)'s slider strike has a 61.6% draw share (was 70.4%), so seed 1 (u 0.627) no longer draws it
@@ -2522,10 +2525,16 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
   new Function('module', 'exports', g.stdout)(mod, mod.exports);
   const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
   const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
+  // job 10k (Drew, Dec 9, ruling 3): START10I's engine still has setup 4's old start sentence; it is read as the new one
+  const S4_OLD = 'Good setup pitch: second off-speed in a row sets up the fastball.', S4_NEW = 'Off-speed again: sets up the fastball.';
+  const SEEN = " (he's seen this one).";
+  const reword = (res) => { const o = clone(res), l = o.why.setup.line;
+    if (l === S4_OLD) o.why.setup.line = S4_NEW; else if (l === S4_OLD.replace(/\.$/, SEEN)) o.why.setup.line = S4_NEW.replace(/\.$/, SEEN);
+    return o; };
   const by = { finishes: 0, missed: 0, all: 0, starts: 0 };
   let differ = 0, startsKept = 0;
   const check = (s, coach, seed, i, set) => {
-    const a = E.call_v14(clone(s), B, seed, clone(coach)), b = Eold.call_v14(clone(s), Bold, seed, clone(coach));
+    const a = E.call_v14(clone(s), B, seed, clone(coach)), b = reword(Eold.call_v14(clone(s), Bold, seed, clone(coach)));
     const d = a.draw;
     assert(d.among === b.draw.among, `${set} case ${i}: the group changed (${b.draw.among} -> ${d.among})`);
     const pool = drawPool(d, a.why.game.decided), st = openStarter(d);
@@ -2562,7 +2571,7 @@ test('66 the reason line names the better calls; the label is the one the old ru
     s3_base: 'Finishes the setup: fastball, now the changeup.', s4_base: 'Finishes the setup: two off-speed pitches, now the fastball.',
     s7_base: 'Finishes the setup: fastball high in the zone, now the fastball above it.', s9_base: 'Follows the first-pitch breaking ball he took for a strike.' };
   const STAW = { 1: 'Good setup pitch: fastball up sets up the off-speed pitch low.', 2: 'Good setup pitch: fastball in sets up the off-speed pitch away.',
-    3: 'Good setup pitch: sets up the changeup next.', 4: 'Good setup pitch: second off-speed in a row sets up the fastball.',
+    3: 'Good setup pitch: sets up the changeup next.', 4: 'Off-speed again: sets up the fastball.', // job 10k (ruling 3)
     7: 'Good setup pitch: fastball high in the zone with two strikes sets up the fastball above it.',
     9: 'Good setup pitch: a first-pitch breaking ball for a strike sets up the 0-1 pitch.' };
   const DOORW = { front: 'Front door sinker: starts at his hip, comes back over the inside corner.', back: 'Back door: starts off the outside edge, comes back over the outside corner.' };
@@ -2605,6 +2614,37 @@ test('66 the reason line names the better calls; the label is the one the old ru
   }
   assert(n.newLine >= 20, `only ${n.newLine} results with the new sentence`);
   return `new sentence ${n.newLine}; pool keeps a non-starter but no call left out (no group sentence) ${n.wholeClose}; old sentences kept: several ${n.oldMany}, one ${n.oldOne}; labels checked ${n.labels} (of them the call starts nothing open ${n.nonStarterCalled})`;
+});
+
+// ================================================================================================== job 10k (contract rev 20)
+// 72 ------------------------------------------------------------------------------------------------
+const START10K = '836fefb86948b6a98ef11ce9aaed0ff81c4d27bf';
+test('72 setup 4 wording only: every output but the label is START\'s engine; the label changes only from the old setup 4 sentence to the new', () => {
+  const g = spawnSync('git', ['show', `${START10K}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert(g.status === 0, `git show ${START10K.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
+  const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+  assert(sha(g.stdout) === 'af5657a43f8a9d1a856a43198076583dc0f6e991ca227e08bfe772efd14ff28d', `START engine sha256 ${sha(g.stdout)}`);
+  const mod = { exports: {} };
+  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
+  const OLD4 = 'Good setup pitch: second off-speed in a row sets up the fastball.', NEW4 = 'Off-speed again: sets up the fastball.';
+  const SEEN = " (he's seen this one).";
+  const noLabel = (res) => { const o = clone(res); delete o.code_version; delete o.why.setup.line; return JSON.stringify(o); };
+  const r = rngFrom(20261210);
+  const n = { calls: 0, same: 0, changed: 0, changedSeen: 0 };
+  for (let i = 0; i < 20000; i++) {
+    const x = gen38(r);
+    if (!x) continue;
+    const a = E.call_v14(clone(x.s), B, x.seed, clone(x.coach)), b = Eold.call_v14(clone(x.s), Bold, x.seed, clone(x.coach));
+    n.calls++;
+    assert(noLabel(a) === noLabel(b), `case ${i}: an output other than the label differs from START's engine (call ${callKey(b.call)} -> ${callKey(a.call)})`);
+    const lo = b.why.setup.line, ln = a.why.setup.line;
+    if (lo === OLD4) { assert(ln === NEW4, `case ${i}: START's label "${lo}", new "${ln}"`); n.changed++; }
+    else if (lo === OLD4.replace(/\.$/, SEEN)) { assert(ln === NEW4.replace(/\.$/, SEEN), `case ${i}: START's label "${lo}", new "${ln}"`); n.changed++; n.changedSeen++; }
+    else { assert(ln === lo, `case ${i}: START's label "${lo}" is not setup 4's sentence but the new label is "${ln}"`); n.same++; }
+  }
+  assert(n.changed >= 20 && n.changedSeen >= 1, `too few setup 4 start labels to check: ${JSON.stringify(n)}`);
+  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all old setup 4 sentence -> new; unchanged ${n.same}`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);

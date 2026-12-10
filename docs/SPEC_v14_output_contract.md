@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 19 (Dec 8, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 20 (Dec 10, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -520,6 +520,10 @@ sentence. Setup 1's strike finish says "for a strike, low in the zone" only when
 the call does. The sentences are listed in `v14/REPORT_job9.md`; revision 15
 says setup 1's payoff is low ("for a strike, low in the zone", "just below the zone", "sets up the off-speed pitch low"),
 never "in the dirt". A sentence for a setup already used against this hitter ends "(he's seen this one)".
+Revision 20 (Drew, Dec 9, ruling 3: "3. Setup 4 label: change the wording to "Off-speed again: sets up the fastball.""):
+setup 4's start sentence is "Off-speed again: sets up the fastball." (was "Good setup pitch: second off-speed in a row
+sets up the fastball."); with the ending, "Off-speed again: sets up the fastball (he's seen this one)." Wording only; no
+call changes.
 
 ### 6.2 Screens (plan step 7, not jobs 2 or 3)
 iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labels, the close calls and notes. Watch: the pitch, and the spot in words.
@@ -528,6 +532,8 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 10 (revision 20, Drew, Dec 9: ruling 3):** wording only; no call changes. Setup 4's start sentence (6.1a) is
+  "Off-speed again: sets up the fastball."
 - **Dec 9 (no revision change, Drew, Dec 9: ruling 1):** wording only. Ruling 1 (group 3 as built in revision 19,
   compared with the worst-valued starter) quoted in 4.2 step 4. No input, formula the engine runs, or output changes.
 - **Dec 8 (revision 19, Drew, Dec 8: ruling 1):** starting a setup never overrides a better pitch (4.2 step 4, the pool,
