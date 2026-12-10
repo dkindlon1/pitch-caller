@@ -1,0 +1,1289 @@
+{
+ "row": 13,
+ "title": "Bases loaded, full count, late",
+ "words": "3-2, bases loaded, 2 outs, 7th, tie, our home game.",
+ "seed": 20261205,
+ "coach": {
+  "pitch_around": false,
+  "off_today": [],
+  "spot": null
+ },
+ "engine": {
+  "sha256": "b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c",
+  "code_version": "engine_v14 job10l (contract rev 22)"
+ },
+ "situation": {
+  "count": {
+   "balls": 3,
+   "strikes": 2
+  },
+  "outs": 2,
+  "bases": {
+   "first": true,
+   "second": true,
+   "third": true
+  },
+  "inning": 7,
+  "score_diff": 0,
+  "we_are_home": true,
+  "pitcher": {
+   "id": "p1",
+   "hand": "R",
+   "arsenal": [
+    {
+     "name": "Fastball",
+     "kind": "FB",
+     "shape": null,
+     "velo": null,
+     "strike_grade": 6,
+     "confidence_grade": 5
+    },
+    {
+     "name": "Curveball",
+     "kind": "CB",
+     "shape": null,
+     "velo": null,
+     "strike_grade": 5,
+     "confidence_grade": 6
+    },
+    {
+     "name": "Changeup",
+     "kind": "CH",
+     "shape": null,
+     "velo": null,
+     "strike_grade": 5,
+     "confidence_grade": 5
+    }
+   ],
+   "history": null
+  },
+  "hitter": {
+   "id": "h1",
+   "hand": "R",
+   "lineup_slot": 5,
+   "opp_grades": {
+    "contact": null,
+    "power": null,
+    "eye": null
+   },
+   "history": null,
+   "taps": {
+    "late_fastball": false,
+    "out_front_offspeed": false,
+    "crowds_plate": false
+   }
+  },
+  "on_deck": {
+   "lineup_slot": 6,
+   "opp_grades": {
+    "contact": null,
+    "power": null,
+    "eye": null
+   }
+  },
+  "game_log_length": 31
+ },
+ "game_log": [
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "called",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "whiff",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "inplay",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "called",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "whiff",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "inplay",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "called",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "called",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "whiff",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Changeup",
+   "kind": "CH",
+   "result": "called",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Changeup",
+   "kind": "CH",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Changeup",
+   "kind": "CH",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h-earlier",
+   "pitch": "Changeup",
+   "kind": "CH",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": []
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h1",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": [],
+   "aim": {
+    "intent": "strike",
+    "spot": null
+   },
+   "inning": 7
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h1",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": [],
+   "aim": {
+    "intent": "strike",
+    "spot": null
+   },
+   "inning": 7
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h1",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": [],
+   "aim": {
+    "intent": "strike",
+    "spot": null
+   },
+   "inning": 7
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h1",
+   "pitch": "Fastball",
+   "kind": "FB",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": [],
+   "aim": {
+    "intent": "strike",
+    "spot": null
+   },
+   "inning": 7
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h1",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "foul",
+   "source": "engine",
+   "shaken_off": [],
+   "aim": {
+    "intent": "strike",
+    "spot": null
+   },
+   "inning": 7
+  },
+  {
+   "pitcher_id": "p1",
+   "hitter_id": "h1",
+   "pitch": "Curveball",
+   "kind": "CB",
+   "result": "ball",
+   "source": "engine",
+   "shaken_off": [],
+   "aim": {
+    "intent": "strike",
+    "spot": null
+   },
+   "inning": 7
+  }
+ ],
+ "todays_log_by_pitch": {
+  "Fastball": {
+   "n": 19,
+   "s": 11,
+   "entries": [
+    {
+     "log_index": 0,
+     "hitter_id": "h-earlier",
+     "result": "called"
+    },
+    {
+     "log_index": 1,
+     "hitter_id": "h-earlier",
+     "result": "foul"
+    },
+    {
+     "log_index": 2,
+     "hitter_id": "h-earlier",
+     "result": "whiff"
+    },
+    {
+     "log_index": 3,
+     "hitter_id": "h-earlier",
+     "result": "inplay"
+    },
+    {
+     "log_index": 4,
+     "hitter_id": "h-earlier",
+     "result": "called"
+    },
+    {
+     "log_index": 5,
+     "hitter_id": "h-earlier",
+     "result": "foul"
+    },
+    {
+     "log_index": 6,
+     "hitter_id": "h-earlier",
+     "result": "whiff"
+    },
+    {
+     "log_index": 7,
+     "hitter_id": "h-earlier",
+     "result": "inplay"
+    },
+    {
+     "log_index": 8,
+     "hitter_id": "h-earlier",
+     "result": "called"
+    },
+    {
+     "log_index": 9,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 10,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 11,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 12,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 13,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 14,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 25,
+     "hitter_id": "h1",
+     "result": "ball"
+    },
+    {
+     "log_index": 26,
+     "hitter_id": "h1",
+     "result": "ball"
+    },
+    {
+     "log_index": 27,
+     "hitter_id": "h1",
+     "result": "foul"
+    },
+    {
+     "log_index": 28,
+     "hitter_id": "h1",
+     "result": "foul"
+    }
+   ]
+  },
+  "Curveball": {
+   "n": 8,
+   "s": 4,
+   "entries": [
+    {
+     "log_index": 15,
+     "hitter_id": "h-earlier",
+     "result": "called"
+    },
+    {
+     "log_index": 16,
+     "hitter_id": "h-earlier",
+     "result": "foul"
+    },
+    {
+     "log_index": 17,
+     "hitter_id": "h-earlier",
+     "result": "whiff"
+    },
+    {
+     "log_index": 18,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 19,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 20,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 29,
+     "hitter_id": "h1",
+     "result": "foul"
+    },
+    {
+     "log_index": 30,
+     "hitter_id": "h1",
+     "result": "ball"
+    }
+   ]
+  },
+  "Changeup": {
+   "n": 4,
+   "s": 2,
+   "entries": [
+    {
+     "log_index": 21,
+     "hitter_id": "h-earlier",
+     "result": "called"
+    },
+    {
+     "log_index": 22,
+     "hitter_id": "h-earlier",
+     "result": "foul"
+    },
+    {
+     "log_index": 23,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    },
+    {
+     "log_index": 24,
+     "hitter_id": "h-earlier",
+     "result": "ball"
+    }
+   ]
+  }
+ },
+ "p2_ball": -0.3752315510018903,
+ "today_pseudo": 4,
+ "strike_rate": {
+  "Change-Up": 0.5455450071269128,
+  "Curveball": 0.5335340959054206,
+  "Fastball": 0.591350863039592,
+  "Slider": 0.5522955305564001,
+  "other": 0.4733502538071066
+ },
+ "close_runs": 0.01,
+ "run_worth": 0.21208492601197948,
+ "decided": false,
+ "win_chance_now": 0.3682125255317837,
+ "call": {
+  "pitch": "Changeup",
+  "kind": "CH",
+  "intent": "strike",
+  "spot": null,
+  "spot_source": null
+ },
+ "draw": {
+  "seed": 20261205,
+  "u": 0.4226335780695081,
+  "close": [
+   {
+    "pitch": "Curveball",
+    "intent": "strike",
+    "value": 0.3924594725919115,
+    "weight": 0.046374882337547385,
+    "finishes": [],
+    "starts": [],
+    "missed": false
+   },
+   {
+    "pitch": "Changeup",
+    "intent": "strike",
+    "value": 0.39448196771713756,
+    "weight": 1,
+    "finishes": [],
+    "starts": [],
+    "missed": false
+   }
+  ],
+  "among": "all",
+  "used": []
+ },
+ "reason_line": "Curveball or Changeup: too close to call, mixing so he can't sit on one. Tie game, 7th: the score and inning change the best pitch here.",
+ "calls": [
+  {
+   "pitch": "Fastball",
+   "kind": "FB",
+   "hs_kind": "Fastball",
+   "intent": "strike",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.3147312281249065,
+    "hbp": 0.009571277322032116,
+    "called": 0.06528102628459588,
+    "whiff": 0.09268072633965281,
+    "foul": 0.2247478520250006,
+    "inplay": 0.2929878899038121
+   },
+   "strike_chance": 0.6756974945530614,
+   "ball_before_piece2": 0.32304263322487486,
+   "ball_after_pieces": 0.32538764610136767,
+   "x2": -0.04224347713904203,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 11,
+    "pitches": 19
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.4579541458602149
+   },
+   "ball_term": 0.05862377033693766,
+   "terms": {
+    "ball": 0.05862377033693766,
+    "hbp": 0.0017828048614714094,
+    "called": 0.0436200032681903,
+    "whiff": 0.061928156095607444,
+    "foul": 0.08275497420196908,
+    "inplay": 0.13417501886828695
+   },
+   "value": 0.38288472763246284,
+   "call_value_in_result": 0.38288472763246284,
+   "setup_terms": [
+    "s4_base",
+    "s6_CB_FB"
+   ],
+   "setup_ratio": [
+    0.9846504472979238,
+    1.0709768377866724,
+    0.8816924342856548,
+    0.8302097581211948,
+    1.0459820692286017,
+    1.1570934767930217
+   ]
+  },
+  {
+   "pitch": "Fastball",
+   "kind": "FB",
+   "hs_kind": "Fastball",
+   "intent": "chase_up",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.4293751825404868,
+    "hbp": 0.008462687898022384,
+    "called": 0.03677794094839671,
+    "whiff": 0.09931472675505856,
+    "foul": 0.2074615049907091,
+    "inplay": 0.21860795686732634
+   },
+   "strike_chance": 0.5621621295614908,
+   "ball_before_piece2": 0.32304263322487486,
+   "ball_after_pieces": 0.32538764610136767,
+   "x2": -0.04224347713904203,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 11,
+    "pitches": 19
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.45940085785633744
+   },
+   "ball_term": 0.07997805695863267,
+   "terms": {
+    "ball": 0.07997805695863267,
+    "hbp": 0.0015763121909528287,
+    "called": 0.02457458155410348,
+    "whiff": 0.06636091606080208,
+    "foul": 0.07638992470325374,
+    "inplay": 0.10042868291907094
+   },
+   "value": 0.3493084743868157,
+   "call_value_in_result": 0.3493084743868157,
+   "setup_terms": [
+    "s4_base",
+    "s6_CB_FB"
+   ],
+   "setup_ratio": [
+    0.9846504472979238,
+    1.0709768377866724,
+    0.8816924342856548,
+    0.8302097581211948,
+    1.0459820692286017,
+    1.1570934767930217
+   ]
+  },
+  {
+   "pitch": "Fastball",
+   "kind": "FB",
+   "hs_kind": "Fastball",
+   "intent": "chase_down",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.4907192654050761,
+    "hbp": 0.0019386026481156273,
+    "called": 0.05475493086650914,
+    "whiff": 0.09972256264063098,
+    "foul": 0.14054772702907128,
+    "inplay": 0.21231691141059686
+   },
+   "strike_chance": 0.5073421319468083,
+   "ball_before_piece2": 0.32304263322487486,
+   "ball_after_pieces": 0.32538764610136767,
+   "x2": -0.04224347713904203,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 11,
+    "pitches": 19
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.45665183817724103
+   },
+   "ball_term": 0.09140438235636705,
+   "terms": {
+    "ball": 0.09140438235636705,
+    "hbp": 0.0003610960281723505,
+    "called": 0.036586591836566255,
+    "whiff": 0.0666334271359803,
+    "foul": 0.05175143352712607,
+    "inplay": 0.0969549078717635
+   },
+   "value": 0.34369183875597553,
+   "call_value_in_result": 0.34369183875597553,
+   "setup_terms": [
+    "s4_base",
+    "s6_CB_FB"
+   ],
+   "setup_ratio": [
+    0.9846504472979238,
+    1.0709768377866724,
+    0.8816924342856548,
+    0.8302097581211948,
+    1.0459820692286017,
+    1.1570934767930217
+   ]
+  },
+  {
+   "pitch": "Fastball",
+   "kind": "FB",
+   "hs_kind": "Fastball",
+   "intent": "chase_away",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.6158451062512309,
+    "hbp": 0.00026298632292840693,
+    "called": 0.04276763642917513,
+    "whiff": 0.07395748030734688,
+    "foul": 0.12219186786924413,
+    "inplay": 0.14497492282007454
+   },
+   "strike_chance": 0.3838919074258407,
+   "ball_before_piece2": 0.32304263322487486,
+   "ball_after_pieces": 0.32538764610136767,
+   "x2": -0.04224347713904203,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 11,
+    "pitches": 19
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.4593154193172813
+   },
+   "ball_term": 0.11471108948131124,
+   "terms": {
+    "ball": 0.11471108948131124,
+    "hbp": 0.00004898544669038069,
+    "called": 0.02857682464550338,
+    "whiff": 0.049417506376961226,
+    "foul": 0.044992576267580395,
+    "inplay": 0.06658921746559303
+   },
+   "value": 0.3043361996836397,
+   "call_value_in_result": 0.3043361996836397,
+   "setup_terms": [
+    "s4_base",
+    "s6_CB_FB"
+   ],
+   "setup_ratio": [
+    0.9846504472979238,
+    1.0709768377866724,
+    0.8816924342856548,
+    0.8302097581211948,
+    1.0459820692286017,
+    1.1570934767930217
+   ]
+  },
+  {
+   "pitch": "Curveball",
+   "kind": "CB",
+   "hs_kind": "Curveball",
+   "intent": "strike",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.4039482237055011,
+    "hbp": 0.01604170375282113,
+    "called": 0.12955221778850734,
+    "whiff": 0.15296456290998986,
+    "foul": 0.12065801424455212,
+    "inplay": 0.17683527759862844
+   },
+   "strike_chance": 0.5800100725416778,
+   "ball_before_piece2": 0.3991253188529783,
+   "ball_after_pieces": 0.4039482237055011,
+   "x2": -0.0896184706383186,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 4,
+    "pitches": 8
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.4582085431826357
+   },
+   "ball_term": 0.0752418755380925,
+   "terms": {
+    "ball": 0.0752418755380925,
+    "hbp": 0.002988026203250962,
+    "called": 0.08656524697849999,
+    "whiff": 0.10220909678966704,
+    "foul": 0.04442779215063647,
+    "inplay": 0.08102743493176451
+   },
+   "value": 0.3924594725919115,
+   "call_value_in_result": 0.3924594725919115,
+   "setup_terms": [],
+   "setup_ratio": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "pitch": "Curveball",
+   "kind": "CB",
+   "hs_kind": "Curveball",
+   "intent": "chase_up",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.5755012897488897,
+    "hbp": 0.016146915257244737,
+    "called": 0.09601735273864376,
+    "whiff": 0.10284483758375611,
+    "foul": 0.09230095812206975,
+    "inplay": 0.11718864654939588
+   },
+   "strike_chance": 0.40835179499386554,
+   "ball_before_piece2": 0.3991253188529783,
+   "ball_after_pieces": 0.4039482237055011,
+   "x2": -0.0896184706383186,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 4,
+    "pitches": 8
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.45999577556878696
+   },
+   "ball_term": 0.10719640259358311,
+   "terms": {
+    "ball": 0.10719640259358311,
+    "hbp": 0.00300762354384179,
+    "called": 0.06415765006517542,
+    "whiff": 0.06871969401894204,
+    "foul": 0.0339863688991307,
+    "inplay": 0.053906282357345806
+   },
+   "value": 0.33097402147801885,
+   "call_value_in_result": 0.33097402147801885,
+   "setup_terms": [],
+   "setup_ratio": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "pitch": "Curveball",
+   "kind": "CB",
+   "hs_kind": "Curveball",
+   "intent": "chase_down",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.4920069981419312,
+    "hbp": 0.005278816046025538,
+    "called": 0.07286318650232236,
+    "whiff": 0.21855524964926007,
+    "foul": 0.08644446302696583,
+    "inplay": 0.12485128663349504
+   },
+   "strike_chance": 0.5027141858120432,
+   "ball_before_piece2": 0.3991253188529783,
+   "ball_after_pieces": 0.4039482237055011,
+   "x2": -0.0896184706383186,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 4,
+    "pitches": 8
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.45752701990418326
+   },
+   "ball_term": 0.09164424335989858,
+   "terms": {
+    "ball": 0.09164424335989858,
+    "hbp": 0.0009832646775372615,
+    "called": 0.04868631230621493,
+    "whiff": 0.14603601148087997,
+    "foul": 0.03182993404939799,
+    "inplay": 0.05712283710462598
+   },
+   "value": 0.3763026029785547,
+   "call_value_in_result": 0.3763026029785547,
+   "setup_terms": [],
+   "setup_ratio": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "pitch": "Curveball",
+   "kind": "CB",
+   "hs_kind": "Curveball",
+   "intent": "chase_away",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.6349920114261426,
+    "hbp": 0.00029778231179522475,
+    "called": 0.07801001684185958,
+    "whiff": 0.11730945998749431,
+    "foul": 0.06364443999795678,
+    "inplay": 0.10574628943475137
+   },
+   "strike_chance": 0.3647102062620622,
+   "ball_before_piece2": 0.3991253188529783,
+   "ball_after_pieces": 0.4039482237055011,
+   "x2": -0.0896184706383186,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 4,
+    "pitches": 8
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.46012144833539625
+   },
+   "ball_term": 0.1182775095608328,
+   "terms": {
+    "ball": 0.1182775095608328,
+    "hbp": 0.00005546676115074751,
+    "called": 0.05212536296164879,
+    "whiff": 0.07838478221430152,
+    "foul": 0.023434679987703738,
+    "inplay": 0.04865613585081181
+   },
+   "value": 0.3209339373364494,
+   "call_value_in_result": 0.3209339373364494,
+   "setup_terms": [],
+   "setup_ratio": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "pitch": "Changeup",
+   "kind": "CH",
+   "hs_kind": "Change-Up",
+   "intent": "strike",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.37557481610708277,
+    "hbp": 0.012086186355614292,
+    "called": 0.07575366874089581,
+    "whiff": 0.19215489241886852,
+    "foul": 0.16655479190491035,
+    "inplay": 0.17787564447262819
+   },
+   "strike_chance": 0.6123389975373029,
+   "ball_before_piece2": 0.38214339022725846,
+   "ball_after_pieces": 0.3871331264699589,
+   "x2": -0.09153334804728079,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 2,
+    "pitches": 4
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.46061946239738766
+   },
+   "ball_term": 0.0699568704858901,
+   "terms": {
+    "ball": 0.0699568704858901,
+    "hbp": 0.002251247254307305,
+    "called": 0.05061769806819048,
+    "whiff": 0.12839560761145113,
+    "foul": 0.061327560566727723,
+    "inplay": 0.08193298373057085
+   },
+   "value": 0.39448196771713756,
+   "call_value_in_result": 0.39448196771713756,
+   "setup_terms": [
+    "s6_CB_CH"
+   ],
+   "setup_ratio": [
+    0.9734231953825361,
+    1.1347241615871773,
+    1.000438905290289,
+    1.0937143726038316,
+    1.0159419752519057,
+    0.9625352126476393
+   ]
+  },
+  {
+   "pitch": "Changeup",
+   "kind": "CH",
+   "hs_kind": "Change-Up",
+   "intent": "chase_up",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.5619998954326756,
+    "hbp": 0.011189875881231668,
+    "called": 0.05541644206414392,
+    "whiff": 0.13253653560238376,
+    "foul": 0.1253646644562888,
+    "inplay": 0.11349258656327627
+   },
+   "strike_chance": 0.42681022868609275,
+   "ball_before_piece2": 0.38214339022725846,
+   "ball_after_pieces": 0.3871331264699589,
+   "x2": -0.09153334804728079,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 2,
+    "pitches": 4
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.46181942932937503
+   },
+   "ball_term": 0.10468155001814039,
+   "terms": {
+    "ball": 0.10468155001814039,
+    "hbp": 0.002084294963891607,
+    "called": 0.03702860573011287,
+    "whiff": 0.08855933255287651,
+    "foul": 0.04616083971189473,
+    "inplay": 0.05241308155976694
+   },
+   "value": 0.330927704536683,
+   "call_value_in_result": 0.330927704536683,
+   "setup_terms": [
+    "s6_CB_CH"
+   ],
+   "setup_ratio": [
+    0.9734231953825361,
+    1.1347241615871773,
+    1.000438905290289,
+    1.0937143726038316,
+    1.0159419752519057,
+    0.9625352126476393
+   ]
+  },
+  {
+   "pitch": "Changeup",
+   "kind": "CH",
+   "hs_kind": "Change-Up",
+   "intent": "chase_down",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.492906258376197,
+    "hbp": 0.0025607783335271543,
+    "called": 0.03899083629090649,
+    "whiff": 0.24393499706267205,
+    "foul": 0.10669359576713636,
+    "inplay": 0.11491353416956102
+   },
+   "strike_chance": 0.5045329632902759,
+   "ball_before_piece2": 0.38214339022725846,
+   "ball_after_pieces": 0.3871331264699589,
+   "x2": -0.09153334804728079,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 2,
+    "pitches": 4
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.4605071225470225
+   },
+   "ball_term": 0.09181174509069542,
+   "terms": {
+    "ball": 0.09181174509069542,
+    "hbp": 0.00047698629018447176,
+    "called": 0.026053211832549585,
+    "whiff": 0.1629944560416712,
+    "foul": 0.039285918355484506,
+    "inplay": 0.05291850096213349
+   },
+   "value": 0.3735408185727187,
+   "call_value_in_result": 0.3735408185727187,
+   "setup_terms": [
+    "s6_CB_CH"
+   ],
+   "setup_ratio": [
+    0.9734231953825361,
+    1.1347241615871773,
+    1.000438905290289,
+    1.0937143726038316,
+    1.0159419752519057,
+    0.9625352126476393
+   ]
+  },
+  {
+   "pitch": "Changeup",
+   "kind": "CH",
+   "hs_kind": "Change-Up",
+   "intent": "chase_away",
+   "legal": true,
+   "removed_by": null,
+   "chances": {
+    "ball": 0.6291872791945279,
+    "hbp": 0.0002154323673766866,
+    "called": 0.03795143109481331,
+    "whiff": 0.1413125360393502,
+    "foul": 0.08385338189385727,
+    "inplay": 0.10747993941007467
+   },
+   "strike_chance": 0.3705972884380954,
+   "ball_before_piece2": 0.38214339022725846,
+   "ball_after_pieces": 0.3871331264699589,
+   "x2": -0.09153334804728079,
+   "x4": 0,
+   "x6": 0,
+   "today": {
+    "strikes": 2,
+    "pitches": 4
+   },
+   "after": {
+    "ball": 0.18626613789233462,
+    "hbp": 0.18626613789233462,
+    "called": 0.6681880747098969,
+    "whiff": 0.6681880747098969,
+    "foul": 0.3682125255317837,
+    "inplay": 0.46408177532046413
+   },
+   "ball_term": 0.11719628450655077,
+   "terms": {
+    "ball": 0.11719628450655077,
+    "hbp": 0.000040127755048258,
+    "called": 0.025358693675728624,
+    "whiff": 0.09442335138850634,
+    "foul": 0.030875865521518327,
+    "inplay": 0.04987948109276337
+   },
+   "value": 0.3177738039401157,
+   "call_value_in_result": 0.3177738039401157,
+   "setup_terms": [
+    "s6_CB_CH"
+   ],
+   "setup_ratio": [
+    0.9734231953825361,
+    1.1347241615871773,
+    1.000438905290289,
+    1.0937143726038316,
+    1.0159419752519057,
+    0.9625352126476393
+   ]
+  }
+ ]
+}
