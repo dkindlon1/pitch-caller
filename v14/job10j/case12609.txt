@@ -1,0 +1,7 @@
+case 12609: arsenal Splitter FC, Sweeper CB, Fastball CB; hitter h2; count 0-2
+  this hitter's log: p1 Sweeper (CB) foul; p2 Other pitch (FB) whiff
+  fastball kinds in the whole log: FB
+  START: Splitter|strike|up_away among missed; close (pitch, intent, missed) [["Splitter","strike",true],["Fastball","strike",false]]
+  new:   Fastball|strike|up_away among all; close (pitch, intent, missed) [["Splitter","strike",false],["Fastball","strike",false]]
+17028 calls; 729 change (pitch, intent or spot); meet the prompt's condition 727; meet the wider condition 729; group-2 members differ 729
+cases that change but miss the prompt's condition: 2 (12609, 15398)
