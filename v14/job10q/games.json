@@ -1,0 +1,1930 @@
+{
+ "run": {
+  "START": "e39fe60877e32e10003a1b13de930e4050c9b53b493d860444d14d804ed6d249",
+  "NEW": "3a3c113d57ef41da56ccf8996d7a8b4d3fd227c03efba0f8a7433bd07ff7e6c0",
+  "bundle": "cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705",
+  "bundle_hash": "09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d",
+  "engines_js": "ab998af39d06800beaf44794183f55d4aab57ab160b915d025dc7337f2d45bc4",
+  "commit": "216c2b1d1e3d51a4548ddb662f2594a391c7634c"
+ },
+ "checks": {
+  "every_change_in_a_rule_state": true,
+  "rule_holds_in_every_rule_state": true,
+  "hard_rules": true,
+  "headers_match_rows": true,
+  "serial_equals_parallel": true
+ },
+ "counter_mismatches": [],
+ "serial": {
+  "files": 17,
+  "equal": 17,
+  "differ": []
+ },
+ "worlds": {
+  "P": {
+   "states": 180790,
+   "hard_calls": 361580,
+   "hard_bad": 0,
+   "call": 622,
+   "draw": 622,
+   "other": 622,
+   "rule": 8338,
+   "rule_call": 622,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 622,
+   "every_call": 1032,
+   "every_pitch": 889,
+   "every2_call": 1087,
+   "every2_pitch": 873,
+   "rows_check": 180790,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 225,
+     "every2": 219
+    },
+    "0-1": {
+     "n": 21685,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 156,
+     "every2": 188
+    },
+    "0-2": {
+     "n": 11126,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 54,
+     "every2": 43
+    },
+    "1-0": {
+     "n": 20366,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 127,
+     "every2": 142
+    },
+    "1-1": {
+     "n": 16953,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 103,
+     "every2": 99
+    },
+    "1-2": {
+     "n": 14730,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 105,
+     "every2": 82
+    },
+    "2-0": {
+     "n": 7855,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 61,
+     "every2": 53
+    },
+    "2-1": {
+     "n": 9870,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 59,
+     "every2": 73
+    },
+    "2-2": {
+     "n": 12520,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 91,
+     "every2": 91
+    },
+    "3-0": {
+     "n": 3042,
+     "changed": 288,
+     "pitch": 288,
+     "rule": 3042,
+     "rule_changed": 288,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 5296,
+     "changed": 334,
+     "pitch": 334,
+     "rule": 5296,
+     "rule_changed": 334,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 8747,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 51,
+     "every2": 97
+    }
+   },
+   "rule_mix_old": {
+    "FB": 2352,
+    "CB": 1186,
+    "CH": 2552,
+    "SL": 1395,
+    "FC": 309,
+    "SI": 544
+   },
+   "rule_mix_new": {
+    "FB": 2737,
+    "CB": 979,
+    "CH": 2360,
+    "SL": 1301,
+    "FC": 349,
+    "SI": 612
+   },
+   "rule_not_fb_old": 5133,
+   "rule_not_fb_new": 4640,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "R": {
+   "states": 182743,
+   "hard_calls": 365486,
+   "hard_bad": 0,
+   "call": 617,
+   "draw": 617,
+   "other": 617,
+   "rule": 9665,
+   "rule_call": 617,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 617,
+   "every_call": 1098,
+   "every_pitch": 888,
+   "every2_call": 1146,
+   "every2_pitch": 900,
+   "rows_check": 182743,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 214,
+     "every2": 223
+    },
+    "0-1": {
+     "n": 21509,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 155,
+     "every2": 177
+    },
+    "0-2": {
+     "n": 10832,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 47,
+     "every2": 46
+    },
+    "1-0": {
+     "n": 20462,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 148,
+     "every2": 146
+    },
+    "1-1": {
+     "n": 17596,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 101,
+     "every2": 96
+    },
+    "1-2": {
+     "n": 14345,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 120,
+     "every2": 109
+    },
+    "2-0": {
+     "n": 8472,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 75,
+     "every2": 77
+    },
+    "2-1": {
+     "n": 10402,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 81,
+     "every2": 79
+    },
+    "2-2": {
+     "n": 12385,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 90,
+     "every2": 103
+    },
+    "3-0": {
+     "n": 3359,
+     "changed": 275,
+     "pitch": 275,
+     "rule": 3359,
+     "rule_changed": 275,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 5739,
+     "changed": 320,
+     "pitch": 320,
+     "rule": 5739,
+     "rule_changed": 320,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 9042,
+     "changed": 22,
+     "pitch": 22,
+     "rule": 567,
+     "rule_changed": 22,
+     "every": 67,
+     "every2": 90
+    }
+   },
+   "rule_mix_old": {
+    "FB": 2596,
+    "CH": 2883,
+    "CB": 1552,
+    "SL": 1673,
+    "FC": 335,
+    "SI": 626
+   },
+   "rule_mix_new": {
+    "FB": 2992,
+    "CH": 2649,
+    "CB": 1384,
+    "SL": 1556,
+    "FC": 377,
+    "SI": 707
+   },
+   "rule_not_fb_old": 6108,
+   "rule_not_fb_new": 5589,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "TF": {
+   "states": 202234,
+   "hard_calls": 404468,
+   "hard_bad": 0,
+   "call": 628,
+   "draw": 628,
+   "other": 628,
+   "rule": 10832,
+   "rule_call": 628,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 628,
+   "every_call": 619,
+   "every_pitch": 536,
+   "every2_call": 481,
+   "every2_pitch": 419,
+   "rows_check": 202234,
+   "by_count": {
+    "0-0": {
+     "n": 54000,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 138,
+     "every2": 113
+    },
+    "0-1": {
+     "n": 23003,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 61,
+     "every2": 48
+    },
+    "0-2": {
+     "n": 11171,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 46,
+     "every2": 25
+    },
+    "1-0": {
+     "n": 23441,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 77,
+     "every2": 65
+    },
+    "1-1": {
+     "n": 18999,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 65,
+     "every2": 58
+    },
+    "1-2": {
+     "n": 15670,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 63,
+     "every2": 35
+    },
+    "2-0": {
+     "n": 9628,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 48,
+     "every2": 48
+    },
+    "2-1": {
+     "n": 11460,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 34,
+     "every2": 30
+    },
+    "2-2": {
+     "n": 13982,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 64,
+     "every2": 41
+    },
+    "3-0": {
+     "n": 3940,
+     "changed": 339,
+     "pitch": 339,
+     "rule": 3940,
+     "rule_changed": 339,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 6580,
+     "changed": 273,
+     "pitch": 273,
+     "rule": 6580,
+     "rule_changed": 273,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 10360,
+     "changed": 16,
+     "pitch": 16,
+     "rule": 312,
+     "rule_changed": 16,
+     "every": 23,
+     "every2": 18
+    }
+   },
+   "rule_mix_old": {
+    "FB": 2045,
+    "CH": 4266,
+    "SL": 3413,
+    "FC": 65,
+    "SI": 1043
+   },
+   "rule_mix_new": {
+    "FB": 2348,
+    "CH": 3832,
+    "SL": 3332,
+    "FC": 147,
+    "SI": 1173
+   },
+   "rule_not_fb_old": 7679,
+   "rule_not_fb_new": 7164,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  }
+ },
+ "two_fastball_split": {
+  "alone 10 P": {
+   "states": 20096,
+   "hard_calls": 40192,
+   "hard_bad": 0,
+   "call": 70,
+   "draw": 70,
+   "other": 70,
+   "rule": 994,
+   "rule_call": 70,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 70,
+   "every_call": 0,
+   "every_pitch": 0,
+   "every2_call": 0,
+   "every2_pitch": 0,
+   "rows_check": 20096,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "0-1": {
+     "n": 2310,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "0-2": {
+     "n": 1116,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "1-0": {
+     "n": 2354,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "1-1": {
+     "n": 1878,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "1-2": {
+     "n": 1574,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "2-0": {
+     "n": 920,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "2-1": {
+     "n": 1136,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "2-2": {
+     "n": 1390,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "3-0": {
+     "n": 372,
+     "changed": 36,
+     "pitch": 36,
+     "rule": 372,
+     "rule_changed": 36,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 622,
+     "changed": 34,
+     "pitch": 34,
+     "rule": 622,
+     "rule_changed": 34,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1024,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    }
+   },
+   "rule_mix_old": {
+    "FB": 332,
+    "CH": 306,
+    "SL": 352,
+    "FC": 4
+   },
+   "rule_mix_new": {
+    "FB": 374,
+    "CH": 268,
+    "SL": 328,
+    "FC": 24
+   },
+   "rule_not_fb_old": 658,
+   "rule_not_fb_new": 596,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "alone 10 R": {
+   "states": 20386,
+   "hard_calls": 40772,
+   "hard_bad": 0,
+   "call": 86,
+   "draw": 86,
+   "other": 86,
+   "rule": 1131,
+   "rule_call": 86,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 86,
+   "every_call": 0,
+   "every_pitch": 0,
+   "every2_call": 0,
+   "every2_pitch": 0,
+   "rows_check": 20386,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "0-1": {
+     "n": 2292,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "0-2": {
+     "n": 1092,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "1-0": {
+     "n": 2362,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "1-1": {
+     "n": 1967,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "1-2": {
+     "n": 1534,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "2-0": {
+     "n": 988,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "2-1": {
+     "n": 1191,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "2-2": {
+     "n": 1416,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 0,
+     "every2": 0
+    },
+    "3-0": {
+     "n": 398,
+     "changed": 37,
+     "pitch": 37,
+     "rule": 398,
+     "rule_changed": 37,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 677,
+     "changed": 42,
+     "pitch": 42,
+     "rule": 677,
+     "rule_changed": 42,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1069,
+     "changed": 7,
+     "pitch": 7,
+     "rule": 56,
+     "rule_changed": 7,
+     "every": 0,
+     "every2": 0
+    }
+   },
+   "rule_mix_old": {
+    "FB": 262,
+    "CH": 423,
+    "SL": 432,
+    "FC": 14
+   },
+   "rule_mix_new": {
+    "FB": 320,
+    "SL": 401,
+    "CH": 373,
+    "FC": 37
+   },
+   "rule_not_fb_old": 855,
+   "rule_not_fb_new": 774,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-8 P": {
+   "states": 20351,
+   "hard_calls": 40702,
+   "hard_bad": 0,
+   "call": 55,
+   "draw": 55,
+   "other": 55,
+   "rule": 1057,
+   "rule_call": 55,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 55,
+   "every_call": 78,
+   "every_pitch": 72,
+   "every2_call": 71,
+   "every2_pitch": 65,
+   "rows_check": 20351,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 28,
+     "every2": 26
+    },
+    "0-1": {
+     "n": 2277,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 11,
+     "every2": 9
+    },
+    "0-2": {
+     "n": 1107,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 2
+    },
+    "1-0": {
+     "n": 2391,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 7
+    },
+    "1-1": {
+     "n": 1880,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 9
+    },
+    "1-2": {
+     "n": 1613,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 2,
+     "every2": 2
+    },
+    "2-0": {
+     "n": 971,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 7,
+     "every2": 7
+    },
+    "2-1": {
+     "n": 1146,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 2,
+     "every2": 2
+    },
+    "2-2": {
+     "n": 1454,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 4
+    },
+    "3-0": {
+     "n": 409,
+     "changed": 30,
+     "pitch": 30,
+     "rule": 409,
+     "rule_changed": 30,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 648,
+     "changed": 25,
+     "pitch": 25,
+     "rule": 648,
+     "rule_changed": 25,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1055,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 3
+    }
+   },
+   "rule_mix_old": {
+    "SI": 208,
+    "FB": 126,
+    "CH": 521,
+    "SL": 200,
+    "FC": 2
+   },
+   "rule_mix_new": {
+    "SI": 235,
+    "FB": 138,
+    "CH": 478,
+    "SL": 196,
+    "FC": 10
+   },
+   "rule_not_fb_old": 721,
+   "rule_not_fb_new": 674,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 8-10 P": {
+   "states": 20092,
+   "hard_calls": 40184,
+   "hard_bad": 0,
+   "call": 53,
+   "draw": 53,
+   "other": 53,
+   "rule": 1018,
+   "rule_call": 53,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 53,
+   "every_call": 66,
+   "every_pitch": 57,
+   "every2_call": 56,
+   "every2_pitch": 51,
+   "rows_check": 20092,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 15,
+     "every2": 13
+    },
+    "0-1": {
+     "n": 2284,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 7,
+     "every2": 5
+    },
+    "0-2": {
+     "n": 1133,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 2
+    },
+    "1-0": {
+     "n": 2364,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 11,
+     "every2": 10
+    },
+    "1-1": {
+     "n": 1865,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 9
+    },
+    "1-2": {
+     "n": 1589,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 10,
+     "every2": 8
+    },
+    "2-0": {
+     "n": 949,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 3
+    },
+    "2-1": {
+     "n": 1138,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 3
+    },
+    "2-2": {
+     "n": 1366,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 2
+    },
+    "3-0": {
+     "n": 377,
+     "changed": 26,
+     "pitch": 26,
+     "rule": 377,
+     "rule_changed": 26,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 641,
+     "changed": 27,
+     "pitch": 27,
+     "rule": 641,
+     "rule_changed": 27,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 986,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 1,
+     "every2": 1
+    }
+   },
+   "rule_mix_old": {
+    "FB": 82,
+    "CH": 481,
+    "SL": 203,
+    "SI": 250,
+    "FC": 2
+   },
+   "rule_mix_new": {
+    "FB": 100,
+    "CH": 436,
+    "SL": 201,
+    "SI": 277,
+    "FC": 4
+   },
+   "rule_not_fb_old": 684,
+   "rule_not_fb_new": 637,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-8 R": {
+   "states": 20463,
+   "hard_calls": 40926,
+   "hard_bad": 0,
+   "call": 70,
+   "draw": 70,
+   "other": 70,
+   "rule": 1201,
+   "rule_call": 70,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 70,
+   "every_call": 45,
+   "every_pitch": 31,
+   "every2_call": 37,
+   "every2_pitch": 25,
+   "rows_check": 20463,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 6,
+     "every2": 5
+    },
+    "0-1": {
+     "n": 2263,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 3
+    },
+    "0-2": {
+     "n": 1090,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 5,
+     "every2": 4
+    },
+    "1-0": {
+     "n": 2368,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 5,
+     "every2": 4
+    },
+    "1-1": {
+     "n": 1951,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 2,
+     "every2": 2
+    },
+    "1-2": {
+     "n": 1575,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 7,
+     "every2": 4
+    },
+    "2-0": {
+     "n": 1006,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 3
+    },
+    "2-1": {
+     "n": 1182,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 4
+    },
+    "2-2": {
+     "n": 1390,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 7
+    },
+    "3-0": {
+     "n": 422,
+     "changed": 36,
+     "pitch": 36,
+     "rule": 422,
+     "rule_changed": 36,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 712,
+     "changed": 30,
+     "pitch": 30,
+     "rule": 712,
+     "rule_changed": 30,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1104,
+     "changed": 4,
+     "pitch": 4,
+     "rule": 67,
+     "rule_changed": 4,
+     "every": 1,
+     "every2": 1
+    }
+   },
+   "rule_mix_old": {
+    "SI": 311,
+    "FB": 106,
+    "CH": 526,
+    "SL": 250,
+    "FC": 8
+   },
+   "rule_mix_new": {
+    "SI": 353,
+    "FB": 125,
+    "CH": 464,
+    "SL": 246,
+    "FC": 13
+   },
+   "rule_not_fb_old": 776,
+   "rule_not_fb_new": 710,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 8-10 R": {
+   "states": 20377,
+   "hard_calls": 40754,
+   "hard_bad": 0,
+   "call": 61,
+   "draw": 61,
+   "other": 61,
+   "rule": 1145,
+   "rule_call": 61,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 61,
+   "every_call": 74,
+   "every_pitch": 60,
+   "every2_call": 53,
+   "every2_pitch": 43,
+   "rows_check": 20377,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 11,
+     "every2": 9
+    },
+    "0-1": {
+     "n": 2293,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 5
+    },
+    "0-2": {
+     "n": 1113,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 3
+    },
+    "1-0": {
+     "n": 2349,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 11,
+     "every2": 10
+    },
+    "1-1": {
+     "n": 1935,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 5
+    },
+    "1-2": {
+     "n": 1545,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 6,
+     "every2": 4
+    },
+    "2-0": {
+     "n": 1002,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 4
+    },
+    "2-1": {
+     "n": 1208,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 7
+    },
+    "2-2": {
+     "n": 1410,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 6,
+     "every2": 3
+    },
+    "3-0": {
+     "n": 400,
+     "changed": 34,
+     "pitch": 34,
+     "rule": 400,
+     "rule_changed": 34,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 691,
+     "changed": 26,
+     "pitch": 26,
+     "rule": 691,
+     "rule_changed": 26,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1031,
+     "changed": 1,
+     "pitch": 1,
+     "rule": 54,
+     "rule_changed": 1,
+     "every": 5,
+     "every2": 3
+    }
+   },
+   "rule_mix_old": {
+    "FB": 105,
+    "CH": 523,
+    "SL": 234,
+    "SI": 274,
+    "FC": 9
+   },
+   "rule_mix_new": {
+    "FB": 122,
+    "CH": 476,
+    "SL": 228,
+    "SI": 308,
+    "FC": 11
+   },
+   "rule_not_fb_old": 757,
+   "rule_not_fb_new": 704,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-2 P": {
+   "states": 20088,
+   "hard_calls": 40176,
+   "hard_bad": 0,
+   "call": 56,
+   "draw": 56,
+   "other": 56,
+   "rule": 1032,
+   "rule_call": 56,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 56,
+   "every_call": 90,
+   "every_pitch": 88,
+   "every2_call": 64,
+   "every2_pitch": 60,
+   "rows_check": 20088,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 20,
+     "every2": 14
+    },
+    "0-1": {
+     "n": 2330,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 4
+    },
+    "0-2": {
+     "n": 1134,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 4
+    },
+    "1-0": {
+     "n": 2314,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 12,
+     "every2": 10
+    },
+    "1-1": {
+     "n": 1854,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 8
+    },
+    "1-2": {
+     "n": 1608,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 4
+    },
+    "2-0": {
+     "n": 932,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 8
+    },
+    "2-1": {
+     "n": 1072,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 2
+    },
+    "2-2": {
+     "n": 1390,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 16,
+     "every2": 8
+    },
+    "3-0": {
+     "n": 396,
+     "changed": 38,
+     "pitch": 38,
+     "rule": 396,
+     "rule_changed": 38,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 636,
+     "changed": 18,
+     "pitch": 18,
+     "rule": 636,
+     "rule_changed": 18,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1022,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 2,
+     "every2": 2
+    }
+   },
+   "rule_mix_old": {
+    "CH": 308,
+    "FB": 272,
+    "SL": 450,
+    "FC": 2
+   },
+   "rule_mix_new": {
+    "CH": 276,
+    "FB": 294,
+    "SL": 452,
+    "FC": 10
+   },
+   "rule_not_fb_old": 758,
+   "rule_not_fb_new": 728,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 2-10 P": {
+   "states": 19944,
+   "hard_calls": 39888,
+   "hard_bad": 0,
+   "call": 58,
+   "draw": 58,
+   "other": 58,
+   "rule": 966,
+   "rule_call": 58,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 58,
+   "every_call": 100,
+   "every_pitch": 82,
+   "every2_call": 70,
+   "every2_pitch": 60,
+   "rows_check": 19944,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 22,
+     "every2": 16
+    },
+    "0-1": {
+     "n": 2334,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 10,
+     "every2": 8
+    },
+    "0-2": {
+     "n": 1152,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 14,
+     "every2": 4
+    },
+    "1-0": {
+     "n": 2300,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 4
+    },
+    "1-1": {
+     "n": 1822,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 12,
+     "every2": 10
+    },
+    "1-2": {
+     "n": 1568,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 16,
+     "every2": 8
+    },
+    "2-0": {
+     "n": 898,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 8
+    },
+    "2-1": {
+     "n": 1078,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 2,
+     "every2": 2
+    },
+    "2-2": {
+     "n": 1426,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 6
+    },
+    "3-0": {
+     "n": 358,
+     "changed": 38,
+     "pitch": 38,
+     "rule": 358,
+     "rule_changed": 38,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 608,
+     "changed": 20,
+     "pitch": 20,
+     "rule": 608,
+     "rule_changed": 20,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1000,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 4
+    }
+   },
+   "rule_mix_old": {
+    "CH": 378,
+    "SL": 362,
+    "FB": 222,
+    "FC": 4
+   },
+   "rule_mix_new": {
+    "FC": 10,
+    "CH": 342,
+    "SL": 356,
+    "FB": 258
+   },
+   "rule_not_fb_old": 740,
+   "rule_not_fb_new": 698,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-2 R": {
+   "states": 20192,
+   "hard_calls": 40384,
+   "hard_bad": 0,
+   "call": 58,
+   "draw": 58,
+   "other": 58,
+   "rule": 1149,
+   "rule_call": 58,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 58,
+   "every_call": 83,
+   "every_pitch": 75,
+   "every2_call": 64,
+   "every2_pitch": 56,
+   "rows_check": 20192,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 20,
+     "every2": 16
+    },
+    "0-1": {
+     "n": 2304,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 10,
+     "every2": 8
+    },
+    "0-2": {
+     "n": 1110,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 6,
+     "every2": 4
+    },
+    "1-0": {
+     "n": 2320,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 13,
+     "every2": 9
+    },
+    "1-1": {
+     "n": 1928,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 9
+    },
+    "1-2": {
+     "n": 1524,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 8,
+     "every2": 3
+    },
+    "2-0": {
+     "n": 982,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 6,
+     "every2": 6
+    },
+    "2-1": {
+     "n": 1146,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 3
+    },
+    "2-2": {
+     "n": 1349,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 4,
+     "every2": 3
+    },
+    "3-0": {
+     "n": 407,
+     "changed": 30,
+     "pitch": 30,
+     "rule": 407,
+     "rule_changed": 30,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 678,
+     "changed": 25,
+     "pitch": 25,
+     "rule": 678,
+     "rule_changed": 25,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1044,
+     "changed": 3,
+     "pitch": 3,
+     "rule": 64,
+     "rule_changed": 3,
+     "every": 4,
+     "every2": 3
+    }
+   },
+   "rule_mix_old": {
+    "FB": 284,
+    "SL": 464,
+    "CH": 393,
+    "FC": 8
+   },
+   "rule_mix_new": {
+    "FB": 324,
+    "SL": 461,
+    "CH": 351,
+    "FC": 13
+   },
+   "rule_not_fb_old": 857,
+   "rule_not_fb_new": 812,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 2-10 R": {
+   "states": 20245,
+   "hard_calls": 40490,
+   "hard_bad": 0,
+   "call": 61,
+   "draw": 61,
+   "other": 61,
+   "rule": 1139,
+   "rule_call": 61,
+   "rule_bad": 0,
+   "out_bad": 0,
+   "pitch": 61,
+   "every_call": 83,
+   "every_pitch": 71,
+   "every2_call": 66,
+   "every2_pitch": 59,
+   "rows_check": 20245,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 16,
+     "every2": 14
+    },
+    "0-1": {
+     "n": 2316,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 7,
+     "every2": 6
+    },
+    "0-2": {
+     "n": 1124,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 3,
+     "every2": 2
+    },
+    "1-0": {
+     "n": 2319,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 12,
+     "every2": 11
+    },
+    "1-1": {
+     "n": 1919,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 7,
+     "every2": 6
+    },
+    "1-2": {
+     "n": 1540,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 6,
+     "every2": 2
+    },
+    "2-0": {
+     "n": 980,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 9,
+     "every2": 9
+    },
+    "2-1": {
+     "n": 1163,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 7,
+     "every2": 7
+    },
+    "2-2": {
+     "n": 1391,
+     "changed": 0,
+     "pitch": 0,
+     "rule": 0,
+     "rule_changed": 0,
+     "every": 13,
+     "every2": 8
+    },
+    "3-0": {
+     "n": 401,
+     "changed": 34,
+     "pitch": 34,
+     "rule": 401,
+     "rule_changed": 34,
+     "every": 0,
+     "every2": 0
+    },
+    "3-1": {
+     "n": 667,
+     "changed": 26,
+     "pitch": 26,
+     "rule": 667,
+     "rule_changed": 26,
+     "every": 0,
+     "every2": 0
+    },
+    "3-2": {
+     "n": 1025,
+     "changed": 1,
+     "pitch": 1,
+     "rule": 71,
+     "rule_changed": 1,
+     "every": 3,
+     "every2": 1
+    }
+   },
+   "rule_mix_old": {
+    "CH": 407,
+    "SL": 466,
+    "FC": 12,
+    "FB": 254
+   },
+   "rule_mix_new": {
+    "CH": 368,
+    "SL": 463,
+    "FB": 293,
+    "FC": 15
+   },
+   "rule_not_fb_old": 873,
+   "rule_not_fb_new": 831,
+   "rule_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  }
+ }
+}
