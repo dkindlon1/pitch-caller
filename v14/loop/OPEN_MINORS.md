@@ -217,3 +217,8 @@
 4. Report "nothing else in the engine changed": explain()'s information-only strike_measure field changes at every count.
 5. "tests 1-95" = 85 tests (52-61 absent).
 6. "Grades everywhere" shares only the grade step; piece 2's blend stays per kind outside the measure (as asked).
+
+## Job 10r (CH0b), reviews 1 and 2 on a96b44bc (both CLEAN)
+1. Every breakage also fails test 13 (bench page) by design; the real proof is the other failing tests.
+2. Test 86 compares exempt states with START10O (job 10n's engine + 2x size), valid because job 10q only touches rule states.
+3. Test 96's mix is one pitch in two chase directions; test 97 shows two pitches.

@@ -98,4 +98,6 @@ v14-engine-frozen-2 only if every condition holds. v14-engine-frozen stays on 04
 |---|---|---|---|---|---|
 | 1 | TODAY | Job 10p: today's results at 2x the measured size, everywhere (ruling 1) | DONE | clean reviews 1 and 2 on 3b6cc271 | cdb85d5d, 6c3bd2cf, 74a5c62b, dd900629, ee5fcafc, report 3b6cc271 |
 | 2 | SCALE | Job 10q: shared grade step and shared average strike rate in the best-strike measure; "grades everywhere" count (ruling 2) | DONE | clean reviews 1 and 2 on 17059c13 | 9ad860c7, 43884116, 216c2b1d, d3c95726, 0c38eda2, report 17059c13 |
-| 3 | CH0b | Job 10r: coach pitch-around / chase spot exempt from the early-chase rule (ruling 3) | BUILD | sent to a fresh builder | - |
+| 3 | CH0b | Job 10r: coach pitch-around / chase spot exempt from the early-chase rule (ruling 3) | DONE | clean reviews 1 and 2 on a96b44bc | c155991b, 48329fdd, 3056f084, 1b5310e7, 004d7462, 216944a0, report a96b44bc |
+
+Round 7 step B ended 2026-12-11: TODAY, SCALE, CH0b DONE; every re-freeze condition holds; engine FROZEN again: tag v14-engine-frozen-2 on the step B end commit. v14-engine-frozen untouched. App hookup not started.

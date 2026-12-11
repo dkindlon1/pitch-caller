@@ -50,6 +50,66 @@ If any condition fails, don't freeze; stop and report.
 - Frozen or not, and why
 Then stop. Don't start the app hookup.
 
+# Round 7 summary, step B (Dec 11, 2026)
+
+**TODAY, SCALE and CH0b are built, each with two clean reviews in a row (no blockers). Every re-freeze condition holds,
+so the engine is frozen again: tag `v14-engine-frozen-2` on the step B end commit (the commit carrying this summary),
+pushed. `v14-engine-frozen` stays on 04bc533a.**
+
+## Frozen engine (second freeze)
+- Engine version: `VERSION` '1.4.0', `CODE_VERSION` 'engine_v14 job10r (contract rev 28)'; `app/engine_v14.js` sha256
+  db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0.
+- Bundle hash (own): 09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d (file sha256 cbe488ab...).
+- Commit: engine code last changed in 48329fdd; tag `v14-engine-frozen-2` on the step B end commit (its id: `git rev-list
+  -n1 v14-engine-frozen-2`, also given in the report to Drew).
+- Bench page sha256 90055aaf...; `app/engine.js` (V1.3) untouched, sha256 6ed771bb....
+
+## Per job
+- **TODAY (job 10p), clean reviews 1 and 2 on 3b6cc271.** Today's results count 2x everywhere (`settings.today_scale` = 2).
+  2 of 8 moves a plain fastball -8.2 points, 25 of 30 +11.8. Calls changed: plain 20,440 of 182,126; real 21,332 of
+  184,161; two-fastball 29,054 of 203,078; 3-0 / 3-1 stream 362 of 4,000; read-through 0 calls (17 rows' draws or lines).
+- **SCALE (job 10q), clean reviews 1 and 2 on 17059c13.** In the best-strike measure a grade and today's record mean the
+  same for every pitch (shared strike rate 0.5778, shared step 0.0756). Equal grades tie exactly; the tie rule decides
+  (at 3-0 the count table picks the curve). Calls changed: plain 622; real 617; two-fastball 628; 3-0 / 3-1 stream 230;
+  read-through 0. "Grades everywhere" (report only): plain 1,032, real 1,098 calls would change.
+- **CH0b (job 10r), clean reviews 1 and 2 on a96b44bc.** Coach pitch-around (first base open) and coach chase spots mix as
+  before CH0. Calls changed only with coach choices: 376 of 9,815 in the coach-choice stream (252 pitch-around, 155 chase
+  spot); 0 in games, streams and read-through.
+
+## Re-freeze conditions (SUMMARY "Drew's rulings, Dec 11, step B")
+1. All three jobs two clean reviews in a row: **holds** (above).
+2. Guard and engine tests fresh on the final commit: **holds** (below; run on the tip, then again on the tagged commit).
+3. Row 13 and L1-046 call the fastball: **holds** (tests 74, 79, 83, 90 ok).
+4. No chase pitch at 3-0 / 3-1 / bases loaded with three balls: **holds** (tests 77, 84; job 10r's measuring: 0 breaks over
+   8,000 + 12,000 stream calls, 1,131,256 game checks, 19,630 coach-stream calls).
+5. Every read-through change traces to a Dec 11 ruling: **holds**. S30 rows 4-7, 19, 20, 31, 32 (ruling 1); CH0 rows 14,
+   27, 34 (ruling 3); TODAY rows 2, 3, 8, 9, 14, 15, 21-24, 26, 27, 30, 39-42 and runner-ups 5, 40, 42 (step B ruling 1);
+   SCALE and CH0b none.
+
+## Decided by the loop (step B) - Flagged items touch calls
+1. **Flagged.** TODAY: the size is a bundle setting (`today_scale` = 2) times the measured `p2_ball`, used in both places
+   piece 2 enters (every pitch's chances and the strike measure).
+2. **Flagged.** SCALE: shared rate = mean strike over all rows (unknown kind included; kinds 1-5 only would give 0.5783);
+   shared step = the existing grade-slope method over every kind's units together (kinds 1-4; alternatives 0.0756 /
+   0.0767, not measured for calls). Only the strike grade; outside the measure the engine keeps each kind's numbers.
+3. **Flagged.** CH0b: pitch-around picked but ignored (first base occupied) is not exempt (the calls are the engine's own);
+   pitch-around plus a zone spot has nothing to exempt.
+
+## For Drew's eyes
+1. With equal grades and no record today, the tie rule's first step (the HS count table) picks the curveball at 3-0.
+2. "Grades everywhere" would change about 0.6% of calls (plain 1,032 / real 1,098), none at 3-0 / 3-1.
+3. Test 96 shows pitch-around mixing one pitch in two directions (fastball up / down); test 97 shows two pitches.
+
+## Guard and engine tests, run fresh by the loop manager on a96b44bc + loop records (app/ as 48329fdd) and again on the tagged commit
+Full output: `v14/loop/freeze2/guard_fresh.txt`, `v14/loop/freeze2/engine_test_fresh.txt`.
+```
+python tests_guard_2026.py      -> 0 failures (exit 0)
+node app/engine_v14_test.js     -> 88 ok, 0 FAIL, ALL TESTS PASSED (exit 0)
+```
+
+## Minors left
+In `v14/loop/OPEN_MINORS.md`: job 10p 7, job 10q 6, job 10r 3.
+
 ## Drew's rulings, Dec 11
 
 Drew's rulings, Dec 11, 2026, after Claude reviewed the blind-set calls. The engine is unfrozen for these three changes only. Don't move or delete the tag v14-engine-frozen; it stays as the record of the first freeze.
