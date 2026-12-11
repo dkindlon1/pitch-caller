@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 27 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 28 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -305,9 +305,16 @@ breaking ball is called there when it is his best strike pitch.
    (step 1; on an exact value tie the first in the fixed order of step 6, as now); every other chase call is left out of
    the close list. Strike calls stay exactly as steps 2 and 3 give them, with the same weights; the best, when it is a
    chase call, keeps weight 1. This is done before step 4, so a chase call left out cannot come back through the setup
-   groups, which then work on the shorter list as written; `draw.close` holds only the calls kept. It applies whatever the
-   coach chose: with pitch-around in force (only chase intents legal) or a coach chase spot, the draw at these counts is
-   the one best chase call. No `why.rules` entry is added (the best call is never left out). At every other count nothing
+   groups, which then work on the shorter list as written; `draw.close` holds only the calls kept. **Revision 28 (Drew,
+   Dec 11, step B, ruling 3): coach choices are exempt.** With pitch-around in force (`coach.pitch_around` with first base
+   open; only chase intents legal) or a coach chase spot, this step does not apply: the close list is built by steps 2 and
+   3 alone, as before revision 25, and chase calls mix by their weights. Pitch-around picked with first base occupied is
+   ignored (4.1), so it is not exempt and the step applies; with pitch-around and a coach zone spot only strike calls are
+   legal, so there is nothing to exempt. Drew's ruling 3 of Dec 11, step B, word for word:
+   > 3. Coach choices are exempt from the early-chase rule. The rule at 0-0, 1-0, 1-1, 2-0 and 2-1 only limits the engine's
+   > own chase calls. When the coach picks pitch-around or a chase spot, chase pitches mix as they did before CH0.
+
+   No `why.rules` entry is added (the best call is never left out). At every other count nothing
    changes (0-1, 0-2, 1-2 and 2-2 by the ruling; 3-0, 3-1 and 3-2 are settled by 4.1 rules 8 and 9 and 4.2a). Drew's
    ruling 3 of Dec 11, word for word:
    > 3. Fewer early chase calls. At 0-0, 1-0, 1-1, 2-0 and 2-1, a chase call enters the draw only when it's the single best
@@ -663,6 +670,11 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 11 (revision 28, Drew, Dec 11, step B: ruling 3):** coach choices are exempt from the early-chase rule (4.2 step
+  3a): with pitch-around in force or a coach chase spot the close list at 0-0, 1-0, 1-1, 2-0 and 2-1 is built as before
+  revision 25, so chase calls mix again. Drew's ruling quoted in 4.2 step 3a. Without a coach choice (and with pitch-around
+  ignored because first base is occupied) the rule holds as in revision 25. Calls change only at those five counts under
+  those two coach choices. The bundle is unchanged.
 - **Dec 11 (revision 27, Drew, Dec 11, step B: ruling 2):** strike grades mean the same for every pitch in the best-strike
   measure (4.2a): the grade's step is `grades.g_ball_shared` and today's blend goes toward `strike_rate_shared` (two new
   bundle numbers, both from HS 2022 + 2023; a bundle without either is refused). Equal grades and equal records today give
