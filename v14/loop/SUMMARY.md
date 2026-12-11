@@ -49,6 +49,56 @@ Job TODAY builds his pick with the same review and measuring rules. Then re-free
 - Anything decided by the loop
 Then stop.
 
+# Round 7 summary, step A (Dec 11, 2026)
+
+**S30 and CH0 are built, each with two clean reviews in a row (no blockers). The guard and all 78 engine tests pass,
+fresh on the tip. L1-046 now calls the fastball. The "today" table is done (report only). Ruling 2 is not built, and the
+engine is not frozen. Tag `v14-engine-frozen` is untouched (04bc533a).** Engine now `engine_v14 job10o (contract rev 25)`,
+sha256 46d60ac9...; bundle sha256 c58e9454... (own hash 505f1228..., `base_pooled` added); `app/engine.js` untouched.
+
+## S30 (job 10n, ruling 1): DONE, clean reviews 1 and 2 on 23a9d0fb
+- **L1-046:** Curveball -> **Fastball, strike, no spot.** New line: "Bases loaded, 3-0: a walk forces in a run. Fastball:
+  the pitch most likely to land for a strike (landing today, 17 of 30 for strikes)." Measure: FB 54.2%, CB 52.8%, CH
+  52.3%. Before, the HS 3-0 table by kind decided it (curve ball rate 40.5% vs fastball 43.8%).
+- **Row 13:** still Fastball, same reason line.
+- **Calls changed** (all at 3-0 / 3-1 or bases loaded with three balls): read-through 4 of 42 (rows 19, 20, 31, 32; rows
+  4-7 only the line); plain games 2,817 of 182,673; real games 3,864 of 185,286; 3-0 / 3-1 stream 1,088 of 4,000;
+  two-fastball games 5,404 of 203,483; bases-loaded stream 1,115 of 6,000.
+- Report `v14/REPORT_job10n.md`, read-through `v14/READTHROUGH_job10n.md`.
+
+## CH0 (job 10o, ruling 3): DONE, clean reviews 1 and 2 on 4c8f9729
+- **Calls changed** (all at 0-0, 1-0, 1-1, 2-0, 2-1): read-through 0 (draws changed in rows 14, 27, 34); plain games 2,248
+  of 182,516; real games 6,725 of 184,981; two-fastball 3,038 of 203,417; 3-0 / 3-1 stream 0.
+- **Chase share at 0-0:** plain 2.1% -> 0.0%, real 6.4% -> 0.0%; at 1-1: 4.8% -> 0.0%, 6.1% -> 0.1%. 0-1, 0-2, 1-2, 2-2
+  unchanged.
+- Report `v14/REPORT_job10o.md`, read-through `v14/READTHROUGH_job10o.md`.
+
+## Ruling 2 table (report T2, report only; not reviewed)
+`v14/REPORT_today_sizes.md`. Measured / 2x / one-for-one: 25 of 30 moves a fastball +5.7 / +11.8 / +15.9 points; calls
+changed in all games 2x 11.2% (plain) / 11.6% (real), one-for-one 16.1% / 16.8%, at every count. Loop's own recommendation:
+2x, if Drew wants today to count more.
+
+## For Drew's eyes
+1. Kind-specific numbers still order equal pitches (S30 review 2): grade slope by kind and today blended toward each kind's
+   average. FB 5 / CB 5 -> fastball, FB 6 / CB 6 -> curve; same record today -> curve. One common value would change the
+   pick in 689 / 8,845 (plain) and 770 / 10,447 (real) rule states.
+2. CH0 reading E3 (filter before the setup groups) moves a strike call in or out of the drawn pool in about 90 of 2,182
+   cut states (CH0 review 2).
+3. CH0: the builder's new test 86 failed once mid-build because the test was written wrong (pitch-around plus a zone
+   spot); the test was corrected before commit, no engine change. The loop counted it as test writing, not a failed job
+   check (rule A); Drew may see it otherwise.
+4. The blind set (`v14/blind/`) runs the first frozen engine; after step B it would need a rebuild to test the new one.
+
+## Guard and engine tests, run fresh by the loop manager on e10b7cce (app/ as e222933e)
+Full output: `v14/loop/round7/guard_fresh.txt`, `v14/loop/round7/engine_test_fresh.txt`.
+```
+python tests_guard_2026.py      -> 0 failures (exit 0)
+node app/engine_v14_test.js     -> 78 ok, 0 FAIL, ALL TESTS PASSED (exit 0)
+```
+
+## Minors left
+In `v14/loop/OPEN_MINORS.md`: job 10n 7, job 10o 6.
+
 ## Drew's answers on the blind set, Dec 10, 2026 (word for word)
 
 1. V1.3's logged pitches: option (b). Still log every earlier pitch, but keep them out of V1.3's three spot-based reads ("is it landing", the umpire read and spot usage), the same way the app treats chase pitches.

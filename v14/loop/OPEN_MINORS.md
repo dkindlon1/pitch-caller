@@ -192,3 +192,11 @@
 5. Test gap: no test situation carries pitcher history, so a measure that wrongly used the history pull would pass (review 2's history_in_measure; the engine itself is right).
 6. Wording: the report's top quote is a paraphrase of ruling 1; the contract (SPEC:276) has it word for word.
 7. For Drew (in the round 7 report, not a code item): kind-specific g_ball and strike_rate (readings D2/D3) decide equal grades and equal records by kind; 7-8% of rule states would change with one common value.
+
+## Job 10o (CH0), reviews 1 and 2 on 4c8f9729 (both CLEAN)
+1. Test 19/20 char counts in checks.txt and the report (13,034 / 7,273) depend on the extraction; review 1 got 12,424 / 7,095; text equal either way.
+2. Test 86's first version failed mid-build (the test's own assertion, pitch-around plus zone spot); corrected before commit, no engine change (in the round 7 summary for Drew).
+3. Contract change log says "the reason line's words are unchanged"; the sentence forms are, but lines name only the shorter pool (rows 14, 27).
+4. E3 (filter before the groups) moves strike calls in or out of the drawn pool in a few states (review 2's counts); flagged in the report but not counted there (in the round 7 summary for Drew).
+5. Some breakages are caught partly through engine crashes (empty pool); each is also caught by a real check.
+6. breakages.txt labels the unbroken engine "NOT CAUGHT" (meaning it passed).

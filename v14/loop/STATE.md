@@ -84,5 +84,7 @@ ruling 2; then stop and report to Drew. Step B (job TODAY, re-freeze as v14-engi
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
 | 1 | S30 | Job 10n: best strike pitch at 3-0 / 3-1 on the pooled count table + grade + today; same measure for bases-loaded three balls (ruling 1) | DONE | clean reviews 1 and 2 on 23a9d0fb | 12a5e7ba, fb5e1bd0, 6eac2962, report 23a9d0fb |
-| 2 | CH0 | Job 10o: at 0-0, 1-0, 1-1, 2-0, 2-1 a chase call enters the draw only as the outright best (ruling 3) | REVIEW | reviews 1 and 2 started on 4c8f9729 | 32910b9f, e222933e, 2713e228, db4d201e, report 4c8f9729 |
-| 3 | T2 | Report only: today's results under three sizes (ruling 2); no engine change | BUILD | sent to a fresh builder (parallel with CH0's reviews; re-run if CH0 changes) | - |
+| 2 | CH0 | Job 10o: at 0-0, 1-0, 1-1, 2-0, 2-1 a chase call enters the draw only as the outright best (ruling 3) | DONE | clean reviews 1 and 2 on 4c8f9729 | 32910b9f, e222933e, 2713e228, db4d201e, report 4c8f9729 |
+| 3 | T2 | Report only: today's results under three sizes (ruling 2); no engine change | DONE (report only, not reviewed) | v14/REPORT_today_sizes.md | 51c653b5, e10b7cce |
+
+Round 7 step A ended 2026-12-11: S30 and CH0 DONE, T2 reported; guard and tests fresh on the tip. Stopped for Drew's pick of the size (step B). Not frozen; v14-engine-frozen untouched.
