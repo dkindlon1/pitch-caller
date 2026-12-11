@@ -1,0 +1,248 @@
+{
+ "run": {
+  "START": "c45c6290ac456930028f0774de404d7b65d8f9c646cf12cda89c14d8b3585f95",
+  "NEW": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "bundle": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+  "bundle_hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+  "engines_js": "81e15f23cab1ecaf243a6a387d6af351bab0b0f21862d7e0cd55f1504adcd841",
+  "commit": "2713e2281284b33e015d92ebd688144cbca83141"
+ },
+ "engines": {
+  "START": "engine_v14 job10n (contract rev 24)",
+  "NEW": "engine_v14 job10o (contract rev 25)"
+ },
+ "generator_seed": 20261212,
+ "per_count": 2000,
+ "situations_drawn": 27828,
+ "game_over_skipped": 3799,
+ "kept_beyond_2000_dropped": 208,
+ "hard_rule_calls_checked": 19630,
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true
+ },
+ "failures": [],
+ "by_count": {
+  "0-0": {
+   "n": 2000,
+   "errors": 0,
+   "all": {
+    "n": 2000,
+    "changed": 218,
+    "chase_old": 430,
+    "chase_new": 339,
+    "unmixed": 301,
+    "left": 567
+   },
+   "pa": {
+    "n": 177,
+    "changed": 69,
+    "chase_old": 161,
+    "chase_new": 161,
+    "unmixed": 110,
+    "left": 124
+   },
+   "chase_spot": {
+    "n": 198,
+    "changed": 46,
+    "chase_old": 198,
+    "chase_new": 198,
+    "unmixed": 71,
+    "left": 105
+   },
+   "either": {
+    "n": 353,
+    "changed": 112,
+    "chase_old": 337,
+    "chase_new": 337,
+    "unmixed": 173,
+    "left": 216
+   },
+   "neither": {
+    "n": 1647,
+    "changed": 106,
+    "chase_old": 93,
+    "chase_new": 2,
+    "unmixed": 128,
+    "left": 351
+   }
+  },
+  "1-0": {
+   "n": 2000,
+   "errors": 0,
+   "all": {
+    "n": 2000,
+    "changed": 113,
+    "chase_old": 359,
+    "chase_new": 329,
+    "unmixed": 216,
+    "left": 379
+   },
+   "pa": {
+    "n": 169,
+    "changed": 47,
+    "chase_old": 151,
+    "chase_new": 151,
+    "unmixed": 92,
+    "left": 109
+   },
+   "chase_spot": {
+    "n": 191,
+    "changed": 35,
+    "chase_old": 191,
+    "chase_new": 191,
+    "unmixed": 60,
+    "left": 88
+   },
+   "either": {
+    "n": 344,
+    "changed": 77,
+    "chase_old": 326,
+    "chase_new": 326,
+    "unmixed": 144,
+    "left": 186
+   },
+   "neither": {
+    "n": 1656,
+    "changed": 36,
+    "chase_old": 33,
+    "chase_new": 3,
+    "unmixed": 72,
+    "left": 193
+   }
+  },
+  "1-1": {
+   "n": 2000,
+   "errors": 0,
+   "all": {
+    "n": 2000,
+    "changed": 192,
+    "chase_old": 457,
+    "chase_new": 372,
+    "unmixed": 322,
+    "left": 570
+   },
+   "pa": {
+    "n": 200,
+    "changed": 65,
+    "chase_old": 179,
+    "chase_new": 179,
+    "unmixed": 99,
+    "left": 117
+   },
+   "chase_spot": {
+    "n": 221,
+    "changed": 48,
+    "chase_old": 221,
+    "chase_new": 221,
+    "unmixed": 71,
+    "left": 99
+   },
+   "either": {
+    "n": 386,
+    "changed": 101,
+    "chase_old": 365,
+    "chase_new": 365,
+    "unmixed": 152,
+    "left": 193
+   },
+   "neither": {
+    "n": 1614,
+    "changed": 91,
+    "chase_old": 92,
+    "chase_new": 7,
+    "unmixed": 170,
+    "left": 377
+   }
+  },
+  "2-0": {
+   "n": 2000,
+   "errors": 185,
+   "all": {
+    "n": 1815,
+    "changed": 35,
+    "chase_old": 146,
+    "chase_new": 146,
+    "unmixed": 79,
+    "left": 90
+   },
+   "pa": {
+    "n": 174,
+    "changed": 35,
+    "chase_old": 146,
+    "chase_new": 146,
+    "unmixed": 79,
+    "left": 90
+   },
+   "chase_spot": {
+    "n": 20,
+    "changed": 6,
+    "chase_old": 20,
+    "chase_new": 20,
+    "unmixed": 6,
+    "left": 8
+   },
+   "either": {
+    "n": 174,
+    "changed": 35,
+    "chase_old": 146,
+    "chase_new": 146,
+    "unmixed": 79,
+    "left": 90
+   },
+   "neither": {
+    "n": 1641,
+    "changed": 0,
+    "chase_old": 0,
+    "chase_new": 0,
+    "unmixed": 0,
+    "left": 0
+   }
+  },
+  "2-1": {
+   "n": 2000,
+   "errors": 0,
+   "all": {
+    "n": 2000,
+    "changed": 79,
+    "chase_old": 347,
+    "chase_new": 335,
+    "unmixed": 162,
+    "left": 269
+   },
+   "pa": {
+    "n": 172,
+    "changed": 36,
+    "chase_old": 151,
+    "chase_new": 151,
+    "unmixed": 81,
+    "left": 91
+   },
+   "chase_spot": {
+    "n": 199,
+    "changed": 34,
+    "chase_old": 199,
+    "chase_new": 199,
+    "unmixed": 51,
+    "left": 71
+   },
+   "either": {
+    "n": 355,
+    "changed": 65,
+    "chase_old": 334,
+    "chase_new": 334,
+    "unmixed": 126,
+    "left": 154
+   },
+   "neither": {
+    "n": 1645,
+    "changed": 14,
+    "chase_old": 13,
+    "chase_new": 1,
+    "unmixed": 36,
+    "left": 115
+   }
+  }
+ }
+}

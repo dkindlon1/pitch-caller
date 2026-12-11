@@ -1,0 +1,1886 @@
+{
+ "run": {
+  "START": "c45c6290ac456930028f0774de404d7b65d8f9c646cf12cda89c14d8b3585f95",
+  "NEW": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "bundle": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+  "bundle_hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+  "engines_js": "81e15f23cab1ecaf243a6a387d6af351bab0b0f21862d7e0cd55f1504adcd841",
+  "commit": "2713e2281284b33e015d92ebd688144cbca83141"
+ },
+ "checks": {
+  "every_change_at_the_five_counts": true,
+  "pool_is_start_minus_non_best_chase": true,
+  "hard_rules": true,
+  "headers_match_rows": true,
+  "serial_equals_parallel": true
+ },
+ "counter_mismatches": [],
+ "serial": {
+  "files": 17,
+  "equal": 17,
+  "differ": []
+ },
+ "worlds": {
+  "P": {
+   "states": 182516,
+   "hard_calls": 365032,
+   "hard_bad": 0,
+   "call": 2248,
+   "draw": 12712,
+   "other": 12712,
+   "early": 105793,
+   "early_call": 2248,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 12712,
+   "chase_old": 30536,
+   "chase_new": 28654,
+   "mixed_old": 54616,
+   "mixed_new": 48267,
+   "unmixed": 6349,
+   "rows_check": 182516,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 1383,
+     "chase_old": 1038,
+     "chase_new": 0,
+     "mixed_old": 15704,
+     "mixed_new": 12032,
+     "unmixed": 3672,
+     "left": 9192
+    },
+    "0-1": {
+     "n": 20914,
+     "changed": 0,
+     "chase_old": 2848,
+     "chase_new": 2848,
+     "mixed_old": 9756,
+     "mixed_new": 9756,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 10228,
+     "changed": 0,
+     "chase_old": 9844,
+     "chase_new": 9844,
+     "mixed_old": 3656,
+     "mixed_new": 3656,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 21261,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 1844,
+     "mixed_new": 1843,
+     "unmixed": 1,
+     "left": 1
+    },
+    "1-1": {
+     "n": 17493,
+     "changed": 865,
+     "chase_old": 844,
+     "chase_new": 0,
+     "mixed_old": 4510,
+     "mixed_new": 1834,
+     "unmixed": 2676,
+     "left": 3519
+    },
+    "1-2": {
+     "n": 14700,
+     "changed": 0,
+     "chase_old": 11569,
+     "chase_new": 11569,
+     "mixed_old": 8954,
+     "mixed_new": 8954,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 8179,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 807,
+     "mixed_new": 807,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 10260,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 1429,
+     "mixed_new": 1429,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-2": {
+     "n": 12763,
+     "changed": 0,
+     "chase_old": 3881,
+     "chase_new": 3881,
+     "mixed_old": 5828,
+     "mixed_new": 5828,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 3215,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 5587,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 9316,
+     "changed": 0,
+     "chase_old": 512,
+     "chase_new": 512,
+     "mixed_old": 2128,
+     "mixed_new": 2128,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "R": {
+   "states": 184981,
+   "hard_calls": 369962,
+   "hard_bad": 0,
+   "call": 6725,
+   "draw": 24553,
+   "other": 24553,
+   "early": 108700,
+   "early_call": 6725,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 24553,
+   "chase_old": 30551,
+   "chase_new": 25832,
+   "mixed_old": 72992,
+   "mixed_new": 61551,
+   "unmixed": 11442,
+   "rows_check": 184981,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 4732,
+     "chase_old": 3105,
+     "chase_new": 1,
+     "mixed_old": 21884,
+     "mixed_new": 15385,
+     "unmixed": 6499,
+     "left": 14347
+    },
+    "0-1": {
+     "n": 20511,
+     "changed": 0,
+     "chase_old": 2969,
+     "chase_new": 2969,
+     "mixed_old": 10296,
+     "mixed_new": 10296,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 9842,
+     "changed": 0,
+     "chase_old": 8188,
+     "chase_new": 8188,
+     "mixed_old": 5663,
+     "mixed_new": 5663,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 21733,
+     "changed": 688,
+     "chase_old": 422,
+     "chase_new": 22,
+     "mixed_old": 5221,
+     "mixed_new": 3645,
+     "unmixed": 1576,
+     "left": 3373
+    },
+    "1-1": {
+     "n": 18156,
+     "changed": 1186,
+     "chase_old": 1114,
+     "chase_new": 10,
+     "mixed_old": 6473,
+     "mixed_new": 3392,
+     "unmixed": 3082,
+     "left": 5563
+    },
+    "1-2": {
+     "n": 13969,
+     "changed": 0,
+     "chase_old": 9582,
+     "chase_new": 9582,
+     "mixed_old": 9357,
+     "mixed_new": 9357,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 9062,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 1676,
+     "mixed_new": 1676,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 11149,
+     "changed": 119,
+     "chase_old": 111,
+     "chase_new": 0,
+     "mixed_old": 2756,
+     "mixed_new": 2471,
+     "unmixed": 285,
+     "left": 1270
+    },
+    "2-2": {
+     "n": 12670,
+     "changed": 0,
+     "chase_old": 4478,
+     "chase_new": 4478,
+     "mixed_old": 7130,
+     "mixed_new": 7130,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 3593,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 6220,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 9476,
+     "changed": 0,
+     "chase_old": 582,
+     "chase_new": 582,
+     "mixed_old": 2536,
+     "mixed_new": 2536,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "TF": {
+   "states": 203417,
+   "hard_calls": 406834,
+   "hard_bad": 0,
+   "call": 3038,
+   "draw": 10805,
+   "other": 10805,
+   "early": 119768,
+   "early_call": 3038,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 10805,
+   "chase_old": 26446,
+   "chase_new": 24293,
+   "mixed_old": 109362,
+   "mixed_new": 106149,
+   "unmixed": 3213,
+   "rows_check": 203417,
+   "by_count": {
+    "0-0": {
+     "n": 54000,
+     "changed": 2402,
+     "chase_old": 1642,
+     "chase_new": 0,
+     "mixed_old": 35619,
+     "mixed_new": 33325,
+     "unmixed": 2294,
+     "left": 6748
+    },
+    "0-1": {
+     "n": 22187,
+     "changed": 0,
+     "chase_old": 1502,
+     "chase_new": 1502,
+     "mixed_old": 12508,
+     "mixed_new": 12508,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 10292,
+     "changed": 0,
+     "chase_old": 9147,
+     "chase_new": 9147,
+     "mixed_old": 4846,
+     "mixed_new": 4846,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 24428,
+     "changed": 194,
+     "chase_old": 132,
+     "chase_new": 8,
+     "mixed_old": 12413,
+     "mixed_new": 12161,
+     "unmixed": 252,
+     "left": 1324
+    },
+    "1-1": {
+     "n": 19454,
+     "changed": 419,
+     "chase_old": 366,
+     "chase_new": 2,
+     "mixed_old": 10044,
+     "mixed_new": 9411,
+     "unmixed": 633,
+     "left": 2299
+    },
+    "1-2": {
+     "n": 15301,
+     "changed": 0,
+     "chase_old": 10456,
+     "chase_new": 10456,
+     "mixed_old": 11032,
+     "mixed_new": 11032,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 9942,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 5372,
+     "mixed_new": 5372,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 11944,
+     "changed": 23,
+     "chase_old": 23,
+     "chase_new": 0,
+     "mixed_old": 5947,
+     "mixed_new": 5913,
+     "unmixed": 34,
+     "left": 434
+    },
+    "2-2": {
+     "n": 14255,
+     "changed": 0,
+     "chase_old": 3120,
+     "chase_new": 3120,
+     "mixed_old": 8736,
+     "mixed_new": 8736,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 3976,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 6743,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 10895,
+     "changed": 0,
+     "chase_old": 58,
+     "chase_new": 58,
+     "mixed_old": 2845,
+     "mixed_new": 2845,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  }
+ },
+ "two_fastball_split": {
+  "alone 10 P": {
+   "states": 20222,
+   "hard_calls": 40444,
+   "hard_bad": 0,
+   "call": 2,
+   "draw": 100,
+   "other": 100,
+   "early": 11792,
+   "early_call": 2,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 100,
+   "chase_old": 2668,
+   "chase_new": 2666,
+   "mixed_old": 13340,
+   "mixed_new": 13302,
+   "unmixed": 38,
+   "rows_check": 20222,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 4482,
+     "mixed_new": 4452,
+     "unmixed": 30,
+     "left": 58
+    },
+    "0-1": {
+     "n": 2260,
+     "changed": 0,
+     "chase_old": 78,
+     "chase_new": 78,
+     "mixed_old": 1558,
+     "mixed_new": 1558,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1078,
+     "changed": 0,
+     "chase_old": 1066,
+     "chase_new": 1066,
+     "mixed_old": 274,
+     "mixed_new": 274,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2420,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 1824,
+     "mixed_new": 1824,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-1": {
+     "n": 1918,
+     "changed": 2,
+     "chase_old": 2,
+     "chase_new": 0,
+     "mixed_old": 1336,
+     "mixed_new": 1328,
+     "unmixed": 8,
+     "left": 42
+    },
+    "1-2": {
+     "n": 1602,
+     "changed": 0,
+     "chase_old": 1250,
+     "chase_new": 1250,
+     "mixed_old": 1040,
+     "mixed_new": 1040,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 930,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 746,
+     "mixed_new": 746,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1124,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 758,
+     "mixed_new": 758,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-2": {
+     "n": 1412,
+     "changed": 0,
+     "chase_old": 272,
+     "chase_new": 272,
+     "mixed_old": 902,
+     "mixed_new": 902,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 366,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 630,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1082,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 420,
+     "mixed_new": 420,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "alone 10 R": {
+   "states": 20614,
+   "hard_calls": 41228,
+   "hard_bad": 0,
+   "call": 572,
+   "draw": 2042,
+   "other": 2042,
+   "early": 12176,
+   "early_call": 572,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 2042,
+   "chase_old": 2964,
+   "chase_new": 2525,
+   "mixed_old": 13921,
+   "mixed_new": 13555,
+   "unmixed": 366,
+   "rows_check": 20614,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 442,
+     "chase_old": 333,
+     "chase_new": 0,
+     "mixed_old": 4495,
+     "mixed_new": 4237,
+     "unmixed": 258,
+     "left": 1258
+    },
+    "0-1": {
+     "n": 2208,
+     "changed": 0,
+     "chase_old": 206,
+     "chase_new": 206,
+     "mixed_old": 1466,
+     "mixed_new": 1466,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1020,
+     "changed": 0,
+     "chase_old": 841,
+     "chase_new": 841,
+     "mixed_old": 592,
+     "mixed_new": 592,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2485,
+     "changed": 33,
+     "chase_old": 27,
+     "chase_new": 1,
+     "mixed_old": 1843,
+     "mixed_new": 1822,
+     "unmixed": 21,
+     "left": 270
+    },
+    "1-1": {
+     "n": 2012,
+     "changed": 94,
+     "chase_old": 77,
+     "chase_new": 0,
+     "mixed_old": 1366,
+     "mixed_new": 1287,
+     "unmixed": 79,
+     "left": 420
+    },
+    "1-2": {
+     "n": 1553,
+     "changed": 0,
+     "chase_old": 1041,
+     "chase_new": 1041,
+     "mixed_old": 1167,
+     "mixed_new": 1167,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 1033,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 760,
+     "mixed_new": 760,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1246,
+     "changed": 3,
+     "chase_old": 3,
+     "chase_new": 0,
+     "mixed_old": 839,
+     "mixed_new": 831,
+     "unmixed": 8,
+     "left": 94
+    },
+    "2-2": {
+     "n": 1468,
+     "changed": 0,
+     "chase_old": 424,
+     "chase_new": 424,
+     "mixed_old": 1016,
+     "mixed_new": 1016,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 408,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 693,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1088,
+     "changed": 0,
+     "chase_old": 12,
+     "chase_new": 12,
+     "mixed_old": 377,
+     "mixed_new": 377,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-8 P": {
+   "states": 20336,
+   "hard_calls": 40672,
+   "hard_bad": 0,
+   "call": 1,
+   "draw": 70,
+   "other": 70,
+   "early": 11876,
+   "early_call": 1,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 70,
+   "chase_old": 2208,
+   "chase_new": 2207,
+   "mixed_old": 10720,
+   "mixed_new": 10694,
+   "unmixed": 26,
+   "rows_check": 20336,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 1,
+     "chase_old": 1,
+     "chase_new": 0,
+     "mixed_old": 3761,
+     "mixed_new": 3737,
+     "unmixed": 24,
+     "left": 44
+    },
+    "0-1": {
+     "n": 2233,
+     "changed": 0,
+     "chase_old": 97,
+     "chase_new": 97,
+     "mixed_old": 1313,
+     "mixed_new": 1313,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1044,
+     "changed": 0,
+     "chase_old": 943,
+     "chase_new": 943,
+     "mixed_old": 484,
+     "mixed_new": 484,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2429,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 1146,
+     "mixed_new": 1146,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-1": {
+     "n": 1912,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 833,
+     "mixed_new": 831,
+     "unmixed": 2,
+     "left": 26
+    },
+    "1-2": {
+     "n": 1551,
+     "changed": 0,
+     "chase_old": 998,
+     "chase_new": 998,
+     "mixed_old": 1135,
+     "mixed_new": 1135,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 974,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 516,
+     "mixed_new": 516,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1161,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 535,
+     "mixed_new": 535,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-2": {
+     "n": 1468,
+     "changed": 0,
+     "chase_old": 169,
+     "chase_new": 169,
+     "mixed_old": 747,
+     "mixed_new": 747,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 390,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 648,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1126,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 250,
+     "mixed_new": 250,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 8-10 P": {
+   "states": 20286,
+   "hard_calls": 40572,
+   "hard_bad": 0,
+   "call": 2,
+   "draw": 29,
+   "other": 29,
+   "early": 11924,
+   "early_call": 2,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 29,
+   "chase_old": 2278,
+   "chase_new": 2278,
+   "mixed_old": 10063,
+   "mixed_new": 10045,
+   "unmixed": 18,
+   "rows_check": 20286,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 1,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 2843,
+     "mixed_new": 2828,
+     "unmixed": 15,
+     "left": 20
+    },
+    "0-1": {
+     "n": 2233,
+     "changed": 0,
+     "chase_old": 99,
+     "chase_new": 99,
+     "mixed_old": 1315,
+     "mixed_new": 1315,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1019,
+     "changed": 0,
+     "chase_old": 959,
+     "chase_new": 959,
+     "mixed_old": 502,
+     "mixed_new": 502,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2433,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 1089,
+     "mixed_new": 1089,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-1": {
+     "n": 1939,
+     "changed": 1,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 907,
+     "mixed_new": 904,
+     "unmixed": 3,
+     "left": 9
+    },
+    "1-2": {
+     "n": 1538,
+     "changed": 0,
+     "chase_old": 1024,
+     "chase_new": 1024,
+     "mixed_old": 1188,
+     "mixed_new": 1188,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 969,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 544,
+     "mixed_new": 544,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1183,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 605,
+     "mixed_new": 605,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-2": {
+     "n": 1432,
+     "changed": 0,
+     "chase_old": 196,
+     "chase_new": 196,
+     "mixed_old": 809,
+     "mixed_new": 809,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 389,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 660,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1091,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 261,
+     "mixed_new": 261,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-8 R": {
+   "states": 20759,
+   "hard_calls": 41518,
+   "hard_bad": 0,
+   "call": 583,
+   "draw": 2149,
+   "other": 2149,
+   "early": 12222,
+   "early_call": 583,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 2149,
+   "chase_old": 2596,
+   "chase_new": 2143,
+   "mixed_old": 12179,
+   "mixed_new": 11642,
+   "unmixed": 537,
+   "rows_check": 20759,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 463,
+     "chase_old": 351,
+     "chase_new": 0,
+     "mixed_old": 4263,
+     "mixed_new": 3895,
+     "unmixed": 368,
+     "left": 1373
+    },
+    "0-1": {
+     "n": 2166,
+     "changed": 0,
+     "chase_old": 215,
+     "chase_new": 215,
+     "mixed_old": 1252,
+     "mixed_new": 1252,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1020,
+     "changed": 0,
+     "chase_old": 790,
+     "chase_new": 790,
+     "mixed_old": 672,
+     "mixed_new": 672,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2495,
+     "changed": 37,
+     "chase_old": 29,
+     "chase_new": 2,
+     "mixed_old": 1344,
+     "mixed_new": 1298,
+     "unmixed": 46,
+     "left": 261
+    },
+    "1-1": {
+     "n": 1984,
+     "changed": 77,
+     "chase_old": 70,
+     "chase_new": 1,
+     "mixed_old": 1065,
+     "mixed_new": 945,
+     "unmixed": 120,
+     "left": 434
+    },
+    "1-2": {
+     "n": 1543,
+     "changed": 0,
+     "chase_old": 849,
+     "chase_new": 849,
+     "mixed_old": 1196,
+     "mixed_new": 1196,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 1066,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 619,
+     "mixed_new": 619,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1277,
+     "changed": 6,
+     "chase_old": 6,
+     "chase_new": 0,
+     "mixed_old": 673,
+     "mixed_new": 670,
+     "unmixed": 3,
+     "left": 81
+    },
+    "2-2": {
+     "n": 1493,
+     "changed": 0,
+     "chase_old": 279,
+     "chase_new": 279,
+     "mixed_old": 868,
+     "mixed_new": 868,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 429,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 733,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1153,
+     "changed": 0,
+     "chase_old": 7,
+     "chase_new": 7,
+     "mixed_old": 227,
+     "mixed_new": 227,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 8-10 R": {
+   "states": 20489,
+   "hard_calls": 40978,
+   "hard_bad": 0,
+   "call": 636,
+   "draw": 2139,
+   "other": 2139,
+   "early": 12202,
+   "early_call": 636,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 2139,
+   "chase_old": 2612,
+   "chase_new": 2191,
+   "mixed_old": 11170,
+   "mixed_new": 10370,
+   "unmixed": 800,
+   "rows_check": 20489,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 511,
+     "chase_old": 318,
+     "chase_new": 0,
+     "mixed_old": 3421,
+     "mixed_new": 2816,
+     "unmixed": 605,
+     "left": 1370
+    },
+    "0-1": {
+     "n": 2172,
+     "changed": 0,
+     "chase_old": 243,
+     "chase_new": 243,
+     "mixed_old": 1240,
+     "mixed_new": 1240,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 993,
+     "changed": 0,
+     "chase_old": 795,
+     "chase_new": 795,
+     "mixed_old": 675,
+     "mixed_new": 675,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2484,
+     "changed": 37,
+     "chase_old": 27,
+     "chase_new": 3,
+     "mixed_old": 1201,
+     "mixed_new": 1153,
+     "unmixed": 48,
+     "left": 260
+    },
+    "1-1": {
+     "n": 1990,
+     "changed": 82,
+     "chase_old": 74,
+     "chase_new": 1,
+     "mixed_old": 1100,
+     "mixed_new": 960,
+     "unmixed": 140,
+     "left": 423
+    },
+    "1-2": {
+     "n": 1486,
+     "changed": 0,
+     "chase_old": 848,
+     "chase_new": 848,
+     "mixed_old": 1174,
+     "mixed_new": 1174,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 1056,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 609,
+     "mixed_new": 609,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1272,
+     "changed": 6,
+     "chase_old": 6,
+     "chase_new": 0,
+     "mixed_old": 635,
+     "mixed_new": 628,
+     "unmixed": 7,
+     "left": 86
+    },
+    "2-2": {
+     "n": 1422,
+     "changed": 0,
+     "chase_old": 292,
+     "chase_new": 292,
+     "mixed_old": 877,
+     "mixed_new": 877,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 422,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 720,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1072,
+     "changed": 0,
+     "chase_old": 9,
+     "chase_new": 9,
+     "mixed_old": 238,
+     "mixed_new": 238,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-2 P": {
+   "states": 19948,
+   "hard_calls": 39896,
+   "hard_bad": 0,
+   "call": 4,
+   "draw": 94,
+   "other": 94,
+   "early": 11752,
+   "early_call": 4,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 94,
+   "chase_old": 2654,
+   "chase_new": 2650,
+   "mixed_old": 9072,
+   "mixed_new": 9036,
+   "unmixed": 36,
+   "rows_check": 19948,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 3226,
+     "mixed_new": 3202,
+     "unmixed": 24,
+     "left": 40
+    },
+    "0-1": {
+     "n": 2242,
+     "changed": 0,
+     "chase_old": 96,
+     "chase_new": 96,
+     "mixed_old": 1110,
+     "mixed_new": 1110,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1024,
+     "changed": 0,
+     "chase_old": 1012,
+     "chase_new": 1012,
+     "mixed_old": 206,
+     "mixed_new": 206,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2398,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 936,
+     "mixed_new": 936,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-1": {
+     "n": 1894,
+     "changed": 4,
+     "chase_old": 4,
+     "chase_new": 0,
+     "mixed_old": 722,
+     "mixed_new": 710,
+     "unmixed": 12,
+     "left": 54
+    },
+    "1-2": {
+     "n": 1514,
+     "changed": 0,
+     "chase_old": 1208,
+     "chase_new": 1208,
+     "mixed_old": 984,
+     "mixed_new": 984,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 944,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 364,
+     "mixed_new": 364,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1116,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 426,
+     "mixed_new": 426,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-2": {
+     "n": 1360,
+     "changed": 0,
+     "chase_old": 334,
+     "chase_new": 334,
+     "mixed_old": 842,
+     "mixed_new": 842,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 382,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 632,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1042,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 256,
+     "mixed_new": 256,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 2-10 P": {
+   "states": 20048,
+   "hard_calls": 40096,
+   "hard_bad": 0,
+   "call": 0,
+   "draw": 64,
+   "other": 64,
+   "early": 11700,
+   "early_call": 0,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 64,
+   "chase_old": 2606,
+   "chase_new": 2606,
+   "mixed_old": 7950,
+   "mixed_new": 7910,
+   "unmixed": 40,
+   "rows_check": 20048,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 2360,
+     "mixed_new": 2328,
+     "unmixed": 32,
+     "left": 42
+    },
+    "0-1": {
+     "n": 2256,
+     "changed": 0,
+     "chase_old": 56,
+     "chase_new": 56,
+     "mixed_old": 870,
+     "mixed_new": 870,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1066,
+     "changed": 0,
+     "chase_old": 1052,
+     "chase_new": 1052,
+     "mixed_old": 260,
+     "mixed_new": 260,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2392,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 864,
+     "mixed_new": 864,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-1": {
+     "n": 1858,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 778,
+     "mixed_new": 770,
+     "unmixed": 8,
+     "left": 22
+    },
+    "1-2": {
+     "n": 1540,
+     "changed": 0,
+     "chase_old": 1208,
+     "chase_new": 1208,
+     "mixed_old": 958,
+     "mixed_new": 958,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 924,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 366,
+     "mixed_new": 366,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1126,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 428,
+     "mixed_new": 428,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-2": {
+     "n": 1424,
+     "changed": 0,
+     "chase_old": 290,
+     "chase_new": 290,
+     "mixed_old": 820,
+     "mixed_new": 820,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 364,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 626,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1072,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 246,
+     "mixed_new": 246,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-2 R": {
+   "states": 20413,
+   "hard_calls": 40826,
+   "hard_bad": 0,
+   "call": 567,
+   "draw": 2063,
+   "other": 2063,
+   "early": 12089,
+   "early_call": 567,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 2063,
+   "chase_old": 2947,
+   "chase_new": 2534,
+   "mixed_old": 11139,
+   "mixed_new": 10572,
+   "unmixed": 567,
+   "rows_check": 20413,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 435,
+     "chase_old": 308,
+     "chase_new": 0,
+     "mixed_old": 3811,
+     "mixed_new": 3437,
+     "unmixed": 374,
+     "left": 1268
+    },
+    "0-1": {
+     "n": 2208,
+     "changed": 0,
+     "chase_old": 213,
+     "chase_new": 213,
+     "mixed_old": 1261,
+     "mixed_new": 1261,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1014,
+     "changed": 0,
+     "chase_old": 840,
+     "chase_new": 840,
+     "mixed_old": 578,
+     "mixed_new": 578,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2457,
+     "changed": 42,
+     "chase_old": 24,
+     "chase_new": 1,
+     "mixed_old": 1175,
+     "mixed_new": 1114,
+     "unmixed": 61,
+     "left": 272
+    },
+    "1-1": {
+     "n": 1977,
+     "changed": 84,
+     "chase_old": 76,
+     "chase_new": 0,
+     "mixed_old": 985,
+     "mixed_new": 862,
+     "unmixed": 123,
+     "left": 440
+    },
+    "1-2": {
+     "n": 1487,
+     "changed": 0,
+     "chase_old": 1022,
+     "chase_new": 1022,
+     "mixed_old": 1106,
+     "mixed_new": 1106,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 1035,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 442,
+     "mixed_new": 442,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1220,
+     "changed": 6,
+     "chase_old": 6,
+     "chase_new": 0,
+     "mixed_old": 536,
+     "mixed_new": 527,
+     "unmixed": 9,
+     "left": 83
+    },
+    "2-2": {
+     "n": 1408,
+     "changed": 0,
+     "chase_old": 442,
+     "chase_new": 442,
+     "mixed_old": 944,
+     "mixed_new": 944,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 421,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 697,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1089,
+     "changed": 0,
+     "chase_old": 16,
+     "chase_new": 16,
+     "mixed_old": 301,
+     "mixed_new": 301,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 2-10 R": {
+   "states": 20302,
+   "hard_calls": 40604,
+   "hard_bad": 0,
+   "call": 671,
+   "draw": 2055,
+   "other": 2055,
+   "early": 12035,
+   "early_call": 671,
+   "out_change": 0,
+   "pool_bad": 0,
+   "left": 2055,
+   "chase_old": 2913,
+   "chase_new": 2493,
+   "mixed_old": 9808,
+   "mixed_new": 9023,
+   "unmixed": 785,
+   "rows_check": 20302,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 549,
+     "chase_old": 331,
+     "chase_new": 0,
+     "mixed_old": 2957,
+     "mixed_new": 2393,
+     "unmixed": 564,
+     "left": 1275
+    },
+    "0-1": {
+     "n": 2209,
+     "changed": 0,
+     "chase_old": 199,
+     "chase_new": 199,
+     "mixed_old": 1123,
+     "mixed_new": 1123,
+     "unmixed": 0,
+     "left": 0
+    },
+    "0-2": {
+     "n": 1014,
+     "changed": 0,
+     "chase_old": 849,
+     "chase_new": 849,
+     "mixed_old": 603,
+     "mixed_new": 603,
+     "unmixed": 0,
+     "left": 0
+    },
+    "1-0": {
+     "n": 2435,
+     "changed": 45,
+     "chase_old": 25,
+     "chase_new": 1,
+     "mixed_old": 991,
+     "mixed_new": 915,
+     "unmixed": 76,
+     "left": 261
+    },
+    "1-1": {
+     "n": 1970,
+     "changed": 75,
+     "chase_old": 63,
+     "chase_new": 0,
+     "mixed_old": 952,
+     "mixed_new": 814,
+     "unmixed": 138,
+     "left": 429
+    },
+    "1-2": {
+     "n": 1487,
+     "changed": 0,
+     "chase_old": 1008,
+     "chase_new": 1008,
+     "mixed_old": 1084,
+     "mixed_new": 1084,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-0": {
+     "n": 1011,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 406,
+     "mixed_new": 406,
+     "unmixed": 0,
+     "left": 0
+    },
+    "2-1": {
+     "n": 1219,
+     "changed": 2,
+     "chase_old": 2,
+     "chase_new": 0,
+     "mixed_old": 512,
+     "mixed_new": 505,
+     "unmixed": 7,
+     "left": 90
+    },
+    "2-2": {
+     "n": 1368,
+     "changed": 0,
+     "chase_old": 422,
+     "chase_new": 422,
+     "mixed_old": 911,
+     "mixed_new": 911,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-0": {
+     "n": 405,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-1": {
+     "n": 704,
+     "changed": 0,
+     "chase_old": 0,
+     "chase_new": 0,
+     "mixed_old": 0,
+     "mixed_new": 0,
+     "unmixed": 0,
+     "left": 0
+    },
+    "3-2": {
+     "n": 1080,
+     "changed": 0,
+     "chase_old": 14,
+     "chase_new": 14,
+     "mixed_old": 269,
+     "mixed_new": 269,
+     "unmixed": 0,
+     "left": 0
+    }
+   },
+   "pool_bad_rows": [],
+   "hard_bad_rows": []
+  }
+ }
+}
