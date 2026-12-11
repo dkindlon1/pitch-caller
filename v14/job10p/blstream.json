@@ -1,0 +1,112 @@
+{
+ "run": {
+  "START": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "NEW": "e39fe60877e32e10003a1b13de930e4050c9b53b493d860444d14d804ed6d249",
+  "DOUBLE_from": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "bundle": "dca86f5bc47ca9144b3cf6c60662dea824be950b513518c5d1e4528efe624dc9",
+  "bundle_hash": "7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f",
+  "engines_js": "b541481107da9ecd613a44f7c20798c19405dee6b1afe391f7185a6500acc772",
+  "commit": "74a5c62b37b263531ab358bf6029ae8ffbece312"
+ },
+ "engines": {
+  "START": "engine_v14 job10o (contract rev 25)",
+  "NEW": "engine_v14 job10p (contract rev 26)"
+ },
+ "generator_seed": 20261210,
+ "per_count": 2000,
+ "situations_drawn": 6890,
+ "game_over_skipped": 890,
+ "hard_rule_calls_checked": 12000,
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true
+ },
+ "failures": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "touched": 1976,
+   "call": 176,
+   "pitch": 176,
+   "other": 1976,
+   "size_bad": 0,
+   "out_bad": 0,
+   "hard_bad": 0,
+   "not_fb_old": 1117,
+   "not_fb_new": 1162,
+   "mix_old": {
+    "SI strike": 301,
+    "CB strike": 354,
+    "FB strike": 275,
+    "SL strike": 376,
+    "CH strike": 387,
+    "FC strike": 307
+   },
+   "mix_new": {
+    "SI strike": 296,
+    "CB strike": 386,
+    "FB strike": 252,
+    "SL strike": 390,
+    "CH strike": 386,
+    "FC strike": 290
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "touched": 1976,
+   "call": 183,
+   "pitch": 183,
+   "other": 1976,
+   "size_bad": 0,
+   "out_bad": 0,
+   "hard_bad": 0,
+   "not_fb_old": 1149,
+   "not_fb_new": 1178,
+   "mix_old": {
+    "FB strike": 286,
+    "SL strike": 407,
+    "CB strike": 374,
+    "SI strike": 278,
+    "CH strike": 368,
+    "FC strike": 287
+   },
+   "mix_new": {
+    "FB strike": 281,
+    "SL strike": 410,
+    "CB strike": 386,
+    "SI strike": 266,
+    "CH strike": 382,
+    "FC strike": 275
+   }
+  },
+  "3-2": {
+   "n": 2000,
+   "touched": 1977,
+   "call": 178,
+   "pitch": 178,
+   "other": 1977,
+   "size_bad": 0,
+   "out_bad": 0,
+   "hard_bad": 0,
+   "not_fb_old": 1106,
+   "not_fb_new": 1131,
+   "mix_old": {
+    "FB strike": 292,
+    "CH strike": 363,
+    "FC strike": 287,
+    "SL strike": 383,
+    "CB strike": 360,
+    "SI strike": 315
+   },
+   "mix_new": {
+    "FB strike": 287,
+    "CH strike": 370,
+    "FC strike": 280,
+    "SL strike": 379,
+    "CB strike": 382,
+    "SI strike": 302
+   }
+  }
+ }
+}

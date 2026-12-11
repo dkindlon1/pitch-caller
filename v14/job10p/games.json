@@ -1,0 +1,1699 @@
+{
+ "run": {
+  "START": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "NEW": "e39fe60877e32e10003a1b13de930e4050c9b53b493d860444d14d804ed6d249",
+  "DOUBLE_from": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "bundle": "dca86f5bc47ca9144b3cf6c60662dea824be950b513518c5d1e4528efe624dc9",
+  "bundle_hash": "7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f",
+  "engines_js": "b541481107da9ecd613a44f7c20798c19405dee6b1afe391f7185a6500acc772",
+  "commit": "74a5c62b37b263531ab358bf6029ae8ffbece312"
+ },
+ "checks": {
+  "every_change_in_a_touched_state": true,
+  "new_equals_double": true,
+  "hard_rules": true,
+  "headers_match_rows": true,
+  "serial_equals_parallel": true
+ },
+ "counter_mismatches": [],
+ "serial": {
+  "files": 17,
+  "equal": 17,
+  "differ": []
+ },
+ "worlds": {
+  "P": {
+   "states": 182126,
+   "hard_calls": 364252,
+   "hard_bad": 0,
+   "call": 20440,
+   "draw": 179415,
+   "other": 180326,
+   "touched": 180326,
+   "touched_call": 20440,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 8762,
+   "rule_call": 954,
+   "pitch": 18770,
+   "rows_check": 182126,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 4429,
+     "pitch": 4429,
+     "touched": 46800,
+     "touched_changed": 4429
+    },
+    "0-1": {
+     "n": 20968,
+     "changed": 2506,
+     "pitch": 2076,
+     "touched": 20968,
+     "touched_changed": 2506
+    },
+    "0-2": {
+     "n": 10240,
+     "changed": 837,
+     "pitch": 650,
+     "touched": 10240,
+     "touched_changed": 837
+    },
+    "1-0": {
+     "n": 21139,
+     "changed": 2548,
+     "pitch": 2548,
+     "touched": 21139,
+     "touched_changed": 2548
+    },
+    "1-1": {
+     "n": 17464,
+     "changed": 1734,
+     "pitch": 1730,
+     "touched": 17464,
+     "touched_changed": 1734
+    },
+    "1-2": {
+     "n": 14666,
+     "changed": 1939,
+     "pitch": 1348,
+     "touched": 14666,
+     "touched_changed": 1939
+    },
+    "2-0": {
+     "n": 8139,
+     "changed": 1353,
+     "pitch": 1353,
+     "touched": 8139,
+     "touched_changed": 1353
+    },
+    "2-1": {
+     "n": 10176,
+     "changed": 1370,
+     "pitch": 1370,
+     "touched": 10176,
+     "touched_changed": 1370
+    },
+    "2-2": {
+     "n": 12688,
+     "changed": 1641,
+     "pitch": 1238,
+     "touched": 12688,
+     "touched_changed": 1641
+    },
+    "3-0": {
+     "n": 3199,
+     "changed": 380,
+     "pitch": 380,
+     "touched": 3199,
+     "touched_changed": 380
+    },
+    "3-1": {
+     "n": 5563,
+     "changed": 574,
+     "pitch": 574,
+     "touched": 5563,
+     "touched_changed": 574
+    },
+    "3-2": {
+     "n": 9284,
+     "changed": 1129,
+     "pitch": 1074,
+     "touched": 9284,
+     "touched_changed": 1129
+    }
+   },
+   "rule_mix_old": {
+    "CB": 1014,
+    "CH": 1995,
+    "FB": 3158,
+    "SL": 1377,
+    "FC": 491,
+    "SI": 727
+   },
+   "rule_mix_new": {
+    "CB": 1138,
+    "CH": 2567,
+    "FB": 2643,
+    "SL": 1446,
+    "FC": 359,
+    "SI": 609
+   },
+   "rule_not_fb_old": 4386,
+   "rule_not_fb_new": 5151,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "R": {
+   "states": 184161,
+   "hard_calls": 368322,
+   "hard_bad": 0,
+   "call": 21332,
+   "draw": 181539,
+   "other": 182361,
+   "touched": 182361,
+   "touched_call": 21332,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 10122,
+   "rule_call": 1042,
+   "pitch": 19327,
+   "rows_check": 184161,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 4614,
+     "pitch": 4610,
+     "touched": 46800,
+     "touched_changed": 4614
+    },
+    "0-1": {
+     "n": 20864,
+     "changed": 2582,
+     "pitch": 2098,
+     "touched": 20864,
+     "touched_changed": 2582
+    },
+    "0-2": {
+     "n": 10031,
+     "changed": 890,
+     "pitch": 553,
+     "touched": 10031,
+     "touched_changed": 890
+    },
+    "1-0": {
+     "n": 21195,
+     "changed": 2787,
+     "pitch": 2787,
+     "touched": 21195,
+     "touched_changed": 2787
+    },
+    "1-1": {
+     "n": 18084,
+     "changed": 1842,
+     "pitch": 1835,
+     "touched": 18084,
+     "touched_changed": 1842
+    },
+    "1-2": {
+     "n": 14094,
+     "changed": 1683,
+     "pitch": 1092,
+     "touched": 14094,
+     "touched_changed": 1683
+    },
+    "2-0": {
+     "n": 8789,
+     "changed": 1500,
+     "pitch": 1500,
+     "touched": 8789,
+     "touched_changed": 1500
+    },
+    "2-1": {
+     "n": 10879,
+     "changed": 1561,
+     "pitch": 1561,
+     "touched": 10879,
+     "touched_changed": 1561
+    },
+    "2-2": {
+     "n": 12726,
+     "changed": 1712,
+     "pitch": 1206,
+     "touched": 12726,
+     "touched_changed": 1712
+    },
+    "3-0": {
+     "n": 3489,
+     "changed": 399,
+     "pitch": 399,
+     "touched": 3489,
+     "touched_changed": 399
+    },
+    "3-1": {
+     "n": 6014,
+     "changed": 597,
+     "pitch": 597,
+     "touched": 6014,
+     "touched_changed": 597
+    },
+    "3-2": {
+     "n": 9396,
+     "changed": 1165,
+     "pitch": 1089,
+     "touched": 9396,
+     "touched_changed": 1165
+    }
+   },
+   "rule_mix_old": {
+    "FB": 3381,
+    "CH": 2479,
+    "CB": 1375,
+    "SL": 1611,
+    "FC": 476,
+    "SI": 800
+   },
+   "rule_mix_new": {
+    "FB": 2814,
+    "CH": 3072,
+    "CB": 1561,
+    "SL": 1657,
+    "FC": 369,
+    "SI": 649
+   },
+   "rule_not_fb_old": 5465,
+   "rule_not_fb_new": 6290,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "TF": {
+   "states": 203078,
+   "hard_calls": 406156,
+   "hard_bad": 0,
+   "call": 29054,
+   "draw": 197433,
+   "other": 199478,
+   "touched": 199478,
+   "touched_call": 29054,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 10915,
+   "rule_call": 493,
+   "pitch": 26623,
+   "rows_check": 203078,
+   "by_count": {
+    "0-0": {
+     "n": 54000,
+     "changed": 7056,
+     "pitch": 7056,
+     "touched": 50400,
+     "touched_changed": 7056
+    },
+    "0-1": {
+     "n": 22358,
+     "changed": 2952,
+     "pitch": 2444,
+     "touched": 22358,
+     "touched_changed": 2952
+    },
+    "0-2": {
+     "n": 10389,
+     "changed": 1422,
+     "pitch": 1041,
+     "touched": 10389,
+     "touched_changed": 1422
+    },
+    "1-0": {
+     "n": 24162,
+     "changed": 3791,
+     "pitch": 3791,
+     "touched": 24162,
+     "touched_changed": 3791
+    },
+    "1-1": {
+     "n": 19412,
+     "changed": 2421,
+     "pitch": 2420,
+     "touched": 19412,
+     "touched_changed": 2421
+    },
+    "1-2": {
+     "n": 15359,
+     "changed": 2967,
+     "pitch": 1988,
+     "touched": 15359,
+     "touched_changed": 2967
+    },
+    "2-0": {
+     "n": 9821,
+     "changed": 2081,
+     "pitch": 2081,
+     "touched": 9821,
+     "touched_changed": 2081
+    },
+    "2-1": {
+     "n": 11797,
+     "changed": 2125,
+     "pitch": 2125,
+     "touched": 11797,
+     "touched_changed": 2125
+    },
+    "2-2": {
+     "n": 14335,
+     "changed": 2483,
+     "pitch": 1972,
+     "touched": 14335,
+     "touched_changed": 2483
+    },
+    "3-0": {
+     "n": 3939,
+     "changed": 237,
+     "pitch": 237,
+     "touched": 3939,
+     "touched_changed": 237
+    },
+    "3-1": {
+     "n": 6639,
+     "changed": 244,
+     "pitch": 244,
+     "touched": 6639,
+     "touched_changed": 244
+    },
+    "3-2": {
+     "n": 10867,
+     "changed": 1275,
+     "pitch": 1224,
+     "touched": 10867,
+     "touched_changed": 1275
+    }
+   },
+   "rule_mix_old": {
+    "FB": 2474,
+    "CH": 3778,
+    "SL": 3108,
+    "FC": 107,
+    "SI": 1448
+   },
+   "rule_mix_new": {
+    "FB": 2246,
+    "CH": 4171,
+    "SL": 3208,
+    "FC": 107,
+    "SI": 1183
+   },
+   "rule_not_fb_old": 6886,
+   "rule_not_fb_new": 7379,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  }
+ },
+ "two_fastball_split": {
+  "alone 10 P": {
+   "states": 20222,
+   "hard_calls": 40444,
+   "hard_bad": 0,
+   "call": 2978,
+   "draw": 19888,
+   "other": 20022,
+   "touched": 20022,
+   "touched_call": 2978,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 994,
+   "rule_call": 0,
+   "pitch": 2746,
+   "rows_check": 20222,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 814,
+     "pitch": 814,
+     "touched": 5200,
+     "touched_changed": 814
+    },
+    "0-1": {
+     "n": 2260,
+     "changed": 244,
+     "pitch": 200,
+     "touched": 2260,
+     "touched_changed": 244
+    },
+    "0-2": {
+     "n": 1078,
+     "changed": 140,
+     "pitch": 114,
+     "touched": 1078,
+     "touched_changed": 140
+    },
+    "1-0": {
+     "n": 2420,
+     "changed": 384,
+     "pitch": 384,
+     "touched": 2420,
+     "touched_changed": 384
+    },
+    "1-1": {
+     "n": 1918,
+     "changed": 240,
+     "pitch": 240,
+     "touched": 1918,
+     "touched_changed": 240
+    },
+    "1-2": {
+     "n": 1604,
+     "changed": 360,
+     "pitch": 240,
+     "touched": 1604,
+     "touched_changed": 360
+    },
+    "2-0": {
+     "n": 930,
+     "changed": 176,
+     "pitch": 176,
+     "touched": 930,
+     "touched_changed": 176
+    },
+    "2-1": {
+     "n": 1122,
+     "changed": 230,
+     "pitch": 230,
+     "touched": 1122,
+     "touched_changed": 230
+    },
+    "2-2": {
+     "n": 1414,
+     "changed": 236,
+     "pitch": 198,
+     "touched": 1414,
+     "touched_changed": 236
+    },
+    "3-0": {
+     "n": 366,
+     "changed": 0,
+     "pitch": 0,
+     "touched": 366,
+     "touched_changed": 0
+    },
+    "3-1": {
+     "n": 628,
+     "changed": 0,
+     "pitch": 0,
+     "touched": 628,
+     "touched_changed": 0
+    },
+    "3-2": {
+     "n": 1082,
+     "changed": 154,
+     "pitch": 150,
+     "touched": 1082,
+     "touched_changed": 154
+    }
+   },
+   "rule_mix_old": {
+    "FB": 308,
+    "CH": 310,
+    "SL": 376
+   },
+   "rule_mix_new": {
+    "FB": 308,
+    "CH": 310,
+    "SL": 376
+   },
+   "rule_not_fb_old": 686,
+   "rule_not_fb_new": 686,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "alone 10 R": {
+   "states": 20539,
+   "hard_calls": 41078,
+   "hard_bad": 0,
+   "call": 3024,
+   "draw": 20211,
+   "other": 20339,
+   "touched": 20339,
+   "touched_call": 3024,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1143,
+   "rule_call": 0,
+   "pitch": 2711,
+   "rows_check": 20539,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 717,
+     "pitch": 717,
+     "touched": 5200,
+     "touched_changed": 717
+    },
+    "0-1": {
+     "n": 2246,
+     "changed": 325,
+     "pitch": 259,
+     "touched": 2246,
+     "touched_changed": 325
+    },
+    "0-2": {
+     "n": 1046,
+     "changed": 178,
+     "pitch": 119,
+     "touched": 1046,
+     "touched_changed": 178
+    },
+    "1-0": {
+     "n": 2429,
+     "changed": 370,
+     "pitch": 370,
+     "touched": 2429,
+     "touched_changed": 370
+    },
+    "1-1": {
+     "n": 1994,
+     "changed": 260,
+     "pitch": 260,
+     "touched": 1994,
+     "touched_changed": 260
+    },
+    "1-2": {
+     "n": 1567,
+     "changed": 340,
+     "pitch": 226,
+     "touched": 1567,
+     "touched_changed": 340
+    },
+    "2-0": {
+     "n": 1006,
+     "changed": 207,
+     "pitch": 207,
+     "touched": 1006,
+     "touched_changed": 207
+    },
+    "2-1": {
+     "n": 1211,
+     "changed": 216,
+     "pitch": 216,
+     "touched": 1211,
+     "touched_changed": 216
+    },
+    "2-2": {
+     "n": 1482,
+     "changed": 282,
+     "pitch": 221,
+     "touched": 1482,
+     "touched_changed": 282
+    },
+    "3-0": {
+     "n": 400,
+     "changed": 0,
+     "pitch": 0,
+     "touched": 400,
+     "touched_changed": 0
+    },
+    "3-1": {
+     "n": 675,
+     "changed": 0,
+     "pitch": 0,
+     "touched": 675,
+     "touched_changed": 0
+    },
+    "3-2": {
+     "n": 1083,
+     "changed": 129,
+     "pitch": 116,
+     "touched": 1083,
+     "touched_changed": 129
+    }
+   },
+   "rule_mix_old": {
+    "FB": 325,
+    "CH": 381,
+    "SL": 401,
+    "FC": 36
+   },
+   "rule_mix_new": {
+    "FB": 325,
+    "CH": 381,
+    "SL": 401,
+    "FC": 36
+   },
+   "rule_not_fb_old": 782,
+   "rule_not_fb_new": 782,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-8 P": {
+   "states": 20336,
+   "hard_calls": 40672,
+   "hard_bad": 0,
+   "call": 2777,
+   "draw": 19764,
+   "other": 19936,
+   "touched": 19936,
+   "touched_call": 2777,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1038,
+   "rule_call": 76,
+   "pitch": 2578,
+   "rows_check": 20336,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 689,
+     "pitch": 689,
+     "touched": 5000,
+     "touched_changed": 689
+    },
+    "0-1": {
+     "n": 2233,
+     "changed": 272,
+     "pitch": 227,
+     "touched": 2233,
+     "touched_changed": 272
+    },
+    "0-2": {
+     "n": 1044,
+     "changed": 116,
+     "pitch": 87,
+     "touched": 1044,
+     "touched_changed": 116
+    },
+    "1-0": {
+     "n": 2429,
+     "changed": 399,
+     "pitch": 399,
+     "touched": 2429,
+     "touched_changed": 399
+    },
+    "1-1": {
+     "n": 1912,
+     "changed": 248,
+     "pitch": 248,
+     "touched": 1912,
+     "touched_changed": 248
+    },
+    "1-2": {
+     "n": 1551,
+     "changed": 285,
+     "pitch": 195,
+     "touched": 1551,
+     "touched_changed": 285
+    },
+    "2-0": {
+     "n": 974,
+     "changed": 187,
+     "pitch": 187,
+     "touched": 974,
+     "touched_changed": 187
+    },
+    "2-1": {
+     "n": 1161,
+     "changed": 198,
+     "pitch": 198,
+     "touched": 1161,
+     "touched_changed": 198
+    },
+    "2-2": {
+     "n": 1468,
+     "changed": 184,
+     "pitch": 149,
+     "touched": 1468,
+     "touched_changed": 184
+    },
+    "3-0": {
+     "n": 390,
+     "changed": 44,
+     "pitch": 44,
+     "touched": 390,
+     "touched_changed": 44
+    },
+    "3-1": {
+     "n": 648,
+     "changed": 32,
+     "pitch": 32,
+     "touched": 648,
+     "touched_changed": 32
+    },
+    "3-2": {
+     "n": 1126,
+     "changed": 123,
+     "pitch": 123,
+     "touched": 1126,
+     "touched_changed": 123
+    }
+   },
+   "rule_mix_old": {
+    "CH": 369,
+    "SI": 343,
+    "FB": 132,
+    "SL": 194
+   },
+   "rule_mix_new": {
+    "CH": 445,
+    "FB": 132,
+    "SL": 194,
+    "SI": 267
+   },
+   "rule_not_fb_old": 563,
+   "rule_not_fb_new": 639,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 8-10 P": {
+   "states": 20289,
+   "hard_calls": 40578,
+   "hard_bad": 0,
+   "call": 3068,
+   "draw": 19741,
+   "other": 19889,
+   "touched": 19889,
+   "touched_call": 3068,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1049,
+   "rule_call": 58,
+   "pitch": 2832,
+   "rows_check": 20289,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 725,
+     "pitch": 725,
+     "touched": 5000,
+     "touched_changed": 725
+    },
+    "0-1": {
+     "n": 2233,
+     "changed": 344,
+     "pitch": 294,
+     "touched": 2233,
+     "touched_changed": 344
+    },
+    "0-2": {
+     "n": 1019,
+     "changed": 144,
+     "pitch": 111,
+     "touched": 1019,
+     "touched_changed": 144
+    },
+    "1-0": {
+     "n": 2434,
+     "changed": 429,
+     "pitch": 429,
+     "touched": 2434,
+     "touched_changed": 429
+    },
+    "1-1": {
+     "n": 1939,
+     "changed": 252,
+     "pitch": 252,
+     "touched": 1939,
+     "touched_changed": 252
+    },
+    "1-2": {
+     "n": 1538,
+     "changed": 318,
+     "pitch": 213,
+     "touched": 1538,
+     "touched_changed": 318
+    },
+    "2-0": {
+     "n": 970,
+     "changed": 219,
+     "pitch": 219,
+     "touched": 970,
+     "touched_changed": 219
+    },
+    "2-1": {
+     "n": 1184,
+     "changed": 198,
+     "pitch": 198,
+     "touched": 1184,
+     "touched_changed": 198
+    },
+    "2-2": {
+     "n": 1432,
+     "changed": 230,
+     "pitch": 183,
+     "touched": 1432,
+     "touched_changed": 230
+    },
+    "3-0": {
+     "n": 389,
+     "changed": 32,
+     "pitch": 32,
+     "touched": 389,
+     "touched_changed": 32
+    },
+    "3-1": {
+     "n": 660,
+     "changed": 26,
+     "pitch": 26,
+     "touched": 660,
+     "touched_changed": 26
+    },
+    "3-2": {
+     "n": 1091,
+     "changed": 151,
+     "pitch": 150,
+     "touched": 1091,
+     "touched_changed": 151
+    }
+   },
+   "rule_mix_old": {
+    "FB": 90,
+    "CH": 355,
+    "SI": 346,
+    "SL": 258
+   },
+   "rule_mix_new": {
+    "FB": 90,
+    "CH": 413,
+    "SI": 288,
+    "SL": 258
+   },
+   "rule_not_fb_old": 613,
+   "rule_not_fb_new": 671,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-8 R": {
+   "states": 20667,
+   "hard_calls": 41334,
+   "hard_bad": 0,
+   "call": 2676,
+   "draw": 20116,
+   "other": 20267,
+   "touched": 20267,
+   "touched_call": 2676,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1207,
+   "rule_call": 64,
+   "pitch": 2413,
+   "rows_check": 20667,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 616,
+     "pitch": 616,
+     "touched": 5000,
+     "touched_changed": 616
+    },
+    "0-1": {
+     "n": 2213,
+     "changed": 310,
+     "pitch": 249,
+     "touched": 2213,
+     "touched_changed": 310
+    },
+    "0-2": {
+     "n": 1043,
+     "changed": 134,
+     "pitch": 82,
+     "touched": 1043,
+     "touched_changed": 134
+    },
+    "1-0": {
+     "n": 2436,
+     "changed": 352,
+     "pitch": 352,
+     "touched": 2436,
+     "touched_changed": 352
+    },
+    "1-1": {
+     "n": 1983,
+     "changed": 241,
+     "pitch": 240,
+     "touched": 1983,
+     "touched_changed": 241
+    },
+    "1-2": {
+     "n": 1548,
+     "changed": 270,
+     "pitch": 175,
+     "touched": 1548,
+     "touched_changed": 270
+    },
+    "2-0": {
+     "n": 1040,
+     "changed": 196,
+     "pitch": 196,
+     "touched": 1040,
+     "touched_changed": 196
+    },
+    "2-1": {
+     "n": 1252,
+     "changed": 192,
+     "pitch": 192,
+     "touched": 1252,
+     "touched_changed": 192
+    },
+    "2-2": {
+     "n": 1486,
+     "changed": 215,
+     "pitch": 164,
+     "touched": 1486,
+     "touched_changed": 215
+    },
+    "3-0": {
+     "n": 419,
+     "changed": 31,
+     "pitch": 31,
+     "touched": 419,
+     "touched_changed": 31
+    },
+    "3-1": {
+     "n": 713,
+     "changed": 27,
+     "pitch": 27,
+     "touched": 713,
+     "touched_changed": 27
+    },
+    "3-2": {
+     "n": 1134,
+     "changed": 92,
+     "pitch": 89,
+     "touched": 1134,
+     "touched_changed": 92
+    }
+   },
+   "rule_mix_old": {
+    "CH": 468,
+    "SI": 391,
+    "FB": 108,
+    "SL": 223,
+    "FC": 17
+   },
+   "rule_mix_new": {
+    "CH": 532,
+    "SI": 327,
+    "FB": 108,
+    "SL": 223,
+    "FC": 17
+   },
+   "rule_not_fb_old": 691,
+   "rule_not_fb_new": 755,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 8-10 R": {
+   "states": 20423,
+   "hard_calls": 40846,
+   "hard_bad": 0,
+   "call": 2741,
+   "draw": 19904,
+   "other": 20023,
+   "touched": 20023,
+   "touched_call": 2741,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1172,
+   "rule_call": 67,
+   "pitch": 2470,
+   "rows_check": 20423,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 652,
+     "pitch": 652,
+     "touched": 5000,
+     "touched_changed": 652
+    },
+    "0-1": {
+     "n": 2196,
+     "changed": 310,
+     "pitch": 252,
+     "touched": 2196,
+     "touched_changed": 310
+    },
+    "0-2": {
+     "n": 1004,
+     "changed": 145,
+     "pitch": 97,
+     "touched": 1004,
+     "touched_changed": 145
+    },
+    "1-0": {
+     "n": 2431,
+     "changed": 351,
+     "pitch": 351,
+     "touched": 2431,
+     "touched_changed": 351
+    },
+    "1-1": {
+     "n": 1986,
+     "changed": 232,
+     "pitch": 232,
+     "touched": 1986,
+     "touched_changed": 232
+    },
+    "1-2": {
+     "n": 1504,
+     "changed": 256,
+     "pitch": 150,
+     "touched": 1504,
+     "touched_changed": 256
+    },
+    "2-0": {
+     "n": 1029,
+     "changed": 171,
+     "pitch": 171,
+     "touched": 1029,
+     "touched_changed": 171
+    },
+    "2-1": {
+     "n": 1225,
+     "changed": 190,
+     "pitch": 190,
+     "touched": 1225,
+     "touched_changed": 190
+    },
+    "2-2": {
+     "n": 1438,
+     "changed": 232,
+     "pitch": 176,
+     "touched": 1438,
+     "touched_changed": 232
+    },
+    "3-0": {
+     "n": 419,
+     "changed": 44,
+     "pitch": 44,
+     "touched": 419,
+     "touched_changed": 44
+    },
+    "3-1": {
+     "n": 699,
+     "changed": 23,
+     "pitch": 23,
+     "touched": 699,
+     "touched_changed": 23
+    },
+    "3-2": {
+     "n": 1092,
+     "changed": 135,
+     "pitch": 132,
+     "touched": 1092,
+     "touched_changed": 135
+    }
+   },
+   "rule_mix_old": {
+    "SL": 248,
+    "CH": 417,
+    "SI": 368,
+    "FB": 121,
+    "FC": 18
+   },
+   "rule_mix_new": {
+    "SL": 248,
+    "CH": 484,
+    "SI": 301,
+    "FB": 121,
+    "FC": 18
+   },
+   "rule_not_fb_old": 665,
+   "rule_not_fb_new": 732,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-2 P": {
+   "states": 19948,
+   "hard_calls": 39896,
+   "hard_bad": 0,
+   "call": 2968,
+   "draw": 19240,
+   "other": 19548,
+   "touched": 19548,
+   "touched_call": 2968,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1014,
+   "rule_call": 60,
+   "pitch": 2762,
+   "rows_check": 19948,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 764,
+     "pitch": 764,
+     "touched": 5000,
+     "touched_changed": 764
+    },
+    "0-1": {
+     "n": 2242,
+     "changed": 252,
+     "pitch": 210,
+     "touched": 2242,
+     "touched_changed": 252
+    },
+    "0-2": {
+     "n": 1024,
+     "changed": 118,
+     "pitch": 96,
+     "touched": 1024,
+     "touched_changed": 118
+    },
+    "1-0": {
+     "n": 2398,
+     "changed": 410,
+     "pitch": 410,
+     "touched": 2398,
+     "touched_changed": 410
+    },
+    "1-1": {
+     "n": 1894,
+     "changed": 236,
+     "pitch": 236,
+     "touched": 1894,
+     "touched_changed": 236
+    },
+    "1-2": {
+     "n": 1514,
+     "changed": 284,
+     "pitch": 196,
+     "touched": 1514,
+     "touched_changed": 284
+    },
+    "2-0": {
+     "n": 944,
+     "changed": 232,
+     "pitch": 232,
+     "touched": 944,
+     "touched_changed": 232
+    },
+    "2-1": {
+     "n": 1116,
+     "changed": 250,
+     "pitch": 250,
+     "touched": 1116,
+     "touched_changed": 250
+    },
+    "2-2": {
+     "n": 1360,
+     "changed": 248,
+     "pitch": 200,
+     "touched": 1360,
+     "touched_changed": 248
+    },
+    "3-0": {
+     "n": 382,
+     "changed": 28,
+     "pitch": 28,
+     "touched": 382,
+     "touched_changed": 28
+    },
+    "3-1": {
+     "n": 632,
+     "changed": 32,
+     "pitch": 32,
+     "touched": 632,
+     "touched_changed": 32
+    },
+    "3-2": {
+     "n": 1042,
+     "changed": 114,
+     "pitch": 108,
+     "touched": 1042,
+     "touched_changed": 114
+    }
+   },
+   "rule_mix_old": {
+    "FB": 346,
+    "CH": 344,
+    "SL": 324
+   },
+   "rule_mix_new": {
+    "FB": 286,
+    "CH": 388,
+    "SL": 340
+   },
+   "rule_not_fb_old": 668,
+   "rule_not_fb_new": 728,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 2-10 P": {
+   "states": 20048,
+   "hard_calls": 40096,
+   "hard_bad": 0,
+   "call": 2826,
+   "draw": 19300,
+   "other": 19648,
+   "touched": 19648,
+   "touched_call": 2826,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 990,
+   "rule_call": 52,
+   "pitch": 2648,
+   "rows_check": 20048,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 682,
+     "pitch": 682,
+     "touched": 5000,
+     "touched_changed": 682
+    },
+    "0-1": {
+     "n": 2256,
+     "changed": 252,
+     "pitch": 218,
+     "touched": 2256,
+     "touched_changed": 252
+    },
+    "0-2": {
+     "n": 1066,
+     "changed": 146,
+     "pitch": 126,
+     "touched": 1066,
+     "touched_changed": 146
+    },
+    "1-0": {
+     "n": 2392,
+     "changed": 358,
+     "pitch": 358,
+     "touched": 2392,
+     "touched_changed": 358
+    },
+    "1-1": {
+     "n": 1858,
+     "changed": 228,
+     "pitch": 228,
+     "touched": 1858,
+     "touched_changed": 228
+    },
+    "1-2": {
+     "n": 1540,
+     "changed": 282,
+     "pitch": 208,
+     "touched": 1540,
+     "touched_changed": 282
+    },
+    "2-0": {
+     "n": 924,
+     "changed": 232,
+     "pitch": 232,
+     "touched": 924,
+     "touched_changed": 232
+    },
+    "2-1": {
+     "n": 1126,
+     "changed": 190,
+     "pitch": 190,
+     "touched": 1126,
+     "touched_changed": 190
+    },
+    "2-2": {
+     "n": 1424,
+     "changed": 286,
+     "pitch": 236,
+     "touched": 1424,
+     "touched_changed": 286
+    },
+    "3-0": {
+     "n": 364,
+     "changed": 16,
+     "pitch": 16,
+     "touched": 364,
+     "touched_changed": 16
+    },
+    "3-1": {
+     "n": 626,
+     "changed": 36,
+     "pitch": 36,
+     "touched": 626,
+     "touched_changed": 36
+    },
+    "3-2": {
+     "n": 1072,
+     "changed": 118,
+     "pitch": 118,
+     "touched": 1072,
+     "touched_changed": 118
+    }
+   },
+   "rule_mix_old": {
+    "CH": 306,
+    "SL": 342,
+    "FB": 342
+   },
+   "rule_mix_new": {
+    "CH": 334,
+    "SL": 366,
+    "FB": 290
+   },
+   "rule_not_fb_old": 648,
+   "rule_not_fb_new": 700,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 10-2 R": {
+   "states": 20400,
+   "hard_calls": 40800,
+   "hard_bad": 0,
+   "call": 2986,
+   "draw": 19742,
+   "other": 20000,
+   "touched": 20000,
+   "touched_call": 2986,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1151,
+   "rule_call": 51,
+   "pitch": 2702,
+   "rows_check": 20400,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 697,
+     "pitch": 697,
+     "touched": 5000,
+     "touched_changed": 697
+    },
+    "0-1": {
+     "n": 2237,
+     "changed": 325,
+     "pitch": 261,
+     "touched": 2237,
+     "touched_changed": 325
+    },
+    "0-2": {
+     "n": 1035,
+     "changed": 144,
+     "pitch": 95,
+     "touched": 1035,
+     "touched_changed": 144
+    },
+    "1-0": {
+     "n": 2407,
+     "changed": 385,
+     "pitch": 385,
+     "touched": 2407,
+     "touched_changed": 385
+    },
+    "1-1": {
+     "n": 1978,
+     "changed": 230,
+     "pitch": 230,
+     "touched": 1978,
+     "touched_changed": 230
+    },
+    "1-2": {
+     "n": 1510,
+     "changed": 298,
+     "pitch": 197,
+     "touched": 1510,
+     "touched_changed": 298
+    },
+    "2-0": {
+     "n": 1008,
+     "changed": 227,
+     "pitch": 227,
+     "touched": 1008,
+     "touched_changed": 227
+    },
+    "2-1": {
+     "n": 1205,
+     "changed": 238,
+     "pitch": 238,
+     "touched": 1205,
+     "touched_changed": 238
+    },
+    "2-2": {
+     "n": 1436,
+     "changed": 261,
+     "pitch": 200,
+     "touched": 1436,
+     "touched_changed": 261
+    },
+    "3-0": {
+     "n": 410,
+     "changed": 19,
+     "pitch": 19,
+     "touched": 410,
+     "touched_changed": 19
+    },
+    "3-1": {
+     "n": 678,
+     "changed": 28,
+     "pitch": 28,
+     "touched": 678,
+     "touched_changed": 28
+    },
+    "3-2": {
+     "n": 1096,
+     "changed": 134,
+     "pitch": 125,
+     "touched": 1096,
+     "touched_changed": 134
+    }
+   },
+   "rule_mix_old": {
+    "FB": 348,
+    "CH": 417,
+    "SL": 369,
+    "FC": 17
+   },
+   "rule_mix_new": {
+    "SL": 393,
+    "CH": 444,
+    "FB": 297,
+    "FC": 17
+   },
+   "rule_not_fb_old": 786,
+   "rule_not_fb_new": 837,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  },
+  "change 2-10 R": {
+   "states": 20206,
+   "hard_calls": 40412,
+   "hard_bad": 0,
+   "call": 3010,
+   "draw": 19527,
+   "other": 19806,
+   "touched": 19806,
+   "touched_call": 3010,
+   "size_bad": 0,
+   "out_bad": 0,
+   "rule": 1157,
+   "rule_call": 65,
+   "pitch": 2761,
+   "rows_check": 20206,
+   "by_count": {
+    "0-0": {
+     "n": 5400,
+     "changed": 700,
+     "pitch": 700,
+     "touched": 5000,
+     "touched_changed": 700
+    },
+    "0-1": {
+     "n": 2242,
+     "changed": 318,
+     "pitch": 274,
+     "touched": 2242,
+     "touched_changed": 318
+    },
+    "0-2": {
+     "n": 1030,
+     "changed": 157,
+     "pitch": 114,
+     "touched": 1030,
+     "touched_changed": 157
+    },
+    "1-0": {
+     "n": 2386,
+     "changed": 353,
+     "pitch": 353,
+     "touched": 2386,
+     "touched_changed": 353
+    },
+    "1-1": {
+     "n": 1950,
+     "changed": 254,
+     "pitch": 254,
+     "touched": 1950,
+     "touched_changed": 254
+    },
+    "1-2": {
+     "n": 1483,
+     "changed": 274,
+     "pitch": 188,
+     "touched": 1483,
+     "touched_changed": 274
+    },
+    "2-0": {
+     "n": 996,
+     "changed": 234,
+     "pitch": 234,
+     "touched": 996,
+     "touched_changed": 234
+    },
+    "2-1": {
+     "n": 1195,
+     "changed": 223,
+     "pitch": 223,
+     "touched": 1195,
+     "touched_changed": 223
+    },
+    "2-2": {
+     "n": 1395,
+     "changed": 309,
+     "pitch": 245,
+     "touched": 1395,
+     "touched_changed": 309
+    },
+    "3-0": {
+     "n": 400,
+     "changed": 23,
+     "pitch": 23,
+     "touched": 400,
+     "touched_changed": 23
+    },
+    "3-1": {
+     "n": 680,
+     "changed": 40,
+     "pitch": 40,
+     "touched": 680,
+     "touched_changed": 40
+    },
+    "3-2": {
+     "n": 1049,
+     "changed": 125,
+     "pitch": 113,
+     "touched": 1049,
+     "touched_changed": 125
+    }
+   },
+   "rule_mix_old": {
+    "CH": 411,
+    "FB": 354,
+    "FC": 19,
+    "SL": 373
+   },
+   "rule_mix_new": {
+    "CH": 440,
+    "FB": 289,
+    "FC": 19,
+    "SL": 409
+   },
+   "rule_not_fb_old": 784,
+   "rule_not_fb_new": 849,
+   "size_bad_rows": [],
+   "out_bad_rows": [],
+   "hard_bad_rows": []
+  }
+ },
+ "report_t2_2x": {
+  "P": {
+   "states": 182126,
+   "changed": 20440,
+   "pitch": 18770,
+   "rule": 8762,
+   "rule_changed": 954,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 4429
+    },
+    "0-1": {
+     "n": 20968,
+     "changed": 2506
+    },
+    "0-2": {
+     "n": 10240,
+     "changed": 837
+    },
+    "1-0": {
+     "n": 21139,
+     "changed": 2548
+    },
+    "1-1": {
+     "n": 17464,
+     "changed": 1734
+    },
+    "1-2": {
+     "n": 14666,
+     "changed": 1939
+    },
+    "2-0": {
+     "n": 8139,
+     "changed": 1353
+    },
+    "2-1": {
+     "n": 10176,
+     "changed": 1370
+    },
+    "2-2": {
+     "n": 12688,
+     "changed": 1641
+    },
+    "3-0": {
+     "n": 3199,
+     "changed": 380
+    },
+    "3-1": {
+     "n": 5563,
+     "changed": 574
+    },
+    "3-2": {
+     "n": 9284,
+     "changed": 1129
+    }
+   }
+  },
+  "R": {
+   "states": 184161,
+   "changed": 21332,
+   "pitch": 19327,
+   "rule": 10122,
+   "rule_changed": 1042,
+   "by_count": {
+    "0-0": {
+     "n": 48600,
+     "changed": 4614
+    },
+    "0-1": {
+     "n": 20864,
+     "changed": 2582
+    },
+    "0-2": {
+     "n": 10031,
+     "changed": 890
+    },
+    "1-0": {
+     "n": 21195,
+     "changed": 2787
+    },
+    "1-1": {
+     "n": 18084,
+     "changed": 1842
+    },
+    "1-2": {
+     "n": 14094,
+     "changed": 1683
+    },
+    "2-0": {
+     "n": 8789,
+     "changed": 1500
+    },
+    "2-1": {
+     "n": 10879,
+     "changed": 1561
+    },
+    "2-2": {
+     "n": 12726,
+     "changed": 1712
+    },
+    "3-0": {
+     "n": 3489,
+     "changed": 399
+    },
+    "3-1": {
+     "n": 6014,
+     "changed": 597
+    },
+    "3-2": {
+     "n": 9396,
+     "changed": 1165
+    }
+   }
+  }
+ }
+}
