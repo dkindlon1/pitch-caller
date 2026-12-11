@@ -70,6 +70,6 @@ R13 restart DONE: clean reviews 1 and 2 on 39be2633 (f5f5bab2, 47ec655e, 39be263
 
 | Job | What | Status | Step | Commits |
 |---|---|---|---|---|
-| BLIND | Plan step 6: v14/blind/index.html, pools of 400 per list, score.js; frozen engine unchanged | BUILT, checks pass | REVIEW | see `v14/REPORT_blind.md` |
+| BLIND | Plan step 6: v14/blind/index.html, pools of 400 per list, score.js; frozen engine unchanged | PARKED for Drew (review 2 blocker 1: the spot V1.3 is given for logged pitches) | review 1 CLEAN, review 2 NOT CLEAN on 527e8b8d | 527e8b8d, park (this commit) |
 
 The app hookup is not started.

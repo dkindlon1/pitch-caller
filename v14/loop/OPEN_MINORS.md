@@ -163,3 +163,12 @@
 5. Report's guard/test output is from 47ec655e, not f5f5bab2 (identical engine, tests, bench, bundle). (review 2)
 6. Engine line numbers in "Decided by the loop" off by a line or two. (review 2)
 7. Runner-up in BL3 measured from the value-best call (as the prompt said); noted for Drew under facts. (review 2)
+
+## Blind set (G part 1), reviews 1 and 2 on 527e8b8d
+1. REPORT_blind.md: the 2,000-phrase side balance (mean 20.0 of 40, spread 3.15) has no committed script or output; review 1 reproduced it (19.98, 3.16, all 800 used).
+2. REPORT_blind.md: "4,446 files searched"; the check now prints 4,454 (it counts new files).
+3. Not tested: whether browser storage works inside the claude.ai artifact view (tests used file://); the page warns when it can't save.
+4. Coming back with the phrase after list 1 is finished skips the "List 2" intro screen.
+5. Arsenal decision 2 uses kinds first thrown at or after the situation (review 2: 129 / 111 items; the real pitch is such a kind in 3 list-2 items). Disclosed as decision 2.
+6. V1.3 never calls Chase at 2-2, 3-0 or 3-1, so a Chase at 2-2 on list 1 is certainly V1.4's (one case of the disclosed 56-of-63 note).
+7. A between-innings pitching change gives the inning-start batters-faced and regression to the outgoing pitcher; the app depends on tap order.

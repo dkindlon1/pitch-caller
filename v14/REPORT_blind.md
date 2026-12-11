@@ -1,5 +1,32 @@
 # V1.4 blind set (plan step 6, first part of G): report
 
+**STOPPED for Drew (review 2, blocker 1). Don't start grading yet.** The page, the draws, the scoring and the blindness
+held up in both reviews (review 1 CLEAN; review 2 recomputed 22 items itself with 0 mismatches). But V1.3's calls on
+list 1 depend heavily on one input I had to guess, and that guess is a choice that changes calls, so it's yours.
+
+**The question:** HS data has no pitch location. The V1.3 app always logs a spot with every pitch, so each earlier real
+pitch has to be given one. I used `middle`. Review 2 changed only that input on 200 list-1 items:
+- `middle` (as built): 200 of 200 V1.3 calls reproduce; V1.3's "is it landing" reads pitchers as missing the zone (strikes
+  minus expected per pitch -0.069 on average), because middle has the highest expected strike rate of any spot.
+- `down-middle`: only 129 of 200 V1.3 calls stay the same; 36 become equal to V1.4's call (they'd leave the pool).
+- `up-away`: 108 of 200 stay the same; 48 become equal to V1.4's.
+V1.4 gets "no aim", which its contract treats as neutral, so the two engines aren't on the same footing.
+
+Options (each changes V1.3's calls, so the list-1 pool would be rebuilt; list 2 doesn't change):
+- (a) keep `middle`, and the report states the bias;
+- (b) logged pitches still count, but they stay out of V1.3's landing record, umpire read and spot usage, the way the app
+  already keeps chase targets out of the landing record (the closest thing to "no aim" the old engine has);
+- (c) give each logged pitch a spot whose expected strike rate matches what HS pitchers really do;
+- (d) log each pitch at the spot V1.3 itself called when it called that same pitch, as the app does when the coach follows
+  the call (and `middle` otherwise).
+**My recommendation: (b).** It's the closest to the "no aim" V1.4 gets and uses a rule the app already has. It's still a
+choice that moves V1.3's calls.
+
+Blocker 2 is fixed (wording only): the unit that's never reused is a **game half** (one team in the field), not a game.
+12 games have one half in each list, and each list has 5 games with both halves in it. No call or blindness effect.
+
+What follows is the report as built (the parts about game halves are corrected).
+
 **The blind set is built and every check passes.** The page is `v14/blind/index.html` (one self-contained file, pools
 build `7eb44ba3a896e788`), and it is also published as a private claude.ai page: https://claude.ai/artifact/KZBUQ2vUPvUk6Uctu7sFR5.
 Each list's pool has 400 situations from real HS games (2022–2023 only), all with two different calls, spread evenly over
@@ -29,7 +56,7 @@ All three match SUMMARY.md. Nothing in `app/`, the bundle, the contract or the o
 Data: HS 2022 and 2023 through the bundle's loader (season filter, season assertion, 2026 guard on every load); nothing
 from 2024, 2025 or 2026 was opened. 17,910 game sides (a team in the field for one game); 9,668 are clean (every pitch has
 a known kind, result, pitcher, hitter hand, outs, bases, inning and score). Each clean side goes to one list only, so the
-two lists share no game, and a game appears at most once in a list.
+two lists share no game half, and a game half appears at most once in a list (both halves of one game can be in a list, or one in each: review 2 found 395 distinct games per list and 12 games in both lists).
 
 | | List 1 (V1.4 vs V1.3) | List 2 (V1.4 vs the real pitch) |
 |---|---|---|
@@ -45,7 +72,7 @@ two lists share no game, and a game appears at most once in a list.
 on Strike / Chase. List 2: all 400 differ on the pitch. Full table: `v14/blind/spread.json`.
 
 How it was picked (`v14/blind/build.js`): every pitch is in one cell of count group × bases × inning × score (135 cells);
-in each cell the first 30 eligible pitches by a fixed hash, from different games, were called; those whose two calls
+in each cell the first 30 eligible pitches by a fixed hash, from different game halves, were called; those whose two calls
 differ as shown were kept; the pool takes one from each cell in turn until 400. Fixed seeds throughout; the parallel run
 (22 workers, memory guard 48 GB) equals the serial run byte for byte on a 60-candidate check
 (`serial sha256 5a23d057... = pool sha256 5a23d057..., IDENTICAL`).
@@ -110,7 +137,7 @@ node v14/blind/browser_test.js    -> ALL BROWSER CHECKS PASSED (exit 0)         
 - **Blind check:** the page's data, its code and the 4,446 files in git (plus the new ones) were searched. Nothing outside
   the phrase reveals the sides.
 - **Verify:** every one of the 800 items was recomputed from the data: V1.4's draw is call k; the V1.3 call (list 1) or the
-  real pitch (list 2) is the other; the situation shown matches the data; no later pitch is shown; no game is reused.
+  real pitch (list 2) is the other; the situation shown matches the data; no later pitch is shown; no game half is reused.
 - **Browsers** (Playwright; WebKit on iPhone 13 and iPad, Chromium on Pixel 5): phrase, 10 answers, then a reload with the
   same phrase comes back at situation 11; storage holds no phrase; Back works; both lists to the end; the results match
   the page's own score; the downloaded file scores the same in `score.js`; the results lock; no sideways scrolling; no
@@ -125,5 +152,11 @@ node v14/blind/browser_test.js    -> ALL BROWSER CHECKS PASSED (exit 0)         
 `page.html` (page template), `index.html` (the page), `score.js`, `page_test.js`, `blind_check.js`, `verify.js`,
 `browser_test.js`, `spread.json`, and the check outputs. Data outside git: `$PITCHIQ_DATA/fits/v14/blind/` (`sides.json`,
 `calls.json`, `pools_audit.json`).
+
+## Reviews
+- Review 1 (527e8b8d): CLEAN. Minors listed in `v14/loop/OPEN_MINORS.md`.
+- Review 2 (527e8b8d): NOT CLEAN. Blocker 1 (the `middle` spot) is parked above for Drew; blocker 2 (games vs game halves)
+  is fixed in wording and in verify.js's labels (re-run: `VERIFY: ALL ITEMS MATCH`, exit 0).
+- Two clean reviews in a row are still needed after Drew's answer.
 
 Stopped here: the app hookup is not started.

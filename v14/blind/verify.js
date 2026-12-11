@@ -6,7 +6,8 @@
 // the 800 items: the situation is eligible; V1.4's call is recomputed (call_v14, its seeded draw) and is the page's call k;
 // the other call is recomputed (list 1: V1.3 through lib.emulate13; list 2: the real pitch) and is the page's other call;
 // the two differ as shown; the page's situation (count, outs, bases, inning, score, home, pitch counts) matches the data;
-// nothing at or after the situation's pitch is shown. Also: no game twice in a list, the lists share no game, and the
+// no pitch at or after the situation's pitch is shown. Also: no game half (side) twice in a list, the lists share no game
+// half, and the
 // frozen check. Prints counts only (no item-level engine names). V1.3 runs in a process pool (cores - 2, memory guard).
 'use strict';
 const fs = require('fs');
@@ -72,7 +73,7 @@ async function main() {
       if (a.id !== it.id) { err(`list ${list} #${n}: ids differ`); return; }
       const side = byKey[a.side];
       if (!side) { err(`${it.id}: side not found`); return; }
-      if (sideSets[list].has(a.side)) err(`${it.id}: a game used twice in list ${list}`);
+      if (sideSets[list].has(a.side)) err(`${it.id}: a game half used twice in list ${list}`);
       sideSets[list].add(a.side);
       const why = L.eligible(side, a.j);
       if (why) err(`${it.id}: not eligible (${why})`);
@@ -100,7 +101,7 @@ async function main() {
     });
   });
   const shared = [...sideSets[1]].filter((k) => sideSets[2].has(k)).length;
-  if (shared) err(`the lists share ${shared} games`);
+  if (shared) err(`the lists share ${shared} game halves`);
   console.log(`V1.3 recompute: ${need13.length} items in a process pool...`);
   const r13 = await pool13(need13);
   const byId = {};
@@ -114,7 +115,7 @@ async function main() {
     if (x.v14.i === 'Chase' && x.other.i !== 'Chase') stats[1].chase_v14_only++;
     if (x.other.i === 'Chase' && x.v14.i !== 'Chase') stats[1].chase_v13_only++;
   });
-  console.log(`items checked: list 1 ${page.data.lists[1].length}, list 2 ${page.data.lists[2].length}; games shared by the lists: ${shared}`);
+  console.log(`items checked: list 1 ${page.data.lists[1].length}, list 2 ${page.data.lists[2].length}; game halves (sides) shared by the lists: ${shared}`);
   console.log('list 1: ' + JSON.stringify(stats[1]));
   console.log('list 2: ' + JSON.stringify(stats[2]));
   if (errs.length) { console.log('PROBLEMS:'); errs.forEach((e) => console.log('  ' + e)); process.exitCode = 1; }

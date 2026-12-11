@@ -459,3 +459,13 @@ The rest of the rule is built and row 13 calls Fastball, strike, no spot in a de
 Recommendation (builder's and the loop manager's own): (b). The failure comes from the loop manager's wording in the
 prompt, not from your rule. Evidence: `v14/REPORT_job10m.md`; `v14/job10m/test_after.txt`; `app/engine_v14.js:990` at
 c3308a8f.
+
+## Blind set (G part 1), Dec 10: the spot given to V1.3 for each logged real pitch
+
+HS data has no location; the V1.3 app logs a spot with every pitch. The build used `middle`. Review 2: with `down-middle`
+only 129 of 200 list-1 V1.3 calls stay the same (36 become equal to V1.4's), with `up-away` 108 of 200 (48 equal). `middle`
+makes V1.3 read pitchers as missing the zone (landing mean -0.069 per pitch). V1.4 gets aim null (neutral by contract).
+Options: (a) keep middle and state the bias; (b) logged pitches stay out of V1.3's landing record, umpire read and spot
+usage (as the app already does for chase targets); (c) a spot whose expected strike rate matches real HS; (d) the spot
+V1.3 itself called when it called the same pitch, else middle. Recommendation (the writer's own): (b). Each changes V1.3's
+calls; only the list-1 pool would be rebuilt. Details: `v14/REPORT_blind.md`.
