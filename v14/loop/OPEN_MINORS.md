@@ -209,3 +209,11 @@
 5. Report read-through table row 21: call column says Fastball; it is Curveball, strike, no spot (READTHROUGH_job10p.md:35).
 6. No test checks that a bundle without settings.today_scale is refused (the engine does refuse it).
 7. Report's "not a fastball" counts treat FB, SI, FC as fastballs; definition not stated.
+
+## Job 10q (SCALE), reviews 1 and 2 on 17059c13 (both CLEAN)
+1. load_bundle accepts a negative grades.g_ball_shared (pass rule 2 / test_bundle say >= 0); shipped bundle is positive.
+2. Test 91 skips rule states that differ from DOUBLE without checking them itself (tests 84 and 87 cover them); comment overstates.
+3. Report says guard/tests fresh at 0c38eda2; same app/ as 17059c13.
+4. Report "nothing else in the engine changed": explain()'s information-only strike_measure field changes at every count.
+5. "tests 1-95" = 85 tests (52-61 absent).
+6. "Grades everywhere" shares only the grade step; piece 2's blend stays per kind outside the measure (as asked).
