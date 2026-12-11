@@ -1,0 +1,15 @@
+START cfc2c6c5 (engine_v14 job10m (contract rev 23)): call Curveball strike spot null; among best_strike; close Curveball strike w 1.0000
+  reason line: "Bases loaded, 3-0: a walk forces in a run. Curveball: the pitch most likely to land for a strike (landing today, 2 of 8 for strikes)."
+  Fastball (grade 5, today 17 of 30): strike chance 0.5503; base row ball 0.4379 hbp 0.0068 (HS table strike 0.5553); grade term 0.0349, today term 0.0336 (x2 -0.0895), sum 0.0684; value 0.2005
+  Curveball (grade 6, today 2 of 8): strike chance 0.5761; base row ball 0.4053 hbp 0.0040 (HS table strike 0.5907); grade term -0.0430, today term 0.2918 (x2 -0.7776), sum 0.2488; value 0.2013
+  Changeup (grade 5, today 0 of 1): strike chance 0.5313; base row ball 0.4308 hbp 0.0123 (HS table strike 0.5569); grade term 0.0466, today term 0.1645 (x2 -0.4383), sum 0.2111; value 0.1986
+NEW c45c6290 (engine_v14 job10n (contract rev 24)): call Fastball strike spot null; among best_strike; close Fastball strike w 1.0000
+  reason line: "Bases loaded, 3-0: a walk forces in a run. Fastball: the pitch most likely to land for a strike (landing today, 17 of 30 for strikes)."
+  Fastball (grade 5, today 17 of 30): strike chance 0.5503; base row ball 0.4379 hbp 0.0068 (HS table strike 0.5553); grade term 0.0349, today term 0.0336 (x2 -0.0895), sum 0.0684; value 0.2005; engine strike_measure 0.5423606126968904
+  Curveball (grade 6, today 2 of 8): strike chance 0.5761; base row ball 0.4053 hbp 0.0040 (HS table strike 0.5907); grade term -0.0430, today term 0.2918 (x2 -0.7776), sum 0.2488; value 0.2013; engine strike_measure 0.5275706073259672
+  Changeup (grade 5, today 0 of 1): strike chance 0.5313; base row ball 0.4308 hbp 0.0123 (HS table strike 0.5569); grade term 0.0466, today term 0.1645 (x2 -0.4383), sum 0.2111; value 0.1986; engine strike_measure 0.5226022104462358
+  measure (own code) Fastball: 0.5423606126968904 (ball 0.4509, hbp 0.0067)
+  measure (own code) Curveball: 0.5275706073259672 (ball 0.4659, hbp 0.0065)
+  measure (own code) Changeup: 0.5226022104462358 (ball 0.4709, hbp 0.0065)
+situation: 3-0, outs 1, bases {"first":true,"second":true,"third":true}, inning 2, home false, diff -1, log 39 pitches; today {"Curveball":{"s":2,"n":8},"Fastball":{"s":17,"n":30},"Change-Up":{"s":0,"n":1}}
+-> v14/job10n/l1046.json

@@ -1,0 +1,10 @@
+test 19 text same as START: true 13034 chars
+test 20 text same as START: true 7273 chars
+app/engine.js sha256 now 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165, at START 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165: unchanged
+bundle: START own hash 74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266 (file sha256 7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3); now own hash 505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a (file sha256 c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717)
+bundle: fields added ["base_pooled"], removed [], other fields not canonical-equal to START's []
+bundle: base_pooled 12 counts, rows bad [], extra keys []; row sums 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000 1.000000000000000
+bundle: hash checked by START's load_bundle: ok
+bundle: only base_pooled added
+START's engine on START's bundle vs the new bundle (all but bundle_hash): read-through 42 same, 0 differ; 2,000 random situations 2000 same (304 the same error on both), 0 differ: same
+commit 6eac296219628d6d96084b80c964c544521d1ab4

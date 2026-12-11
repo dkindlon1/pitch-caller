@@ -1,0 +1,91 @@
+{
+ "run": {
+  "START": "cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee",
+  "NEW": "c45c6290ac456930028f0774de404d7b65d8f9c646cf12cda89c14d8b3585f95",
+  "bundle": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+  "bundle_hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+  "engines_js": "170ddbd04ccff76765e3536c19c374e9d4b57729d667f8acb40fd2ca7d4659ea",
+  "commit": "6eac296219628d6d96084b80c964c544521d1ab4"
+ },
+ "engines": {
+  "START": "engine_v14 job10m (contract rev 23)",
+  "NEW": "engine_v14 job10n (contract rev 24)"
+ },
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "hard_rule_calls_checked": 8000,
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true
+ },
+ "failures_b": [],
+ "failures_c": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "call": 613,
+   "draw": 1958,
+   "other": 1958,
+   "out_change": 0,
+   "blt": 52,
+   "blt_call": 10,
+   "rule_bad": 0,
+   "old_best": 1387,
+   "not_fb_old": 1043,
+   "not_fb_new": 1073,
+   "chase_calls": 0,
+   "hard_bad": 0,
+   "mix_old": {
+    "CH strike": 251,
+    "FC strike": 321,
+    "SI strike": 321,
+    "SL strike": 377,
+    "CB strike": 415,
+    "FB strike": 315
+   },
+   "mix_new": {
+    "CH strike": 360,
+    "FC strike": 322,
+    "SL strike": 366,
+    "SI strike": 302,
+    "CB strike": 347,
+    "FB strike": 303
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "call": 475,
+   "draw": 1951,
+   "other": 1951,
+   "out_change": 0,
+   "blt": 58,
+   "blt_call": 9,
+   "rule_bad": 0,
+   "old_best": 1525,
+   "not_fb_old": 1035,
+   "not_fb_new": 1091,
+   "chase_calls": 0,
+   "hard_bad": 0,
+   "mix_old": {
+    "SI strike": 311,
+    "CH strike": 395,
+    "FC strike": 358,
+    "FB strike": 296,
+    "CB strike": 372,
+    "SL strike": 268
+   },
+   "mix_new": {
+    "SI strike": 308,
+    "CH strike": 365,
+    "SL strike": 353,
+    "FC strike": 311,
+    "CB strike": 373,
+    "FB strike": 290
+   }
+  }
+ }
+}

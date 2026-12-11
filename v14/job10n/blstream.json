@@ -1,0 +1,107 @@
+{
+ "run": {
+  "START": "cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee",
+  "NEW": "c45c6290ac456930028f0774de404d7b65d8f9c646cf12cda89c14d8b3585f95",
+  "bundle": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+  "bundle_hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+  "engines_js": "170ddbd04ccff76765e3536c19c374e9d4b57729d667f8acb40fd2ca7d4659ea",
+  "commit": "6eac296219628d6d96084b80c964c544521d1ab4"
+ },
+ "engines": {
+  "START": "engine_v14 job10m (contract rev 23)",
+  "NEW": "engine_v14 job10n (contract rev 24)"
+ },
+ "generator_seed": 20261210,
+ "per_count": 2000,
+ "situations_drawn": 6890,
+ "game_over_skipped": 890,
+ "hard_rule_calls_checked": 8000,
+ "checks": {
+  "a": true,
+  "b": true
+ },
+ "failures_a": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "call": 239,
+   "other": 239,
+   "old_best": 1761,
+   "rule_bad": 0,
+   "hard_bad": 0,
+   "chase_new": 0,
+   "not_fb_old": 1261,
+   "not_fb_new": 1117,
+   "mix_old": {
+    "SI strike": 255,
+    "CB strike": 503,
+    "FB strike": 221,
+    "SL strike": 413,
+    "CH strike": 345,
+    "FC strike": 263
+   },
+   "mix_new": {
+    "SI strike": 301,
+    "CB strike": 354,
+    "FB strike": 275,
+    "SL strike": 376,
+    "CH strike": 387,
+    "FC strike": 307
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "call": 315,
+   "other": 315,
+   "old_best": 1685,
+   "rule_bad": 0,
+   "hard_bad": 0,
+   "chase_new": 0,
+   "not_fb_old": 1116,
+   "not_fb_new": 1149,
+   "mix_old": {
+    "FB strike": 299,
+    "SL strike": 325,
+    "CB strike": 397,
+    "SI strike": 282,
+    "CH strike": 394,
+    "FC strike": 303
+   },
+   "mix_new": {
+    "FB strike": 286,
+    "SL strike": 407,
+    "CB strike": 374,
+    "SI strike": 278,
+    "CH strike": 368,
+    "FC strike": 287
+   }
+  },
+  "3-2": {
+   "n": 2000,
+   "call": 561,
+   "other": 561,
+   "old_best": 1439,
+   "rule_bad": 0,
+   "hard_bad": 0,
+   "chase_new": 0,
+   "not_fb_old": 730,
+   "not_fb_new": 1106,
+   "mix_old": {
+    "FB strike": 413,
+    "CH strike": 320,
+    "FC strike": 414,
+    "SI strike": 443,
+    "CB strike": 189,
+    "SL strike": 221
+   },
+   "mix_new": {
+    "FB strike": 292,
+    "CH strike": 363,
+    "FC strike": 287,
+    "SL strike": 383,
+    "CB strike": 360,
+    "SI strike": 315
+   }
+  }
+ }
+}
