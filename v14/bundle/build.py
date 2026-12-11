@@ -102,9 +102,10 @@ def task_b12(_=None):
     pp2 = float(J.typical_pp(beta[0], dx2, float((y == J.BALL).mean())))
     pp4 = float(J.typical_pp(beta[1], 1.0, float((y == J.WHIFF).mean())))
     q = J.count_mix(J.count_cells(d))                  # job 10n (contract rev 24): fit_A's count mix -> base_pooled
+    m_shared = strike_rate_shared(d)                   # job 10q (contract rev 27): -> strike_rate_shared
     return dict(A=A.tolist(), A_refit=Ar.tolist(), q=q.tolist(), refit=clean(info_plain(refit)), k=k.tolist(), k_loss={OUTC[o]: dict(zip(map(str, J.K_GRID), kloss[:, o].tolist()))
                                                      for o in range(6)},
-                beta=[float(b) for b in beta], beta6=float(beta6[0]), m_t=info["m_t"], rows=int(len(d)),
+                beta=[float(b) for b in beta], beta6=float(beta6[0]), m_t=info["m_t"], m_shared=m_shared, rows=int(len(d)),
                 rows_by_season={int(s): int(n) for s, n in d["season"].value_counts().sort_index().items()},
                 rows_by_type={J.TYPES[t]: int((d["t6"].to_numpy() == t).sum()) for t in range(6)},
                 bcf_sha256=hashlib.sha256(np.ascontiguousarray(Bcf).tobytes()).hexdigest(),
@@ -141,29 +142,56 @@ def _spread(O, E, P2):
                 sd=float(np.sqrt(max(real, 0.0))), g=float(0.5 * np.sqrt(max(real, 0.0))))
 
 
-def task_b3(_=None):
+# Job 10q (contract rev 27): the B3 frame and the unit run are factored out of task_b3 (no change to what it computes), so
+# the shared step can run the same method once over every kind's units together.
+def _b3_frame():
+    """-> (d, A, P, known): job 1's rows (HS 2022 + 2023, guard inside load_seasons), fit_A, each row's base chances, and the
+    O / E / P2 columns of the rows with a known pitcher"""
     d = J.load_seasons()
     d["t6"] = (d["kind"].astype(np.int64) + 1).clip(0, 5)
     A = J.fit_A(d)
     P = A[d["ci"].to_numpy(), d["t6"].to_numpy()]
     y = d["y"].to_numpy()
-    out = dict(kinds={}, effects={}, A_sha256=hashlib.sha256(np.ascontiguousarray(A).tobytes()).hexdigest())
     base = pd.DataFrame({"season": d["season"].to_numpy(), "pid": d["pid"].to_numpy(), "t6": d["t6"].to_numpy()})
     for o, oname in ((J.BALL, "ball"), (J.WHIFF, "whiff")):
         base[f"O_{oname}"] = (y == o).astype(float)
         base[f"E_{oname}"] = P[:, o]
         base[f"P2_{oname}"] = P[:, o] ** 2
     known = base[base["pid"] != 0]
+    return d, A, P, known
+
+
+def _b3_units(rows, keys=("season", "pid")):
+    """the B3 method over the units of `rows` grouped by `keys` (a unit = one pitcher-season, or one pitcher-season-kind)"""
+    g = rows.groupby(list(keys))
+    agg = g.sum(numeric_only=True)
+    n = g.size()
+    res = dict(pitcher_seasons=int(len(agg)), pitches=int(n.sum()),
+               pitches_per_pitcher_season=dict(median=float(n.median()), mean=float(n.mean()),
+                                               share_under_10=float((n < 10).mean())))
+    for oname in ("ball", "whiff"):
+        res[oname] = _spread(agg[f"O_{oname}"].to_numpy(), agg[f"E_{oname}"].to_numpy(), agg[f"P2_{oname}"].to_numpy())
+    return res
+
+
+def b3_shared(known):
+    """job 10q (contract rev 27, Drew, Dec 11, step B, ruling 2): one shared step per grade point: the B3 method run once over
+    the units of every kind together, each unit the pitcher-season-kind unit of the per-kind runs (kinds 1-4, as now), not
+    split by kind. -> the unit run; its ["ball"]["g"] is grades.g_ball_shared (its ["whiff"]["g"] is reported only)"""
+    return _b3_units(known[known["t6"].isin((1, 2, 3, 4))], keys=("season", "pid", "t6"))
+
+
+def strike_rate_shared(d):
+    """job 10q (contract rev 27): the shared strike rate: job 1's piece_x m_t (the mean strike of the rows of kind t, t = 0-5)
+    taken over all those rows together (every kind, the unknown kind included), same frame (J.features rows)"""
+    return float(d["strike"].to_numpy().mean())
+
+
+def task_b3(_=None):
+    d, A, P, known = _b3_frame()
+    out = dict(kinds={}, effects={}, A_sha256=hashlib.sha256(np.ascontiguousarray(A).tobytes()).hexdigest())
     for label, sel in [(KINDS[t - 1], known["t6"] == t) for t in (1, 2, 3, 4)] + [("all kinds", known["t6"] >= 0)]:
-        g = known[sel].groupby(["season", "pid"])
-        agg = g.sum(numeric_only=True)
-        n = g.size()
-        res = dict(pitcher_seasons=int(len(agg)), pitches=int(n.sum()),
-                   pitches_per_pitcher_season=dict(median=float(n.median()), mean=float(n.mean()),
-                                                   share_under_10=float((n < 10).mean())))
-        for oname in ("ball", "whiff"):
-            res[oname] = _spread(agg[f"O_{oname}"].to_numpy(), agg[f"E_{oname}"].to_numpy(), agg[f"P2_{oname}"].to_numpy())
-        out["kinds"][label] = res
+        out["kinds"][label] = _b3_units(known[sel])
     g_ball = {KINDS[t - 1]: out["kinds"][KINDS[t - 1]]["ball"]["g"] for t in (1, 2, 3, 4)}
     g_miss = {KINDS[t - 1]: out["kinds"][KINDS[t - 1]]["whiff"]["g"] for t in (1, 2, 3, 4)}
     g_ball["other"] = out["kinds"]["all kinds"]["ball"]["g"]
@@ -177,6 +205,8 @@ def task_b3(_=None):
                 gd[kn] = out["kinds"]["all kinds"][oname]["g"]
                 out["uses_all_kinds"].append(f"{oname}:{kn}")
     out["g_ball"], out["g_miss"] = g_ball, g_miss
+    out["shared"] = b3_shared(known)                                                      # job 10q, rev 27
+    out["g_ball_shared"], out["g_miss_shared"] = out["shared"]["ball"]["g"], out["shared"]["whiff"]["g"]
     t6 = d["t6"].to_numpy()
     for t in (1, 2, 3, 4, 5):
         kn = KINDS[t - 1]
@@ -905,9 +935,10 @@ def assemble(r12, r3, r4, r4b, r56, r7, commit):
         base_pooled={f"{b}-{s}": [float(x) for x in r12["q"][ci]] for ci, (b, s) in enumerate(COUNTS)},   # job 10n, rev 24
         k=[float(x) for x in r12["k"]],
         strike_rate={KINDS[t - 1]: float(r12["m_t"][t]) for t in (1, 2, 3, 4, 5)},
+        strike_rate_shared=float(r12["m_shared"]),                                        # job 10q, rev 27
         pieces=dict(p2_ball=float(r12["beta"][0]), p4_whiff=float(r12["beta"][1]), p6_whiff=float(r12["beta6"])),
         grades=dict(g_ball={k: float(r3["g_ball"][k]) for k in KINDS}, g_miss={k: float(r3["g_miss"][k]) for k in KINDS},
-                    center=GRADE_CENTER),
+                    center=GRADE_CENTER, g_ball_shared=float(r3["g_ball_shared"])),          # g_ball_shared: job 10q, rev 27
         chase=r56["chase"], inplay_adj=r56["inplay_adj"], wp=r56["wp"], chase_model=r56["chase_model"],
         runs=r4["tables"],
         win=dict(innings=N_INN, extras_runner=False, E=r4["win_E"]),
