@@ -88,3 +88,14 @@ ruling 2; then stop and report to Drew. Step B (job TODAY, re-freeze as v14-engi
 | 3 | T2 | Report only: today's results under three sizes (ruling 2); no engine change | DONE (report only, not reviewed) | v14/REPORT_today_sizes.md | 51c653b5, e10b7cce |
 
 Round 7 step A ended 2026-12-11: S30 and CH0 DONE, T2 reported; guard and tests fresh on the tip. Stopped for Drew's pick of the size (step B). Not frozen; v14-engine-frozen untouched.
+
+# Round 7, step B (started 2026-12-11, on Drew's rulings of Dec 11, step B)
+
+Order: TODAY, SCALE, CH0b; one change per job; two clean reviews in a row each. Then re-freeze (Drew's go in advance) as
+v14-engine-frozen-2 only if every condition holds. v14-engine-frozen stays on 04bc533a.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | TODAY | Job 10p: today's results at 2x the measured size, everywhere (ruling 1) | BUILD | sent to a fresh builder | - |
+| 2 | SCALE | Job 10q: shared grade step and shared average strike rate in the best-strike measure; "grades everywhere" count (ruling 2) | NOT STARTED | - | - |
+| 3 | CH0b | Job 10r: coach pitch-around / chase spot exempt from the early-chase rule (ruling 3) | NOT STARTED | - | - |

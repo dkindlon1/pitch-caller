@@ -52,3 +52,7 @@ The engine is unfrozen for the three Dec 11 changes only. Tag `v14-engine-frozen
 tag allowed is `v14-engine-frozen-2`, made by the loop manager in step B and only if every re-freeze condition in
 SUMMARY.md "Drew's rulings, Dec 11" holds. Builders and reviewers create no tags. The bundle may change in job S30 by the
 one added field `base_pooled` only.
+
+## Round 7 step B (Drew, Dec 11): bundle
+Jobs TODAY and SCALE may add bundle fields (`settings.today_scale`; `strike_rate_shared`, `grades.g_ball_shared`) and
+nothing else; every other field stays byte for byte.

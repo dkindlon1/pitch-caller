@@ -1,5 +1,55 @@
 # V1.4 loop summary
 
+## Drew's rulings, Dec 11, step B
+
+Drew's picks, Dec 11, 2026:
+
+1. Today's results: 2× the measured size, at every count, since today's results feed every pitch's value.
+
+2. Strike grades mean the same for every pitch. In the "best strike pitch" measure (3-0, 3-1 and bases loaded with three balls), a grade's effect is measured from one shared average strike rate (all pitch kinds pooled), with one shared step per grade point, not each kind's own average and step. So equal grades and equal records today mean equal strike pitches, and only then does the tie rule apply. Build it in that measure only. Also report, without building, how many calls would change if grades meant the same everywhere in the engine.
+
+3. Coach choices are exempt from the early-chase rule. The rule at 0-0, 1-0, 1-1, 2-0 and 2-1 only limits the engine's own chase calls. When the coach picks pitch-around or a chase spot, chase pitches mix as they did before CH0.
+
+S30 and CH0 are accepted as built. The test-86 fix during CH0 is accepted. The blind set does not get rebuilt.
+
+### Jobs, in this order, one change per job
+- Job TODAY: ruling 1. Tests:
+  - a fastball 2 of 8 today at 0-0 moves about -8 points
+  - 25 of 30 moves about +12
+  - L1-046 and row 13 still call the fastball
+- Job SCALE: ruling 2. Tests:
+  - FB 5 / CB 5 and FB 6 / CB 6 with no log both tie, and the tie rule decides
+  - FB 6 / CB 5 calls the fastball at 3-0
+  - FB 5 / CB 6 calls the curve
+- Job CH0b: ruling 3. Tests:
+  - pitch-around at 1-0 mixes chase pitches again
+  - a coach chase spot at 0-0 is honored with the normal mix
+  - with no coach choice, the early-chase rule still holds
+
+Each job: two clean reviews in a row; full measuring (read-through, plain and real game situations, 3-0 / 3-1 out of 2,000 each, two-fastball games); every changed read-through row listed with old vs new reason line; guard and engine tests fresh with output pasted.
+
+### Re-freeze (Drew's go, given in advance)
+If, and only if, all three jobs had two clean reviews, the guard and engine tests pass fresh on the final commit, row 13 and L1-046 still call the fastball, there's no chase pitch at 3-0 / 3-1 / bases loaded with three balls, and every read-through change traces to one of Drew's Dec 11 rulings:
+- tag the final commit v14-engine-frozen-2 and push it
+- record the engine version, bundle hash and commit in SUMMARY.md
+- leave v14-engine-frozen where it is
+If any condition fails, don't freeze; stop and report.
+
+### Rules (unchanged)
+- A. A failed check means stop and report.
+- B. Wording slips in the loop's own reports are minor (OPEN_MINORS.md).
+- Branch feat/v14-partner only. Commit as Claude (git -c user.name=Claude -c user.email=noreply@anthropic.com). Push.
+- Nothing touches main, production or the old engine. The only tag allowed is v14-engine-frozen-2. HS data 2022–2023 only; 2024, 2025 and 2026 stay closed.
+- Heavy work uses the desktop's full capacity: about cores minus 2 in parallel, with a memory guard and fixed seeds.
+- No other new rules, caps or overrides. Put any call-touching choice under "Decided by the loop", flagged.
+
+### Report to Drew (short, plain words)
+- What each job changed, with counts and changed rows
+- The "grades everywhere" count
+- Anything decided by the loop
+- Frozen or not, and why
+Then stop. Don't start the app hookup.
+
 ## Drew's rulings, Dec 11
 
 Drew's rulings, Dec 11, 2026, after Claude reviewed the blind-set calls. The engine is unfrozen for these three changes only. Don't move or delete the tag v14-engine-frozen; it stays as the record of the first freeze.
