@@ -1,0 +1,32 @@
+{
+ "start_hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+ "start_file_sha256": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+ "hash": "7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f",
+ "file_sha256": "dca86f5bc47ca9144b3cf6c60662dea824be950b513518c5d1e4528efe624dc9",
+ "today_scale": 2,
+ "p2_ball": -0.3752315510018903,
+ "size_used": -0.7504631020037806,
+ "settings": {
+  "close_runs": 0.01,
+  "decided_run_worth": 0.01,
+  "setup_start_runs": 0.0017,
+  "shake_off_pitches": 10,
+  "slot_groups": {
+   "bottom": "6+",
+   "heart": [
+    3,
+    4,
+    5
+   ],
+   "top": [
+    1,
+    2
+   ]
+  },
+  "spot_margin_runs": 0.01,
+  "spot_min_se": 2,
+  "today_pseudo": 4,
+  "today_scale": 2
+ },
+ "other_fields_byte_for_byte": true
+}

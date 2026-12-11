@@ -482,7 +482,7 @@ test('6 manual entry builds on like an engine pitch', () => {
 const logit = (p) => Math.log(p / (1 - p));
 function shiftByHand(P, x2, x4) {
   const Q = P.slice();
-  const b2 = B.pieces.p2_ball, b4 = B.pieces.p4_whiff;
+  const b2 = B.settings.today_scale * B.pieces.p2_ball, b4 = B.pieces.p4_whiff;   // job 10p (rev 26): piece 2's size is today_scale x p2_ball
   for (const [o, d] of [[0, b2 * x2], [3, b4 * x4]]) {
     const p = Math.min(Math.max(P[o], 1e-12), 1 - 1e-9);
     Q[o] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + d)));
@@ -1568,10 +1568,12 @@ test('32 finishing at 3-1 (strike, no engine spot) and at 2-1 (spot down)', () =
   const out = [];
   for (const [bb, wantSpot] of [[3, null], [2, 'down']]) {
     let found = false;
-    for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3 && !found; outs++) for (const inning of [1, 3, 5]) {
+    // job 10p (rev 26): at 2x today the curveball's 0 of 3 today outweighs strike grade 10 against a grade-5 fastball at 3-1
+    // (the best strike pitch decides there), so the search also tries the fastball's strike grade lower (5, then 4, 3, 2)
+    for (const fbg of [5, 4, 3, 2]) for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3 && !found; outs++) for (const inning of [1, 3, 5]) {
       if (found) break;
       const s = sit({ count: { balls: bb, strikes: 1 }, outs, inning });
-      s.pitcher.arsenal = [P9('Fastball', 'FB', null, 5), P9('Curve', 'CB', null, sg)];
+      s.pitcher.arsenal = [P9('Fastball', 'FB', null, fbg), P9('Curve', 'CB', null, sg)];
       s.game_log = [];
       for (let i = 0; i < bb; i++) s.game_log.push(logEntry('p1', 'h1', 'Curve', 'CB', 'ball'));
       s.game_log.push(Object.assign(logEntry('p1', 'h1', 'Fastball', 'FB', 'called'), { aim: { intent: 'strike', spot: 'up' } }));
@@ -1663,7 +1665,9 @@ test('34 20,000 random situations (innings, shake-offs, grades, shapes, aims): h
 // ================================================================================================== job 9c (contract rev 16)
 // 35 ------------------------------------------------------------------------------------------------
 test('35 back to the pitch he missed beats starting a setup (0-1, whiffed at a slider earlier)', () => {
-  let found = 0;
+  let found = 0, door35 = 0;
+  const DOOR35 = { front: 'Front door sinker: starts at his hip, comes back over the inside corner.',
+    back: 'Back door: starts off the outside edge, comes back over the outside corner.' };
   for (let outs = 0; outs < 3; outs++) for (const inning of [1, 2, 3, 4, 5, 6]) for (const hand of ['R', 'L']) {
     const s = sit({ count: { balls: 0, strikes: 1 }, outs, inning });
     s.hitter.hand = hand;
@@ -1677,12 +1681,16 @@ test('35 back to the pitch he missed beats starting a setup (0-1, whiffed at a s
       if (!sl.length || !fb.length) break;
       assert(sl.every((c) => c.missed && !c.finishes.length && !c.starts.length) && fb.every((c) => !c.missed), 'set-up wrong');
       assert(r.draw.among === 'missed' && r.call.pitch === 'Slider', `drew ${r.call.pitch} ${r.call.intent} among ${r.draw.among}`);
-      assert(r.why.setup.group === 'missed' && /Back to the pitch he missed earlier\./.test(r.why.setup.line), `label: ${r.why.setup.line}`);
+      // job 10p (rev 26): at 2x today a door now sets the slider's spot in some of these states; then the label is the door
+      // sentence (the label order of test 41: door, else finishes, else the missed pitch, else starts); the group is still missed
+      if (r.why.setup.door) { assert(r.why.setup.line === DOOR35[r.why.setup.door], `door ${r.why.setup.door}, label: ${r.why.setup.line}`); door35++; }
+      else assert(r.why.setup.group === 'missed' && /Back to the pitch he missed earlier\./.test(r.why.setup.line), `label: ${r.why.setup.line}`);
+      assert(r.why.setup.group === 'missed', `group ${r.why.setup.group}`);
       found++;
     }
   }
   assert(found > 0, 'no situation with a slider and a setup-starting fastball both close');
-  return `${found} draws: the slider every time, labelled "Back to the pitch he missed earlier."`;
+  return `${found} draws: the slider every time, labelled "Back to the pitch he missed earlier." (${door35} with a door spot, labelled with the door sentence; job 10p)`;
 });
 
 // 36 ------------------------------------------------------------------------------------------------
@@ -1982,9 +1990,10 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
   assert(q3.why.setup.line === DOOR.back, `(iii) label: ${q3.why.setup.line}`);
   // (iv) and (v) test 32's cases: a curveball strike that finishes setup 1 at 3-1 (no spot) and at 2-1 (spot down)
   const s1case = (bb, coach) => {
-    for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 3, 5]) {
+    // job 10p (rev 26): as test 32, the fastball's strike grade 5, then 4, 3, 2 (at 2x today the curveball's 0 of 3 weighs more)
+    for (const fbg of [5, 4, 3, 2]) for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 3, 5]) {
       const s = sit({ count: { balls: bb, strikes: 1 }, outs, inning });
-      s.pitcher.arsenal = [P9('Fastball', 'FB', null, 5), P9('Curve', 'CB', null, sg)];
+      s.pitcher.arsenal = [P9('Fastball', 'FB', null, fbg), P9('Curve', 'CB', null, sg)];
       s.game_log = [];
       for (let k = 0; k < bb; k++) s.game_log.push(logEntry('p1', 'h1', 'Curve', 'CB', 'ball'));
       s.game_log.push(aimEntry('p1', 'h1', 'Fastball', 'FB', 'called', { intent: 'strike', spot: 'up' }));
@@ -2118,9 +2127,12 @@ test('45 the reason line says "finishes a setup" and "starts a setup"', () => {
   const FIN_LINE = 'Of the close calls, this one finishes a setup.', STA_LINE = 'Of the close calls, this one starts a setup.';
   // read-through row 35's situation (its strike grades, without its earlier game log): a fastball aimed in, called, then 0-1
   let fin = null, sta = null;
-  for (let outs = 0; outs < 3 && !fin; outs++) for (const inning of [2, 1, 3, 4, 5, 6]) {
+  // job 10p (rev 26): at 2x today the fastball's 1 of 1 makes it the one close call in these states at grade 6, so the search
+  // also tries the fastball's strike grade one lower (5)
+  for (const fbg of [6, 5]) for (let outs = 0; outs < 3 && !fin; outs++) for (const inning of [2, 1, 3, 4, 5, 6]) {
+    if (fin) break;
     const s = sit({ count: { balls: 0, strikes: 1 }, outs, inning });
-    s.pitcher.arsenal = [P9('Fastball', 'FB', null, 6), P9('Slider', 'SL', null, 5), P9('Changeup', 'CH', null, 5)];   // row 35's strike grades
+    s.pitcher.arsenal = [P9('Fastball', 'FB', null, fbg), P9('Slider', 'SL', null, 5), P9('Changeup', 'CH', null, 5)];   // row 35's strike grades (fastball 6, then 5)
     s.game_log = [aimEntry('p1', 'h1', 'Fastball', 'FB', 'called', { intent: 'strike', spot: 'in' })];
     const q = E.call_v14(s, B, 20261205, noCoach());
     if (q.draw.among === 'finishes' && q.draw.close.length > 1 && drawPool(q.draw, q.why.game.decided).length === 1) { fin = q; break; }
@@ -2154,7 +2166,7 @@ test('45 the reason line says "finishes a setup" and "starts a setup"', () => {
 // off-speed pitches only, on the whiff chance, at job 1's size (bundle pieces.p6_whiff).
 function shiftByHand3(P, x2, x4, x6) {
   const Q = P.slice();
-  const b2 = B.pieces.p2_ball, b4 = B.pieces.p4_whiff, b6 = B.pieces.p6_whiff;
+  const b2 = B.settings.today_scale * B.pieces.p2_ball, b4 = B.pieces.p4_whiff, b6 = B.pieces.p6_whiff;   // job 10p (rev 26): today_scale
   for (const [o, d] of [[0, b2 * x2], [3, b4 * x4 + b6 * x6]]) {
     const p = Math.min(Math.max(P[o], 1e-12), 1 - 1e-9);
     Q[o] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + d)));
@@ -2330,6 +2342,14 @@ test('51 with p6_whiff = 0, piece 6 is gone', () => {
 // Drew, Dec 8, ruling 1: starting a setup never overrides a better pitch. Group 3 of the pool (job 10i fix, option B):
 // W = the worst-valued close call that starts a setup not used against him (a starter); the draw is made among the close
 // calls minus every close call that starts no open setup and is not better than W (a tie goes to the setup). Tests 53-61 are in v14/job10f/test_pool.py.
+// job 10p (rev 26, Drew, Dec 11, step B, ruling 1): an older engine's piece-2 size made settings.today_scale x p2_ball, the
+// same expression as this engine's, so comparisons with older engines stay as wide as before (the change is exactly the size)
+const P2_TEXT = 'b.pieces.p2_ball', P2_SCALED = '(b.settings.today_scale * b.pieces.p2_ball)';
+function todayScaled(text, who) {
+  const n = text.split(P2_TEXT).length - 1;
+  assert(n >= 1 && n <= 2 && !text.includes('today_scale'), `${who}'s engine: piece 2's size not found as written (${n})`);
+  return text.split(P2_TEXT).join(P2_SCALED);
+}
 const START10I = '677976a78b023960dc66d43da614317788855f24';
 // job 10j: the two brake lines of revisions 17-20 and their revision-21 text (v14/job10d_finish/flips.js flip 5)
 const BRAKE_APP_KIND = [
@@ -2574,6 +2594,7 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
   // job 10j (rev 21, Drew, Dec 9, ruling 2): START's engine with the brake keyed by the app kind, as this engine is
   let oldText = g.stdout;
   BRAKE_APP_KIND.forEach(([from, to]) => { assert(oldText.split(from).length === 2, `the brake line is not found once in ${START10I.slice(0, 8)}'s engine`); oldText = oldText.replace(from, to); });
+  oldText = todayScaled(oldText, START10I.slice(0, 8));                    // job 10p (rev 26): piece 2 at today_scale x p2_ball
   const mod = { exports: {} };
   new Function('module', 'exports', oldText)(mod, mod.exports);
   const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
@@ -2684,6 +2705,7 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
   // job 10j (rev 21, Drew, Dec 9, ruling 2): START10K's engine with the brake keyed by the app kind, as this engine is
   let oldText = g.stdout;
   BRAKE_APP_KIND.forEach(([from, to]) => { assert(oldText.split(from).length === 2, `the brake line is not found once in ${START10K.slice(0, 8)}'s engine`); oldText = oldText.replace(from, to); });
+  oldText = todayScaled(oldText, START10K.slice(0, 8));                    // job 10p (rev 26): piece 2 at today_scale x p2_ball
   const mod = { exports: {} };
   new Function('module', 'exports', oldText)(mod, mod.exports);
   const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
@@ -2722,7 +2744,7 @@ function start10j() {                                                       // S
   const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
   assert(sha === 'b3b1305663abb4b7f7eb7c4ba7c4853c355c94e4a97e5011b5fa037080e5655d', `START engine sha256 ${sha}`);
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  new Function('module', 'exports', todayScaled(g.stdout, START10J.slice(0, 8)))(mod, mod.exports);   // job 10p (rev 26): piece 2 at today_scale x p2_ball
   ESTART10J = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
   return ESTART10J;
 }
@@ -2907,7 +2929,7 @@ test('73 setup 4 wording only (round 5): every output but the label is START\'s 
   const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
   assert(sha(g.stdout) === '539cc9cd0611eada1d18758f04e473f78d5149d95d837c63b77c2063bf6fc955', `START engine sha256 ${sha(g.stdout)}`);
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  new Function('module', 'exports', todayScaled(g.stdout, START10L.slice(0, 8)))(mod, mod.exports);   // job 10p (rev 26): piece 2 at today_scale x p2_ball
   const Eold = mod.exports, Bold = Eold.load_bundle(BTEXT);                 // the same bundle text, loaded by START's engine
   const OLD4 = 'Off-speed again: sets up the fastball.', NEW4 = 'Good setup pitch: off-speed again sets up the fastball.';
   const SEEN = " (he's seen this one).";
@@ -2945,7 +2967,7 @@ function start10m() {                                                       // S
   const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
   assert(sha === 'b8edccec9de971a3f6f47b43f062467e691cf8b81359017878d278b71248c31c', `START engine sha256 ${sha}`);
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  new Function('module', 'exports', todayScaled(g.stdout, START10M.slice(0, 8)))(mod, mod.exports);   // job 10p (rev 26): piece 2 at today_scale x p2_ball
   ESTART10M = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
   return ESTART10M;
 }
@@ -2967,7 +2989,7 @@ function bestStrike10m(s, coach, b) {
 // job 10n (rev 24, Drew, Dec 11, ruling 1): the best strike pitch recomputed from the bundle with the test's own code
 // (contract 4.2a): the strike measure = base_pooled[count], the strike grade's ball term (3.3), rescale, piece 2 on the ball
 // chance (this pitcher's log by HS kind, shake-offs counted while fewer than shake_off_pitches of his pitches followed, and
-// this call's shake-offs; blended toward strike_rate with today_pseudo; p2_ball; the 1e-12 / 1 - 1e-9 clip), rescale,
+// this call's shake-offs; blended toward strike_rate with today_pseudo; size today_scale x p2_ball (job 10p, rev 26); the 1e-12 / 1 - 1e-9 clip), rescale,
 // 1 - P[ball] - P[hbp]. Legal pitches as 4.1 (off today, then shake-off, each ignored if it would leave none). An exact tie
 // goes to the higher HS count-table strike chance, then the better explain().value, then the first in the arsenal.
 // tie_by: the step that settled the best pitch against an exactly tied measure ('hs_table', 'value', 'arsenal'), else null.
@@ -2989,7 +3011,7 @@ function measure10n(s, a, b) {
   const m = b.strike_rate[t], L4 = b.settings.today_pseudo;
   const x2 = td.n > 0 ? lg((td.s + L4 * m) / (td.n + L4)) - lg(m) : 0;
   const p = Math.min(Math.max(v[0], 1e-12), 1 - 1e-9);
-  v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + b.pieces.p2_ball * x2))));
+  v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + (b.settings.today_scale * b.pieces.p2_ball) * x2))));   // job 10p (rev 26): today_scale
   const P = resc(v);
   return { m: 1 - P[0] - P[1], P, today: td };
 }
@@ -3016,17 +3038,20 @@ function bestStrike10n(s, coach, b) {
   return { best, rows, tie_by };
 }
 const START10N = '8c79297a963a61f40cd68203e56251cd08100c56';
-let ESTART10N = null;
-function start10n() {                                                       // START's engine (the frozen engine, revision 23) and this bundle
-  if (ESTART10N) return ESTART10N;
+let ESTART10N = null, ESTART10N_AS_WAS = null;
+// asWas (job 10p): the frozen engine as it was, piece 2 at the measured size (test 79's record of what the blind set called)
+function start10n(asWas) {                                                  // START's engine (the frozen engine, revision 23) and this bundle
+  if (!asWas && ESTART10N) return ESTART10N;
+  if (asWas && ESTART10N_AS_WAS) return ESTART10N_AS_WAS;
   const g = spawnSync('git', ['show', `${START10N}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   assert(g.status === 0, `git show ${START10N.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
   const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
   assert(sha === 'cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee', `START engine sha256 ${sha}`);
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
-  ESTART10N = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
-  return ESTART10N;
+  new Function('module', 'exports', asWas ? g.stdout : todayScaled(g.stdout, START10N.slice(0, 8)))(mod, mod.exports);   // job 10p (rev 26): piece 2 at today_scale x p2_ball
+  const en = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
+  if (asWas) ESTART10N_AS_WAS = en; else ESTART10N = en;
+  return en;
 }
 // read-through row 13 (job 10e's state as v14/job10l/readthrough.js builds it, written out in full; seed 20261205, no coach choices)
 const ROW13 = {"count":{"balls":3,"strikes":2},"outs":2,"bases":{"first":true,"second":true,"third":true},"inning":7,"score_diff":0,"we_are_home":true,"pitcher":{"id":"p1","hand":"R","arsenal":[{"name":"Fastball","kind":"FB","shape":null,"velo":null,"strike_grade":6,"confidence_grade":5},{"name":"Curveball","kind":"CB","shape":null,"velo":null,"strike_grade":5,"confidence_grade":6},{"name":"Changeup","kind":"CH","shape":null,"velo":null,"strike_grade":5,"confidence_grade":5}],"history":null},"hitter":{"id":"h1","hand":"R","lineup_slot":5,"opp_grades":{"contact":null,"power":null,"eye":null},"history":null,"taps":{"late_fastball":false,"out_front_offspeed":false,"crowds_plate":false}},"on_deck":{"lineup_slot":6,"opp_grades":{"contact":null,"power":null,"eye":null}},"game_log":[{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"inplay","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"inplay","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"called","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h-earlier","pitch":"Changeup","kind":"CH","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"ball","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Fastball","kind":"FB","result":"foul","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Curveball","kind":"CB","result":"foul","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7},{"pitcher_id":"p1","hitter_id":"h1","pitch":"Curveball","kind":"CB","result":"ball","source":"engine","shaken_off":[],"aim":{"intent":"strike","spot":null},"inning":7}],"shaken_off_now":[]};
@@ -3217,7 +3242,8 @@ test('79 blind-set situation L1-046 (bases loaded, 3-0; FB 5 / CB 6 / CH 5; FB 1
   assert(bs.best.pitch === 'Fastball' && bs.tie_by === null, `own measure: best ${bs.best.pitch}, tie ${bs.tie_by}`);
   bs.rows.forEach((r) => assert(r.m === r.engine_m, `${r.pitch}: own measure ${r.m}, explain() ${r.engine_m}`));
   for (let k = 0; k < 50; k++) assert(E.call_v14(clone(L1046), B, k * 2654435761 >>> 0, noCoach()).call.pitch === 'Fastball', `seed ${k}: not the fastball`);
-  const old = start10n().E.call_v14(clone(L1046), start10n().B, seed, noCoach());
+  // job 10p (rev 26): the frozen engine as it was (piece 2 at the measured size), the engine the blind set ran
+  const old = start10n(true).E.call_v14(clone(L1046), start10n(true).B, seed, noCoach());
   assert(old.call.pitch === 'Curveball', `START called ${callKey(old.call)} (the blind set has the curveball)`);
   report('79 REPORT L1-046 strike measure: ' + bs.rows.map((r) => `${r.pitch} ${(100 * r.m).toFixed(2)}% (HS count table ${(100 * r.ht).toFixed(2)}%)`).join(', ') + `; START ${callKey(old.call)}, now ${callKey(res.call)}`);
   return 'Fastball strike, no spot, one call; 50 seeds; START called the curveball';
@@ -3407,7 +3433,7 @@ function start10o() {                                                       // S
   const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
   assert(sha === 'c45c6290ac456930028f0774de404d7b65d8f9c646cf12cda89c14d8b3585f95', `START engine sha256 ${sha}`);
   const mod = { exports: {} };
-  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  new Function('module', 'exports', todayScaled(g.stdout, START10O.slice(0, 8)))(mod, mod.exports);   // job 10p (rev 26): piece 2 at today_scale x p2_ball
   ESTART10O = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
   return ESTART10O;
 }
@@ -3547,6 +3573,109 @@ test('88 hand-made: at 1-1 a chase call that is not the best leaves the draw and
   }
   lines.forEach((l) => report('88 REPORT ' + l));
   return `${lines.length} states: the non-best chase call gone in 300 seeds each, the rest still drawn`;
+});
+
+// ================================================================================================== job 10p (contract rev 26)
+// Drew, Dec 11, step B, ruling 1: "Today's results: 2× the measured size, at every count, since today's results feed every
+// pitch's value." Piece 2's size is settings.today_scale (2) x pieces.p2_ball, in pitch_chances and in the strike measure.
+// START = fb788319 (job 10o's engine, revision 25). DOUBLE = START's engine text with its piece-2 size doubled (each
+// `b.pieces.p2_ball` -> `(2 * b.pieces.p2_ball)`), nothing else edited.
+const START10P = 'fb788319b28c1a4843d4a30b7a114897e1676b87';
+const ESTART10P = {};
+function start10p(doubled) {                                                // START's engine (or DOUBLE) and this bundle
+  const k = doubled ? 'double' : 'plain';
+  if (ESTART10P[k]) return ESTART10P[k];
+  const g = spawnSync('git', ['show', `${START10P}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert(g.status === 0, `git show ${START10P.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
+  const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
+  assert(sha === '46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b', `START engine sha256 ${sha}`);
+  let src = g.stdout;
+  if (doubled) {
+    assert(src.split('b.pieces.p2_ball').length === 3, "START's engine does not hold b.pieces.p2_ball exactly twice");
+    src = src.split('b.pieces.p2_ball').join('(2 * b.pieces.p2_ball)');
+  }
+  const mod = { exports: {} };
+  new Function('module', 'exports', src)(mod, mod.exports);
+  ESTART10P[k] = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
+  return ESTART10P[k];
+}
+// report T2's plain situation (v14/today2/table.js): Fastball FB and Curveball CB, no grades, no history; a hitter with no
+// grades, no history and no lineup slot (group any); no on-deck hitter; nobody on, 0 outs, 3rd inning, tie, our home game;
+// the log holds only today's record of the one kind: s pitches 'called' and n - s 'ball', thrown by this pitcher to another
+// hitter (so pieces 4 and 6 are 0)
+function sitT2(b, st, s, n) {
+  const log = [];
+  for (let i = 0; i < n; i++) log.push({ pitcher_id: 'p1', hitter_id: 'h-earlier', pitch: 'Fastball', kind: 'FB', result: i < s ? 'called' : 'ball',
+    source: 'engine', shaken_off: [], aim: { intent: 'strike', spot: null }, inning: 3 });
+  return { count: { balls: b, strikes: st }, outs: 0, bases: { first: false, second: false, third: false }, inning: 3, we_are_home: true,
+    score_diff: 0,
+    hitter: { id: 'h1', hand: 'R', lineup_slot: null, opp_grades: { contact: null, power: null, eye: null }, history: null,
+      taps: { late_fastball: false, out_front_offspeed: false, crowds_plate: false } },
+    on_deck: null,
+    pitcher: { id: 'p1', hand: 'R', history: null, arsenal: [P9('Fastball', 'FB'), P9('Curveball', 'CB')] },
+    game_log: log, shaken_off_now: [] };
+}
+// 89 ------------------------------------------------------------------------------------------------
+test('89 a plain fastball at 0-0 (report T2\'s situation): 2 of 8 today moves the strike chance -8.2 points, 25 of 30 +11.8', () => {
+  assert(B.settings.today_scale === 2, `today_scale ${B.settings.today_scale}`);
+  const S = start10p(false);
+  const strikeOf = (en, s, n) => { const x = en.E.explain(sitT2(0, 0, s, n), en.B, 'Fastball', 'strike', noCoach()); const ci = x.chances_intent; return 1 - ci[0] - ci[1]; };
+  const now = { E, B };
+  const none = strikeOf(now, 0, 0);
+  assert(none === strikeOf(S, 0, 0), 'with no record the strike chance differs from START\'s');
+  const out = [];
+  for (const [s, n, want] of [[2, 8, '-8.2'], [25, 30, '11.8']]) {
+    const d = 100 * (strikeOf(now, s, n) - none), d0 = 100 * (strikeOf(S, s, n) - none);
+    assert(d.toFixed(1) === want, `${s} of ${n}: ${d.toFixed(3)} points, want ${want}`);
+    out.push(`${s} of ${n}: ${(100 * none).toFixed(1)}% -> ${(100 * (none + d / 100)).toFixed(1)}% (${d >= 0 ? '+' : ''}${d.toFixed(1)}; START ${d0 >= 0 ? '+' : ''}${d0.toFixed(1)})`);
+  }
+  report('89 REPORT plain fastball, 0-0, strike chance: ' + out.join('; '));
+  return out.join('; ');
+});
+
+// 90 ------------------------------------------------------------------------------------------------
+// Tests 79 (L1-046) and 74 / 83 (row 13) stay the full checks; this one names both under the new size and adds 100 seeds.
+test('90 L1-046 and read-through row 13 still call the fastball at 2x today', () => {
+  const out = [];
+  for (const [label, s0] of [['L1-046', L1046], ['row 13', ROW13]]) {
+    for (let k = 0; k < 100; k++) {
+      const res = E.call_v14(clone(s0), B, k * 2654435761 >>> 0, noCoach());
+      assert(res.call.pitch === 'Fastball' && res.call.intent === 'strike' && res.call.spot === null, `${label} seed ${k}: ${callKey(res.call)} spot ${res.call.spot}`);
+    }
+    const bs = bestStrike10n(s0, noCoach());
+    assert(bs.best.pitch === 'Fastball', `${label}: own measure ${bs.best.pitch}`);
+    out.push(`${label}: ` + bs.rows.map((r) => `${r.pitch} ${(100 * r.m).toFixed(2)}%`).join(', '));
+  }
+  report('90 REPORT strike measure at 2x: ' + out.join('; '));
+  return 'Fastball strike, no spot, 100 seeds each (tests 74, 79, 83 are the full checks)';
+});
+
+// 91 ------------------------------------------------------------------------------------------------
+test('91 random situations: the result equals START\'s engine with piece 2\'s size doubled, in every field but code_version', () => {
+  const D = start10p(true), S = start10p(false);
+  const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
+  const r = rngFrom(20261225);
+  let n = 0, errs = 0, changed = 0, withToday = 0;
+  for (let i = 0; i < 4000; i++) {
+    const { s, coach, seed } = randomSituation(r);
+    let a = null, d = null, o = null, ea = null, ed = null;
+    try { a = strip(E.call_v14(clone(s), B, seed, clone(coach))); } catch (e) { ea = e.message; }
+    try { d = strip(D.E.call_v14(clone(s), D.B, seed, clone(coach))); } catch (e) { ed = e.message; }
+    assert(ea === ed, `case ${i}: error "${ea}" vs DOUBLE "${ed}"`);
+    if (ea !== null) { errs++; continue; }
+    assert(a === d, `case ${i}: the result differs from DOUBLE's`);
+    n++;
+    o = strip(S.E.call_v14(clone(s), S.B, seed, clone(coach)));
+    if (o !== a) {
+      changed++;
+      const kinds = new Set(s.pitcher.arsenal.map((x) => HS_OF[x.kind]));
+      const mine = s.game_log.some((e) => e.pitcher_id === s.pitcher.id && kinds.has(HS_OF[e.kind])) || (s.shaken_off_now || []).length > 0
+        || s.game_log.some((e) => e.pitcher_id === s.pitcher.id && (e.shaken_off || []).length > 0);
+      assert(mine, `case ${i}: changed against START with no record today for any arsenal pitch`);
+      withToday++;
+    }
+  }
+  return `${n} results equal to DOUBLE's (${errs} the same error on both); ${changed} differ from START's, each with today's record`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);

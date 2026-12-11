@@ -1424,7 +1424,7 @@
    ]
   }
  },
- "hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+ "hash": "7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f",
  "inplay_adj": {
   "Change-Up": {
    "chase_away": -0.01632512497791058,
@@ -22941,7 +22941,8 @@
   },
   "spot_margin_runs": 0.01,
   "spot_min_se": 2,
-  "today_pseudo": 4
+  "today_pseudo": 4,
+  "today_scale": 2
  },
  "setups": [
   {

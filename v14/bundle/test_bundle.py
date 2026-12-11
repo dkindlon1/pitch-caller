@@ -33,7 +33,8 @@ BASES = [f"{a}{b}{c}" for a in "01" for b in "01" for c in "01"]
 COUNTS = [f"{b}-{s}" for b in range(4) for s in range(3)]
 SETTINGS = {"close_runs": 0.010, "spot_margin_runs": 0.010, "spot_min_se": 2, "shake_off_pitches": 10, "today_pseudo": 4,
             "decided_run_worth": 0.01, "slot_groups": {"top": [1, 2], "heart": [3, 4, 5], "bottom": "6+"},
-            "setup_start_runs": 0.0017}                                                    # contract rev 14 (job 9)
+            "setup_start_runs": 0.0017,                                                    # contract rev 14 (job 9)
+            "today_scale": 2}                                                              # contract rev 26 (job 10p)
 TOP = {"version", "code_commit", "hash", "outcomes", "fit_seasons", "kinds", "count_groups", "base", "k", "strike_rate",
        "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings",
        "chase_model", "setups", "profiles", "doors", "base_pooled"}                         # rev 10 (job 5); rev 14 (job 9); rev 24 (job 10n)

@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 25). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 26). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10o (contract rev 25)';
+var CODE_VERSION = 'engine_v14 job10p (contract rev 26)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -209,6 +209,8 @@ function load_bundle(text) {
   if (!bp || typeof bp !== 'object' || !obj.count_groups || Object.keys(obj.count_groups).some(function (c) {
     return !Array.isArray(bp[c]) || bp[c].length !== 6 || bp[c].some(function (x) { return typeof x !== 'number' || !isFinite(x); });
   })) fail('bundle refused: base_pooled missing or incomplete (job 10n, contract revision 24); add it with python -m v14.job10n.pooled');
+  // contract 5, revision 26: today's scale (piece 2's size is settings.today_scale x pieces.p2_ball)
+  if (!obj.settings || typeof obj.settings.today_scale !== 'number' || !isFinite(obj.settings.today_scale)) fail('bundle refused: settings.today_scale missing (job 10p, contract revision 26); add it with python -m v14.job10p.today_scale');
   var tree = raw_parse(text);
   var got = sha256_ascii(canonical(tree, 'hash'));
   if (got !== obj.hash) fail('bundle refused: its hash does not match its contents (stored ' + obj.hash + ', computed ' + got + ')');
@@ -493,7 +495,8 @@ function pitch_chances(a, s, b, groups, pin) {
   var x4 = pin.missed[t] ? 1 : 0;
   var x6 = pin.late && (t === 'Curveball' || t === 'Slider' || t === 'Change-Up') ? 1 : 0;
   var Q = pulled.slice();
-  var shifts = [[0, 0 + b.pieces.p2_ball * x2], [3, 0 + b.pieces.p4_whiff * x4 + b.pieces.p6_whiff * x6]];
+  // rev 26 (Drew, Dec 11, step B, ruling 1): piece 2's size is today_scale x the measured p2_ball
+  var shifts = [[0, 0 + (b.settings.today_scale * b.pieces.p2_ball) * x2], [3, 0 + b.pieces.p4_whiff * x4 + b.pieces.p6_whiff * x6]];
   for (var j = 0; j < 2; j++) {
     var oo = shifts[j][0];
     var p = Math.min(Math.max(pulled[oo], CLIP_LO), CLIP_HI);
@@ -511,7 +514,7 @@ function strike_measure(a, pc, cnt, b) {
   v[0] = v[0] * grade_start(a, pc.kind, b)[0];
   v = rescale(v);
   var p = Math.min(Math.max(v[0], CLIP_LO), CLIP_HI);
-  v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + b.pieces.p2_ball * pc.x2))));
+  v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + (b.settings.today_scale * b.pieces.p2_ball) * pc.x2))));   // rev 26: today_scale
   var P = rescale(v);
   return { P: P, measure: 1 - P[0] - P[1] };
 }

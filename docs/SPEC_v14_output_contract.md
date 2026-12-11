@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 25 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 26 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -152,6 +152,13 @@ For pitch *p* (HS kind *t*), intent *i*, count *c*. "Rescale" = divide the six n
    - **Piece 2, what's working today:** `x_2 = logit((s + 4 m_t) / (n + 4)) − logit(m_t)`. s of n = this pitcher's strikes
      / pitches of kind *t* earlier in this game (strike = called, whiff, foul or inplay). m_t = bundle's HS strike rate
      for *t*. n = 0 gives x_2 = 0.
+   - **Revision 26 (Drew, Dec 11, step B, ruling 1): piece 2's size is twice the measured one.** Drew's ruling, word for
+     word: "1. Today's results: 2× the measured size, at every count, since today's results feed every pitch's value."
+     The shift on the ball log-odds is `beta_2 × x_2` with `beta_2 = settings.today_scale × pieces.p2_ball` (5;
+     `today_scale` = 2, a coaching number; `p2_ball` stays as job 1 measured it). The same size is used everywhere piece 2
+     is used: here (every pitch's chances, so every count and every value) and in 4.2a's strike measure. The blend
+     (pseudo-count 4), the clip and x_2 itself are unchanged; 4.2's "working today" test for setups (the sign of x_2
+     from thrown pitches) has no size and is untouched.
    - **Shake-off (spec 8, Drew signed):** each shake-off of a pitch of kind *t* adds one pitch to n (and none to s). It
      stays in n for the next 10 pitches this pitcher throws after the shake-off, then drops out. It counts even if no
      pitch of kind *t* has been thrown yet.
@@ -393,7 +400,8 @@ When 4.1 rule 8 or rule 9 applies, steps 2-6 of 4.2 are replaced by this:
    1. `v = base_pooled[cnt]` (5; the same six numbers for every pitch);
    2. grade: `v[ball] × r_ball` with 3.3's `r_ball = exp(−g_ball,t × (strike_grade − 5.5))` (a blank grade: no change); rescale;
    3. today: piece 2 exactly as 3.2 step 3 applies it (the same `x_2` from this pitcher's game log and shake-offs, blended
-      toward `strike_rate[t]` with `today_pseudo`, size `pieces.p2_ball`, the same clip), on the ball chance; rescale;
+      toward `strike_rate[t]` with `today_pseudo`, size `settings.today_scale × pieces.p2_ball` (revision 26), the same
+      clip), on the ball chance; rescale;
    4. **strike measure = `1 − P[ball] − P[hbp]`.**
    Nothing else enters it: no pitcher history pull, no hitter terms, no confidence grade, no pieces 4 and 6, no setup terms,
    no chase ratios. Since step 1 is the same for every pitch, the order of the pitches comes from steps 2 and 3 only (the
@@ -487,7 +495,7 @@ In and away are relative to the hitter, everywhere.
   k:           [6],                                       // pull strength per outcome
   strike_rate: { "<kind>": m_t },
   base_pooled: { "<b>-<s>": [6] },                        // revision 24: each count's mix across every pitch kind (unknown included), HS 2022 + 2023: fit_A's prior q = (cnt + 1) / (cnt.sum + 6); used only by 4.2a; a bundle without it is refused
-  pieces:      { p2_ball: beta, p4_whiff: beta, p6_whiff: beta },   // p6_whiff: job 1's fit of x6 → whiff alone on HS 2022 + 2023 (revision 18); a bundle without it is refused
+  pieces:      { p2_ball: beta, p4_whiff: beta, p6_whiff: beta },   // p6_whiff: job 1's fit of x6 → whiff alone on HS 2022 + 2023 (revision 18); a bundle without it is refused; p2_ball is the measured size, used x settings.today_scale (revision 26)
   grades:      { g_ball: { "<kind>": g }, g_miss: { "<kind>": g }, center: 5.5 },
   chase:       { "<kind>": { "<chase intent>": { "<count group>": [6 ratios] } } },   // borrowed, Single-A
   inplay_adj:  { "<kind>": { "<chase intent>": runs } },                              // borrowed, Single-A
@@ -506,7 +514,9 @@ In and away are relative to the hitter, everywhere.
                  zone: "called zone, job 4", source: "Single-A low command (inferred)" },   // information only; the engine does not read it
   settings:    { close_runs: 0.010, spot_margin_runs: 0.010, spot_min_se: 2, shake_off_pitches: 10, today_pseudo: 4,
                  decided_run_worth: 0.01, slot_groups: { top: [1, 2], heart: [3, 4, 5], bottom: "6+" },
-                 setup_start_runs: 0.0017 },                        // rev 14: setup 9's stored value, runs per payoff pitch
+                 setup_start_runs: 0.0017, today_scale: 2 },        // rev 14: setup 9's stored value, runs per payoff pitch
+               // today_scale (revision 26, Drew, Dec 11, step B, ruling 1): piece 2's size = today_scale x pieces.p2_ball;
+               // a coaching number, not measured; a bundle without it is refused
                // spot_margin_runs, spot_min_se, setup_start_runs: in the bundle, not read by the engine since revision 17
   // revision 14 (job 9), from v14/job8/setups_measured.json and job 8's value-stage outputs; a missing field is refused
   setups:   [ { id, name, number, setup: { kinds, tags, area, strikes, count, result, pitches },
@@ -642,6 +652,11 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 11 (revision 26, Drew, Dec 11, step B: ruling 1):** today's results at 2× the measured size, at every count: piece
+  2's size is `settings.today_scale × pieces.p2_ball` (new bundle key `settings.today_scale` = 2, a coaching number;
+  `p2_ball` stays as fitted; a bundle without the key is refused), in every pitch's chances (3.2 step 3) and in 4.2a's
+  strike measure. Drew's ruling quoted in 3.2 step 3. Nothing else changes (blend, pseudo-count 4, clip, the setups'
+  "working today" test); calls change only where this pitcher has today's record for a pitch in his arsenal.
 - **Dec 11 (revision 25, Drew, Dec 11: ruling 3):** at 0-0, 1-0, 1-1, 2-0 and 2-1 a chase call enters the draw only as
   the best call (new 4.2 step 3a, Drew's ruling quoted there). Strike calls, their weights, the values, the best call, the
   walk option, spots and the reason line's words are unchanged; the setup groups work on the shorter close list. Calls

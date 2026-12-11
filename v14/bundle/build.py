@@ -47,7 +47,8 @@ RUN_PSEUDO_PA = 50
 PRO_PSEUDO = 300
 PRO_SEASONS = (2021, 2022, 2023, 2024, 2025)
 SETTINGS = dict(close_runs=0.010, spot_margin_runs=0.010, spot_min_se=2, shake_off_pitches=10, today_pseudo=4,
-                decided_run_worth=0.01, slot_groups=dict(top=[1, 2], heart=[3, 4, 5], bottom="6+"))
+                decided_run_worth=0.01, slot_groups=dict(top=[1, 2], heart=[3, 4, 5], bottom="6+"),
+                today_scale=2)              # job 10p (contract rev 26, Drew, Dec 11, step B, ruling 1): piece 2 at 2x p2_ball
 GRADE_CENTER = 5.5
 JOB1 = dict(k={"ball": 200.0, "hbp": 500.0, "called": 200.0, "whiff": 100.0, "foul": 200.0, "inplay": 100.0},
             beta={1: (-0.379, 0.272), 2: (-0.381, 0.266)},                 # REPORT_job1.md, C-all joint fit

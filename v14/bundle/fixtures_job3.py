@@ -93,7 +93,8 @@ def main():
         for t in (1, 2, 3, 4, 5):
             assert np.array_equal(A[ci, t], np.array(b["base"][f"{bb}-{ss}"][KINDS[t - 1]])), (ci, t)
     k = np.array(b["k"], float)
-    beta = [b["pieces"]["p2_ball"], b["pieces"]["p4_whiff"], b["pieces"]["p6_whiff"]]
+    # job 10p (contract rev 26, Drew, Dec 11, step B, ruling 1): piece 2's size is settings.today_scale x p2_ball
+    beta = [b["settings"]["today_scale"] * b["pieces"]["p2_ball"], b["pieces"]["p4_whiff"], b["pieces"]["p6_whiff"]]
     info = J.piece_x(d, d)                                 # piece 2's x; m_t over both seasons = bundle strike_rate
     for t in (1, 2, 3, 4, 5):
         assert info["m_t"][t] == b["strike_rate"][KINDS[t - 1]], t

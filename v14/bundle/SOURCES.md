@@ -75,3 +75,13 @@ same base strike chance for every pitch at a count, used only by the 3-0 / 3-1 a
 ruling 1). Written into the existing bundle by `python -m v14.job10n.pooled` (every other field byte for byte, hash
 recomputed as `bundle_hash`; v14/job10n/pooled.json); `python -m v14.bundle.build` now writes the same field (task_b12's
 `q`, `assemble`), but the full build was not re-run.
+
+## Job 10p (contract revision 26): `settings.today_scale`
+
+`settings.today_scale = 2`: a coaching number, Drew's pick (Dec 11, step B, ruling 1: "Today's results: 2× the measured
+size, at every count, since today's results feed every pitch's value."), not measured. The engine uses
+`today_scale × pieces.p2_ball` as piece 2's size everywhere piece 2 is used (every pitch's chances and the 3-0 / 3-1 /
+walk-forces-a-run strike measure). `pieces.p2_ball` stays as fitted (job 1, -0.37523...). Written into the existing bundle by
+`python -m v14.job10p.today_scale` (every other field byte for byte, hash recomputed as `bundle_hash`; new hash 7820f9ff…;
+v14/job10p/today_scale.json); `python -m v14.bundle.build` now writes the same key (`SETTINGS`), but the full build was not
+re-run. No data is read for it.
