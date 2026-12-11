@@ -1,0 +1,28 @@
+{
+ "start_file_sha256": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+ "start_hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+ "p2_ball_measured": -0.3752315510018903,
+ "variants": {
+  "measured": {
+   "p2_ball": -0.3752315510018903,
+   "hash": "505f1228aa6bbbc149de73568e4c3c65194220155ac4e86c88c2fbd375d9a02a",
+   "file_sha256": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+   "path": "C:\\dev\\pitchiq-data-final\\fits\\v14\\today2\\bundle_measured.json",
+   "same_file_as_start": true
+  },
+  "2x": {
+   "p2_ball": -0.7504631020037806,
+   "hash": "d26cdf9cd55867240314667be1e2f2d48f6ad7a3bc78b29bb3745c1a9d4e2752",
+   "file_sha256": "aa2ffa82a474ac2f5efb86f7b19326724b310af1db2bfd415237ff79e3996df4",
+   "path": "C:\\dev\\pitchiq-data-final\\fits\\v14\\today2\\bundle_2x.json",
+   "same_file_as_start": false
+  },
+  "one": {
+   "p2_ball": -1.0,
+   "hash": "021c5b3e85a9cc303fbb5638fd843be7df50787dcafc4a8b9671798e6c077052",
+   "file_sha256": "6c5b745fd61cec7767b88e8d806bdfc432311583a48c12cd9084336dabc17e51",
+   "path": "C:\\dev\\pitchiq-data-final\\fits\\v14\\today2\\bundle_one.json",
+   "same_file_as_start": false
+  }
+ }
+}

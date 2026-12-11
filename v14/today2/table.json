@@ -1,0 +1,628 @@
+{
+ "start": "bd2a4a70b290a16d70f3f0fa5099d7e7923f601b",
+ "run": {
+  "engine": "46d60ac9d67d145780cad539d8dc393c51ccb3a34c4953492635ab78c46df05b",
+  "bundle": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+  "variants": {
+   "measured": "c58e945486dd41c63002af715e479d597ffd1c813aeae46371efafa23b506717",
+   "2x": "aa2ffa82a474ac2f5efb86f7b19326724b310af1db2bfd415237ff79e3996df4",
+   "one": "6c5b745fd61cec7767b88e8d806bdfc432311583a48c12cd9084336dabc17e51"
+  },
+  "commit": "51c653b53b1d9d46892cd86b7c6fa5469f114702"
+ },
+ "p2_ball": {
+  "measured": -0.3752315510018903,
+  "2x": -0.7504631020037806,
+  "one": -1
+ },
+ "strike_rate": {
+  "Fastball": 0.591350863039592,
+  "Curveball": 0.5335340959054206
+ },
+ "today_pseudo": 4,
+ "table1": [
+  {
+   "count": "0-0",
+   "kind": "Fastball",
+   "none": 0.559704556423466,
+   "rows": [
+    {
+     "s": 2,
+     "n": 8,
+     "raw_rate": 0.25,
+     "blended": 0.36378362101319733,
+     "x2": -0.9285320669992057,
+     "by_size": {
+      "measured": {
+       "strike": 0.5150657095505563,
+       "change_points": -4.463884687290964
+      },
+      "2x": {
+       "strike": 0.4774660455940072,
+       "change_points": -8.223851082945878
+      },
+      "one": {
+       "strike": 0.4564837420464973,
+       "change_points": -10.322081437696868
+      }
+     }
+    },
+    {
+     "s": 4,
+     "n": 10,
+     "raw_rate": 0.4,
+     "blended": 0.4546716751541692,
+     "x2": -0.5513650648790211,
+     "by_size": {
+      "measured": {
+       "strike": 0.5323928541267584,
+       "change_points": -2.731170229670754
+      },
+      "2x": {
+       "strike": 0.5074568308296172,
+       "change_points": -5.2247725593848715
+      },
+      "one": {
+       "strike": 0.4922752440835872,
+       "change_points": -6.742931233987876
+      }
+     }
+    },
+    {
+     "s": 13,
+     "n": 17,
+     "raw_rate": 0.7647058823529411,
+     "blended": 0.731685878674208,
+     "x2": 0.6336403196176603,
+     "by_size": {
+      "measured": {
+       "strike": 0.5936217951253362,
+       "change_points": 3.3917238701870245
+      },
+      "2x": {
+       "strike": 0.6295738927265151,
+       "change_points": 6.9869336303049145
+      },
+      "one": {
+       "strike": 0.654174302950307,
+       "change_points": 9.446974652684103
+      }
+     }
+    },
+    {
+     "s": 6,
+     "n": 20,
+     "raw_rate": 0.3,
+     "blended": 0.3485584771732653,
+     "x2": -0.9949342080008257,
+     "by_size": {
+      "measured": {
+       "strike": 0.5121354904946327,
+       "change_points": -4.756906592883325
+      },
+      "2x": {
+       "strike": 0.47268551564530187,
+       "change_points": -8.701904077816408
+      },
+      "one": {
+       "strike": 0.4510447022390874,
+       "change_points": -10.865985418437857
+      }
+     }
+    },
+    {
+     "s": 25,
+     "n": 30,
+     "raw_rate": 0.8333333333333334,
+     "blended": 0.8048648074164226,
+     "x2": 1.0474291224670365,
+     "by_size": {
+      "measured": {
+       "strike": 0.6169216899648912,
+       "change_points": 5.721713354142521
+      },
+      "2x": {
+       "strike": 0.6780880640617565,
+       "change_points": 11.838350763829053
+      },
+      "one": {
+       "strike": 0.7187519722973982,
+       "change_points": 15.904741587393223
+      }
+     }
+    }
+   ]
+  },
+  {
+   "count": "0-0",
+   "kind": "Curveball",
+   "none": 0.4829098063616292,
+   "rows": [
+    {
+     "s": 2,
+     "n": 8,
+     "raw_rate": 0.25,
+     "blended": 0.3445113653018068,
+     "x2": -0.7775919337488875,
+     "by_size": {
+      "measured": {
+       "strike": 0.45032679941155973,
+       "change_points": -3.258300695006949
+      },
+      "2x": {
+       "strike": 0.4230127566207328,
+       "change_points": -5.989704974089643
+      },
+      "one": {
+       "strike": 0.407631418440848,
+       "change_points": -7.527838792078123
+      }
+     }
+    },
+    {
+     "s": 4,
+     "n": 10,
+     "raw_rate": 0.4,
+     "blended": 0.43815259883012014,
+     "x2": -0.3830010856925025,
+     "by_size": {
+      "measured": {
+       "strike": 0.46619798993390654,
+       "change_points": -1.671181642772268
+      },
+      "2x": {
+       "strike": 0.4507734454856538,
+       "change_points": -3.2136360875975436
+      },
+      "one": {
+       "strike": 0.4412283459582166,
+       "change_points": -4.168146040341264
+      }
+     }
+    },
+    {
+     "s": 13,
+     "n": 17,
+     "raw_rate": 0.7647058823529411,
+     "blended": 0.720673161124842,
+     "x2": 0.8134651098418044,
+     "by_size": {
+      "measured": {
+       "strike": 0.5225160746918543,
+       "change_points": 3.9606268330225127
+      },
+      "2x": {
+       "strike": 0.5670283128141343,
+       "change_points": 8.411850645250512
+      },
+      "one": {
+       "strike": 0.598668624738479,
+       "change_points": 11.575881837684982
+      }
+     }
+    },
+    {
+     "s": 6,
+     "n": 20,
+     "raw_rate": 0.3,
+     "blended": 0.3389223493175701,
+     "x2": -0.8024383341189034,
+     "by_size": {
+      "measured": {
+       "strike": 0.4493732382342318,
+       "change_points": -3.3536568127397413
+      },
+      "2x": {
+       "strike": 0.4214410748670753,
+       "change_points": -6.14687314945539
+      },
+      "one": {
+       "strike": 0.40581358950153046,
+       "change_points": -7.709621686009877
+      }
+     }
+    },
+    {
+     "s": 25,
+     "n": 30,
+     "raw_rate": 0.8333333333333334,
+     "blended": 0.7980628348124025,
+     "x2": 1.2398926994413506,
+     "by_size": {
+      "measured": {
+       "strike": 0.5453131129114983,
+       "change_points": 6.240330654986908
+      },
+      "2x": {
+       "strike": 0.617395632534004,
+       "change_points": 13.448582617237475
+      },
+      "one": {
+       "strike": 0.6675554614657832,
+       "change_points": 18.464565510415394
+      }
+     }
+    }
+   ]
+  },
+  {
+   "count": "3-0",
+   "kind": "Fastball",
+   "none": 0.555335563560536,
+   "rows": [
+    {
+     "s": 2,
+     "n": 8,
+     "raw_rate": 0.25,
+     "blended": 0.36378362101319733,
+     "x2": -0.9285320669992057,
+     "by_size": {
+      "measured": {
+       "strike": 0.511000511701851,
+       "change_points": -4.433505185868503
+      },
+      "2x": {
+       "strike": 0.473811915278397,
+       "change_points": -8.152364828213903
+      },
+      "one": {
+       "strike": 0.45312037092464824,
+       "change_points": -10.22151926358878
+      }
+     }
+    },
+    {
+     "s": 4,
+     "n": 10,
+     "raw_rate": 0.4,
+     "blended": 0.4546716751541692,
+     "x2": -0.5513650648790211,
+     "by_size": {
+      "measured": {
+       "strike": 0.5281859190700352,
+       "change_points": -2.7149644490500835
+      },
+      "2x": {
+       "strike": 0.5034633972013923,
+       "change_points": -5.187216635914371
+      },
+      "one": {
+       "strike": 0.4884423285254555,
+       "change_points": -6.689323503508055
+      }
+     }
+    },
+    {
+     "s": 13,
+     "n": 17,
+     "raw_rate": 0.7647058823529411,
+     "blended": 0.731685878674208,
+     "x2": 0.6336403196176603,
+     "by_size": {
+      "measured": {
+       "strike": 0.5891564765770986,
+       "change_points": 3.3820913016562537
+      },
+      "2x": {
+       "strike": 0.625134014803982,
+       "change_points": 6.979845124344597
+      },
+      "one": {
+       "strike": 0.6498278331560532,
+       "change_points": 9.449226959551716
+      }
+     }
+    },
+    {
+     "s": 6,
+     "n": 20,
+     "raw_rate": 0.3,
+     "blended": 0.3485584771732653,
+     "x2": -0.9949342080008257,
+     "by_size": {
+      "measured": {
+       "strike": 0.5080972420293822,
+       "change_points": -4.7238321531153815
+      },
+      "2x": {
+       "strike": 0.4690937723835753,
+       "change_points": -8.624179117696073
+      },
+      "one": {
+       "strike": 0.447763852959061,
+       "change_points": -10.757171060147503
+      }
+     }
+    },
+    {
+     "s": 25,
+     "n": 30,
+     "raw_rate": 0.8333333333333334,
+     "blended": 0.8048648074164226,
+     "x2": 1.0474291224670365,
+     "by_size": {
+      "measured": {
+       "strike": 0.6124578470883789,
+       "change_points": 5.712228352784288
+      },
+      "2x": {
+       "strike": 0.6738918415761336,
+       "change_points": 11.855627801559754
+      },
+      "one": {
+       "strike": 0.7149464053034363,
+       "change_points": 15.96108417429003
+      }
+     }
+    }
+   ]
+  },
+  {
+   "count": "3-0",
+   "kind": "Curveball",
+   "none": 0.5906588898246027,
+   "rows": [
+    {
+     "s": 2,
+     "n": 8,
+     "raw_rate": 0.25,
+     "blended": 0.3445113653018068,
+     "x2": -0.7775919337488875,
+     "by_size": {
+      "measured": {
+       "strike": 0.5510887524952508,
+       "change_points": -3.9570137329351884
+      },
+      "2x": {
+       "strike": 0.5160552001827616,
+       "change_points": -7.460368964184106
+      },
+      "one": {
+       "strike": 0.49552574294459684,
+       "change_points": -9.513314688000584
+      }
+     }
+    },
+    {
+     "s": 4,
+     "n": 10,
+     "raw_rate": 0.4,
+     "blended": 0.43815259883012014,
+     "x2": -0.3830010856925025,
+     "by_size": {
+      "measured": {
+       "strike": 0.5706535440683141,
+       "change_points": -2.000534575628854
+      },
+      "2x": {
+       "strike": 0.5516471018211081,
+       "change_points": -3.9011788003494585
+      },
+      "one": {
+       "strike": 0.5396147869602643,
+       "change_points": -5.104410286433836
+      }
+     }
+    },
+    {
+     "s": 13,
+     "n": 17,
+     "raw_rate": 0.7647058823529411,
+     "blended": 0.720673161124842,
+     "x2": 0.8134651098418044,
+     "by_size": {
+      "measured": {
+       "strike": 0.6357814858293367,
+       "change_points": 4.512259600473401
+      },
+      "2x": {
+       "strike": 0.682970582543014,
+       "change_points": 9.231169271841132
+      },
+      "one": {
+       "strike": 0.7144579254084391,
+       "change_points": 12.379903558383642
+      }
+     }
+    },
+    {
+     "s": 6,
+     "n": 20,
+     "raw_rate": 0.3,
+     "blended": 0.3389223493175701,
+     "x2": -0.8024383341189034,
+     "by_size": {
+      "measured": {
+       "strike": 0.5498951852170507,
+       "change_points": -4.0763704607551965
+      },
+      "2x": {
+       "strike": 0.5139846702237113,
+       "change_points": -7.667421960089138
+      },
+      "one": {
+       "strike": 0.49305973498612005,
+       "change_points": -9.759915483848264
+      }
+     }
+    },
+    {
+     "s": 25,
+     "n": 30,
+     "raw_rate": 0.8333333333333334,
+     "blended": 0.7980628348124025,
+     "x2": 1.2398926994413506,
+     "by_size": {
+      "measured": {
+       "strike": 0.6603907954076499,
+       "change_points": 6.9731905583047205
+      },
+      "2x": {
+       "strike": 0.7323501826818348,
+       "change_points": 14.169129285723214
+      },
+      "one": {
+       "strike": 0.7777568425046847,
+       "change_points": 18.7097952680082
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "table2": [
+  {
+   "s": 2,
+   "n": 8,
+   "by_size": {
+    "measured": {
+     "measure_fb": 0.5110263610461769,
+     "measure_cb": 0.5177636446813345,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    },
+    "2x": {
+     "measure_fb": 0.4738329625722383,
+     "measure_cb": 0.48511704177255865,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    },
+    "one": {
+     "measure_fb": 0.4531372520524028,
+     "measure_cb": 0.46625956886774217,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    }
+   }
+  },
+  {
+   "s": 4,
+   "n": 10,
+   "by_size": {
+    "measured": {
+     "measure_fb": 0.528212821685886,
+     "measure_cb": 0.5362563478960917,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    },
+    "2x": {
+     "measure_fb": 0.5034885521366178,
+     "measure_cb": 0.5182887819872747,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    },
+    "one": {
+     "measure_fb": 0.4884656767804031,
+     "measure_cb": 0.5070059405163064,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    }
+   }
+  },
+  {
+   "s": 13,
+   "n": 17,
+   "by_size": {
+    "measured": {
+     "measure_fb": 0.5891811716672618,
+     "measure_cb": 0.5992058310673412,
+     "call_both": "Curveball",
+     "call_only_fb": "Fastball",
+     "call_only_cb": "Curveball"
+    },
+    "2x": {
+     "measure_fb": 0.6251530568709872,
+     "measure_cb": 0.6462000579738841,
+     "call_both": "Curveball",
+     "call_only_fb": "Fastball",
+     "call_only_cb": "Curveball"
+    },
+    "one": {
+     "measure_fb": 0.6498411267915408,
+     "measure_cb": 0.6782293834937528,
+     "call_both": "Curveball",
+     "call_only_fb": "Fastball",
+     "call_only_cb": "Curveball"
+    }
+   }
+  },
+  {
+   "s": 6,
+   "n": 20,
+   "by_size": {
+    "measured": {
+     "measure_fb": 0.5081228406742402,
+     "measure_cb": 0.5166415864974118,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    },
+    "2x": {
+     "measure_fb": 0.4691139637373129,
+     "measure_cb": 0.4832060746807768,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    },
+    "one": {
+     "measure_fb": 0.4477794814646951,
+     "measure_cb": 0.4640077819240862,
+     "call_both": "Curveball",
+     "call_only_fb": "Curveball",
+     "call_only_cb": "Fastball"
+    }
+   }
+  },
+  {
+   "s": 25,
+   "n": 30,
+   "by_size": {
+    "measured": {
+     "measure_fb": 0.6124792492854688,
+     "measure_cb": 0.6235649676055509,
+     "call_both": "Curveball",
+     "call_only_fb": "Fastball",
+     "call_only_cb": "Curveball"
+    },
+    "2x": {
+     "measure_fb": 0.6738980703413509,
+     "measure_cb": 0.6966756174471952,
+     "call_both": "Curveball",
+     "call_only_fb": "Fastball",
+     "call_only_cb": "Curveball"
+    },
+    "one": {
+     "measure_fb": 0.7149372477724112,
+     "measure_cb": 0.7443094553908097,
+     "call_both": "Curveball",
+     "call_only_fb": "Fastball",
+     "call_only_cb": "Curveball"
+    }
+   }
+  }
+ ],
+ "table2_none": {
+  "measure": {
+   "Fastball": 0.555362628556164,
+   "Curveball": 0.555362628556164
+  },
+  "call": {
+   "measured": "Curveball",
+   "2x": "Curveball",
+   "one": "Curveball"
+  }
+ },
+ "checks": {
+  "cells": 108,
+  "max_diff_strike": 0,
+  "max_diff_measure": 0,
+  "calls_asked": 48,
+  "failures": []
+ }
+}
