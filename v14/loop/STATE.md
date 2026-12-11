@@ -65,3 +65,11 @@ Round 6 ended 2026-12-10: R13 STOPPED (loop rule A, test 20); engine NOT frozen.
 
 Round 6 restart (2026-12-10, Drew's answer: option (b)): R13 restarts from c3308a8f. Status: BUILD.
 R13 restart DONE: clean reviews 1 and 2 on 39be2633 (f5f5bab2, 47ec655e, 39be2633). Engine FROZEN: tag v14-engine-frozen on the round 6 end commit. G and the blind set not started.
+
+# G, part 1: the blind set (started 2026-12-10, on Drew's go)
+
+| Job | What | Status | Step | Commits |
+|---|---|---|---|---|
+| BLIND | Plan step 6: v14/blind/index.html, pools of 400 per list, score.js; frozen engine unchanged | BUILT, checks pass | REVIEW | see `v14/REPORT_blind.md` |
+
+The app hookup is not started.

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blind set</title>
+<meta name="claude:search" content="A grading page: two lists of 40 baseball situations from real high school games. For each one the grader picks which of two pitch calls they would rather have, A or B. Plain cards with the count, bases, score, pitcher and hitter, and large buttons; progress is kept and a score shows at the end.">
+<style>
+  :root { --ink: #1d232a; --mute: #5d6873; --line: #d9dee3; --bg: #f6f7f8; --card: #fff; --acc: #1f5f99; --sel: #e8f0f8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
+  h1 { font-size: 22px; margin: 6px 0 12px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .mute { color: var(--mute); font-size: 15px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .big { font-size: 20px; font-weight: 600; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type=password], input[type=text] { width: 100%; font-size: 18px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 10px 14px; min-height: 44px; }
+  button.go { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 600; }
+  button:disabled { opacity: .45; }
+  .choices { display: grid; gap: 10px; margin-top: 10px; }
+  .choice { text-align: left; padding: 14px; font-size: 19px; display: flex; gap: 12px; align-items: center; }
+  .choice .tag { font-weight: 700; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--acc); color: var(--acc);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 15px; }
+  .choice.on { background: var(--sel); border-color: var(--acc); }
+  .choice.on .tag { background: var(--acc); color: #fff; }
+  .diamond { position: relative; width: 54px; height: 54px; flex: none; }
+  .diamond i { position: absolute; width: 16px; height: 16px; border: 2px solid var(--mute); transform: rotate(45deg); background: #fff; }
+  .diamond i.on { background: var(--acc); border-color: var(--acc); }
+  .diamond .b1 { right: 4px; top: 19px; } .diamond .b2 { left: 19px; top: 4px; } .diamond .b3 { left: 4px; top: 19px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td { padding: 4px 0; vertical-align: top; border-top: 1px solid var(--line); }
+  td:first-child { width: 42%; padding-right: 8px; }
+  ol { margin: 4px 0 0; padding-left: 22px; }
+  details { margin-top: 4px; }
+  summary { cursor: pointer; color: var(--acc); font-weight: 600; padding: 6px 0; }
+  .ab { font-size: 15px; margin: 2px 0; }
+  .nav { display: flex; justify-content: space-between; margin-top: 12px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+  .bar span { display: block; height: 100%; background: var(--acc); }
+  textarea { width: 100%; height: 140px; font: 12px/1.3 ui-monospace, Menlo, monospace; }
+  .warn { color: #8a3b00; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<main id="app">
+  <noscript><p>This page needs JavaScript. Open it in Safari or Chrome.</p></noscript>
+</main>
+<script id="pools" type="application/json">{}</script>
+<script id="core">
+// ---- core: no page elements here (v14/blind/page_test.js runs this block in Node)
+var BUILD = '__BUILD__';
+var N_SHOW = 40, BAR = 26, ITER = 50000;
+// SHA-256 (FIPS 180-4) of a string, as UTF-8; hex out. Written out here so it works on plain http and file pages too.
+var SHA_K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
+  0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+  0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70,
+  0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
+  0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+function utf8(s) {
+  var out = [];
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) { var d = s.charCodeAt(i + 1); if (d >= 0xdc00 && d <= 0xdfff) { c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++; } }
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return out;
+}
+function sha256(str) {
+  var m = utf8(str), l = m.length, i, j;
+  m.push(0x80);
+  while (m.length % 64 !== 56) m.push(0);
+  var hi = Math.floor(l / 0x20000000), lo = (l * 8) >>> 0;
+  m.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  var h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], w = new Array(64);
+  for (i = 0; i < m.length; i += 64) {
+    for (j = 0; j < 16; j++) w[j] = (m[i + 4 * j] << 24) | (m[i + 4 * j + 1] << 16) | (m[i + 4 * j + 2] << 8) | m[i + 4 * j + 3];
+    for (j = 16; j < 64; j++) {
+      var a0 = w[j - 15], a1 = w[j - 2];
+      var s0 = ((a0 >>> 7) | (a0 << 25)) ^ ((a0 >>> 18) | (a0 << 14)) ^ (a0 >>> 3);
+      var s1 = ((a1 >>> 17) | (a1 << 15)) ^ ((a1 >>> 19) | (a1 << 13)) ^ (a1 >>> 10);
+      w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0;
+    }
+    var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], k = h[7];
+    for (j = 0; j < 64; j++) {
+      var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      var t1 = (k + S1 + ((e & f) ^ (~e & g)) + SHA_K[j] + w[j]) | 0;
+      var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+    h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + k) | 0;
+  }
+  var hex = '';
+  for (i = 0; i < 8; i++) hex += ('00000000' + (h[i] >>> 0).toString(16)).slice(-8);
+  return hex;
+}
+// The phrase: spaces at the ends dropped, runs of spaces made one, capitals ignored. Never stored; only K below is kept
+// in memory while the page is open.
+function normPhrase(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function deriveKey(phrase) {
+  var h = sha256('v14-blind-phrase|' + normPhrase(phrase));
+  for (var i = 1; i <= ITER; i++) h = sha256(h + '|' + i);
+  return h;
+}
+function rnd(K, dom, i) { return parseInt(sha256(K + '|' + dom + '|' + i).slice(0, 13), 16) / 4503599627370496; }
+// The 40 situations of a list, their order, and the side of each call, all from K only.
+function planList(K, pool, list) {
+  var n = pool.length, idx = [], t;
+  for (t = 0; t < n; t++) idx.push(t);
+  var out = [];
+  for (t = 0; t < Math.min(N_SHOW, n); t++) {
+    var r = t + Math.floor(rnd(K, 'pick' + list, t) * (n - t));
+    var x = idx[t]; idx[t] = idx[r]; idx[r] = x;
+    var flip = rnd(K, 'side' + list, t) < 0.5;
+    out.push({ item: pool[idx[t]], aIs: flip ? 1 : 0 });                     // A shows the item's call aIs, B the other
+  }
+  return out;
+}
+function plan(K, pools) { return { 1: planList(K, pools.lists[1], 1), 2: planList(K, pools.lists[2], 2) }; }
+function storeKey(K) { return 'v14blind:' + BUILD + ':' + sha256('store|' + K).slice(0, 24); }
+function phraseHash(K) { return sha256('id|' + K); }
+function callOf(item, side, aIs) { return item.c[side === 'A' ? aIs : 1 - aIs]; }
+// one list's score: how many of the answered situations got the call at index k
+function scoreList(pl, choices) {
+  var got = 0, n = 0;
+  pl.forEach(function (x, t) {
+    var ch = choices[t];
+    if (ch !== 'A' && ch !== 'B') return;
+    n++;
+    var idx = ch === 'A' ? x.aIs : 1 - x.aIs;
+    if (idx === x.item.k) got++;
+  });
+  return { picked: got, answered: n, bar: BAR, met: n === N_SHOW && got >= BAR };
+}
+function answersFile(K, pl, st) {
+  var lists = {};
+  [1, 2].forEach(function (list) {
+    lists[list] = pl[list].map(function (x, t) {
+      var ch = st.choices[list][t];
+      var A = callOf(x.item, 'A', x.aIs), B = callOf(x.item, 'B', x.aIs);
+      return { n: t + 1, id: x.item.id, A: A, B: B, choice: ch, chosen: ch === 'A' ? A : ch === 'B' ? B : null };
+    });
+  });
+  var s1 = scoreList(pl[1], st.choices[1]), s2 = scoreList(pl[2], st.choices[2]);
+  return { format: 'v14-blind-answers-1', build: BUILD, phrase_hash: phraseHash(K), finished: !!st.done, finished_at: st.finished_at || null,
+    lists: lists, page_score: { list1: s1.picked, list2: s2.picked, bar: BAR, of: N_SHOW } };
+}
+// ---- core end
+</script>
+<script>
+(function () {
+  var POOLS = JSON.parse(document.getElementById('pools').textContent);
+  var app = document.getElementById('app');
+  var K = null, PL = null, ST = null, SKEY = null, list = 1, pos = 0, canSave = true;
+  try { localStorage.setItem('v14blind:test', '1'); localStorage.removeItem('v14blind:test'); } catch (e) { canSave = false; }
+
+  var KIND = { FB: 'Fastball', SL: 'Slider', CB: 'Curveball', CH: 'Changeup' };
+  var RES = { b: 'ball', c: 'called strike', s: 'swinging strike', f: 'foul', x: 'in play', h: 'hit by pitch' };
+  var PA = { '1B': 'Single', '2B': 'Double', '3B': 'Triple', HR: 'Home run', GO: 'Groundout', FO: 'Flyout', LO: 'Lineout', PO: 'Popout',
+    IF: 'Infield fly', DP: 'Double play', FC: "Fielder's choice", SF: 'Sac fly', SH: 'Sac bunt', E: 'Reached on error', BB: 'Walk',
+    HBP: 'Hit by pitch', K_S: 'Strikeout swinging', K_L: 'Strikeout looking', K_S_reached: 'Strikeout, reached on dropped third strike',
+    K_L_reached: 'Strikeout, reached on dropped third strike', OUT: 'Out', BINT: "Batter's interference", CI: "Catcher's interference" };
+  function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { e.addEventListener(ev, attrs.on[ev]); });
+      else if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c !== null && c !== undefined) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function show(nodes) { app.innerHTML = ''; nodes.forEach(function (n) { app.appendChild(n); }); window.scrollTo(0, 0); }
+  function save() { if (canSave && SKEY) try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) { canSave = false; } }
+  function pitches(s) { return s ? s.split(' ').map(function (x) { return KIND[x.slice(0, 2)] + ' ' + RES[x.slice(2)]; }) : []; }
+  function callText(c) { return c.i ? c.p + ' · ' + c.i : c.p; }
+
+  // ---------------------------------------------------------------- start
+  function start() {
+    var inp = el('input', { type: 'password', id: 'ph', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
+    var showBox = el('input', { type: 'checkbox', id: 'shw', on: { change: function () { inp.type = showBox.checked ? 'text' : 'password'; } } });
+    var msg = el('p', { class: 'mute' });
+    var btn = el('button', { class: 'go', on: { click: go } }, ['Start']);
+    function go() {
+      var ph = inp.value;
+      if (normPhrase(ph).length < 4) { msg.textContent = 'Type a phrase of at least 4 characters.'; return; }
+      btn.disabled = true; msg.textContent = 'Working…';
+      setTimeout(function () {
+        K = deriveKey(ph); inp.value = ''; ph = null;
+        PL = plan(K, POOLS); SKEY = storeKey(K);
+        var saved = null;
+        if (canSave) try { saved = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { saved = null; }
+        ST = saved && saved.build === BUILD ? saved : { build: BUILD, choices: { 1: [], 2: [] }, done: false, finished_at: null };
+        if (ST.done) return results();
+        list = ST.choices[1].filter(Boolean).length < N_SHOW ? 1 : 2;
+        pos = firstOpen(list);
+        if (list === 1 && pos === 0) intro(1); else situation();
+      }, 30);
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    show([el('h1', { text: 'Blind set' }),
+      el('div', { class: 'card' }, [
+        el('p', { text: 'Two lists of 40 situations from real high school games. In each one, pick the call you would rather have.' }),
+        el('p', { class: 'mute', text: 'Your phrase picks the situations, their order and which side each call is on. Use the same phrase to come back to where you stopped. The phrase is not saved anywhere.' }),
+        el('label', { for: 'ph', text: 'Your phrase' }), inp,
+        el('div', { class: 'row', style: 'margin:8px 0 12px' }, [showBox, el('label', { for: 'shw', style: 'font-weight:400;margin:0', text: 'Show what I type' })]),
+        btn, msg,
+        canSave ? null : el('p', { class: 'warn', text: 'This browser will not keep your progress (private browsing?). Finish in one go, or open the page in a normal tab.' }),
+      ]),
+      el('p', { class: 'mute', text: 'Page build ' + BUILD })]);
+    inp.focus();
+  }
+  function firstOpen(l) { for (var t = 0; t < N_SHOW; t++) if (!ST.choices[l][t]) return t; return N_SHOW - 1; }
+  function intro(l) {
+    var txt = l === 1
+      ? ['List 1 of 2: two engine calls for each situation.', 'Each call shows the pitch, and Strike (aimed in the zone) or Chase (meant to miss).']
+      : ['List 2 of 2: an engine call against the pitch that was really thrown.', 'Only the pitch is shown on both sides.'];
+    show([el('h1', { text: 'List ' + l }), el('div', { class: 'card' }, [el('p', { text: txt[0] }), el('p', { class: 'mute', text: txt[1] }),
+      el('button', { class: 'go', on: { click: function () { list = l; pos = firstOpen(l); situation(); } } }, ['Begin list ' + l])])]);
+  }
+
+  // ---------------------------------------------------------------- one situation
+  function situation() {
+    var x = PL[list][pos], it = x.item;
+    var done = ST.choices[list].filter(Boolean).length;
+    var half = it.top ? 'Top' : 'Bottom';
+    var score = it.d === 0 ? 'Tied' : it.d > 0 ? 'We lead by ' + it.d : 'We trail by ' + (-it.d);
+    var runners = [];
+    if (it.bs[0] === '1') runners.push('1st'); if (it.bs[1] === '1') runners.push('2nd'); if (it.bs[2] === '1') runners.push('3rd');
+    var dia = el('div', { class: 'diamond', 'aria-hidden': 'true' }, [el('i', { class: 'b2' + (it.bs[1] === '1' ? ' on' : '') }),
+      el('i', { class: 'b3' + (it.bs[2] === '1' ? ' on' : '') }), el('i', { class: 'b1' + (it.bs[0] === '1' ? ' on' : '') })]);
+    var head = el('div', { class: 'card' }, [
+      el('div', { class: 'row' }, [dia, el('div', {}, [
+        el('div', { class: 'big', text: 'Count ' + it.ct + ' · ' + it.o + (it.o === 1 ? ' out' : ' outs') }),
+        el('div', { text: half + ' ' + ord(it.i) + ' · ' + score + ' (we’re ' + (it.top ? 'home' : 'away') + ')' }),
+        el('div', { class: 'mute', text: runners.length === 3 ? 'Bases loaded' : runners.length ? 'Runner' + (runners.length > 1 ? 's' : '') + ' on ' + runners.join(' and ') : 'Bases empty' })])])]);
+    var who = it.p.no === 1 ? 'starter' : ord(it.p.no) + ' pitcher today';
+    var prow = it.p.a.map(function (a) {
+      var t = it.p.t[a[0]];
+      return el('tr', {}, [el('td', { text: KIND[a[0]] + (a[1] ? ' (' + a[1] + ' mph)' : '') }),
+        el('td', { text: t ? t[0] + ' of ' + t[1] + ' for strikes today' : 'not thrown yet today' })]);
+    });
+    var pit = el('div', { class: 'card' }, [el('h2', { text: 'Our pitcher' }),
+      el('p', { class: 'mute', text: (it.p.h === 'R' ? 'Right-handed' : 'Left-handed') + ', ' + who + ' · ' + it.p.n + ' pitches so far' }),
+      el('table', {}, [el('tbody', {}, prow)])]);
+    var earlier = it.g.filter(function (g) { return g[2] === it.b.hi; });
+    var hit = el('div', { class: 'card' }, [el('h2', { text: 'Hitter' }),
+      el('p', { class: 'mute', text: (it.b.s ? 'Batting ' + ord(it.b.s) : 'Lineup spot unknown') + ' · bats ' + (it.b.h === 'S' ? 'both sides' : it.b.h === 'L' ? 'left' : 'right') }),
+      earlier.length ? el('div', {}, [el('div', { style: 'font-weight:600', text: 'Earlier today' })].concat(earlier.map(function (g) {
+        return el('p', { class: 'ab', text: ord(g[0]) + ' inning: ' + pitches(g[4]).join(', ') + (g[5] ? ' → ' + (PA[g[5]] || g[5]) : '') });
+      }))) : el('p', { class: 'ab', text: 'First time up today.' }),
+      el('div', { style: 'font-weight:600;margin-top:8px', text: 'This at-bat' }),
+      it.ab ? el('ol', {}, pitches(it.ab).map(function (t) { return el('li', { text: t }); })) : el('p', { class: 'ab', text: 'First pitch of the at-bat.' })]);
+    var game = el('details', {}, [el('summary', { text: 'Whole game so far (' + it.g.length + ' at-bats)' })].concat(it.g.map(function (g, gi) {
+      var change = gi > 0 && it.g[gi - 1][3] !== g[3] ? ' [new pitcher]' : '';
+      return el('p', { class: 'ab', text: ord(g[0]) + ', ' + (g[1] ? ord(g[1]) + ' hitter' : 'hitter') + change + ': ' + pitches(g[4]).join(', ') + (g[5] ? ' → ' + (PA[g[5]] || g[5]) : '') });
+    })));
+    var cur = ST.choices[list][pos];
+    function choose(side) {
+      ST.choices[list][pos] = side; save();
+      if (pos < N_SHOW - 1) { pos++; situation(); return; }
+      var open = firstOpen(list);
+      if (ST.choices[list][open]) { if (list === 1) { list = 2; intro(2); } else finish(); } else { pos = open; situation(); }
+    }
+    var A = callOf(it, 'A', x.aIs), B = callOf(it, 'B', x.aIs);
+    var q = el('div', { class: 'card' }, [el('h2', { text: 'Which call would you rather have here?' }),
+      el('div', { class: 'choices' }, [
+        el('button', { class: 'choice' + (cur === 'A' ? ' on' : ''), on: { click: function () { choose('A'); } } }, [el('span', { class: 'tag', text: 'A' }), el('span', { text: callText(A) })]),
+        el('button', { class: 'choice' + (cur === 'B' ? ' on' : ''), on: { click: function () { choose('B'); } } }, [el('span', { class: 'tag', text: 'B' }), el('span', { text: callText(B) })])]),
+      el('div', { class: 'nav' }, [
+        el('button', { on: { click: function () { if (pos > 0) { pos--; situation(); } } }, disabled: pos > 0 ? null : 'disabled' }, ['← Back']),
+        cur && pos < N_SHOW - 1 ? el('button', { on: { click: function () { pos++; situation(); } } }, ['Next →']) : el('span', {})])]);
+    show([el('div', { class: 'top' }, [el('strong', { text: 'List ' + list + ' of 2' }), el('span', { class: 'mute', text: 'Situation ' + (pos + 1) + ' of ' + N_SHOW })]),
+      el('div', { class: 'bar' }, [el('span', { style: 'width:' + (100 * done / N_SHOW) + '%' })]),
+      head, pit, hit, el('div', { class: 'card' }, [game]), q]);
+  }
+
+  // ---------------------------------------------------------------- the end
+  function finish() {
+    var n1 = ST.choices[1].filter(Boolean).length, n2 = ST.choices[2].filter(Boolean).length;
+    if (n1 < N_SHOW) { list = 1; pos = firstOpen(1); return situation(); }
+    if (n2 < N_SHOW) { list = 2; pos = firstOpen(2); return situation(); }
+    ST.done = true; ST.finished_at = new Date().toISOString(); save();
+    results();
+  }
+  function results() {
+    var s1 = scoreList(PL[1], ST.choices[1]), s2 = scoreList(PL[2], ST.choices[2]);
+    var file = answersFile(K, PL, ST), text = JSON.stringify(file, null, 1);
+    var ta = el('textarea', { readonly: 'readonly' }); ta.value = text;
+    function dl() {
+      var blob = new Blob([text], { type: 'application/json' });
+      var a = el('a', { href: URL.createObjectURL(blob), download: 'blind-answers-' + file.phrase_hash.slice(0, 8) + '.json' });
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    var cmsg = el('p', { class: 'mute' });
+    function copy() {                                                         // where downloads are blocked (some app viewers)
+      try {
+        navigator.clipboard.writeText(text).then(function () { cmsg.textContent = 'Copied. Paste it into a note or an email to yourself.'; },
+          function () { ta.classList.remove('hide'); ta.select(); cmsg.textContent = 'Copy did not work here: the text is shown below; select it all and copy.'; });
+      } catch (e) { ta.classList.remove('hide'); ta.select(); cmsg.textContent = 'Copy did not work here: the text is shown below; select it all and copy.'; }
+    }
+    function line(n, s, what) {
+      return el('p', { class: 'big', text: 'List ' + n + ' (' + what + '): you picked V1.4 in ' + s.picked + ' of ' + N_SHOW + ' — ' + (s.met ? 'meets' : 'below') + ' the bar of ' + BAR + '.' });
+    }
+    show([el('h1', { text: 'Done' }), el('div', { class: 'card' }, [
+      line(1, s1, 'V1.4 vs V1.3'), line(2, s2, 'V1.4 vs the pitch really thrown'),
+      el('p', { class: 'mute', text: 'This checks that you agree with the calls. It is not proof of an edge.' })]),
+      el('div', { class: 'card' }, [el('h2', { text: 'Your answers' }),
+        el('p', { class: 'mute', text: 'The file has your choices and a hash of your phrase, never the phrase itself.' }),
+        el('div', { class: 'row' }, [el('button', { class: 'go', on: { click: dl } }, ['Download answers (JSON)']),
+          el('button', { on: { click: copy } }, ['Copy answers']),
+          el('button', { on: { click: function () { ta.classList.toggle('hide'); ta.select(); } } }, ['Show as text'])]),
+        cmsg, ta]),
+      el('p', { class: 'mute', text: 'Page build ' + BUILD })]);
+    ta.classList.add('hide');
+  }
+  start();
+})();
+</script>
+</body>
+</html>

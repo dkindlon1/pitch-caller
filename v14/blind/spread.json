@@ -1,0 +1,80 @@
+{
+ "build": "7eb44ba3a896e788",
+ "frozen": {
+  "engine_sha256": "cfc2c6c53b3a128c884c5b9d24fe225e494017b422b5ab2ecf296f531e5673ee",
+  "bundle_hash": "74ae666977c6ca126deefdf002dd9c659a56ca35a5e5c1b706e8fcd56983e266",
+  "bundle_file_sha256": "7c9f5b168c87f2e1e4a343950c7e3f4b4bd1b1eb6e0a3f9568db04d8689b82e3",
+  "v13_sha256": "6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165"
+ },
+ "n_cand_per_cell": 30,
+ "pool_n": 400,
+ "passed_over": {
+  "the game would already be over in a 7-inning game": 1
+ },
+ "report": {
+  "1": {
+   "candidates": 4050,
+   "differ": 2373,
+   "pool": 400,
+   "spread": {
+    "count": {
+     "first pitch": 81,
+     "hitter's count": 81,
+     "two strikes": 81,
+     "3-2": 81,
+     "other (0-1, 1-1)": 76
+    },
+    "bases": {
+     "bases empty": 135,
+     "runners on": 135,
+     "bases loaded": 130
+    },
+    "inning": {
+     "early (1-3)": 135,
+     "middle (4)": 133,
+     "late (5+)": 132
+    },
+    "score": {
+     "close (0-2 runs)": 134,
+     "in between (3-4 runs)": 133,
+     "blowout (5+ runs)": 133
+    }
+   },
+   "spots": {
+    "v14_with_spot": 48,
+    "v14_zone_calls": 3530,
+    "v13_zone_with_spot": 1877,
+    "v13_zone_calls": 3944
+   }
+  },
+  "2": {
+   "candidates": 4050,
+   "differ": 1991,
+   "pool": 400,
+   "spread": {
+    "count": {
+     "first pitch": 81,
+     "hitter's count": 81,
+     "two strikes": 81,
+     "3-2": 80,
+     "other (0-1, 1-1)": 77
+    },
+    "bases": {
+     "bases empty": 135,
+     "runners on": 135,
+     "bases loaded": 130
+    },
+    "inning": {
+     "early (1-3)": 135,
+     "middle (4)": 133,
+     "late (5+)": 132
+    },
+    "score": {
+     "close (0-2 runs)": 133,
+     "in between (3-4 runs)": 134,
+     "blowout (5+ runs)": 133
+    }
+   }
+  }
+ }
+}

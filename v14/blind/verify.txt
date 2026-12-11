@@ -1,0 +1,7 @@
+frozen check: engine cfc2c6c5, bundle 74ae6669, V1.3 6ed771bb: OK
+V1.3 recompute: 400 items in a process pool...
+items checked: list 1 400, list 2 400; games shared by the lists: 0
+list 1: {"pitch_differs":372,"intent_only":28,"chase_v14_only":56,"chase_v13_only":7}
+list 2: {"pitch_differs":400}
+VERIFY: ALL ITEMS MATCH
+exit 0

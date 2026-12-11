@@ -1,0 +1,41 @@
+webkit, iPhone 13:
+  ok   first situation shows
+  ok   no sideways scrolling on this screen (390 vs 390 px)
+  ok   after 10 answers it is at situation 11
+  ok   after a reload and the same phrase it comes back at situation 11
+  ok   browser storage holds no phrase (and no word of it)
+  ok   Back goes to situation 10 and shows its answer
+  ok   list 2 starts at situation 1
+  ok   results show the page code’s score for these answers (18, 16)
+  ok   the downloaded file holds no phrase
+  ok   score.js scores the downloaded file the same (exit 0)
+  ok   after finishing, the same phrase opens the results (answers locked)
+  ok   no script errors
+webkit, iPad (gen 7):
+  ok   first situation shows
+  ok   no sideways scrolling on this screen (810 vs 810 px)
+  ok   after 10 answers it is at situation 11
+  ok   after a reload and the same phrase it comes back at situation 11
+  ok   browser storage holds no phrase (and no word of it)
+  ok   Back goes to situation 10 and shows its answer
+  ok   list 2 starts at situation 1
+  ok   results show the page code’s score for these answers (20, 17)
+  ok   the downloaded file holds no phrase
+  ok   score.js scores the downloaded file the same (exit 0)
+  ok   after finishing, the same phrase opens the results (answers locked)
+  ok   no script errors
+chromium, Pixel 5:
+  ok   first situation shows
+  ok   no sideways scrolling on this screen (393 vs 393 px)
+  ok   after 10 answers it is at situation 11
+  ok   after a reload and the same phrase it comes back at situation 11
+  ok   browser storage holds no phrase (and no word of it)
+  ok   Back goes to situation 10 and shows its answer
+  ok   list 2 starts at situation 1
+  ok   results show the page code’s score for these answers (19, 23)
+  ok   the downloaded file holds no phrase
+  ok   score.js scores the downloaded file the same (exit 0)
+  ok   after finishing, the same phrase opens the results (answers locked)
+  ok   no script errors
+ALL BROWSER CHECKS PASSED
+exit 0
