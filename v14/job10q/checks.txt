@@ -1,0 +1,10 @@
+test 19 text same as START: true 13034 chars
+test 20 text same as START: true 7273 chars
+app/engine.js sha256 now 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165, at START 6ed771bb43f6381dffb24fa06ae9deee6968e19c2d632dbdae17514a9bdf0165: unchanged
+bundle: START own hash 7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f (file sha256 dca86f5bc47ca9144b3cf6c60662dea824be950b513518c5d1e4528efe624dc9); now own hash 09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d (file sha256 cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705)
+bundle: top-level fields added ["strike_rate_shared"], removed [], other fields not canonical-equal to START's []
+bundle: grades keys added ["g_ball_shared"], removed [], changed []; strike_rate_shared 0.5777974635729325; grades.g_ball_shared 0.07564310201883649
+bundle: hash checked by START's load_bundle: ok
+bundle: only strike_rate_shared and grades.g_ball_shared added
+START's engine on START's bundle vs the new bundle (all but bundle_hash): read-through 42 same, 0 differ; 2,000 random situations 2000 same (304 the same error on both), 0 differ: same
+commit 9ad860c78014a3a96f9be2c73bd3d7a549119d1b

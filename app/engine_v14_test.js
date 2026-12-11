@@ -1570,7 +1570,8 @@ test('32 finishing at 3-1 (strike, no engine spot) and at 2-1 (spot down)', () =
     let found = false;
     // job 10p (rev 26): at 2x today the curveball's 0 of 3 today outweighs strike grade 10 against a grade-5 fastball at 3-1
     // (the best strike pitch decides there), so the search also tries the fastball's strike grade lower (5, then 4, 3, 2)
-    for (const fbg of [5, 4, 3, 2]) for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3 && !found; outs++) for (const inning of [1, 3, 5]) {
+    // job 10q (rev 27): with the shared step per grade point the curveball needs a wider grade gap; the search adds grade 1
+    for (const fbg of [5, 4, 3, 2, 1]) for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3 && !found; outs++) for (const inning of [1, 3, 5]) {
       if (found) break;
       const s = sit({ count: { balls: bb, strikes: 1 }, outs, inning });
       s.pitcher.arsenal = [P9('Fastball', 'FB', null, fbg), P9('Curve', 'CB', null, sg)];
@@ -1991,7 +1992,8 @@ test('41 the label is one sentence: door, else finishes, else the missed pitch, 
   // (iv) and (v) test 32's cases: a curveball strike that finishes setup 1 at 3-1 (no spot) and at 2-1 (spot down)
   const s1case = (bb, coach) => {
     // job 10p (rev 26): as test 32, the fastball's strike grade 5, then 4, 3, 2 (at 2x today the curveball's 0 of 3 weighs more)
-    for (const fbg of [5, 4, 3, 2]) for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 3, 5]) {
+    // job 10q (rev 27): as test 32, also grade 1 (the shared step per grade point)
+    for (const fbg of [5, 4, 3, 2, 1]) for (const sg of [9, 10, 8, 7]) for (let outs = 0; outs < 3; outs++) for (const inning of [1, 3, 5]) {
       const s = sit({ count: { balls: bb, strikes: 1 }, outs, inning });
       s.pitcher.arsenal = [P9('Fastball', 'FB', null, fbg), P9('Curve', 'CB', null, sg)];
       s.game_log = [];
@@ -2987,10 +2989,11 @@ function bestStrike10m(s, coach, b) {
   return { best, rows };
 }
 // job 10n (rev 24, Drew, Dec 11, ruling 1): the best strike pitch recomputed from the bundle with the test's own code
-// (contract 4.2a): the strike measure = base_pooled[count], the strike grade's ball term (3.3), rescale, piece 2 on the ball
+// (contract 4.2a): the strike measure = base_pooled[count], the strike grade's ball term, rescale, piece 2 on the ball
 // chance (this pitcher's log by HS kind, shake-offs counted while fewer than shake_off_pitches of his pitches followed, and
 // this call's shake-offs; blended toward strike_rate with today_pseudo; size today_scale x p2_ball (job 10p, rev 26); the 1e-12 / 1 - 1e-9 clip), rescale,
-// 1 - P[ball] - P[hbp]. Legal pitches as 4.1 (off today, then shake-off, each ignored if it would leave none). An exact tie
+// 1 - P[ball] - P[hbp]. Job 10q (rev 27, Drew, Dec 11, step B, ruling 2): the grade's step is the shared grades.g_ball_shared
+// and today's blend goes toward the shared strike_rate_shared (one step and one rate for every kind). Legal pitches as 4.1 (off today, then shake-off, each ignored if it would leave none). An exact tie
 // goes to the higher HS count-table strike chance, then the better explain().value, then the first in the arsenal.
 // tie_by: the step that settled the best pitch against an exactly tied measure ('hs_table', 'value', 'arsenal'), else null.
 function measure10n(s, a, b) {
@@ -3006,9 +3009,9 @@ function measure10n(s, a, b) {
   const resc = (v) => { const z = v[0] + v[1] + v[2] + v[3] + v[4] + v[5]; return v.map((x) => x / z); };
   const lg = (p) => Math.log(p / (1 - p));
   let v = b.base_pooled[c].slice();
-  if (a.strike_grade !== null && a.strike_grade !== undefined) v[0] = v[0] * Math.exp(-b.grades.g_ball[t] * (a.strike_grade - b.grades.center));
+  if (a.strike_grade !== null && a.strike_grade !== undefined) v[0] = v[0] * Math.exp(-b.grades.g_ball_shared * (a.strike_grade - b.grades.center));   // job 10q (rev 27)
   v = resc(v);
-  const m = b.strike_rate[t], L4 = b.settings.today_pseudo;
+  const m = b.strike_rate_shared, L4 = b.settings.today_pseudo;                                                   // job 10q (rev 27)
   const x2 = td.n > 0 ? lg((td.s + L4 * m) / (td.n + L4)) - lg(m) : 0;
   const p = Math.min(Math.max(v[0], 1e-12), 1 - 1e-9);
   v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + (b.settings.today_scale * b.pieces.p2_ball) * x2))));   // job 10p (rev 26): today_scale
@@ -3528,13 +3531,19 @@ test('87 at 0-1, 0-2, 1-2, 2-2 and 3-0, 3-1, 3-2: START\'s result exactly, chase
       n.refused++; continue;
     }
     const a = E.call_v14(clone(s), B, x.seed, clone(coach)), b = S.E.call_v14(clone(s), S.B, x.seed, clone(coach));
+    // job 10q (rev 27): in the best-strike states the measure uses the shared numbers; a different pick there must be the
+    // shared measure's best strike pitch (test 84 is the full check); everywhere else START's exactly
+    if (strip10o(a) !== strip10o(b) && bestStrikeState(s, coach)) {
+      assert(a.call.pitch === bestStrike10n(s, coach).best.pitch && a.call.intent === 'strike', `case ${i} (${c}): call ${callKey(a.call)}, not the best strike pitch`);
+      n.rule10q = (n.rule10q || 0) + 1; continue;
+    }
     assert(strip10o(a) === strip10o(b), `case ${i} (${c}): the result differs from START's`);
     n.calls++;
     if (CHASE.includes(a.call.intent)) n.chase++;
     if (a.why.mixed && a.draw.close.some((y) => CHASE.includes(y.intent))) n.mixed_chase++;
   }
   assert(n.chase > 200 && n.mixed_chase > 100, `too few chase cases: ${JSON.stringify(n)}`);
-  return `hand-made ${fixed.join('; ')} (4 seeds each); ${n.calls} random calls at ${OTHER.join(', ')} equal to START's in every field but code_version (chase calls ${n.chase}, mixed draws holding a chase call ${n.mixed_chase}; chase spots refused ${n.refused})`;
+  return `hand-made ${fixed.join('; ')} (4 seeds each); ${n.calls} random calls at ${OTHER.join(', ')} equal to START's in every field but code_version (chase calls ${n.chase}, mixed draws holding a chase call ${n.mixed_chase}; chase spots refused ${n.refused}; best-strike states with a different pick (job 10q's shared measure, not compared) ${n.rule10q || 0})`;
 });
 
 // 88 ------------------------------------------------------------------------------------------------
@@ -3655,7 +3664,7 @@ test('91 random situations: the result equals START\'s engine with piece 2\'s si
   const D = start10p(true), S = start10p(false);
   const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
   const r = rngFrom(20261225);
-  let n = 0, errs = 0, changed = 0, withToday = 0;
+  let n = 0, errs = 0, changed = 0, withToday = 0, rule10q = 0;
   for (let i = 0; i < 4000; i++) {
     const { s, coach, seed } = randomSituation(r);
     let a = null, d = null, o = null, ea = null, ed = null;
@@ -3663,6 +3672,9 @@ test('91 random situations: the result equals START\'s engine with piece 2\'s si
     try { d = strip(D.E.call_v14(clone(s), D.B, seed, clone(coach))); } catch (e) { ed = e.message; }
     assert(ea === ed, `case ${i}: error "${ea}" vs DOUBLE "${ed}"`);
     if (ea !== null) { errs++; continue; }
+    // job 10q (rev 27): in the rule states the strike measure now uses the shared numbers, so the pick may differ from
+    // DOUBLE's there (test 84 checks those states against the shared measure); everywhere else DOUBLE's exactly
+    if (a !== d && bestStrikeState(s, coach)) { rule10q++; continue; }
     assert(a === d, `case ${i}: the result differs from DOUBLE's`);
     n++;
     o = strip(S.E.call_v14(clone(s), S.B, seed, clone(coach)));
@@ -3675,7 +3687,117 @@ test('91 random situations: the result equals START\'s engine with piece 2\'s si
       withToday++;
     }
   }
-  return `${n} results equal to DOUBLE's (${errs} the same error on both); ${changed} differ from START's, each with today's record`;
+  return `${n} results equal to DOUBLE's (${errs} the same error on both); ${changed} differ from START's, each with today's record; ${rule10q} rule states differ from DOUBLE's (job 10q's shared measure; not compared)`;
+});
+
+// ================================================================================================== job 10q (contract rev 27)
+// Drew, Dec 11, step B, ruling 2: "Strike grades mean the same for every pitch. In the "best strike pitch" measure (3-0, 3-1
+// and bases loaded with three balls), a grade's effect is measured from one shared average strike rate (all pitch kinds
+// pooled), with one shared step per grade point, not each kind's own average and step. So equal grades and equal records
+// today mean equal strike pitches, and only then does the tie rule apply. Build it in that measure only."
+// The strike measure (4.2a) uses grades.g_ball_shared for the grade's step and strike_rate_shared for today's blend.
+// tieCase(s): the engine's strike measure of each legal strike pitch (explain), the test's own (measure10n) and the pick.
+function tieCase(s, coach) {
+  const bs = bestStrike10n(s, coach || noCoach());
+  bs.rows.forEach((r) => assert(r.m === r.engine_m, `${r.pitch}: own measure ${r.m}, explain() ${r.engine_m}`));
+  return bs;
+}
+// 92 ------------------------------------------------------------------------------------------------
+test('92 3-0, no log: FB 5 / CB 5 and FB 6 / CB 6 give exactly equal measures, and the tie rule decides', () => {
+  const steps = {}, picks = {}, lines = [];
+  let n = 0;
+  for (const g of [5, 6]) {
+    n += eachRuleState(['3-0'], (s, seed) => {
+      s.pitcher.arsenal = G3(g, g);
+      s.game_log = [];
+      const bs = tieCase(s);
+      const fb = bs.rows.find((r) => r.pitch === 'Fastball'), cb = bs.rows.find((r) => r.pitch === 'Curveball');
+      assert(fb.m === cb.m, `FB ${g} / CB ${g}: measures ${fb.m} and ${cb.m} not equal`);
+      assert(bs.tie_by !== null, `FB ${g} / CB ${g}: no tie step`);
+      const res = E.call_v14(clone(s), B, seed, noCoach());
+      assert(res.call.pitch === bs.best.pitch && res.call.intent === 'strike' && res.call.spot === null, `FB ${g} / CB ${g}: call ${callKey(res.call)}, tie rule ${bs.best.pitch}`);
+      assert(res.draw.among === 'best_strike' && res.draw.close.length === 1, 'not the one best strike call');
+      // the tie rule's first step: the higher HS count-table strike chance
+      const order = bs.tie_by === 'hs_table' ? (fb.ht > cb.ht ? 'Fastball' : 'Curveball') : null;
+      if (bs.tie_by === 'hs_table') assert(bs.best.pitch === order, 'count table step not followed');
+      const k = `FB ${g} / CB ${g}`;
+      steps[k + ' ' + bs.tie_by] = (steps[k + ' ' + bs.tie_by] || 0) + 1;
+      picks[k + ' ' + res.call.pitch] = (picks[k + ' ' + res.call.pitch] || 0) + 1;
+      if (!lines.some((x) => x.startsWith(k))) lines.push(`${k}: both ${(100 * fb.m).toFixed(4)}% (===), count table FB ${(100 * fb.ht).toFixed(2)}% / CB ${(100 * cb.ht).toFixed(2)}%, settled by ${bs.tie_by}, called ${res.call.pitch}`);
+    });
+  }
+  report('92 REPORT ' + lines.join('; ') + '; steps ' + JSON.stringify(steps) + '; calls ' + JSON.stringify(picks));
+  return `${n} calls: measures exactly equal each time; ${lines.join('; ')}`;
+});
+
+// 93 ------------------------------------------------------------------------------------------------
+test('93 3-0, no log: FB 6 / CB 5 calls the fastball', () => {
+  const n = eachRuleState(['3-0'], (s, seed) => {
+    s.pitcher.arsenal = G3(6, 5);
+    s.game_log = [];
+    const bs = tieCase(s);
+    assert(bs.best.pitch === 'Fastball' && bs.tie_by === null, `own measure: ${bs.best.pitch}, tie ${bs.tie_by}`);
+    const res = E.call_v14(clone(s), B, seed, noCoach());
+    assert(res.call.pitch === 'Fastball' && res.call.intent === 'strike' && res.call.spot === null, `${JSON.stringify(s.bases)}: call ${callKey(res.call)}`);
+  });
+  return `${n} calls, each the fastball strike, no spot`;
+});
+
+// 94 ------------------------------------------------------------------------------------------------
+test('94 3-0, no log: FB 5 / CB 6 calls the curveball', () => {
+  const n = eachRuleState(['3-0'], (s, seed) => {
+    s.pitcher.arsenal = G3(5, 6);
+    s.game_log = [];
+    const bs = tieCase(s);
+    assert(bs.best.pitch === 'Curveball' && bs.tie_by === null, `own measure: ${bs.best.pitch}, tie ${bs.tie_by}`);
+    const res = E.call_v14(clone(s), B, seed, noCoach());
+    assert(res.call.pitch === 'Curveball' && res.call.intent === 'strike' && res.call.spot === null, `${JSON.stringify(s.bases)}: call ${callKey(res.call)}`);
+  });
+  return `${n} calls, each the curveball strike, no spot`;
+});
+
+// 95 ------------------------------------------------------------------------------------------------
+test('95 equal grades and equal records today give equal measures; L1-046 and row 13 still the fastball; a bundle without a shared number (or today_scale) is refused', () => {
+  const L = (name, kind, result) => logEntry('p1', 'h-earlier', name, kind, result);
+  const steps = {};
+  let n = 0;
+  for (const g of [5, 7, null]) for (const [sOk, nAll] of [[5, 10], [9, 15]]) {
+    n += eachRuleState(['3-0', '3-1'], (s, seed, c) => {
+      s.pitcher.arsenal = G3(g, g, g);
+      s.game_log = [];
+      for (const [name, kind] of [['Fastball', 'FB'], ['Curveball', 'CB'], ['Changeup', 'CH']])
+        for (let k = 0; k < nAll; k++) s.game_log.push(L(name, kind, k < sOk ? 'called' : 'ball'));
+      const bs = tieCase(s);
+      assert(new Set(bs.rows.map((r) => r.m)).size === 1, `grade ${g}, ${sOk} of ${nAll} each, ${c}: measures ${JSON.stringify(bs.rows.map((r) => r.m))}`);
+      assert(bs.tie_by !== null, 'no tie step');
+      const res = E.call_v14(clone(s), B, seed, noCoach());
+      assert(res.call.pitch === bs.best.pitch && res.call.intent === 'strike', `grade ${g}, ${c}: call ${callKey(res.call)}, tie rule ${bs.best.pitch}`);
+      steps[bs.tie_by] = (steps[bs.tie_by] || 0) + 1;
+    });
+  }
+  const out = [];
+  for (const [label, s0] of [['L1-046', L1046], ['row 13', ROW13]]) {
+    const bs = tieCase(s0);
+    assert(bs.best.pitch === 'Fastball' && bs.tie_by === null, `${label}: own measure ${bs.best.pitch}, tie ${bs.tie_by}`);
+    for (let k = 0; k < 100; k++) {
+      const res = E.call_v14(clone(s0), B, k * 2654435761 >>> 0, noCoach());
+      assert(res.call.pitch === 'Fastball' && res.call.intent === 'strike' && res.call.spot === null, `${label} seed ${k}: ${callKey(res.call)}`);
+    }
+    out.push(`${label}: ` + bs.rows.map((r) => `${r.pitch} ${(100 * r.m).toFixed(2)}%`).join(', '));
+  }
+  report('95 REPORT strike measure, shared numbers: ' + out.join('; '));
+  // each new field missing (and job 10p's today_scale, a gap a review found): refused with a plain message
+  const refused = [];
+  for (const [what, edit, words] of [
+    ['strike_rate_shared', (o) => { delete o.strike_rate_shared; }, 'strike_rate_shared missing'],
+    ['grades.g_ball_shared', (o) => { delete o.grades.g_ball_shared; }, 'grades.g_ball_shared missing'],
+    ['settings.today_scale', (o) => { delete o.settings.today_scale; }, 'settings.today_scale missing']]) {
+    let msg = null;
+    try { E.load_bundle(fixtureBundle(edit)); } catch (e) { msg = e.message; }
+    assert(msg && msg.includes(words), `a bundle without ${what}: ${msg}`);
+    refused.push(what);
+  }
+  return `${n} calls with equal grades and records (tie settled by ${JSON.stringify(steps)}); ${out.join('; ')}; refused without ${refused.join(', ')}`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);

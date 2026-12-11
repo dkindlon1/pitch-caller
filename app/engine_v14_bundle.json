@@ -1374,6 +1374,7 @@
    "Slider": 0.09770835359505964,
    "other": 0.06473197051874062
   },
+  "g_ball_shared": 0.07564310201883649,
   "g_miss": {
    "Change-Up": 0.16073466231555325,
    "Curveball": 0.1671036723428123,
@@ -1424,7 +1425,7 @@
    ]
   }
  },
- "hash": "7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f",
+ "hash": "09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d",
  "inplay_adj": {
   "Change-Up": {
    "chase_away": -0.01632512497791058,
@@ -47417,6 +47418,7 @@
   "Slider": 0.5522955305564001,
   "other": 0.4733502538071066
  },
+ "strike_rate_shared": 0.5777974635729325,
  "version": "v14-bundle-1",
  "win": {
   "E": {

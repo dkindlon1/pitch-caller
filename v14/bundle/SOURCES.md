@@ -85,3 +85,20 @@ walk-forces-a-run strike measure). `pieces.p2_ball` stays as fitted (job 1, -0.3
 `python -m v14.job10p.today_scale` (every other field byte for byte, hash recomputed as `bundle_hash`; new hash 7820f9ff…;
 v14/job10p/today_scale.json); `python -m v14.bundle.build` now writes the same key (`SETTINGS`), but the full build was not
 re-run. No data is read for it.
+
+## Job 10q (contract revision 27): `strike_rate_shared`, `grades.g_ball_shared`
+
+Drew, Dec 11, step B, ruling 2: in the best-strike measure (3-0, 3-1, bases loaded with three balls) a grade's effect is
+measured from one shared strike rate (all kinds pooled) with one shared step per grade point. Both numbers from HS 2022 +
+2023 with the guard on; used only by that measure (contract 4.2a).
+- `strike_rate_shared` = 0.5777974635729325: job 1's piece_x `m_t` (the mean strike of the rows of kind t, t = 0-5) taken
+  over all those rows together (1,863,724 rows, every kind, the unknown kind included); `v14/bundle/build.py`
+  `strike_rate_shared`.
+- `grades.g_ball_shared` = 0.07564310201883649: the B3 method (`_spread`: O/E of balls against the base table, spread,
+  g = half the square root of the spread) run once over every kind's units together (74,435 pitcher-season-kind units of
+  kinds 1-4, the units of the per-kind runs, not split by kind); `v14/bundle/build.py` `b3_shared`. The per-kind `g_ball`
+  and `g_miss` are unchanged (task_b3 was factored into `_b3_frame` / `_b3_units`; asserted equal to START's code and the
+  bundle). The pooled whiff step of the same run (0.1648...) is reported only (v14/job10q/shared.json), not in the bundle.
+Written into the existing bundle by `python -m v14.job10q.shared` (every other field byte for byte, hash recomputed as
+`bundle_hash`; new hash 09a3ab6a…; v14/job10q/shared.json); `python -m v14.bundle.build` now writes both fields
+(`task_b12` `m_shared`, `task_b3` `g_ball_shared`, `assemble`), but the full build was not re-run.

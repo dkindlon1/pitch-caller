@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 26). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 27). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10p (contract rev 26)';
+var CODE_VERSION = 'engine_v14 job10q (contract rev 27)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -211,6 +211,9 @@ function load_bundle(text) {
   })) fail('bundle refused: base_pooled missing or incomplete (job 10n, contract revision 24); add it with python -m v14.job10n.pooled');
   // contract 5, revision 26: today's scale (piece 2's size is settings.today_scale x pieces.p2_ball)
   if (!obj.settings || typeof obj.settings.today_scale !== 'number' || !isFinite(obj.settings.today_scale)) fail('bundle refused: settings.today_scale missing (job 10p, contract revision 26); add it with python -m v14.job10p.today_scale');
+  // contract 5, revision 27: the two shared numbers of the strike measure (4.2a)
+  if (typeof obj.strike_rate_shared !== 'number' || !isFinite(obj.strike_rate_shared) || !(obj.strike_rate_shared > 0 && obj.strike_rate_shared < 1)) fail('bundle refused: strike_rate_shared missing (job 10q, contract revision 27); add it with python -m v14.job10q.shared');
+  if (!obj.grades || typeof obj.grades.g_ball_shared !== 'number' || !isFinite(obj.grades.g_ball_shared)) fail('bundle refused: grades.g_ball_shared missing (job 10q, contract revision 27); add it with python -m v14.job10q.shared');
   var tree = raw_parse(text);
   var got = sha256_ascii(canonical(tree, 'hash'));
   if (got !== obj.hash) fail('bundle refused: its hash does not match its contents (stored ' + obj.hash + ', computed ' + got + ')');
@@ -507,14 +510,19 @@ function pitch_chances(a, s, b, groups, pin) {
 }
 
 // rev 24 (Drew, Dec 11, ruling 1): the strike measure of one arsenal pitch (contract 4.2a): the pooled count table, the
-// strike grade's ball term (3.3), piece 2 on the ball chance (the same x2 as pitch_chances), each with its rescale. Nothing
-// else enters it. Returns the six chances and 1 - P[ball] - P[hbp].
+// strike grade's ball term, piece 2 on the ball chance, each with its rescale. Nothing else enters it. Returns the six
+// chances and 1 - P[ball] - P[hbp].
+// rev 27 (Drew, Dec 11, step B, ruling 2): strike grades mean the same for every pitch here: the grade's step is the shared
+// grades.g_ball_shared (not g_ball of the kind), and today's record is blended toward the shared strike_rate_shared (not
+// strike_rate of the kind). So equal grades and equal records today give exactly equal measures. Only this measure uses them.
 function strike_measure(a, pc, cnt, b) {
   var v = b.base_pooled[cnt].slice();
-  v[0] = v[0] * grade_start(a, pc.kind, b)[0];
+  if (a.strike_grade !== null && a.strike_grade !== undefined) v[0] = v[0] * Math.exp(-b.grades.g_ball_shared * (a.strike_grade - b.grades.center));
   v = rescale(v);
+  var m = b.strike_rate_shared, L4 = b.settings.today_pseudo;
+  var x2 = pc.today.pitches > 0 ? logit((pc.today.strikes + L4 * m) / (pc.today.pitches + L4)) - logit(m) : 0;
   var p = Math.min(Math.max(v[0], CLIP_LO), CLIP_HI);
-  v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + (b.settings.today_scale * b.pieces.p2_ball) * pc.x2))));   // rev 26: today_scale
+  v[0] = 1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (0 + (b.settings.today_scale * b.pieces.p2_ball) * x2))));   // rev 26: today_scale
   var P = rescale(v);
   return { P: P, measure: 1 - P[0] - P[1] };
 }

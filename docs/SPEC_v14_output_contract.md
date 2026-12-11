@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 26 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 27 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -398,11 +398,21 @@ When 4.1 rule 8 or rule 9 applies, steps 2-6 of 4.2 are replaced by this:
 2. **Revision 24: a pitch's strike measure** (was the strike chance of 3.2 steps 1-5), from the bundle and the situation
    only. For arsenal pitch `a` of HS kind `t` at count `cnt`:
    1. `v = base_pooled[cnt]` (5; the same six numbers for every pitch);
-   2. grade: `v[ball] × r_ball` with 3.3's `r_ball = exp(−g_ball,t × (strike_grade − 5.5))` (a blank grade: no change); rescale;
-   3. today: piece 2 exactly as 3.2 step 3 applies it (the same `x_2` from this pitcher's game log and shake-offs, blended
-      toward `strike_rate[t]` with `today_pseudo`, size `settings.today_scale × pieces.p2_ball` (revision 26), the same
-      clip), on the ball chance; rescale;
+   2. grade: `v[ball] × r_ball` with `r_ball = exp(−g_ball_shared × (strike_grade − 5.5))` (revision 27: the shared step
+      `grades.g_ball_shared`, the same for every kind; was 3.3's `g_ball,t`) (a blank grade: no change); rescale;
+   3. today: piece 2 as 3.2 step 3 applies it, with one change (revision 27): the blend goes toward the shared rate
+      `m = strike_rate_shared` (was `strike_rate[t]`): `x_2 = logit((s + 4 m) / (n + 4)) − logit(m)`, s of n = this
+      pitcher's record today for kind t with shake-offs as in 3.2; size `settings.today_scale × pieces.p2_ball` (revision
+      26), the same clip, on the ball chance; rescale;
    4. **strike measure = `1 − P[ball] − P[hbp]`.**
+   **Revision 27 (Drew, Dec 11, step B, ruling 2).** Drew's ruling, word for word: "2. Strike grades mean the same for every
+   pitch. In the "best strike pitch" measure (3-0, 3-1 and bases loaded with three balls), a grade's effect is measured from
+   one shared average strike rate (all pitch kinds pooled), with one shared step per grade point, not each kind's own
+   average and step. So equal grades and equal records today mean equal strike pitches, and only then does the tie rule
+   apply. Build it in that measure only. Also report, without building, how many calls would change if grades meant the
+   same everywhere in the engine." So two pitches with equal strike grades and equal records today have exactly equal
+   measures, and step 3 below (the tie rule) decides. Only this measure uses the two shared numbers; everywhere else (3.2,
+   3.3, 4.2's "working today" test) the engine keeps `g_ball[t]` and `strike_rate[t]`.
    Nothing else enters it: no pitcher history pull, no hitter terms, no confidence grade, no pieces 4 and 6, no setup terms,
    no chase ratios. Since step 1 is the same for every pitch, the order of the pitches comes from steps 2 and 3 only (the
    grade term plus piece 2 on the ball log-odds); the pooled table sets the number shown. **The call is the candidate with
@@ -494,9 +504,10 @@ In and away are relative to the hitter, everywhere.
   base:        { "<b>-<s>": { "<kind>": [6] } },           // HS 2022 + 2023: Fastball and other from model A (pooled); Curveball, Slider, Change-Up = the Fastball cell plus that kind's within-pitcher difference (job 10c part 2)
   k:           [6],                                       // pull strength per outcome
   strike_rate: { "<kind>": m_t },
+  strike_rate_shared: m,                                  // revision 27: job 1's m_t taken over all its rows together (every kind, unknown included), HS 2022 + 2023; used only by 4.2a step 3; a bundle without it is refused
   base_pooled: { "<b>-<s>": [6] },                        // revision 24: each count's mix across every pitch kind (unknown included), HS 2022 + 2023: fit_A's prior q = (cnt + 1) / (cnt.sum + 6); used only by 4.2a; a bundle without it is refused
   pieces:      { p2_ball: beta, p4_whiff: beta, p6_whiff: beta },   // p6_whiff: job 1's fit of x6 → whiff alone on HS 2022 + 2023 (revision 18); a bundle without it is refused; p2_ball is the measured size, used x settings.today_scale (revision 26)
-  grades:      { g_ball: { "<kind>": g }, g_miss: { "<kind>": g }, center: 5.5 },
+  grades:      { g_ball: { "<kind>": g }, g_miss: { "<kind>": g }, center: 5.5, g_ball_shared: g },   // g_ball_shared (revision 27): the B3 method once over every kind's pitcher-season-kind units together; used only by 4.2a step 2; a bundle without it is refused
   chase:       { "<kind>": { "<chase intent>": { "<count group>": [6 ratios] } } },   // borrowed, Single-A
   inplay_adj:  { "<kind>": { "<chase intent>": runs } },                              // borrowed, Single-A
   wp:          { "<kind>": p },                                                        // borrowed (MLB), per chase_down pitch with a runner on
@@ -652,6 +663,12 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 11 (revision 27, Drew, Dec 11, step B: ruling 2):** strike grades mean the same for every pitch in the best-strike
+  measure (4.2a): the grade's step is `grades.g_ball_shared` and today's blend goes toward `strike_rate_shared` (two new
+  bundle numbers, both from HS 2022 + 2023; a bundle without either is refused). Equal grades and equal records today give
+  exactly equal measures; the tie rule then decides. Drew's ruling quoted in 4.2a. Nothing else changes: 3.2, 3.3 and the
+  rest of the engine keep `g_ball[t]` and `strike_rate[t]`; calls change only at 3-0 / 3-1 (pitch-around not in force) and
+  with the bases loaded and three balls.
 - **Dec 11 (revision 26, Drew, Dec 11, step B: ruling 1):** today's results at 2× the measured size, at every count: piece
   2's size is `settings.today_scale × pieces.p2_ball` (new bundle key `settings.today_scale` = 2, a coaching number;
   `p2_ball` stays as fitted; a bundle without the key is refused), in every pitch's chances (3.2 step 3) and in 4.2a's

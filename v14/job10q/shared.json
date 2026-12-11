@@ -1,0 +1,85 @@
+{
+ "start_hash": "7820f9fffbbd2e66618c5a596fb6faf11f5a45b00c0eb1168f10b5e08a848c1f",
+ "start_file_sha256": "dca86f5bc47ca9144b3cf6c60662dea824be950b513518c5d1e4528efe624dc9",
+ "hash": "09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d",
+ "file_sha256": "cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705",
+ "strike_rate_shared": 0.5777974635729325,
+ "strike_rate_rows": 1863724,
+ "strike_rate_rows_by_kind": {
+  "missing": 43918,
+  "Fastball": 1365986,
+  "Curveball": 286574,
+  "Slider": 92092,
+  "Change-Up": 74366,
+  "other": 788
+ },
+ "strike_rate_per_kind": {
+  "Change-Up": 0.5455450071269128,
+  "Curveball": 0.5335340959054206,
+  "Fastball": 0.591350863039592,
+  "Slider": 0.5522955305564001,
+  "other": 0.4733502538071066
+ },
+ "piece_x_m_t_equal_bundle": true,
+ "guard_rows_checked": 1863724,
+ "g_ball_shared": 0.07564310201883649,
+ "g_miss_shared": 0.1648462588379312,
+ "g_ball_per_kind": {
+  "Fastball": 0.06974688096651106,
+  "Curveball": 0.08593550634987476,
+  "Slider": 0.09770835359505964,
+  "Change-Up": 0.09322569621627608,
+  "other": 0.06473197051874062
+ },
+ "g_miss_per_kind": {
+  "Fastball": 0.16340896465674284,
+  "Curveball": 0.1671036723428123,
+  "Slider": 0.1763414043516364,
+  "Change-Up": 0.16073466231555325,
+  "other": 0.14514553449736603
+ },
+ "per_kind_unchanged": true,
+ "refactor_equals_start_code": true,
+ "b3_guard_rows_checked": 1863724,
+ "shared_run": {
+  "pitcher_seasons": 74435,
+  "pitches": 1815313,
+  "pitches_per_pitcher_season": {
+   "median": 12.0,
+   "mean": 24.387895479277223,
+   "share_under_10": 0.4505273057029623
+  },
+  "ball": {
+   "pitcher_seasons": 74435,
+   "O": 748273.0,
+   "E": 748635.0854953713,
+   "weighted_mean_OE": 0.9995163391318593,
+   "weighted_var_OE": 0.07929170834675553,
+   "mean_noise": 0.05640419281462711,
+   "spread": 0.022887515532128422,
+   "spread_unfloored": 0.022887515532128422,
+   "floor_hit": false,
+   "sd": 0.15128620403767298,
+   "g": 0.07564310201883649
+  },
+  "whiff": {
+   "pitcher_seasons": 74435,
+   "O": 185937.0,
+   "E": 185873.37677930074,
+   "weighted_mean_OE": 1.0003422933493848,
+   "weighted_var_OE": 0.4593956431855944,
+   "mean_noise": 0.3506984869741456,
+   "spread": 0.10869715621144882,
+   "spread_unfloored": 0.10869715621144882,
+   "floor_hit": false,
+   "sd": 0.3296925176758624,
+   "g": 0.1648462588379312
+  }
+ },
+ "other_readings_shown_only": {
+  "strike_rate_kinds_1_5": 0.5783468127921327,
+  "g_ball_shared_units_all_t6": 0.07668686441799442,
+  "g_ball_shared_units_kinds_1_5": 0.07562217271031656
+ },
+ "other_fields_byte_for_byte": true
+}

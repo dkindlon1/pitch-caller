@@ -37,7 +37,8 @@ SETTINGS = {"close_runs": 0.010, "spot_margin_runs": 0.010, "spot_min_se": 2, "s
             "today_scale": 2}                                                              # contract rev 26 (job 10p)
 TOP = {"version", "code_commit", "hash", "outcomes", "fit_seasons", "kinds", "count_groups", "base", "k", "strike_rate",
        "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings",
-       "chase_model", "setups", "profiles", "doors", "base_pooled"}                         # rev 10 (job 5); rev 14 (job 9); rev 24 (job 10n)
+       "chase_model", "setups", "profiles", "doors", "base_pooled",                         # rev 10 (job 5); rev 14 (job 9); rev 24 (job 10n)
+       "strike_rate_shared"}                                                                # rev 27 (job 10q)
 
 FAIL = []
 
@@ -121,12 +122,15 @@ def main(path):
     check(vec(b["k"], 6, 0) and all(x > 0 for x in b["k"]), f"k: 6 positive numbers {b['k']}")
     check(set(b["strike_rate"]) == set(KINDS) and all(num(v) and 0 < v < 1 for v in b["strike_rate"].values()),
           "strike_rate: 5 kinds in (0, 1)")
+    check(num(b["strike_rate_shared"]) and min(b["strike_rate"].values()) < b["strike_rate_shared"] < max(b["strike_rate"].values()),
+          f"strike_rate_shared {b['strike_rate_shared']}: between the kinds' strike rates (contract rev 27)")
     check(set(b["pieces"]) == {"p2_ball", "p4_whiff", "p6_whiff"} and all(num(v) for v in b["pieces"].values()),
           f"pieces {b['pieces']}")
     g = b["grades"]
-    check(set(g) == {"g_ball", "g_miss", "center"} and g["center"] == 5.5
-          and all(set(g[x]) == set(KINDS) and all(num(v) and v >= 0 for v in g[x].values()) for x in ("g_ball", "g_miss")),
-          "grades: g_ball, g_miss for 5 kinds (>= 0), center 5.5")
+    check(set(g) == {"g_ball", "g_miss", "center", "g_ball_shared"} and g["center"] == 5.5
+          and all(set(g[x]) == set(KINDS) and all(num(v) and v >= 0 for v in g[x].values()) for x in ("g_ball", "g_miss"))
+          and num(g["g_ball_shared"]) and g["g_ball_shared"] >= 0,
+          "grades: g_ball, g_miss for 5 kinds (>= 0), center 5.5, g_ball_shared >= 0 (contract rev 27)")
     ch = b["chase"]
     check(set(ch) == set(KINDS) and all(set(ch[k]) == set(INTENTS) for k in KINDS)
           and all(set(ch[k][i]) == set(CGROUPS) for k in KINDS for i in INTENTS)
