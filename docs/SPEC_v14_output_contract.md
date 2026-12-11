@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 24 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 25 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -293,6 +293,18 @@ breaking ball is called there when it is his best strike pitch.
 2. **Close** = every legal call with `best − value < 0.010 × L`. The best is always in it.
 3. Weight `w = 1 − (best − value) / (0.010 × L)`. The best gets 1.
    (In a decided game, the same with expected runs and 0.010 runs, lower is better.)
+3a. **Revision 25 (Drew, Dec 11, ruling 3): fewer early chase calls.** At **0-0, 1-0, 1-1, 2-0 and 2-1**, a close call
+   with a chase intent (`chase_up`, `chase_down`, `chase_away`) stays in the close list only when it is **the best**
+   (step 1; on an exact value tie the first in the fixed order of step 6, as now); every other chase call is left out of
+   the close list. Strike calls stay exactly as steps 2 and 3 give them, with the same weights; the best, when it is a
+   chase call, keeps weight 1. This is done before step 4, so a chase call left out cannot come back through the setup
+   groups, which then work on the shorter list as written; `draw.close` holds only the calls kept. It applies whatever the
+   coach chose: with pitch-around in force (only chase intents legal) or a coach chase spot, the draw at these counts is
+   the one best chase call. No `why.rules` entry is added (the best call is never left out). At every other count nothing
+   changes (0-1, 0-2, 1-2 and 2-2 by the ruling; 3-0, 3-1 and 3-2 are settled by 4.1 rules 8 and 9 and 4.2a). Drew's
+   ruling 3 of Dec 11, word for word:
+   > 3. Fewer early chase calls. At 0-0, 1-0, 1-1, 2-0 and 2-1, a chase call enters the draw only when it's the single best
+   > call outright, not just "too close to call." Strike calls still mix as now. At 0-1, 0-2, 1-2 and 2-2, nothing changes.
 4. **Setups decide close calls (revision 14; revision 15, Drew, Dec 7: "not in a place it makes no sense").**
    - **Contrast.** Two pitches contrast when they differ in **speed**: one is a fastball (FB, SI, FC) and the other
      off-speed (SL, CB, CH), unless the off-speed one is tagged CH `firm` or CB `power`; or in **movement direction**: each
@@ -630,6 +642,10 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 11 (revision 25, Drew, Dec 11: ruling 3):** at 0-0, 1-0, 1-1, 2-0 and 2-1 a chase call enters the draw only as
+  the best call (new 4.2 step 3a, Drew's ruling quoted there). Strike calls, their weights, the values, the best call, the
+  walk option, spots and the reason line's words are unchanged; the setup groups work on the shorter close list. Calls
+  change only at those five counts. The bundle is unchanged.
 - **Dec 11 (revision 24, Drew, Dec 11: ruling 1):** the best strike pitch at 3-0 and 3-1, by the coach's strike grade and
   today's results on the pooled count table; the same measure when a walk forces in a run. New 4.1 rule 9 (3-0 / 3-1 with
   pitch-around not in force, any bases, outs, score, decided or not); 4.2a's strike chance replaced by the strike measure

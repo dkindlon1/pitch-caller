@@ -1,4 +1,4 @@
-// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 24). One file for the browser and Node.
+// V1.4 pitch-calling engine (docs/SPEC_v14_output_contract.md, revision 25). One file for the browser and Node.
 // It reads nothing except its inputs: no clock, no random source, no files, no environment, no globals.
 // Every number it uses comes from the bundle (app/engine_v14_bundle.json) or is named in the contract (outcome order,
 // counts, the 1e-12 / 1 - 1e-9 clip of job 1's `shifted`, mulberry32, 2^32, SHA-256).
@@ -15,7 +15,7 @@
 // ---- engine body start
 
 var VERSION = '1.4.0';
-var CODE_VERSION = 'engine_v14 job10n (contract rev 24)';
+var CODE_VERSION = 'engine_v14 job10o (contract rev 25)';
 var OUTCOMES = ['ball', 'hbp', 'called', 'whiff', 'foul', 'inplay'];          // contract section 0
 var INTENTS = ['strike', 'chase_up', 'chase_down', 'chase_away'];             // contract 0 and 4.2 step 5 (fixed order)
 var CHASE = { chase_up: true, chase_down: true, chase_away: true };
@@ -26,6 +26,8 @@ var STRIKE_RESULTS = { called: true, whiff: true, foul: true, inplay: true };   
 var SWING_RESULTS = { whiff: true, foul: true, inplay: true };                 // 4.2 step 4 (rev 17): a swing
 var STRIKE_ONLY = { '2-0': true, '3-0': true, '3-1': true };                  // hard rule 2 (Drew)
 var NO_CHASE = { '3-0': true, '3-1': true };                                 // hard rule 1 (Drew)
+// rev 25 (Drew, Dec 11, ruling 3): at these counts a chase call enters the draw only when it is the best legal call
+var EARLY_COUNTS = { '0-0': true, '1-0': true, '1-1': true, '2-0': true, '2-1': true };
 // rev 23 (Drew, Dec 10, round 6, ruling 2): a walk forces in a run (bases loaded, three balls): the best strike pitch
 function walk_forces_run(s) { return !!(s.bases.first && s.bases.second && s.bases.third) && s.count.balls === 3; }
 var CLIP_LO = 1e-12, CLIP_HI = 1 - 1e-9;                                     // 3.2 step 3 (job 1's `shifted`)
@@ -1207,7 +1209,10 @@ function call_v14(situation, b, seed, coachIn) {
     });
     close.push({ j: bsj, pitch: lc.calls[bsj].pitch, intent: 'strike', value: vals[bsj], weight: 1 });
   } else {
+    // rev 25 (Drew, Dec 11, ruling 3): at 0-0, 1-0, 1-1, 2-0 and 2-1 a chase call is a close call only when it is the best
+    // legal call (bi); strike calls stay as they are, with the same weights. This comes before the draw groups below.
     legalIdx.forEach(function (j) {
+      if (EARLY_COUNTS[cnt] && CHASE[lc.calls[j].intent] && j !== bi) return;
       if (gap(j) < margin) close.push({ j: j, pitch: lc.calls[j].pitch, intent: lc.calls[j].intent, value: vals[j], weight: 1 - gap(j) / margin });
     });
   }

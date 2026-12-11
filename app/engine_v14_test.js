@@ -25,6 +25,9 @@
 // Job 10n: contract revision 24 (Drew, Dec 11, ruling 1): the best strike pitch also at 3-0 / 3-1, by the strike measure
 //   (pooled count table, strike grade, today); drawPool, tests 3, 4, 65, 70-73 and 76 follow; 74, 75 and 77 use the new
 //   measure; tests 79-85.
+// Job 10o: contract revision 25 (Drew, Dec 11, ruling 3): at 0-0, 1-0, 1-1, 2-0 and 2-1 a chase call enters the draw only
+//   as the best legal call; test 4 follows; tests 65, 71, 72, 73, 76 and 84 skip the states the rule changes on purpose (at
+//   those counts, the older engine's close list holds a chase call other than the best); tests 86-88.
 //   node app/engine_v14_test.js
 // Each test prints "ok" or "FAIL" and a reason. Seeds are fixed. Tests marked REPORT print numbers and never fail.
 //
@@ -179,6 +182,17 @@ const callKey = (c) => `${c.pitch}|${c.intent}`;
 const walkForces = (s) => !!(s.bases.first && s.bases.second && s.bases.third) && s.count.balls === 3;
 // job 10n (rev 24, Drew, Dec 11, ruling 1): the one best strike call also at 3-0 / 3-1 when pitch-around is not in force
 const bestStrikeState = (s, coach) => walkForces(s) || (NO_CHASE.has(cnt(s)) && !(coach && coach.pitch_around && !s.bases.first));
+// job 10o (rev 25, Drew, Dec 11, ruling 3): at these counts a chase call enters the draw only as the best legal call
+const EARLY_COUNTS = new Set(['0-0', '1-0', '1-1', '2-0', '2-1']);
+// the best legal call from a result's own values list (the highest value, the lowest in a decided game; a tie to the first)
+function bestLegal(res) {
+  const dec = res.why.game.decided;
+  let bi = null;
+  res.values.forEach((v) => { if (v.legal && (!bi || (dec ? v.value < bi.value : v.value > bi.value))) bi = v; });
+  return bi;
+}
+// a state the rule changes on purpose: one of the five counts, and the (older) engine's close list holds a chase call other than the best
+const chaseCut = (s, res) => EARLY_COUNTS.has(cnt(s)) && res.draw.close.some((c) => CHASE.includes(c.intent) && callKey(c) !== callKey(bestLegal(res)));
 // Job 9 (contract 4.2 rev 14, Drew's answer on the test conflict): draw.close stays the whole close list; the draw is made
 // among the close calls that finish a setup, else those that start one, else all of them (draw.among names which).
 // Job 9b (rev 15): only setups not already used against this hitter (draw.used) narrow the draw.
@@ -376,8 +390,10 @@ test('4 weights fall in a straight line to 0 at 0.010 x L', () => {
     const best = dec ? Math.min(...legal.map((v) => v.value)) : Math.max(...legal.map((v) => v.value));
     const gap = (v) => (dec ? v.value - best : best - v.value);
     const inClose = new Map(res.draw.close.map((c) => [callKey(c), c]));
+    const bestKey = callKey(legal.find((v) => v.value === best));          // job 10o (rev 25): the first legal call with the best value
     for (const v of legal) {
       const c = inClose.get(callKey(v));
+      if (EARLY_COUNTS.has(cnt(x.s)) && CHASE.includes(v.intent) && callKey(v) !== bestKey) { assert(!c, `a chase call other than the best is in close at ${cnt(x.s)} (case ${i})`); continue; }   // job 10o (rev 25)
       if (gap(v) < margin) {
         assert(c, `legal call within the margin missing from close (case ${i})`);
         const w = 1 - gap(v) / margin;
@@ -2571,10 +2587,11 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
     return o; };
   const by = { finishes: 0, missed: 0, all: 0, starts: 0 };
   let differ = 0, startsKept = 0;
-  let skipped65 = 0;
+  let skipped65 = 0, cut65 = 0;
   const check = (s, coach, seed, i, set) => {
     if (bestStrikeState(s, coach)) { skipped65++; return; }        // job 10m (rev 23), job 10n (rev 24: also 3-0 / 3-1): the rule changes these states on purpose
     const a = E.call_v14(clone(s), B, seed, clone(coach)), b = reword(Eold.call_v14(clone(s), Bold, seed, clone(coach)));
+    if (chaseCut(s, b)) { cut65++; return; }                     // job 10o (rev 25): the rule changes these states on purpose
     const d = a.draw;
     assert(d.among === b.draw.among, `${set} case ${i}: the group changed (${b.draw.among} -> ${d.among})`);
     const pool = drawPool(d, a.why.game.decided), st = openStarter(d);
@@ -2597,7 +2614,7 @@ test('65 groups 1 and 2, and a pool with no better non-starter, are START\'s eng
     check(x.s, x.coach, x.seed, i, 'gen38');
   }
   assert(by.finishes > 0 && by.missed > 0 && by.all > 0, `a group was never seen: ${JSON.stringify(by)}`);
-  return `same as START's engine (code_version taken out): finishes ${by.finishes}, missed ${by.missed}, all ${by.all}, starts with no better non-starter ${by.starts}; group 3 keeping a better non-starter ${startsKept} (of them ${differ} differ: call or reason line); bases-loaded three-ball and 3-0 / 3-1 states skipped ${skipped65}`;
+  return `same as START's engine (code_version taken out): finishes ${by.finishes}, missed ${by.missed}, all ${by.all}, starts with no better non-starter ${by.starts}; group 3 keeping a better non-starter ${startsKept} (of them ${differ} differ: call or reason line); bases-loaded three-ball and 3-0 / 3-1 states skipped ${skipped65}; states with a chase call cut at 0-0, 1-0, 1-1, 2-0, 2-1 skipped ${cut65}`;
 });
 
 // 66 ------------------------------------------------------------------------------------------------
@@ -2681,6 +2698,7 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
     if (!x) continue;
     if (bestStrikeState(x.s, x.coach)) { n.skipped = (n.skipped || 0) + 1; continue; }   // job 10m (rev 23), job 10n (rev 24: also 3-0 / 3-1): the rule changes these states on purpose
     const a = E.call_v14(clone(x.s), B, x.seed, clone(x.coach)), b = Eold.call_v14(clone(x.s), Bold, x.seed, clone(x.coach));
+    if (chaseCut(x.s, b)) { n.cut = (n.cut || 0) + 1; continue; }        // job 10o (rev 25): the rule changes these states on purpose
     n.calls++;
     assert(noLabel(a) === noLabel(b), `case ${i}: an output other than the label differs from START's engine (call ${callKey(b.call)} -> ${callKey(a.call)})`);
     const lo = b.why.setup.line, ln = a.why.setup.line;
@@ -2689,7 +2707,7 @@ test('72 setup 4 wording only: every output but the label is START\'s engine; th
     else { assert(ln === lo, `case ${i}: START's label "${lo}" is not setup 4's sentence but the new label is "${ln}"`); n.same++; }
   }
   assert(n.changed >= 20 && n.changedSeen >= 1, `too few setup 4 start labels to check: ${JSON.stringify(n)}`);
-  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all old setup 4 sentence -> new; unchanged ${n.same}; bases-loaded three-ball and 3-0 / 3-1 states skipped ${n.skipped || 0}`;
+  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all old setup 4 sentence -> new; unchanged ${n.same}; bases-loaded three-ball and 3-0 / 3-1 states skipped ${n.skipped || 0}; states with a chase call cut at 0-0, 1-0, 1-1, 2-0, 2-1 skipped ${n.cut || 0}`;
 });
 
 // ================================================================================================== job 10j (contract rev 21)
@@ -2860,6 +2878,7 @@ test('71 20,000 random situations: group 2 is the app-kind brake, recomputed; ha
     if (bestStrikeState(s, coach)) continue;                               // job 10m (rev 23), job 10n (rev 24: also 3-0 / 3-1): the rule changes these states on purpose
     // job 10l (Drew, Dec 10, ruling 4): START10J's engine has setup 4's round 4 start sentence; it is read as the new one
     const old = reword10l(S.E.call_v14(clone(s), S.B, seed, clone(coach)));
+    if (chaseCut(s, old)) continue;                                        // job 10o (rev 25): the rule changes these states on purpose
     if (old.draw.among === 'missed') g2old++;
     const flagsOf = (q) => JSON.stringify(q.draw.close.map((x) => [callKey(x), x.missed]));
     const sameFlags = flagsOf(old) === flagsOf(res);
@@ -2900,6 +2919,7 @@ test('73 setup 4 wording only (round 5): every output but the label is START\'s 
     if (!x) continue;
     if (bestStrikeState(x.s, x.coach)) { n.skipped = (n.skipped || 0) + 1; continue; }   // job 10m (rev 23), job 10n (rev 24: also 3-0 / 3-1): the rule changes these states on purpose
     const a = E.call_v14(clone(x.s), B, x.seed, clone(x.coach)), b = Eold.call_v14(clone(x.s), Bold, x.seed, clone(x.coach));
+    if (chaseCut(x.s, b)) { n.cut = (n.cut || 0) + 1; continue; }        // job 10o (rev 25): the rule changes these states on purpose
     n.calls++;
     assert(noLabel(a) === noLabel(b), `case ${i}: an output other than the label differs from START's engine (call ${callKey(b.call)} -> ${callKey(a.call)})`);
     const lo = b.why.setup.line, ln = a.why.setup.line;
@@ -2908,7 +2928,7 @@ test('73 setup 4 wording only (round 5): every output but the label is START\'s 
     else { assert(ln === lo, `case ${i}: START's label "${lo}" is not setup 4's sentence but the new label is "${ln}"`); n.same++; }
   }
   assert(n.changed >= 20 && n.changedSeen >= 1, `too few setup 4 start labels to check: ${JSON.stringify(n)}`);
-  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all round 4 setup 4 sentence -> new; unchanged ${n.same}; bases-loaded three-ball and 3-0 / 3-1 states skipped ${n.skipped || 0}`;
+  return `${n.calls} calls, every output but the label equal to START's engine (code_version taken out); labels changed ${n.changed} (with "(he's seen this one)" ${n.changedSeen}), all round 4 setup 4 sentence -> new; unchanged ${n.same}; bases-loaded three-ball and 3-0 / 3-1 states skipped ${n.skipped || 0}; states with a chase call cut at 0-0, 1-0, 1-1, 2-0, 2-1 skipped ${n.cut || 0}`;
 });
 
 // ================================================================================================== job 10m (contract rev 23)
@@ -3075,7 +3095,7 @@ test('76 first base open at 3-2 and every state outside the best-strike rule (no
     }
   }
   const r = rngFrom(20261219);
-  let calls = 0, same = 0, blt = 0;
+  let calls = 0, same = 0, blt = 0, cut76 = 0;
   for (let i = 0; i < 20000; i++) {
     const { s, coach, seed } = randomSituation(r);
     if (gameOver(s)) continue;
@@ -3083,10 +3103,11 @@ test('76 first base open at 3-2 and every state outside the best-strike rule (no
     calls++;
     if (bestStrikeState(s, coach)) { blt++; continue; }                      // job 10n (rev 24): also 3-0 / 3-1 with pitch-around off
     const a = E.call_v14(clone(s), B, seed, clone(coach)), b = S.E.call_v14(clone(s), S.B, seed, clone(coach));
+    if (chaseCut(s, b)) { cut76++; continue; }                               // job 10o (rev 25): the rule changes these states on purpose
     assert(strip(a) === strip(b), `case ${i} (${cnt(s)}, bases ${[s.bases.first, s.bases.second, s.bases.third].map(Number).join("")}): the result differs from START's engine`);
     same++;
   }
-  return `${fixed} fixed open-first and not-loaded states; ${calls} random situations: ${same} equal to START's engine in every field but code_version, ${blt} bases-loaded three-ball or 3-0 / 3-1 (not compared)`;
+  return `${fixed} fixed open-first and not-loaded states; ${calls} random situations: ${same} equal to START's engine in every field but code_version, ${blt} bases-loaded three-ball or 3-0 / 3-1 (not compared), ${cut76} with a chase call cut at 0-0, 1-0, 1-1, 2-0, 2-1 (not compared)`;
 });
 
 // 77 ------------------------------------------------------------------------------------------------
@@ -3266,7 +3287,7 @@ test('84 random 3-0 / 3-1 and bases-loaded three-ball situations with random gra
   const S = start10n();
   const strip = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
   const r = rngFrom(20261221);
-  const n = { rule: 0, rule30: 0, rule31: 0, rule32: 0, bl: 0, zone: 0, off: 0, shake: 0, refused: 0, ignored: 0, pa: 0, other: 0, not_fb: 0, rules_entry: 0 };
+  const n = { rule: 0, rule30: 0, rule31: 0, rule32: 0, bl: 0, zone: 0, off: 0, shake: 0, refused: 0, ignored: 0, pa: 0, other: 0, not_fb: 0, rules_entry: 0, cut: 0 };
   for (let i = 0; i < 9000; i++) {
     const { s, coach, seed } = randomSituation(r);
     const mode = i % 3;
@@ -3284,6 +3305,7 @@ test('84 random 3-0 / 3-1 and bases-loaded three-ball situations with random gra
     const res = E.call_v14(clone(s), B, seed, clone(coach));
     if (!bestStrikeState(s, coach)) {
       const old = S.E.call_v14(clone(s), S.B, seed, clone(coach));
+      if (chaseCut(s, old)) { n.cut++; continue; }                         // job 10o (rev 25): the rule changes these states on purpose
       assert(strip(res) === strip(old), `case ${i} (${c}, bases ${[s.bases.first, s.bases.second, s.bases.third].map(Number).join('')}, pitch-around ${paOn}): the result differs from START's engine`);
       if (NO_CHASE.has(c)) n.pa++; else n.other++;
       continue;
@@ -3313,7 +3335,7 @@ test('84 random 3-0 / 3-1 and bases-loaded three-ball situations with random gra
     if (s.shaken_off_now.length) n.shake++;
   }
   assert(n.rule30 > 500 && n.rule31 > 500 && n.rule32 > 200 && n.zone > 50 && n.pa > 50 && n.other > 500 && n.refused > 50 && n.ignored > 20, `too few cases: ${JSON.stringify(n)}`);
-  return `${n.rule} rule states (3-0 ${n.rule30}, 3-1 ${n.rule31}, 3-2 ${n.rule32}; bases loaded ${n.bl}; coach zone spot ${n.zone}, off today ${n.off}, shake-off ${n.shake}; not a fastball ${n.not_fb}; rule entry shown ${n.rules_entry}), each the best strike pitch at intent strike; chase spots refused ${n.refused}, ignored at 3-2 ${n.ignored}; START's engine exactly on ${n.pa} pitch-around 3-0 / 3-1 and ${n.other} other states`;
+  return `${n.rule} rule states (3-0 ${n.rule30}, 3-1 ${n.rule31}, 3-2 ${n.rule32}; bases loaded ${n.bl}; coach zone spot ${n.zone}, off today ${n.off}, shake-off ${n.shake}; not a fastball ${n.not_fb}; rule entry shown ${n.rules_entry}), each the best strike pitch at intent strike; chase spots refused ${n.refused}, ignored at 3-2 ${n.ignored}; START's engine exactly on ${n.pa} pitch-around 3-0 / 3-1 and ${n.other} other states (${n.cut} with a chase call cut at 0-0, 1-0, 1-1, 2-0, 2-1 not compared)`;
 });
 
 // 85 ------------------------------------------------------------------------------------------------
@@ -3370,6 +3392,161 @@ test('85 exact tie on the strike measure: the HS count table, then the value, th
   try { E.load_bundle(fixtureBundle((o) => { delete o.base_pooled; })); } catch (e) { msg = e.message; }
   assert(msg && msg.includes('base_pooled missing'), `a bundle without base_pooled: ${msg}`);
   return `count table decided ${steps.hs_table}, value ${steps.value}, arsenal order ${steps.arsenal}; a bundle without base_pooled refused`;
+});
+
+// ================================================================================================== job 10o (contract rev 25)
+// Drew, Dec 11, ruling 3: "Fewer early chase calls. At 0-0, 1-0, 1-1, 2-0 and 2-1, a chase call enters the draw only when
+// it's the single best call outright, not just "too close to call." Strike calls still mix as now. At 0-1, 0-2, 1-2 and
+// 2-2, nothing changes." START = 2d181785 (job 10n's engine, revision 24).
+const START10O = '2d181785527260dfa200e628bcc18deea0e77653';
+let ESTART10O = null;
+function start10o() {                                                       // START's engine (job 10n's, revision 24) and this bundle
+  if (ESTART10O) return ESTART10O;
+  const g = spawnSync('git', ['show', `${START10O}:app/engine_v14.js`], { cwd: path.join(APP, '..'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert(g.status === 0, `git show ${START10O.slice(0, 8)}:app/engine_v14.js failed: ${g.stderr}`);
+  const sha = crypto.createHash('sha256').update(g.stdout, 'utf8').digest('hex');
+  assert(sha === 'c45c6290ac456930028f0774de404d7b65d8f9c646cf12cda89c14d8b3585f95', `START engine sha256 ${sha}`);
+  const mod = { exports: {} };
+  new Function('module', 'exports', g.stdout)(mod, mod.exports);
+  ESTART10O = { E: mod.exports, B: mod.exports.load_bundle(BTEXT) };
+  return ESTART10O;
+}
+const strip10o = (res) => { const o = clone(res); delete o.code_version; return JSON.stringify(o); };
+const chaseSpotErr = (s, coach) => coach.spot && CHASE.includes(coach.spot) && STRIKE_ONLY.has(cnt(s)) && !(coach.pitch_around && !s.bases.first);
+// 86 ------------------------------------------------------------------------------------------------
+test('86 at 0-0, 1-0, 1-1, 2-0 and 2-1: no chase call in the draw unless it is the best legal call; every close strike call of START stays with its weight; the pool is START\'s minus the other chase calls', () => {
+  const S = start10o();
+  const FIVE = ['0-0', '1-0', '1-1', '2-0', '2-1'];
+  const r = rngFrom(20261223);
+  const n = { calls: 0, coach: 0, cut: 0, chase_cut: 0, best_chase: 0, best_chase_mixed: 0, unmixed: 0, pa: 0, pa_cut: 0, spot: 0, spot_cut: 0, refused: 0, same: 0 };
+  for (let i = 0; i < 2400; i++) {
+    const x = randomSituation(r);
+    const s = x.s, seed = x.seed;
+    const coach = i % 2 ? x.coach : noCoach();                               // with and without random coach choices
+    s.count = { balls: Number(FIVE[i % 5][0]), strikes: Number(FIVE[i % 5][2]) };
+    if (gameOver(s)) continue;
+    if (chaseSpotErr(s, coach)) {
+      let ma = null, mb = null;
+      try { E.call_v14(clone(s), B, seed, clone(coach)); } catch (e) { ma = e.message; }
+      try { S.E.call_v14(clone(s), S.B, seed, clone(coach)); } catch (e) { mb = e.message; }
+      assert(ma && ma === mb, `case ${i}: chase spot at 2-0: ${ma} / START ${mb}`);
+      n.refused++; continue;
+    }
+    const res = E.call_v14(clone(s), B, seed, clone(coach)), old = S.E.call_v14(clone(s), S.B, seed, clone(coach));
+    n.calls++; if (i % 2) n.coach++;
+    // bi recomputed from explain() values over the legal calls (the first with the best value: arsenal, then intent order)
+    const dec = res.why.game.decided;
+    let bi = null;
+    res.values.forEach((v) => {
+      if (!v.legal) return;
+      const ev = E.explain(clone(s), B, v.pitch, v.intent, clone(coach)).value;
+      assert(ev === v.value, `case ${i}: explain() value of ${callKey(v)} differs from the values list`);
+      if (!bi || (dec ? ev < bi.value : ev > bi.value)) bi = { pitch: v.pitch, intent: v.intent, value: ev };
+    });
+    const bk = callKey(bi);
+    res.draw.close.forEach((c) => assert(!CHASE.includes(c.intent) || callKey(c) === bk, `case ${i} (${cnt(s)}): chase call ${callKey(c)} in the draw, best ${bk}`));
+    const nk = new Map(res.draw.close.map((c) => [callKey(c), c]));
+    old.draw.close.filter((c) => c.intent === 'strike').forEach((c) => {
+      const m = nk.get(callKey(c));
+      assert(m && m.weight === c.weight && m.value === c.value, `case ${i}: START's close strike call ${callKey(c)} missing or reweighted`);
+    });
+    const want = old.draw.close.filter((c) => !CHASE.includes(c.intent) || callKey(c) === bk);
+    assert(JSON.stringify(res.draw.close) === JSON.stringify(want), `case ${i} (${cnt(s)}): draw.close is not START's minus the chase calls other than the best`);
+    assert(JSON.stringify(res.values) === JSON.stringify(old.values), `case ${i}: values differ from START's`);
+    assert(callKey(bestLegal(old)) === bk, `case ${i}: START's best differs`);
+    const cut = old.draw.close.length - want.length;
+    if (!cut) { assert(strip10o(res) === strip10o(old), `case ${i}: nothing cut, but the result differs from START's`); n.same++; }
+    else { n.cut++; n.chase_cut += cut; if (old.why.mixed && !res.why.mixed) n.unmixed++; }
+    if (CHASE.includes(bi.intent)) { n.best_chase++; if (res.why.mixed) n.best_chase_mixed++; }
+    const pa = coach.pitch_around && !s.bases.first, sp = coach.spot && CHASE.includes(coach.spot);
+    if (pa) { n.pa++; if (cut) n.pa_cut++; }
+    if (sp) { n.spot++; if (cut) n.spot_cut++; }
+    // only chase intents legal (pitch-around in force without a coach zone spot, or a coach chase spot): the one best chase call
+    if ((pa && !(coach.spot && ZONE_SPOTS.includes(coach.spot))) || sp) assert(res.draw.close.length === 1 && callKey(res.draw.close[0]) === bk, `case ${i}: only chase calls legal, but the draw is not the one best chase call`);
+  }
+  assert(n.cut > 100 && n.unmixed > 20 && n.best_chase > 20 && n.pa_cut > 10 && n.spot_cut > 5 && n.same > 500, `too few cases: ${JSON.stringify(n)}`);
+  return `${n.calls} calls (${n.coach} with random coach choices); ${n.cut} lost ${n.chase_cut} chase calls (${n.unmixed} mixed draws became one call); best call a chase call ${n.best_chase} (still mixed with strike calls ${n.best_chase_mixed}); pitch-around ${n.pa} (cut ${n.pa_cut}), coach chase spot ${n.spot} (cut ${n.spot_cut}); nothing cut and START exactly ${n.same}; chase spots refused at 2-0 ${n.refused}`;
+});
+
+// 87 ------------------------------------------------------------------------------------------------
+// hand-made: no grades, an empty log, Fastball / Curveball / Changeup, nobody on, no outs, 1st inning (START mixes chase calls)
+const ARS87 = [{ name: 'Fastball', kind: 'FB', shape: null, velo: null, strike_grade: null, confidence_grade: null },
+  { name: 'Curveball', kind: 'CB', shape: null, velo: null, strike_grade: null, confidence_grade: null },
+  { name: 'Changeup', kind: 'CH', shape: null, velo: null, strike_grade: null, confidence_grade: null }];
+test('87 at 0-1, 0-2, 1-2, 2-2 and 3-0, 3-1, 3-2: START\'s result exactly, chases included', () => {
+  const S = start10o();
+  const OTHER = ['0-1', '0-2', '1-2', '2-2', '3-0', '3-1', '3-2'];
+  const fixed = [];
+  for (const c of ['0-2', '1-2']) for (const seed of [1, 2, 3, 20261211]) {
+    const s = sit({ count: { balls: Number(c[0]), strikes: Number(c[2]) } });
+    s.pitcher.arsenal = clone(ARS87);
+    const a = E.call_v14(clone(s), B, seed, noCoach()), b = S.E.call_v14(clone(s), S.B, seed, noCoach());
+    assert(b.why.mixed && b.draw.close.length > 1 && b.draw.close.some((x) => CHASE.includes(x.intent) && callKey(x) !== callKey(bestLegal(b))),
+      `${c}: START does not mix a chase call with others here (${b.draw.close.map(callKey).join(', ')})`);
+    assert(strip10o(a) === strip10o(b), `${c} seed ${seed}: the result differs from START's`);
+    if (seed === 1) fixed.push(`${c}: ${a.draw.close.map((x) => `${callKey(x)} ${x.weight.toFixed(3)}`).join(', ')}`);
+  }
+  const r = rngFrom(20261224);
+  const n = { calls: 0, refused: 0, chase: 0, mixed_chase: 0 };
+  for (let i = 0; i < 4200; i++) {
+    const x = randomSituation(r);
+    const s = x.s, coach = i % 2 ? x.coach : noCoach();
+    const c = OTHER[i % OTHER.length];
+    s.count = { balls: Number(c[0]), strikes: Number(c[2]) };
+    if (gameOver(s)) continue;
+    if (chaseSpotErr(s, coach)) {
+      let ma = null, mb = null;
+      try { E.call_v14(clone(s), B, x.seed, clone(coach)); } catch (e) { ma = e.message; }
+      try { S.E.call_v14(clone(s), S.B, x.seed, clone(coach)); } catch (e) { mb = e.message; }
+      assert(ma && ma === mb, `case ${i}: ${c} chase spot: ${ma} / START ${mb}`);
+      n.refused++; continue;
+    }
+    const a = E.call_v14(clone(s), B, x.seed, clone(coach)), b = S.E.call_v14(clone(s), S.B, x.seed, clone(coach));
+    assert(strip10o(a) === strip10o(b), `case ${i} (${c}): the result differs from START's`);
+    n.calls++;
+    if (CHASE.includes(a.call.intent)) n.chase++;
+    if (a.why.mixed && a.draw.close.some((y) => CHASE.includes(y.intent))) n.mixed_chase++;
+  }
+  assert(n.chase > 200 && n.mixed_chase > 100, `too few chase cases: ${JSON.stringify(n)}`);
+  return `hand-made ${fixed.join('; ')} (4 seeds each); ${n.calls} random calls at ${OTHER.join(', ')} equal to START's in every field but code_version (chase calls ${n.chase}, mixed draws holding a chase call ${n.mixed_chase}; chase spots refused ${n.refused})`;
+});
+
+// 88 ------------------------------------------------------------------------------------------------
+// (a) 1-1, one out, 1st inning, Fastball (strike grade 4) / Slider / Changeup, empty log: START mixes the Slider chase down
+// (not the best) with three strike calls. (b) 0-0, the state below (one pitch, a sinker named Cutter; 8th inning, runner on
+// third): the best call is Cutter chase away; START mixes it with Cutter strike and Cutter chase up.
+const S88B = {"count":{"balls":0,"strikes":0},"outs":0,"bases":{"first":false,"second":false,"third":true},"inning":8,"we_are_home":false,"score_diff":0,"hitter":{"id":"h2","hand":"L","lineup_slot":null,"opp_grades":{"contact":null,"power":2,"eye":5},"history":null,"taps":{"late_fastball":false,"out_front_offspeed":false,"crowds_plate":false}},"on_deck":{"lineup_slot":8,"opp_grades":{"contact":null,"power":5,"eye":null}},"pitcher":{"id":"p1","hand":"L","history":null,"arsenal":[{"name":"Cutter","kind":"SI","shape":null,"velo":82,"strike_grade":6,"confidence_grade":6}]},"game_log":[{"pitcher_id":"p1","hitter_id":"h4","pitch":"Cutter","kind":"SI","result":"ball","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h3","pitch":"Cutter","kind":"SI","result":"hbp","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h2","pitch":"Cutter","kind":"SI","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p2","hitter_id":"h4","pitch":"Other pitch","kind":"SI","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p2","hitter_id":"h3","pitch":"Other pitch","kind":"CB","result":"whiff","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h4","pitch":"Cutter","kind":"SI","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p2","hitter_id":"h1","pitch":"Other pitch","kind":"SI","result":"hbp","source":"manual","shaken_off":[]},{"pitcher_id":"p2","hitter_id":"h2","pitch":"Other pitch","kind":"CB","result":"foul","source":"engine","shaken_off":[]},{"pitcher_id":"p2","hitter_id":"h2","pitch":"Other pitch","kind":"FC","result":"inplay","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h3","pitch":"Cutter","kind":"SI","result":"inplay","source":"engine","shaken_off":[]},{"pitcher_id":"p1","hitter_id":"h3","pitch":"Cutter","kind":"SI","result":"hbp","source":"engine","shaken_off":[]}],"shaken_off_now":[]};
+test('88 hand-made: at 1-1 a chase call that is not the best leaves the draw and the strike calls stay; at 0-0 the best call, a chase call, stays mixed with the close strike call', () => {
+  const S = start10o();
+  const sa = sit({ count: { balls: 1, strikes: 1 }, outs: 1 });
+  sa.pitcher.arsenal = [{ name: 'Fastball', kind: 'FB', shape: null, velo: null, strike_grade: 4, confidence_grade: null },
+    { name: 'Slider', kind: 'SL', shape: null, velo: null, strike_grade: null, confidence_grade: null },
+    { name: 'Changeup', kind: 'CH', shape: null, velo: null, strike_grade: null, confidence_grade: null }];
+  const lines = [];
+  for (const [label, s0, gone, kept] of [['(a) 1-1', sa, ['Slider|chase_down'], ['Fastball|strike', 'Slider|strike', 'Changeup|strike']],
+    ['(b) 0-0', S88B, ['Cutter|chase_up'], ['Cutter|strike', 'Cutter|chase_away']]]) {
+    const oldR = S.E.call_v14(clone(s0), S.B, 1, noCoach());
+    const newR = E.call_v14(clone(s0), B, 1, noCoach());
+    const ok = oldR.draw.close.map(callKey), nk = newR.draw.close.map(callKey);
+    assert(oldR.why.mixed && JSON.stringify(ok.slice().sort()) === JSON.stringify(gone.concat(kept).sort()), `${label}: START's close list ${ok.join(', ')}`);
+    assert(callKey(bestLegal(oldR)) === kept[label.startsWith('(a)') ? 0 : 1], `${label}: START's best ${callKey(bestLegal(oldR))}`);
+    assert(JSON.stringify(nk) === JSON.stringify(ok.filter((k) => gone.indexOf(k) < 0)), `${label}: new close list ${nk.join(', ')}`);
+    kept.forEach((k) => {
+      const a = oldR.draw.close.find((c) => callKey(c) === k), b = newR.draw.close.find((c) => callKey(c) === k);
+      assert(b && b.weight === a.weight, `${label}: ${k} weight ${b && b.weight}, START ${a.weight}`);
+    });
+    assert(newR.why.mixed, `${label}: the draw is no longer mixed`);
+    const drawn = new Set();
+    for (let seed = 0; seed < 300; seed++) {
+      const r1 = E.call_v14(clone(s0), B, seed, noCoach());
+      assert(gone.indexOf(callKey(r1.call)) < 0, `${label} seed ${seed}: ${callKey(r1.call)} was called`);
+      drawn.add(callKey(r1.call));
+    }
+    kept.forEach((k) => assert(drawn.has(k), `${label}: ${k} never drawn in 300 seeds`));
+    lines.push(`${label}: START ${oldR.draw.close.map((c) => `${callKey(c)} ${c.weight.toFixed(3)}`).join(', ')} -> ${newR.draw.close.map((c) => `${callKey(c)} ${c.weight.toFixed(3)}`).join(', ')}; "${newR.why.line}"`);
+  }
+  lines.forEach((l) => report('88 REPORT ' + l));
+  return `${lines.length} states: the non-best chase call gone in 300 seeds each, the rest still drawn`;
 });
 
 console.log(failures === 0 ? 'ALL TESTS PASSED' : `${failures} FAILED`);
