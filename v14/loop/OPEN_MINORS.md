@@ -183,3 +183,12 @@
 7. Wording: "list 2 has a few less 3-2 and loaded" - list 1 is also short in "other" (77) and loaded (130).
 8. Wording: "a strike is anything but a ball or hit batter" - in the calculation a hit batter counts as a non-ball.
 9. Wording: verify.js header comment (lines 6-8) is spliced out of order.
+
+## Job 10n (S30), reviews 1 and 2 on 23a9d0fb (both CLEAN)
+1. Test 85(a): in all four cases the count-table winner also has the higher value, so the tie_straight_to_value breakage is caught only by test 84 (one random case).
+2. REPORT_job10n.md doesn't say why World R (185,286 vs 185,239) and two-fastball (203,483 vs 203,453) totals differ from job 10m: the games' player (START) is now job 10m's engine (review 1 proved it).
+3. Every breakage also fails test 13 (bench page) by design: noise.
+4. Wording: rows 19 and 20 called "the same 3-1 situation"; their logs differ.
+5. Test gap: no test situation carries pitcher history, so a measure that wrongly used the history pull would pass (review 2's history_in_measure; the engine itself is right).
+6. Wording: the report's top quote is a paraphrase of ruling 1; the contract (SPEC:276) has it word for word.
+7. For Drew (in the round 7 report, not a code item): kind-specific g_ball and strike_rate (readings D2/D3) decide equal grades and equal records by kind; 7-8% of rule states would change with one common value.

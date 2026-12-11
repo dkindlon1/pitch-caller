@@ -83,6 +83,6 @@ ruling 2; then stop and report to Drew. Step B (job TODAY, re-freeze as v14-engi
 
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
-| 1 | S30 | Job 10n: best strike pitch at 3-0 / 3-1 on the pooled count table + grade + today; same measure for bases-loaded three balls (ruling 1) | BUILD | sent to a fresh builder | - |
-| 2 | CH0 | Job 10o: at 0-0, 1-0, 1-1, 2-0, 2-1 a chase call enters the draw only as the outright best (ruling 3) | NOT STARTED | - | - |
+| 1 | S30 | Job 10n: best strike pitch at 3-0 / 3-1 on the pooled count table + grade + today; same measure for bases-loaded three balls (ruling 1) | DONE | clean reviews 1 and 2 on 23a9d0fb | 12a5e7ba, fb5e1bd0, 6eac2962, report 23a9d0fb |
+| 2 | CH0 | Job 10o: at 0-0, 1-0, 1-1, 2-0, 2-1 a chase call enters the draw only as the outright best (ruling 3) | BUILD | sent to a fresh builder | - |
 | 3 | T2 | Report only: today's results under three sizes (ruling 2); no engine change | NOT STARTED | - | - |
