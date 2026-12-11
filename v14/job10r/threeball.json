@@ -1,0 +1,87 @@
+{
+ "run": {
+  "START": "3a3c113d57ef41da56ccf8996d7a8b4d3fd227c03efba0f8a7433bd07ff7e6c0",
+  "NEW": "db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0",
+  "NOFILTER_from": "3a3c113d57ef41da56ccf8996d7a8b4d3fd227c03efba0f8a7433bd07ff7e6c0",
+  "bundle": "cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705",
+  "bundle_hash": "09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d",
+  "engines_js": "2ba90262e778204f1929c0916ccee31c854e88db9b7b33ff1888ea137c1949a8",
+  "commit": "3056f08433506ec30645e12e62b3cc97830a0f96"
+ },
+ "engines": {
+  "START": "engine_v14 job10q (contract rev 27)",
+  "NEW": "engine_v14 job10r (contract rev 28)"
+ },
+ "generator_seed": 20261207,
+ "per_count": 2000,
+ "situations_drawn": 27992,
+ "game_over_skipped": 3745,
+ "kept_beyond_2000_dropped": 75,
+ "hard_rule_calls_checked": 8000,
+ "checks": {
+  "a": true,
+  "b": true,
+  "c": true
+ },
+ "failures": [],
+ "paired": {
+  "3-0": {
+   "n": 2000,
+   "touched": 0,
+   "call": 0,
+   "pitch": 0,
+   "draw": 0,
+   "other": 0,
+   "size_bad": 0,
+   "out_bad": 0,
+   "hard_bad": 0,
+   "not_fb_old": 1002,
+   "not_fb_new": 1002,
+   "mix_old": {
+    "CH strike": 337,
+    "FC strike": 338,
+    "FB strike": 324,
+    "SI strike": 336,
+    "CB strike": 326,
+    "SL strike": 339
+   },
+   "mix_new": {
+    "CH strike": 337,
+    "FC strike": 338,
+    "FB strike": 324,
+    "SI strike": 336,
+    "CB strike": 326,
+    "SL strike": 339
+   }
+  },
+  "3-1": {
+   "n": 2000,
+   "touched": 0,
+   "call": 0,
+   "pitch": 0,
+   "draw": 0,
+   "other": 0,
+   "size_bad": 0,
+   "out_bad": 0,
+   "hard_bad": 0,
+   "not_fb_old": 1037,
+   "not_fb_new": 1037,
+   "mix_old": {
+    "SI strike": 328,
+    "SL strike": 342,
+    "FC strike": 329,
+    "FB strike": 306,
+    "CH strike": 354,
+    "CB strike": 341
+   },
+   "mix_new": {
+    "SI strike": 328,
+    "SL strike": 342,
+    "FC strike": 329,
+    "FB strike": 306,
+    "CH strike": 354,
+    "CB strike": 341
+   }
+  }
+ }
+}
