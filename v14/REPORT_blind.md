@@ -109,7 +109,9 @@ The phrase picks the 40 of each pool, their order and the sides, through 50,000 
 page must hold each situation's two calls and which one is V1.4's (`k`), so it can show the score. Without the phrase,
 nobody can tell which 40 Drew sees or which side each call is on. **For Drew's eyes:** on list 1, when only one side says
 Chase, it's V1.4 in 66 of 69 items. V1.3 never calls a chase at 2-2, 3-0 or 3-1, so a Chase there is always V1.4. That's
-a real difference in the calls, but a grader could notice it.
+a real difference in the calls, but a grader could notice it. **Also:** when the two pitches differ, V1.4's pitch has the higher
+shown strike grade more often (list 1: 115 vs 71, 181 equal; list 2: 136 vs 79, 185 equal; review 2's count). That is the
+grades doing their job, but it is another thing a grader could notice.
 
 ## Checks (all run fresh on the final page; full output in `v14/blind/*.txt`)
 ```
@@ -138,6 +140,10 @@ node v14/blind/browser_test.js      -> ALL BROWSER CHECKS PASSED (exit 0)       
 
 ## Reviews
 - First build (527e8b8d): review 1 CLEAN, review 2 NOT CLEAN (the `middle` spot, now option (b); and games vs game halves,
-  fixed). This rebuild needs two fresh clean reviews in a row (below).
+  fixed).
+- **Rebuild (1db1c7e2): review 1 CLEAN, review 2 CLEAN** (two in a row, no phrase given). Each recomputed grades and V1.4
+  calls on its own (2,388 grades and 50 calls; 20 items), re-checked dates from the raw rows (all 2,031 pitchers in the
+  pool's game halves, 0 mismatches), confirmed the three reads are empty under (b), and re-ran every check. Minors are in
+  `v14/loop/OPEN_MINORS.md`.
 
 Stopped here: the app hookup is not started.

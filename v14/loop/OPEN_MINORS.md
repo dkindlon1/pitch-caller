@@ -172,3 +172,14 @@
 5. Arsenal decision 2 uses kinds first thrown at or after the situation (review 2: 129 / 111 items; the real pitch is such a kind in 3 list-2 items). Disclosed as decision 2.
 6. V1.3 never calls Chase at 2-2, 3-0 or 3-1, so a Chase at 2-2 on list 1 is certainly V1.4's (one case of the disclosed 56-of-63 note).
 7. A between-innings pitching change gives the inning-start batters-faced and regression to the outgoing pitcher; the app depends on tap order.
+
+## Blind set rebuild (1db1c7e2), from reviews 1 and 2 (both CLEAN)
+1. Under (b), V1.3 still logs earlier pitches at `middle`, and two other spot-keyed reads use it: the "went back" bonus (engine.js ~1607, `succ|kind|middle`) and the hitter's look (eye level of `middle`). The owner named three reads; decision 5 discloses the rest, but the report could name went-back as spot-based.
+2. Grade tell: when the pitches differ, V1.4's pitch has the higher shown grade 115 vs 71 (list 1) and 136 vs 79 (list 2). Added to the report "for Drew's eyes".
+3. V1.3 command from command13 is fractional (2.78 for grade 5, 3.22 for 6); the app's field steps by 1 (index.src.html:1614) though learner.js accepts any 1-5. Disclosed as a straight line; the report could say the values aren't whole.
+4. grade_check.py checks only the situation's pitcher; earlier pitchers in the game (graded for V1.3, decision 4) use the same prior() and were checked by review 1's own script (2,031 pitchers, 0 mismatches) but not by a committed check.
+5. Wording: the grade spread table counts once per pool item, not once per pitcher (FB totals 400).
+6. Carried over (decision 6): the arsenal includes kinds he throws later in this game, so for 25 list-1 and 20 list-2 items a kind is in the arsenal only because of pitch j or later; in 4 list-2 items that kind is the real pitch.
+7. Wording: "list 2 has a few less 3-2 and loaded" - list 1 is also short in "other" (77) and loaded (130).
+8. Wording: "a strike is anything but a ball or hit batter" - in the calculation a hit batter counts as a non-ball.
+9. Wording: verify.js header comment (lines 6-8) is spliced out of order.
