@@ -74,3 +74,15 @@ R13 restart DONE: clean reviews 1 and 2 on 39be2633 (f5f5bab2, 47ec655e, 39be263
 | BLIND2 | Rebuild on Drew's answers of Dec 10: option (b) for V1.3, strike grades from earlier games, both lists | DONE, checks pass; app hookup not started | review 1 CLEAN, review 2 CLEAN on 1db1c7e2 | 1db1c7e2, reviews (this commit) |
 
 The app hookup is not started.
+
+# Round 7 (started 2026-12-11, on Drew's rulings of Dec 11)
+
+The engine is unfrozen for the three ruled changes only; tag v14-engine-frozen (04bc533a) stays as it is. Step A: S30
+(ruling 1), then CH0 (ruling 3), each done only after two clean reviews in a row; then the report-only "today" table for
+ruling 2; then stop and report to Drew. Step B (job TODAY, re-freeze as v14-engine-frozen-2) waits for Drew's pick.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | S30 | Job 10n: best strike pitch at 3-0 / 3-1 on the pooled count table + grade + today; same measure for bases-loaded three balls (ruling 1) | BUILD | sent to a fresh builder | - |
+| 2 | CH0 | Job 10o: at 0-0, 1-0, 1-1, 2-0, 2-1 a chase call enters the draw only as the outright best (ruling 3) | NOT STARTED | - | - |
+| 3 | T2 | Report only: today's results under three sizes (ruling 2); no engine change | NOT STARTED | - | - |

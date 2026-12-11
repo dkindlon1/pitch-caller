@@ -1,5 +1,54 @@
 # V1.4 loop summary
 
+## Drew's rulings, Dec 11
+
+Drew's rulings, Dec 11, 2026, after Claude reviewed the blind-set calls. The engine is unfrozen for these three changes only. Don't move or delete the tag v14-engine-frozen; it stays as the record of the first freeze.
+
+1. 3-0 and 3-1: the call is the pitcher's best strike pitch.
+   "Best strike pitch" = the pitch most likely to land for a strike for THIS pitcher, judged by the coach's strike grade and today's results. The high school count table must not decide it. Compare pitches as if they shared the same base strike chance at this count (the pooled table across pitch kinds at this count), then apply each pitch's grade and today's results. Only an exact tie goes to the HS count table, then the normal value.
+   Use this same "best strike pitch" measure for the existing rule when a walk forces in a run (bases loaded, three balls, including 3-2).
+   Intent strike, no spot unless the coach picked a zone spot. A curveball or changeup is still called when it's his best strike pitch.
+   Example that must change: blind-set situation L1-046 (bases loaded, 3-0, curve 2 of 8 today, fastball 17 of 30, grades FB 5 / CB 6) should call the fastball. If it doesn't, report why.
+
+2. Count today's results more than the measured size. Drew picks the size from your examples. Don't build this yet (see step A).
+
+3. Fewer early chase calls. At 0-0, 1-0, 1-1, 2-0 and 2-1, a chase call enters the draw only when it's the single best call outright, not just "too close to call." Strike calls still mix as now. At 0-1, 0-2, 1-2 and 2-2, nothing changes.
+
+### Step A (now)
+- Job S30: build ruling 1. Tests:
+  - L1-046 calls the fastball
+  - at 3-0 with grades FB 6 / CB 5 / CH 5 and no log, the fastball is called
+  - with grades FB 5 / CB 6 the curve is called
+  - a curve landing 8 of 10 today beats a fastball at 3 of 10 when grades are equal
+  - row 13 still calls the fastball
+- Job CH0: build ruling 3. Tests:
+  - no chase at the five counts unless it's the outright best call
+  - 0-2 / 1-2 chases unchanged
+- Each job: two clean reviews in a row; full measuring (read-through, plain and real game situations, 3-0 / 3-1 out of 2,000 each, two-fastball games); every changed read-through row listed with its reason line; guard and engine tests fresh with output pasted.
+- Report only, no engine change, for ruling 2: a small table of how today's results move a pitch's strike chance under three sizes:
+  - the measured size (today)
+  - 2× the measured size
+  - today's blended rate counted one-for-one
+  Rows: 2 of 8, 4 of 10, 13 of 17, 6 of 20 and 25 of 30, for a fastball and a curveball, at 0-0 and 3-0. Add how many plain and real-game calls each size would change.
+- Then stop and report to Drew. Don't build ruling 2 and don't freeze.
+
+### Step B (after Drew picks the size)
+Job TODAY builds his pick with the same review and measuring rules. Then re-freeze only if every job had two clean reviews, the guard and tests pass, and the read-through changes match the three rulings: tag v14-engine-frozen-2 and push it.
+
+### Rules (unchanged)
+- A. A failed check means stop and report.
+- B. Wording slips in the loop's own reports are minor (OPEN_MINORS.md).
+- Branch feat/v14-partner only. Commit as Claude (git -c user.name=Claude -c user.email=noreply@anthropic.com). Push.
+- Nothing touches main, production or the old engine. HS data 2022–2023 only; 2024, 2025 and 2026 stay closed.
+- Heavy work uses the desktop's full capacity: about cores minus 2 in parallel, with a memory guard and fixed seeds.
+- No other new rules, caps or overrides. Put any call-touching choice under "Decided by the loop", flagged.
+
+### Report to Drew (short, plain words)
+- What S30 and CH0 changed: counts, changed rows, and L1-046 before and after
+- The today table, with a recommendation marked as the loop's own
+- Anything decided by the loop
+Then stop.
+
 ## Drew's answers on the blind set, Dec 10, 2026 (word for word)
 
 1. V1.3's logged pitches: option (b). Still log every earlier pitch, but keep them out of V1.3's three spot-based reads ("is it landing", the umpire read and spot usage), the same way the app treats chase pitches.

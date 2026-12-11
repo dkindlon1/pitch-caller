@@ -46,3 +46,9 @@ B. Wording slips in the loop's own reports (line numbers, section references, ou
 ## Round 6 (Drew, Dec 10): the one tag allowed
 The only tag allowed is `v14-engine-frozen` on the final R13 commit of feat/v14-partner, made by the loop manager and only
 if every freeze condition in SUMMARY.md "Drew's rulings, Dec 10, round 6" holds. Builders and reviewers create no tags.
+
+## Round 7 (Drew, Dec 11): tags
+The engine is unfrozen for the three Dec 11 changes only. Tag `v14-engine-frozen` is never moved or deleted. The only new
+tag allowed is `v14-engine-frozen-2`, made by the loop manager in step B and only if every re-freeze condition in
+SUMMARY.md "Drew's rulings, Dec 11" holds. Builders and reviewers create no tags. The bundle may change in job S30 by the
+one added field `base_pooled` only.
