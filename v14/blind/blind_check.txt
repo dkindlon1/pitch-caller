@@ -4,12 +4,12 @@
   ok   list 1: both calls show Strike or Chase
   ok   list 2: both calls show the pitch only
   ok   the two calls are in sorted order (their order tells nothing)
-  (k = 1 on 340 of 800 items: V1.4's call sorts second that often; the sides come from the phrase, not from k)
+  (k = 1 on 355 of 800 items: V1.4's call sorts second that often; the sides come from the phrase, not from k)
   ok   no Math.random anywhere in the page
   ok   aIs (the side of a call) is set only in planList, from rnd(K, ...)
   ok   K comes only from deriveKey(phrase)
   ok   engine names appear only on the results screen (2 lines, all in results())
   ok   nothing in the page writes the phrase to storage or to the file
-  ok   no other file (4451 searched) lists a pool item
+  ok   no other file (4456 searched) lists a pool item
 BLIND CHECK PASSED
 exit 0

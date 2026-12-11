@@ -209,7 +209,7 @@ function answersFile(K, pl, st) {
         if (ST.done) return results();
         list = ST.choices[1].filter(Boolean).length < N_SHOW ? 1 : 2;
         pos = firstOpen(list);
-        if (list === 1 && pos === 0) intro(1); else situation();
+        if (pos === 0 && !ST.choices[list][0]) intro(list); else situation();
       }, 30);
     }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
@@ -252,11 +252,11 @@ function answersFile(K, pl, st) {
     var who = it.p.no === 1 ? 'starter' : ord(it.p.no) + ' pitcher today';
     var prow = it.p.a.map(function (a) {
       var t = it.p.t[a[0]];
-      return el('tr', {}, [el('td', { text: KIND[a[0]] + (a[1] ? ' (' + a[1] + ' mph)' : '') }),
+      return el('tr', {}, [el('td', { text: KIND[a[0]] + (a[1] ? ' (' + a[1] + ' mph)' : '') + (a[2] ? ', strike grade ' + a[2] : '') }),
         el('td', { text: t ? t[0] + ' of ' + t[1] + ' for strikes today' : 'not thrown yet today' })]);
     });
     var pit = el('div', { class: 'card' }, [el('h2', { text: 'Our pitcher' }),
-      el('p', { class: 'mute', text: (it.p.h === 'R' ? 'Right-handed' : 'Left-handed') + ', ' + who + ' · ' + it.p.n + ' pitches so far' }),
+      el('p', { class: 'mute', text: (it.p.h === 'R' ? 'Right-handed' : 'Left-handed') + ', ' + who + ' · ' + it.p.n + (it.p.n === 1 ? ' pitch' : ' pitches') + ' so far' }),
       el('table', {}, [el('tbody', {}, prow)])]);
     var earlier = it.g.filter(function (g) { return g[2] === it.b.hi; });
     var hit = el('div', { class: 'card' }, [el('h2', { text: 'Hitter' }),

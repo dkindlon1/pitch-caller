@@ -8,10 +8,13 @@
 //   seedOf(side, j)      the seed both engines draw with (a whole number from the situation's key)
 //   show14 / show13      a call in the blind page's one format: { pitch, intent } with intent 'Strike' or 'Chase'
 //
-// The real pitch carries no aim in HS data. So in every earlier pitch both engines are told "aimed at the zone, no spot":
-// V1.4 gets aim null (contract 2.1: a null aim has no area); V1.3 gets the spot 'middle' (the app logs a spot with every
-// pitch, and 'middle' is its plain zone spot). Neither engine is told any grade (HS data has none): V1.4 gets blank grades
-// (contract 3.3: a blank grade means r = 1), V1.3 gets the app's blank-grade value 3 (app/learner.js:55 coachValue).
+// The real pitch carries no aim in HS data. V1.4 gets aim null for every earlier pitch (contract 2.1: no area). V1.3 (whose
+// app logs a spot with every pitch) gets the spot 'middle', but under Drew's answer 1 of Dec 10 (option (b)) logged pitches
+// stay out of its three spot-based reads: the landing record ("is it landing"), the umpire read and spot usage
+// (usage_by_call), as the app keeps chase pitches out of the landing record.
+// Grades (Drew's answer 2 of Dec 10): each pitch of a pitcher gets a strike grade from his own earlier HS 2022-2023 games
+// (extract.py prior: games dated before this one), see gradeOf. Both engines get the same grade: V1.4 strike_grade, V1.3
+// command on its 1-5 scale (linear, 5.5 -> 3). Confidence grade blank (V1.4) and V1.3 grade (stuff) 3, as before.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -111,6 +114,7 @@ function eligible(side, j) {
   const r = rowOf(side, j), pit = side.pitchers[r.pitcher];
   const kinds = pit.arsenal.map((a) => a[0]);
   if (kinds.indexOf('FB') < 0) return 'no fastball in his arsenal';
+  if (kinds.some((k) => gradeFor(pit, k) === null)) return 'a pitch in his arsenal has no earlier game (no grade)';
   if (kinds.indexOf(r.kind) < 0) return 'the real pitch is not in his arsenal';
   for (let i = 0; i < j; i++) {                                              // every earlier pitch, by any of our pitchers
     const x = rowOf(side, i);
@@ -123,8 +127,26 @@ function eligible(side, j) {
   for (let i = rc.i0; i < j; i++) if (side.pitches[i][1] !== r.hitter) return 'the hitter changed in the at-bat';
   return null;
 }
+// ---- grades (Drew, Dec 10, answer 2; flagged under "Decided by the loop")
+// His record with kind t from earlier games, [n pitches, O balls, E expected balls from the bundle's base A(count, t)],
+// becomes his ball ratio by the contract's own pull (3.2 step 2): rho = 1 + w (O/E - 1), w = n / (n + k_ball), k_ball =
+// bundle.k[0]. The contract's grade rule (3.3) r_ball = exp(-g_ball,t (grade - 5.5)) is then solved for the grade:
+// grade = 5.5 - ln(rho) / g_ball,t, rounded to a whole number (as a coach enters it) and held to 1-10. No record of that kind
+// in an earlier game: no grade (null); such a pitcher's situations are not used (eligible).
+const KIND_B = { FB: 'Fastball', SL: 'Slider', CB: 'Curveball', CH: 'Change-Up' };
+let BUNDLE = null;
+function bundleJson() { if (!BUNDLE) BUNDLE = JSON.parse(fs.readFileSync(P.bundle, 'utf8')); return BUNDLE; }
+function gradeOf(rec, kind) {
+  if (!rec || !(rec[0] >= 1) || !(rec[2] > 0)) return null;
+  const b = bundleJson(), n = rec[0], oe = rec[1] / rec[2];
+  const rho = 1 + (n / (n + b.k[0])) * (oe - 1);
+  const g = 5.5 - Math.log(rho) / b.grades.g_ball[KIND_B[kind]];
+  return Math.max(1, Math.min(10, Math.round(g)));
+}
+const gradeFor = (pit, kind) => gradeOf((pit.prior || {})[kind], kind);
+const command13 = (grade) => (grade === null ? 3 : 1 + ((grade - 1) * 4) / 9);   // 1-10 -> 1-5, 5.5 -> 3
 function arsenal14(pit) {
-  return pit.arsenal.map(([k, v]) => ({ name: NAME[k], kind: k, shape: null, velo: v === null ? null : v, strike_grade: null, confidence_grade: null }));
+  return pit.arsenal.map(([k, v]) => ({ name: NAME[k], kind: k, shape: null, velo: v === null ? null : v, strike_grade: gradeFor(pit, k), confidence_grade: null }));
 }
 function sit14(side, j) {
   const r = rowOf(side, j), pit = side.pitchers[r.pitcher];
@@ -176,7 +198,8 @@ function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function emulate13(W, side, j, wantCall) {
+function emulate13(W, side, j, wantCall, spotMode) {
+  const B13 = spotMode !== 'middle';                                         // option (b) unless asked for the old 'middle' state
   const { E, V, L } = W;
   const g = { pc: {}, bf: {}, conf: {}, land: {}, usage: {}, usageCall: {}, takes: [], know: {}, fam: {}, mm: {}, pa: null, last: null, log: [] };
   const pkOf = (r) => 'p' + r.pitcher;
@@ -185,7 +208,7 @@ function emulate13(W, side, j, wantCall) {
     const pk = pkOf(r), pit = side.pitchers[r.pitcher];
     return pit.arsenal.map(([k, v]) => {
       const c = (g.conf[pk] || {})[NAME[k]];
-      return E.Pitch({ name: NAME[k], kind: k, grade: 3, command: 3, traits: null, strike_rate: null, strike_ref: null,
+      return E.Pitch({ name: NAME[k], kind: k, grade: 3, command: command13(gradeFor(pit, k)), traits: null, strike_rate: null, strike_ref: null,
         conf: c === undefined ? feel(k) : c, base_conf: feel(k), shape: '', velo: v === null ? 0 : v, height_ft: 6.1,
         ivb: null, hb: null, release_offset_in: [0, 0] });
     });
@@ -269,14 +292,16 @@ function emulate13(W, side, j, wantCall) {
     const res = RES13[r.result], p = ars.find((x) => x.name === NAME[r.kind]);
     const cls = E.isOffspeed(p.kind) ? 'OS' : 'FB';
     const sitNow = situation(r);
-    const ump = (res === 'ball' || res === 'cstrike' || res === 'hbp')
+    const ump = !B13 && (res === 'ball' || res === 'cstrike' || res === 'hbp')
       ? V.takeStats(p, Q0, Object.assign({}, sitNow, { look: g.pa ? g.pa.look : null, ump_u: 0 }), ars) : null;
     g.pc[pk] = (g.pc[pk] || 0) + 1;
     const kn = know(r); kn.seen[p.name] = (kn.seen[p.name] || 0) + 1;
-    g.land[pk] = g.land[pk] || {};
-    g.land[pk][p.name] = E.landingRecord(g.land[pk][p.name], !(res === 'ball' || res === 'hbp'), E.expectedStrike(p, Q0, sitNow, ars));
+    if (!B13) {                                                               // option (b): no landing record from logged pitches
+      g.land[pk] = g.land[pk] || {};
+      g.land[pk][p.name] = E.landingRecord(g.land[pk][p.name], !(res === 'ball' || res === 'hbp'), E.expectedStrike(p, Q0, sitNow, ars));
+    }
     const uk = cntOf(r); g.usage[uk] = g.usage[uk] || {}; g.usage[uk][p.name] = (g.usage[uk][p.name] || 0) + 1;
-    const uc = (g.usageCall[pk] = g.usageCall[pk] || {}); uc[uk] = uc[uk] || {}; uc[uk][p.name + '|' + Q0] = (uc[uk][p.name + '|' + Q0] || 0) + 1;
+    if (!B13) { const uc = (g.usageCall[pk] = g.usageCall[pk] || {}); uc[uk] = uc[uk] || {}; uc[uk][p.name + '|' + Q0] = (uc[uk][p.name + '|' + Q0] || 0) + 1; }
     g.pa.look = V.lookUpdate(g.pa.look || [V.speedToday(p, sitNow), 2.5], p, Q0, sitNow, undefined); g.pa.cls[cls]++;
     if (ump) g.takes.push([res === 'cstrike' ? 1 : 0, ump[0], ump[1]]);
     const hardHit = res === 'play' && ['2B', '3B', 'HR'].includes(r.play);
@@ -311,7 +336,7 @@ function emulate13(W, side, j, wantCall) {
   }
   throw new Error('emulate13: did not reach pitch ' + j);
 }
-const call13 = (W, side, j) => emulate13(W, side, j, true);
+const call13 = (W, side, j, spotMode) => emulate13(W, side, j, true, spotMode);
 
 // ---------------------------------------------------------------- the spread groups
 function groups(side, j) {
@@ -331,5 +356,5 @@ const GROUPS = {
   score: ['close (0-2 runs)', 'in between (3-4 runs)', 'blowout (5+ runs)'],
 };
 
-module.exports = { prep, ROOT, FROZEN, P, sha, dataDir, frozenCheck, loadV14, loadV13, NAME, COLS, rowOf, basesOf, cntOf, replayCount,
+module.exports = { gradeOf, gradeFor, command13, prep, ROOT, FROZEN, P, sha, dataDir, frozenCheck, loadV14, loadV13, NAME, COLS, rowOf, basesOf, cntOf, replayCount,
   eligible, sit14, seedOf, call14, call13, emulate13, show14, show13, showReal, groups, GROUPS, mulberry32 };

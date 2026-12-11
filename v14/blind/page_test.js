@@ -65,6 +65,19 @@ check('other capitals and extra spaces give the same plan', JSON.stringify(CORE.
 check('store keys and phrase hashes differ between phrases', new Set(keys.map(CORE.storeKey)).size === 3 && new Set(keys.map(CORE.phraseHash)).size === 3);
 check('the phrase hash is not a plain hash of the phrase', keys.every((K, i) => CORE.phraseHash(K) !== CORE.sha256(phrases[i]) && CORE.phraseHash(K) !== CORE.sha256(CORE.normPhrase(phrases[i]))));
 
+// side balance over many random keys: V1.4 on side A about half the time, and every pool item gets used
+{
+  let tot = 0, sq = 0, n = 0;
+  const used = new Set();
+  for (let r = 0; r < 2000; r++) {
+    const pl2 = CORE.plan(crypto.randomBytes(32).toString('hex'), POOLS);
+    [1, 2].forEach((l) => { const c = pl2[l].filter((x) => x.aIs === x.item.k).length; tot += c; sq += c * c; n++; pl2[l].forEach((x) => used.add(x.item.id)); });
+  }
+  const mean = tot / n, sd = Math.sqrt(sq / n - mean * mean);
+  check('2,000 random keys: V1.4 on side A 20 of 40 on average, spread near a fair coin\'s 3.16, every item used',
+    Math.abs(mean - 20) < 0.3 && Math.abs(sd - 3.16) < 0.3 && used.size === 800, `mean ${mean.toFixed(2)}, spread ${sd.toFixed(2)}, ${used.size} items used`);
+}
+
 // ---- 3
 const pl = plans[0], want = { 1: 27, 2: 25 };
 const st = { build: CORE.BUILD, choices: { 1: [], 2: [] }, done: true, finished_at: '2026-12-10T00:00:00.000Z' };

@@ -42,7 +42,7 @@ function work(tasks, sides, W14, W13) {
     const side = sides[t.si];
     const c14 = L.call14(W14, side, t.j);
     const out = { id: t.id, c14 };
-    if (t.list === 1) out.c13 = L.call13(W13, side, t.j);
+    if (t.list === 1) { out.c13 = L.call13(W13, side, t.j); out.c13mid = L.call13(W13, side, t.j, 'middle'); }   // (b), and the old 'middle' for the count
     return out;
   });
 }
@@ -155,7 +155,7 @@ function describe(side, j) {
   }
   return {
     i: r.inning, top: side.home, o: r.outs, bs: r.bases, ct: L.cntOf(r), d: r.diff,
-    p: { h: pit.hand, no: order.indexOf(r.pitcher) + 1, n, a: pit.arsenal.map(([k, v]) => [k, v === null ? null : Math.round(v)]), t: today },
+    p: { h: pit.hand, no: order.indexOf(r.pitcher) + 1, n, a: pit.arsenal.map(([k, v]) => [k, v === null ? null : Math.round(v), L.gradeFor(pit, k)]), t: today },
     b: { s: r.slot, h: r.bats, hi: r.hitter },
     ab: thisAb ? thisAb.ps.join(' ') : '',
     g: pas.map((x) => [x.i, x.s, x.hi, x.pn, x.ps.join(' '), x.r]),
@@ -202,6 +202,22 @@ function items(pool, sides, list) {
     audit.push({ id, side: sides[x.t.si].key, j: x.t.j, cell: x.t.cell, v14: x.a, other: x.b, other_is: list === 1 ? 'V1.3' : 'real pitch', k });
   });
   return { page, audit };
+}
+// the strike grades of the pool's pitchers: per kind, how many pitches (one per pitcher and kind) got each grade
+function gradeSpread(pool, sides) {
+  const out = {}, seen = new Set();
+  pool.forEach((x) => {
+    const side = sides[x.t.si], r = L.rowOf(side, x.t.j), pit = side.pitchers[r.pitcher];
+    pit.arsenal.forEach(([k]) => {
+      const key = side.key + '|' + r.pitcher + '|' + k;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const g = L.gradeFor(pit, k);
+      out[k] = out[k] || {};
+      out[k][g] = (out[k][g] || 0) + 1;
+    });
+  });
+  return out;
 }
 function spread(pool) {
   const out = {};
@@ -271,13 +287,18 @@ async function main() {
     const { pool, kept } = pick(tasks, calls, sides, list);
     const it = items(pool, sides, list);
     pools[list] = it.page; audit[list] = it.audit;
-    report[list] = { candidates: n, differ: kept, pool: pool.length, spread: spread(pool) };
+    report[list] = { candidates: n, differ: kept, pool: pool.length, spread: spread(pool), grades: gradeSpread(pool, sides) };
     if (list === 1) {                                                        // how often each side names a spot (why spots are not shown)
       const t1 = tasks.filter((t) => t.list === 1);
       report[1].spots = { v14_with_spot: t1.filter((t) => calls[t.id].c14.spot !== null && !/^chase/.test(calls[t.id].c14.intent)).length,
         v14_zone_calls: t1.filter((t) => !/^chase/.test(calls[t.id].c14.intent)).length,
         v13_zone_with_spot: t1.filter((t) => calls[t.id].c13.quad !== 'chase' && calls[t.id].c13.quad !== 'middle').length,
         v13_zone_calls: t1.filter((t) => calls[t.id].c13.quad !== 'chase').length };
+      // Drew's answer 1, option (b): how many V1.3 calls differ from the old 'middle' state (same grades, same seed)
+      const ck13 = (c) => c.pitch + '|' + c.quad, sh = (c) => { const x = L.show13(c); return x.pitch + '|' + x.intent; };
+      report[1].option_b = { candidates: t1.length, call_changed: t1.filter((t) => ck13(calls[t.id].c13) !== ck13(calls[t.id].c13mid)).length,
+        shown_changed: t1.filter((t) => sh(calls[t.id].c13) !== sh(calls[t.id].c13mid)).length,
+        pool_shown_changed: pool.filter((x) => sh(calls[x.t.id].c13) !== sh(calls[x.t.id].c13mid)).length };
     }
   }
   if (pools[1].length < POOL_N || pools[2].length < POOL_N) console.log('NOTE: a pool is smaller than ' + POOL_N);

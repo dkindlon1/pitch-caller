@@ -1,5 +1,17 @@
 # V1.4 loop summary
 
+## Drew's answers on the blind set, Dec 10, 2026 (word for word)
+
+1. V1.3's logged pitches: option (b). Still log every earlier pitch, but keep them out of V1.3's three spot-based reads ("is it landing", the umpire read and spot usage), the same way the app treats chase pitches.
+
+2. Grades: give pitchers grades, the way a coach would enter them, because the real app requires a strike grade for every pitch.
+   - Each pitch in a pitcher's arsenal gets a strike grade built from his own earlier HS 2022–2023 pitches of that kind, from games before the situation's game only, never the same game or later.
+   - Convert the strike rate to the app's strike-grade scale with the contract's existing mapping. If the contract has none, place his strike rate among all HS pitchers' rates for that pitch kind (percentile) and map that onto the scale. Flag this under "Decided by the loop".
+   - Use only situations where the pitcher has thrown each pitch in his arsenal in an earlier game. Otherwise skip the situation; don't invent a grade.
+   - Both engines get exactly the same grades. Hitters stay as now (lineup spot only).
+
+(The blind set is rebuilt on these: both lists, same design; two clean reviews in a row; app hookup not started.)
+
 ## Drew's answer, Dec 10 (round 6, R13 restart)
 
 Drew's answer, Dec 10: option (b). With the bases loaded and three balls, if the coach picks a chase spot, the engine ignores it with the note "Chase spot ignored: a walk forces in a run." and still calls the best strike pitch. Test 20 stays unchanged. (If a coach really wants a chase pitch there, he uses a manual entry, as already built.)

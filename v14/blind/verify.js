@@ -4,7 +4,8 @@
 //
 // Reads sides.json and pools_audit.json ($PITCHIQ_DATA/fits/v14/blind, outside git) and v14/blind/index.html. For each of
 // the 800 items: the situation is eligible; V1.4's call is recomputed (call_v14, its seeded draw) and is the page's call k;
-// the other call is recomputed (list 1: V1.3 through lib.emulate13; list 2: the real pitch) and is the page's other call;
+// the other call is recomputed (list 1: V1.3 through lib.emulate13, option (b); list 2: the real pitch); the grades
+// shown are the grades both engines got (lib.gradeFor) and is the page's other call;
 // the two differ as shown; the page's situation (count, outs, bases, inning, score, home, pitch counts) matches the data;
 // no pitch at or after the situation's pitch is shown. Also: no game half (side) twice in a list, the lists share no game
 // half, and the
@@ -65,6 +66,7 @@ async function main() {
   const sideSets = { 1: new Set(), 2: new Set() };
   const stats = { 1: { pitch_differs: 0, intent_only: 0, chase_v14_only: 0, chase_v13_only: 0 }, 2: { pitch_differs: 0 } };
   const need13 = [];
+  let nGrades = 0;
   [1, 2].forEach((list) => {
     const items = page.data.lists[list], au = audit.audit[list];
     if (items.length !== au.length) err(`list ${list}: page ${items.length} items, audit ${au.length}`);
@@ -98,6 +100,11 @@ async function main() {
       let mine = 0;
       for (let i = 0; i < a.j; i++) if (side.pitches[i][0] === r.pitcher) mine++;
       if (it.p.n !== mine) err(`${it.id}: pitch count shown ${it.p.n}, data ${mine}`);
+      // grades (Drew, Dec 10, answer 2): every pitch of his arsenal shows the grade both engines got, never blank
+      const pit = side.pitchers[r.pitcher];
+      if (it.p.a.length !== pit.arsenal.length || it.p.a.some((x, q) => x[0] !== pit.arsenal[q][0] || x[2] === null || x[2] !== L.gradeFor(pit, x[0]))) err(`${it.id}: grades shown are not the ones the engines got`);
+      if (L.sit14(side, a.j).pitcher.arsenal.some((x) => x.strike_grade === null)) err(`${it.id}: a V1.4 strike grade is blank`);
+      nGrades++;
     });
   });
   const shared = [...sideSets[1]].filter((k) => sideSets[2].has(k)).length;
@@ -115,6 +122,7 @@ async function main() {
     if (x.v14.i === 'Chase' && x.other.i !== 'Chase') stats[1].chase_v14_only++;
     if (x.other.i === 'Chase' && x.v14.i !== 'Chase') stats[1].chase_v13_only++;
   });
+  console.log(`items with every arsenal grade shown and equal to the engines' grade: ${nGrades}`);
   console.log(`items checked: list 1 ${page.data.lists[1].length}, list 2 ${page.data.lists[2].length}; game halves (sides) shared by the lists: ${shared}`);
   console.log('list 1: ' + JSON.stringify(stats[1]));
   console.log('list 2: ' + JSON.stringify(stats[2]));

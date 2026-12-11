@@ -6,7 +6,7 @@ webkit, iPhone 13:
   ok   browser storage holds no phrase (and no word of it)
   ok   Back goes to situation 10 and shows its answer
   ok   list 2 starts at situation 1
-  ok   results show the page code’s score for these answers (18, 16)
+  ok   results show the page code’s score for these answers (18, 20)
   ok   the downloaded file holds no phrase
   ok   score.js scores the downloaded file the same (exit 0)
   ok   after finishing, the same phrase opens the results (answers locked)
@@ -19,7 +19,7 @@ webkit, iPad (gen 7):
   ok   browser storage holds no phrase (and no word of it)
   ok   Back goes to situation 10 and shows its answer
   ok   list 2 starts at situation 1
-  ok   results show the page code’s score for these answers (20, 17)
+  ok   results show the page code’s score for these answers (23, 18)
   ok   the downloaded file holds no phrase
   ok   score.js scores the downloaded file the same (exit 0)
   ok   after finishing, the same phrase opens the results (answers locked)
@@ -32,7 +32,7 @@ chromium, Pixel 5:
   ok   browser storage holds no phrase (and no word of it)
   ok   Back goes to situation 10 and shows its answer
   ok   list 2 starts at situation 1
-  ok   results show the page code’s score for these answers (19, 23)
+  ok   results show the page code’s score for these answers (17, 24)
   ok   the downloaded file holds no phrase
   ok   score.js scores the downloaded file the same (exit 0)
   ok   after finishing, the same phrase opens the results (answers locked)

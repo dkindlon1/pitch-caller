@@ -10,6 +10,12 @@ For each pitcher this writes every kind he threw that season with its share of h
 (speeds 50-100 mph). The Node step (lib.js arsenal) makes his arsenal for a game: the kinds that are at least 3% of his
 pitches that season (as v14/replay.py's pre-registered rule) plus any kind he throws in that game.
 
+Grades (Drew, Dec 10, answer 2): for each pitcher of a side this also writes his record with each kind from EARLIER games
+only: games dated strictly before this side's game (so never this game, a later game, or another game the same day), HS
+2022-2023 full-log games, every pitch with a known kind and result. Per kind: [pitches n, balls O, expected balls E], where
+E sums the bundle's base ball chance A(count, kind) (app/engine_v14_bundle.json "base") over those pitches. lib.js turns this
+into a strike grade.
+
     python -m v14.blind.extract        # -> $PITCHIQ_DATA/fits/v14/blind/sides.json + console
 """
 import hashlib
@@ -36,7 +42,7 @@ def play_out(res):
 
 
 def main():
-    p = sql("p.game_id, p.seq, p.pa_idx, p.pitch_no, p.inning, p.half, p.batter_id, p.pitcher_id, p.slot, p.bats, p.throws, "
+    p = sql("g.game_date, p.game_id, p.seq, p.pa_idx, p.pitch_no, p.inning, p.half, p.batter_id, p.pitcher_id, p.slot, p.bats, p.throws, "
             "p.outs_before, p.bases_before, p.bat_score_before, p.fld_score_before, p.balls, p.strikes, p.letter, p.result, "
             "p.pitch_type, p.velo, p.count_ok", "hs_pitch", "p", what="blind sides: pitches")
     a = sql("a.game_id, a.idx, a.half, a.slot, a.result", "hs_pa", "a", what="blind sides: plate appearances")
@@ -56,6 +62,35 @@ def main():
     order = {"FB": 0, "SL": 1, "CB": 2, "CH": 3}
     for k in ars:
         ars[k].sort(key=lambda x: order[x[0]])
+
+    # ---- earlier-game records for grades: per pitcher, date and kind: pitches, balls, expected balls (bundle base)
+    with open(os.path.join(os.path.dirname(__file__), "..", "..", "app", "engine_v14_bundle.json"), encoding="utf8") as f:
+        base = json.load(f)["base"]
+    gk = p[p["pitch_type"].isin(KIND.keys()) & p["letter"].isin(LETTER.keys()) & p["pitcher_id"].notna()
+           & (p["pitcher_id"].astype(str) != "") & p["balls"].isin([0, 1, 2, 3]) & p["strikes"].isin([0, 1, 2])
+           & p["game_date"].notna()].copy()
+    gk["E"] = [base[f"{int(b)}-{int(k)}"][pt][0] for b, k, pt in zip(gk["balls"], gk["strikes"], gk["pitch_type"])]
+    gk["O"] = (gk["letter"] == "B").astype(float)
+    gk["date"] = gk["game_date"].astype(str).str[:10]
+    agg = gk.groupby(["pitcher_id", "pitch_type", "date"]).agg(n=("O", "size"), O=("O", "sum"), E=("E", "sum")).reset_index()
+    agg = agg.sort_values(["pitcher_id", "pitch_type", "date"], kind="mergesort")
+    for c in ("n", "O", "E"):
+        agg["c" + c] = agg.groupby(["pitcher_id", "pitch_type"])[c].cumsum()
+    hist = {}
+    for (pid, pt), g in agg.groupby(["pitcher_id", "pitch_type"], sort=False):
+        hist[(pid, pt)] = (g["date"].to_numpy(), g["cn"].to_numpy(), g["cO"].to_numpy(), g["cE"].to_numpy())
+
+    def prior(pid, date):
+        """his record per kind from games dated strictly before date"""
+        out = {}
+        for pt, k in KIND.items():
+            h = hist.get((pid, pt))
+            if h is None:
+                continue
+            i = int(np.searchsorted(h[0], date, side="left")) - 1          # last date strictly before
+            if i >= 0:
+                out[k] = [int(h[1][i]), int(h[2][i]), round(float(h[3][i]), 6)]
+        return out
 
     # ---- plate appearances: result and the next hitter's lineup spot (the on-deck hitter), per game half
     a = a[a["half"].isin(["top", "bottom"])].sort_values(["game_id", "half", "idx"], kind="mergesort")
@@ -99,7 +134,8 @@ def main():
             if pid not in pmap:
                 pmap[pid] = len(pmap)
                 ar = ars.get((season, pid), [])
-                pitchers.append(dict(hand=r["throws"], season_kinds=[[k, v, sh] for k, v, sh in ar]))
+                pitchers.append(dict(hand=r["throws"], season_kinds=[[k, v, sh] for k, v, sh in ar],
+                                     prior=prior(pid, str(rows[0]["game_date"])[:10])))
             bid = r["batter_id"]
             if bid not in hmap:
                 hmap[bid] = len(hmap)

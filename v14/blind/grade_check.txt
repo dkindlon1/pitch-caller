@@ -1,0 +1,4 @@
+SEASON ASSERTION (blind grade check): seasons = [2022, 2023]; rows by season = {2022: 937980, 2023: 954505}; guard_2026.check_rows: 1892485 rows, none 2026+: OK
+pool items checked: 800; days from the latest pitch used to the situation's game: min 1, median 4; pitches of these pitchers left out because they were on the game's date or later: 67163
+GRADE CHECK: NO GRADE USES THE SITUATION'S GAME OR LATER
+exit 0
