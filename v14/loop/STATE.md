@@ -96,6 +96,6 @@ v14-engine-frozen-2 only if every condition holds. v14-engine-frozen stays on 04
 
 | Order | Job | What | Status | Step | Commits |
 |---|---|---|---|---|---|
-| 1 | TODAY | Job 10p: today's results at 2x the measured size, everywhere (ruling 1) | BUILD | sent to a fresh builder | - |
-| 2 | SCALE | Job 10q: shared grade step and shared average strike rate in the best-strike measure; "grades everywhere" count (ruling 2) | NOT STARTED | - | - |
+| 1 | TODAY | Job 10p: today's results at 2x the measured size, everywhere (ruling 1) | DONE | clean reviews 1 and 2 on 3b6cc271 | cdb85d5d, 6c3bd2cf, 74a5c62b, dd900629, ee5fcafc, report 3b6cc271 |
+| 2 | SCALE | Job 10q: shared grade step and shared average strike rate in the best-strike measure; "grades everywhere" count (ruling 2) | BUILD | sent to a fresh builder | - |
 | 3 | CH0b | Job 10r: coach pitch-around / chase spot exempt from the early-chase rule (ruling 3) | NOT STARTED | - | - |

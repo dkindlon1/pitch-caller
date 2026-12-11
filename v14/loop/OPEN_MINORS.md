@@ -200,3 +200,12 @@
 4. E3 (filter before the groups) moves strike calls in or out of the drawn pool in a few states (review 2's counts); flagged in the report but not counted there (in the round 7 summary for Drew).
 5. Some breakages are caught partly through engine crashes (empty pool); each is also caught by a real check.
 6. breakages.txt labels the unbroken engine "NOT CAUGHT" (meaning it passed).
+
+## Job 10p (TODAY), reviews 1 and 2 on 3b6cc271 (both CLEAN)
+1. Report summary "4,000 random situations in test 91" = 3,363 compared + 637 equal errors.
+2. Test 91's touched check counts any shake-off; looser than engines.js touched (pass rule 3 uses the strict one).
+3. "ALL TESTS PASSED (tests 1-91)" = 81 JS tests; 53-61 are Python.
+4. Report says the frozen engine with piece 2 doubled would call the fastball at L1-046; not verified.
+5. Report read-through table row 21: call column says Fastball; it is Curveball, strike, no spot (READTHROUGH_job10p.md:35).
+6. No test checks that a bundle without settings.today_scale is refused (the engine does refuse it).
+7. Report's "not a fastball" counts treat FB, SI, FC as fastballs; definition not stated.
