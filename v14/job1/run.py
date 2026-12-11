@@ -142,12 +142,24 @@ def load_feat(season):
 
 
 # ================================================================================================== models
-def fit_A(d):
+def count_cells(d):
+    """pitches by count x type x outcome (12 x 6 x 6)"""
     ci, t, y = d["ci"].to_numpy(), d["t6"].to_numpy(), d["y"].to_numpy()
     cell = np.zeros((12, 6, 6))
     np.add.at(cell, (ci, t, y), 1.0)
+    return cell
+
+
+def count_mix(cell):
+    """each count's outcome mix across every pitch type (unknown included), one pseudo-pitch per outcome: 12 x 6.
+    fit_A's prior; job 10n (contract revision 24) also writes it to the bundle as base_pooled."""
     cnt = cell.sum(1)                                   # 12 x 6 outcomes
-    q = (cnt + 1.0) / (cnt.sum(1, keepdims=True) + 6.0)
+    return (cnt + 1.0) / (cnt.sum(1, keepdims=True) + 6.0)
+
+
+def fit_A(d):
+    cell = count_cells(d)
+    q = count_mix(cell)
     return (cell + A_PSEUDO * q[:, None, :]) / (cell.sum(2, keepdims=True) + A_PSEUDO)
 
 

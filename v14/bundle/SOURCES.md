@@ -64,3 +64,14 @@ unchanged (v14/job10g/bundle_diff_stage1.txt, bundle_diff.txt). The final bundle
 New bundle hash 74ae6669… (code commit bf94b9c6). Only the 376 setup 6 tag-pair rows with pitches changed (`ratio`,
 `inplay_runs`, `value_pulled*`); every other field unchanged (v14/job10f/bundle_diff.txt). The final bundle file is still
 named `bundle_v14_job9.json`.
+
+## Job 10n (contract revision 24): `base_pooled`
+
+`base_pooled["<b>-<s>"]` = the count's outcome mix across every pitch kind (the unknown kind included), one pseudo-pitch
+per outcome, `q = (cnt + 1) / (cnt.sum + 6)`: the prior job 1's `fit_A` already uses, now factored out of `fit_A` as
+`v14/job1/run.py` `count_mix` (fit_A's numbers unchanged, asserted bitwise). Source: `$PITCHIQ_DATA/fits/v14/cache/hs_2022.parquet`,
+`hs_2023.parquet` via job 1's `load_seasons` / `features`, HS 2022 + 2023, the same 1,863,724 pitches as `base`. It is the
+same base strike chance for every pitch at a count, used only by the 3-0 / 3-1 and walk-forces-a-run measure (Drew, Dec 11,
+ruling 1). Written into the existing bundle by `python -m v14.job10n.pooled` (every other field byte for byte, hash
+recomputed as `bundle_hash`; v14/job10n/pooled.json); `python -m v14.bundle.build` now writes the same field (task_b12's
+`q`, `assemble`), but the full build was not re-run.

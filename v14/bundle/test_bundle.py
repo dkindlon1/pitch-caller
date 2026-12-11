@@ -36,7 +36,7 @@ SETTINGS = {"close_runs": 0.010, "spot_margin_runs": 0.010, "spot_min_se": 2, "s
             "setup_start_runs": 0.0017}                                                    # contract rev 14 (job 9)
 TOP = {"version", "code_commit", "hash", "outcomes", "fit_seasons", "kinds", "count_groups", "base", "k", "strike_rate",
        "pieces", "grades", "chase", "inplay_adj", "wp", "runs", "win", "groups", "spots", "settings",
-       "chase_model", "setups", "profiles", "doors"}                                        # rev 10 (job 5); rev 14 (job 9)
+       "chase_model", "setups", "profiles", "doors", "base_pooled"}                         # rev 10 (job 5); rev 14 (job 9); rev 24 (job 10n)
 
 FAIL = []
 
@@ -115,6 +115,8 @@ def main(path):
     check(set(b["base"]) == set(COUNTS) and all(set(b["base"][c]) == set(KINDS) for c in COUNTS)
           and all(vec(b["base"][c][k], 6, 0, 1, 1.0) for c in COUNTS for k in KINDS),
           "base: 12 counts x 5 kinds x 6 chances, each summing to 1")
+    check(set(b["base_pooled"]) == set(COUNTS) and all(vec(b["base_pooled"][c], 6, 0, 1, 1.0) for c in COUNTS),
+          "base_pooled: 12 counts x 6 chances (the count's mix across every pitch kind), each summing to 1 (contract rev 24)")
     check(vec(b["k"], 6, 0) and all(x > 0 for x in b["k"]), f"k: 6 positive numbers {b['k']}")
     check(set(b["strike_rate"]) == set(KINDS) and all(num(v) and 0 < v < 1 for v in b["strike_rate"].values()),
           "strike_rate: 5 kinds in (0, 1)")

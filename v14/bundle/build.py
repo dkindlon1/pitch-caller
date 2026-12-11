@@ -100,7 +100,8 @@ def task_b12(_=None):
     dx2 = float(d["x2"].to_numpy()[d["n2"].to_numpy() > 0].std())
     pp2 = float(J.typical_pp(beta[0], dx2, float((y == J.BALL).mean())))
     pp4 = float(J.typical_pp(beta[1], 1.0, float((y == J.WHIFF).mean())))
-    return dict(A=A.tolist(), A_refit=Ar.tolist(), refit=clean(info_plain(refit)), k=k.tolist(), k_loss={OUTC[o]: dict(zip(map(str, J.K_GRID), kloss[:, o].tolist()))
+    q = J.count_mix(J.count_cells(d))                  # job 10n (contract rev 24): fit_A's count mix -> base_pooled
+    return dict(A=A.tolist(), A_refit=Ar.tolist(), q=q.tolist(), refit=clean(info_plain(refit)), k=k.tolist(), k_loss={OUTC[o]: dict(zip(map(str, J.K_GRID), kloss[:, o].tolist()))
                                                      for o in range(6)},
                 beta=[float(b) for b in beta], beta6=float(beta6[0]), m_t=info["m_t"], rows=int(len(d)),
                 rows_by_season={int(s): int(n) for s, n in d["season"].value_counts().sort_index().items()},
@@ -900,6 +901,7 @@ def assemble(r12, r3, r4, r4b, r56, r7, commit):
         fit_seasons=dict(hs=[2022, 2023], pro=dict(level="A", seasons=list(PRO_SEASONS)),
                          wp=dict(level="MLB", seasons=[int(s) for s in r56["wp_seasons"]])),
         kinds=list(KINDS), count_groups=dict(COUNT_GROUPS), base=base,
+        base_pooled={f"{b}-{s}": [float(x) for x in r12["q"][ci]] for ci, (b, s) in enumerate(COUNTS)},   # job 10n, rev 24
         k=[float(x) for x in r12["k"]],
         strike_rate={KINDS[t - 1]: float(r12["m_t"][t]) for t in (1, 2, 3, 4, 5)},
         pieces=dict(p2_ball=float(r12["beta"][0]), p4_whiff=float(r12["beta"][1]), p6_whiff=float(r12["beta6"])),
