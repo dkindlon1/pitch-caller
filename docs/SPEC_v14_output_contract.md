@@ -1,6 +1,6 @@
 # V1.4 engine: what goes in, what comes out, what the data file holds
 
-**Status: DRAFT, revision 23 (Dec 10, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
+**Status: DRAFT, revision 24 (Dec 11, 2026). Not frozen.** (The repository's copy went from revision 12 to 14: revision 13
 was not written here; see the change log.) It goes with
 `SPEC_v14_frozen_standard_2026-12-02.md` **revision 14** and the job 1 result (spec 7a). This contract is the detailed
 version of spec sections 2 to 5: for anything about inputs, math or outputs, **this contract wins**; for goals and rulings,
@@ -256,7 +256,12 @@ Start with every pitch × every intent. Then, in this order:
    balls: 3-0, 3-1 or 3-2; any outs, any score, decided game or not): remove every chase intent still legal, with
    `removed_by` `walk_forces_run` (at 3-0 and 3-1 rule 5 has already removed them and its reason stays). A chase
    `coach.spot` here is ignored at 3-2, before rule 7, with a note (2.2; at 3-0 and 3-1 it is the 2.2 error). The call
-   is then the best strike pitch (4.2a).
+   is then the best strike pitch (4.2a), by the measure of revision 24 (4.2a step 2).
+9. **Revision 24 (Drew, Dec 11, ruling 1): 3-0 and 3-1** (any bases, any outs, any score, decided game or not), when
+   pitch-around is not in force (rule 4 skipped): the call is the best strike pitch (4.2a). Rules 5 and 6 have already
+   left only intent `strike`; nothing is removed here. With pitch-around in force (first base open and
+   `coach.pitch_around`) only chase intents are legal and nothing changes. A chase `coach.spot` at 3-0 / 3-1 without
+   pitch-around is still the 2.2 error.
 
 > 2. Row 13 (3-2, bases loaded, 2 outs, tie, 7th) is graded WRONG by Drew. It should be the fastball. Drew: "it should
 > throw the best pitch they can for a strike."
@@ -265,8 +270,23 @@ Start with every pitch × every intent. Then, in this order:
 > included, aimed at the zone with no spot. If two pitches are tied on strike chance, the normal value decides between
 > them. This is Drew's rule, like the 3-0 / 3-1 rule. It isn't a loop override.
 
-There are no other rules. Nothing favours the fastball. Pitches are compared at every count by their values, which hold
-this pitcher's ball rate with each pitch and what's working today. A breaking ball is called at 3-0 when its value says so.
+Drew's ruling 1 of Dec 11 (revision 24), word for word:
+> 1. 3-0 and 3-1: the call is the pitcher's best strike pitch.
+>    "Best strike pitch" = the pitch most likely to land for a strike for THIS pitcher, judged by the coach's strike grade
+> and today's results. The high school count table must not decide it. Compare pitches as if they shared the same base
+> strike chance at this count (the pooled table across pitch kinds at this count), then apply each pitch's grade and
+> today's results. Only an exact tie goes to the HS count table, then the normal value.
+>    Use this same "best strike pitch" measure for the existing rule when a walk forces in a run (bases loaded, three
+> balls, including 3-2).
+>    Intent strike, no spot unless the coach picked a zone spot. A curveball or changeup is still called when it's his
+> best strike pitch.
+>    Example that must change: blind-set situation L1-046 (bases loaded, 3-0, curve 2 of 8 today, fastball 17 of 30,
+> grades FB 5 / CB 6) should call the fastball. If it doesn't, report why.
+
+There are no other rules. Nothing favours the fastball. At every other count pitches are compared by their values, which
+hold this pitcher's ball rate with each pitch and what's working today. At 3-0 and 3-1 (rule 9) and when a walk forces in a
+run (rule 8) the strike measure of 4.2a decides, from the same base for every pitch, the strike grade and today's results; a
+breaking ball is called there when it is his best strike pitch.
 
 ### 4.2 Best, close, draw
 1. Work out every legal call's value. **Best** = the highest.
@@ -352,22 +372,33 @@ this pitcher's ball rate with each pitch and what's working today. A breaking ba
    (`draw.used`), which close calls are in group 2 (`missed` = the call is in group 2, brake included), and the pool (`draw.among`, also
    `why.setup.group`) are logged. Anyone can recompute the pick.
 
-### 4.2a The best strike pitch when a walk forces in a run (revision 23)
-Drew's ruling 2 of Dec 10, round 6 (quoted in 4.1 rule 8), next to the 3-0 / 3-1 rule. When 4.1 rule 8 applies, steps
-2-6 of 4.2 are replaced by this:
+### 4.2a The best strike pitch: when a walk forces in a run (revision 23) and at 3-0 / 3-1 (revision 24)
+Drew's ruling 2 of Dec 10, round 6 (quoted in 4.1 rule 8) and Drew's ruling 1 of Dec 11 (quoted in 4.1 after rule 9).
+When 4.1 rule 8 or rule 9 applies, steps 2-6 of 4.2 are replaced by this:
 1. The candidates are the legal calls (all intent `strike`: coach "off today" and shake-off removed pitches as usual).
-2. A call's **strike chance** is `1 − P[ball] − P[hbp]`, with `P` the chances of 3.2 steps 1-5 for that call (today's
-   results included through piece 2). **The call is the candidate with the highest strike chance.**
-3. Only when two strike chances are exactly equal numbers, the better value decides (higher; in a decided game fewer
-   expected runs); if still equal, the first in the arsenal.
+2. **Revision 24: a pitch's strike measure** (was the strike chance of 3.2 steps 1-5), from the bundle and the situation
+   only. For arsenal pitch `a` of HS kind `t` at count `cnt`:
+   1. `v = base_pooled[cnt]` (5; the same six numbers for every pitch);
+   2. grade: `v[ball] × r_ball` with 3.3's `r_ball = exp(−g_ball,t × (strike_grade − 5.5))` (a blank grade: no change); rescale;
+   3. today: piece 2 exactly as 3.2 step 3 applies it (the same `x_2` from this pitcher's game log and shake-offs, blended
+      toward `strike_rate[t]` with `today_pseudo`, size `pieces.p2_ball`, the same clip), on the ball chance; rescale;
+   4. **strike measure = `1 − P[ball] − P[hbp]`.**
+   Nothing else enters it: no pitcher history pull, no hitter terms, no confidence grade, no pieces 4 and 6, no setup terms,
+   no chase ratios. Since step 1 is the same for every pitch, the order of the pitches comes from steps 2 and 3 only (the
+   grade term plus piece 2 on the ball log-odds); the pooled table sets the number shown. **The call is the candidate with
+   the highest strike measure.** `explain()` shows it as `strike_measure` (and `strike_measure_chances`), information only.
+3. Only when two strike measures are exactly equal numbers: the higher HS count-table strike chance
+   `1 − base[cnt][t][ball] − base[cnt][t][hbp]`; if still equal, the better value (higher; in a decided game fewer expected
+   runs); if still equal, the first in the arsenal.
 4. No spot: `spot` and `spot_source` are null (no door, no setup spot), unless the coach chose a zone spot, which shows as
    usual with source `coach`.
 5. The draw holds that one call: `draw.close` = [it] with weight 1, `draw.among` (and `why.setup.group`) =
    `best_strike`, `why.mixed` false; `u` is still worked out and logged. `why.rules` gets
    `{ rule: "best_strike_walk_forces_run", removed: [...] }` listing the legal strike calls valued above the chosen one
-   (only when there are any). The label (6.1a) is worked out from the chosen call's finishes, its missed mark and the
+   (only when there are any); at 3-0 / 3-1 outside a walk-forces-a-run state (revision 24) the entry is
+   `{ rule: "best_strike_3_0_3_1", removed: [...] }`, the same list, after the 3-0 / 3-1 rule's own entries. The label (6.1a) is worked out from the chosen call's finishes, its missed mark and the
    setups it starts with no spot (or the coach's spot). The runner-up and the walk option are worked out as usual over
-   the legal calls. The reason line is 6.1's best-strike line.
+   the legal calls. The reason line is 6.1's best-strike line (walk forces a run) or 6.1's 3-0 / 3-1 line (revision 24).
 
 ### 4.3 The spot for a strike call
 For intent `strike` only, never at 2-0, 3-0 or 3-1, and never when the coach picked the spot, **in this order.**
@@ -443,6 +474,7 @@ In and away are relative to the hitter, everywhere.
   base:        { "<b>-<s>": { "<kind>": [6] } },           // HS 2022 + 2023: Fastball and other from model A (pooled); Curveball, Slider, Change-Up = the Fastball cell plus that kind's within-pitcher difference (job 10c part 2)
   k:           [6],                                       // pull strength per outcome
   strike_rate: { "<kind>": m_t },
+  base_pooled: { "<b>-<s>": [6] },                        // revision 24: each count's mix across every pitch kind (unknown included), HS 2022 + 2023: fit_A's prior q = (cnt + 1) / (cnt.sum + 6); used only by 4.2a; a bundle without it is refused
   pieces:      { p2_ball: beta, p4_whiff: beta, p6_whiff: beta },   // p6_whiff: job 1's fit of x6 → whiff alone on HS 2022 + 2023 (revision 18); a bundle without it is refused
   grades:      { g_ball: { "<kind>": g }, g_miss: { "<kind>": g }, center: 5.5 },
   chase:       { "<kind>": { "<chase intent>": { "<count group>": [6 ratios] } } },   // borrowed, Single-A
@@ -520,7 +552,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
   call:   { pitch: name, kind, intent: "strike" | "chase_up" | "chase_down" | "chase_away",
             spot: location | null, spot_source: "door" | "setup" | "pro data" | "coach" | null },   // rev 17: "pro data" only on chase calls
   draw:   { seed, u, close: [ { pitch, intent, value, weight, finishes: [term id], starts: [setup number], missed: bool } ],
-            among: "finishes" | "missed" | "starts" | "all" | "best_strike",  // rev 14/16: the draw was made among these close calls; rev 23: best_strike (4.2a)
+            among: "finishes" | "missed" | "starts" | "all" | "best_strike",  // rev 14/16: the draw was made among these close calls; rev 23: best_strike (4.2a); rev 24: also at 3-0 / 3-1
             used: [setup number] },                            // rev 15: setups already finished against this hitter
   runner_up: { pitch, intent, runs_behind } | null,       // the best legal call with a different pitch
   walk_option: { better_by, reasons: [text], line } | null,   // 4.4a; information only, never the call
@@ -529,6 +561,7 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
     mixed: bool,
     rules:  [ { rule: "no_chase_3_0_3_1" | "strike_only_2_0_3_0_3_1", removed: [call] } ],   // only when a rule removed the best call
             // rev 23: also { rule: "best_strike_walk_forces_run", removed: [call] }: the legal strike calls valued above the call (4.2a)
+            // rev 24: at 3-0 / 3-1 outside that state, { rule: "best_strike_3_0_3_1", removed: [call] }, the same list (4.2a)
     coach:  { pitch_around_used, pitch_around_ignored, off_today_used: [name], off_today_ignored,
               shake_off_removed: [name], shake_off_ignored, spot_used },
     pieces: { working_today: { kind, strikes, pitches }, missed_before: [kind], late_fastball: bool },
@@ -556,6 +589,9 @@ the bundle or written in this contract. Nothing is hand-set inside the engine co
   kind has been thrown today, as in the one-clear-best line). At 3-0 and 3-1 "3-1: throw a strike." comes first when the
   3-0 / 3-1 rule removed the best call. No "too close to call", decided-game, game or on-deck sentence: value does not
   choose the pitch here;
+- 3-0 and 3-1 outside that state (revision 24, 4.2a): "3-0: throw a strike. Fastball: the pitch most likely to land for a
+  strike (landing today, 17 of 30 for strikes)." ("<count>: throw a strike." always, once; the landing count as above). No
+  "too close to call", decided-game, game or on-deck sentence;
 - the setup rule left one call of several close ones (two fixed sentences, revision 17): "Of the close calls, this one
   finishes a setup." and "Of the close calls, this one starts a setup."
 - the setup rule left out some close calls and the draw was made among several (revision 17): "Mixing only among the
@@ -594,6 +630,14 @@ iPad: pitch, spot if any, reason line, runner-up; detail view with borrowed labe
 Nothing in jobs 2 and 3. Job 3 lists old V1.4 code that nothing uses; a later job deletes it on Drew's go. V1.3 stays until V1.4 ships.
 
 ## Change log
+- **Dec 11 (revision 24, Drew, Dec 11: ruling 1):** the best strike pitch at 3-0 and 3-1, by the coach's strike grade and
+  today's results on the pooled count table; the same measure when a walk forces in a run. New 4.1 rule 9 (3-0 / 3-1 with
+  pitch-around not in force, any bases, outs, score, decided or not); 4.2a's strike chance replaced by the strike measure
+  (pooled count table, strike grade, piece 2) and its tie order (HS count table, then value, then arsenal order); Drew's
+  ruling quoted in 4.1; new bundle field `base_pooled` (5; the bundle changes by that one field); rule name
+  `best_strike_3_0_3_1` and `draw.among` `best_strike` at 3-0 / 3-1 (6); the 3-0 / 3-1 reason line (6.1); `explain()`
+  shows `strike_measure`. Calls change only at 3-0 / 3-1 (pitch-around not in force) and with the bases loaded and three
+  balls.
 - **Dec 10 (revision 23, Drew, Dec 10, round 6: ruling 2):** best strike pitch when a walk forces in a run; calls change only
   with the bases loaded and three balls. New 4.1 rule 8 and 4.2a; a chase coach spot is ignored in that state with the
   note "Chase spot ignored: a walk forces in a run." (Drew's answer, Dec 10, option (b); 2.2; at 3-0 / 3-1 the existing
