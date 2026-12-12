@@ -66,11 +66,13 @@
   function historyPitch(ev, kindOfId) {
     if (!ev || (ev.type !== undefined && ev.type !== null && ev.type !== 'pitch')) return null;
     if (ev.legacy) return null;
-    var result = ev.result14 && V14_RESULTS[ev.result14] ? ev.result14 : RESULT_OF[ev.res];
+    // own keys only: a synced event with a name like "constructor" or "__proto__" is skipped, not passed to the engine
+    var own = function (o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); };
+    var result = own(V14_RESULTS, ev.result14) ? ev.result14 : own(RESULT_OF, ev.res) ? RESULT_OF[ev.res] : null;
     if (!result) return null;
     var kind = ev.kind;
     if (ev.thrownId && typeof kindOfId === 'function') { var k2 = kindOfId(ev.thrownId); if (k2) kind = k2; }
-    if (!KINDS[kind]) return null;
+    if (!own(KINDS, kind)) return null;
     var m = /^([0-3])-([0-2])$/.exec(String(ev.count || ''));
     if (!m) return null;
     return { kind: kind, count: { balls: +m[1], strikes: +m[2] }, result: result };
@@ -131,13 +133,16 @@
 
   // Every summary today's game needs: the staff and the opponent's hitters (and anyone already in the lineup).
   async function refreshAll(D, engine, bundle, ids, opts) {
-    var out = { pitchers: 0, hitters: 0, rebuilt: 0 };
+    var out = { pitchers: 0, hitters: 0, rebuilt: 0, failed: [] };
     var seen = {};
     opts = Object.assign({}, opts, { skipGames: (opts && opts.skipGames) || await skippedGames(D) });
     async function one(who, id) {
       if (!id || seen[who + id]) return;
       seen[who + id] = true;
-      var d = await summaryFor(D, engine, bundle, who, id, opts);
+      // one player's summary failing doesn't stop the others (he plays on without one)
+      var d;
+      try { d = await summaryFor(D, engine, bundle, who, id, opts); }
+      catch (e) { out.failed.push({ who: who, id: id, error: String(e && e.message || e) }); return; }
       if (d.rebuilt) out.rebuilt++;
       out[who === 'pitcher' ? 'pitchers' : 'hitters']++;
     }

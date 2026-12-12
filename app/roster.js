@@ -1165,7 +1165,7 @@ async function prepGame() {
     add(opp, opp ? `Opponent: ${opp.name}, ${teamHitters(opp.id).length} hitters` : "No opponent picked: every hitter starts as average");
     {   // V1.4 (job H2): the history summaries travel with the game
       const hs = await refreshV14History().catch((e) => { console.warn("V1.4 history", e); return null; });
-      add(hs, hs ? `Pitch history for the V1.4 calls: ${hs.pitchers} pitcher${hs.pitchers === 1 ? "" : "s"}, ${hs.hitters} hitter${hs.hitters === 1 ? "" : "s"}` : "Pitch history for the V1.4 calls isn't ready: the calls go on without it");
+      add(hs, hs ? `Pitch history for the V1.4 calls: ${hs.pitchers} pitcher${hs.pitchers === 1 ? "" : "s"}, ${hs.hitters} hitter${hs.hitters === 1 ? "" : "s"}${hs.failed && hs.failed.length ? ` (${hs.failed.length} couldn't be read and go without one)` : ""}` : "Pitch history for the V1.4 calls isn't ready: the calls go on without it");
     }
     PREP = { id: "prep", at: Date.now(), date: todayT(), checks, ready: checks.every((c) => c.ok || !c.must) };
     await DB.D.put("meta", PREP);

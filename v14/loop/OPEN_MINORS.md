@@ -246,3 +246,4 @@
 6. Dev iPads that ran f2d02b1c may hold v14p:/v14h: docs in the synced `learned` store; nothing cleans them up (dev only, never released).
 7. Kinds in history: an event with a cross-up (thrownId) counts the arsenal's current kind; others keep the kind logged at the time.
 8. The portal's HitterEditor note says the V1.4 calls read Eye; the call wiring lands in H3/H4.
+9. (review 4) An unfinished game left in S.game is left out of the summaries at "Get ready for offline" until it is ended; a cross-up logged with `thrown` but no `thrownId` counts the called pitch's kind; events whose game record is missing are counted (as the learner counts them); reverting a strike_grade with pc_revert_grade leaves strike_confirmed as it was.

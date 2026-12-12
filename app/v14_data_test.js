@@ -84,7 +84,9 @@ const throws = (f) => { try { f(); return false; } catch (e) { return true; } };
   const h = await D14.summaryFor(DB, E, B, 'hitter', 'h1', { cache });
   check(h.doc.id === 'v14h:h1' && h.doc.summary.all.n === 20 && h.doc.pitcherId === undefined, 'a hitter\'s summary (all pitches against him)');
   const all = await D14.refreshAll(DB, E, B, { pitchers: ['pA', 'pA', 'pNone'], hitters: ['h0', 'h1', 'h2'] }, { cache });
-  check(all.pitchers === 2 && all.hitters === 3, 'refreshAll: each id once');
+  check(all.pitchers === 2 && all.hitters === 3 && all.failed.length === 0, 'refreshAll: each id once');
+  check(['constructor', '__proto__', 'toString'].every((k) => D14.historyPitch({ kind: k, count: '0-0', res: 'ball' }) === null && D14.historyPitch({ kind: 'FB', count: '0-0', res: k }) === null
+    && D14.historyPitch({ kind: 'FB', count: '0-0', res: 'ball', result14: k }).result === 'ball'), 'odd names (constructor, __proto__, toString) are skipped, not sent');
   check(all.rebuilt === 3, 'rebuilt only what changed (pNone, h0, h2 new): ' + all.rebuilt);
   const empty = await D14.summaryFor(DB, E, B, 'pitcher', 'pNone', { cache });
   check(empty.doc.n === 0 && empty.doc.summary.all.n === 0, 'no earlier pitches: an empty summary');
