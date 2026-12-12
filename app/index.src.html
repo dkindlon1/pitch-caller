@@ -462,6 +462,8 @@ function v14State() {
   return st;
 }
 let v14Pick = { pitch: null, aim: "" }, v14InfoOpen = false;
+// a short fingerprint of the engine's inputs (FNV-1a, 32 bits, plus the length): only decides whether a seed is reused
+const v14Hash = (t) => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return `${t.length}:${x.toString(16)}`; };
 function v14Fail(err) {
   const g = G();
   g.call = null; g.v14err = { code: err.code || "engine", title: err.title || "No call for this pitch", message: err.message || "Enter the pitch manually. The engine tries again on the next one." };
@@ -471,12 +473,18 @@ function makeCallV14() {
   const g = G(), st = v14State(), A = v14();
   if (!A) { v14Fail({ code: "engine", title: "The new calls didn't load", message: "The engine couldn't start on this iPad. Enter each pitch manually, and reload the app when you can." }); return; }
   const controls = { pitch_around: st.pa.pitchAround === true, off_today: (st.off[pKey()] || []).slice(), spot: st.spot || null };
-  let r;
-  try { r = A.call(v14AppState(), controls); }
+  // round 2 (Drew, Dec 12): the same game state and choices reuse the last draw's seed, so "Go back to the engine's call"
+  // shows the same call; anything changed since (a pitch, a control, a shake-off, a new hitter) draws a new one
+  let r, key = null, reuse = null;
+  try {
+    const app = v14AppState(); key = v14Hash(JSON.stringify([app, controls]));
+    reuse = g.v14draw && g.v14draw.key === key ? g.v14draw.seed : null;
+    r = A.call(app, controls, reuse !== null ? { seed: reuse } : undefined);
+  }
   catch (e) { console.error("PitchIQ V1.4: no call", e); r = { ok: false, error: { code: "engine" } }; }
   if (!r || !r.ok) { v14Fail((r && r.error) || {}); return; }
   if (g.v14err) pickMode = false;   // the engine is back: close the manual entry the error opened
-  engineDown = null; g.v14err = null; v14InfoOpen = false;
+  engineDown = null; g.v14err = null; v14InfoOpen = false; g.v14draw = { key, seed: r.seed };
   const d = r.display, mine = d.info.close.find((x) => x.pitch === d.pitch && x.intent === d.intent);
   g.call = { id: nextCallId(), pitch: d.pitch, quad: v14Quad(d.intent, d.spot), prob: mine ? mine.share : null, coach: false, v08: false,
     // Build 1's full mix, as the close calls the draw picked from
@@ -760,25 +768,9 @@ function undoLast() {
   // the game's identity isn't undone: its record id, its pack versions (a re-grade since then still stands) and the
   // running event order stay, so undoing the first pitch can't start a second game record, and no pack version repeats
   for (const k of ["dbId", "packId", "packV", "seq", "keepEvIds"]) if (before[k] !== undefined) S.game[k] = before[k];
-  // V1.4 (H4 review 8): the coach's choices aren't undone with a pitch: off today (the game), and the taps and pitch
-  // around (kept only while the at-bat they were set in is the one on screen again: their keys check that)
-  // (review 10: the taps and pitch around come over only if they were set for the at-bat that's back on screen)
-  if (v14On()) {
-    engineDown = null;   // the restored game gets a fresh try (an error, if any, comes back with its message)
-    const key = v14PaKey();
-    if (before.v14) S.game.v14 = Object.assign({}, S.game.v14 || {}, { off: before.v14.off || {} },
-      before.v14.pa && before.v14.pa.key === key ? { pa: before.v14.pa } : {});
-    if (before.v14taps && before.v14taps.key === key) S.game.v14taps = before.v14taps;
-    // a restored call made with other choices than the ones now showing is asked for again
-    const c = S.game.call, st = S.game.v14;
-    if (c && c.v14 && c.v14.source === "engine" && c.v14.controls) {
-      const tp = S.game.v14taps && S.game.v14taps.key === key ? S.game.v14taps : {};
-      const now = { pa: !!(st && st.pa && st.pa.key === key && st.pa.pitchAround), off: ((st && st.off[pKey()]) || []).slice().sort().join("|"),
-        spot: (st && st.spot) || null, taps: V14_TAPS.map(([k]) => (tp[k] ? 1 : 0)).join("") };
-      if (now.pa !== !!c.v14.controls.pitch_around || now.off !== (c.v14.controls.off_today || []).slice().sort().join("|")
-        || now.spot !== (c.v14.controls.spot || null) || (c.v14.taps !== undefined && now.taps !== c.v14.taps)) S.game.call = null;
-    }
-  }
+  // V1.4 (round 2, Drew Dec 12): undo brings back everything as it was before that pitch: the call, the coach's spot,
+  // the taps, pitch around, off today and the shake-offs (all saved with the game); the engine gets a fresh try
+  if (v14On()) engineDown = null;
   pending = null; pickMode = false; pendingLoc = null; pendingGlove = null; syncUndone(before, S.game); save(); render(); toast("Last entry undone");
 }
 function changePitcher() {

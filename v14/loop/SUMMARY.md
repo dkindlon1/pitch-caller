@@ -20,6 +20,11 @@ All other "Decided by the loop" items from round 1 are accepted.
 
 Flagged: each of these was the loop's choice where Drew's answers and the plan didn't say. Drew can change any of them.
 
+R1a (undo and back to the engine)
+- Undo puts the whole game back as it was just before the undone entry, including the engine error if there was one. Choices the coach changed after that pitch (a tap, off today) go back too, since they came after it.
+- The same seed is reused whenever the engine's inputs and the coach's choices are exactly the same as at the last draw, not only for "Go back to the engine's call" (for example a reload, or a retry after an engine error with nothing changed). Only the last draw is remembered: turning a control on and back off draws a new call.
+- The adapter takes the seed to reuse as an optional third argument to its call; a seed that isn't a whole number from 0 to 2^32 - 1 is refused with the engine error message.
+
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 
 Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,
@@ -73,12 +78,12 @@ H4 (live call screen)
 - The coach's spot lasts one pitch. Pitch around and the three taps last the at-bat (they reset on a new batter or pitcher). Off today lasts the game, per pitcher, and can't turn off every pitch.
 - Any change to a control (pitch around, spot, off today, a tap) asks for a new call at once, with a new seed.
 - Engine errors and the chase-spot rule both clear the call, show the adapter's title and message, and open manual entry (pitch plus an aim, "Strike, anywhere" by default). The engine tries again on the next pitch, and manual entry closes when it does.
-- "Enter my own pitch" opens the same manual box when the engine is fine; "Go back to the engine's call" asks the engine again (a new draw, so it can be a different pitch). A manual pitch is logged with source manual, his aim, no seed.
+- "Enter my own pitch" opens the same manual box when the engine is fine; "Go back to the engine's call" asks the engine again (a new draw, so it can be a different pitch). A manual pitch is logged with source manual, his aim, no seed. (Changed by Drew, Dec 12: see "Drew's app answers, round 1" and R1a.)
 - The where-it-went tap is always shown at high school and travel (still optional to fill in).
 - The info button reads "Why this call" / "Hide why". The pitch-around and coach-spot notes sit under the call words.
 - Accept to the watch is the existing flow, unchanged (the call carries its id, sign and V1.3 spot code).
 - Undo takes back logged pitches and game changes, not the coach's control taps: those are toggles he taps again. When a pitch is undone, off today stays (it is for the game), and the taps and pitch around stay if they were set for the at-bat that comes back. The spot is for one pitch, so it comes back as it was for the pitch being redone. A restored call made with other choices than the ones showing is asked for again.
-- Not changed: the result keys, Correct, the at-bat list and the rest of the Game screen.
+- Not changed: the result keys, Correct, the at-bat list and the rest of the Game screen. (Changed by Drew, Dec 12: see "Drew's app answers, round 1" and R1a.)
 - The frontend-design skill isn't installed on this machine; the other three skills were used. The impeccable detector flagged only an older arsenal-card side border (not part of H4).
 
 ## Drew's rulings, Dec 11, step B

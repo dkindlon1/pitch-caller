@@ -3,7 +3,7 @@
 // into what the live call screen shows. The engine and its bundle are frozen: everything here is app-side.
 //
 //   const A = PCV14.create({ engine: EngineV14, bundle: EngineV14.load_bundle(text), random })
-//   A.call(app, controls) -> { ok: true, display, seed, situation, coach, result }
+//   A.call(app, controls[, { seed }]) -> { ok: true, display, seed, situation, coach, result }
 //                          | { ok: false, error: { code, title, message }, manual: true, seed }
 //   A.logEntry(app, pitch)  -> the game-log entry for one thrown pitch (engine or manual)
 //
@@ -18,6 +18,8 @@
 //         shaken_off_now: [name] }
 // controls = { pitch_around: bool, off_today: [name], spot: location | null }
 // opts.random (tests only): a function returning a whole number 0 .. 2^32 - 1; the app leaves it out (crypto).
+// call's third argument { seed } (round 2, Drew Dec 12): reuse that seed instead of drawing one ("Go back to the engine's
+// call" with the game unchanged shows the same call). A seed that isn't a whole number 0 .. 2^32 - 1 is refused.
 //
 // Display rules (Drew, Dec 11): "Mostly <pitch>" when one call holds 90% or more of the draw; no runner-up at the
 // best-strike pick; a coach chase spot at 2-0 / 3-0 / 3-1 without pitch-around is not sent; any engine error is a clear
@@ -284,8 +286,8 @@ function create(opts) {
   var random = opts.random || null;
   var meta = { version: E.VERSION, code_version: E.CODE_VERSION, bundle_hash: B.hash };
 
-  function call(app, controls) {
-    var seed = null, s, coach, r;
+  function call(app, controls, callOpts) {
+    var seed = null, s, coach, r, reuse = callOpts && callOpts.seed !== undefined && callOpts.seed !== null ? callOpts.seed : null;
     try {
       if (!app || !LEVELS[app.level]) return err('level', app && app.level, null);
       if (chaseSpotBlocked(app, controls)) return err('chase_spot', controls.spot, null);
@@ -295,7 +297,8 @@ function create(opts) {
       if (s.pitcher.history && s.pitcher.history.bundle_hash !== B.hash) { s.pitcher.history = null; stale.push('pitcher'); }
       if (s.hitter.history && s.hitter.history.bundle_hash !== B.hash) { s.hitter.history = null; stale.push('hitter'); }
       coach = buildCoach(controls, s);
-      seed = cryptoSeed(random);
+      if (reuse !== null && !(Number.isInteger(reuse) && reuse >= 0 && reuse <= 4294967295)) throw new AdapterError('engine', 'reused seed ' + reuse);
+      seed = reuse !== null ? reuse : cryptoSeed(random);
       r = E.call_v14(s, B, seed, coach);
       return { ok: true, seed: seed, situation: s, coach: coach, result: r, display: display(r, B), history_dropped: stale,
         version: meta.version, bundle_hash: meta.bundle_hash };

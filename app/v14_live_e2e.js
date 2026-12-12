@@ -156,25 +156,33 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     await page.evaluate(() => { fixingPitch = null; render(); });
   }
 
-  console.log('7d. Undo of a pitch keeps the coach\'s off-today choice and the taps');
+  console.log('7d. Undo brings back everything as it was before that pitch: the call, the spot, the taps, off today (round 2)');
   {
     await page.evaluate(() => { G().v14.off[pKey()] = []; G().call = null; recall(); });   // every pitch on (step 4 left Changeup off)
+    await page.waitForTimeout(200);
+    await page.locator('.v14-spot select').first().selectOption('down'); await page.waitForTimeout(200);
+    await page.getByRole('button', { name: 'Late on the fastball' }).click(); await page.waitForTimeout(200);
+    await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(200);
+    const snap = () => page.evaluate(() => { const c = G().call, st = v14State();
+      return { n: G().pitchNo, count: `${G().balls}-${G().strikes}`, spot: st.spot, late: !!G().v14taps.late_fastball, crowds: !!G().v14taps.crowds_plate,
+        pa: !!st.pa.pitchAround, off: (st.off[pKey()] || []).slice(), call: c && { pitch: c.pitch, seed: c.v14.seed, words: c.v14.words, spot: c.v14.controls.spot, taps: c.v14.taps },
+        select: document.querySelector('.v14-spot select').value }; });
+    const before = await snap();
     await page.keyboard.press('b'); await page.waitForTimeout(250);
-    await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(150);
+    // after the pitch: the spot has lapsed; the coach changes the taps and off today, then undoes the pitch
     await page.getByRole('button', { name: 'Late on the fastball' }).click(); await page.waitForTimeout(150);
-    const lateBefore = await page.evaluate(() => G().v14taps.late_fastball);
-    // the pitch called before the logged one is turned off too, so the restored call would be an off pitch
-    const prevPitch = await page.evaluate(() => { const l = G().log[0]; return l && l.pitch; });
-    if (prevPitch && prevPitch !== 'Changeup') await page.getByRole('button', { name: `${prevPitch} off today` }).click();
-    await page.waitForTimeout(150);
-    await page.evaluate(() => undoLast()); await page.waitForTimeout(250);
-    const onScreen = await page.evaluate(() => ({ call: G().call && G().call.pitch, off: G().v14.off[pKey()] || [], late: G().call && G().call.v14.taps }));
-    check(onScreen.call && !onScreen.off.includes(onScreen.call), 'right after undo the call on screen is not a pitch that is off today: ' + JSON.stringify(onScreen));
-    if (prevPitch && prevPitch !== 'Changeup') { await page.getByRole('button', { name: `${prevPitch} off today` }).click(); await page.waitForTimeout(150); }
-    const u = await page.evaluate(() => { const out = []; for (let i = 0; i < 15; i++) { G().call = null; makeCall(); out.push(G().call.pitch); }
-      return { off: G().v14.off[pKey()] || [], late: G().v14taps.late_fastball, calls: out }; });
-    check(u.off.includes('Changeup') && !u.calls.includes('Changeup') && u.late === lateBefore, 'after undo: still off today, fresh calls skip it, taps kept: ' + JSON.stringify({ off: u.off, late: u.late, called: [...new Set(u.calls)] }));
+    await page.getByRole('button', { name: 'Crowds the plate' }).click(); await page.waitForTimeout(150);
     await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(150);
+    const mid = await snap();
+    await page.evaluate(() => undoLast()); await page.waitForTimeout(250);
+    const after = await snap();
+    check(before.spot === 'down' && mid.spot === null && mid.n === before.n + 1, 'the spot was set for the pitch and lapsed after it: ' + JSON.stringify({ before: before.spot, mid: mid.spot }));
+    check(after.spot === 'down' && after.select === 'down', 'undo restores the spot (and the Spot box shows it): ' + JSON.stringify({ spot: after.spot, select: after.select }));
+    check(after.late === true && after.crowds === false, 'undo restores the taps as they were: ' + JSON.stringify({ late: after.late, crowds: after.crowds }));
+    check(JSON.stringify(after.off) === JSON.stringify(before.off) && after.off.includes('Changeup'), 'undo restores off today as it was: ' + JSON.stringify(after.off));
+    check(after.n === before.n && after.count === before.count && JSON.stringify(after.call) === JSON.stringify(before.call), 'the call on screen is the one from before the pitch, same seed: ' + JSON.stringify({ before: before.call, after: after.call }));
+    await page.evaluate(() => { const st = v14State(); st.spot = null; st.off[pKey()] = []; G().v14taps.late_fastball = false; G().v14taps.crowds_plate = false; G().call = null; recall(); });
+    await page.waitForTimeout(200);
     // undo of a pitch that ended the at-bat, and of a pitching change: the hitter coming back keeps his taps and pitch around
     // review 12: a shake-off at 2-0, a refused chase spot, an off-today change, then undo: a call comes back, never stuck
     const stuck = await page.evaluate(() => {
@@ -244,6 +252,30 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   check(c.coach && c.v14.source === 'manual' && c.v14.intent === 'chase_up' && c.quad === 'chase', 'his pitch: Fastball, chase above the zone');
   await page.getByRole('button', { name: "Go back to the engine's call" }).click(); await page.waitForTimeout(150);
   check((await state()).v14.source === 'engine', 'and back to the engine');
+
+  console.log('11b. "Go back to the engine\'s call" shows the same call (same seed) until a pitch is logged (round 2)');
+  {
+    const eng = () => page.evaluate(() => { const c = G().call; return c && c.v14 && { source: c.v14.source, pitch: c.pitch, words: c.v14.words, seed: c.v14.seed }; });
+    const first = await eng();
+    const backs = [];
+    for (let k = 0; k < 2; k++) {
+      await page.getByRole('button', { name: 'Enter my own pitch' }).click();
+      await page.locator('.v14-manual .seg button').first().click();
+      await page.getByRole('button', { name: 'Use this pitch' }).click(); await page.waitForTimeout(150);
+      await page.getByRole('button', { name: "Go back to the engine's call" }).click(); await page.waitForTimeout(200);
+      backs.push(await eng());
+    }
+    check(first.source === 'engine' && backs.every((b) => JSON.stringify(b) === JSON.stringify(first)), 'back to the engine twice in a row: the same call both times: ' + JSON.stringify({ first, backs }));
+    await page.keyboard.press('b'); await page.waitForTimeout(250);
+    const next = await eng();
+    check(next && next.source === 'engine' && next.seed !== first.seed, 'after a pitch is logged the next call is a new draw (it can differ): ' + JSON.stringify({ first, next }));
+    // the same pitch but a control changed: also a new draw
+    const s1 = (await eng()).seed;
+    await page.getByRole('button', { name: 'Crowds the plate' }).click(); await page.waitForTimeout(200);
+    const s2 = (await eng()).seed;
+    await page.getByRole('button', { name: 'Crowds the plate' }).click(); await page.waitForTimeout(200);
+    check(s2 !== s1, 'a control changed: a new draw: ' + JSON.stringify({ s1, s2 }));
+  }
 
   console.log('12. Accept sends the V1.4 call to the watch (the stand-in Bluetooth from watch_e2e.js)');
   {

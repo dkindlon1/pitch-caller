@@ -93,6 +93,16 @@ test('6 the seed comes from crypto when no random source is given, a whole numbe
   assert(seen.size >= 19, 'seeds vary: ' + seen.size);
 });
 
+test('6b a reused seed gives the same call; a bad reused seed is refused (round 2)', () => {
+  const ad = A.create({ engine: E, bundle: B });
+  const r1 = ad.call(app(), noCoach), r2 = ad.call(app(), noCoach, { seed: r1.seed });
+  assert(r1.ok && r2.ok && r2.seed === r1.seed && r2.result.draw.seed === r1.seed, 'seed reused: ' + r1.seed + ' / ' + r2.seed);
+  assert(JSON.stringify(r2.display) === JSON.stringify(r1.display), 'same call, same info');
+  const r3 = ad.call(app(), noCoach, { seed: null });
+  assert(r3.ok && Number.isInteger(r3.seed), 'a null seed draws a new one');
+  for (const bad of [-1, 1.5, 4294967296, '7']) expectErr(ad.call(app(), noCoach, { seed: bad }), 'engine');
+});
+
 test('7 call words: intent and spot in words', () => {
   assert(A.callWords('strike', 'down_away') === 'Strike, down and away', A.callWords('strike', 'down_away'));
   assert(A.callWords('strike', null) === 'Strike', 'strike, no spot');
