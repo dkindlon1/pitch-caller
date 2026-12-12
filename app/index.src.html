@@ -348,7 +348,9 @@ function v08Inputs() {
 let shakenNow = [];   // pitch-and-spot calls he shook off on this pitch
 // V1.4 (H4 review 2): at high school and travel the shake-offs live in the game record, tied to this pitch and this
 // pitcher, so undo brings them back with the rest of the game and a pitching change or the next pitch drops them
-const v14ShakeKey = () => `${G().pitchNo}|${pKey()}`;
+// keyed to the pitch, the inning, the batter and this pitcher's turn on the mound (v14pin moves at every pitching change),
+// so a skip to the next hitter, a new inning, or a pitcher brought back later never revives an old shake-off
+const v14ShakeKey = () => { const g = G(); return `${g.pitchNo}|${g.inning}|${g.batter}|${pKey()}|${g.v14pin || 0}`; };
 const v14Shaken = () => { const s = G().v14shaken; return s && s.key === v14ShakeKey() ? s.list.slice() : []; };
 // V1.4 (H3): the adapter's input from the game on screen: lineup slot (1-based), the opponent's 1-3 power / contact /
 // eye from his roster record, today's arsenal with its strike and confidence grades, the history summaries (H2), this
@@ -450,7 +452,7 @@ const V14_AIM = (code) => (code && code.startsWith("chase_") ? { intent: code, s
 const V14_TAPS = [["late_fastball", "Late on the fastball"], ["out_front_offspeed", "Out front on off-speed"], ["crowds_plate", "Crowds the plate"]];
 // per game: pitches off today (by pitcher); per plate appearance: pitch-around and the three taps; per pitch: the spot
 function v14State() {
-  const g = G(), key = `${g.batter}|${pKey()}`;
+  const g = G(), key = `${g.inning}|${g.batter}|${pKey()}|${g.v14pin || 0}`;
   const st = (g.v14 = g.v14 || { off: {}, spot: null, pa: null });
   if (!st.pa || st.pa.key !== key) { st.pa = { key, pitchAround: false }; st.spot = null; }   // a new batter or pitcher: no spot carried over
   g.v14taps = g.v14taps && g.v14taps.key === key ? g.v14taps : { key, late_fastball: false, out_front_offspeed: false, crowds_plate: false };
@@ -759,7 +761,7 @@ function undoLast() {
 function changePitcher() {
   const g = G(), n = S.setup.staff.length;
   if (n < 2) { toast("Add another pitcher in Setup first"); return; }
-  snapshot(); const out = pitcherDef().id || null; g.pitcher = (g.pitcher + 1) % n; g.last = null; g.pa = null;
+  snapshot(); const out = pitcherDef().id || null; g.pitcher = (g.pitcher + 1) % n; g.last = null; g.pa = null; g.v14pin = (g.v14pin || 0) + 1;
   if (g.dbId) logPlay("sub_pitcher", { outId: out, inId: pitcherDef().id || null });
   toast(`${pitcherDef().name} is in`); recall();
 }
@@ -1711,7 +1713,7 @@ function bullpenPanel() {
         h("div", { class: "pen-mix" }, ars.map((p) => { const w = confNote(p);
           return h("span", { class: `mini k-${p.kind}${w === "shaky today" ? " shaky" : ""}`, title: `${p.name}${w ? ": " + w : ""}` }, chip(p.kind, p.sign), w ? h("span", { class: "word" }, w) : h("span", { class: "sr" }, p.name)); })),
         inNow ? h("span", { class: "pen-act muted" }, "On the mound")
-          : h("button", { class: "btn pen-act", on: { click: () => { snapshot(); const out = pitcherDef().id || null; g.pitcher = i; g.last = null; if (g.dbId) logPlay("sub_pitcher", { outId: out, inId: pd.id || null }); makeCall(); save(); toast(`${pd.name} is in`); S.view = "live"; render(); } } }, `Bring in ${pd.name}`));
+          : h("button", { class: "btn pen-act", on: { click: () => { snapshot(); const out = pitcherDef().id || null; g.pitcher = i; g.last = null; g.v14pin = (g.v14pin || 0) + 1; if (g.dbId) logPlay("sub_pitcher", { outId: out, inId: pd.id || null }); makeCall(); save(); toast(`${pd.name} is in`); S.view = "live"; render(); } } }, `Bring in ${pd.name}`));
     })),
     h("p", { class: "note" }, `The bar is his pitch count against about ${maxPc} for the level. Status uses the same rules as the Game screen.`));
 }

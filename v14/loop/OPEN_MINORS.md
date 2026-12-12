@@ -290,3 +290,8 @@
 1. "Crowds the plate" can't be turned off for a hitter whose record says he crowds the plate (the adapter ORs the tap with the record).
 2. At high school a shake-off never reaches the V1.3 per-at-bat list, so the "out until the next batter" message never shows; a second shake-off of the same pitch is another entry in shaken_off_now.
 3. The browser test doesn't reach the best-strike (no runner-up) or "Mostly" cases; the adapter's unit tests cover both.
+
+## App hookup H4, reviews 3 and 4 on 2742f72d (both NOT CLEAN: shake-offs lost on undo of a logged pitch; shake-offs carried over a skip to the next hitter or revived when a pitcher came back; fixed); minors
+1. The Bullpen panel on the Data screen still uses the V1.3 confidence words ("shaky today") at high school (not the live call screen).
+2. Undo after a reload does nothing: the undo stack is kept in memory only (before H4).
+3. With every pitch shaken off, the engine calls one that was just shaken off (the engine's soft penalty; see H4 minor 2 above).

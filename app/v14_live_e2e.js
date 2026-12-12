@@ -127,7 +127,10 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
       return { shook, now: v14AppState().shaken_off_now.slice(), pitcher: G().pitcher };
     });
     check(pc.now.length === 0, 'a new pitcher starts with no shake-offs from the last one: ' + JSON.stringify(pc));
-    await page.evaluate(() => { changePitcher(); G().call = null; recall(); });
+    const back = await page.evaluate(() => { changePitcher(); G().call = null; recall(); return v14AppState().shaken_off_now.slice(); });
+    check(back.length === 0, 'and bringing the first pitcher back doesn\'t bring his old shake-off back: ' + JSON.stringify(back));
+    const skip = await page.evaluate(() => { G().call = null; makeCall(); shakeOff(); nextBatter(); G().call = null; recall(); return { now: v14AppState().shaken_off_now.slice(), batter: G().batter }; });
+    check(skip.now.length === 0, 'a skip to the next hitter starts him with no shake-offs: ' + JSON.stringify(skip));
     await page.waitForTimeout(150);
   }
 
