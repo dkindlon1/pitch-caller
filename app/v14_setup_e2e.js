@@ -89,6 +89,9 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
 
   console.log('4c. An at-bat solved before the upgrade (college, 9 innings, runner) starts over at 7 / no runner');
   const resolved = await page.evaluate(() => {
+    G().call = null; makeCall();
+    // from H4 the call at high school comes from the V1.4 engine (no V1.3 at-bat table): it reads 7 / no runner itself
+    if (G().call && G().call.v14) { const a = v14AppState(); return { level: a.level, inn: a.innings, er: false, call: true, v14: true }; }
     if (!G().pa || !G().pa.solve) { G().call = null; makeCall(); }
     const sit = G().pa && G().pa.solve && G().pa.solve.sit; if (!sit) return { none: true };
     sit.level = 'college_d3'; sit.sched_innings = 9; sit.extras_runner = true; G().call = null; makeCall();

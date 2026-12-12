@@ -865,6 +865,39 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .arow .a-miss { grid-column: 1 / -1; }
 .arow .a-miss > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .arow .a-miss select { max-width: 280px; }
+
+/* V1.4 app hookup H4: the live call at high school and travel ball */
+.chip-t { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--stroke-2); background: var(--well); font-size: 14px; font-weight: 600; color: var(--muted);
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-press) var(--e-press); touch-action: manipulation; }
+.chip-t:hover { border-color: var(--ink); color: var(--ink); }
+.chip-t:active { transform: scale(0.97); }
+.chip-t.on { color: var(--ink); border-color: var(--weigh-hi); background: rgb(var(--weigh-rgb) / 0.22); box-shadow: inset 0 0 0 1px var(--weigh-hi); }
+.v14-taps { display: flex; flex-wrap: wrap; gap: 8px; }
+.call-panel.v14 .hitter { flex-wrap: wrap; gap: 10px; }
+.v14-ctl { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+.v14-ctl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.v14-ctl-t { font-size: 13px; color: var(--muted); margin-right: 4px; }
+.v14-spot { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.v14-spot select { min-height: 44px; min-width: 220px; color: var(--ink); background-color: var(--well-2); }
+.info-btn { margin-left: auto; }
+.v14-info { margin-top: 14px; padding: 14px 16px; border-radius: var(--r-tile); background: var(--well); display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.v14-info p { margin: 0; }
+.v14-line { font-size: 16px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.v14-close { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.v14-close .t { font-size: 13px; color: var(--muted); margin: 0; }
+.v14-notes { margin: 0; padding-left: 18px; color: var(--muted); }
+.v14-err { margin-top: 14px; padding: 14px 16px; border-radius: var(--r-tile); background: var(--warn-bg); color: var(--alert); box-shadow: inset 0 0 0 1px rgb(var(--alert-rgb) / 0.4); }
+.v14-err b { display: block; font-size: 17px; margin-bottom: 4px; }
+.v14-err p { margin: 0; color: var(--ink); }
+.v14-manual .go { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .chip-t { transition: none; } .chip-t:active { transform: none; } }
+/* the info view, manual entry and coach controls fill the column beside the zone picture */
+.call > .v14-under { grid-column: 1 / 3; grid-row: 3; min-width: 0; }
+.call > .v14-under > :first-child { margin-top: 14px; }
+@media (max-width: 900px) { .call > .v14-under { grid-column: 1 / -1; grid-row: 5; } }
+.v14-manual .v14-spot select { min-width: 260px; max-width: 360px; }
+.v14-manual .go .btn.primary[disabled] { opacity: 0.5; }
+.v14-note { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 </style>
 
 <div class="stage" aria-hidden="true"><div class="glow" id="glow"></div></div>
@@ -11981,7 +12014,7 @@ function v14AppState() {
   const bat = S.setup.lineup[g.batter % Math.max(1, S.setup.lineup.length)];
   return PCV14Game.appState({ setup: S.setup, game: g, pitcher: pd, lineup: S.setup.lineup, hitterRecord: rec,
     history: { pitcher: DB.ready && pd.id ? v14Summary("pitcher", pd.id) : null, hitter: DB.ready && bat && bat.hitterId ? v14Summary("hitter", bat.hitterId) : null },
-    taps: g.v14taps || {}, gameLog: (g.log || []).map((e) => e && e.v14log).filter(Boolean),
+    taps: g.v14taps || {}, gameLog: (g.log || []).slice().reverse().map((e) => e && e.v14log).filter(Boolean),   // g.log is newest first; the engine wants game order
     shakenNow: shakenNow.map((x) => (Array.isArray(x) ? x[0] : x)) });
 }
 // v0.8 (spec 6.2): one table per plate appearance, solved with the inputs frozen when he steps in; re-solved only when
@@ -12020,6 +12053,7 @@ function makeCall() {
   // with 3 outs, which it rejects (seen as "impossible number of outs 3" in web/tests/offline_game_e2e.js, Nov 11).
   if (G().inningOver) return;
   if (v14Blockers().length) { G().call = null; return; }   // V1.4 (H3): the game screen shows what's missing instead
+  if (v14On()) { makeCallV14(); return; }   // V1.4 (H4): high school and travel ball
   const ars = arsenal();
   let s, tab, r, shakenPA;
   // Audit fix (Nov 27): an engine error used to escape here, skip save()/render() in recall() and leave the last call and
@@ -12055,6 +12089,70 @@ function makeCall() {
     catch (e) { c.intent = c.mechanism = c.intentLine = null; }
     save(); render();
   }, 0);
+}
+// ------------------------------------------------------------------ V1.4 calls (app hookup H4)
+// At high school and travel ball the call comes from the frozen V1.4 engine through the adapter (engine_v14_adapter.js).
+// The call keeps a V1.3 spot code (quad) beside the V1.4 aim, so the pitch log, the watch frame, the reports and the
+// learner read it as before; the V1.4 fields (source, aim, shake-offs, inning, seed, engine version, bundle hash) go
+// with every logged pitch (record()). Any engine error clears the call, says what happened, and opens manual entry.
+// the nearest V1.3 spot for a V1.4 aim (flagged: a one-direction zone spot has no V1.3 code, so it reads "middle")
+const V14_QUAD = { up_in: "up-in", up_away: "up-away", down_in: "down-in", down_away: "down-away", down: "down-middle", up: "middle", in: "middle", away: "middle" };
+const v14Quad = (intent, spot) => (intent && intent !== "strike" ? "chase" : V14_QUAD[spot] || "middle");
+// the coach's spot choices: any spot (the engine picks), the eight zone spots, the three chase spots
+const V14_SPOTS = [["", "Any spot"], ["up", "Up"], ["down", "Down"], ["in", "In"], ["away", "Away"], ["up_in", "Up and in"], ["up_away", "Up and away"],
+  ["down_in", "Down and in"], ["down_away", "Down and away"], ["chase_up", "Chase, above the zone"], ["chase_down", "Chase, just below the zone"], ["chase_away", "Chase, off the plate away"]];
+const V14_AIM = (code) => (code && code.startsWith("chase_") ? { intent: code, spot: null } : { intent: "strike", spot: code || null });
+const V14_TAPS = [["late_fastball", "Late on the fastball"], ["out_front_offspeed", "Out front on off-speed"], ["crowds_plate", "Crowds the plate"]];
+// per game: pitches off today (by pitcher); per plate appearance: pitch-around and the three taps; per pitch: the spot
+function v14State() {
+  const g = G(), key = `${g.batter}|${pKey()}`;
+  const st = (g.v14 = g.v14 || { off: {}, spot: null, pa: null });
+  if (!st.pa || st.pa.key !== key) st.pa = { key, pitchAround: false };
+  g.v14taps = g.v14taps && g.v14taps.key === key ? g.v14taps : { key, late_fastball: false, out_front_offspeed: false, crowds_plate: false };
+  return st;
+}
+let v14Pick = { pitch: null, aim: "" }, v14InfoOpen = false;
+function v14Fail(err) {
+  const g = G();
+  g.call = null; g.v14err = { code: err.code || "engine", title: err.title || "No call for this pitch", message: err.message || "Enter the pitch manually. The engine tries again on the next one." };
+  engineDown = engineKey(); pickMode = true; v14Pick = { pitch: null, aim: "" };
+}
+function makeCallV14() {
+  const g = G(), st = v14State(), A = v14();
+  if (!A) { v14Fail({ code: "engine", title: "The new calls didn't load", message: "The engine couldn't start on this iPad. Enter each pitch manually, and reload the app when you can." }); return; }
+  const controls = { pitch_around: st.pa.pitchAround === true, off_today: (st.off[pKey()] || []).slice(), spot: st.spot || null };
+  let r;
+  try { r = A.call(v14AppState(), controls); }
+  catch (e) { console.error("PitchIQ V1.4: no call", e); r = { ok: false, error: { code: "engine" } }; }
+  if (!r || !r.ok) { v14Fail((r && r.error) || {}); return; }
+  if (g.v14err) pickMode = false;   // the engine is back: close the manual entry the error opened
+  engineDown = null; g.v14err = null; v14InfoOpen = false;
+  const d = r.display, mine = d.info.close.find((x) => x.pitch === d.pitch && x.intent === d.intent);
+  g.call = { id: nextCallId(), pitch: d.pitch, quad: v14Quad(d.intent, d.spot), prob: mine ? mine.share : null, coach: false, v08: false,
+    // Build 1's full mix, as the close calls the draw picked from
+    mix: d.info.close.map((x) => [x.pitch, v14Quad(x.intent, null), x.share]),
+    dist: d.info.close.slice(0, 5).map((x) => ({ pitch: x.pitch, quad: v14Quad(x.intent, null), prob: x.share })),   // the zone picture's other close calls
+    v14: { source: "engine", seed: r.seed, intent: d.intent, spot: d.spot, words: d.words, best: d.best_strike, info: d.info, controls } };
+}
+// a pitch the coach enters himself (manual entry): his pitch and aim, no engine
+function useManualV14() {
+  const g = G(), name = v14Pick.pitch;
+  if (!name || !arsenal().some((x) => x.name === name)) { toast("Pick the pitch first"); return; }
+  const aim = V14_AIM(v14Pick.aim);
+  g.call = { id: nextCallId(), pitch: name, quad: v14Quad(aim.intent, aim.spot), prob: null, coach: true, v08: false, verdict: "Your pitch", dist: [],
+    v14: { source: "manual", seed: null, intent: aim.intent, spot: aim.spot, aim, words: PCV14.callWords(aim.intent, aim.spot) } };
+  pickMode = false; save(); render();
+}
+// the V1.4 game-log entry for the pitch being recorded (before the count changes). Never stops a pitch being recorded.
+function v14LogFor(call, thrown, result, shakenBefore, appBefore) {
+  if (!call.v14 || !appBefore) return null;
+  const R = { ball: "ball", cstrike: "called", whiff: "whiff", foul: "foul", play: "inplay", hbp: "hbp" }[result];
+  try {
+    const le = v14().logEntry(appBefore, { source: call.v14.source, pitch: thrown.name, kind: thrown.kind, result: R,
+      aim: call.v14.source === "manual" ? call.v14.aim : { intent: call.v14.intent, spot: call.v14.spot },
+      shaken_off: shakenBefore.map((x) => (Array.isArray(x) ? x[0] : x)), seed: call.v14.seed });
+    return { le, fields: PCV14Data.eventFields(le) };
+  } catch (e) { console.warn("V1.4 log entry", e); return null; }
 }
 function recall() {
   watchSync();   // the call on screen is about to change (a recorded pitch, a shake-off): the watches clear now, not after the engine
@@ -12097,6 +12195,8 @@ function record(res) {
   if (pendingGlove && !res.glove) res.glove = pendingGlove;   // v1.2: where the catcher set up (optional)
   pendingLoc = null; pendingGlove = null;
   const g = G(), call = g.call, ars = arsenal();
+  // V1.4 (H4): the game as it stood for this pitch, for its game-log entry (taken before the count moves)
+  const v14app = call.v14 ? (() => { try { return v14AppState(); } catch (e) { console.warn("V1.4 state", e); return null; } })() : null;
   const called = ars.find((x) => x.name === call.pitch);
   // a cross-up: the catcher called one pitch and he threw another. Everything tonight (confidence, "is it landing",
   // hitter memory) follows the pitch actually thrown; the log keeps both.
@@ -12126,6 +12226,9 @@ function record(res) {
     evBase.styledMix = evBase.mix.map((m) => m.slice());
   }
   evBase.styleApplied = "none"; evBase.strength = null;
+  // V1.4 (H4): source, aim, shake-offs, inning, seed, engine version, bundle hash (PCV14Data.eventFields)
+  const v14rec = v14LogFor(call, p, res.result, shakenBefore, v14app);
+  if (v14rec) Object.assign(evBase, v14rec.fields);
   {   // spec 8.3: what the expectations were built from, so a replay can recompute every one of them
     const s0 = Object.assign({}, sitNow, { look: g.pa ? g.pa.look : null, ump_u: umpSeed() });
     evBase.v08 = { look: g.pa ? g.pa.look : null, sigma: call.sigma || null, why: call.why || null, intent: call.intent || null, mechanism: call.mechanism || null, walk: !!call.walk,
@@ -12226,7 +12329,7 @@ function record(res) {
   if (evId) g.evIds = (g.evIds || []).concat(evId);
   g.log.unshift({ n: g.pitchNo, count: countTxt, pitch: call.pitch, kind: called.kind, quad: call.quad, coach: !!call.coach, recall: choice === "recall", glyph, text,
     slot: slotIdx(), inning: g.inning, end: !!paEnd, p: g.pitcher, pid: pd0.id, res: res.result, out: res.out, contact: res.contact, read: res.read, loc: res.loc, locCell: res.locCell || undefined,
-    thrown: crossed ? crossed.name : undefined, wp: res.wp, evId, on: !!(evBase.sit.bases && evBase.sit.bases.some(Boolean)) });
+    thrown: crossed ? crossed.name : undefined, wp: res.wp, evId, on: !!(evBase.sit.bases && evBase.sit.bases.some(Boolean)), v14log: v14rec ? v14rec.le : undefined });
   g.last = [p.name, call.quad, res.result === "whiff" ? "whiff" : res.result];
   if (res.result === "foul" && res.read === "back" && S.setup.inputs >= 3) g.last.push("back");   // v1.0 Step 7: he was on it (squared-up rule)
 
@@ -12247,6 +12350,7 @@ function record(res) {
     else nextBatter();
   }
   pending = null; pickMode = false;
+  if (call.v14 && g.v14) g.v14.spot = null;   // V1.4: the coach's spot is for one pitch
   if (g.inningOver) { save(); render(); return; }
   recall();
 }
@@ -12701,7 +12805,96 @@ function fixRow() {
 // a Correct edit is a play (D0): logged once a game is under way, so the game state can be rebuilt from its events
 function corrected(field, from, to) { if (G().dbId) logPlay("correct", { field, from, to }); }
 
+// V1.4 (H4): the call panel at high school and travel ball. One big call (sign, pitch, aim); everything else is a tap
+// away: "Why this call" opens the reason line, the runner-up, the walk option, the close calls, the setup and the notes
+// (Drew, Dec 11, decision 3). Speed, strikes and confidence never show here as live readings.
+function v14Toggle(label, on, click, extra) {
+  return h("button", Object.assign({ class: `chip-t${on ? " on" : ""}`, "aria-pressed": String(!!on), on: { click } }, extra || {}), label);
+}
+function v14Controls(st) {
+  const g = G(), pk = pKey(), off = st.off[pk] || [], act = arsenal();
+  const redo = () => { g.call = null; engineDown = null; save(); recall(); };
+  return h("div", { class: "v14-ctl", role: "group", "aria-label": "Your choices for this pitch" },
+    h("div", { class: "v14-ctl-row" },
+      v14Toggle("Pitch around him", st.pa.pitchAround, () => { st.pa.pitchAround = !st.pa.pitchAround; redo(); }, { title: "Nothing good to hit; a walk is fine" }),
+      h("label", { class: "v14-spot" }, h("span", {}, "Spot"),
+        h("select", { "aria-label": "Your spot for this pitch (the engine picks the pitch)", on: { change: (e) => { st.spot = e.target.value || null; redo(); } } },
+          V14_SPOTS.map(([v, t]) => h("option", { value: v, selected: (st.spot || "") === v ? true : null }, t))))),
+    h("div", { class: "v14-ctl-row" }, h("span", { class: "v14-ctl-t" }, "Off today"),
+      act.map((p) => v14Toggle(p.name, off.includes(p.name), () => {
+        const now = off.includes(p.name) ? off.filter((x) => x !== p.name) : off.concat(p.name);
+        if (now.length >= act.length) { toast("Leave him at least one pitch"); return; }
+        st.off[pk] = now; redo();
+      }, { "aria-label": `${p.name} off today` }))));
+}
+function v14Taps() {
+  const g = G(); v14State();
+  return h("div", { class: "v14-taps", role: "group", "aria-label": "What you see from this hitter" },
+    V14_TAPS.map(([k, t]) => v14Toggle(t, g.v14taps[k], () => { g.v14taps[k] = !g.v14taps[k]; g.call = null; engineDown = null; save(); recall(); })));
+}
+function v14ManualBox() {
+  const act = arsenal();
+  return h("div", { class: "pick v14-manual", role: "group", "aria-label": "Enter the pitch" },
+    h("p", { class: "t" }, "Enter the pitch"),
+    h("div", { class: "seg", role: "group", "aria-label": "Pitch" }, act.map((p) => h("button", { "aria-pressed": String(v14Pick.pitch === p.name),
+      on: { click: () => { v14Pick.pitch = p.name; render(); } } }, p.name))),
+    h("label", { class: "v14-spot" }, h("span", {}, "Aim"),
+      h("select", { "aria-label": "Where he's aiming it", on: { change: (e) => { v14Pick.aim = e.target.value; } } },
+        V14_SPOTS.map(([v, t]) => h("option", { value: v, selected: v14Pick.aim === v ? true : null }, v ? t : "Strike, anywhere")))),
+    h("div", { class: "go" }, h("button", { class: "btn primary", disabled: v14Pick.pitch ? null : true, on: { click: useManualV14 } }, "Use this pitch"),
+      G().call || !G().v14err ? h("button", { class: "btn", on: { click: () => { pickMode = false; render(); } } }, "Cancel") : null));
+}
+function v14Info(c) {
+  const I = c.v14.info;
+  if (!I) return null;
+  const k = (p) => kindOf(p);
+  return h("div", { class: "v14-info", id: "v14-info" },
+    h("p", { class: "v14-line" }, I.line),
+    I.runner_up ? h("p", {}, h("span", { class: "muted" }, "Runner-up: "), `${I.runner_up.pitch}, ${I.runner_up.words.toLowerCase()}`) : null,
+    I.walk ? h("p", { class: "walk-note" }, I.walk) : null,
+    I.close && I.close.length > 1 ? h("div", { class: "v14-close", role: "list", "aria-label": "The close calls it picked from" },
+      h("p", { class: "t" }, "Close calls"),
+      I.close.map((x) => h("div", { class: `opt k-${k(x.pitch)}${x.pitch === c.pitch && x.intent === c.v14.intent ? " is-call" : ""}`, role: "listitem" },
+        chip(k(x.pitch), signFor(k(x.pitch), x.pitch)), h("span", {}, `${x.pitch}, ${x.words.toLowerCase()}`),
+        h("span", { class: "track" }, h("i", { style: { width: `${Math.max(4, x.share * 100)}%` } })), h("span", { class: "p" }, pct(x.share))))) : null,
+    I.setup ? h("p", {}, h("span", { class: "muted" }, "Setup: "), I.setup) : null,
+    I.notes && I.notes.length ? h("ul", { class: "v14-notes" }, I.notes.map((n) => h("li", {}, n))) : null);
+}
+function callPanelV14() {
+  const g = G(), c = g.call, b = batterDef(), i = slotIdx(), st = v14State();
+  const trip = g.log.filter((l) => l.slot === i && l.end).length + 1;
+  const handTxt = { R: "bats right", L: "bats left", S: "switch hitter" }[b.hand] || "";
+  const hitter = h("div", { class: "hitter" },
+    h("div", {}, h("b", {}, b.name || `${ord(i + 1)} hitter`), h("span", {}, `  ${handTxt}, ${ord(trip)} time up`)), v14Taps());
+  const panel = (...kids) => h("section", { class: "panel glass span-8 call-panel v14", "aria-label": "The call" }, hitter, ...kids);
+  if (!c && g.v14err && engineDown === engineKey())   // an engine error, or a chase spot the rules don't allow: say so, enter it by hand
+    return panel(h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message)), v14ManualBox(), v14Controls(st));
+  if (!c) return panel(h("p", { class: "why" }, "Working out the call…"));
+  const kind = kindOf(c.pitch), mine = c.v14 && c.v14.source === "manual";
+  const ck = `${g.pitchNo}|${g.balls}${g.strikes}|${c.pitch}|${c.quad}|${!!c.coach}`, fresh = ck !== lastZoneKey; lastZoneKey = ck;
+  const words = c.v14 ? c.v14.words : SPOT[c.quad];
+  const acts = h("div", { class: "call-acts" },
+    watchAcceptButton(), watchPill(),
+    mine ? null : h("button", { class: "btn", on: { click: shakeOff }, title: "Shake-off (K)" }, "He shook it off"),
+    h("button", { class: "btn", "aria-expanded": String(pickMode), on: { click: () => { pickMode = !pickMode; v14Pick = { pitch: null, aim: "" }; render(); } } }, pickMode ? "Cancel" : "Enter my own pitch"),
+    mine ? h("button", { class: "btn text", on: { click: () => { g.call = null; recall(); } } }, "Go back to the engine's call") : null,
+    !mine && c.v14 && c.v14.info ? h("button", { class: "btn text info-btn", "aria-expanded": String(v14InfoOpen), "aria-controls": "v14-info", on: { click: () => { v14InfoOpen = !v14InfoOpen; render(); } } },
+      v14InfoOpen ? "Hide why" : "Why this call") : null);
+  const call = h("div", { class: "call" },
+    h("div", { class: "call-main" },
+      h("div", { class: "sign", "aria-label": `Sign ${signFor(kind, c.pitch)}` }, signFor(kind, c.pitch)),
+      h("div", { style: { minWidth: 0 } },
+        h("p", { class: "pitch", "aria-live": "polite" }, c.pitch, mine ? h("span", { class: "coachmark" }, "Your pitch") : null),
+        h("p", { class: "spot" }, words),
+        c.v14 && c.v14.controls && c.v14.controls.spot ? h("p", { class: "v14-note" }, `Your spot: ${(V14_SPOTS.find(([v]) => v === c.v14.controls.spot) || [, ""])[1].toLowerCase()}. The engine picked the pitch.`) : null,
+        c.v14 && c.v14.controls && c.v14.controls.pitch_around ? h("p", { class: "v14-note" }, "Pitching around him: a walk is fine.") : null)),
+    h("div", { class: `zone${fresh ? " fresh" : ""}`, html: zoneSVG(c) }),
+    acts,
+    h("div", { class: "v14-under" }, v14InfoOpen && !mine ? v14Info(c) : null, pickMode ? v14ManualBox() : null, v14Controls(st)));
+  return h("section", { class: `panel glass span-8 call-panel v14${fresh ? " landed" : ""}`, "aria-label": "The call" }, hitter, call);
+}
 function callPanel() {
+  if (v14On()) return callPanelV14();   // V1.4 (H4)
   const g = G(), c = g.call, b = batterDef(), i = slotIdx();
   const trip = g.log.filter((l) => l.slot === i && l.end).length + 1;
   const handTxt = { R: "bats right", L: "bats left", S: "switch hitter" }[b.hand];
@@ -12916,7 +13109,7 @@ function entryPanel() {
   }
   return h("section", { class: "panel glass", "aria-label": "Log the pitch" },
     h("div", { class: "panel-head" }, h("h2", {}, "What happened"), h("span", { class: "meta" }, `Pitch ${G().pitchNo + 1}`)),
-    S.setup.logGlove ? glovePicker() : null, S.setup.logLoc ? locPicker() : null, keys, detail, atBatList());
+    S.setup.logGlove ? glovePicker() : null, S.setup.logLoc || v14On() ? locPicker() : null, keys, detail, atBatList());   // V1.4: the where-it-went tap is always there
 }
 
 // where the catcher caught it: the middle of the zone, its edges, just off, or way off (the engine's four landing zones)

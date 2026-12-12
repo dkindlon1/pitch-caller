@@ -19,11 +19,15 @@ const path = require("path");
   console.log("at-bat rows:", await page.locator(".ab li").count(), "| log rows:", await page.locator("tbody tr").count(), "| count:", await page.locator(".cell .v").first().innerText());
   await page.screenshot({ path: path.join(__dirname, "v3_1180.png") });
   await page.screenshot({ path: path.join(__dirname, "v3_1180_full.png"), fullPage: true });
-  await page.getByRole("button", { name: "Call my own" }).click();
-  await page.locator(".pick .seg").first().locator("button").nth(1).click();
-  await page.locator(".pick .seg").nth(1).locator("button", { hasText: "Chase it" }).click();
-  await page.getByRole("button", { name: "Grade and use my call" }).click(); await page.waitForTimeout(150);
-  console.log("coach call:", await call(), "|", await page.locator(".why").innerText());
+  // V1.4 app hookup H4: the shipped app calls high school games with V1.4: the reason sits behind "Why this call", and
+  // the coach's own pitch is entered with "Enter my own pitch" (pitch and aim)
+  await page.getByRole("button", { name: "Why this call" }).click(); await page.waitForTimeout(100);
+  console.log("why this call:", await page.locator(".v14-line").innerText());
+  await page.getByRole("button", { name: "Enter my own pitch" }).click();
+  await page.locator(".v14-manual .seg button").nth(1).click();
+  await page.locator(".v14-manual select").selectOption("chase_up");
+  await page.getByRole("button", { name: "Use this pitch" }).click(); await page.waitForTimeout(150);
+  console.log("coach call:", await call());
   await page.getByRole("button", { name: "Correct" }).click(); await page.waitForTimeout(100);
   await page.locator(".toggles button", { hasText: "3rd" }).click(); await page.waitForTimeout(250);
   console.log("runners text:", await page.locator(".cell").nth(2).innerText());

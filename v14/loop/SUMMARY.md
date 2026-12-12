@@ -47,6 +47,18 @@ H3 (setup and roster)
 - A test-only switch (window.PC_V13_LEVELS, set before the page loads) gives back the V1.3 app exactly (every level, the college sample, no V1.4 checks). The 25 existing V1.3 browser tests in scripts/test-app.sh run with it through app/v13_test_mode.js, and so do the database / portal tests that drive V1.3 college games (app_sync_e2e, offline_game_e2e, season_seed, reports_e2e). The 19 web tests that open the app (gameplan_e2e and portal_e2e among them) require app/v13_test_mode.js on their first line. smoke.js and the new v14_setup_e2e test the shipped app. The app never sets it.
 - Arsenal card layout: the Misses fields get their own row (before, a card without the main-fastball mark squeezed them into a 44-pixel column).
 - A purge from the server alone now reloads the roster (from H2 review 6).
+H4 (live call screen)
+- At high school and travel the call comes from V1.4 only (no V1.3 at-bat table). The call keeps a V1.3 spot code beside its V1.4 aim, so the pitch log, the watch, the reports and the learner read it as before: chase spots read "chase"; up and in, up and away, down and in, down and away map one to one; "down" reads "down-middle"; "up", "in", "away" and no spot read "middle" (V1.3 has no code for them).
+- The zone picture's faint circles are the close calls (up to five), placed by that mapping.
+- The coach's spot lasts one pitch. Pitch around and the three taps last the at-bat (they reset on a new batter or pitcher). Off today lasts the game, per pitcher, and can't turn off every pitch.
+- Any change to a control (pitch around, spot, off today, a tap) asks for a new call at once, with a new seed.
+- Engine errors and the chase-spot rule both clear the call, show the adapter's title and message, and open manual entry (pitch plus an aim, "Strike, anywhere" by default). The engine tries again on the next pitch, and manual entry closes when it does.
+- "Enter my own pitch" opens the same manual box when the engine is fine; "Go back to the engine's call" undoes it. A manual pitch is logged with source manual, his aim, no seed.
+- The where-it-went tap is always shown at high school and travel (still optional to fill in).
+- The info button reads "Why this call" / "Hide why". The pitch-around and coach-spot notes sit under the call words.
+- Accept to the watch is the existing flow, unchanged (the call carries its id, sign and V1.3 spot code).
+- Not changed: the result keys, Correct, undo, the at-bat list and the rest of the Game screen.
+- The frontend-design skill isn't installed on this machine; the other three skills were used. The impeccable detector flagged only an older arsenal-card side border (not part of H4).
 
 ## Drew's rulings, Dec 11, step B
 

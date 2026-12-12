@@ -738,3 +738,36 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .arow .a-miss { grid-column: 1 / -1; }
 .arow .a-miss > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .arow .a-miss select { max-width: 280px; }
+
+/* V1.4 app hookup H4: the live call at high school and travel ball */
+.chip-t { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--stroke-2); background: var(--well); font-size: 14px; font-weight: 600; color: var(--muted);
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-press) var(--e-press); touch-action: manipulation; }
+.chip-t:hover { border-color: var(--ink); color: var(--ink); }
+.chip-t:active { transform: scale(0.97); }
+.chip-t.on { color: var(--ink); border-color: var(--weigh-hi); background: rgb(var(--weigh-rgb) / 0.22); box-shadow: inset 0 0 0 1px var(--weigh-hi); }
+.v14-taps { display: flex; flex-wrap: wrap; gap: 8px; }
+.call-panel.v14 .hitter { flex-wrap: wrap; gap: 10px; }
+.v14-ctl { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+.v14-ctl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.v14-ctl-t { font-size: 13px; color: var(--muted); margin-right: 4px; }
+.v14-spot { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.v14-spot select { min-height: 44px; min-width: 220px; color: var(--ink); background-color: var(--well-2); }
+.info-btn { margin-left: auto; }
+.v14-info { margin-top: 14px; padding: 14px 16px; border-radius: var(--r-tile); background: var(--well); display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.v14-info p { margin: 0; }
+.v14-line { font-size: 16px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.v14-close { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.v14-close .t { font-size: 13px; color: var(--muted); margin: 0; }
+.v14-notes { margin: 0; padding-left: 18px; color: var(--muted); }
+.v14-err { margin-top: 14px; padding: 14px 16px; border-radius: var(--r-tile); background: var(--warn-bg); color: var(--alert); box-shadow: inset 0 0 0 1px rgb(var(--alert-rgb) / 0.4); }
+.v14-err b { display: block; font-size: 17px; margin-bottom: 4px; }
+.v14-err p { margin: 0; color: var(--ink); }
+.v14-manual .go { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .chip-t { transition: none; } .chip-t:active { transform: none; } }
+/* the info view, manual entry and coach controls fill the column beside the zone picture */
+.call > .v14-under { grid-column: 1 / 3; grid-row: 3; min-width: 0; }
+.call > .v14-under > :first-child { margin-top: 14px; }
+@media (max-width: 900px) { .call > .v14-under { grid-column: 1 / -1; grid-row: 5; } }
+.v14-manual .v14-spot select { min-width: 260px; max-width: 360px; }
+.v14-manual .go .btn.primary[disabled] { opacity: 0.5; }
+.v14-note { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
