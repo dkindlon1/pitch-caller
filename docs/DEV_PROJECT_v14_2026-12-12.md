@@ -146,6 +146,19 @@ ALL 9 HP2 CHECKS PASSED
 
 The same migration is on the local Supabase (with its history row). Production: only on Drew's go at release.
 
+## H6: a full game synced to dev (round 2b, Dec 12, 2026)
+
+web/tests/v14_game_e2e.js ran against pitch-caller with a throwaway coach (h6-e2e-coach@example.test) and a team
+"H6 Test Eagles" (org "H6 Test High Baseball"), made by SQL through the Supabase connector. The site ran locally with
+dev's URL and publishable key only. All 41 checks passed. Then, by SQL on dev:
+
+| game | live pitches | marked deleted | coach's own | engine | bundle |
+|---|---|---|---|---|---|
+| game 1 (7 innings) | 67 | 1 (the undone pitch) | 2 | 66 (one of them undone) | 09a3ab6a… |
+| game 2 (2 innings) | 19 | 0 | 0 | 19 | 09a3ab6a… |
+
+The throwaway account, org and team are removed once H6 is done.
+
 ## Check 1: the schema matches a local build of the same migrations
 
 (Run in job DEV, before v09_intent was on dev; local_schema.js then left v09_intent out. Since DBFIX it builds all 22

@@ -1196,3 +1196,12 @@ All in `v14/loop/OPEN_MINORS.md`: job 10e 9 items, job 10d 5, job 10c part 2 6, 
 - Everything is pushed to origin feat/v14-partner. Nothing touched main, tags, production, Supabase or app/engine.js.
 - This summary was drafted by a fresh subagent from the loop files and saved by the loop manager (its tool refused
   to write the file); the loop manager changed only the G line and added the "fewer setup finishes" clause to C2.
+
+### H6 (end to end, 7-inning HS game): decided by the loop
+
+- (Flagged) The game is web/tests/v14_game_e2e.js: the installed game app (built from app/dist) and the built site against a real Supabase. Local by default (it resets the local database); with PC_E2E_DEV=1 and a coach account it runs against the dev project. It is not in scripts/test-*.sh: like the other web/tests e2e files it needs the local Supabase stack.
+- (Flagged) The staff and the other team's lineup are set up with the page's own functions; the strike grades are confirmed with the real Confirm buttons on Roster; the game itself is played with the keys and buttons a coach uses.
+- (Flagged) Outcome tracking needs an earlier outing to compare with, so the test plays a short second game, and dates game 1 yesterday by changing the page's "today" for its first pitch only. Found on the way (not changed): two games on the same day (a doubleheader) are ordered by their random ids, so outcome tracking may take the second game as the earlier one. For Drew.
+- (Flagged) The report checks: each outing report's line (pitches, strikes, strikeouts, walks, hits, innings) against the test's own count of what happened on the field, not against the log; outcome tracking (both outing reports, game 2's, and the season recap) against the shared outcome code (app/peak.js, identical to web/lib/peak.js) run in the test on the server's raw events. A deliberate break (the portal skipping the coach's own pitches) made two checks fail.
+- (Flagged) The dev run used a throwaway coach (h6-e2e-coach@example.test, a random password kept out of the repo) and a team "H6 Test Eagles" in an org "H6 Test High Baseball", made by SQL on pitch-caller only. They are removed once H6 is done, so dev is left as found.
+- (Flagged) The iPad checklist is docs/IPAD_CHECKLIST_v14_2026-12-12.md. The watch is left off it: Safari has no Web Bluetooth (the watch plan says the same).

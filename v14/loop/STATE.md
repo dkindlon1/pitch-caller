@@ -114,5 +114,5 @@ Branch feat/v14-app. Plans: docs/PLAN_v14_app_hookup_round2_2026-12-12.md, docs/
 | 4 | DBFIX | Repair dev's migration history; v09_intent on dev | DONE | dev history repaired, v09_intent applied; pending.js (db push rules): up to date, and the real CLI agreed on a local copy (review 4); 4 reviews (3 and 4 CLEAN in a row); full checks green | 3baa65e4, 08372460 |
 | 5 | HP2 | Database rule: a player can't confirm his own strike grade | DONE | migration on local and dev (dev history 23 = repo); 4 reviews (1 and 2 Important, fixed: a type change and a copied id carried a confirmation over; 3 and 4 CLEAN in a row); v14_confirm_test 28 checks; hp2_replay 9 checks passed on dev; full checks green on c76c0fb4 | f66a23e7, 61f1d106, c76c0fb4 |
 | 6 | H5 | Watch: pitch name and spot in words; the button replays | IN REVIEW | pitch type and the V1.4 spot in words after Accept; the watch's button shows the last call again; watch_test, watch_sec_test, watch app test, watch_e2e, watch14_e2e (19), fold_e2e, watch_optin_e2e, v14_live_e2e pass | - |
-| 7 | H6 | End to end, 7-inning HS game | NOT STARTED | - | - |
+| 7 | H6 | End to end, 7-inning HS game | IN REVIEW | web/tests/v14_game_e2e.js: 41 checks pass locally and against the dev project (67 + 19 pitches synced; dev rows checked by SQL); iPad checklist written | - |
 | 8 | H7 | Release prep | NOT STARTED | - | - |
