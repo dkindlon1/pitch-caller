@@ -16,6 +16,15 @@ Drew's answers, Dec 12, 2026:
 Change to a loop choice: "Go back to the engine's call" reuses the same seed and shows the same call, unless the game state changed since. It doesn't draw a new call.
 All other "Decided by the loop" items from round 1 are accepted.
 
+## Drew's app answers, round 2
+
+Drew's answers, Dec 12, 2026 (after the shutdown; plan: docs/PLAN_v14_app_hookup_round2b_2026-12-12.md):
+1. Go: repair the dev project's migration history (pitch-caller only, never pitchiq-prod), using the steps in docs/DEV_PROJECT_v14_2026-12-12.md, so `supabase db push` works on dev. Paste the before and after `supabase migration list`.
+2. Go: apply v09_intent to the dev project. At release it goes to production too, but only on Drew's go then.
+3. Close the HP gap with a database rule: a player's change to his own strike grade can never be saved as confirmed; only a coach (or owner) on that team can confirm it. Dev project and local only.
+R1a and DEV are accepted. Their "Decided by the loop" items are accepted.
+Jobs, in order: HP (finish: check the build at d04d934, reviews until two clean in a row), DBFIX (answers 1 and 2), HP2 (answer 3), H5, H6, H7.
+
 ## Decided by the loop (app hookup round 2) - flagged
 
 Flagged: each of these was the loop's choice where Drew's answers and the plan didn't say. Drew can change any of them.

@@ -101,3 +101,18 @@ v14-engine-frozen-2 only if every condition holds. v14-engine-frozen stays on 04
 | 3 | CH0b | Job 10r: coach pitch-around / chase spot exempt from the early-chase rule (ruling 3) | DONE | clean reviews 1 and 2 on a96b44bc | c155991b, 48329fdd, 3056f084, 1b5310e7, 004d7462, 216944a0, report a96b44bc |
 
 Round 7 step B ended 2026-12-11: TODAY, SCALE, CH0b DONE; every re-freeze condition holds; engine FROZEN again: tag v14-engine-frozen-2 on the step B end commit. v14-engine-frozen untouched. App hookup not started.
+
+# App hookup, round 2 (started 2026-12-12; round 2b after Drew's computer shut down, on his answers of Dec 12)
+
+Branch feat/v14-app. Plans: docs/PLAN_v14_app_hookup_round2_2026-12-12.md, docs/PLAN_v14_app_hookup_round2b_2026-12-12.md.
+
+| Order | Job | What | Status | Step | Commits |
+|---|---|---|---|---|---|
+| 1 | R1a | Undo brings everything back; back to the engine reuses the seed | DONE, accepted by Drew | clean reviews 1 and 2 | 959ea685, bbd71a5d |
+| 2 | DEV | Round-1 database change on the dev project; checks there | DONE, accepted by Drew | clean reviews 5 and 6 on 35a4322e (full check run cut off by the shutdown) | 994924fa, b8c7bc1c, 35a4322e, 0dce2943 |
+| 3 | HP | Strike and Confidence 1-10 in the portal | REVIEW | built at d04d9347; reviews cut off by the shutdown | d04d9347 |
+| 4 | DBFIX | Repair dev's migration history; v09_intent on dev | NOT STARTED | - | - |
+| 5 | HP2 | Database rule: a player can't confirm his own strike grade | NOT STARTED | - | - |
+| 6 | H5 | Watch: pitch name and spot in words; the button replays | NOT STARTED | - | - |
+| 7 | H6 | End to end, 7-inning HS game | NOT STARTED | - | - |
+| 8 | H7 | Release prep | NOT STARTED | - | - |
