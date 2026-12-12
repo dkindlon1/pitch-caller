@@ -12765,8 +12765,8 @@ function titleRow(st) {
   const nextName = S.setup.staff.length > 1 ? S.setup.staff[(g.pitcher + 1) % S.setup.staff.length].name : null;
   return h("div", { class: "head" },
     h("div", {}, h("h1", {}, `${ord(g.inning)} inning, ${outs}`),
-      h("p", { class: "sub" }, st.status === "ok" ? null : h("span", { class: "dot", style: { background: st.status === "change" ? "var(--neg)" : "var(--warn)" } }), sub)),
-    nextName ? h("button", { class: st.status === "change" ? "btn warn pill" : "btn pill", on: { click: changePitcher } }, `Bring in ${nextName}`) : null);
+      h("p", { class: "sub" }, st.status === "ok" || v14On() ? null : h("span", { class: "dot", style: { background: st.status === "change" ? "var(--neg)" : "var(--warn)" } }), sub)),
+    nextName ? h("button", { class: st.status === "change" && !v14On() ? "btn warn pill" : "btn pill", on: { click: changePitcher } }, `Bring in ${nextName}`) : null);
 }
 
 function strip() {

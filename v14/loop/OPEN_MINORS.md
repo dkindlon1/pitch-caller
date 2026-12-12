@@ -299,3 +299,10 @@
 ## App hookup H4, review 6 on be96026e (NOT CLEAN: a pinch hitter in the same lineup turn kept the last hitter's taps, pitch-around and shake-offs; fixed, with K on the inning-over screen); minors
 1. Taking the pitcher on the mound off today's staff in Setup moves the game to the first pitcher without bumping the turn counter (contrived: an old shake-off could come back only at the same pitch, batter and inning).
 2. Changing a control (off today, a tap, the spot) while his own pitch is on screen replaces it with a new engine call.
+
+## App hookup H4, review 5 on be96026e (CLEAN); minors
+1. Fixed: at high school the title row no longer turns red (dot and warning-style "Bring in") from the V1.3 status. Still open: the V1.3 confidence keeps updating on every shake-off and pitch at high school (nothing on the live screen reads it now).
+2. The zone picture and its screen-reader label use the V1.3 spot code: a V1.4 "Up", "In" or "Away" call lights the middle box and the label reads "get it over"; a fastball chase off the plate away is drawn above the zone.
+3. Undo doesn't reset the manual box's picks or the "Why" view (cosmetic).
+4. Test 4c at high school now only checks the 7 innings the V1.4 call reads (the old at-bat table isn't used there any more).
+5. The "Why" view closes on every new call, including one redrawn by a control or tap change.

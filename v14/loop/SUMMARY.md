@@ -53,7 +53,7 @@ H4 (live call screen)
 - The coach's spot lasts one pitch. Pitch around and the three taps last the at-bat (they reset on a new batter or pitcher). Off today lasts the game, per pitcher, and can't turn off every pitch.
 - Any change to a control (pitch around, spot, off today, a tap) asks for a new call at once, with a new seed.
 - Engine errors and the chase-spot rule both clear the call, show the adapter's title and message, and open manual entry (pitch plus an aim, "Strike, anywhere" by default). The engine tries again on the next pitch, and manual entry closes when it does.
-- "Enter my own pitch" opens the same manual box when the engine is fine; "Go back to the engine's call" undoes it. A manual pitch is logged with source manual, his aim, no seed.
+- "Enter my own pitch" opens the same manual box when the engine is fine; "Go back to the engine's call" asks the engine again (a new draw, so it can be a different pitch). A manual pitch is logged with source manual, his aim, no seed.
 - The where-it-went tap is always shown at high school and travel (still optional to fill in).
 - The info button reads "Why this call" / "Hide why". The pitch-around and coach-spot notes sit under the call words.
 - Accept to the watch is the existing flow, unchanged (the call carries its id, sign and V1.3 spot code).
