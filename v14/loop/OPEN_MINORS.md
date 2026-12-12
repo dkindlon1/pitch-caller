@@ -443,3 +443,12 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 6. (Fixed) "No signed-in person (a minor's record stripped)": stripping a minor's record is set off by a signed-in coach or parent; harmless (that record has no pitches). Wording now names only server jobs such as a purge. "A direct write" is moot for real users (no table write grant); the test does it as the superuser.
 7. A coach's confirmation landing between a player's portal read and his save (milliseconds, inside one request) is overwritten with unconfirmed; the portal's stamps (HP review 2) cover a page opened earlier. Older than HP2.
 8. (Noted after review 1) A pitch stored with no type (old data, kind only) gets one from a player's portal save, so the type rule unconfirms it; the portal already did the same (HP review 10, item 4). Coaches' saves are never affected.
+
+## App hookup round 2b, HP2 review 2 on 61f1d106 (1 Important, fixed; minors)
+
+1. (Important, fixed) A player could add a copy of a confirmed pitch with the same id (or, with no id, the same name), or rewrite another pitch onto that id, and the copy stayed confirmed. A confirmation now stays only when its id (or name) appears once in what he sends; tests added (SQL test and the dev replay). Rewriting his other pitch onto the confirmed one's id while dropping the original, with the same type and strike grade, is the same as renaming that pitch (kept, like any rename).
+2. Shape, velo and name aren't tied to the confirmation: with two confirmed pitches of the same kind and type, he could swap their names and shapes under the ids. Recorded (the rename rule above).
+3. A put-back confirms the restored number even if the player changed the pitch's type in the same save (the put-back shows only the number). Close to review 1 item 2; recorded.
+4. (Fixed) A kind or type stored blank and sent left out counted as a change (it failed safe); now the same.
+5. A huge pitches list (tens of thousands) makes the check slow, up to the statement timeout; nothing wrong is saved. Recorded.
+6. (Noted) A pitcher whose pitches already share an id (the iPad can make such pitches) loses those pitches' confirmations on a player's save; those rows are locked on his portal page already, and coaches' saves are never affected.

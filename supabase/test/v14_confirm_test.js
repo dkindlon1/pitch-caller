@@ -86,6 +86,22 @@ const dbUrl = (n) => { const u = new URL(BASE); u.pathname = "/" + n; return u.t
     await push("head", [await edit((d) => { pitch(d, "pt1").type = "FB"; pitch(d, "pt1").strike_confirmed = true; })]);
     r = await push("player", [await edit((d) => { pitch(d, "pt1").name = "Heater"; })]);
     check((await conf("pt1")) === true, "a new name alone (same id, same type and grade) keeps the confirmation");
+    r = await push("player", [await edit((d) => { d.pitches.push(Object.assign({}, pitch(d, "pt1"), { name: "Sinker", shape: "sink" })); })]);
+    d = await doc();
+    check(d.pitches.filter((x) => x.id === "pt1").length === 2 && d.pitches.filter((x) => x.id === "pt1").every((x) => x.strike_confirmed === false),
+      "he adds a copy of a confirmed pitch (same id): neither copy stays confirmed (review 2)");
+    await push("head", [await edit((d) => { d.pitches = d.pitches.filter((x, i) => !(x.id === "pt1" && x.name === "Sinker")); pitch(d, "pt1").strike_confirmed = true; })]);
+    check((await conf("pt1")) === true, "(his coach takes the copy out and confirms again)");
+    await push("head", [await edit((d) => { const x = d.pitches.find((y) => !y.id && y.name === "Change"); x.strike_grade = 7; x.strike_confirmed = true; })]);
+    r = await push("player", [await edit((d) => { d.pitches.push(Object.assign({}, d.pitches.find((y) => !y.id && y.name === "Change"))); })]);
+    d = await doc();
+    check(d.pitches.filter((x) => !x.id && x.name === "Change").length === 2 && d.pitches.filter((x) => !x.id && x.name === "Change").every((x) => x.strike_confirmed === false),
+      "the same with a pitch that has no id (same name twice): neither stays confirmed");
+    await push("head", [await edit((d) => { const i = d.pitches.findIndex((y) => !y.id && y.name === "Change"); d.pitches.splice(i, 1); })]);
+    await push("head", [await edit((d) => { pitch(d, "pt1").type = null; pitch(d, "pt1").strike_confirmed = true; })]);
+    r = await push("player", [await edit((d) => { delete pitch(d, "pt1").type; d.name = "Ace JR"; })]);
+    check((await conf("pt1")) === true, "a type stored blank and sent left out is no change: still confirmed");
+    await push("head", [await edit((d) => { pitch(d, "pt1").type = "FB"; pitch(d, "pt1").strike_confirmed = true; })]);
 
     console.log("3. Who else: not allowed to write, the owner, a write with no one signed in, a write not through pc_push");
     // (signed-in people have no write grant on the table and an owner off the staff can't pc_push pitchers; the direct
