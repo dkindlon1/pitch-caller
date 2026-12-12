@@ -362,3 +362,10 @@
 6. (Review 4; fixed) An error partway through lost the lines so far: now caught, reported as "FAIL stopped by an error", with the lines before it (a bad table name gives 1 of 11 FAILED).
 7. (Review 4; fixed) inning, applied and the reverted confidence are compared as JSON numbers, so a string "3" fails as in the JS test; proved with a broken copy.
 8. A failure that stops the run counts one failure against the checks run so far ("1 of 11 FAILED"), not against 19. Wording only.
+
+## App hookup round 2, DEV reviews 5 and 6 on 35a4322e (both CLEAN)
+
+1. The record and SUMMARY say dev "was 20 migrations behind"; it was 21 behind (20 applied, v09_intent left off). Wording.
+2. supabase/migrations/20261211000000_v14_app.sql's header still says it was applied to the local Supabase only; it is on dev too (still never production). A comment; left alone so the migration file stays as reviewed.
+3. Id counters (sequences) don't roll back: each replay run moves them on (dev's grade_history counter is at 15 with 0 rows). "Nothing left" means no rows. Harmless.
+4. A run stopped by an error before the first check would print "1 of 0 FAILED" (review 6, S10). Still a failure; wording.
