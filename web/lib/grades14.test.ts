@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, idOk, playerBoxes, rowOf, shown14, suggest14, v14Level, withOwnId } from "./grades14.ts";
+import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, idOk, playerBoxes, rowOf, shown14, suggest14, v14Level } from "./grades14.ts";
 import { newPitch, type Pitch } from "./docs.ts";
 
 const require = createRequire(import.meta.url);
@@ -134,18 +134,18 @@ test("no boxes for a pitch (another level, or a pitch added after the page opene
 });
 
 test("every row is matched to its pitch by id: a removed or added pitch never takes another row (review 3)", () => {
-  const f = form({ pid_0: "pA", name_0: "Heater", pid_1: "pB", name_1: "Sweeper" });
+  const f = form({ rows14: "id", pid_0: "pA", name_0: "Heater", pid_1: "pB", name_1: "Sweeper" });
   const at = rowOf(f);
   assert.equal(at("pB", 0), 1, "the iPad removed pA: pB, now first, still reads row 1");
   assert.equal(at("pA", 0), 0);
   assert.equal(at("pNew", 2), undefined, "a pitch added since the page opened has no row: saved as it is");
   assert.equal(rowOf(form({ name_0: "x" }))("pZ", 3), 3, "a page from before this build (no ids) keeps matching by row");
+  assert.equal(rowOf(form({ rows14: "id" }))("pNew", 0), undefined, "a page opened with no pitches: pitches added since keep everything (review 6)");
 });
 
 test("a pitch with no id, or a second pitch with the same id, has no row of its own (review 4)", () => {
   const ps = [{ id: "pA" }, {}, { id: "pA" }, { id: "pB" }];
-  assert.deepEqual(ps.map((_, j) => idOk(ps, j)), [true, false, false, true]);
-  const given = withOwnId({ name: "Changeup" } as { id?: string; name: string });
-  assert.ok(/^pt_/.test(given.id || "") && given.name === "Changeup", "a save gives it an id of its own and keeps the rest");
-  assert.equal(rowOf(form({ pid_0: "pA", pid_1: "", pid_2: "pB" }))("", 1), undefined, "an empty row id never matches");
+  assert.deepEqual(ps.map((_, j) => idOk(ps, j)), [false, false, false, true], "every copy of a shared id is locked, the first too (review 6)");
+  assert.equal(idOk([{ id: "pA" }], 0), true, "once the other copy is gone, the id is its own again, and its locked row matches nothing");
+  assert.equal(rowOf(form({ rows14: "id", pid_0: "", pid_1: "", pid_2: "pB" }))("pA", 0), undefined, "a locked row (empty id) never matches");
 });

@@ -392,3 +392,11 @@
 2. (Important; fixed) Pitches with no id or a shared id shared one set of boxes; their rows are now locked until a save gives each its own id (the iPad's Setup "Add a pitch" makes id-less pitches).
 3. (Important; fixed in 6fd05b5e) A pitch added since the page opened lost its stuff, command and In use; now saved as it is. Other boxes: the last save still wins when two forms are open, as before HP.
 4. A player can rename or retype a coach-confirmed pitch and the confirmation follows it (the iPad does the same).
+
+## App hookup round 2b, HP reviews 5 and 6 on 8df51025 (both NOT CLEAN: fixed)
+
+1. (Review 5, Important; fixed) Giving an id-less pitch an id cut it off from the iPad learner's values and the coach's answers kept under its name; the portal now leaves it locked and unchanged.
+2. (Review 6, Important; fixed) A page opened with no pitches matched by row (no pid_0), so pitches added since lost stuff, command and In use; the form now always sends rows14=id.
+3. (Both, Important; fixed) A duplicate id's first copy was editable, and if it was removed its row went to the locked copy; now every copy of a shared id is locked.
+4. (Review 6; fixed, flagged) A player could move a confirmed strike grade to another pitch by changing its type; that now waits for the coach.
+5. (Review 5; fixed) React row keys were undefined or duplicated for those pitches; now id plus row.

@@ -194,12 +194,19 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     const cur2 = await doc(team, P1);
     await rpc("coach", "pc_push", { p: team, tbl: "pitchers", rows: [{ ...cur2, updatedAt: Date.now(), pitches: cur2.pitches.concat({ name: "Changeup 2", kind: "CH", type: "Changeup", grade: 3, command: 3, feel: 0.6, shape: "fade", velo: "", strike_grade: "", confidence_grade: "", strike_confirmed: false }) }] });
     await goto(coach, `/app/t/${team}/roster/${P1}`);
-    check(await coach.getByLabel("Pitch 3 name").isDisabled() && await coach.getByLabel(/^Pitch 3 strike, 1 to 10/).isDisabled() && /without an id of its own is shown locked/.test(await text(coach, /locked/)),
-      "a pitch with no id: its row is locked, and the page says why");
+    check(await coach.getByLabel("Pitch 3 name").isDisabled() && await coach.getByLabel(/^Pitch 3 strike, 1 to 10/).isDisabled() && /without an id of its own is shown locked here: change it on the iPad/.test(await text(coach, /locked/)),
+      "a pitch with no id: its row is locked, and the page says to change it on the iPad");
+    await coach.getByLabel("Pitch 1 velocity, mph").fill("85");
     await submit(coach, "Pitcher", "Save", (u) => /ok=saved/.test(u.search));
     d = await doc(team, P1);
-    check(/^pt_/.test(d.pitches[2].id || "") && d.pitches[2].name === "Changeup 2" && d.pitches[0].strike_grade === 9 && await coach.getByLabel("Pitch 3 name").isEnabled(),
-      "a save gives it an id and changes nothing else; then its row opens");
+    check(d.pitches[2].id === undefined && d.pitches[2].name === "Changeup 2" && d.pitches[2].grade === 3 && d.pitches[2].active !== false && d.pitches[0].velo === 85 && d.pitches[0].strike_grade === 9,
+      "a save keeps it exactly as it is, with no id given (the iPad's learner keys it by name) (review 5)");
+    // the player gives his confirmed Slider another type: it waits for the coach again (review 6)
+    await goto(kid, `/app/me/${team}/${P1}/arsenal`);
+    await kid.getByRole("form", { name: "Arsenal" }).getByLabel("Pitch 1 type").selectOption("Curveball");
+    await submit(kid, "Arsenal", "Save", (u) => /ok=saved/.test(u.search));
+    d = await doc(team, P1);
+    check(d.pitches[0].kind === "CB" && d.pitches[0].strike_grade === 9 && d.pitches[0].strike_confirmed === false, "a player who changes a pitch's type: its strike grade waits for the coach again");
     const cphone = await fresh(390, 844); await signIn(cphone, "coach"); await goto(cphone, `/app/t/${team}/roster/${P1}`);
     check(await cphone.evaluate(() => [...document.querySelectorAll(".arsenal input[name^=name_], .arsenal select")].every((e) => e.clientWidth >= 100)), "on a phone the pitch name and type boxes keep their width (the table scrolls sideways)");
     await shoot(cphone, "grades14-coach-phone.png");

@@ -31,12 +31,12 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
       <p className="shell-note">Grade your pitches 1 to 5 (3 is average). Stuff is how good the pitch is when it&apos;s where you want it, compared with other pitches of the same type (a 3 sweeper is an average sweeper); command is how often it is. A change applies at once, and your coaches see it.</p>
       {v14 ? <p className="shell-note">Strike and confidence are 1 to 10: strike is how often the pitch goes for a strike, confidence how much you trust it in a big spot. A grey number is a suggestion from your command and stuff. Your coach confirms strike grades: a number you change waits for your coach before the calls use it.</p> : null}
       <form action={saveArsenal} className="shell-form" aria-label="Arsenal">
-        <input type="hidden" name="team" value={team} /><input type="hidden" name="pitcher" value={pitcher} />
-        {(p.pitches || []).some((_, j) => !idOk(p.pitches || [], j)) ? <p className="shell-note">A pitch added on the iPad without an id of its own is shown locked. Saving this page gives it one; then it can be changed here.</p> : null}
+        <input type="hidden" name="rows14" value="id" /><input type="hidden" name="team" value={team} /><input type="hidden" name="pitcher" value={pitcher} />
+        {(p.pitches || []).some((_, j) => !idOk(p.pitches || [], j)) ? <p className="shell-note">A pitch added on the iPad without an id of its own is shown locked here: change it on the iPad.</p> : null}
         <div className="tbl-scroll" tabIndex={0}><table className="data-tbl arsenal" aria-label="Your pitches">
           <thead><tr><th>Sign</th><th>Pitch</th><th>Type</th><th title="Compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper">Stuff</th><th>Command</th>{v14 ? <><th>Strike</th><th>Confidence</th><th>Coach</th></> : null}<th>In use</th></tr></thead>
           <tbody>{(p.pitches || []).map((d, i) => { const own = idOk(p.pitches || [], i), sg = suggest14(d), k = box14(d.id), s10 = cleanGrade10(d.strike_grade), c10 = cleanGrade10(d.confidence_grade); return (
-            <tr key={d.id}>
+            <tr key={`${d.id}:${i}`}>
               <td><input type="hidden" name={`pid_${i}`} value={own ? d.id : ""} /><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
               <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} maxLength={40} disabled={off || !own} /></td>
               <td><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={off || !own}>

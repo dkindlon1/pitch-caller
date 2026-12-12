@@ -43,7 +43,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
       {peak ? <p className="shell-note" style={{ marginTop: -6 }}>At his best: <b style={{ color: "var(--text)" }}>{peak}</b> <span className="small">(from his charted games)</span></p> : null}
       <Notice sp={sp} />
       <form action={savePitcher} className="shell-form" aria-label="Pitcher">
-        <input type="hidden" name="team" value={team} /><input type="hidden" name="pitcher" value={p.id} />
+        <input type="hidden" name="rows14" value="id" /><input type="hidden" name="team" value={team} /><input type="hidden" name="pitcher" value={p.id} />
         <div className="row-fields">
           <label>Name<input name="name" defaultValue={p.name} disabled={ro} maxLength={80} /></label>
           <label className="w-num">Number<input name="number" defaultValue={p.number} disabled={ro} maxLength={4} /></label>
@@ -54,11 +54,11 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
           <legend>Arsenal (stuff and command, 1 to 5; 3 is average; stuff is compared with other pitches of the same type)</legend>
           <p className="shell-note">Velo is his usual speed in mph. Leave it blank and the engine uses a typical speed for the level; the call reasons quote speeds, so enter it when you know it.</p>
           {v14 ? <p className="shell-note">Strike and confidence are 1 to 10 and feed the calls. A grey number is a suggestion from command (strike) and stuff (confidence). Tick Confirmed to take it, or type your own number. A game can&apos;t start until every pitch in use has a confirmed strike grade, and a strike grade the player changes waits for you to confirm it again.</p> : null}
-          {(p.pitches || []).some((_, j) => !idOk(p.pitches || [], j)) ? <p className="shell-note">A pitch added on the iPad without an id of its own is shown locked. Saving this page gives it one; then it can be changed here.</p> : null}
+          {(p.pitches || []).some((_, j) => !idOk(p.pitches || [], j)) ? <p className="shell-note">A pitch added on the iPad without an id of its own is shown locked here: change it on the iPad.</p> : null}
           <div className="tbl-scroll" tabIndex={0}><table className="data-tbl arsenal" aria-label="Arsenal">
             <thead><tr><th>Sign</th><th>Pitch</th><th>Type</th><th title="Compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper">Stuff</th><th>Command</th>{v14 ? <><th>Strike</th><th>Confidence</th><th>Confirmed</th></> : null}<th>Velo</th><th>In use</th></tr></thead>
             <tbody>{(p.pitches || []).map((d, i) => { const own = idOk(p.pitches || [], i), sg = suggest14(d), k = box14(d.id), s10 = cleanGrade10(d.strike_grade), c10 = cleanGrade10(d.confidence_grade); return (
-              <tr key={d.id}>
+              <tr key={`${d.id}:${i}`}>
                 <td><input type="hidden" name={`pid_${i}`} value={own ? d.id : ""} /><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
                 <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} disabled={!grades || !own} maxLength={40} /></td>
                 <td><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={!grades || !own}>

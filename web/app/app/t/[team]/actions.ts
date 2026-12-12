@@ -7,7 +7,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { ensureOurTeam, hittersOf, pitchersOf, push, teamFor, teamsOf, TOGGLES, PRESET_PERMS, OWNER_ONLY } from "@/lib/team";
 import { PITCH_TYPES, newHitter, newPitch, newPitcher, parseHitters, parseRoster, type Pitch } from "@/lib/docs";
 import PCRules from "@/lib/pitch_rules";
-import { formBoxes, idOk, rowOf, v14Level, withOwnId } from "@/lib/grades14";
+import { formBoxes, idOk, rowOf, v14Level } from "@/lib/grades14";
 import { runReports } from "@/lib/report_jobs";
 
 // Every action checks the user again and writes through the server's own rules (pc_push and the pc_ functions), then
@@ -65,7 +65,7 @@ export async function savePitcher(f: FormData) {
   let stale14 = false;
   const row = rowOf(f);
   next.pitches = (p!.pitches || []).map((d0: Pitch, r: number) => {
-    if (!idOk(p!.pitches || [], r)) return withOwnId(d0);   // no id of its own: kept as it is, given one (its row was locked)
+    if (!idOk(p!.pitches || [], r)) return d0;   // no id of its own: its row was locked; kept exactly as it is
     const i = row(d0.id, r);
     if (i === undefined) return d0;   // a pitch with no row on this form (added elsewhere since): saved as it is
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the
