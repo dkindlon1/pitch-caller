@@ -87,6 +87,15 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   const after = await page.evaluate(() => { const s = situation(); return { innings: S.setup.innings, er: S.setup.extrasRunner, si: s.sched_innings, ser: s.extras_runner }; });
   check(after.innings === null && after.er === false && after.si === 7 && after.ser === false, 'reopened as 7 innings with no runner, and the call reads 7 / no runner: ' + JSON.stringify(after));
 
+  console.log('4c. An at-bat solved before the upgrade (college, 9 innings, runner) starts over at 7 / no runner');
+  const resolved = await page.evaluate(() => {
+    if (!G().pa || !G().pa.solve) { G().call = null; makeCall(); }
+    const sit = G().pa && G().pa.solve && G().pa.solve.sit; if (!sit) return { none: true };
+    sit.level = 'college_d3'; sit.sched_innings = 9; sit.extras_runner = true; G().call = null; makeCall();
+    const t = G().pa.solve.sit; return { level: t.level, inn: t.sched_innings, er: t.extras_runner, call: !!G().call };
+  });
+  check(resolved.level === 'hs' && resolved.inn === 7 && resolved.er === false && resolved.call, 'the old solve was replaced: ' + JSON.stringify(resolved));
+
   console.log('5. An old college setup, and a college plan from the website');
   await page.evaluate(() => { S.setup.level = 'college_d3'; S.view = 'live'; save(); render(); });
   check(await page.locator('h1', { hasText: 'This level is turned off' }).count() === 1 && /College and pro games are turned off for now/.test(await page.locator('.v14-needs').innerText()), 'a setup saved at College D3: the Game screen says it\'s off');

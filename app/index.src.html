@@ -364,7 +364,11 @@ function v14AppState() {
 let paTab = null, paTabId = null;
 function paTable(ars, s) {
   const g = G();
-  if (!g.pa || g.pa.batter !== g.batter || g.pa.pk !== pKey()) {
+  // V1.4 (H3 review 4): an at-bat solved under another level, innings or extras rule (a V1.3 game opened after the
+  // upgrade, or the level changed mid-at-bat) starts over with today's game shape
+  const shape = (x) => (x ? `${x.level}|${x.sched_innings ?? null}|${!!x.extras_runner}` : "");
+  const stale = v14On() && g.pa && g.pa.solve && shape(g.pa.solve.sit) !== shape(s);
+  if (!g.pa || stale || g.pa.batter !== g.batter || g.pa.pk !== pKey()) {
     const s0 = E.Situation(Object.assign({}, s, { balls: 0, strikes: 0, last: null, look: null, win: null }));
     const win = E.v08.winConstants(s0);
     g.pa = { id: `${g.pitchNo}|${g.batter}|${pKey()}`, batter: g.batter, pk: pKey(), fooled: [], look: null, win, cls: { FB: 0, OS: 0 }, solve: null };

@@ -265,3 +265,8 @@
 1. A strike grade typed as 5.5 is rounded to 6 and confirmed (the H1 rounding rule), though the box steps by 1.
 2. No test covers a pitcher brought in mid-game with unconfirmed grades (the block reads the whole staff, so it applies).
 3. v11_fixture_test fails 1 of 8 on this Windows machine on a tar path (environment, not this change).
+
+## App hookup H3, review 4 on 5e33d615 (NOT CLEAN: an at-bat solved before the upgrade kept its old level / innings; fixed); minors
+1. A V1.3 setup saved at college keeps innings 9 and the extras runner until the coach picks High school (nothing reads them while the level is off).
+2. On the blocked Game screen, U (undo) still pops the undo stack behind the checklist; the result keys record nothing.
+3. The Roster's team Level list still offers College and Pro; hitter learning reads the team's level, so a college team record keeps college learning at HS.
