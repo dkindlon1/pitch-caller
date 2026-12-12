@@ -12136,7 +12136,7 @@ function makeCallV14() {
   if (!A) { v14Fail({ code: "engine", title: "The new calls didn't load", message: "The engine couldn't start on this iPad. Enter each pitch manually, and reload the app when you can." }); return; }
   const controls = { pitch_around: st.pa.pitchAround === true, off_today: (st.off[pKey()] || []).slice(), spot: st.spot || null };
   // round 2 (Drew, Dec 12): the same game state and choices reuse the last draw's seed, so "Go back to the engine's call"
-  // shows the same call; anything changed since (a pitch, a control, a shake-off, a new hitter) draws a new one
+  // shows the same call; anything the engine reads that changed since (a pitch, a control, a shake-off, the hitter's id, hand or slot) draws a new one
   let r, key = null, reuse = null;
   try {
     const app = v14AppState(); key = v14Hash(JSON.stringify([app, controls]));

@@ -332,3 +332,12 @@
 3. The Bullpen's "Bring in" calls makeCall() directly, without recall() (harmless: the key changes).
 4. A pinch hitter put in while the chase-spot error is up keeps the old message until the coach taps a control or enters a pitch (manual entry and the controls stay; before this commit too).
 5. Undo within the 15 ms between a pitch and its re-call can replace the restored call with a fresh, valid draw (before H4).
+
+## App hookup round 2, R1a reviews 1 and 2 on 959ea685 (both CLEAN); minors
+1. A pinch hitter with no roster record, the same hand and the same slot gets the same seed and call (the engine can't tell them apart); written into SUMMARY.
+2. When the history cache finishes loading between a call and "Go back", Go back draws a new call (its inputs changed).
+3. Fixed in SUMMARY: undo into a game showing an engine error asks the engine again, rather than bringing the error back.
+4. Test 7d's "same call, same seed" shows the snapshot came back; 11b's "new draw" checks compare random seeds (a clash is 1 in 2^32).
+5. Undo, then the same pitch thrown again, gives a different next call than the first time (only the last draw is remembered); written into SUMMARY.
+6. Infield in and steal settings now keep the same call (not engine inputs); written into SUMMARY.
+7. Opening "Enter my own pitch" a second time, then Go back, leaves the manual box open under the engine's call (before R1a too).

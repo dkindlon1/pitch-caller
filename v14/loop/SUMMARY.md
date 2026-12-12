@@ -21,8 +21,8 @@ All other "Decided by the loop" items from round 1 are accepted.
 Flagged: each of these was the loop's choice where Drew's answers and the plan didn't say. Drew can change any of them.
 
 R1a (undo and back to the engine)
-- Undo puts the whole game back as it was just before the undone entry, including the engine error if there was one. Choices the coach changed after that pitch (a tap, off today) go back too, since they came after it.
-- The same seed is reused whenever the engine's inputs and the coach's choices are exactly the same as at the last draw, not only for "Go back to the engine's call" (for example a reload, or a retry after an engine error with nothing changed). Only the last draw is remembered: turning a control on and back off draws a new call.
+- Undo puts the whole game back as it was just before the undone entry. If that game was showing an engine error, the engine is asked again straight away (the error comes back only if it happens again). Choices the coach changed after that pitch (a tap, off today) go back too, since they came after it.
+- The same seed is reused whenever the engine's inputs and the coach's choices are exactly the same as at the last draw, not only for "Go back to the engine's call" (for example a reload, or a retry after an engine error with nothing changed). Only the last draw is remembered: turning a control on and back off draws a new call, and an undone pitch thrown again gets a new draw for the pitch after it. Things the engine doesn't read (infield in, a steal setting, a pinch hitter with no roster record who bats the same way from the same slot) keep the same call.
 - The adapter takes the seed to reuse as an optional third argument to its call; a seed that isn't a whole number from 0 to 2^32 - 1 is refused with the engine error message.
 
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
@@ -82,7 +82,7 @@ H4 (live call screen)
 - The where-it-went tap is always shown at high school and travel (still optional to fill in).
 - The info button reads "Why this call" / "Hide why". The pitch-around and coach-spot notes sit under the call words.
 - Accept to the watch is the existing flow, unchanged (the call carries its id, sign and V1.3 spot code).
-- Undo takes back logged pitches and game changes, not the coach's control taps: those are toggles he taps again. When a pitch is undone, off today stays (it is for the game), and the taps and pitch around stay if they were set for the at-bat that comes back. The spot is for one pitch, so it comes back as it was for the pitch being redone. A restored call made with other choices than the ones showing is asked for again.
+- Undo takes back logged pitches and game changes, not the coach's control taps: those are toggles he taps again. When a pitch is undone, off today stays (it is for the game), and the taps and pitch around stay if they were set for the at-bat that comes back. The spot is for one pitch, so it comes back as it was for the pitch being redone. A restored call made with other choices than the ones showing is asked for again. (Changed by Drew, Dec 12: see "Drew's app answers, round 1" and R1a.)
 - Not changed: the result keys, Correct, the at-bat list and the rest of the Game screen. (Changed by Drew, Dec 12: see "Drew's app answers, round 1" and R1a.)
 - The frontend-design skill isn't installed on this machine; the other three skills were used. The impeccable detector flagged only an older arsenal-card side border (not part of H4).
 
