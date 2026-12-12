@@ -32,6 +32,15 @@ DEV (the database change on the dev project; record: docs/DEV_PROJECT_v14_2026-1
 - Dev's migration history keeps those stamps, so `supabase db push` won't run against dev. The loop's attempt to repair the history was refused by the session's safety check, so it is left for Drew (steps in the record). Even repaired, `db push` stops on v09_intent (older than the last applied file) until Drew decides to apply it, mark it applied or move it; production may have the same question if it lacks v09_intent (not checked: the loop can't look at production).
 - The full SQL suites can't run on a cloud project (they make their own databases and a stand-in auth schema). Instead: the schema was compared item by item with a local build of the same migrations (all match; only the server key's default grants differ), and the 19 V1.4 database checks were rewritten as one SQL block that runs on dev and rolls itself back (scripts/dev_project/).
 
+HP (Strike and Confidence 1-10 in the portal; code: web/lib/grades14.ts; test: web/tests/grades14_e2e.js)
+- The boxes show only on high school and travel teams (the levels the V1.4 calls are built for); other teams' forms keep the fields as they are.
+- The coach's form has a Confirmed box per pitch. Ticking it fills any blank box with the suggestion and confirms. Typing his own strike grade confirms it too, as on the iPad, even if Confirmed is left unticked. Unticking Confirmed with the number unchanged takes the confirmation away.
+- A player can change both numbers. A strike grade he changes (or clears) waits for his coach ("Waiting for your coach" on his page, Confirmed unticked on the coach's); a confidence change alone keeps the confirmation. Both go in the grade history like stuff and command, so the coach sees "changed by player" and can put them back.
+- A number outside 1 to 10, or junk, keeps the value that was there; a blank box clears it. The browser's own 1-10 limits stop most of these before saving.
+- The player's rule (his strike change is unconfirmed) is enforced by the portal's save, not by the database: a player pushing straight to the database with his own sign-in could mark his strike grade confirmed. Closing that needs a database change (a migration), which this job didn't make.
+- TrackMan and Rapsodo uploads don't touch these fields, so nothing from an upload reaches them without a coach or player typing it; the upload review is unchanged.
+- The arsenal table sits tighter (smaller side padding, narrower number boxes) so all ten columns fit a laptop screen without scrolling sideways; on a phone it scrolls sideways as before.
+
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 
 Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,

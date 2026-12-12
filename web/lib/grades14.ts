@@ -1,0 +1,54 @@
+// V1.4 (round 2, job HP; Drew, Dec 12, answer 3): strike grade and confidence, 1 to 10 per pitch, in the portal's
+// arsenal forms. The same rules as the iPad (app/v14_game.js; grades14.test.ts checks them against it):
+//   - a blank box suggests twice the 1-5 box (strike from Command, confidence from Stuff), 6 when that box is blank too;
+//   - a strike grade counts only once a coach confirms it, by ticking Confirmed (blank boxes then take the suggestion)
+//     or by typing his own number;
+//   - a player can change both numbers; a strike grade he changes waits for his coach again (Drew, Dec 12, answer 1:
+//     "the coach confirms").
+// Only for the levels the V1.4 calls are built for (high school and travel ball); other levels keep the fields untouched.
+import type { Pitch } from "./docs";
+
+export const V14_LEVELS = ["hs", "travel"];
+export const v14Level = (level: string | null | undefined) => V14_LEVELS.includes(level || "");
+
+type Grades = Pick<Pitch, "grade" | "command"> & Partial<Pick<Pitch, "strike_grade" | "confidence_grade" | "strike_confirmed">>;
+export type Boxes = { strike_grade: number | ""; confidence_grade: number | ""; strike_confirmed: boolean };
+
+// a 1-10 grade as the app keeps it: a whole number 1 to 10, else blank (app/v14_data.js cleanGrade)
+export function cleanGrade10(v: unknown): number | "" {
+  if (v === "" || v === null || v === undefined) return "";
+  const n = Math.round(Number(v));
+  return Number.isFinite(Number(v)) && n >= 1 && n <= 10 ? n : "";
+}
+const graded5 = (v: unknown) => v !== "" && v !== null && v !== undefined && Number.isFinite(+v!) && +v! >= 1 && +v! <= 5;
+const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
+
+// the suggestion a blank box shows (app/v14_game.js prefill)
+export function suggest14(d: Grades): { strike: number; confidence: number } {
+  return { strike: graded5(d.command) ? clamp(Math.round(2 * +d.command), 1, 10) : 6,
+    confidence: graded5(d.grade) ? clamp(Math.round(2 * +d.grade), 1, 10) : 6 };
+}
+// the pitch counts for a V1.4 game (app/v14_game.js confirmed)
+export const confirmed14 = (d: Partial<Boxes> | null | undefined) => !!d && d.strike_confirmed === true && cleanGrade10(d.strike_grade) !== "";
+
+// what was typed in a box: blank clears it; a number outside 1 to 10 or junk keeps what was there
+const typed = (raw: string, was: number | "") => (raw.trim() === "" ? "" : cleanGrade10(raw) === "" ? was : cleanGrade10(raw));
+
+// A coach saves the form. d: the pitch with this form's Stuff and Command already applied (the suggestion follows
+// them). ok: the Confirmed box. A strike grade he types himself (a number different from the stored one) is confirmed
+// by typing it, as on the iPad; unticking Confirmed with the number unchanged takes the confirmation away.
+export function coachBoxes(d: Grades, raw: { strike: string; confidence: string; ok: boolean }): Boxes {
+  const was = cleanGrade10(d.strike_grade), wasC = cleanGrade10(d.confidence_grade), sg = suggest14(d);
+  let s = typed(raw.strike, was), c = typed(raw.confidence, wasC);
+  const own = s !== "" && s !== was;
+  if (raw.ok) { if (s === "") s = sg.strike; if (c === "") c = sg.confidence; }
+  return { strike_grade: s, confidence_grade: c, strike_confirmed: s !== "" && (raw.ok || own) };
+}
+
+// A player saves his form: his numbers stand; a strike grade he changed (or cleared) waits for his coach again, an
+// unchanged one keeps its confirmation.
+export function playerBoxes(d: Grades, raw: { strike: string; confidence: string }): Boxes {
+  const was = cleanGrade10(d.strike_grade), wasC = cleanGrade10(d.confidence_grade);
+  const s = typed(raw.strike, was), c = typed(raw.confidence, wasC);
+  return { strike_grade: s, confidence_grade: c, strike_confirmed: s === was && confirmed14(d) };
+}

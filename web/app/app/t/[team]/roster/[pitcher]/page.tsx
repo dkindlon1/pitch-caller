@@ -10,6 +10,7 @@ import { revertGrade, savePitcher, setMinor18 } from "../../actions";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { gameEvents, teamGames, type SB } from "@/lib/report_fetch.ts";
 import { peakLabel } from "@/lib/outcome";
+import { cleanGrade10, confirmed14, suggest14, v14Level } from "@/lib/grades14";
 import { Notice, type Search } from "../../ui";
 
 export const metadata: Metadata = { title: "Pitcher · PitchIQ", robots: { index: false } };
@@ -21,7 +22,7 @@ export default function PitcherPage({ params, searchParams }: { params: Params; 
 
 async function Body({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { team, pitcher } = await params, sp = await searchParams;
-  const { manage, can, isCoach } = await teamFor(team);
+  const { manage, can, isCoach, team: row } = await teamFor(team);
   if (!isCoach) notFound();
   const p = (await pitchersOf(team)).find((x) => x.id === pitcher && !x.deletedAt);
   if (!p) notFound();
@@ -30,7 +31,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
   const byPlayer = hist.filter((h) => h.by_role === "player" && !h.reverted_at);
   const FIELD = { grade: "stuff", command: "command", strike_grade: "strike grade", confidence_grade: "confidence" } as const;
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const ro = !roster;
+  const ro = !roster, v14 = v14Level(row.level);
   const { data: minorRows } = await (await getServerSupabase()).from("minor_guardians").select("parent_email").eq("program_id", team).eq("pitcher_id", p.id).limit(1);
   const parentEmail = ((minorRows || [])[0] as { parent_email?: string } | undefined)?.parent_email || "";
   // his peak archetype (outcome tracking), from every game he's pitched in
@@ -52,9 +53,10 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
         <fieldset>
           <legend>Arsenal (stuff and command, 1 to 5; 3 is average; stuff is compared with other pitches of the same type)</legend>
           <p className="shell-note">Velo is his usual speed in mph. Leave it blank and the engine uses a typical speed for the level; the call reasons quote speeds, so enter it when you know it.</p>
+          {v14 ? <p className="shell-note">Strike and confidence are 1 to 10 and feed the calls. A grey number is a suggestion from command (strike) and stuff (confidence). Tick Confirmed to take it, or type your own number. A game can&apos;t start until every pitch in use has a confirmed strike grade, and a strike grade the player changes waits for you to confirm it again.</p> : null}
           <div className="tbl-scroll" tabIndex={0}><table className="data-tbl arsenal" aria-label="Arsenal">
-            <thead><tr><th>Sign</th><th>Pitch</th><th>Type</th><th title="Compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper">Stuff</th><th>Command</th><th>Velo</th><th>In use</th></tr></thead>
-            <tbody>{(p.pitches || []).map((d, i) => (
+            <thead><tr><th>Sign</th><th>Pitch</th><th>Type</th><th title="Compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper">Stuff</th><th>Command</th>{v14 ? <><th>Strike</th><th>Confidence</th><th>Confirmed</th></> : null}<th>Velo</th><th>In use</th></tr></thead>
+            <tbody>{(p.pitches || []).map((d, i) => { const sg = suggest14(d), s10 = cleanGrade10(d.strike_grade), c10 = cleanGrade10(d.confidence_grade); return (
               <tr key={d.id}>
                 <td><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
                 <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} disabled={!grades} maxLength={40} /></td>
@@ -62,9 +64,14 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
                   {Object.keys(PITCH_TYPES).map((tp) => <option key={tp} value={tp}>{tp === KINDS[PITCH_TYPES[tp].kind] ? tp : `${tp} (${KINDS[PITCH_TYPES[tp].kind].toLowerCase()})`}</option>)}</select></td>
                 <td><input name={`grade_${i}`} type="number" min={1} max={5} defaultValue={d.grade === "" ? "" : d.grade} placeholder="3" aria-label={`Pitch ${i + 1} stuff`} disabled={!grades} /></td>
                 <td><input name={`command_${i}`} type="number" min={1} max={5} defaultValue={d.command === "" ? "" : d.command} placeholder="3" aria-label={`Pitch ${i + 1} command`} disabled={!grades} /></td>
+                {v14 ? <>
+                  <td><input name={`strike_${i}`} type="number" min={1} max={10} step={1} inputMode="numeric" defaultValue={s10} placeholder={String(sg.strike)} aria-label={`Pitch ${i + 1} strike, 1 to 10${s10 === "" ? `, suggested ${sg.strike}` : ""}`} disabled={!grades} /></td>
+                  <td><input name={`confidence_${i}`} type="number" min={1} max={10} step={1} inputMode="numeric" defaultValue={c10} placeholder={String(sg.confidence)} aria-label={`Pitch ${i + 1} confidence, 1 to 10${c10 === "" ? `, suggested ${sg.confidence}` : ""}`} disabled={!grades} /></td>
+                  <td><input name={`sok_${i}`} type="checkbox" defaultChecked={confirmed14(d)} aria-label={`Pitch ${i + 1} strike grade confirmed`} disabled={!grades} /></td>
+                </> : null}
                 <td><input name={`velo_${i}`} type="number" min={40} max={105} step={0.5} inputMode="decimal" defaultValue={d.velo === "" || d.velo == null ? "" : d.velo} placeholder="mph" aria-label={`Pitch ${i + 1} velocity, mph`} disabled={!grades} /></td>
                 <td><input name={`active_${i}`} type="checkbox" defaultChecked={d.active !== false} aria-label={`Pitch ${i + 1} in use`} disabled={!grades} /></td>
-              </tr>))}</tbody>
+              </tr>); })}</tbody>
           </table></div>
           {grades ? <label className="w-wide">Add a pitch<select name="add_type" defaultValue=""><option value="">None</option>{Object.keys(PITCH_TYPES).map((tp) => <option key={tp} value={tp}>{tp}</option>)}</select></label> : null}
         </fieldset>

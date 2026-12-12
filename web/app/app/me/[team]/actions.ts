@@ -4,6 +4,7 @@ import { v11Pitch } from "@/lib/engine_server";
 import { push } from "@/lib/team";
 import { myPitchers, playerTeam } from "@/lib/player";
 import { PITCH_TYPES, SLOTS, newPitch, type Pitch } from "@/lib/docs";
+import { playerBoxes, v14Level } from "@/lib/grades14";
 
 // A player's own changes: his profile and his arsenal. They go through pc_push like the iPad's, which keeps only the
 // fields that are his (name, number, hand, slot, height, grad year, pitches) and logs every grade change.
@@ -12,10 +13,10 @@ const back = (team: string, pitcher: string, path: string, q: string): never => 
 
 async function mine(f: FormData) {
   const team = str(f, "team"), pitcher = str(f, "pitcher");
-  await playerTeam(team);
+  const { team: row } = await playerTeam(team);
   const p = (await myPitchers(team)).find((x) => x.id === pitcher);
   if (!p) redirect(`/app/me/${team}`);
-  return { team, pitcher, p };
+  return { team, pitcher, p, level: row.level };
 }
 const ok = (r: { applied: number; rejected: { reason: string }[]; error?: string }) => !r.error && !r.rejected.length;
 
@@ -32,7 +33,7 @@ export async function saveProfile(f: FormData) {
 }
 
 export async function saveArsenal(f: FormData) {
-  const { team, pitcher, p } = await mine(f);
+  const { team, pitcher, p, level } = await mine(f);
   const grade = (v: string): number | "" => (v === "" ? "" : Math.max(1, Math.min(5, Math.round(+v) || 3)));
   let pitches: Pitch[] = (p.pitches || []).map((d0, i) => {
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the
@@ -41,8 +42,11 @@ export async function saveArsenal(f: FormData) {
     const ch = type !== d.type && type in PITCH_TYPES, t = ch ? PITCH_TYPES[type] : { kind: d.kind, shape: d.shape };
     const { sign, main, ...rest } = d as Pitch & { sign?: number; main?: boolean };
     const kept = { ...(ch || sign == null ? {} : { sign }), ...(main && ["FB", "SI", "FC"].includes(t.kind) ? { main } : {}) };
-    return { ...rest, ...kept, type, kind: t.kind, shape: t.shape, name: str(f, `name_${i}`).slice(0, 40) || d.name,
+    const n = { ...rest, ...kept, type, kind: t.kind, shape: t.shape, name: str(f, `name_${i}`).slice(0, 40) || d.name,
       grade: grade(str(f, `grade_${i}`)), command: grade(str(f, `command_${i}`)), active: f.get(`active_${i}`) === "on" };
+    // V1.4 (round 2, HP): his strike grade and confidence, high school and travel only; a changed strike grade waits for
+    // his coach to confirm it
+    return v14Level(level) && f.has(`strike_${i}`) ? { ...n, ...playerBoxes(n, { strike: str(f, `strike_${i}`), confidence: str(f, `confidence_${i}`) }) } : n;
   });
   const add = str(f, "add_type");
   if (add && add in PITCH_TYPES && pitches.length < 8) pitches = pitches.concat(newPitch(add));

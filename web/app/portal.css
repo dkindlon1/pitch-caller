@@ -234,6 +234,13 @@ html:has(.pq) body { background: #0c0b0e; }
 .pq .data-tbl td.num { font-weight: 600; }
 .pq .data-tbl a { text-decoration: none; font-weight: 600; } .pq .data-tbl a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pq .data-tbl input[type=number] { width: 76px; }
+/* the arsenal: ten columns on a high school team (strike, confidence, confirmed), so it sits tighter to fit a laptop */
+.pq .data-tbl.arsenal :is(th, td) { padding-left: 8px; padding-right: 8px; }
+.pq .data-tbl.arsenal input[type=number] { width: 64px; }
+/* (the :not() chain matches the shared input rule above, whose min-width: 0 would otherwise squeeze these to slivers on a phone) */
+.pq .data-tbl.arsenal input[name^=name_]:not([type=checkbox]):not([type=radio]) { width: 100%; min-width: 132px; }
+.pq .data-tbl.arsenal select:not([multiple]):not([size]) { width: 100%; min-width: 150px; max-width: 200px; }
+.pq .data-tbl.arsenal input[name^=velo_] { width: 76px; }
 .pq .data-tbl.small td, .pq .data-tbl.small th { font-size: 0.8125rem; padding: 6px 10px; }
 .pq .data-tbl .thin { color: var(--text-4); font-weight: 400; }   /* under the 10-pitch minimum */
 /* the pitch-mix table on a phone: one card per pitch, every column labeled, nothing past the screen's edge */
