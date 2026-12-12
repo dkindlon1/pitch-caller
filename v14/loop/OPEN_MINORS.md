@@ -310,3 +310,6 @@
 ## App hookup H4, review 8 on 867c3411 (NOT CLEAN: undo of a pitch dropped the off-today choices, taps and pitch-around made after it; fixed, and the hitter key uses his id alone when he has one); minors
 1. If a pitcher without a database id gets one mid-game, his off-today list and the at-bat choices are keyed to the old staff index and lost (the sample staff and roster pitchers always have ids).
 2. Correcting a hitter's batting hand mid at-bat (a hitter with no database id) starts his at-bat choices over.
+
+## App hookup H4, review 7 on 867c3411 (NOT CLEAN: the same undo issue as review 8, fixed in e203a9c4); minors
+1. The coach's spot and pitch-around notes live in the V1.4 state only; the watch and the V1.3 reports never see the spot (the logged aim carries it).
