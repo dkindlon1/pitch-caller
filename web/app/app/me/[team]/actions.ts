@@ -4,7 +4,7 @@ import { v11Pitch } from "@/lib/engine_server";
 import { push } from "@/lib/team";
 import { myPitchers, playerTeam } from "@/lib/player";
 import { PITCH_TYPES, SLOTS, newPitch, type Pitch } from "@/lib/docs";
-import { playerBoxes, v14Level } from "@/lib/grades14";
+import { formBoxes, v14Level } from "@/lib/grades14";
 
 // A player's own changes: his profile and his arsenal. They go through pc_push like the iPad's, which keeps only the
 // fields that are his (name, number, hand, slot, height, grad year, pitches) and logs every grade change.
@@ -35,6 +35,7 @@ export async function saveProfile(f: FormData) {
 export async function saveArsenal(f: FormData) {
   const { team, pitcher, p, level } = await mine(f);
   const grade = (v: string): number | "" => (v === "" ? "" : Math.max(1, Math.min(5, Math.round(+v) || 3)));
+  let stale14 = false;
   let pitches: Pitch[] = (p.pitches || []).map((d0, i) => {
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the
     // pitch is read in v1.1 terms, as the app does (lib/engine_server.ts v11Pitch)
@@ -46,10 +47,12 @@ export async function saveArsenal(f: FormData) {
       grade: grade(str(f, `grade_${i}`)), command: grade(str(f, `command_${i}`)), active: f.get(`active_${i}`) === "on" };
     // V1.4 (round 2, HP): his strike grade and confidence, high school and travel only; a changed strike grade waits for
     // his coach to confirm it
-    return v14Level(level) && f.has(`strike_${i}`) ? { ...n, ...playerBoxes(n, { strike: str(f, `strike_${i}`), confidence: str(f, `confidence_${i}`) }) } : n;
+    if (!v14Level(level)) return n;
+    const b = formBoxes(f, d0, n, "player"); if (b.stale) stale14 = true;
+    return b.pitch;
   });
   const add = str(f, "add_type");
   if (add && add in PITCH_TYPES && pitches.length < 8) pitches = pitches.concat(newPitch(add));
   const r = await push(team, "pitchers", [{ ...p, pitches }], "pit");
-  back(team, pitcher, "/arsenal", ok(r) ? "ok=saved" : r.rejected.some((x) => x.reason === "team_locked") ? "error=locked" : "error=push");
+  back(team, pitcher, "/arsenal", ok(r) ? (stale14 ? "ok=saved_stale14" : "ok=saved") : r.rejected.some((x) => x.reason === "team_locked") ? "error=locked" : "error=push");
 }

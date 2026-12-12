@@ -7,7 +7,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { ensureOurTeam, hittersOf, pitchersOf, push, teamFor, teamsOf, TOGGLES, PRESET_PERMS, OWNER_ONLY } from "@/lib/team";
 import { PITCH_TYPES, newHitter, newPitch, newPitcher, parseHitters, parseRoster, type Pitch } from "@/lib/docs";
 import PCRules from "@/lib/pitch_rules";
-import { coachBoxes, v14Level } from "@/lib/grades14";
+import { formBoxes, v14Level } from "@/lib/grades14";
 import { runReports } from "@/lib/report_jobs";
 
 // Every action checks the user again and writes through the server's own rules (pc_push and the pc_ functions), then
@@ -62,6 +62,7 @@ export async function savePitcher(f: FormData) {
   const grade = (v: string): number | "" => (v === "" ? "" : Math.max(1, Math.min(5, Math.round(+v) || 3)));
   // velocity, mph: blank keeps it unset (the engine uses a typical speed); out-of-range or junk keeps what was there
   const velo = (v: string, was: number | ""): number | "" => (v === "" ? "" : Number.isFinite(+v) && +v >= 40 && +v <= 105 ? Math.round(+v * 2) / 2 : was);
+  let stale14 = false;
   next.pitches = (p!.pitches || []).map((d0: Pitch, i: number) => {
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the
     // pitch is read in v1.1 terms, as the app does (lib/engine_server.ts v11Pitch)
@@ -71,14 +72,16 @@ export async function savePitcher(f: FormData) {
     const kept = { ...(ch || sign == null ? {} : { sign }), ...(main && ["FB", "SI", "FC"].includes(t.kind) ? { main } : {}) };
     const n = { ...rest, ...kept, type, kind: t.kind, shape: t.shape, name: str(f, `name_${i}`).slice(0, 40) || d.name, grade: grade(str(f, `grade_${i}`)),
       command: grade(str(f, `command_${i}`)), velo: f.has(`velo_${i}`) ? velo(str(f, `velo_${i}`), d.velo ?? "") : (d.velo ?? ""), active: f.get(`active_${i}`) === "on" };
-    // V1.4 (round 2, HP): strike grade and confidence, high school and travel only (the boxes are on the page only then)
-    return v14Level(c.row.level) && f.has(`strike_${i}`)
-      ? { ...n, ...coachBoxes(n, { strike: str(f, `strike_${i}`), confidence: str(f, `confidence_${i}`), ok: f.get(`sok_${i}`) === "on" }) } : n;
+    // V1.4 (round 2, HP): strike grade and confidence, high school and travel only (the boxes are on the page only then),
+    // read by the pitch's id; boxes changed elsewhere since the page opened are left as they are now
+    if (!v14Level(c.row.level)) return n;
+    const b = formBoxes(f, d0, n, "coach"); if (b.stale) stale14 = true;
+    return b.pitch;
   });
   const add = str(f, "add_type");
   if (add && add in PITCH_TYPES) next.pitches = next.pitches.concat(newPitch(add));
   const r = await push(c.team, "pitchers", [next], "pit");
-  back(c.team, `/roster/${id}`, ok(r) ? "ok=saved" : "error=push");
+  back(c.team, `/roster/${id}`, ok(r) ? (stale14 ? "ok=saved_stale14" : "ok=saved") : "error=push");
 }
 
 export async function removePitcher(f: FormData) {

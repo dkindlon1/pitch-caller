@@ -128,6 +128,11 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(D14.missingGrades(pull).length === 0 && pull.pitches.slice(0, 2).every((x) => D14.pitchGrades(x).strike_confirmed), "the iPad pulls it: every pitch in use confirmed, the game can start");
     check(await coach.getByLabel("Pitch 2 strike grade confirmed").isChecked() && await s2.inputValue() === "7", "the page shows what was saved");
     await shoot(coach, "grades14-coach-saved.png");
+    await coach.goto(SITE + `/app/t/${team}/roster/${P1}`); await settle(coach);
+    await submit(coach, "Pitcher", "Save", (u) => /ok=saved/.test(u.search));
+    d = await doc(team, P1);
+    check(d.pitches[1].confidence_grade === "" && d.pitches[1].strike_confirmed === true && d.pitches[0].confidence_grade === 6,
+      "saving again without touching anything fills nothing: the blank confidence stays blank (review 1)");
 
     console.log("2. The player changes his numbers");
     const kid = await fresh();
@@ -153,7 +158,15 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     pull = await ipad();
     check(JSON.stringify(D14.missingGrades(pull)) === JSON.stringify(["Slider"]), "the iPad pulls it: the game waits on the Slider (" + D14.missingGrades(pull).join(", ") + ")");
 
-    console.log("3. The coach confirms it again; a viewer can't change anything");
+    console.log("3. A coach page opened before the player's change; then the coach confirms it again; a viewer can't change anything");
+    // the coach's page still shows the Slider at 7, confirmed (opened before the player's 9): he saves it for a velo change
+    await coach.getByLabel("Pitch 1 velocity, mph").fill("84");
+    await submit(coach, "Pitcher", "Save", (u) => /ok=saved_stale14/.test(u.search));
+    d = await doc(team, P1);
+    check(/saved_stale14/.test(coach.url()) && d.pitches[0].velo === 84 && d.pitches[1].strike_grade === 9 && d.pitches[1].strike_confirmed === false,
+      "an old page saved: the velo saves, the player's 9 stays and stays unconfirmed (review 2) (" + coach.url().split("?")[1] + " " + JSON.stringify(d.pitches.map((x) => [x.velo, x.strike_grade, x.strike_confirmed])) + ")");
+    check(/changed somewhere else after you opened this page/.test(await text(coach, /somewhere else/)), "and the page says the newer numbers were kept");
+
     await goto(coach, `/app/t/${team}/roster/${P1}`);
     const ct = await text(coach, /changed by player/i);
     check(/2 changed by player/i.test(ct) && /Slider strike grade 7 → 9/.test(ct), "his page: \"changed by player\", with the strike grade change");

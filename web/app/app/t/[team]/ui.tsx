@@ -3,7 +3,7 @@ export type Search = Promise<Record<string, string | string[] | undefined>>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || "";
 
 const OK: Record<string, string> = {
-  added: "Added.", saved: "Saved.", watch_removed: "Removed. That watch won't get another game key; it has to be paired again to come back.", removed: "Removed.", hitters: "Hitters saved.", member: "Saved.", cancelled: "Invite cancelled.",
+  added: "Added.", saved: "Saved.", saved_stale14: "Saved. A strike or confidence grade was changed somewhere else after you opened this page, so that pitch kept the newer numbers: check them below.", watch_removed: "Removed. That watch won't get another game key; it has to be paired again to come back.", removed: "Removed.", hitters: "Hitters saved.", member: "Saved.", cancelled: "Invite cancelled.",
   approved: "Approved: the parent can now accept for the player.", reverted: "Put back. The player sees that a coach changed it back.",
   season: "Season marked over. Each pitcher's final recap is built, frozen and emailed to him and the coaches.", minor18: "Saved. A public recap link for him now needs that parent's approval.",
   minor18_off: "Saved: he's no longer marked under 18.", accepted: "Accepted: his scouting is updated.", dismissed: "Dismissed. It stays quiet until his at-bats show more.",

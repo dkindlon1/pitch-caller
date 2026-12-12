@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { cleanGrade10, coachBoxes, confirmed14, playerBoxes, suggest14, v14Level } from "./grades14.ts";
-import { newPitch } from "./docs.ts";
+import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, playerBoxes, shown14, suggest14, v14Level } from "./grades14.ts";
+import { newPitch, type Pitch } from "./docs.ts";
 
 const require = createRequire(import.meta.url);
 const G = require("../../app/v14_game.js"), D14 = require("../../app/v14_data.js");
@@ -48,6 +48,18 @@ test("a coach leaves a confirmed pitch alone, unticks it, or clears it", () => {
   assert.deepEqual(coachBoxes(d, { strike: "", confidence: "", ok: false }), { strike_grade: "", confidence_grade: "", strike_confirmed: false }, "cleared");
 });
 
+test("saving a confirmed pitch again fills nothing: a blank confidence stays blank, and boxes can be cleared (review 1)", () => {
+  const d = { ...newPitch("Slider"), grade: 4, command: 3, strike_grade: 7, confidence_grade: "" as const, strike_confirmed: true };
+  assert.deepEqual(coachBoxes(d, { strike: "7", confidence: "", ok: true }), { strike_grade: 7, confidence_grade: "", strike_confirmed: true }, "a save for something else");
+  assert.deepEqual(coachBoxes({ ...d, confidence_grade: 5 }, { strike: "7", confidence: "", ok: true }), { strike_grade: 7, confidence_grade: "", strike_confirmed: true }, "confidence cleared");
+  assert.deepEqual(coachBoxes(d, { strike: "", confidence: "", ok: true }), { strike_grade: "", confidence_grade: "", strike_confirmed: false }, "strike cleared: nothing to confirm");
+  // the iPad agrees: typing a strike grade confirms it and leaves confidence blank; only Confirm fills it
+  const ip = { ...newPitch("Slider"), grade: 4, command: 3 };
+  G.setGrade(ip, "strike_grade", 7);
+  assert.equal(ip.confidence_grade, "");
+  assert.deepEqual(coachBoxes(ip, { strike: "7", confidence: "", ok: true }), { strike_grade: 7, confidence_grade: "", strike_confirmed: true });
+});
+
 test("a player's number not yet confirmed stays unconfirmed until the coach ticks it or types another", () => {
   const d = { ...newPitch("Changeup"), strike_grade: 8, strike_confirmed: false };
   assert.equal(coachBoxes(d, { strike: "8", confidence: "", ok: false }).strike_confirmed, false);
@@ -83,4 +95,40 @@ test("what the portal saves is what the iPad reads: a game starts only once ever
   docs = save(docs, (d) => (d.active === false ? {} : coachBoxes(d, { strike: String(d.strike_grade), confidence: String(d.confidence_grade), ok: true })));
   assert.deepEqual(D14.missingGrades(pull(docs)), [], "every pitch in use confirmed: the iPad lets the game start");
   assert.ok(pull(docs).pitches.slice(0, 2).every((d: object) => G.confirmed(d)));
+});
+
+// review 2: boxes by pitch id, and a form opened before someone else's save leaves that pitch's numbers alone
+const form = (o: Record<string, string>) => { const m = new Map(Object.entries(o)); return { has: (k: string) => m.has(k), get: (k: string) => m.get(k) ?? null }; };
+const row = (d: Pitch, strike: string, confidence: string, ok: boolean, shownFrom: Pitch = d) => {
+  const k = box14(d.id);
+  return { [k.shown]: shown14(shownFrom), [k.strike]: strike, [k.confidence]: confidence, ...(ok ? { [k.ok]: "on" } : {}) };
+};
+test("a pitch removed on the iPad while the page was open: the other pitch's boxes still go to the other pitch", () => {
+  const A = { ...newPitch("Fastball"), id: "pA", strike_grade: 5 as const, strike_confirmed: true };
+  const B = { ...newPitch("Slider"), id: "pB", strike_grade: 8 as const, strike_confirmed: false };
+  const f = form({ ...row(A, "5", "", true), ...row(B, "8", "", false) });
+  // the iPad removed A: the stored list is now [B]; B is read by its own id, not by row 0
+  const out = formBoxes(f, B, B, "coach");
+  assert.equal(out.stale, false);
+  assert.deepEqual([out.pitch.strike_grade, out.pitch.strike_confirmed], [8, false], "B keeps the player's 8, unconfirmed");
+  assert.deepEqual(D14.missingGrades({ pitches: [out.pitch] }), ["Slider"]);
+});
+test("a form opened before someone else saved that pitch keeps the newer numbers and says so", () => {
+  const before = { ...newPitch("Slider"), id: "pB", strike_grade: 7 as const, strike_confirmed: true };
+  const now = { ...before, strike_grade: 9 as const, strike_confirmed: false };   // the player changed it since
+  const coach = formBoxes(form(row(now, "7", "", true, before)), now, now, "coach");
+  assert.equal(coach.stale, true);
+  assert.deepEqual([coach.pitch.strike_grade, coach.pitch.strike_confirmed], [9, false], "the coach's old 7 doesn't come back, and nothing is confirmed");
+  const blankBefore = { ...before, strike_grade: "" as const, strike_confirmed: false };
+  assert.equal(formBoxes(form(row(now, "", "", false, blankBefore)), now, now, "coach").pitch.strike_grade, 9, "a blank box shown before doesn't clear the player's 9");
+  const coachNow = { ...before, strike_grade: 5 as const };   // the coach set 5 after the player opened his page
+  const pl = formBoxes(form(row(coachNow, "7", "", false, before)), coachNow, coachNow, "player");
+  assert.deepEqual([pl.stale, pl.pitch.strike_grade, pl.pitch.strike_confirmed], [true, 5, true], "the player's old 7 doesn't undo the coach's confirmed 5");
+  // and when nothing changed in between, the form is used
+  const fresh = formBoxes(form(row(now, "9", "", true)), now, now, "coach");
+  assert.deepEqual([fresh.stale, fresh.pitch.strike_grade, fresh.pitch.strike_confirmed], [false, 9, true]);
+});
+test("no boxes for a pitch (another level, or a pitch added after the page opened): the pitch is left as it is", () => {
+  const d = { ...newPitch("Changeup"), id: "pC", strike_grade: 6 as const, strike_confirmed: true };
+  assert.deepEqual(formBoxes(form({}), d, d, "coach"), { pitch: d, stale: false });
 });

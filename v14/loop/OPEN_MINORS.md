@@ -369,3 +369,13 @@
 2. supabase/migrations/20261211000000_v14_app.sql's header still says it was applied to the local Supabase only; it is on dev too (still never production). A comment; left alone so the migration file stays as reviewed.
 3. Id counters (sequences) don't roll back: each replay run moves them on (dev's grade_history counter is at 15 with 0 rows). "Nothing left" means no rows. Harmless.
 4. A run stopped by an error before the first check would print "1 of 0 FAILED" (review 6, S10). Still a failure; wording.
+
+## App hookup round 2b, HP reviews 1 and 2 on d04d9347 (both NOT CLEAN: fixed)
+
+1. (Both, Important; fixed) A save on a confirmed pitch filled a blank confidence with the suggestion and wouldn't let it be cleared; now only a new tick fills blanks.
+2. (Review 2, Important; fixed) Boxes matched by row: a pitch removed on the iPad while the page was open moved numbers and a Confirmed tick onto another pitch; now keyed by the pitch's id.
+3. (Review 2, Important; fixed) A form left open overwrote someone's newer strike grade (and the coach's stale form confirmed it); now that pitch keeps the newer numbers and the page says so.
+4. (Both) Put back restores the number, not the confirmation; flagged in SUMMARY; HP2 makes a coach's put-back confirm it.
+5. (Both) Retyping the same number doesn't confirm (the iPad's typing does); unticking while typing a new number still confirms (in SUMMARY, not on the page note).
+6. (Review 1) The portal shows the boxes by the program's level; the iPad asks by the game's level. A college program's iPad HS game still confirms on the iPad.
+7. (Review 1) The grey suggestion is from the stored Command; a Command changed in the same save gives the new suggestion.
