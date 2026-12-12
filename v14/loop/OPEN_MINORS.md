@@ -420,3 +420,15 @@
 3. (Reviews 1, 2; fixed) pending.js took only 14-digit versions and folded two files with one version into one; it now reads versions as the CLI does (any digits), drops repeated history lines, and reports a second file with the same version.
 4. (Review 2) The repair doesn't compare stored statements with the record's md5s; it never writes them.
 5. (Review 1) Dev keeps its stored statements (comments left out) rather than the files' text; only `supabase migration fetch` would show that.
+
+## App hookup round 2b, DBFIX review 3 on 08372460 (CLEAN)
+
+1. pending.js prints "would apply" for newer files even when the same run found something that stops db push (the final NOT UP TO DATE line is right).
+2. "A missing file older than the last applied one" (doc, pending.js header) means a file not yet applied whose version is older than the newest applied one. Wording.
+3. The one-line SQL that set v09_intent's history row to 20261112120100 isn't kept as a script (it is quoted in the review brief: update ... set version = '20261112120100' where name = 'v09_intent' and version > '20261212000000', one row); STATE's "db push check" means pending.js, not the CLI.
+
+## App hookup round 2b, DBFIX review 4 on 08372460 (CLEAN)
+
+1. Dev's stored text for waitlist is the file exactly, comments included (the other 20 rows left comments out): DBFIX item 5 above and the DEV section's "comments outside function bodies were left out" are true for 20 of 21 rows. Wording.
+2. STATE's DBFIX row was thin (no commits, "db push check" meaning pending.js). Fixed with the DONE row.
+Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins) on a throwaway local database holding dev's after list: `db push --dry-run` said "Remote database is up to date" and `migration list` showed LOCAL and REMOTE equal on all 22 rows; pending.js agreed with the CLI in every case it tried.
