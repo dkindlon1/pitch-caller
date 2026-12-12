@@ -482,7 +482,8 @@ function makeCallV14() {
     // Build 1's full mix, as the close calls the draw picked from
     mix: d.info.close.map((x) => [x.pitch, v14Quad(x.intent, null), x.share]),
     dist: d.info.close.slice(0, 5).map((x) => ({ pitch: x.pitch, quad: v14Quad(x.intent, null), prob: x.share })),   // the zone picture's other close calls
-    v14: { source: "engine", seed: r.seed, intent: d.intent, spot: d.spot, words: d.words, best: d.best_strike, info: d.info, controls } };
+    v14: { source: "engine", seed: r.seed, intent: d.intent, spot: d.spot, words: d.words, best: d.best_strike, info: d.info, controls,
+      taps: V14_TAPS.map(([k]) => (g.v14taps[k] ? 1 : 0)).join("") } };
 }
 // a pitch the coach enters himself (manual entry): his pitch and aim, no engine
 function useManualV14() {
@@ -770,8 +771,11 @@ function undoLast() {
     // a restored call made with other choices than the ones now showing is asked for again
     const c = S.game.call, st = S.game.v14;
     if (c && c.v14 && c.v14.source === "engine" && c.v14.controls) {
-      const now = { pa: !!(st && st.pa && st.pa.key === key && st.pa.pitchAround), off: ((st && st.off[pKey()]) || []).slice().sort().join("|") };
-      if (now.pa !== !!c.v14.controls.pitch_around || now.off !== (c.v14.controls.off_today || []).slice().sort().join("|")) S.game.call = null;
+      const tp = S.game.v14taps && S.game.v14taps.key === key ? S.game.v14taps : {};
+      const now = { pa: !!(st && st.pa && st.pa.key === key && st.pa.pitchAround), off: ((st && st.off[pKey()]) || []).slice().sort().join("|"),
+        spot: (st && st.spot) || null, taps: V14_TAPS.map(([k]) => (tp[k] ? 1 : 0)).join("") };
+      if (now.pa !== !!c.v14.controls.pitch_around || now.off !== (c.v14.controls.off_today || []).slice().sort().join("|")
+        || now.spot !== (c.v14.controls.spot || null) || (c.v14.taps !== undefined && now.taps !== c.v14.taps)) S.game.call = null;
     }
   }
   pending = null; pickMode = false; pendingLoc = null; pendingGlove = null; syncUndone(before, S.game); save(); render(); toast("Last entry undone");

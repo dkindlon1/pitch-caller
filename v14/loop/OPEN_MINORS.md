@@ -316,3 +316,6 @@
 
 ## App hookup H4, review 10 on fdb8da56 (NOT CLEAN: undo copied the next at-bat's taps and pitch around over the hitter coming back; fixed: they come over only for the same at-bat, and a restored call made with other choices is asked for again); minors
 1. Not checked by the reviewer: undo after Correct with V1.4 choices set.
+
+## App hookup H4, review 9 on fdb8da56 (NOT CLEAN: after undo the restored call could be a pitch now off today, or out of step with pitch around / taps / spot; fixed in 683b73e9 and this commit: a restored call made with other choices is asked for again); minors
+1. Test 7d's wording overstated what it checked; it now also checks the call left on screen right after the undo.
