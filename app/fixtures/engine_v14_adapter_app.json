@@ -1,0 +1,30 @@
+{
+  "note": "Job H1: the adapter's app-state fixture (an HS game, 2nd inning). Grades are the roster's strike / confidence boxes; opponent grades are the database's 1-3.",
+  "app": {
+    "level": "hs",
+    "innings": 7,
+    "we_are_home": true,
+    "inning": 2,
+    "outs": 1,
+    "balls": 0,
+    "strikes": 0,
+    "bases": [false, false, false],
+    "us": 1,
+    "them": 0,
+    "pitcher": {
+      "id": "p-starter",
+      "hand": "R",
+      "pitches": [
+        { "name": "Fastball", "kind": "FB", "shape": "rides", "velo": 84, "strike_grade": 6, "strike_confirmed": true, "confidence_grade": 5, "active": true },
+        { "name": "Curveball", "kind": "CB", "shape": "12-6", "velo": 68, "strike_grade": 5, "strike_confirmed": true, "confidence_grade": 6, "active": true },
+        { "name": "Changeup", "kind": "CH", "shape": "", "velo": "", "strike_grade": 4, "strike_confirmed": true, "confidence_grade": null, "active": true }
+      ]
+    },
+    "hitter": { "id": "h-ortiz", "hand": "R", "slot": 3, "grades": { "power": 3, "contact": 2, "eye": null } },
+    "on_deck": { "slot": 4, "grades": { "power": 1, "contact": null, "eye": null } },
+    "history": { "pitcher": null, "hitter": null },
+    "taps": { "late_fastball": false, "out_front_offspeed": false, "crowds_plate": false },
+    "game_log": [],
+    "shaken_off_now": []
+  }
+}
