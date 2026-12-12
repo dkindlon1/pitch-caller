@@ -236,3 +236,9 @@
 2. classify reads error text: a pitch named "Game already over" sharing a name would show the game-over message.
 3. Test 23's `w` is unchecked; test 9 does not check the dropped group sentence on real engine output (test 30 does, on a made-up line); test 24 runs without coach controls.
 4. Chase-spot check runs before the game-length check; two pitchers with no id and the same name share an id; off_today given as a string is dropped silently; an unknown coach spot shows the generic message.
+
+## App hookup H2 (data), reviews 1 and 2 on f2d02b1c (both NOT CLEAN, fixed in the next commit); minors
+1. A player may push `pitches`, so a player can change strike_grade (and set strike_confirmed) without a coach; H3's confirm flow should clear the confirmation when the grade changes, and the server does not log strike_confirmed in grade_history.
+2. pc_revert_grade restores an old blank ("") as JSON null: the app's cleanGrade reads null as blank.
+3. historyPitch skips events from before the six kinds (no type mapping, unlike relearnHitter); a seed of 1.0e2 is stored as 100.
+4. web/lib/opp_model.test.ts runs in the web CI (npm test), not scripts/test-app.sh, like the other web unit tests.

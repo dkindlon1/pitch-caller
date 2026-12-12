@@ -52,6 +52,7 @@ async function boot() {
     await flushQueued();
     await syncSetup().catch((e) => console.warn("sync setup", e));
     await loadPrep().catch(() => {});
+    await loadV14Cache().catch((e) => console.warn("V1.4 history", e));   // H2: summaries kept on this device
     await openFromPortal().catch((e) => { PORTAL.msg = syncMessage(e); console.warn("open from the website", e); });
     await loadPlanned().catch(() => {});
     save(); render();
@@ -443,9 +444,9 @@ async function learnAfterGame(job) {
 
 // ---------------------------------------------------------------- V1.4 (app hookup, job H2): the frozen engine, its
 // bundle (checked by hash when first used) and the history summaries the calls send (contract 2.3): per pitcher by kind,
-// per hitter all, from earlier games only, kept in the learned store ("v14p:" / "v14h:") and rebuilt when the bundle hash
-// or the earlier pitches change.
-const V14 = { B: null, A: null, err: null };
+// per hitter all, from earlier games only, kept on this device only (meta store, "v14p:" / "v14h:"; never synced) and
+// rebuilt when the bundle hash or any earlier pitch changes.
+const V14 = { B: null, A: null, err: null, cache: new Map(), loaded: false };
 function v14() {
   if (V14.A || V14.err || typeof EngineV14 === "undefined" || typeof PC_V14_BUNDLE_TEXT === "undefined") return V14.A;
   try { V14.B = EngineV14.load_bundle(PC_V14_BUNDLE_TEXT); V14.A = PCV14.create({ engine: EngineV14, bundle: V14.B }); }
@@ -459,14 +460,20 @@ function v14HistoryIds() {
   const hitters = (opp ? teamHitters(opp.id).map((x) => x.id) : []).concat((S.setup.lineup || []).map((b) => b.hitterId).filter(Boolean));
   return { pitchers: (S.setup.staffIds || []).slice(), hitters };
 }
+async function loadV14Cache() {
+  if (V14.loaded || !DB.ready || typeof PCV14Data === "undefined") return;
+  for (const x of await PCV14Data.loadAll(DB.D)) V14.cache.set(x.id, x);
+  V14.loaded = true;
+}
 async function refreshV14History(ids) {
   if (!DB.ready || typeof PCV14Data === "undefined" || !v14()) return null;
-  return PCV14Data.refreshAll(DB.D, EngineV14, V14.B, ids || v14HistoryIds(), { gameId: (S.game && S.game.dbId) || null, kindOfId: v14KindOf, cache: DB.models });
+  await loadV14Cache();
+  return PCV14Data.refreshAll(DB.D, EngineV14, V14.B, ids || v14HistoryIds(), { gameId: (S.game && S.game.dbId) || null, kindOfId: v14KindOf, cache: V14.cache });
 }
 // the summary a call sends (null when none for this bundle)
 function v14Summary(who, id) {
   if (!id || !v14()) return null;
-  return PCV14Data.summaryOf(DB.models.get((who === "pitcher" ? "v14p:" : "v14h:") + id), V14.B);
+  return PCV14Data.summaryOf(V14.cache.get((who === "pitcher" ? "v14p:" : "v14h:") + id), V14.B);
 }
 
 // ------------------------------------------------------------------ roster screen

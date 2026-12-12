@@ -173,6 +173,8 @@
       for (const x of await db.all("pitchers", true)) if (gone.has(x.id)) { await db.forget("pitchers", x.id); n++; }
       for (const t of ["checkins", "sessions", "readings"]) for (const x of await db.all(t, true)) if (gone.has(x.pitcherId)) { await db.forget(t, x.id); n++; }
       for (const x of await db.all("learned", true)) { const m = /^p2?:(.+)$/.exec(x.id); if ((m && gone.has(m[1])) || gone.has(x.pitcherId)) { await db.forget("learned", x.id); n++; } }
+      // V1.4 (app hookup H2): his pitch-history summary, kept on this device only
+      for (const x of await db.all("meta", true)) if (x.pitcherId && gone.has(x.pitcherId)) { await db.forget("meta", x.id); n++; }
       return n;
     }
 

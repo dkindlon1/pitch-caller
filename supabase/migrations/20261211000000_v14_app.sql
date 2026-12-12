@@ -29,8 +29,10 @@ create trigger pc_events_v14_cols before insert or update of doc on public.event
 
 -- grade history: the field list grows; the trigger function is the same apart from the field list
 alter table public.grade_history drop constraint if exists grade_history_field_check;
+-- not valid, then validate: the check of existing rows runs without blocking writes
 alter table public.grade_history add constraint grade_history_field_check
-  check (field in ('grade', 'command', 'strike_grade', 'confidence_grade'));
+  check (field in ('grade', 'command', 'strike_grade', 'confidence_grade')) not valid;
+alter table public.grade_history validate constraint grade_history_field_check;
 
 create or replace function private.pc_log_grades() returns trigger
 language plpgsql security definer set search_path = '' as $$
