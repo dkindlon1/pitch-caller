@@ -432,3 +432,14 @@
 1. Dev's stored text for waitlist is the file exactly, comments included (the other 20 rows left comments out): DBFIX item 5 above and the DEV section's "comments outside function bodies were left out" are true for 20 of 21 rows. Wording.
 2. STATE's DBFIX row was thin (no commits, "db push check" meaning pending.js). Fixed with the DONE row.
 Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins) on a throwaway local database holding dev's after list: `db push --dry-run` said "Remote database is up to date" and `migration list` showed LOCAL and REMOTE equal on all 22 rows; pending.js agreed with the CLI in every case it tried.
+
+## App hookup round 2b, HP2 review 1 on f66a23e7 (1 Important, fixed; minors)
+
+1. (Important, fixed) A player could keep a confirmed pitch's id and change its type (Fastball to Curveball), carrying the confirmation over. The rule now also requires the same kind and type; tests added (SQL test and the dev replay).
+2. A put-back confirms the number it restores even if a player chose it first (his 6 to 9, then 9 to 10: putting back the second gives 9, confirmed; or the coach undoing his own change over a player's number). The coach is the one acting; the put-back button doesn't say it confirms. Recorded under Decided by the loop.
+3. (Fixed) The owner check writes straight to the table as the superuser with the owner's sign-in; a real owner off the staff can't write pitchers at all. A note in the test and SUMMARY now says so.
+4. (Fixed) A check that tested nothing ("no confidence change was made here") is gone.
+5. (Fixed) "A player can't put a change back" now uses a change not yet put back and checks the refusal code (42501).
+6. (Fixed) "No signed-in person (a minor's record stripped)": stripping a minor's record is set off by a signed-in coach or parent; harmless (that record has no pitches). Wording now names only server jobs such as a purge. "A direct write" is moot for real users (no table write grant); the test does it as the superuser.
+7. A coach's confirmation landing between a player's portal read and his save (milliseconds, inside one request) is overwritten with unconfirmed; the portal's stamps (HP review 2) cover a page opened earlier. Older than HP2.
+8. (Noted after review 1) A pitch stored with no type (old data, kind only) gets one from a player's portal save, so the type rule unconfirms it; the portal already did the same (HP review 10, item 4). Coaches' saves are never affected.

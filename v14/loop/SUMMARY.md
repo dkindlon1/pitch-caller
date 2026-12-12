@@ -63,10 +63,11 @@ DBFIX (dev's migration history and v09_intent on dev; record: the DBFIX section 
 HP2 (a player can't confirm his own strike grade; code: supabase/migrations/20261212000000_v14_strike_confirm.sql; test: supabase/test/v14_confirm_test.js; on dev: the HP2 section of docs/DEV_PROJECT_v14_2026-12-12.md)
 - The rule is a database trigger on the pitcher record, so it holds on every path a signed-in person writes by (the iPad's sync, the portal, a direct write). It doesn't refuse the save: the rest of what he sends is kept, and a strike grade he can't confirm is saved unconfirmed (the copy sent back says so).
 - "A coach (or owner) on that team" is read as a coach whose role may edit grades or manage the roster (head and pitching coach by default), or the organization's owner. A caller or viewer coach can't change grades at all (as before), so can't confirm either.
-- A confirmation is kept only when the record already had that pitch confirmed at the same strike grade. The pitch is matched by its id, or by its name when it has none (as the iPad keys those pitches). The grade is compared as a number, so "8" and 8 are the same; 8.4 is a change.
-- A coach's put-back of a strike grade counts as his confirmation of the number it puts back; a put-back to blank leaves it unconfirmed.
-- A player's type change unconfirming the strike grade stays a portal rule (HP review 6); the database rule is about the strike grade and the tick only.
-- Writes with no signed-in person (server jobs: a minor's record stripped, a purge) are left alone.
+- A confirmation is kept only when the record already had that pitch confirmed at the same strike grade and the same pitch type (kind and type; review 1: a player who keeps a confirmed pitch's id but makes it a curveball doesn't carry the fastball's confirmation over). A new name alone keeps it. The pitch is matched by its id, or by its name when it has none (as the iPad keys those pitches). The grade is compared as a number, so "8" and 8 are the same; 8.4 is a change.
+- A coach's put-back of a strike grade counts as his confirmation of the number it puts back, whoever chose that number first; a put-back to blank leaves it unconfirmed.
+- The owner: an owner who isn't on the team's staff can't write pitchers at all (as before), so the owner part matters only when the owner is also on the team. The test shows the trigger itself lets the owner confirm.
+- The fix made after review 1 went into the same migration file (not a new one), since it is on dev and local only; the changed function was replaced on both.
+- Writes run with no signed-in person (server jobs, such as a purge) are left alone.
 
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 

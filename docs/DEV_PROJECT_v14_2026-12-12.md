@@ -119,8 +119,12 @@ on that team can confirm it. Dev project and local only."
 
 1. `supabase/migrations/20261212000000_v14_strike_confirm.sql` applied to dev (pitch-caller only) with the file's exact
    text; its history row (stamped with the day applied) was given the file's version, 20261212000000 (one row).
+   After review 1 the rule also requires the same pitch type (kind and type) to keep a confirmation: that function
+   (private.pc_strike_confirm_guard) was replaced on dev and locally with the file's new text; its body is the same on
+   both (md5 6a6a95ca926e35520173e4241917c338). Dev's stored statements for the row are still the first version's text
+   (db push reads only versions); the local stack's row has the new text.
 2. `scripts/dev_project/hp2_replay.sql` (the core of `supabase/test/v14_confirm_test.js` in one block that rolls itself
-   back) run on dev:
+   back) run on dev, after the review 1 change:
 
 ```
   ok   a head coach confirms a strike grade of 6
@@ -130,7 +134,8 @@ on that team can confirm it. Dev project and local only."
   ok   he ticks confirmed himself: stays unconfirmed
   ok   the coach puts it back: 6, confirmed
   ok   a coach changes it to 7 and confirms: confirmed
-ALL 7 HP2 CHECKS PASSED
+  ok   he keeps the id but makes it a curveball: unconfirmed
+ALL 8 HP2 CHECKS PASSED
 ```
 
    Afterwards: no replay users or teams left; triggers on pitchers: pc_grade_history, pc_stamp, pc_strike_confirm_guard.

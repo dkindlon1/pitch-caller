@@ -5,10 +5,11 @@
 -- 1. A rule at the database, whatever path the write takes (pc_push from the iPad or the portal, or anything else run as
 --    a signed-in person): when someone who isn't a coach who may edit grades (edit_grades or manage_roster) or the
 --    organization's owner writes a pitcher record, a pitch saved with strike_confirmed true keeps it only if the record
---    already had that pitch confirmed with the same strike grade. Anything else is saved with strike_confirmed false: a
---    strike grade he changed, cleared or set, a confirmation he ticked himself, a pitch he added. The pitch is matched by
---    its id, or by its name when it has none (as the iPad keys such pitches). Writes with no signed-in person (server
---    jobs: a minor's record stripped, a purge) are left alone.
+--    already had that pitch confirmed with the same strike grade and the same pitch type (kind and type). Anything else
+--    is saved with strike_confirmed false: a strike grade he changed, cleared or set, a confirmation he ticked himself, a
+--    pitch he added, a confirmed pitch he gave another type (review 1: it's another pitch, as the portal treats it). The
+--    pitch is matched by its id, or by its name when it has none (as the iPad keys such pitches). Writes run with no
+--    signed-in person (server jobs, such as a purge) are left alone.
 -- 2. A coach's put-back of a strike grade (pc_revert_grade) is the coach's confirmation of the number it puts back; a
 --    put-back to blank leaves it unconfirmed.
 
@@ -36,6 +37,7 @@ begin
                       and case when jsonb_typeof(x -> 'id') = 'string' then o -> 'id' = x -> 'id'
                                else jsonb_typeof(o -> 'id') is distinct from 'string' and o -> 'name' is not distinct from x -> 'name' end
                       and o -> 'strike_confirmed' = 'true'::jsonb
+                      and o -> 'kind' is not distinct from x -> 'kind' and o -> 'type' is not distinct from x -> 'type'
                       and private.pc_num(o -> 'strike_grade') = private.pc_num(x -> 'strike_grade'));
       if not keep then x := x || '{"strike_confirmed": false}'::jsonb; changed := true; end if;
     end if;

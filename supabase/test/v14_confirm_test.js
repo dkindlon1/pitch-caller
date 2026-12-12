@@ -76,8 +76,20 @@ const dbUrl = (n) => { const u = new URL(BASE); u.pathname = "/" + n; return u.t
     check((await conf("pt1")) === true, "the same number written as text (\"8\" for 8) is no change: still confirmed");
     r = await push("player", [await edit((d) => { pitch(d, "pt1").strike_grade = 8.4; })]);
     check((await conf("pt1")) === false, "8.4 for 8 is a change: unconfirmed");
+    await push("head", [await edit((d) => { pitch(d, "pt1").strike_grade = 8; pitch(d, "pt1").strike_confirmed = true; })]);
+    r = await push("player", [await edit((d) => { const x = pitch(d, "pt1"); x.name = "Curve 2"; x.kind = "CB"; x.type = "CB"; })]);
+    d = await doc();
+    check(pitch(d, "pt1").kind === "CB" && pitch(d, "pt1").strike_confirmed === false, "he keeps a confirmed pitch's id but gives it another type (Fastball to Curveball): unconfirmed (review 1)");
+    await push("head", [await edit((d) => { const x = pitch(d, "pt1"); x.name = "Fastball"; x.kind = "FB"; x.type = "FB"; x.strike_confirmed = true; })]);
+    r = await push("player", [await edit((d) => { pitch(d, "pt1").type = "SI"; })]);
+    check((await conf("pt1")) === false, "only the type changed (kind left as it was): unconfirmed");
+    await push("head", [await edit((d) => { pitch(d, "pt1").type = "FB"; pitch(d, "pt1").strike_confirmed = true; })]);
+    r = await push("player", [await edit((d) => { pitch(d, "pt1").name = "Heater"; })]);
+    check((await conf("pt1")) === true, "a new name alone (same id, same type and grade) keeps the confirmation");
 
     console.log("3. Who else: not allowed to write, the owner, a write with no one signed in, a write not through pc_push");
+    // (signed-in people have no write grant on the table and an owner off the staff can't pc_push pitchers; the direct
+    // writes below run as the superuser with a signed-in person's claims, to show the trigger itself decides)
     await push("head", [await edit((d) => { pitch(d, "pt1").strike_grade = 8; pitch(d, "pt1").strike_confirmed = true; pitch(d, "pt2").strike_grade = 5; })]);
     r = await push("caller", [await edit((d) => { pitch(d, "pt2").strike_confirmed = true; })]);
     check(r.rejected.length === 1 && (await conf("pt2")) === false, "a coach who may only call games can't write the record at all");
@@ -103,10 +115,11 @@ const dbUrl = (n) => { const u = new URL(BASE); u.pathname = "/" + n; return u.t
     e = await FX.asUser(su, U.head, "select public.pc_revert_grade($1)", [h2.id]).then(() => null, (x) => x.message);
     d = await doc();
     check(e === null && pitch(d, "pt5").strike_grade === null && pitch(d, "pt5").strike_confirmed === false, "a put-back to blank: blank, unconfirmed");
-    const hc = (await su.query("select id from public.grade_history where program_id = $1 and field = 'confidence_grade' limit 1", [t])).rows[0];
-    check(!hc, "(no confidence change was made here, so nothing else to put back)");
-    e = await FX.asUser(su, U.player, "select public.pc_revert_grade($1)", [h.id]).then(() => null, (x) => x.message);
-    check(!!e, "a player can't put a change back");
+    await push("player", [await edit((d) => { pitch(d, "pt1").strike_grade = 2; })]);
+    const h3 = (await su.query("select id from public.grade_history where program_id = $1 and pitch_id = 'pt1' and field = 'strike_grade' and new_value = 2 and reverted_at is null order by id desc limit 1", [t])).rows[0];
+    e = await FX.asUser(su, U.player, "select public.pc_revert_grade($1)", [h3.id]).then(() => null, (x) => x.code);
+    d = await doc();
+    check(e === "42501" && pitch(d, "pt1").strike_grade === 2 && pitch(d, "pt1").strike_confirmed === false, "a player can't put a change back (refused: " + e + "), so he can't confirm that way either");
   } catch (e) {
     check(false, "stopped by an error: " + (e && e.message));
   } finally {

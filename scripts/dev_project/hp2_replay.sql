@@ -78,6 +78,15 @@ begin
   select doc into d from public.pitchers where program_id = t and id = 'p1';
   ok := d -> 'pitches' -> 0 -> 'strike_grade' = '7'::jsonb and d -> 'pitches' -> 0 -> 'strike_confirmed' = 'true'::jsonb; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'a coach changes it to 7 and confirms: confirmed\n';
+
+  -- the player keeps the pitch's id but makes it another pitch type, sent as confirmed (review 1)
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', up, 'role', 'authenticated')::text, true);
+  r := public.pc_push(t, 'pitchers', jsonb_build_array(jsonb_set(jsonb_set(jsonb_set(d, '{updatedAt}', to_jsonb((d ->> 'updatedAt')::bigint + 1)), '{pitches,0,kind}', '"CB"'), '{pitches,0,name}', '"Curve"')));
+  execute 'reset role';
+  select doc into d from public.pitchers where program_id = t and id = 'p1';
+  ok := d -> 'pitches' -> 0 ->> 'kind' = 'CB' and d -> 'pitches' -> 0 -> 'strike_confirmed' = 'false'::jsonb; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  out := out || case when ok then '  ok   ' else '  FAIL ' end || E'he keeps the id but makes it a curveball: unconfirmed\n';
   exception when others then
     fails := fails + 1;
     out := out || '  FAIL stopped by an error: ' || coalesce(sqlerrm, '?') || E'\n';
