@@ -6,7 +6,8 @@
  *   - Accept sends the pitch type and the V1.4 call's own spot in words (not V1.3's nearest quad): the engine's call, and
  *     the coach's own calls with a chase away, a spot inside and "strike, anywhere";
  *   - every message on the air is sealed;
- *   - the watch's button shows the last call again (marked LAST once it's off the screen);
+ *   - the watch's button shows the last call again once it was pitched (marked LAST once it's off the screen), never a
+ *     call the coach took back, nor a pitch he undid;
  *   - a shake-off of the engine's call is a change (two short buzzes) once the new call is accepted.
  * Run after a build: node app/watch14_e2e.js
  */
@@ -119,15 +120,26 @@ const FAKE_BT = `
 
   console.log("3. The watch's button shows the last call again");
   await page.evaluate(() => { window.__watches[0].core.replay(); }); w = await watch();
-  check(w.view.sign === last.sign && !w.view.again && w.buzzes[w.buzzes.length - 1] === "new", "with the call on the watch: a press buzzes it again");
+  check(w.view.sign === last.sign && !w.view.again && w.buzzes[w.buzzes.length - 1] === "again", "with the call on the watch: a press buzzes it again (one short buzz)");
   await page.getByRole("button", { name: "Go back to the engine's call" }).first().click(); await page.waitForTimeout(400); w = await watch();
   check(!w.view.sign, "back to the engine's call: the watch is cleared (—) until the next Accept");
-  const nb = w.buzzes.length;
+  let nb = w.buzzes.length;
   await page.evaluate(() => { window.__watches[0].core.replay(); }); w = await watch();
-  check(w.view.sign === last.sign && w.view.again && w.view.type === last.type && w.view.words.join(" ") === last.words.join(" ") && w.buzzes.length === nb + 1,
-    `a press shows the last call again, marked LAST: ${w.view.sign} / ${w.view.type} / ${w.view.words.join(" ")}`);
+  check(!w.view.sign && w.buzzes.length === nb, "the call he took back: a press on the watch shows nothing (only Accept puts a call on the watch)");
+  s = await screen(); await accept();
+  const thrownCall = (await watch()).view;
+  await page.keyboard.press("b"); await page.waitForTimeout(400); w = await watch();   // the pitch: a ball
+  check(!w.view.sign && (await page.evaluate(() => G().pitchNo)) >= 1, "the pitch is recorded (a ball): the watch shows —");
+  nb = w.buzzes.length;
+  await page.evaluate(() => { window.__watches[0].core.replay(); }); w = await watch();
+  check(w.view.sign === thrownCall.sign && w.view.again && w.view.type === thrownCall.type && w.view.words.join(" ") === thrownCall.words.join(" ") && w.buzzes.length === nb + 1 && w.buzzes[nb] === "again",
+    `after the pitch, a press shows that call again, marked LAST, one short buzz: ${w.view.sign} / ${w.view.type} / ${w.view.words.join(" ") || "(no spot words)"}`);
   await page.waitForTimeout(6500); w = await watch();
   check(!w.view.sign && !w.view.again, "about 5 s later it goes back to —");
+  await page.getByRole("button", { name: /^Undo/ }).first().click().catch(async () => { await page.evaluate(() => undoLast()); });
+  await page.waitForTimeout(400); w = await watch(); nb = w.buzzes.length;
+  await page.evaluate(() => { window.__watches[0].core.replay(); }); w = await watch();
+  check(!w.view.sign && w.buzzes.length === nb, "the coach undoes the pitch: a press shows nothing (the pitch didn't happen)");
   s = await screen();
   await accept(); w = await watch();
   check(w.view.sign === String(s.sign) && w.view.type === up(s.type) && !w.view.again, "the next call needs Accept again and shows as usual");

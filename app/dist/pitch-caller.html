@@ -5599,19 +5599,20 @@ var PQSec = (function () {
   // pitch types (job H5), the app's PITCH_TYPES in its order; 0 = none sent. At most 16 (the sign byte's high 4 bits).
   var TYPES = ["", "Four-seam", "Two-seam", "Sinker", "Cutter", "Slider", "Sweeper", "Slurve", "Curveball", "Knuckle curve",
     "12-6 curve", "Changeup", "Splitter", "Forkball"];
-  /** m: { kind, sign, loc, chg, pt } (pt: an index into TYPES, 0 or left out for none); keys: inningKeys(); returns 16 bytes */
+  /** m: { kind, sign, loc, chg, pt } (pt: an index into TYPES, 0 or left out for none), or for a clear { kind, thrown }
+   *  (thrown: the call was pitched, so the watch's button may show it again; H5 review 2); keys: inningKeys(); returns 16 bytes */
   function seal(keys, keyId, inning, n, m) {
     var f = new Uint8Array(16), body = new Uint8Array(3), li = m.loc ? LOCS.indexOf(m.loc) : 0, pt = m.pt || 0, i;
     if (!(n >= 1 && n <= 65535) || !(inning >= 1 && inning <= 255) || !KIND[m.kind] || li < 0) throw new Error("bad message");
     if (!(pt >= 0 && pt < TYPES.length && pt === Math.floor(pt))) throw new Error("bad message");
     if (m.kind === "call" && !(+m.sign >= 1 && +m.sign <= 9 && +m.sign === Math.floor(+m.sign))) throw new Error("bad message");
     f[0] = 0x51; f[1] = keyId & 0xff; f[2] = inning; f[3] = (n >> 8) & 0xff; f[4] = n & 0xff;
-    body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
+    body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : m.kind === "clear" && m.thrown ? 1 : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
     var ct = ctr(keys.enc, f, body); for (i = 0; i < 3; i++) f[5 + i] = ct[i];
     var tag = cmac(keys.mac, f.subarray ? f.subarray(0, 8) : f.slice(0, 8)); for (i = 0; i < 8; i++) f[8 + i] = tag[i];
     return f;
   }
-  /** frame: 16 bytes; keysFor(inning) -> inningKeys; returns { keyId, inning, n, kind, sign, loc, chg, pt } or null (forged / malformed) */
+  /** frame: 16 bytes; keysFor(inning) -> inningKeys; returns { keyId, inning, n, kind, sign, loc, chg, pt } (a clear: thrown) or null (forged / malformed) */
   function open(frame, keyId, keysFor) {
     if (!frame || frame.length !== 16 || frame[0] !== 0x51 || frame[1] !== (keyId & 0xff) || frame[2] < 1) return null;
     var keys = keysFor(frame[2]), head = new Uint8Array(8), i;
@@ -5623,6 +5624,7 @@ var PQSec = (function () {
     var n = (frame[3] << 8) | frame[4], kind = KINDS[body[0]];
     if (!kind || n < 1) return null;
     var out = { keyId: frame[1], inning: frame[2], n: n, kind: kind, chg: !!(body[2] & 16) };
+    if (kind === "clear") out.thrown = body[1] === 1;
     if (kind === "call") {
       var sg = body[1] & 15; out.sign = String(sg); out.loc = LOCS[body[2] & 15]; out.pt = body[1] >> 4;
       if (!(sg >= 1 && sg <= 9) || !out.loc || out.pt >= TYPES.length) return null;
@@ -5773,14 +5775,14 @@ else if (typeof self !== "undefined") self.PQSec = PQSec;
     // the frame for this target under the game key: every watch gets the same frame for the same content, and new
     // content always gets a new number (a counter block never repeats under one key)
     function frameFor(tgt) {
-      const content = `${game.inning}|${tgt.kind}|${tgt.sign || ""}|${tgt.loc || ""}|${tgt.chg ? 1 : 0}|${tgt.pt || 0}`;
+      const content = `${game.inning}|${tgt.kind}|${tgt.sign || ""}|${tgt.loc || ""}|${tgt.chg ? 1 : 0}|${tgt.pt || 0}|${tgt.thrown ? 1 : 0}`;
       let f = game.content[content];
       if (!f) { game.seq += 1; f = game.content[content] = { n: game.seq, bytes: game.mode === "pairing" ? enc.encode(plainText(tgt, game.seq)) : seal(game, game.inning, game.seq, tgt) }; }
       return f;
     }
     // pairing-only mode's plain message (at most 17 bytes: C65535,9,OUT,1,13; the last number is the pitch type)
     function plainText(tgt, n) {
-      return tgt.kind === "call" ? `C${n},${tgt.sign},${tgt.loc},${tgt.chg ? 1 : 0},${tgt.pt || 0}` : tgt.kind === "end" ? `E${n}` : `X${n}`;
+      return tgt.kind === "call" ? `C${n},${tgt.sign},${tgt.loc},${tgt.chg ? 1 : 0}${tgt.pt ? "," + tgt.pt : ""}` : tgt.kind === "end" ? `E${n}` : tgt.thrown ? `X${n},1` : `X${n}`;
     }
     function startGame(gid) {
       const key = random(16), keyId = random(1)[0];
@@ -6066,7 +6068,7 @@ else if (typeof self !== "undefined") self.PQSec = PQSec;
       if (!game || game.gid !== c.gid) startGame(c.gid);   // a new game: a new key, to every watch, before its first call
       if (c.inning) setInning(c.inning);
       const chg = !!(lastAcc && lastAcc.gid === c.gid && lastAcc.at === at && lastAcc.id !== c.id);
-      accepted = { gid: c.gid, id: c.id, pitchNo: c.pitchNo };
+      accepted = { gid: c.gid, id: c.id, pitchNo: c.pitchNo }; thrownAt = null;
       lastAcc = { gid: c.gid, id: c.id, at };
       target = { kind: "call", sign: String(c.sign), loc, chg, pt: typeCode(c.type), soak: !!c.soak };
       game.content = {};   // a new target: new frames, new numbers
@@ -6077,12 +6079,27 @@ else if (typeof self !== "undefined") self.PQSec = PQSec;
     // run on every render: the watches keep the accepted call only while it's still the call on screen at the same
     // pitch of the same game; anything else (a recorded pitch, a shake-off, a new call, undo, the third out) clears them.
     // A soak test owns the watches while it runs.
-    function sync(cur) {
+    // at: { gid, pitchNo } of the game now, call or not: a clear after the accepted call's pitch was recorded says so
+    // ("thrown": the watch's button may show it again); a shake-off, a new call or undo takes the call back, and undoing
+    // the recorded pitch takes back the thrown one too (H5 review 2)
+    let thrownAt = null;
+    function sync(cur, at) {
       if (cur && cur.inning) setInning(cur.inning);
-      if (!accepted || soak.on) return false;
+      if (soak.on) return false;
+      if (!accepted) {
+        if (thrownAt && at && at.gid === thrownAt.gid && at.pitchNo <= thrownAt.pitchNo) {   // the pitch was undone
+          thrownAt = null; target = { kind: "clear" };
+          if (game) { game.content = {}; for (const d of devs) if (d.state === "ok") send(d, target); }
+          changed();
+          return true;
+        }
+        return false;
+      }
       if (cur && cur.gid === accepted.gid && cur.id === accepted.id && cur.pitchNo === accepted.pitchNo) return false;
+      const thrown = !!(at && at.gid === accepted.gid && at.pitchNo > accepted.pitchNo);
+      thrownAt = thrown ? { gid: accepted.gid, pitchNo: accepted.pitchNo } : null;
       accepted = null;
-      target = { kind: "clear" };
+      target = thrown ? { kind: "clear", thrown: true } : { kind: "clear" };
       if (game) game.content = {};
       for (const d of devs) if (d.state === "ok") send(d, target);
       changed();
@@ -12556,7 +12573,7 @@ function watchSync() {
   try {
     const cur = watchCur(), id = cur ? `${cur.gid}|${cur.id}|${cur.pitchNo}` : null;
     if (id !== watchSeen.id) watchSeen = { id, at: Date.now() };
-    WATCH.sync(cur);
+    WATCH.sync(cur, { gid: G().watchGid, pitchNo: G().pitchNo });
   } catch (e) { console.warn("watch sync", e); }   // render() is the app's loop: the watch link never breaks it
 }
 const watchEnterOk = () => !pickMode && Date.now() - watchSeen.at > 600;
@@ -12579,7 +12596,7 @@ function watchAccept() {
 function watchAcceptButton() {
   if (!watchOn() || pickMode) return null;   // the coach is making his own call: there's nothing to accept yet
   const done = watchIsAccepted();
-  return h("button", { class: `btn accept${done ? " sent" : " primary"}`, disabled: done ? true : null, on: { click: watchAccept }, title: done ? "Sent. A new call needs Accept again." : "Accept the call and send it to the watch (Enter)" },
+  return h("button", { class: `btn accept${done ? " sent" : " primary"}`, disabled: done ? true : null, on: { click: watchAccept }, title: done ? "Sent. A new call needs Accept again." : "Accept the call and send it to the watch: the sign, the pitch type and the spot (Enter)" },
     done ? "Accepted" : "Accept");
 }
 function watchPill() {

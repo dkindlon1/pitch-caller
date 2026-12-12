@@ -148,19 +148,34 @@ function firmware(o = {}) {
     }
     const b0 = fw.buzz.length;
     fw.ui.btn();
-    check(fw.buzz.length === b0 + 1 && fw.texts().join(" / ") === "4 / HIGH AND / OUTSIDE" && !fw.texts().includes("LAST"), "a press with the call on the watch: one more buzz, no LAST");
+    check(fw.buzz.length === b0 + 1 && fw.buzz[b0] === 150 && fw.texts().join(" / ") === "4 / HIGH AND / OUTSIDE" && !fw.texts().includes("LAST"), "a press with the call on the watch: one short buzz (150 ms, not a new call's 450), no LAST");
     fw.send(n++, { kind: "clear" });
     fw.ui.btn();
-    check(fw.texts()[0] === "LAST" && fw.texts().slice(1).join(" / ") === "4 / HIGH AND / OUTSIDE" && fw.buzz.length === b0 + 2, `after a clear, a press: ${fw.texts().join(" / ")}`);
+    check(!fw.texts().length && fw.buzz.length === b0 + 1, "a call the coach took back (a clear not marked pitched): a press shows nothing, no buzz");
+    fw.send(n++, { kind: "call", sign: "4", loc: "HO", chg: false, pt: 0 });
+    fw.send(n++, { kind: "clear", thrown: true });
+    const b2 = fw.buzz.length;
+    fw.ui.btn();
+    check(fw.texts()[0] === "LAST" && fw.texts().slice(1).join(" / ") === "4 / HIGH AND / OUTSIDE" && fw.buzz.length === b2 + 1 && fw.buzz[b2] === 150, `after the pitch, a press: ${fw.texts().join(" / ")}, one short buzz`);
     fits("LAST");
     const last = fw.strings.find((x) => x.t === "LAST");
-    check(last && last.y <= 4 && last.w <= 50, "LAST sits small in the top left, clear of the sign and the link dot");
+    const sign = fw.strings.find((x) => x.t !== "LAST");
+    check(last && last.y <= 4 && last.w <= 50 && 4 + last.w < 88 - sign.w / 2, `LAST sits small in the top left (x 4-${4 + last.w}), left of the sign (from x ${Math.round(88 - sign.w / 2)}) and clear of the link dot`);
     await fw.advance(5950);
     check(!fw.texts().length && fw.rects === 1, "about 5 s later: back to —");
     fw.handlers.disconnect(); fw.handlers.connect(); fw.sendKey();
     const b1 = fw.buzz.length;
     fw.ui.btn();
     check(!fw.texts().length && fw.buzz.length === b1, "after the link dropped and came back, nothing to replay until the next call");
+    // a quiet spell (no message for 6 s, no disconnect): NO LINK forgets the last call; the same call repeated puts it back
+    const m = fw.send(n++, { kind: "call", sign: "7", loc: "IN", chg: false, pt: 1 });
+    await fw.advance(7100);
+    check(fw.texts().includes("NO LINK") && fw.ctx.PQ_CORE.st.last === null, "a quiet spell: NO LINK, and the last call is forgotten");
+    fw.writeBytes(m);
+    check(fw.texts().join(" / ") === "7 / FOUR-SEAM / INSIDE", "the coach's app repeats the same call: back on the screen, no buzz");
+    fw.send(n++, { kind: "clear", thrown: true });
+    fw.ui.btn();
+    check(fw.texts()[0] === "LAST" && fw.texts()[1] === "7", "and once pitched, the button shows it again (the call put back counts as the last one)");
   }
 
   console.log("5. Buzz, receipts, message rules");

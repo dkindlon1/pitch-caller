@@ -873,7 +873,7 @@ function watchSync() {
   try {
     const cur = watchCur(), id = cur ? `${cur.gid}|${cur.id}|${cur.pitchNo}` : null;
     if (id !== watchSeen.id) watchSeen = { id, at: Date.now() };
-    WATCH.sync(cur);
+    WATCH.sync(cur, { gid: G().watchGid, pitchNo: G().pitchNo });
   } catch (e) { console.warn("watch sync", e); }   // render() is the app's loop: the watch link never breaks it
 }
 const watchEnterOk = () => !pickMode && Date.now() - watchSeen.at > 600;
@@ -896,7 +896,7 @@ function watchAccept() {
 function watchAcceptButton() {
   if (!watchOn() || pickMode) return null;   // the coach is making his own call: there's nothing to accept yet
   const done = watchIsAccepted();
-  return h("button", { class: `btn accept${done ? " sent" : " primary"}`, disabled: done ? true : null, on: { click: watchAccept }, title: done ? "Sent. A new call needs Accept again." : "Accept the call and send it to the watch (Enter)" },
+  return h("button", { class: `btn accept${done ? " sent" : " primary"}`, disabled: done ? true : null, on: { click: watchAccept }, title: done ? "Sent. A new call needs Accept again." : "Accept the call and send it to the watch: the sign, the pitch type and the spot (Enter)" },
     done ? "Accepted" : "Accept");
 }
 function watchPill() {

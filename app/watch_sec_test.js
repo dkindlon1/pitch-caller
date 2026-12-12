@@ -118,6 +118,10 @@ let threw = 0; for (const pt of [14, 15, -1, 1.5]) { try { Sender.seal(Sender.in
 check(threw === 4, "the sender refuses a type number outside the list");
 let threwS = 0; for (const sign of ["0", "10", "17", "1.5", "x"]) { try { Sender.seal(Sender.inningKeys(gk, 1), 1, 1, 1, { kind: "call", sign, loc: "M" }); } catch (e) { threwS++; } }
 check(threwS === 5, "the sender refuses a sign outside 1-9 (it shares its byte with the type: 17 would read as 1 / Four-seam)");
+const thr = Watch.open(Sender.seal(Sender.inningKeys(gk, 2), 0x2a, 2, 40, { kind: "clear", thrown: true }), 0x2a, (x) => Watch.inningKeys(gk, x));
+const wd = Watch.open(Sender.seal(Sender.inningKeys(gk, 2), 0x2a, 2, 41, { kind: "clear" }), 0x2a, (x) => Watch.inningKeys(gk, x));
+check(thr && thr.kind === "clear" && thr.thrown === true && wd && wd.thrown === false && hx(Sender.seal(Sender.inningKeys(gk, 7), 0x2a, 7, 300, { kind: "clear" })) === PINNED[2][3],
+  "a clear says whether the call was pitched (review 2); a plain clear seals exactly as before (pinned frame unchanged)");
 const PCDB = require("./db.js");
 check(JSON.stringify(Sender.TYPES.slice(1)) === JSON.stringify(Object.keys(PCDB.PITCH_TYPES)), "the frame's type list is the app's PITCH_TYPES, in order (a type added to db.js must be added here, at the end)");
 check(one.length === 16 && Sender.keyFrame(1, gk).length === 18, "sizes: a message 16 bytes, the key 18 (one 20-byte write each)");

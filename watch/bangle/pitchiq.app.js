@@ -121,19 +121,20 @@ var PQSec = (function () {
   // pitch types (job H5), the app's PITCH_TYPES in its order; 0 = none sent. At most 16 (the sign byte's high 4 bits).
   var TYPES = ["", "Four-seam", "Two-seam", "Sinker", "Cutter", "Slider", "Sweeper", "Slurve", "Curveball", "Knuckle curve",
     "12-6 curve", "Changeup", "Splitter", "Forkball"];
-  /** m: { kind, sign, loc, chg, pt } (pt: an index into TYPES, 0 or left out for none); keys: inningKeys(); returns 16 bytes */
+  /** m: { kind, sign, loc, chg, pt } (pt: an index into TYPES, 0 or left out for none), or for a clear { kind, thrown }
+   *  (thrown: the call was pitched, so the watch's button may show it again; H5 review 2); keys: inningKeys(); returns 16 bytes */
   function seal(keys, keyId, inning, n, m) {
     var f = new Uint8Array(16), body = new Uint8Array(3), li = m.loc ? LOCS.indexOf(m.loc) : 0, pt = m.pt || 0, i;
     if (!(n >= 1 && n <= 65535) || !(inning >= 1 && inning <= 255) || !KIND[m.kind] || li < 0) throw new Error("bad message");
     if (!(pt >= 0 && pt < TYPES.length && pt === Math.floor(pt))) throw new Error("bad message");
     if (m.kind === "call" && !(+m.sign >= 1 && +m.sign <= 9 && +m.sign === Math.floor(+m.sign))) throw new Error("bad message");
     f[0] = 0x51; f[1] = keyId & 0xff; f[2] = inning; f[3] = (n >> 8) & 0xff; f[4] = n & 0xff;
-    body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
+    body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : m.kind === "clear" && m.thrown ? 1 : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
     var ct = ctr(keys.enc, f, body); for (i = 0; i < 3; i++) f[5 + i] = ct[i];
     var tag = cmac(keys.mac, f.subarray ? f.subarray(0, 8) : f.slice(0, 8)); for (i = 0; i < 8; i++) f[8 + i] = tag[i];
     return f;
   }
-  /** frame: 16 bytes; keysFor(inning) -> inningKeys; returns { keyId, inning, n, kind, sign, loc, chg, pt } or null (forged / malformed) */
+  /** frame: 16 bytes; keysFor(inning) -> inningKeys; returns { keyId, inning, n, kind, sign, loc, chg, pt } (a clear: thrown) or null (forged / malformed) */
   function open(frame, keyId, keysFor) {
     if (!frame || frame.length !== 16 || frame[0] !== 0x51 || frame[1] !== (keyId & 0xff) || frame[2] < 1) return null;
     var keys = keysFor(frame[2]), head = new Uint8Array(8), i;
@@ -145,6 +146,7 @@ var PQSec = (function () {
     var n = (frame[3] << 8) | frame[4], kind = KINDS[body[0]];
     if (!kind || n < 1) return null;
     var out = { keyId: frame[1], inning: frame[2], n: n, kind: kind, chg: !!(body[2] & 16) };
+    if (kind === "clear") out.thrown = body[1] === 1;
     if (kind === "call") {
       var sg = body[1] & 15; out.sign = String(sg); out.loc = LOCS[body[2] & 15]; out.pt = body[1] >> 4;
       if (!(sg >= 1 && sg <= 9) || !out.loc || out.pt >= TYPES.length) return null;
@@ -160,7 +162,7 @@ var PQSec = (function () {
 
 
 // ------------------------------------------------------------------ core: no Bangle calls (watch/bangle/test.js runs it)
-// io: { draw(view), buzz("new" | "changed"), light(), notify(text), now(), secure() }   secure(): the link is encrypted
+// io: { draw(view), buzz("new" | "changed" | "again"), light(), notify(text), now(), secure() }   secure(): the link is encrypted
 // and bonded with the passkey (NRF.getSecurityStatus on the watch)
 function PQCore(io) {
   // held: the call taken off the screen by a quiet spell (NO LINK), with its message number, kept only so the same
@@ -182,7 +184,8 @@ function PQCore(io) {
   function onDisconnect() { st.link = false; clearShown(); st.last = null; io.draw(view()); }
   function keysFor(inning) { if (st.keysInning !== inning) { st.keys = PQSec.inningKeys(st.key, inning); st.keysInning = inning; } return st.keys; }
   function bytesOf(text) { var b = new Uint8Array(text.length); for (var i = 0; i < text.length; i++) b[i] = text.charCodeAt(i) & 0xff; return b; }
-  // a plain message (pairing-only mode): C<n>,<sign>,<loc>,<chg>[,<pitch type number>]  X<n>  E<n>
+  // a plain message (pairing-only mode): C<n>,<sign>,<loc>,<chg>[,<pitch type number>]  X<n>[,1]  E<n>  (X<n>,1: the
+  // call was pitched; a bare X<n>: taken back, forget it)
   function plain(text) {
     var c = text.charAt(0), parts = text.slice(1).split(","), n = parseInt(parts[0], 10);
     if (!(n > 0) || String(n) !== parts[0]) return null;
@@ -190,8 +193,9 @@ function PQCore(io) {
       var pt = parts.length === 5 ? parseInt(parts[4], 10) : 0;
       if (parts.length === 5 && (String(pt) !== parts[4] || !(pt >= 0 && pt < PQSec.TYPES.length))) return null;
       return { n: n, kind: "call", sign: parts[1], loc: parts[2], chg: parts[3] === "1", pt: pt }; }
+    if (c === "X" && parts.length === 2 && parts[1] === "1") return { n: n, kind: "clear", thrown: true };
     if (parts.length !== 1) return null;
-    if (c === "X") return { n: n, kind: "clear" };
+    if (c === "X") return { n: n, kind: "clear", thrown: false };
     if (c === "E") return { n: n, kind: "end" };
     return null;
   }
@@ -243,16 +247,21 @@ function PQCore(io) {
       st.show = { sign: m.sign, loc: m.loc, pt: m.pt || 0 }; st.last = st.show;
       io.draw(view()); io.light(); io.buzz(m.chg ? "changed" : "new");
     } else if (m.kind === "end") { wipe(); io.draw(view()); return; }
-    else { if (m.kind === "clear") st.show = null; io.draw(view()); }
+    else {
+      // a clear after the pitch keeps it for the button; a call taken back (a shake-off, the coach's own call, undo) is
+      // forgotten, so the button never brings back a call the coach withdrew (H5 review 2)
+      if (m.kind === "clear") { st.show = null; if (!m.thrown) st.last = null; }
+      io.draw(view());
+    }
     io.notify("A" + n);
   }
-  // the button (job H5): the last call again, with one buzz. On screen already: it buzzes again. Taken off (the pitch was
-  // recorded, a shake-off): it shows for 5 s marked "LAST", then back. Nothing while there's no link (the screen says the
-  // coach gives the sign) or no call yet this game.
+  // the button (job H5): the last call again, with one short buzz (not a new call's). On screen already: it buzzes again.
+  // Off the screen after it was pitched: it shows for 5 s marked "LAST", then back. Nothing for a call the coach took back,
+  // while there's no link (the screen says the coach gives the sign) or before the game's first pitch.
   function replay() {
     if (!st.mode || !st.link || !st.last) return false;
     if (!st.show) st.replayUntil = io.now() + PQ_REPLAY_MS;
-    io.draw(view()); io.light(); io.buzz("new");
+    io.draw(view()); io.light(); io.buzz("again");
     return true;
   }
   function tick() {
@@ -302,6 +311,7 @@ function pqDraw(v) {
 }
 function pqBuzz(kind) {
   if (kind === "changed") Bangle.buzz(120, 1).then(function () { return new Promise(function (r) { setTimeout(r, 120); }); }).then(function () { return Bangle.buzz(120, 1); });
+  else if (kind === "again") Bangle.buzz(150, 1);   // the button's replay: one short buzz
   else Bangle.buzz(450, 1);
 }
 function pqNotify(text) {

@@ -450,7 +450,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     check(L.summary().mode === "pairing" && JSON.parse(store.getItem("pitchiq.watch")).mode === "pairing", "the setting switches to pairing-only and is kept on this device");
     let p = L.connect(); await advance(200); await p; p = L.connect(); await advance(200); await p;
     L.accept({ gid: "pm", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 3, quad: "down-away", kind: "SL" }); await advance(300);
-    check(a.writes[a.writes.indexOf("P") + 1] === "C1,3,LO,0,0" && a.writes.indexOf("P") >= 0 && !a.writes.some((t) => /^K/.test(t)), `a game starts with P (no key), then plain calls (${a.writes.filter((t) => t !== "H").slice(0, 2).join(" ")})`);
+    check(a.writes[a.writes.indexOf("P") + 1] === "C1,3,LO,0" && a.writes.indexOf("P") >= 0 && !a.writes.some((t) => /^K/.test(t)), `a game starts with P (no key), then plain calls (${a.writes.filter((t) => t !== "H").slice(0, 2).join(" ")})`);
     check(a.view.sign === "3" && a.view.words.join(" ") === "LOW AND OUTSIDE" && a.buzzes.join() === "new" && b.view.sign === "3", "both watches show 3 / LOW AND OUTSIDE, one long buzz");
     check(L.line().text === "On both watches ✓" && L.summary().devices.every((d) => d.keyed), `receipts come back; each watch acknowledged the pairing-only session (${L.line().text})`);
     // the whole flow: a pitch clears, the same call again buzzes again, a shake-off is a change, a reconnect re-sends as new
@@ -534,21 +534,31 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
 
     console.log("   the button");
     let n = a.buzzes.length;
-    check(a.core.replay() === true && a.view.sign === "2" && !a.view.again && a.buzzes.length === n + 1 && a.buzzes[n] === "new", "the call is on screen: a press buzzes it again (no LAST mark)");
-    L.sync({ gid: "h5", id: 7, pitchNo: 2 }); await advance(200);
+    check(a.core.replay() === true && a.view.sign === "2" && !a.view.again && a.buzzes.length === n + 1 && a.buzzes[n] === "again", "the call is on screen: a press buzzes it again, one short buzz (not a new call's), no LAST mark");
+    // the coach takes the call back (a shake-off: same pitch, a new call on screen): the button must not bring it back
+    L.sync({ gid: "h5", id: 7, pitchNo: 1 }, { gid: "h5", pitchNo: 1 }); await advance(200);
+    n = a.buzzes.length;
+    check(!a.view.sign && a.core.replay() === false && !a.view.sign && a.buzzes.length === n, "a call the coach took back (a shake-off): — and a press shows nothing, no buzz (review 2)");
+    L.accept({ gid: "h5", id: 7, pitchNo: 1, inning: 1, ab: "1|0", sign: 2, quad: "down-away", kind: "CB" }); await advance(300);
+    L.sync({ gid: "h5", id: 8, pitchNo: 2 }, { gid: "h5", pitchNo: 2 }); await advance(200);
     check(!a.view.sign, "the pitch is recorded: the watch shows —");
     n = a.buzzes.length;
-    check(a.core.replay() === true && a.view.sign === "2" && a.view.again && a.view.words.join(" ") === "LOW AND OUTSIDE" && a.buzzes.length === n + 1, "a press shows the last call again, marked LAST, with one buzz");
+    check(a.core.replay() === true && a.view.sign === "2" && a.view.again && a.view.words.join(" ") === "LOW AND OUTSIDE" && a.buzzes.length === n + 1 && a.buzzes[n] === "again", "after the pitch, a press shows the call again, marked LAST, one short buzz");
     await advance(3500, 50);
     check(a.view.sign === "2" && a.view.again, "it stays up through the heartbeats");
     await advance(2600, 50);
     check(!a.view.sign && !a.view.again, "within a second of the 5 s (the watch's once-a-second tick) it goes back to —");
+    // undo of that pitch: the call is back on the coach's screen (not accepted), so the thrown call is taken back too
+    L.sync({ gid: "h5", id: 7, pitchNo: 1 }, { gid: "h5", pitchNo: 1 }); await advance(300);
+    check(a.core.replay() === false && !a.view.sign, "the coach undoes that pitch: a press shows nothing (the pitch didn't happen)");
+    L.accept({ gid: "h5", id: 7, pitchNo: 1, inning: 1, ab: "1|0", sign: 2, quad: "down-away", kind: "CB" }); await advance(300);
+    L.sync({ gid: "h5", id: 9, pitchNo: 2 }, { gid: "h5", pitchNo: 2 }); await advance(200);
     a.core.replay(); await advance(200);
-    L.accept({ gid: "h5", id: 7, pitchNo: 2, inning: 1, ab: "1|1", sign: 6, quad: "middle", kind: "FC", intent: "strike", spot: "in", type: "Cutter" }); await advance(300);
+    L.accept({ gid: "h5", id: 9, pitchNo: 2, inning: 1, ab: "1|1", sign: 6, quad: "middle", kind: "FC", intent: "strike", spot: "in", type: "Cutter" }); await advance(300);
     check(a.view.sign === "6" && !a.view.again && a.view.type === "CUTTER" && a.view.words.join(" ") === "INSIDE", "a new call while the replay is up takes over: 6 / CUTTER / INSIDE");
-    L.sync({ gid: "h5", id: 8, pitchNo: 3 }); await advance(200);
+    L.sync(null, { gid: "h5", pitchNo: 3 }); await advance(200);
     a.core.replay();
-    check(a.view.sign === "6" && a.view.type === "CUTTER", "the replay is always the newest call");
+    check(a.view.sign === "6" && a.view.type === "CUTTER", "the third out (no call on screen, the pitch recorded): the replay is the newest call");
     await advance(5200, 50);
     a.drop(); await advance(50);
     n = a.buzzes.length;
@@ -567,9 +577,13 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     const p = L.connect(); await advance(200); await p;
     L.accept({ gid: "h5p", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 3, quad: "middle", kind: "SL", intent: "chase_down", spot: null, type: "12-6 curve" }); await advance(300);
     check(a.writes.includes("C1,3,CL,0,10") && a.view.type === "12-6 CURVE" && a.view.words.join(" ") === "CHASE LOW", `pairing-only: C1,3,CL,0,10 shows 3 / 12-6 CURVE / CHASE LOW (${a.writes.filter((t) => t !== "H").join(" ")})`);
-    a.core.onWrite("C2,3,CL,0,14");
+    a.core.onWrite("C9,3,CL,0,14");
     check(a.view.type === "12-6 CURVE" && a.core.st.lastN === 1, "a plain call with a type number past the list is dropped");
-    a.core.onWrite("C3,4,M,0");
+    L.sync(null, { gid: "h5p", pitchNo: 1 }); await advance(300);
+    check(a.writes.includes("X2,1") && !a.view.sign && a.core.replay() === true && a.view.type === "12-6 CURVE" && a.view.again, `pairing-only: the clear after the pitch says so (X2,1) and the button shows it again (${a.writes.filter((t) => t !== "H").join(" ")})`);
+    a.core.onWrite("X3");
+    check(a.core.replay() === false, "a bare X (a call taken back) forgets it");
+    a.core.onWrite("C4,4,M,0");
     check(a.view.sign === "4" && a.view.type === null, "a plain call without the type number (the old form) still shows, with no type");
   }
 

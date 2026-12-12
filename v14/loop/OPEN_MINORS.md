@@ -470,3 +470,12 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 4. (Fixed) Tests: the watch app's own test now covers the type line, LAST, the button and the layout with four lines; a test checks the frame's type list against the app's PITCH_TYPES; a stale comment and a stale test label fixed.
 5. (Fixed) The V1.3 "Call my own" box kept a V1.4 aim from the call it replaced (only if the level changed mid-game); it now drops it.
 6. (Fixed, loop's choice) A pitch with no type sent its kind's usual type (a guess shown as fact); it now sends none.
+
+## App hookup round 2b, H5 review 2 on 1a29253b (1 Important, fixed; minors)
+
+1. (Important, fixed) The button brought back a call the coach had taken back (a shake-off, his own call, back to the engine's call), on that watch only, with a new call's buzz. The coach's clear now says whether the pitch was recorded; only then does the button show it (LAST). Undoing that pitch takes it back too. The replay has its own short buzz.
+2. (Fixed) Pairing-only mode sent the type number on every call, so an old watch app dropped even untyped calls; it now goes only with a type.
+3. A queued call overtaken by a newer clear before it was written (tens of milliseconds) never reaches the watch; if that clear says pitched, LAST shows the call before. Rare; recorded.
+4. (Fixed) Tests for the quiet-spell rule (NO LINK forgets the last call; the same call repeated puts it back and counts as the last) and LAST's position left of the sign.
+5. (Fixed) The replay's buzz was a new call's; it now has its own.
+6. (Partly) The watch shows the type, not the roster name the coach sees; the Accept button's tooltip now says the watch gets the sign, the pitch type and the spot. Drew's call (flagged in SUMMARY).

@@ -133,14 +133,14 @@
     // the frame for this target under the game key: every watch gets the same frame for the same content, and new
     // content always gets a new number (a counter block never repeats under one key)
     function frameFor(tgt) {
-      const content = `${game.inning}|${tgt.kind}|${tgt.sign || ""}|${tgt.loc || ""}|${tgt.chg ? 1 : 0}|${tgt.pt || 0}`;
+      const content = `${game.inning}|${tgt.kind}|${tgt.sign || ""}|${tgt.loc || ""}|${tgt.chg ? 1 : 0}|${tgt.pt || 0}|${tgt.thrown ? 1 : 0}`;
       let f = game.content[content];
       if (!f) { game.seq += 1; f = game.content[content] = { n: game.seq, bytes: game.mode === "pairing" ? enc.encode(plainText(tgt, game.seq)) : seal(game, game.inning, game.seq, tgt) }; }
       return f;
     }
     // pairing-only mode's plain message (at most 17 bytes: C65535,9,OUT,1,13; the last number is the pitch type)
     function plainText(tgt, n) {
-      return tgt.kind === "call" ? `C${n},${tgt.sign},${tgt.loc},${tgt.chg ? 1 : 0},${tgt.pt || 0}` : tgt.kind === "end" ? `E${n}` : `X${n}`;
+      return tgt.kind === "call" ? `C${n},${tgt.sign},${tgt.loc},${tgt.chg ? 1 : 0}${tgt.pt ? "," + tgt.pt : ""}` : tgt.kind === "end" ? `E${n}` : tgt.thrown ? `X${n},1` : `X${n}`;
     }
     function startGame(gid) {
       const key = random(16), keyId = random(1)[0];
@@ -426,7 +426,7 @@
       if (!game || game.gid !== c.gid) startGame(c.gid);   // a new game: a new key, to every watch, before its first call
       if (c.inning) setInning(c.inning);
       const chg = !!(lastAcc && lastAcc.gid === c.gid && lastAcc.at === at && lastAcc.id !== c.id);
-      accepted = { gid: c.gid, id: c.id, pitchNo: c.pitchNo };
+      accepted = { gid: c.gid, id: c.id, pitchNo: c.pitchNo }; thrownAt = null;
       lastAcc = { gid: c.gid, id: c.id, at };
       target = { kind: "call", sign: String(c.sign), loc, chg, pt: typeCode(c.type), soak: !!c.soak };
       game.content = {};   // a new target: new frames, new numbers
@@ -437,12 +437,27 @@
     // run on every render: the watches keep the accepted call only while it's still the call on screen at the same
     // pitch of the same game; anything else (a recorded pitch, a shake-off, a new call, undo, the third out) clears them.
     // A soak test owns the watches while it runs.
-    function sync(cur) {
+    // at: { gid, pitchNo } of the game now, call or not: a clear after the accepted call's pitch was recorded says so
+    // ("thrown": the watch's button may show it again); a shake-off, a new call or undo takes the call back, and undoing
+    // the recorded pitch takes back the thrown one too (H5 review 2)
+    let thrownAt = null;
+    function sync(cur, at) {
       if (cur && cur.inning) setInning(cur.inning);
-      if (!accepted || soak.on) return false;
+      if (soak.on) return false;
+      if (!accepted) {
+        if (thrownAt && at && at.gid === thrownAt.gid && at.pitchNo <= thrownAt.pitchNo) {   // the pitch was undone
+          thrownAt = null; target = { kind: "clear" };
+          if (game) { game.content = {}; for (const d of devs) if (d.state === "ok") send(d, target); }
+          changed();
+          return true;
+        }
+        return false;
+      }
       if (cur && cur.gid === accepted.gid && cur.id === accepted.id && cur.pitchNo === accepted.pitchNo) return false;
+      const thrown = !!(at && at.gid === accepted.gid && at.pitchNo > accepted.pitchNo);
+      thrownAt = thrown ? { gid: accepted.gid, pitchNo: accepted.pitchNo } : null;
       accepted = null;
-      target = { kind: "clear" };
+      target = thrown ? { kind: "clear", thrown: true } : { kind: "clear" };
       if (game) game.content = {};
       for (const d of devs) if (d.state === "ok") send(d, target);
       changed();
