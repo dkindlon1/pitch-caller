@@ -400,3 +400,8 @@
 3. (Both, Important; fixed) A duplicate id's first copy was editable, and if it was removed its row went to the locked copy; now every copy of a shared id is locked.
 4. (Review 6; fixed, flagged) A player could move a confirmed strike grade to another pitch by changing its type; that now waits for the coach.
 5. (Review 5; fixed) React row keys were undefined or duplicated for those pitches; now id plus row.
+
+## App hookup round 2b, HP reviews 7 and 8 on 0a29ee22 (7 CLEAN; 8 NOT CLEAN: fixed)
+
+1. (Review 8, Important; fixed) A player's old page undid a coach's later type change and its confirmation; the player row now carries the type it showed, and a type changed since stays with its confirmation (saved_stale14).
+2. (Review 8) The stale guard only sees what is already on the server: an offline iPad's later confirmation can lose to a portal save with a newer time (the sync's whole-record rule, as before HP); and read-then-push has a gap of milliseconds.

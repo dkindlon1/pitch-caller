@@ -39,7 +39,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
             <tr key={`${d.id}:${i}`}>
               <td><input type="hidden" name={`pid_${i}`} value={own ? d.id : ""} /><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
               <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} maxLength={40} disabled={off || !own} /></td>
-              <td><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={off || !own}>
+              <td><input type="hidden" name={`type0_${i}`} value={d.type || ""} /><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={off || !own}>
                 {Object.keys(PITCH_TYPES).map((tp) => <option key={tp} value={tp}>{tp === KINDS[PITCH_TYPES[tp].kind] ? tp : `${tp} (${KINDS[PITCH_TYPES[tp].kind].toLowerCase()})`}</option>)}</select></td>
               <td><input name={`grade_${i}`} type="number" min={1} max={5} defaultValue={d.grade === "" ? "" : d.grade} placeholder="3" aria-label={`Pitch ${i + 1} stuff`} disabled={off || !own} /></td>
               <td><input name={`command_${i}`} type="number" min={1} max={5} defaultValue={d.command === "" ? "" : d.command} placeholder="3" aria-label={`Pitch ${i + 1} command`} disabled={off || !own} /></td>

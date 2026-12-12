@@ -43,7 +43,11 @@ export async function saveArsenal(f: FormData) {
     if (i === undefined) return d0;   // a pitch with no row on this form (added elsewhere since): saved as it is
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the
     // pitch is read in v1.1 terms, as the app does (lib/engine_server.ts v11Pitch)
-    const d = v11Pitch(d0), type = str(f, `type_${i}`) in PITCH_TYPES ? str(f, `type_${i}`) : d.type;
+    // a type changed somewhere else after his page opened (his old form still sends the old one) stays as it is now, and
+    // so does its confirmation (review 8)
+    const moved = f.has(`type0_${i}`) && str(f, `type0_${i}`) !== (d0.type || "");
+    if (moved) stale14 = true;
+    const d = v11Pitch(d0), type = !moved && str(f, `type_${i}`) in PITCH_TYPES ? str(f, `type_${i}`) : d.type;
     const ch = type !== d.type && type in PITCH_TYPES, t = ch ? PITCH_TYPES[type] : { kind: d.kind, shape: d.shape };
     const { sign, main, ...rest } = d as Pitch & { sign?: number; main?: boolean };
     const kept = { ...(ch || sign == null ? {} : { sign }), ...(main && ["FB", "SI", "FC"].includes(t.kind) ? { main } : {}) };

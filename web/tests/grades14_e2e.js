@@ -207,6 +207,14 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await submit(kid, "Arsenal", "Save", (u) => /ok=saved/.test(u.search));
     d = await doc(team, P1);
     check(d.pitches[0].kind === "CB" && d.pitches[0].strike_grade === 9 && d.pitches[0].strike_confirmed === false, "a player who changes a pitch's type: its strike grade waits for the coach again");
+    // his page is open; the coach (on the iPad) makes it a sweeper and confirms it; he saves his old page untouched (review 8)
+    await goto(kid, `/app/me/${team}/${P1}/arsenal`);
+    const cur3 = await doc(team, P1);
+    await rpc("coach", "pc_push", { p: team, tbl: "pitchers", rows: [{ ...cur3, updatedAt: Date.now(), pitches: cur3.pitches.map((x, j) => j === 0 ? { ...x, type: "Sweeper", kind: "SL", shape: "sweep", strike_confirmed: true } : x) }] });
+    await submit(kid, "Arsenal", "Save", (u) => /ok=saved/.test(u.search));
+    d = await doc(team, P1);
+    check(/saved_stale14/.test(kid.url()) && d.pitches[0].type === "Sweeper" && d.pitches[0].strike_confirmed === true,
+      "an old player page saved: the coach's newer type and confirmation stay, and the page says so (" + JSON.stringify([d.pitches[0].type, d.pitches[0].strike_confirmed]) + ")");
     const cphone = await fresh(390, 844); await signIn(cphone, "coach"); await goto(cphone, `/app/t/${team}/roster/${P1}`);
     check(await cphone.evaluate(() => [...document.querySelectorAll(".arsenal input[name^=name_], .arsenal select")].every((e) => e.clientWidth >= 100)), "on a phone the pitch name and type boxes keep their width (the table scrolls sideways)");
     await shoot(cphone, "grades14-coach-phone.png");
