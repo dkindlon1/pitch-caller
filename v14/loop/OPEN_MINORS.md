@@ -405,3 +405,10 @@
 
 1. (Review 8, Important; fixed) A player's old page undid a coach's later type change and its confirmation; the player row now carries the type it showed, and a type changed since stays with its confirmation (saved_stale14).
 2. (Review 8) The stale guard only sees what is already on the server: an offline iPad's later confirmation can lose to a portal save with a newer time (the sync's whole-record rule, as before HP); and read-then-push has a gap of milliseconds.
+
+## App hookup round 2b, HP reviews 9 and 10 on 833a1523 (both CLEAN)
+
+1. (Review 9) The player's "kept the newer type and grades" note: only the type and strike/confidence are protected; his old page's stuff, command, name and In use still apply (last save wins, as recorded). Wording.
+2. (Review 9) SUMMARY HP bullet missing a period after "keeps it)". Fixed.
+3. (Review 10) An old player page where he also changes that pitch's type removes a coach's later confirmation; a fresh page does the same (his type change always waits for the coach).
+4. (Review 10) A pitch with an id but no type would save as Four-seam (the select's first option) and, on his page, lose its confirmation. Real data always has a type (only id-less Setup pitches lack one, and those are locked); the iPad defaults by kind.

@@ -110,7 +110,7 @@ Branch feat/v14-app. Plans: docs/PLAN_v14_app_hookup_round2_2026-12-12.md, docs/
 |---|---|---|---|---|---|
 | 1 | R1a | Undo brings everything back; back to the engine reuses the seed | DONE, accepted by Drew | clean reviews 1 and 2 | 959ea685, bbd71a5d |
 | 2 | DEV | Round-1 database change on the dev project; checks there | DONE, accepted by Drew | clean reviews 5 and 6 on 35a4322e (full check run cut off by the shutdown) | 994924fa, b8c7bc1c, 35a4322e, 0dce2943 |
-| 3 | HP | Strike and Confidence 1-10 in the portal | REVIEW | built at d04d9347; reviews cut off by the shutdown | d04d9347 |
+| 3 | HP | Strike and Confidence 1-10 in the portal | DONE | 10 reviews (9 and 10 CLEAN in a row); full checks green on 833a1523; e2e 34 checks | 833a1523 |
 | 4 | DBFIX | Repair dev's migration history; v09_intent on dev | NOT STARTED | - | - |
 | 5 | HP2 | Database rule: a player can't confirm his own strike grade | NOT STARTED | - | - |
 | 6 | H5 | Watch: pitch name and spot in words; the button replays | NOT STARTED | - | - |
