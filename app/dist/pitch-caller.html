@@ -12005,6 +12005,10 @@ function v08Inputs() {
 
 // ------------------------------------------------------------------ the call
 let shakenNow = [];   // pitch-and-spot calls he shook off on this pitch
+// V1.4 (H4 review 2): at high school and travel the shake-offs live in the game record, tied to this pitch and this
+// pitcher, so undo brings them back with the rest of the game and a pitching change or the next pitch drops them
+const v14ShakeKey = () => `${G().pitchNo}|${pKey()}`;
+const v14Shaken = () => { const s = G().v14shaken; return s && s.key === v14ShakeKey() ? s.list.slice() : []; };
 // V1.4 (H3): the adapter's input from the game on screen: lineup slot (1-based), the opponent's 1-3 power / contact /
 // eye from his roster record, today's arsenal with its strike and confidence grades, the history summaries (H2), this
 // game's V1.4 log entries (each logged pitch keeps the adapter's entry as v14log, H4) and the coach's taps (H4).
@@ -12015,7 +12019,7 @@ function v14AppState() {
   return PCV14Game.appState({ setup: S.setup, game: g, pitcher: pd, lineup: S.setup.lineup, hitterRecord: rec,
     history: { pitcher: DB.ready && pd.id ? v14Summary("pitcher", pd.id) : null, hitter: DB.ready && bat && bat.hitterId ? v14Summary("hitter", bat.hitterId) : null },
     taps: g.v14taps || {}, gameLog: (g.log || []).slice().reverse().map((e) => e && e.v14log).filter(Boolean),   // g.log is newest first; the engine wants game order
-    shakenNow: shakenNow.map((x) => (Array.isArray(x) ? x[0] : x)) });
+    shakenNow: v14Shaken().map((x) => (Array.isArray(x) ? x[0] : x)) });
 }
 // v0.8 (spec 6.2): one table per plate appearance, solved with the inputs frozen when he steps in; re-solved only when
 // the pitcher changes, a confidence or wild-today value moves by more than 0.10, or the umpire read by more than 0.20.
@@ -12107,7 +12111,7 @@ const V14_TAPS = [["late_fastball", "Late on the fastball"], ["out_front_offspee
 function v14State() {
   const g = G(), key = `${g.batter}|${pKey()}`;
   const st = (g.v14 = g.v14 || { off: {}, spot: null, pa: null });
-  if (!st.pa || st.pa.key !== key) st.pa = { key, pitchAround: false };
+  if (!st.pa || st.pa.key !== key) { st.pa = { key, pitchAround: false }; st.spot = null; }   // a new batter or pitcher: no spot carried over
   g.v14taps = g.v14taps && g.v14taps.key === key ? g.v14taps : { key, late_fastball: false, out_front_offspeed: false, crowds_plate: false };
   return st;
 }
@@ -12189,7 +12193,8 @@ function record(res) {
     const c = G().call;
     if (!c || !arsenal().some((x) => x.name === c.pitch)) { G().call = null; render(); toast("The roster changed under that call. Here's a fresh one: record the pitch again."); return; }
   }
-  const shakenBefore = shakenNow.slice();
+  const shakenBefore = v14On() ? v14Shaken() : shakenNow.slice();
+  if (v14On()) G().v14shaken = null;
   shakenNow = [];
   if (pendingLoc && !res.loc) { res.loc = pendingLoc.z; res.locCell = pendingLoc.cell; }
   if (pendingGlove && !res.glove) res.glove = pendingGlove;   // v1.2: where the catcher set up (optional)
@@ -12386,9 +12391,12 @@ function tapResult(result) {
   record({ result });
 }
 function shakeOff() {
-  const g = G(), ars = arsenal(); snapshot();
+  const g = G(), ars = arsenal();
+  if (g.call && g.call.v14 && g.call.v14.source === "manual") return;   // V1.4: his own pitch has nothing to shake off (the K key)
+  snapshot();
   confEvent(ars, g.call.pitch, "shakeoff"); storeConf(ars);
   shakenNow.push([g.call.pitch, g.call.quad]);
+  if (v14On()) g.v14shaken = { key: v14ShakeKey(), list: v14Shaken().concat([[g.call.pitch, g.call.quad]]) };
   // v1.2.1 (Drew, Nov 14): one entry per shake. Shaken once, the pitch can still come back if nothing else he trusts is
   // left; shaken twice this at-bat, the engine keeps it out until the next batter.
   let twice = false;
@@ -12745,7 +12753,8 @@ function titleRow(st) {
   const g = G();
   const outs = ["nobody out", "one out", "two outs", "three outs"][Math.min(g.outs, 3)];
   const name = pitcherDef().name;
-  const sub = st.status === "ok"
+  const sub = v14On() ? `${name}: ${(n => n === 1 ? "1 pitch" : n + " pitches")(g.pc[pKey()] || 0)} so far.`   // V1.4: no V1.3 trust line
+    : st.status === "ok"
     ? `${name} trusts all ${st.trusted.length} of his pitches. ${(n => n === 1 ? "1 pitch" : n + " pitches")(g.pc[pKey()] || 0)} so far.`
     : `${name}: ${st.reasons[0]}.`;
   const nextName = S.setup.staff.length > 1 ? S.setup.staff[(g.pitcher + 1) % S.setup.staff.length].name : null;
@@ -13153,7 +13162,17 @@ function atBatList() {
       : h("p", { class: "empty" }, "First pitch is up."));
 }
 
+// V1.4 (H4 review 1): at high school and travel no confidence, strikes or trust line on the Game screen: his pitches, their
+// signs, what's off today, and his pitch count
+function pitcherPanelV14(ars) {
+  const g = G(), off = (g.v14 && g.v14.off[pKey()]) || [];
+  return h("section", { class: "panel glass", "aria-label": `${pitcherDef().name}'s pitches` },
+    h("div", { class: "panel-head" }, h("h2", {}, `${pitcherDef().name}'s pitches`), h("span", { class: "meta" }, `${g.pc[pKey()] || 0} pitches`)),
+    h("div", { class: "trust" }, ars.map((p) => h("div", { class: `trow k-${p.kind}` }, chip(p.kind, p.sign),
+      h("span", { class: "nm" }, p.name, off.includes(p.name) ? h("span", {}, "  off today") : null)))));
+}
 function pitcherPanel(ars, st) {
+  if (v14On()) return pitcherPanelV14(ars);
   const g = G(), cutoff = { hs: 0.5, travel: 0.5, college_d3: 0.45, college_d2: 0.45 /* PLACEHOLDER_D2: D3's cutoff (engine LEVEL) */, college_d1: 0.4, mlb: 0.4 }[S.setup.level];
   const status = st.status === "ok" ? null
     : h("p", { class: `pstat ${st.status}` }, h("b", {}, st.status === "change" ? "Time for a change? " : "Keep an eye on him. "),
@@ -13185,6 +13204,8 @@ function fixEditor(l) {
   const set = async (k, v) => {
     const nv = l[k] === v ? undefined : v;
     l[k] = nv;
+    // V1.4 (H4 review 1): a cross-up fixed later also corrects the pitch in the engine's game log
+    if (k === "thrown" && l.v14log) { const tp = nv || l.pitch, td = arsenal().find((x) => x.name === tp); l.v14log = Object.assign({}, l.v14log, { pitch: tp, kind: td ? td.kind : kindOf(tp) }); }
     // v1.2: a corrected location keeps its cell when the cell agrees with it (a cell that contradicts it is cleared)
     if (k === "loc") l.locCell = l.locCell && nv && cellZone(l.locCell) === nv ? l.locCell : undefined;
     if (l.evId) await editEvent(l.evId, k === "loc" ? { loc: nv ?? null, locCell: l.locCell || null } : { [k]: nv ?? null });

@@ -57,7 +57,6 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   check(info.includes(c.v14.info.line), 'the reason line is there: ' + c.v14.info.line);
   check(c.v14.best ? !/Runner-up/.test(info) : (c.v14.info.runner_up ? /Runner-up/.test(info) : true), 'the runner-up shows unless the call is the best-strike pick');
   check(c.v14.info.close.length < 2 || (await page.locator('.v14-close [role="listitem"]').count()) === c.v14.info.close.length, 'each close call has a row with its share');
-  check(!c.v14.info.mostly || /^Mostly /.test(c.v14.info.line) || true, 'a 90% call reads "Mostly"');
   await page.getByRole('button', { name: 'Hide why' }).click();
 
   console.log('3. The three taps go into the call');
@@ -99,6 +98,44 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   await page.keyboard.press('c'); await page.waitForTimeout(250);
   ev = await lastEvent();
   check(ev && Array.isArray(ev.shaken_off) && ev.shaken_off.includes(shook), 'the pitch he shook off is logged: ' + JSON.stringify(ev && ev.shaken_off));
+
+  console.log('7b. A shake-off undone, or followed by a pitching change, is gone');
+  {
+    const r = await page.evaluate(() => {
+      G().call = null; makeCall(); const before = G().call.pitch;
+      shakeOff(); const after = v14AppState().shaken_off_now.slice();
+      undoLast(); const undone = v14AppState().shaken_off_now.slice();
+      return { before, after, undone, back: G().call && G().call.pitch };
+    });
+    check(r.after.includes(r.before) && r.undone.length === 0 && r.back === r.before, 'after undo the call is back and no shake-off is passed on: ' + JSON.stringify(r));
+    await page.keyboard.press('b'); await page.waitForTimeout(250);
+    ev = await lastEvent();
+    check(ev && (ev.shaken_off || []).length === 0, 'and the pitch is logged with no shake-off');
+    const pc = await page.evaluate(() => {
+      G().call = null; makeCall(); const shook = G().call.pitch; shakeOff();
+      changePitcher();
+      return { shook, now: v14AppState().shaken_off_now.slice(), pitcher: G().pitcher };
+    });
+    check(pc.now.length === 0, 'a new pitcher starts with no shake-offs from the last one: ' + JSON.stringify(pc));
+    await page.evaluate(() => { changePitcher(); G().call = null; recall(); });
+    await page.waitForTimeout(150);
+  }
+
+  console.log('7c. No confidence, strikes or trust line anywhere on the Game screen; a cross-up fixed later reaches the game log');
+  {
+    const body = await page.locator('main, body').first().innerText();
+    check(!/confidence|for strikes|trust line|trusts all/i.test(body), 'the Game screen shows no confidence, strike counts or trust line');
+    const fx = await page.evaluate(() => {
+      const l = G().log.find((e) => e.v14log && !e.thrown); if (!l) return null;
+      const other = arsenal().find((x) => x.name !== l.pitch);
+      fixingPitch = l.n; render();
+      return { n: l.n, called: l.pitch, other: other.name };
+    });
+    await page.locator('tr.fix .fixrow', { hasText: 'Crossed up? He threw' }).locator('button', { hasText: fx.other }).click(); await page.waitForTimeout(250);
+    const after = await page.evaluate((n) => { const l = G().log.find((e) => e.n === n); const gl = v14AppState().game_log; return { thrown: l.thrown, p: l.v14log.pitch, k: l.v14log.kind, inLog: gl.some((e) => e.pitch === l.thrown) }; }, fx.n);
+    check(after.thrown === fx.other && after.p === fx.other && after.inLog, 'the fixed pitch is what the engine reads: ' + JSON.stringify({ called: fx.called, after }));
+    await page.evaluate(() => { fixingPitch = null; render(); });
+  }
 
   console.log('8. Pitch around');
   await page.getByRole('button', { name: 'Pitch around him' }).click(); await page.waitForTimeout(200);

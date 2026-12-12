@@ -285,3 +285,8 @@
 4. Pitchers stored under the V1.3 test switch still carry blank grade fields (H2's record code; V1.3 never reads them).
 5. A grade typed outside 1-10 clears the value that was there before (and a confirmed strike grade becomes unconfirmed) as well as showing the message.
 6. Not checked: typing a grade then tapping Confirm may lose the tap to the redraw on blur. Not checked: the top bar may read a stale call for one redraw before the checklist clears it.
+
+## App hookup H4, reviews 1 and 2 on cee43f3e (both NOT CLEAN; fixed: the V1.3 confidence panel beside the V1.4 call, a cross-up fixed later not reaching the engine's game log, shake-offs surviving a pitching change or an undo; also fixed: K shaking off his own pitch, the coach's spot carrying over a new batter or pitcher, an empty "Mostly" check); minors
+1. "Crowds the plate" can't be turned off for a hitter whose record says he crowds the plate (the adapter ORs the tap with the record).
+2. At high school a shake-off never reaches the V1.3 per-at-bat list, so the "out until the next batter" message never shows; a second shake-off of the same pitch is another entry in shaken_off_now.
+3. The browser test doesn't reach the best-strike (no runner-up) or "Mostly" cases; the adapter's unit tests cover both.
