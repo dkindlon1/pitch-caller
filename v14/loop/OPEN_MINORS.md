@@ -479,3 +479,10 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 4. (Fixed) Tests for the quiet-spell rule (NO LINK forgets the last call; the same call repeated puts it back and counts as the last) and LAST's position left of the sign.
 5. (Fixed) The replay's buzz was a new call's; it now has its own.
 6. (Partly) The watch shows the type, not the roster name the coach sees; the Accept button's tooltip now says the watch gets the sign, the pitch type and the spot. Drew's call (flagged in SUMMARY).
+
+## App hookup round 2b, H5 review 3 on fb18f536 (CLEAN)
+
+1. An old watch app in pairing-only mode drops the pitched clear (X<n>,1), so a recorded pitch's call stays on its screen, and a typed next call is dropped too; the coach is warned only for calls (with receipts on), not clears. Sealed mode isn't affected. Release checklist: upload the new watch app to every watch before using this release; a version handshake (refuse to key an outdated watch) would close it.
+2. Tests don't drive the third out, the next inning, a pitching change, a reconnect or two watches with the pitched flag in the browser (the unit test covers the third out by its effect only). The paths were traced by hand in review 3.
+3. The coach app's memory of the pitched call isn't reset by end of game, soak start or a mode switch; harmless (another game has another id; at worst one extra clear).
+Note for Drew: after the third out, the button shows the inning's last call until the next inning's first call is accepted.
