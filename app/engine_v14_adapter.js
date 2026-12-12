@@ -8,14 +8,16 @@
 //   A.logEntry(app, pitch)  -> the game-log entry for one thrown pitch (engine or manual)
 //
 // app = { level, innings, we_are_home, inning, outs, balls, strikes, bases: [1st, 2nd, 3rd], us, them,
-//         pitcher: { id, hand, pitches: [{ name, kind, shape, velo, strike_grade, confidence_grade, active }] },
+//         pitcher: { id, hand, pitches: [{ name, kind, shape, velo, strike_grade, strike_confirmed, confidence_grade, active }] },
 //         hitter: { id, hand, slot, grades: { power, contact, eye } },          // the opponent database's 1-3 (or blank)
+//         (ids are never sent blank: a hitter with no database id is "slot-<slot>", a pitcher "pitcher-<name>")
 //         on_deck: { slot, grades } | null,
 //         history: { pitcher: summary | null, hitter: summary | null },        // summarize_history output, this bundle
 //         taps: { late_fastball, out_front_offspeed, crowds_plate },
 //         game_log: [entry],                                                    // logEntry() output, this game, in order
 //         shaken_off_now: [name] }
 // controls = { pitch_around: bool, off_today: [name], spot: location | null }
+// opts.random (tests only): a function returning a whole number 0 .. 2^32 - 1; the app leaves it out (crypto).
 //
 // Display rules (Drew, Dec 11): "Mostly <pitch>" when one call holds 90% or more of the draw; no runner-up at the
 // best-strike pick; a coach chase spot at 2-0 / 3-0 / 3-1 without pitch-around is not sent; any engine error is a clear
@@ -93,7 +95,7 @@ function lineupSlot(v) {
 function grade10(v) {
   if (v === '' || v === null || v === undefined) return null;
   var n = Number(v);
-  return Number.isInteger(n) && n >= 1 && n <= 10 ? n : null;
+  return isFinite(n) && n >= 1 && n <= 10 ? n : null;
 }
 function veloOf(v) {
   if (v === '' || v === null || v === undefined) return null;
@@ -119,6 +121,10 @@ function buildSituation(app) {
   });
   var hi = app.hitter || {};
   var taps = app.taps || {};
+  var pid = idOf(pd.id, 'pitcher-' + (pd.name || 'unknown'));
+  var hid = idOf(hi.id, 'slot-' + (lineupSlot(hi.slot) || 'unknown'));
+  var names = {}; arsenal.forEach(function (x) { names[x.name] = true; });
+  var known = function (list) { return (list || []).map(String).filter(function (nm) { return names[nm]; }); };
   var b = app.bases || [];
   var hist = app.history || {};
   var s = {
@@ -128,19 +134,24 @@ function buildSituation(app) {
     inning: app.inning,
     we_are_home: app.we_are_home,
     score_diff: (app.us || 0) - (app.them || 0),
-    hitter: { id: hi.id, hand: hi.hand, lineup_slot: lineupSlot(hi.slot), opp_grades: oppGrades(hi.grades),
+    hitter: { id: hid, hand: hi.hand, lineup_slot: lineupSlot(hi.slot), opp_grades: oppGrades(hi.grades),
       history: hist.hitter || null,
       taps: { late_fastball: !!taps.late_fastball, out_front_offspeed: !!taps.out_front_offspeed, crowds_plate: !!taps.crowds_plate } },
     on_deck: app.on_deck ? { lineup_slot: lineupSlot(app.on_deck.slot), opp_grades: oppGrades(app.on_deck.grades) } : null,
-    pitcher: { id: pd.id, hand: pd.hand, arsenal: arsenal, history: hist.pitcher || null },
+    pitcher: { id: pid, hand: pd.hand, arsenal: arsenal, history: hist.pitcher || null },
     game_log: (app.game_log || []).map(function (e) {
       return { pitcher_id: e.pitcher_id, hitter_id: e.hitter_id, pitch: e.pitch, kind: e.kind, result: e.result,
-        source: e.source, shaken_off: (e.shaken_off || []).slice(), aim: e.aim ? { intent: e.aim.intent, spot: e.aim.spot === undefined ? null : e.aim.spot } : null,
+        // a pitch shaken off earlier and since taken out of the arsenal would make the engine refuse every call
+        source: e.source, shaken_off: String(e.pitcher_id) === pid ? known(e.shaken_off) : (e.shaken_off || []).slice(), aim: e.aim ? { intent: e.aim.intent, spot: e.aim.spot === undefined ? null : e.aim.spot } : null,
         inning: e.inning === undefined ? null : e.inning };
     }),
-    shaken_off_now: (app.shaken_off_now || []).slice(),
+    shaken_off_now: known(app.shaken_off_now),
   };
   return s;
+}
+function idOf(v, fallback) {
+  if (typeof v === 'number' && isFinite(v)) return String(v);
+  return typeof v === 'string' && v !== '' ? v : fallback;
 }
 
 // The coach's choices. A chase spot at 2-0 / 3-0 / 3-1 without pitch-around (first base open) is never sent.
@@ -151,14 +162,23 @@ function chaseSpotBlocked(app, controls) {
   var paOn = !!c.pitch_around && !(app.bases && app.bases[0]);
   return !paOn;
 }
-function buildCoach(controls) {
+function buildCoach(controls, situation) {
   var c = controls || {};
-  return { pitch_around: !!c.pitch_around, off_today: (c.off_today || []).slice(), spot: c.spot || null };
+  var off = (c.off_today || []).slice();
+  if (situation) {                                                             // a pitch taken out of the arsenal since
+    var names = {}; situation.pitcher.arsenal.forEach(function (x) { names[x.name] = true; });
+    off = off.filter(function (nm) { return names[nm]; });
+  }
+  return { pitch_around: !!c.pitch_around, off_today: off, spot: c.spot || null };
 }
 
 // A whole number 0 .. 2^32 - 1 from a crypto source (logged with the pitch).
 function cryptoSeed(random) {
-  if (typeof random === 'function') return random() >>> 0;
+  if (typeof random === 'function') {
+    var x = random();
+    if (!(Number.isInteger(x) && x >= 0 && x <= 4294967295)) throw new AdapterError('engine', 'random source gave ' + x);
+    return x;
+  }
   var g = (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
   if (g && typeof g.getRandomValues === 'function') { var a = new Uint32Array(1); g.getRandomValues(a); return a[0] >>> 0; }
   if (typeof require === 'function') return require('crypto').randomBytes(4).readUInt32BE(0) >>> 0;
@@ -177,10 +197,14 @@ function drawPool(result, bundle) {
   }
   if (among === 'missed') return close.filter(function (c) { return c.missed; });
   if (among === 'starts') {
+    // the engine's own gaps: value of the best legal call (its best_index rule) minus each value (runs: the reverse)
+    var decided = !!result.why.game.decided, vb = null;
+    result.values.forEach(function (v) { if (v.legal && (vb === null || (decided ? v.value < vb : v.value > vb))) vb = v.value; });
+    var gap = function (c) { return decided ? c.value - vb : vb - c.value; };
     var sta = close.filter(function (c) { return c.starts.some(function (n) { return !used[n]; }); });
     var low = sta[0];
-    sta.forEach(function (c) { if (c.weight < low.weight) low = c; });
-    return close.filter(function (c) { return sta.indexOf(c) >= 0 || c.weight > low.weight; });
+    sta.forEach(function (c) { if (gap(c) > gap(low)) low = c; });
+    return close.filter(function (c) { return sta.indexOf(c) >= 0 || gap(c) < gap(low); });
   }
   return close.slice();
 }
@@ -260,7 +284,7 @@ function create(opts) {
       var stale = [];
       if (s.pitcher.history && s.pitcher.history.bundle_hash !== B.hash) { s.pitcher.history = null; stale.push('pitcher'); }
       if (s.hitter.history && s.hitter.history.bundle_hash !== B.hash) { s.hitter.history = null; stale.push('hitter'); }
-      coach = buildCoach(controls);
+      coach = buildCoach(controls, s);
       seed = cryptoSeed(random);
       r = E.call_v14(s, B, seed, coach);
       return { ok: true, seed: seed, situation: s, coach: coach, result: r, display: display(r, B), history_dropped: stale,
@@ -277,11 +301,23 @@ function create(opts) {
     if (!p || (p.source !== 'engine' && p.source !== 'manual')) throw new Error('logEntry: source must be engine or manual');
     if (!KINDS[p.kind]) throw new Error('logEntry: unknown kind ' + p.kind);
     if (!RESULTS[p.result]) throw new Error('logEntry: unknown result ' + p.result);
+    if (typeof p.pitch !== 'string' || p.pitch === '') throw new Error('logEntry: pitch name missing');
+    if (!app || !app.pitcher || !app.hitter) throw new Error('logEntry: pitcher and hitter needed');
+    if (p.source === 'engine' && !(Number.isInteger(p.seed) && p.seed >= 0 && p.seed <= 4294967295)) throw new Error('logEntry: an engine pitch needs its seed');
     var aim = null;
-    if (p.aim && p.aim.intent) aim = { intent: p.aim.intent, spot: p.aim.spot === undefined ? null : p.aim.spot };
-    else if (p.aim && p.aim.spot) aim = { intent: CHASE[p.aim.spot] ? p.aim.spot : 'strike', spot: CHASE[p.aim.spot] ? null : p.aim.spot };
+    if (p.aim && p.aim.intent) {
+      if (!INTENT_WORDS[p.aim.intent]) throw new Error('logEntry: unknown aim intent ' + p.aim.intent);
+      var asp = p.aim.spot === undefined ? null : p.aim.spot;
+      if (asp !== null && !ZONE_SPOTS[asp] && !CHASE[asp]) throw new Error('logEntry: unknown aim spot ' + asp);
+      aim = { intent: p.aim.intent, spot: asp };
+    } else if (p.aim && p.aim.spot) {
+      if (!ZONE_SPOTS[p.aim.spot] && !CHASE[p.aim.spot]) throw new Error('logEntry: unknown aim spot ' + p.aim.spot);
+      aim = { intent: CHASE[p.aim.spot] ? p.aim.spot : 'strike', spot: CHASE[p.aim.spot] ? null : p.aim.spot };
+    }
+    var pd = app.pitcher, hi = app.hitter;
     return {
-      pitcher_id: app.pitcher.id, hitter_id: app.hitter.id, pitch: p.pitch, kind: p.kind, result: p.result,
+      pitcher_id: idOf(pd.id, 'pitcher-' + (pd.name || 'unknown')), hitter_id: idOf(hi.id, 'slot-' + (lineupSlot(hi.slot) || 'unknown')),
+      pitch: p.pitch, kind: p.kind, result: p.result,
       source: p.source, shaken_off: (p.shaken_off || []).slice(), aim: aim, inning: app.inning,
       count: { balls: app.balls, strikes: app.strikes },
       seed: p.source === 'engine' ? p.seed : null,

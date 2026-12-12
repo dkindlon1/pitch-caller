@@ -304,8 +304,9 @@ test('20 any other engine error: a plain message and manual entry, never a throw
   expectErr(adapter().call(null, noCoach), 'level');
   const badLog = app(); badLog.game_log = [{ pitcher_id: 'p', hitter_id: 'h', pitch: 'x', kind: 'KN', result: 'ball', source: 'engine' }];
   expectErr(adapter().call(badLog, noCoach), 'engine');
-  const badOff = adapter().call(app(), { pitch_around: false, off_today: ['Knuckler'], spot: null });
-  expectErr(badOff, 'engine');
+  const badRandom = A.create({ engine: E, bundle: B, random: () => 0.37 }).call(app(), noCoach);
+  expectErr(badRandom, 'engine');
+  assert(/random source/.test(badRandom.error.detail), 'a random source giving a fraction is refused: ' + badRandom.error.detail);
   const badSpot = adapter().call(app(), { pitch_around: false, off_today: [], spot: 'middle' });
   expectErr(badSpot, 'engine');
 });
@@ -338,6 +339,7 @@ test('22 every logged pitch carries source, aim, shaken_off, inning, seed, engin
   assert(m2.aim.intent === 'strike' && m2.aim.spot === 'up_in', 'manual zone aim');
   const m3 = ad.logEntry(a, { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'hbp' });
   assert(m3.aim === null, 'no aim -> null');
+  assert(e.shaken_off[0] === 'X', 'shake-offs logged as given');
   for (const bad of [{ source: 'coach', kind: 'FB', result: 'ball' }, { source: 'manual', kind: 'KN', result: 'ball' }, { source: 'manual', kind: 'FB', result: 'cstrike' }]) {
     let threw = false; try { ad.logEntry(a, bad); } catch (x) { threw = true; } assert(threw, 'refused: ' + JSON.stringify(bad));
   }
@@ -366,6 +368,66 @@ test('24 the adapter never changes the engine\'s call: same situation and seed, 
     const direct = E.call_v14(A.buildSituation(a), B, 1000 + i, noCoach);
     assert(JSON.stringify(direct) === JSON.stringify(res.result), 'state ' + i + ' differs');
   }
+});
+
+test('26 a pitch shaken off (or marked off today) and since taken out of the arsenal never blocks the next call', () => {
+  const ad = adapter();
+  const a = app();
+  const cb = a.pitcher.pitches[1];
+  a.game_log.push(ad.logEntry(a, { source: 'engine', pitch: a.pitcher.pitches[0].name, kind: 'FB', result: 'ball', aim: { intent: 'strike', spot: null }, shaken_off: [cb.name], seed: 3 }));
+  a.shaken_off_now = [cb.name];
+  cb.active = false;
+  let threw = false; try { E.call_v14(Object.assign(A.buildSituation(app()), { game_log: a.game_log, shaken_off_now: [cb.name] }), B, 1, noCoach); } catch (e) { threw = true; }
+  const r = ad.call(a, { pitch_around: false, off_today: [cb.name], spot: null });
+  assert(r.ok, 'call made: ' + JSON.stringify(r.error));
+  assert(r.situation.game_log[0].shaken_off.length === 0 && r.situation.shaken_off_now.length === 0 && r.coach.off_today.length === 0, 'stale names dropped');
+  // another pitcher's shake-offs are left as logged (the engine checks only this pitcher's)
+  const b = app(); b.game_log.push(Object.assign(ad.logEntry(b, { source: 'manual', pitch: 'Slurve', kind: 'SL', result: 'ball', shaken_off: ['Splitter'] }), { pitcher_id: 'p-other' }));
+  const r2 = ad.call(b, noCoach);
+  assert(r2.ok && r2.situation.game_log[0].shaken_off[0] === 'Splitter', 'other pitcher kept');
+  return threw ? 'the engine alone refuses that state; the adapter calls' : 'engine accepted';
+});
+
+test('27 ids are never blank: a hitter with no database id is "slot-<slot>", a pitcher "pitcher-<name>"; numbers become text', () => {
+  const a = app(); a.hitter.id = null; a.pitcher.id = undefined; a.pitcher.name = 'Starter';
+  const r = adapter().call(a, noCoach);
+  assert(r.ok && r.situation.hitter.id === 'slot-3' && r.situation.pitcher.id === 'pitcher-Starter', JSON.stringify([r.situation && r.situation.hitter.id, r.situation && r.situation.pitcher.id]));
+  const e = adapter().logEntry(a, { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball' });
+  assert(e.hitter_id === 'slot-3' && e.pitcher_id === 'pitcher-Starter', 'log uses the same ids');
+  const b = app(); b.pitcher.id = 42; b.hitter.id = 7;
+  const r2 = adapter().call(b, noCoach);
+  assert(r2.ok && r2.situation.pitcher.id === '42' && r2.situation.hitter.id === '7', 'numeric ids as text');
+  const c = app(); c.hitter.id = ''; c.hitter.slot = null;
+  assert(adapter().call(c, noCoach).situation.hitter.id === 'slot-unknown', 'no slot either');
+});
+
+test('28 logEntry refuses what would break later calls: bad aim, missing seed on an engine pitch, no pitch name, no pitcher', () => {
+  const ad = adapter(), a = app();
+  const bad = [{ source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball', aim: { intent: 'ball' } },
+    { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball', aim: { intent: 'strike', spot: 'middle' } },
+    { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball', aim: { spot: 'over there' } },
+    { source: 'engine', pitch: 'Fastball', kind: 'FB', result: 'ball' },
+    { source: 'engine', pitch: 'Fastball', kind: 'FB', result: 'ball', seed: -1 },
+    { source: 'manual', pitch: '', kind: 'FB', result: 'ball' }];
+  for (const x of bad) { let t = false; try { ad.logEntry(a, x); } catch (e) { t = true; } assert(t, 'refused: ' + JSON.stringify(x)); }
+  let t2 = false; try { ad.logEntry({}, { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball' }); } catch (e) { t2 = /pitcher and hitter/.test(e.message); }
+  assert(t2, 'no pitcher: a clear error');
+});
+
+test('29 display: the "Mostly" line falls back to the engine\'s own line if its sentence is not there; it never throws', () => {
+  const r = adapter().call(app({ balls: 0, strikes: 2 }), noCoach).result;
+  const fake = JSON.parse(JSON.stringify(r));
+  fake.why.mixed = true; fake.draw.among = 'all';
+  fake.draw.close = [{ pitch: 'Fastball', intent: 'strike', value: 0, weight: 1, finishes: [], starts: [], missed: false },
+    { pitch: 'Curveball', intent: 'strike', value: 0, weight: 0.05, finishes: [], starts: [], missed: false }];
+  fake.why.line = 'Something else entirely.';
+  const d = A.display(fake, B);
+  assert(d.info.line === 'Something else entirely.' && d.info.mostly === null, 'fallback: ' + d.info.line);
+  fake.why.line = "Fastball or Curveball: too close to call, mixing so he can't sit on one.";
+  const d2 = A.display(fake, B);
+  assert(d2.info.line === 'Mostly Fastball.' && d2.info.mostly === 'Fastball', d2.info.line);
+  fake.draw.close[1].weight = 0.2;   // 1 / 1.2 = 83%: not mostly
+  assert(A.display(fake, B).info.mostly === null, 'under 90%: mixing kept');
 });
 
 test('25 create() refuses a missing engine or a bundle not loaded', () => {
