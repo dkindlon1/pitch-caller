@@ -270,3 +270,10 @@
 1. A V1.3 setup saved at college keeps innings 9 and the extras runner until the coach picks High school (nothing reads them while the level is off).
 2. On the blocked Game screen, U (undo) still pops the undo stack behind the checklist; the result keys record nothing.
 3. The Roster's team Level list still offers College and Pro; hitter learning reads the team's level, so a college team record keeps college learning at HS.
+
+## App hookup H3, review 3 on 5e33d615 (CLEAN); minors
+1. A strike grade changed by sync (a player's push merged in) keeps strike_confirmed: true; only the app's own boxes clear it (H2 item 1 still open).
+2. Under the V1.3 test switch, "Get ready for offline" still adds the V1.4 checklist line.
+3. startPlanned marks the planned game live and claims it even while the checklist still blocks; the block stops the first call, not the start.
+4. Check 4b's "call reads 7" part would pass without the reset (the call input forces 7); "innings === null" is what proves the reset.
+5. The new .pstat.ok style is global (only H3's row uses it).
