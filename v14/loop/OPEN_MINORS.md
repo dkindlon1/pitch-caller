@@ -515,3 +515,12 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 4. A pitch thrown with the engine down logs an empty mix; the portal's table says "Not logged (older app)". Same as V1.3; wording wrong for that case. Recorded.
 5. (Fixed, checklist) "Where it ended up" grid; End game at the top of the Pitch log panel.
 6. Dev mode refuses pitchiq-prod by its project ref only (a custom domain would get through) and checks the team for pitchers and games only (the test touches nothing else). Recorded.
+
+## App hookup round 2b, H6 review 3 on ba3e5b8e (1 Important, fixed; minors)
+
+1. (Important, fixed) Nothing proved the sync that runs by itself (after End game, when the signal or the app comes back), which a coach relies on and Safari may pause. The test now ends game 2 with a signal and waits, without a tap, for its pitches on the server; the iPad checklist has two steps for it (no tap after End game; Airplane mode off while locked).
+2. The dev run was on 866998d5 (41 checks), before review 1's app change; it is run again on the final tip with a new empty team before H6 is called done.
+3. (Fixed) Labels: three own pitches; the recap's strikeouts are game 1's; the no-signal sync check says what it reads; the V1.4 columns check now compares the seed too.
+4. (Partly fixed) Each engine pitch's logged mix is now checked (one entry per pitch and spot, sorted, adds up to 1). Recorded: the own-pitch mix is compared with the app's own copy; the order of outings is the portal's own rule copied (the doubleheader point is with Drew); off today with two pitchers who share the pitch, and undo of a batter-ending pitch, aren't run.
+5. Pitch-around, off today and the three taps aren't in the logged pitch, so a logged seed alone can't replay a call made with them, and the portal can't tell a pitch-around walk from another walk. Set in H4. For Drew (SUMMARY).
+6. (Fixed) The header comment said pitches go in with keys.

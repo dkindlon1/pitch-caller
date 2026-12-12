@@ -44,6 +44,11 @@ with your own account on a high school team. About 30 minutes.
     summary lists each pitcher. Each outing report's innings, pitches, strikes, strikeouts, walks and hits should match
     your own count; the undone pitch is not counted. The "coach's calls and shake-offs" table lists your own pitches,
     with what the engine had, and each shake-off with the pitch he shook. Outcome tracking shows on each report.
+15b. **The sync that runs by itself** (what a coach relies on; Safari can pause it when the screen locks):
+    - With a signal, call a short game, tap **End game** twice and do **not** tap Sync now. Within a minute or two the
+      game should be in the portal.
+    - End another game in Airplane mode, lock the iPad, turn Airplane mode off, then unlock it with no new pitch thrown:
+      it should sync on its own (the count of changes waiting, under Setup, Sync with Supabase, goes to none).
 16. Leave the app closed for a day, then open it from the home screen: the team, the staff and yesterday's game are
     still there (Safari can clear a site's data when the iPad is short on space; the home screen app is safer).
 

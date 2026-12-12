@@ -92,7 +92,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const live = async () => { await page.evaluate(() => { S.view = "live"; save(); render(); }); await page.waitForTimeout(150); };
 
   // ------------------------------------------------------------------------------------ the field, counted here
-  // Each pitch goes in with its key (the in-play result with its button); this test keeps its own count and line, and
+  // Each pitch goes in with the on-screen result buttons (the in-play result with its button); this test keeps its own count and line, and
   // checks the app agrees after every batter, so the report is compared with what happened, not with the log.
   const T = {};            // pitcher id -> { pitches, strikes, k, bb, h, outs }
   const tl = (pid) => (T[pid] = T[pid] || { pitches: 0, strikes: 0, k: 0, bb: 0, h: 0, outs: 0 });
@@ -279,7 +279,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await endBtn.click(); await page.waitForTimeout(150); await endBtn.click().catch(() => {}); await page.waitForTimeout(800);
     check(await page.evaluate((gid) => G().dbId !== gid && G().pitchNo === 0, g1), "End game: the game is saved and a new one is up");
     const off1 = await syncTap();
-    check(/No signal/.test(off1) && /No signal/.test(await page.evaluate(() => SYNC.error || "")), "Sync now with no signal says so on the screen and keeps everything");
+    check(/No signal/.test(off1) && /No signal/.test(await page.evaluate(() => SYNC.error || "")), "Sync now with no signal says so on the screen");
     const T1 = JSON.parse(JSON.stringify(T)); for (const k of Object.keys(T)) delete T[k];
 
     console.log("4. Game 2 starts with no signal; the signal comes back mid-game; Sync now");
@@ -303,7 +303,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(ev.filter((e) => e.source === "engine").every((e) => Number.isInteger(e.seed)) && ev.filter((e) => e.source === "manual").every((e) => e.seed === null), "engine calls carry their seed; the coach's own pitches none");
     const man = ev.filter((e) => e.source === "manual");
     check(man.length === 3 && man.filter((e) => e.pitchName === "Changeup" && e.aim && e.aim.spot === "down_away").length === 2 && man.some((e) => e.pitchName === "Curveball" && e.aim && e.aim.intent === "strike" && e.aim.spot === null),
-      `the coach's two pitches as entered: ${man.map((e) => `${e.pitchName} ${e.aim && e.aim.intent}/${e.aim && e.aim.spot}`).join(", ")}`);
+      `the coach's three pitches as entered: ${man.map((e) => `${e.pitchName} ${e.aim && e.aim.intent}/${e.aim && e.aim.spot}`).join(", ")}`);
     const mixOk = man.map((e) => { const want = ownMix[`1:${e.n}`] || [], got = (e.mix || []).map((m) => [m[1], m[2], m[3]]);
       const pairs = got.map((m) => m[0] + "|" + m[1]); return want.length > 0 && JSON.stringify(got) === JSON.stringify(want) && new Set(pairs).size === pairs.length; });
     check(mixOk.length === 3 && mixOk.every(Boolean), `each of his own pitches logs exactly the engine's mix from the call he set aside, one entry per pitch and spot (${mixOk.join(", ")})`);
@@ -321,7 +321,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(JSON.stringify([...new Set(ev.map((e) => e.inning))]) === "[1,2,3,4,5,6,7]" && ev.filter((e) => e.inning >= 6).every((e) => e.pitcherId === pids[1]) && ev.filter((e) => e.inning <= 4).every((e) => e.pitcherId === pids[0])
       && ev.filter((e) => e.inning === 5).some((e) => e.pitcherId === pids[0]) && ev.filter((e) => e.inning === 5).some((e) => e.pitcherId === pids[1]),
       "innings 1 to 7, Cole Ramsey to one out in the 5th, Luis Vega from there");
-    check(live1.every((r) => r.v14_source === r.doc.source && r.v14_bundle === BUNDLE), "the server's V1.4 columns match each pitch");
+    check(live1.every((r) => r.v14_source === r.doc.source && r.v14_bundle === BUNDLE && (r.v14_seed === null ? r.doc.seed === null : Number(r.v14_seed) === r.doc.seed)), "the server's V1.4 columns (source, seed, bundle) match each pitch");
+    const engMix = ev.filter((e) => e.source === "engine").map((e) => (e.mix || []).map((m) => [m[1], m[2], m[3]]));
+    check(engMix.every((m) => { const t = m.reduce((a, x) => a + x[2], 0), pairs = m.map((x) => x[0] + "|" + x[1]);
+      return m.length > 0 && Math.abs(t - 1) < 1e-6 && m.every((x, j) => !j || m[j - 1][2] >= x[2]) && new Set(pairs).size === pairs.length; }),
+      "each engine pitch logs its mix in the reports' spot words: one entry per pitch and spot, highest share first, adding up to 1");
     check(ev.every((e) => e.quad && e.res && e.count), "each pitch keeps the V1.3 fields the reports read (spot code, result, count)");
 
     console.log("5. Game 2, today: two innings for Cole Ramsey");
@@ -332,7 +336,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.evaluate(() => { S.view = "live"; render(); });
     const end2 = page.getByRole("button", { name: "End game" });
     await end2.click(); await page.waitForTimeout(150); await end2.click().catch(() => {}); await page.waitForTimeout(800);
-    await syncTap();
+    // no tap: with a signal, the finished game goes up by itself once its learning is done
+    let auto = 0;
+    for (let i = 0; i < 60 && auto < T[pids[0]].pitches; i++) { await wait(1000); auto = (await rows(g2)).filter((r) => r.type === "pitch" && !r.deleted_at).length; }
+    check(auto === T[pids[0]].pitches, `End game with a signal: game 2's pitches go up by themselves, no tap (${auto})`);
     const T2 = JSON.parse(JSON.stringify(T));
     const live2 = (await rows(g2)).filter((r) => r.type === "pitch" && !r.deleted_at);
     check(live2.length === T2[pids[0]].pitches, `game 2's ${T2[pids[0]].pitches} pitches are on the server (${live2.length})`);
@@ -411,7 +418,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const sFx = PCPeak.findings(evs, sBase, { kinds });
     const rcCells = Object.entries(rc.kv).filter(([k]) => /\.cell$/.test(k)).map(([, v]) => v);
     check(rc.status === 200 && String(rc.kv[`out.${g1}.pitches`]) === String(T1[pids[0]].pitches) && String(rc.kv[`out.${g2}.pitches`]) === String(T2[pids[0]].pitches) && String(rc.kv[`out.${g1}.k`]) === String(T1[pids[0]].k),
-      `his recap lists both outings with the right pitches and strikeouts (${rc.kv[`out.${g1}.pitches`]}, ${rc.kv[`out.${g2}.pitches`]})`);
+      `his recap lists both outings with the right pitches (and game 1's strikeouts) (${rc.kv[`out.${g1}.pitches`]}, ${rc.kv[`out.${g2}.pitches`]})`);
     check(JSON.stringify(rcCells) === JSON.stringify(sFx.shown.map((c) => `${c.pitch}|${c.variable}|${c.bucket}|${c.metric}|${c.k}/${c.n}|${c.base.toFixed(4)}`)),
       `the recap's outcome findings match the shared code on the season's raw events (${sFx.shown.length} shown)`);
     check(sFx.tested > 0 && rc.text.includes(`${sFx.tested} situations checked`), `and the recap says ${sFx.tested} situations checked, as the shared code does`);
