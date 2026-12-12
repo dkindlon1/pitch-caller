@@ -277,3 +277,11 @@
 3. startPlanned marks the planned game live and claims it even while the checklist still blocks; the block stops the first call, not the start.
 4. Check 4b's "call reads 7" part would pass without the reset (the call input forces 7); "innings === null" is what proves the reset.
 5. The new .pstat.ok style is global (only H3's row uses it).
+
+## App hookup H3, reviews 5 and 6 on 9d8fa05a (both CLEAN: H3 has its two clean reviews); minors
+1. A call saved on screen before the upgrade can be recorded once before the next call starts the at-bat over (the reset runs at the next call, not at load). Moot from H4: high school calls come from V1.4.
+2. Starting the at-bat over also clears its shake-offs and fooled list.
+3. Test 4c edits the solve in memory rather than reloading an old game (review 6 ran the reload path by hand and it held).
+4. Pitchers stored under the V1.3 test switch still carry blank grade fields (H2's record code; V1.3 never reads them).
+5. A grade typed outside 1-10 clears the value that was there before (and a confirmed strike grade becomes unconfirmed) as well as showing the message.
+6. Not checked: typing a grade then tapping Confirm may lose the tap to the redraw on blur. Not checked: the top bar may read a stale call for one redraw before the checklist clears it.
