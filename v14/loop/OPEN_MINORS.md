@@ -456,3 +456,8 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 ## App hookup round 2b, HP2 review 3 on c76c0fb4 (CLEAN)
 
 1. A coach's put-back confirms every copy of a pitch id that a player duplicated, including a copy of another type (his save of pt1 at 9 plus a Curveball copy under pt1; the coach puts back the Fastball row: both copies become 6, confirmed). Needs a player to send a duplicate id and a coach to put it back; close to review 2 item 3. Not fixed (would be: confirm only when the id appears once).
+
+## App hookup round 2b, HP2 review 4 on c763f16f (CLEAN)
+
+1. A player can push his record's pitches as something other than a list (an object); the guard skips it and pc_push stores it. No confirmation leaks (nothing reads it as pitches), but the coach's iPad can copy that broken list over its own and push it back. Older than HP2; a fix would refuse a player's row whose pitches isn't a list (pc_push) or drop it in the guard.
+2. Next to review 1 item 8: the portal turns a never-migrated v1.0 pitch (kind FB, shape sink) into kind SI on a player's save, so the kind check unconfirms it. Only for a record a coach confirmed without it ever being migrated; real V1.4 data is migrated.
