@@ -11,8 +11,9 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'engine_
 let failures = 0, count = 0;
 function test(name, fn) {
   count++;
-  try { const m = fn(); console.log('ok   ' + name + (m ? ' (' + m + ')' : '')); }
-  catch (e) { failures++; console.log('FAIL ' + name + ': ' + (e && e.message ? e.message : e)); }
+  // indented, as scripts/run-check.sh counts checks ("  ok   " / "  FAIL ")
+  try { const m = fn(); console.log('  ok   ' + name + (m ? ' (' + m + ')' : '')); }
+  catch (e) { failures++; console.log('  FAIL ' + name + ': ' + (e && e.message ? e.message : e)); }
 }
 function assert(c, m) { if (!c) throw new Error(m); }
 const clone = (o) => JSON.parse(JSON.stringify(o));
