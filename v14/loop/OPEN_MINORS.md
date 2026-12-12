@@ -350,7 +350,7 @@
 4. Added scripts/dev_project/grants_users.sql so the 133-grant check can be repeated (local and dev both 133, 9f041d6c...).
 5. Fixed in the record: anon has no table or function grants, but can use 10 id counters on both sides (Supabase defaults).
 6. The replay runs in one transaction (one now(), the last user's claims stay set during the superuser steps) where the JS test commits each call; none of the 19 checks depends on it.
-7. local_schema.js skips v09_intent; the JS suites' fixture applies it. "A repo build" in the record means the chain without v09.
+7. local_schema.js skips v09_intent; the JS suites' fixture applies it. "A repo build" in the record means the chain without v09. (Since DBFIX, Dec 12: local_schema.js builds all 22 files, v09_intent included.)
 
 ## App hookup round 2, DEV reviews 3 and 4 on b8c7bc1c (both NOT CLEAN; fixed)
 
@@ -412,3 +412,11 @@
 2. (Review 9) SUMMARY HP bullet missing a period after "keeps it)". Fixed.
 3. (Review 10) An old player page where he also changes that pitch's type removes a coach's later confirmation; a fresh page does the same (his type change always waits for the coach).
 4. (Review 10) A pitch with an id but no type would save as Four-seam (the select's first option) and, on his page, lose its confirmation. Real data always has a type (only id-less Setup pitches lack one, and those are locked); the iPad defaults by kind.
+
+## App hookup round 2b, DBFIX reviews 1 and 2 on 3baa65e4 (1 CLEAN; 2 minors only: fixed)
+
+1. (Reviews 1, 2; fixed) The doc's list of the prototype's tables left out pitchers.
+2. (Reviews 1, 2; fixed) The Check 1 table is from before v09_intent was on dev; a note now says so and points to DBFIX item 4.
+3. (Reviews 1, 2; fixed) pending.js took only 14-digit versions and folded two files with one version into one; it now reads versions as the CLI does (any digits), drops repeated history lines, and reports a second file with the same version.
+4. (Review 2) The repair doesn't compare stored statements with the record's md5s; it never writes them.
+5. (Review 1) Dev keeps its stored statements (comments left out) rather than the files' text; only `supabase migration fetch` would show that.

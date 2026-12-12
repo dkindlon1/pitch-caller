@@ -54,7 +54,7 @@ pitchiq-prod was not touched.
 2. The repair, `scripts/dev_project/repair_history.sql`, one transaction that stops and changes nothing unless every
    count comes out exactly: each of the 21 rows gets the repo's version number, matched by name, and keeps its name and
    statements. The row `20261104142520 initial_pitch_caller_schema` is removed. It is an early prototype (tables teams,
-   hitters, games, at_bats, pitch_calls, learned_values) that no repo file matches and that isn't in dev's schema
+   pitchers, hitters, games, at_bats, pitch_calls, learned_values) that no repo file matches and that isn't in dev's schema
    (check 1 matches a local build without it). This is what `migration repair --status reverted` does. Its text is kept
    in `scripts/dev_project/dev_history_initial_prototype.sql`. History only: no schema change.
 3. v09_intent applied to dev as its file is, then its history row set to the file's version, 20261112120100. dev's
@@ -113,6 +113,9 @@ supabase db push --dry-run --db-url "<dev pitch-caller connection string>"
 The first should show LOCAL and REMOTE equal on all 22 rows, and the second "Remote database is up to date."
 
 ## Check 1: the schema matches a local build of the same migrations
+
+(Run in job DEV, before v09_intent was on dev; local_schema.js then left v09_intent out. Since DBFIX it builds all 22
+files, and both sides give col 419 `7a0d3a270a56825748c2b5997a7e5c3f`: see DBFIX item 4.)
 
 `scripts/dev_project/local_schema.js` builds the same migrations in a scratch local database.
 `scripts/dev_project/schema_digest.sql` was run on dev. Each gives a count and an md5 for every kind of schema item in
