@@ -4,7 +4,7 @@
  * Shows only the call the coach accepted: the catcher's sign, large, and under it the pitch type and the location in
  * words (job H5; "get it over" has no location words). Both watches, pitcher's and catcher's, look the same: inside and
  * outside are the hitter's. One long buzz = a new call; two short buzzes = the call changed before the pitch. "—"
- * between calls. A press of the button shows the last call again (marked LAST for 5 s once it's off the screen).
+ * between calls. A press of the button shows the last call again (marked LAST for 5 s once it was pitched; never a call taken back).
  *
  * The coach's app (app/watch.js) writes to this app's own Bluetooth service. It takes data, never code, so the watch's
  * "Programmable" setting can stay off except while uploading this file.

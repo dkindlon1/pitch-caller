@@ -486,3 +486,10 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 2. Tests don't drive the third out, the next inning, a pitching change, a reconnect or two watches with the pitched flag in the browser (the unit test covers the third out by its effect only). The paths were traced by hand in review 3.
 3. The coach app's memory of the pitched call isn't reset by end of game, soak start or a mode switch; harmless (another game has another id; at worst one extra clear).
 Note for Drew: after the third out, the button shows the inning's last call until the next inning's first call is accepted.
+
+## App hookup round 2b, H5 review 4 on bec087bc (CLEAN)
+
+1. (Fixed, wording) The watch README and a comment in the watch app still said a shake-off's call comes back on the button.
+2. watch14_e2e checks the spot words with the sender's own mapping (locCode14); the unit test (watch_test section 11) pins every mapping, so it is covered there. Recorded.
+3. watch14_e2e's 'nothing readable on the air' check adds little beyond the 16-byte length check. Recorded.
+For Drew: the pitch type is now readable on both wrists (a batter or a runner could see it); the 2026-11-15 prototype plan said codes only. Options: the type on the pitcher's watch only, or a setting. Added to SUMMARY.

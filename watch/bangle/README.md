@@ -29,9 +29,10 @@ Shows the call the coach accepts: the catcher's sign, big, with the pitch type a
 6. Open **PitchIQ** from the launcher. If it isn't listed, run `load("pitchiq.app.js")` in the IDE console with
    Programmable on, then turn Programmable off again.
 
-To leave the app, **hold the button 3 seconds**. A short press shows the last call again (job H5): with the call on the
-watch it buzzes again; after it was taken off (the pitch recorded, a shake-off) it shows for about 5 s marked LAST. With
-no link, or before the game's first call, a press does nothing.
+To leave the app, **hold the button 3 seconds**. A short press shows the last call again (job H5), with one short buzz:
+with the call on the watch it buzzes again; once the pitch was recorded it shows for about 5 s marked LAST. A call the
+coach took back (a shake-off, his own call, an undone pitch) is never shown again. With no link, or before the game's
+first pitch, a press does nothing.
 
 ## Security (docs/PLAN_watch_security_2026-11-18.md)
 - **Pairing, once per watch:** the first connection asks Chrome (Windows / macOS / Android) for the 6-digit code the watch
