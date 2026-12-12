@@ -176,6 +176,16 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     check(u.off.includes('Changeup') && !u.calls.includes('Changeup') && u.late === lateBefore, 'after undo: still off today, fresh calls skip it, taps kept: ' + JSON.stringify({ off: u.off, late: u.late, called: [...new Set(u.calls)] }));
     await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(150);
     // undo of a pitch that ended the at-bat, and of a pitching change: the hitter coming back keeps his taps and pitch around
+    // review 12: a shake-off at 2-0, a refused chase spot, an off-today change, then undo: a call comes back, never stuck
+    const stuck = await page.evaluate(() => {
+      G().balls = 2; G().strikes = 0; G().call = null; makeCall(); shakeOff();
+      const st = v14State(); st.spot = 'chase_up'; G().call = null; engineDown = null; makeCall();
+      st.off[pKey()] = [arsenal()[1].name]; G().call = null; engineDown = null; makeCall();
+      const errBefore = !!G().v14err; undoLast(); render();
+      return { errBefore, call: G().call && G().call.pitch, err: G().v14err && G().v14err.code, working: /Working out the call/.test(document.querySelector('.call-panel.v14').innerText) };
+    });
+    check(stuck.errBefore && (stuck.call || stuck.err) && !stuck.working, 'undo out of a refused chase spot gives a call (or the error with manual entry), never a stuck screen: ' + JSON.stringify(stuck));
+    await page.evaluate(() => { const st = v14State(); st.spot = null; st.off[pKey()] = []; G().balls = 0; G().strikes = 0; G().v14err = null; G().call = null; engineDown = null; recall(); });
     for (const how of ['hbp', 'change']) {
       const r = await page.evaluate((how) => {
         const st = v14State(); st.pa.pitchAround = true; G().v14taps.late_fastball = true; G().call = null; makeCall();

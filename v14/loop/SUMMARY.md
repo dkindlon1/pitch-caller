@@ -57,7 +57,7 @@ H4 (live call screen)
 - The where-it-went tap is always shown at high school and travel (still optional to fill in).
 - The info button reads "Why this call" / "Hide why". The pitch-around and coach-spot notes sit under the call words.
 - Accept to the watch is the existing flow, unchanged (the call carries its id, sign and V1.3 spot code).
-- Undo takes back logged pitches and game changes, not the coach's control taps (off today, pitch around, the taps, the spot): those are toggles he taps again, and they stay when a pitch is undone (off today for the game; the rest while that at-bat is on screen).
+- Undo takes back logged pitches and game changes, not the coach's control taps: those are toggles he taps again. When a pitch is undone, off today stays (it is for the game), and the taps and pitch around stay if they were set for the at-bat that comes back. The spot is for one pitch, so it comes back as it was for the pitch being redone. A restored call made with other choices than the ones showing is asked for again.
 - Not changed: the result keys, Correct, the at-bat list and the rest of the Game screen.
 - The frontend-design skill isn't installed on this machine; the other three skills were used. The impeccable detector flagged only an older arsenal-card side border (not part of H4).
 

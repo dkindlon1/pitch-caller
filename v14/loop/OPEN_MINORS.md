@@ -319,3 +319,9 @@
 
 ## App hookup H4, review 9 on fdb8da56 (NOT CLEAN: after undo the restored call could be a pitch now off today, or out of step with pitch around / taps / spot; fixed in 683b73e9 and this commit: a restored call made with other choices is asked for again); minors
 1. Test 7d's wording overstated what it checked; it now also checks the call left on screen right after the undo.
+
+## App hookup H4, reviews 11 (CLEAN) and 12 (NOT CLEAN: a stuck "Working out the call" screen after undo out of a refused chase spot; fixed) on d3de6d01; minors
+1. The manual box offers pitches that are off today, and a restored manual pitch isn't checked against off today (it is the coach's own entry).
+2. A pinch hitter put in through Setup, then an undo: the call made for the earlier hitter can stay when the controls and taps are the same.
+3. Fixed: "Leave him at least one pitch" now counts only pitches he still has.
+4. Test 4c's title says more than it checks at high school (see review 5, item 4).

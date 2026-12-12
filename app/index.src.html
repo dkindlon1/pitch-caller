@@ -764,6 +764,7 @@ function undoLast() {
   // around (kept only while the at-bat they were set in is the one on screen again: their keys check that)
   // (review 10: the taps and pitch around come over only if they were set for the at-bat that's back on screen)
   if (v14On()) {
+    engineDown = null;   // the restored game gets a fresh try (an error, if any, comes back with its message)
     const key = v14PaKey();
     if (before.v14) S.game.v14 = Object.assign({}, S.game.v14 || {}, { off: before.v14.off || {} },
       before.v14.pa && before.v14.pa.key === key ? { pa: before.v14.pa } : {});
@@ -1103,7 +1104,9 @@ function blockedView(blk) {
 function liveView() {
   const g = G();
   { const blk = v14Blockers(); if (blk.length) { if (g.call) { g.call = null; save(); } return blockedView(blk); } }
-  if (!g.call && !g.inningOver && engineDown !== engineKey()) makeCall();
+  // V1.4 (H4 review 12): at high school the engine counts as down only while this game holds its error (undo can restore
+  // a game without one while engineDown still matches)
+  if (!g.call && !g.inningOver && (engineDown !== engineKey() || (v14On() && !g.v14err))) makeCall();
   const ars = arsenal();
   const pcReal = g.pc[pKey()] || 0, pcAdj = pcReal + fatigueShift(pitcherDef());
   const st = E.pitcherStatus(ars, S.setup.level, pcAdj, g.recent[pKey()] || []);
@@ -1198,7 +1201,7 @@ function v14Controls(st) {
     h("div", { class: "v14-ctl-row" }, h("span", { class: "v14-ctl-t" }, "Off today"),
       act.map((p) => v14Toggle(p.name, off.includes(p.name), () => {
         const now = off.includes(p.name) ? off.filter((x) => x !== p.name) : off.concat(p.name);
-        if (now.length >= act.length) { toast("Leave him at least one pitch"); return; }
+        if (act.every((x) => now.includes(x.name))) { toast("Leave him at least one pitch"); return; }   // counts only pitches he still has
         st.off[pk] = now; redo();
       }, { "aria-label": `${p.name} off today` }))));
 }
@@ -1244,7 +1247,7 @@ function callPanelV14() {
   const panel = (...kids) => h("section", { class: "panel glass span-8 call-panel v14", "aria-label": "The call" }, hitter, ...kids);
   if (!c && g.v14err && engineDown === engineKey())   // an engine error, or a chase spot the rules don't allow: say so, enter it by hand
     return panel(h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message)), v14ManualBox(), v14Controls(st));
-  if (!c) return panel(h("p", { class: "why" }, "Working out the call…"));
+  if (!c) return panel(h("p", { class: "why" }, "Working out the call…"), v14Controls(st));   // never without a way forward
   const kind = kindOf(c.pitch), mine = c.v14 && c.v14.source === "manual";
   const ck = `${g.pitchNo}|${g.balls}${g.strikes}|${c.pitch}|${c.quad}|${!!c.coach}`, fresh = ck !== lastZoneKey; lastZoneKey = ck;
   const words = c.v14 ? c.v14.words : SPOT[c.quad];
