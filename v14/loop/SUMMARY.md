@@ -29,6 +29,7 @@ DEV (the database change on the dev project; record: docs/DEV_PROJECT_v14_2026-1
 - The dev project was 20 migrations behind (it had only the first schema), so the whole chain went on, in order, ending with the round-1 change. The round-1 change can't go on alone: it changes tables that later migrations make.
 - Left off: v09_intent (three read-only event columns). Its own header says to apply it to a project only on Drew's go, and nothing after it needs it.
 - Supabase stamps each migration with the day it was applied (Dec 12), not the repo's file date; the names match. Comments outside function bodies were left out of what was sent; function bodies went exactly as written.
+- Dev's migration history keeps those stamps, so `supabase db push` won't run against dev until the history is repaired (the steps are in the record). The loop's attempt to repair it was refused by the session's safety check, so it is left for Drew.
 - The full SQL suites can't run on a cloud project (they make their own databases and a stand-in auth schema). Instead: the schema was compared item by item with a local build of the same migrations (all match; only the server key's default grants differ), and the 19 V1.4 database checks were rewritten as one SQL block that runs on dev and rolls itself back (scripts/dev_project/).
 
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)

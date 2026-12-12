@@ -341,3 +341,13 @@
 5. Undo, then the same pitch thrown again, gives a different next call than the first time (only the last draw is remembered); written into SUMMARY.
 6. Infield in and steal settings now keep the same call (not engine inputs); written into SUMMARY.
 7. Opening "Enter my own pitch" a second time, then Go back, leaves the manual box open under the engine's call (before R1a too).
+
+## App hookup round 2, DEV reviews 1 and 2 on 994924fa (review 1: two Important, fixed or flagged; review 2: CLEAN)
+
+1. (Review 1, Important; fixed) v14_replay.sql printed FAIL but didn't count a check that came out null; now counted, proved with a broken copy, and the fixed script run again on dev (19 of 19).
+2. (Review 1, Important; flagged for Drew) Dev's migration history has Supabase's apply-time stamps, so `supabase db push` won't run against dev until repaired; the loop's repair was refused by the safety check. Steps in the record.
+3. Fixed in the record: the advisor section no longer claims a local comparison; "no rows in any app table" (auth keeps one earlier account).
+4. Added scripts/dev_project/grants_users.sql so the 133-grant check can be repeated (local and dev both 133, 9f041d6c...).
+5. Fixed in the record: anon has no table or function grants, but can use 10 id counters on both sides (Supabase defaults).
+6. The replay runs in one transaction (one now(), the last user's claims stay set during the superuser steps) where the JS test commits each call; none of the 19 checks depends on it.
+7. local_schema.js skips v09_intent; the JS suites' fixture applies it. "A repo build" in the record means the chain without v09.

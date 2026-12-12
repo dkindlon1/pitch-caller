@@ -7,7 +7,8 @@ Project: pitch-caller (dev). pitchiq-prod was not touched: every call named the 
 ## What was there
 
 The dev project was paused (inactive); it was restored first. It held only the first schema (two Nov 4 migrations,
-equal to the repo's `20261103000000_pitch_caller.sql`: same 159 schema items) and no rows in any table. It was 20
+equal to the repo's `20261103000000_pitch_caller.sql`: same 159 schema items) and no rows in any app table (auth
+holds one earlier account, not a test user). It was 20
 migrations behind the repo, so the round-1 change (`20261211000000_v14_app.sql`) could not go on by itself: it changes
 `grade_history` and `pc_log_grades`, which come from later migrations.
 
@@ -25,6 +26,13 @@ v14_app.
   function bodies were kept, so the stored functions match a local build exactly (checked below).
 - Supabase stamps each migration with the time it was applied (Dec 12, 2026), not the repo's file date. The names
   match the files.
+  **For Drew:** because the version numbers differ, the repo's normal tool (`supabase db push`, as in
+  .github/workflows/promote.yml) would see dev's 22 entries as unknown and every repo file as not applied, and refuse to
+  run against dev until the history is repaired. The loop tried to set dev's history to the repo's version numbers (a
+  change to the migration list only, not the schema) and that step was refused by the session's safety check, so it
+  was left alone. To repair it: `supabase migration repair --status reverted` for dev's 22 versions, then
+  `supabase migration repair --status applied` for the 21 repo versions (all but v09_intent), against the dev database.
+  Production is not affected: it gets the repo's files through the promote workflow as before.
 - One failure along the way: two migrations were sent at the same moment, so they got the same stamp and the second
   (billing) was refused. Nothing from it stayed. It was sent again by itself and went on. From then on, one at a time.
 
@@ -50,7 +58,9 @@ tgrant    47 5ff4d109c26905d14dd56c9c138b8f6d     341 a371a152ef7993600725f4c1c4
 
 The grants differ only for the server key (service_role). Supabase gives it everything by default, and it skips row
 level security anyway. The grants for signed-in and signed-out users were compared separately and match exactly:
-133 on each side, md5 9f041d6cb09bc6f6e092d88909585d2f on both. Signed-out users (anon) have no grants on either side.
+133 on each side, md5 9f041d6cb09bc6f6e092d88909585d2f on both (`scripts/dev_project/grants_users.sql`, run on dev and
+on a local build). Signed-out users (anon, PUBLIC) have no table or function grants on either side. (On both sides anon
+can use the 10 id counters (sequences), from Supabase's default privileges; the API doesn't expose them.)
 
 ## Check 2: the V1.4 database checks, run on dev
 
@@ -58,8 +68,11 @@ The full SQL suites can't run on a cloud project. They make and drop their own d
 schema, which needs a superuser. So the 19 checks of `supabase/test/v14_app_test.js` were rewritten as one SQL block,
 `scripts/dev_project/v14_replay.sql`. It makes three users, an HS team (head coach, player, viewer), pushes events and
 pitcher records through `pc_push` as those users, and checks the results. It ends by raising an error that carries the
-results, so everything it wrote is rolled back. It was tried on a local build first (19 of 19, nothing left), then run
-on dev:
+results, so everything it wrote is rolled back. A check that comes out empty (a missing row or column) prints FAIL
+and counts as a failure (review 1 found it printed FAIL without counting it; fixed, and a deliberately broken copy
+was run locally to prove it now reports "1 of 19 FAILED"). It was tried on a local build first (19 of 19, nothing left), then run
+on dev (the output below is from the fixed script, run again on dev after review 1; the first run printed the same
+19 lines):
 
 ```
 ROLLED BACK ON PURPOSE
@@ -87,13 +100,13 @@ ROLLED BACK ON PURPOSE
 ALL 19 V1.4 DATABASE CHECKS PASSED
 ```
 
-Afterwards on dev: 0 test users, 0 organizations, 0 teams, 0 events, 0 grade history rows. The events table has
+Afterwards on dev: 0 test users (auth keeps its one earlier account), 0 organizations, 0 teams, 0 events, 0 grade history rows. The events table has
 v14_bundle, v14_seed and v14_source. The grade field check is
 `CHECK ((field = ANY (ARRAY['grade', 'command', 'strike_grade', 'confidence_grade'])))`.
 
 ## Supabase's security advisor on dev
 
-No errors. What it lists is as designed and the same as the local build:
+No errors. What it lists is what these migrations are expected to give (a local Postgres has no advisor to compare with):
 - 58 warnings: "signed-in users can call a security definer function". These are the app's own database functions
   (pc_push, pc_invite, ...). Each one checks the caller's permissions inside, and the RLS matrix test covers them.
 - 12 notes: "row level security on, no policy". These are server-only tables (waitlist, invites, report_mail, ...):
