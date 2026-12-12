@@ -49,7 +49,7 @@ HP (Strike and Confidence 1-10 in the portal; code: web/lib/grades14.ts; test: w
 - Putting back a player's strike grade change restores the number but leaves it unconfirmed (the coach ticks Confirmed again; the page shows it unticked). HP2 makes a coach's put-back of a strike grade count as his confirmation.
 - A player can change both numbers. A strike grade he changes (or clears) waits for his coach ("Waiting for your coach" on his page, Confirmed unticked on the coach's); a confidence change alone keeps the confirmation. Both go in the grade history like stuff and command, so the coach sees "changed by player" and can put them back.
 - A number outside 1 to 10, or junk, keeps the value that was there; a blank box clears it. The browser's own 1-10 limits stop most of these before saving.
-- The player's rule (his strike change is unconfirmed) is enforced by the portal's save, not by the database: a player pushing straight to the database with his own sign-in could mark his strike grade confirmed. Closing that needs a database change (a migration), which this job didn't make.
+- The player's rule (his strike change is unconfirmed) is enforced by the portal's save, not by the database: a player pushing straight to the database with his own sign-in could mark his strike grade confirmed. Closing that needs a database change (a migration), which this job didn't make. (HP2 closed it, on Drew's answer 3.)
 - TrackMan and Rapsodo uploads don't touch these fields, so nothing from an upload reaches them without a coach or player typing it; the upload review is unchanged.
 - The arsenal table sits tighter (smaller side padding, narrower number boxes) so all ten columns fit a laptop screen without scrolling sideways; on a phone it scrolls sideways as before.
 
@@ -59,6 +59,14 @@ DBFIX (dev's migration history and v09_intent on dev; record: the DBFIX section 
 - v09_intent went on as its file is (its header still says "NOT applied to any project"; the comment was left alone so the file is unchanged), and its history row got the file's version.
 - The CLI itself wasn't run: the loop has no dev connection string and doesn't look for one. scripts/dev_project/pending.js applies the CLI's db push rules to the repo files and dev's version list instead; the two CLI commands for Drew to see it himself are in the doc.
 - local_schema.js (the local build check 1 compares with) now includes v09_intent, since dev has it.
+
+HP2 (a player can't confirm his own strike grade; code: supabase/migrations/20261212000000_v14_strike_confirm.sql; test: supabase/test/v14_confirm_test.js; on dev: the HP2 section of docs/DEV_PROJECT_v14_2026-12-12.md)
+- The rule is a database trigger on the pitcher record, so it holds on every path a signed-in person writes by (the iPad's sync, the portal, a direct write). It doesn't refuse the save: the rest of what he sends is kept, and a strike grade he can't confirm is saved unconfirmed (the copy sent back says so).
+- "A coach (or owner) on that team" is read as a coach whose role may edit grades or manage the roster (head and pitching coach by default), or the organization's owner. A caller or viewer coach can't change grades at all (as before), so can't confirm either.
+- A confirmation is kept only when the record already had that pitch confirmed at the same strike grade. The pitch is matched by its id, or by its name when it has none (as the iPad keys those pitches). The grade is compared as a number, so "8" and 8 are the same; 8.4 is a change.
+- A coach's put-back of a strike grade counts as his confirmation of the number it puts back; a put-back to blank leaves it unconfirmed.
+- A player's type change unconfirming the strike grade stays a portal rule (HP review 6); the database rule is about the strike grade and the tick only.
+- Writes with no signed-in person (server jobs: a minor's record stripped, a purge) are left alone.
 
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 

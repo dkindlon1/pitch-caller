@@ -110,7 +110,34 @@ supabase migration list --db-url "<dev pitch-caller connection string>"
 supabase db push --dry-run --db-url "<dev pitch-caller connection string>"
 ```
 
-The first should show LOCAL and REMOTE equal on all 22 rows, and the second "Remote database is up to date."
+The first should show LOCAL and REMOTE equal on all 22 rows (23 since HP2, below), and the second "Remote database is up to date."
+
+## HP2: the strike-confirm rule on dev (round 2b, Dec 12, 2026)
+
+Drew's answer 3: "a player's change to his own strike grade can never be saved as confirmed; only a coach (or owner)
+on that team can confirm it. Dev project and local only."
+
+1. `supabase/migrations/20261212000000_v14_strike_confirm.sql` applied to dev (pitch-caller only) with the file's exact
+   text; its history row (stamped with the day applied) was given the file's version, 20261212000000 (one row).
+2. `scripts/dev_project/hp2_replay.sql` (the core of `supabase/test/v14_confirm_test.js` in one block that rolls itself
+   back) run on dev:
+
+```
+  ok   a head coach confirms a strike grade of 6
+  ok   a player's save that leaves the strike grade alone keeps the confirmation
+  ok   he changes it to 8, sent as confirmed: saved as 8, unconfirmed
+  ok   the copy pc_push sends back says unconfirmed
+  ok   he ticks confirmed himself: stays unconfirmed
+  ok   the coach puts it back: 6, confirmed
+  ok   a coach changes it to 7 and confirms: confirmed
+ALL 7 HP2 CHECKS PASSED
+```
+
+   Afterwards: no replay users or teams left; triggers on pitchers: pc_grade_history, pc_stamp, pc_strike_confirm_guard.
+3. pending.js with dev's 23 versions: `repo files 23, project history 23 / Remote database is up to date: nothing to
+   apply, nothing unknown`.
+
+The same migration is on the local Supabase (with its history row). Production: only on Drew's go at release.
 
 ## Check 1: the schema matches a local build of the same migrations
 

@@ -112,7 +112,7 @@ Branch feat/v14-app. Plans: docs/PLAN_v14_app_hookup_round2_2026-12-12.md, docs/
 | 2 | DEV | Round-1 database change on the dev project; checks there | DONE, accepted by Drew | clean reviews 5 and 6 on 35a4322e (full check run cut off by the shutdown) | 994924fa, b8c7bc1c, 35a4322e, 0dce2943 |
 | 3 | HP | Strike and Confidence 1-10 in the portal | DONE | 10 reviews (9 and 10 CLEAN in a row); full checks green on 833a1523; e2e 34 checks | 833a1523 |
 | 4 | DBFIX | Repair dev's migration history; v09_intent on dev | DONE | dev history repaired, v09_intent applied; pending.js (db push rules): up to date, and the real CLI agreed on a local copy (review 4); 4 reviews (3 and 4 CLEAN in a row); full checks green | 3baa65e4, 08372460 |
-| 5 | HP2 | Database rule: a player can't confirm his own strike grade | NOT STARTED | - | - |
+| 5 | HP2 | Database rule: a player can't confirm his own strike grade | IN REVIEW | migration applied to local and dev; v14_confirm_test 22 checks (11 fail without the migration); hp2_replay 7 checks passed on dev; dev history 23 = repo | - |
 | 6 | H5 | Watch: pitch name and spot in words; the button replays | NOT STARTED | - | - |
 | 7 | H6 | End to end, 7-inning HS game | NOT STARTED | - | - |
 | 8 | H7 | Release prep | NOT STARTED | - | - |
