@@ -16,7 +16,8 @@
  *   node web/tests/v14_game_e2e.js
  * Dev project (job H6's sync to pitch-caller): a coach account and an active high school team made beforehand, then
  *   PC_E2E_DEV=1 PC_E2E_URL=... PC_E2E_KEY=<publishable key> PC_E2E_EMAIL=... PC_E2E_PASS=... PC_E2E_TEAM=<team name> node web/tests/v14_game_e2e.js
- * It never resets or writes outside that team; it refuses pitchiq-prod's URL.
+ * It refuses pitchiq-prod's URL, and refuses a team that already has pitchers or games (the test clears the iPad's
+ * staff, which syncs): use a fresh test team only.
  */
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
@@ -70,12 +71,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const t = (mine || []).find((x) => x.team_name === TEAMNAME || x.name === TEAMNAME);
     team = t && (t.team_id || t.id);
     if (!team) throw new Error("dev run: no team named " + TEAMNAME + " for this account");
+    const have = (await http("GET", `/rest/v1/pitchers?program_id=eq.${team}&deleted_at=is.null&select=id`, { token })).length + (await http("GET", `/rest/v1/games?program_id=eq.${team}&deleted_at=is.null&select=id`, { token })).length;
+    if (have) throw new Error(`dev run: ${TEAMNAME} already has pitchers or games; use a fresh test team`);
   }
   // the server's rows, read as the coach (row level security decides), the way the portal reads them
   const rows = async (gid) => http("GET", `/rest/v1/events?program_id=eq.${team}&game_id=eq.${encodeURIComponent(gid)}&select=id,doc,deleted_at,pitcher_id,type,v14_source,v14_seed,v14_bundle&order=id`, { token });
 
   const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], {
-    cwd: WEB, env: { ...process.env, SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, ...(SECRET ? { SUPABASE_SERVICE_ROLE_KEY: SECRET } : {}), NODE_ENV: "production" }, stdio: ["ignore", "pipe", "pipe"] });
+    cwd: WEB, env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/RESEND|STRIPE|SERVICE_ROLE|SECRET|CRON|SUPABASE/i.test(k))), SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, ...(SECRET ? { SUPABASE_SERVICE_ROLE_KEY: SECRET } : {}), NODE_ENV: "production" }, stdio: ["ignore", "pipe", "pipe"] });
   let webLog = ""; web.stdout.on("data", (d) => (webLog += d)); web.stderr.on("data", (d) => (webLog += d));
   for (let i = 0; i < 60; i++) { try { if ((await fetch(SITE + "/login")).ok) break; } catch {} await wait(500); }
 
@@ -106,11 +109,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (!b.call) throw new Error(`no call on screen (inning ${b.inning}, pitch ${b.n + 1})`);
     calls.push(Object.assign({ inning: b.inning, pid: b.pid, n: b.n + 1 }, b.call, { pa: !!(b.call.controls && b.call.controls.pitch_around), off: (b.call.controls && b.call.controls.off_today) || [] }));
     if (o.loc !== undefined) await page.locator(".locpick .lc").nth(o.loc).click();
-    await page.keyboard.press(KEY[step]);
+    await page.locator(`.keys .key[aria-keyshortcuts="${KEY[step].toUpperCase()}"]`).click();   // the on-screen result buttons
     if (step === "o" || step === "1") {
       await page.getByRole("group", { name: "Result" }).getByRole("button", { name: step === "o" ? "Out" : "Single" }).click();
       await page.getByRole("button", { name: "Log pitch" }).click();
-    } else if (await page.evaluate(() => !!pending)) await page.keyboard.press("Enter");   // a swing or a foul at this logging level waits for its optional detail
+    } else if (await page.evaluate(() => !!pending)) await page.getByRole("button", { name: "Log pitch" }).click();   // a swing or a foul at this logging level waits for its optional detail
     await page.waitForFunction((n) => G().pitchNo === n + 1, b.n, { timeout: 8000 }).catch(async (e) => {
       const st = await page.evaluate(() => ({ view: S.view, pending: typeof pending !== "undefined" ? pending : null, pickMode: typeof pickMode !== "undefined" ? pickMode : null, toast: (document.querySelector(".toast") || {}).textContent || "", active: document.activeElement && document.activeElement.outerHTML.slice(0, 120) }));
       throw new Error(`pitch ${b.n + 1} (${step}) didn't register: ${JSON.stringify({ before: b, st })}`);
@@ -139,6 +142,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (!a.over || outs !== 3) throw new Error(`inning ${a.inning} didn't end on the third out (${outs})`);
   }
   async function nextInning() { outs = 0; await page.getByRole("button", { name: /^Take the field for the/ }).click(); await page.waitForTimeout(250); }
+  // Sync now, on the Setup screen, as the coach taps it; returns the sync section's text
+  const syncTap = async () => {
+    await tab("Setup"); await page.getByRole("button", { name: "Sync now" }).click();
+    await page.waitForFunction(() => !SYNC.busy, null, { timeout: 30000 }); await page.waitForTimeout(400);
+    return page.locator("main").innerText();
+  };
   const shake = async () => { const b = await cur(); await page.getByRole("button", { name: "He shook it off" }).click(); await page.waitForTimeout(200); const a = await cur(); return { from: b.call.pitch, to: a.call.pitch }; };
 
   try {
@@ -225,21 +234,26 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const undone = [];
     await inning([["c", "b", "o"], ["s", "s", "f", "c"], ["1"], ["b", "o"]], {
       0: { 1: async () => {
-        const b = await cur(); await page.keyboard.press("b"); await page.waitForFunction((n) => G().pitchNo === n + 1, b.n);
+        const b = await cur(); await page.locator('.keys .key[aria-keyshortcuts="B"]').click(); await page.waitForFunction((n) => G().pitchNo === n + 1, b.n);
         undone.push(await page.evaluate(() => G().evIds[G().evIds.length - 1]));
-        await page.keyboard.press("u"); await page.waitForTimeout(250);
+        await page.getByRole("button", { name: "Undo", exact: true }).click(); await page.waitForTimeout(250);
         const a = await cur(); check(a.n === b.n && a.balls === b.balls && a.call && a.call.pitch === b.call.pitch, `undo takes the ball back: pitch ${a.n + 1} again, ${a.balls}-${a.strikes}, the same call (${a.call.pitch})`);
       } },
       2: { 0: async () => {
-        const b = await cur(); await shake(); await page.keyboard.press("u"); await page.waitForTimeout(250);
-        const a = await cur(); check(a.call && a.call.pitch === b.call.pitch && a.call.quad === b.call.quad, `undo of a shake-off brings back the call he shook (${b.call.pitch} ${b.call.quad} -> ${a.call && a.call.pitch} ${a.call && a.call.quad})`);
+        const shakenN = () => page.evaluate(() => v14Shaken().length);
+        const b = await cur(), s0 = await shakenN(); await shake(); const s1 = await shakenN();
+        await page.getByRole("button", { name: "Undo", exact: true }).click(); await page.waitForTimeout(250);
+        const a = await cur(), s2 = await shakenN();
+        check(s1 === s0 + 1 && s2 === s0 && a.call && a.call.pitch === b.call.pitch && a.call.quad === b.call.quad,
+          `undo of a shake-off takes it back (shaken this at-bat: ${s0}, ${s1}, then ${s2}) and brings back the call he shook (${b.call.pitch} ${b.call.quad} -> ${a.call && a.call.pitch} ${a.call && a.call.quad})`);
       } },
     });
     await nextInning();   // off today lasts the game (Cole Ramsey is done for it)
-    // the 5th: a pitching change before the first batter
-    await page.getByRole("button", { name: /^Bring in Luis Vega/ }).click(); await page.waitForTimeout(300);
-    check((await cur()).name === "Luis Vega", "Luis Vega is in for the 5th");
-    await inning([["c", "c", "s"], ["b", "1"], ["o"], ["f", "o"]]);
+    // the 5th: a pitching change after the first out (the innings split: 4.1 and 2.2)
+    await inning([["c", "c", "s"], ["b", "1"], ["o"], ["f", "o"]], { 1: { 0: async () => {
+      await page.getByRole("button", { name: /^Bring in Luis Vega/ }).click(); await page.waitForTimeout(300);
+      check((await cur()).name === "Luis Vega", "Luis Vega comes in with one out in the 5th");
+    } } });
     await nextInning();
     // the 6th: two shake-offs on one pitch
     let sh2 = [];
@@ -255,14 +269,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const endBtn = page.getByRole("button", { name: "End game" });
     await endBtn.click(); await page.waitForTimeout(150); await endBtn.click().catch(() => {}); await page.waitForTimeout(800);
     check(await page.evaluate((gid) => G().dbId !== gid && G().pitchNo === 0, g1), "End game: the game is saved and a new one is up");
-    const off1 = await page.evaluate(() => syncNow(true));
-    check(off1 === null && /No signal/.test(await page.evaluate(() => SYNC.error || "")), "a sync with no signal says so and keeps everything");
+    const off1 = await syncTap();
+    check(/No signal/.test(off1) && /No signal/.test(await page.evaluate(() => SYNC.error || "")), "Sync now with no signal says so on the screen and keeps everything");
     const T1 = JSON.parse(JSON.stringify(T)); for (const k of Object.keys(T)) delete T[k];
 
     console.log("4. The signal comes back: the game on the server");
     await ctx.setOffline(false);
     await page.evaluate(() => window.dispatchEvent(new Event("online"))); await page.waitForTimeout(500);
-    await page.evaluate(() => syncNow(true)); await page.waitForTimeout(800);
+    const on1 = await syncTap();
+    check(!/No signal|Couldn.t/.test(on1) && !(await page.evaluate(() => SYNC.error)), "Sync now with the signal back: no error");
     const r1 = await rows(g1), p1 = r1.filter((r) => r.type === "pitch"), live1 = p1.filter((r) => !r.deleted_at);
     check(live1.length === thrown1, `all ${thrown1} pitches are on the server (${live1.length})`);
     check(undone.length === 1 && p1.some((r) => r.id === undone[0] && r.deleted_at), "the undone pitch is there, marked deleted (no report counts it)");
@@ -274,21 +289,22 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       `the coach's two pitches as entered: ${man.map((e) => `${e.pitchName} ${e.aim && e.aim.intent}/${e.aim && e.aim.spot}`).join(", ")}`);
     check(ev.some((e) => e.source === "engine" && e.aim && e.aim.spot === "up_in" && e.inning === 2), `the coach's spot (up and in) went with the engine's pitch (the 2nd: ${ev.filter((e) => e.inning === 2).map((e) => `${e.source} ${e.aim && e.aim.intent}/${e.aim && e.aim.spot}`).join(", ")})`);
     const shook = ev.filter((e) => (e.shaken_off || []).length);
-    check(shook.length === 2 && shook.some((e) => e.inning === 1 && e.shaken_off.length === 1 && e.shaken_off[0] === sh.from) && shook.some((e) => e.inning === 6 && e.shaken_off.length === 2),
+    check(shook.length === 2 && shook.some((e) => e.inning === 1 && e.shaken_off.length === 1 && e.shaken_off[0] === sh.from) && shook.some((e) => e.inning === 6 && JSON.stringify(e.shaken_off) === JSON.stringify(sh2.map((x) => x.from))),
       `the shake-offs are on the pitches thrown after them (${shook.map((e) => `${e.inning}: ${e.shaken_off.join("+")}`).join("; ")}); the undone one isn't`);
     const offCalls = calls.filter((c) => c.inning === 4 && c.source === "engine");
     check(offCalls.length > 0 && offCalls.every((c) => c.pitch !== "Curveball" && c.off.includes("Curveball")), `with the curveball off today, none of the 4th's ${offCalls.length} engine calls is a curveball`);
     const paCalls = calls.filter((c) => c.inning === 3 && c.pa);
     check(paCalls.length === 5, `pitch around: the call knew it for all five pitches of the walk (${paCalls.map((c) => `${c.pitch} ${c.intent}${c.spot ? " " + c.spot : ""}`).join(", ")})`);
     check(paCalls.filter((c) => c.intent !== "strike").length >= 3, "and most of them are aimed off the plate");
-    check(JSON.stringify([...new Set(ev.map((e) => e.inning))]) === "[1,2,3,4,5,6,7]" && ev.filter((e) => e.inning >= 5).every((e) => e.pitcherId === pids[1]) && ev.filter((e) => e.inning < 5).every((e) => e.pitcherId === pids[0]),
-      "innings 1 to 7, Cole Ramsey through the 4th, Luis Vega from the 5th");
+    check(JSON.stringify([...new Set(ev.map((e) => e.inning))]) === "[1,2,3,4,5,6,7]" && ev.filter((e) => e.inning >= 6).every((e) => e.pitcherId === pids[1]) && ev.filter((e) => e.inning <= 4).every((e) => e.pitcherId === pids[0])
+      && ev.filter((e) => e.inning === 5).some((e) => e.pitcherId === pids[0]) && ev.filter((e) => e.inning === 5).some((e) => e.pitcherId === pids[1]),
+      "innings 1 to 7, Cole Ramsey to one out in the 5th, Luis Vega from there");
     check(live1.every((r) => r.v14_source === r.doc.source && r.v14_bundle === BUNDLE), "the server's V1.4 columns match each pitch");
     check(ev.every((e) => e.quad && e.res && e.count), "each pitch keeps the V1.3 fields the reports read (spot code, result, count)");
 
     console.log("5. Game 2, today: two innings for Cole Ramsey");
     balls = strikes = outs = 0;
-    await live();
+    await tab("Game"); await live();
     await inning([["c", "b", "o"], ["s", "s", "s"], ["b", "c", "1"], ["f", "o"]]);
     const g2 = await page.evaluate(() => G().dbId);
     await nextInning();
@@ -296,7 +312,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.evaluate(() => { S.view = "live"; render(); });
     const end2 = page.getByRole("button", { name: "End game" });
     await end2.click(); await page.waitForTimeout(150); await end2.click().catch(() => {}); await page.waitForTimeout(800);
-    await page.evaluate(() => syncNow(true)); await page.waitForTimeout(800);
+    await syncTap();
     const T2 = JSON.parse(JSON.stringify(T));
     const live2 = (await rows(g2)).filter((r) => r.type === "pitch" && !r.deleted_at);
     check(live2.length === T2[pids[0]].pitches, `game 2's ${T2[pids[0]].pitches} pitches are on the server (${live2.length})`);
@@ -307,7 +323,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await pp.goto(SITE + "/login"); await pp.getByLabel(/email/i).first().fill(EMAIL); await pp.getByLabel(/password/i).first().fill(PASS);
     await pp.getByRole("button", { name: /sign in|log in/i }).first().click(); await pp.waitForURL(/\/app/, { timeout: 15000 }).catch(() => {});
     const dv = async (url) => { const r = await pp.goto(SITE + url); await pp.waitForLoadState("networkidle").catch(() => {});
-      const kv = await pp.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-k]")].map((x) => [x.getAttribute("data-k"), x.getAttribute("data-v")]))); return { status: r.status(), kv, text: await pp.locator("main").innerText().catch(() => "") }; };
+      const kv = await pp.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-k]")].map((x) => [x.getAttribute("data-k"), x.getAttribute("data-v")]))); const ov = await pp.evaluate(() => [...document.querySelectorAll('tr[data-k^="ov."]')].map((x) => ({ k: x.getAttribute("data-k"), had: (x.querySelector("td.had") || {}).textContent || "" })));
+      return { status: r.status(), kv, ov, text: await pp.locator("main").innerText().catch(() => "") }; };
     const lineOk = (kv, t) => { const ip = `${Math.floor(t.outs / 3)}.${t.outs % 3}`;
       const want = { "line.pitches": t.pitches, "line.strikes": t.strikes, "line.k": t.k, "line.bb": t.bb, "line.h": t.h, "line.ip": ip };
       const bad = Object.entries(want).filter(([k, v]) => String(kv[k]) !== String(v)); return { ok: !bad.length, msg: Object.entries(want).map(([k, v]) => `${k.slice(5)} ${kv[k]}${String(kv[k]) === String(v) ? "" : " (want " + v + ")"}`).join(", ") }; };
@@ -318,6 +335,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const r = await dv(`/app/t/${team}/reports/${g1}/${pids[i]}`), l = lineOk(r.kv, T1[pids[i]]);
       check(r.status === 200 && l.ok, `game 1, ${who}'s report: the line matches the field: ${l.msg}`);
       g1pages[i] = r;
+      // the coach's calls and shake-offs, from the V1.4 log: his own pitches with what the engine had (top three by share),
+      // and the shake-offs with the pitches he shook
+      const mine = ev.filter((e) => e.pitcherId === pids[i]);
+      const want = [...mine.filter((e) => e.source === "manual").map((e) => `ov.${g1}.${e.n}.coach`), ...mine.filter((e) => (e.shaken_off || []).length).map((e) => `ov.${g1}.${e.n}.shake`)].sort();
+      const got = r.ov.map((x) => x.k).sort();
+      const shares = (t) => (t.match(/(\d+)%/g) || []).map((x) => parseInt(x, 10));
+      const coachRows = r.ov.filter((x) => x.k.endsWith(".coach")), shakeRows = r.ov.filter((x) => x.k.endsWith(".shake"));
+      check(JSON.stringify(got) === JSON.stringify(want), `game 1, ${who}: the coach's calls and shake-offs table has exactly his ${coachRows.length} own pitch(es) and ${shakeRows.length} shake-off(s)`);
+      check(coachRows.every((x) => !/Not logged/.test(x.had) && shares(x.had).length >= 1 && shares(x.had).every((v, j, a) => !j || a[j - 1] >= v)),
+        `and for his own pitches, what the engine had, highest share first: ${coachRows.map((x) => x.had.trim()).join(" | ") || "(none)"}`);
+      check(shakeRows.every((x) => mine.some((e) => `ov.${g1}.${e.n}.shake` === x.k && e.shaken_off.every((nm) => x.had.includes(nm)))), `and each shake-off row names the pitches he shook: ${shakeRows.map((x) => x.had.trim()).join(" | ") || "(none)"}`);
     }
     // outcome tracking: the shared code (app/peak.js, identical to web/lib/peak.js) on the server's raw events
     const games = await http("GET", `/rest/v1/games?program_id=eq.${team}&deleted_at=is.null&select=id,doc`, { token });
@@ -336,7 +364,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const k = kindsOf(pids[i]), t = (await orderedOf(pids[i])).filter((e) => e.gameId === g1), b0 = PCPeak.baseline([], { season: "so far", kinds: k });
       const f = PCPeak.findings(t, b0, { kinds: k }), d = PCPeak.driftLog(t, b0, { kinds: k }), r = g1pages[i];
       check(JSON.stringify(cellsOf(r.kv)) === JSON.stringify(f.shown.map(cellStr)) && JSON.stringify(driftOf(r.kv)) === JSON.stringify(d.map((n) => `${n.pitch}|${n.metric}|${n.k}/${n.n}|${n.at}`))
-        && (f.shown.length || f.tested ? true : /first charted outing/i.test(r.text)),
+        && (f.tested ? r.text.includes(`${f.tested} situations checked`) : /first charted outing/i.test(r.text)),
         `game 1, ${who}: outcome tracking (no earlier outing) matches the shared code on the raw events: ${f.shown.length} finding(s), ${f.tested} situations checked, ${d.length} drift note(s)`);
     }
     const kinds = kindsOf(pids[0]);
@@ -354,7 +382,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const wantCells = fx.shown.map((c) => `${c.pitch}|${c.variable}|${c.bucket}|${c.metric}|${c.k}/${c.n}|${c.base.toFixed(4)}`);
     check(!/first charted outing/i.test(r2.text) && JSON.stringify(pageCells) === JSON.stringify(wantCells),
       `game 2's outcome tracking compares with game 1 and matches the shared code on the raw events: ${wantCells.length} finding(s), ${fx.tested} situations checked`);
-    check(fx.shown.length ? true : new RegExp(`${fx.tested} situations checked`).test(r2.text) || /Not enough of any pitch/.test(r2.text), "the page's sentence for it matches");
+    check(fx.tested ? r2.text.includes(`${fx.tested} situations checked`) : /Not enough of any pitch/.test(r2.text), `the page says the same number of situations checked (${fx.tested})`);
     const pageDrift = Object.entries(r2.kv).filter(([k]) => /^drift\.\d+$/.test(k)).map(([, v]) => v);
     check(JSON.stringify(pageDrift) === JSON.stringify(dr.map((n) => `${n.pitch}|${n.metric}|${n.k}/${n.n}|${n.at}`)), `the drift notes match too (${pageDrift.length})`);
     // the season recap: both outings, and the season's findings
@@ -365,7 +393,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(rc.status === 200 && String(rc.kv[`out.${g1}.pitches`]) === String(T1[pids[0]].pitches) && String(rc.kv[`out.${g2}.pitches`]) === String(T2[pids[0]].pitches) && String(rc.kv[`out.${g1}.k`]) === String(T1[pids[0]].k),
       `his recap lists both outings with the right pitches and strikeouts (${rc.kv[`out.${g1}.pitches`]}, ${rc.kv[`out.${g2}.pitches`]})`);
     check(JSON.stringify(rcCells) === JSON.stringify(sFx.shown.map((c) => `${c.pitch}|${c.variable}|${c.bucket}|${c.metric}|${c.k}/${c.n}|${c.base.toFixed(4)}`)),
-      `the recap's outcome findings match the shared code on the season's raw events (${sFx.shown.length} shown, ${sFx.tested} checked)`);
+      `the recap's outcome findings match the shared code on the season's raw events (${sFx.shown.length} shown)`);
+    check(sFx.tested > 0 && rc.text.includes(`${sFx.tested} situations checked`), `and the recap says ${sFx.tested} situations checked, as the shared code does`);
     await sb.close();
 
     check(!errs.length, "no page errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));

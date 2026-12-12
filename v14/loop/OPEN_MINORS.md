@@ -493,3 +493,16 @@ Note for Drew: after the third out, the button shows the inning's last call unti
 2. watch14_e2e checks the spot words with the sender's own mapping (locCode14); the unit test (watch_test section 11) pins every mapping, so it is covered there. Recorded.
 3. watch14_e2e's 'nothing readable on the air' check adds little beyond the 16-byte length check. Recorded.
 For Drew: the pitch type is now readable on both wrists (a batter or a runner could see it); the 2026-11-15 prototype plan said codes only. Options: the type on the pitcher's watch only, or a setting. Added to SUMMARY.
+
+## App hookup round 2b, H6 review 1 on 866998d5 (3 Important, fixed; minors)
+
+1. (Important, fixed in the app) The portal's coach's calls table misread V1.4 pitches: the coach's own pitch logged no engine mix ("Not logged (older app)"), and the engine mix listed each chase direction apart, unsorted, so the report's top three were wrong. The coach's own pitch now carries the mix of the call he set aside; the mix is merged into the reports' spot words and sorted by share. The test checks the table's rows.
+2. (Important, fixed in the test) The outcome checks passed trivially with no findings; they now also match the page's own "N situations checked" (outing reports and the recap).
+3. (Important, fixed in the test) Dev mode cleared the named team's pitchers (the delete syncs). It now refuses a team that already has pitchers or games.
+4. (Fixed) Results, Undo and Sync now are tapped on screen (not keys or calls); the no-signal message is read off the screen; Sync with the signal back must show no error.
+5. (Fixed) The pitching change is mid-inning (4.1 and 2.2 innings); undoing a shake-off is checked to take it back; the 6th's shaken pitches are compared.
+6. (Fixed) The site started by the test gets no email, payment or server keys from the shell.
+7. (Fixed, checklist) Undo a logged pitch, the spot picker, Off today wording, where Sync now is, the home screen app's own data, ballpark Wi-Fi with no internet, fast taps not zooming, the coach's calls table.
+8. The game summary check only looks for the pitchers' names on the page. Recorded.
+9. Ballpark Wi-Fi with no internet ("Couldn't reach the server") isn't run by the test (the browser's offline switch is); it is on the iPad checklist. Recorded.
+10. For Drew: at high school most engine calls are "strike, anywhere", logged in the reports' words as "middle", so the portal's heat map of where pitches were called shows most of them as "Get it over"; and an engine pitch thrown to the coach's own spot is logged as the engine's call. Added to SUMMARY.

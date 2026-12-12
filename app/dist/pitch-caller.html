@@ -12187,18 +12187,28 @@ function makeCallV14() {
   engineDown = null; g.v14err = null; v14InfoOpen = false; g.v14draw = { key, seed: r.seed };
   const d = r.display, mine = d.info.close.find((x) => x.pitch === d.pitch && x.intent === d.intent);
   g.call = { id: nextCallId(), pitch: d.pitch, quad: v14Quad(d.intent, d.spot), prob: mine ? mine.share : null, coach: false, v08: false,
-    // Build 1's full mix, as the close calls the draw picked from
-    mix: d.info.close.map((x) => [x.pitch, v14Quad(x.intent, null), x.share]),
+    // Build 1's full mix, as the close calls the draw picked from, in the reports' spot words (H6 review 1: the three
+    // chase directions are one "chase" there, so entries that land on the same pitch and spot are added up, and the list
+    // is sorted by share, as the reports take its top three)
+    mix: v14Mix(d.info.close),
     dist: d.info.close.slice(0, 5).map((x) => ({ pitch: x.pitch, quad: v14Quad(x.intent, null), prob: x.share })),   // the zone picture's other close calls
     v14: { source: "engine", seed: r.seed, intent: d.intent, spot: d.spot, words: d.words, best: d.best_strike, info: d.info, controls,
       taps: V14_TAPS.map(([k]) => (g.v14taps[k] ? 1 : 0)).join("") } };
+}
+function v14Mix(close) {
+  const by = new Map();
+  for (const x of close || []) { const q = v14Quad(x.intent, null), k = x.pitch + "|" + q, m = by.get(k); if (m) m[2] += x.share; else by.set(k, [x.pitch, q, x.share]); }
+  return [...by.values()].sort((a, b) => b[2] - a[2]);
 }
 // a pitch the coach enters himself (manual entry): his pitch and aim, no engine
 function useManualV14() {
   const g = G(), name = v14Pick.pitch;
   if (!name || !arsenal().some((x) => x.name === name)) { toast("Pick the pitch first"); return; }
   const aim = V14_AIM(v14Pick.aim);
-  g.call = { id: nextCallId(), pitch: name, quad: v14Quad(aim.intent, aim.spot), prob: null, coach: true, v08: false, verdict: "Your pitch", dist: [],
+  // the engine's mix from the call he set aside goes with his pitch (the report's "the engine had"; H6 review 1); none
+  // when the engine was down
+  const mix = g.call && Array.isArray(g.call.mix) ? g.call.mix : [];
+  g.call = { id: nextCallId(), pitch: name, quad: v14Quad(aim.intent, aim.spot), prob: null, coach: true, v08: false, verdict: "Your pitch", dist: [], mix,
     v14: { source: "manual", seed: null, intent: aim.intent, spot: aim.spot, aim, words: PCV14.callWords(aim.intent, aim.spot) } };
   pickMode = false; save(); render();
 }

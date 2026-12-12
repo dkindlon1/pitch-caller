@@ -7,7 +7,8 @@ with your own account on a high school team. About 30 minutes.
 ## Before the game (on Wi-Fi)
 
 1. Open the game app (`/app/game/`) in Safari and **add it to the home screen**. Open it from the home screen icon: it
-   should open full screen with no Safari bar.
+   should open full screen with no Safari bar. From here on, use only the home screen app: it keeps its own data, apart
+   from the Safari tab, so sign in and get ready inside it.
 2. Sign in on Setup and pick your high school team. The Game screen should show the V1.4 call (pitch and aim in words),
    not the college screen.
 3. On Roster, for each pitcher, tap **Confirm** on every strike grade (or type your own). On Game, nothing should block
@@ -17,13 +18,16 @@ with your own account on a high school team. About 30 minutes.
 
 ## During the game
 
-5. Call a few pitches with the keys on screen, and tap **where it went** on some of them. The buttons should be easy to
-   hit with a thumb, in both landscape and portrait.
+5. Call a few pitches with the result buttons on screen, and tap **where it went** on some of them. The buttons should
+   be easy to hit with a thumb, in both landscape and portrait, and tapping fast should never zoom the page.
+   Log a pitch, then tap **Undo**: the pitch and the count go back, with the same call.
 6. **He shook it off**: a new call appears. **Undo** right after: the call you shook comes back.
 7. **Enter my own pitch**: pick a pitch and an aim, Use this pitch, log it. **Go back to the engine's call** returns to
    the engine.
 8. **Pitch around him** on a hitter with first base open: the calls aim off the plate (chase spots).
-9. **<pitch> off today** on one pitch: it stops being called until you turn it back on.
+9. Under **Off today**, tap one pitch's name: it stops being called until you tap it again.
+9b. The **spot** picker next to the call (Safari shows it as a wheel): pick a spot; the engine's pitch is aimed there,
+    for that one pitch.
 10. **Bring in <the next pitcher>**: the call is now for him.
 11. **Why this call** opens the reason and **Hide why** closes it.
 12. **No signal**: turn on Airplane mode mid-inning. Close the app completely (swipe it away) and open it again from
@@ -32,11 +36,14 @@ with your own account on a high school team. About 30 minutes.
 
 ## After the game
 
-14. Still in Airplane mode, tap **End game** twice: the game saves and a new one is up. **Sync now** should say there's
+14. Still in Airplane mode, tap **End game** (under the pitch log) twice: the game saves and a new one is up. **Sync now** should say there's
     no signal and keep everything.
-15. Turn Airplane mode off and tap **Sync now**. Then on a laptop, in the portal: the game summary lists each pitcher.
-    Each outing report's pitches, strikes, strikeouts and walks should match your own count. An undone pitch is not
-    counted. Outcome tracking shows on each report.
+14b. Ballpark Wi-Fi: connect to a Wi-Fi network with no internet (a phone hotspot with its data off) and tap **Sync now**:
+    it should say it couldn't reach the server and keep everything.
+15. With a working signal, tap **Sync now** (Setup, Sync with Supabase). Then on a laptop, in the portal: the game
+    summary lists each pitcher. Each outing report's innings, pitches, strikes, strikeouts, walks and hits should match
+    your own count; the undone pitch is not counted. The "coach's calls and shake-offs" table lists your own pitches,
+    with what the engine had, and each shake-off with the pitch he shook. Outcome tracking shows on each report.
 16. Leave the app closed for a day, then open it from the home screen: the team, the staff and yesterday's game are
     still there (Safari can clear a site's data when the iPad is short on space; the home screen app is safer).
 
