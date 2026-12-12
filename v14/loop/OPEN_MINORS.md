@@ -452,3 +452,7 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 4. (Fixed) A kind or type stored blank and sent left out counted as a change (it failed safe); now the same.
 5. A huge pitches list (tens of thousands) makes the check slow, up to the statement timeout; nothing wrong is saved. Recorded.
 6. (Noted) A pitcher whose pitches already share an id (the iPad can make such pitches) loses those pitches' confirmations on a player's save; those rows are locked on his portal page already, and coaches' saves are never affected.
+
+## App hookup round 2b, HP2 review 3 on c76c0fb4 (CLEAN)
+
+1. A coach's put-back confirms every copy of a pitch id that a player duplicated, including a copy of another type (his save of pt1 at 9 plus a Curveball copy under pt1; the coach puts back the Fastball row: both copies become 6, confirmed). Needs a player to send a duplicate id and a coach to put it back; close to review 2 item 3. Not fixed (would be: confirm only when the id appears once).
