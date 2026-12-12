@@ -25,6 +25,12 @@ R1a (undo and back to the engine)
 - The same seed is reused whenever the engine's inputs and the coach's choices are exactly the same as at the last draw, not only for "Go back to the engine's call" (for example a reload, or a retry after an engine error with nothing changed). Only the last draw is remembered: turning a control on and back off draws a new call, and an undone pitch thrown again gets a new draw for the pitch after it. Things the engine doesn't read (infield in, a steal setting, a pinch hitter with no roster record who bats the same way from the same slot) keep the same call.
 - The adapter takes the seed to reuse as an optional third argument to its call; a seed that isn't a whole number from 0 to 2^32 - 1 is refused with the engine error message.
 
+DEV (the database change on the dev project; record: docs/DEV_PROJECT_v14_2026-12-12.md)
+- The dev project was 20 migrations behind (it had only the first schema), so the whole chain went on, in order, ending with the round-1 change. The round-1 change can't go on alone: it changes tables that later migrations make.
+- Left off: v09_intent (three read-only event columns). Its own header says to apply it to a project only on Drew's go, and nothing after it needs it.
+- Supabase stamps each migration with the day it was applied (Dec 12), not the repo's file date; the names match. Comments outside function bodies were left out of what was sent; function bodies went exactly as written.
+- The full SQL suites can't run on a cloud project (they make their own databases and a stand-in auth schema). Instead: the schema was compared item by item with a local build of the same migrations (all match; only the server key's default grants differ), and the 19 V1.4 database checks were rewritten as one SQL block that runs on dev and rolls itself back (scripts/dev_project/).
+
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 
 Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,

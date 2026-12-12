@@ -1,0 +1,102 @@
+# V1.4 database change on the dev Supabase project (job DEV, round 2, Dec 12, 2026)
+
+Drew's answer 2: "Yes: put the database change on the dev Supabase project (pitch-caller). Never pitchiq-prod."
+
+Project: pitch-caller (dev). pitchiq-prod was not touched: every call named the dev project.
+
+## What was there
+
+The dev project was paused (inactive); it was restored first. It held only the first schema (two Nov 4 migrations,
+equal to the repo's `20261103000000_pitch_caller.sql`: same 159 schema items) and no rows in any table. It was 20
+migrations behind the repo, so the round-1 change (`20261211000000_v14_app.sql`) could not go on by itself: it changes
+`grade_history` and `pc_log_grades`, which come from later migrations.
+
+## What was applied
+
+Every repo migration after the first, one at a time and in order, the round-1 change last:
+
+waitlist, pitchiq_teams, portal, billing, players_admin, uploads, lapse, terms, v08_inputs, retention, game_plans,
+v11_kinds, build1_logging, reports, report_backfill, opponent_db, owner_opponents, outcome_tracking, watch_security,
+v14_app.
+
+- Not applied: `20261112120100_v09_intent.sql`. Its header says "NOT applied to any project: apply only on Drew's
+  go-ahead". It only adds three read-only columns to events; nothing after it uses them.
+- The SQL sent is each file's statements as they are. Comments outside function bodies were left out. Comments inside
+  function bodies were kept, so the stored functions match a local build exactly (checked below).
+- Supabase stamps each migration with the time it was applied (Dec 12, 2026), not the repo's file date. The names
+  match the files.
+- One failure along the way: two migrations were sent at the same moment, so they got the same stamp and the second
+  (billing) was refused. Nothing from it stayed. It was sent again by itself and went on. From then on, one at a time.
+
+## Check 1: the schema matches a local build of the same migrations
+
+`scripts/dev_project/local_schema.js` builds the same migrations in a scratch local database.
+`scripts/dev_project/schema_digest.sql` was run on dev. Each gives a count and an md5 for every kind of schema item in
+public and private: columns (with type, null, default, generated), function source, policies, constraints, indexes,
+triggers, row level security on or off, and grants.
+
+```
+kind    local count / md5                        dev count / md5
+col      416 1d6f2a554d9f7107d0195977a05dd9c9     416 1d6f2a554d9f7107d0195977a05dd9c9   same
+con      239 5d4e7b91b3c11998829f1ca829eceb6a     239 5d4e7b91b3c11998829f1ca829eceb6a   same
+fn       144 acebae7dcf8e2ef2d90be4c8a9ec7762     144 acebae7dcf8e2ef2d90be4c8a9ec7762   same
+idx      106 2fe148f0bf484d9c9d880bdb3e5b42fb     106 2fe148f0bf484d9c9d880bdb3e5b42fb   same
+pol       37 5296afaffa42699a7c47cc43c56cc4ba      37 5296afaffa42699a7c47cc43c56cc4ba   same
+rls       46 eefb98295e2690450e4276ea8b8539c4      46 eefb98295e2690450e4276ea8b8539c4   same
+trg       20 53d8fe3b80b7d37e3970c202e1d35599      20 53d8fe3b80b7d37e3970c202e1d35599   same
+fgrant   175 0373560b16c5632705d8a9dcb0992365     221 59e6d06d55462b6c3772e27257014078   more on dev (server key only)
+tgrant    47 5ff4d109c26905d14dd56c9c138b8f6d     341 a371a152ef7993600725f4c1c481f438   more on dev (server key only)
+```
+
+The grants differ only for the server key (service_role). Supabase gives it everything by default, and it skips row
+level security anyway. The grants for signed-in and signed-out users were compared separately and match exactly:
+133 on each side, md5 9f041d6cb09bc6f6e092d88909585d2f on both. Signed-out users (anon) have no grants on either side.
+
+## Check 2: the V1.4 database checks, run on dev
+
+The full SQL suites can't run on a cloud project. They make and drop their own databases and install a stand-in auth
+schema, which needs a superuser. So the 19 checks of `supabase/test/v14_app_test.js` were rewritten as one SQL block,
+`scripts/dev_project/v14_replay.sql`. It makes three users, an HS team (head coach, player, viewer), pushes events and
+pitcher records through `pc_push` as those users, and checks the results. It ends by raising an error that carries the
+results, so everything it wrote is rolled back. It was tried on a local build first (19 of 19, nothing left), then run
+on dev:
+
+```
+ROLLED BACK ON PURPOSE
+1. Events: the V1.4 fields are queryable
+  ok   six events pushed: {"server": [], "applied": 6, "skipped": 0, "rejected": []}
+  ok   an engine pitch: source, seed (up to 2^32 - 1) and bundle hash
+  ok   aim, inning, result and shake-offs stay in the doc
+  ok   a manual pitch: no seed
+  ok   an older event: all null
+  ok   odd values: null, never an error
+  ok   a seed past 2^32 - 1: null
+  ok   a fractional seed: null
+  ok   an update of the doc refills the columns
+  ok   the Build 1 logging trigger still runs beside it
+2. Grade history: strike grade and confidence
+  ok   a new pitcher writes no history
+  ok   a player sets two grades: two history rows (strike_grade, confidence_grade)
+  ok   strike grade: blank -> 6, by the player
+  ok   confidence: 6 -> 8
+  ok   a change to the confirmation alone writes no grade history
+  ok   a coach reverts the player's confidence change: back to 6
+  ok   reverting a first strike grade puts it back to blank (null)
+  ok   the field list still refuses anything else
+  ok   the team's coaches see the new rows (4)
+ALL 19 V1.4 DATABASE CHECKS PASSED
+```
+
+Afterwards on dev: 0 test users, 0 organizations, 0 teams, 0 events, 0 grade history rows. The events table has
+v14_bundle, v14_seed and v14_source. The grade field check is
+`CHECK ((field = ANY (ARRAY['grade', 'command', 'strike_grade', 'confidence_grade'])))`.
+
+## Supabase's security advisor on dev
+
+No errors. What it lists is as designed and the same as the local build:
+- 58 warnings: "signed-in users can call a security definer function". These are the app's own database functions
+  (pc_push, pc_invite, ...). Each one checks the caller's permissions inside, and the RLS matrix test covers them.
+- 12 notes: "row level security on, no policy". These are server-only tables (waitlist, invites, report_mail, ...):
+  no signed-in user reads them directly.
+- 1 warning about an auth setting on dev: leaked-password protection is off. That's a dashboard switch, not part of any
+  migration. Worth turning on in production; it's on the release checklist.
