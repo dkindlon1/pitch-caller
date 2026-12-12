@@ -190,6 +190,16 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(d.pitches.length === 2 && d.pitches[0].name === "Slider" && d.pitches[0].strike_grade === 9 && d.pitches[0].strike_confirmed === true && d.pitches[0].active === true
       && d.pitches[1].name === "Circle change" && d.pitches[1].active === false && d.pitches[1].strike_confirmed === false,
       "a pitch removed on the iPad while the page was open: every row still lands on its own pitch (review 3) (" + JSON.stringify(d.pitches.map((x) => [x.name, x.strike_grade, x.strike_confirmed, x.active])) + ")");
+    // the iPad's Setup added a pitch with no id: its row is locked until a save gives it one (review 4)
+    const cur2 = await doc(team, P1);
+    await rpc("coach", "pc_push", { p: team, tbl: "pitchers", rows: [{ ...cur2, updatedAt: Date.now(), pitches: cur2.pitches.concat({ name: "Changeup 2", kind: "CH", type: "Changeup", grade: 3, command: 3, feel: 0.6, shape: "fade", velo: "", strike_grade: "", confidence_grade: "", strike_confirmed: false }) }] });
+    await goto(coach, `/app/t/${team}/roster/${P1}`);
+    check(await coach.getByLabel("Pitch 3 name").isDisabled() && await coach.getByLabel(/^Pitch 3 strike, 1 to 10/).isDisabled() && /without an id of its own is shown locked/.test(await text(coach, /locked/)),
+      "a pitch with no id: its row is locked, and the page says why");
+    await submit(coach, "Pitcher", "Save", (u) => /ok=saved/.test(u.search));
+    d = await doc(team, P1);
+    check(/^pt_/.test(d.pitches[2].id || "") && d.pitches[2].name === "Changeup 2" && d.pitches[0].strike_grade === 9 && await coach.getByLabel("Pitch 3 name").isEnabled(),
+      "a save gives it an id and changes nothing else; then its row opens");
     const cphone = await fresh(390, 844); await signIn(cphone, "coach"); await goto(cphone, `/app/t/${team}/roster/${P1}`);
     check(await cphone.evaluate(() => [...document.querySelectorAll(".arsenal input[name^=name_], .arsenal select")].every((e) => e.clientWidth >= 100)), "on a phone the pitch name and type boxes keep their width (the table scrolls sideways)");
     await shoot(cphone, "grades14-coach-phone.png");

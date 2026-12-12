@@ -4,7 +4,7 @@ import { v11Pitch } from "@/lib/engine_server";
 import { push } from "@/lib/team";
 import { myPitchers, playerTeam } from "@/lib/player";
 import { PITCH_TYPES, SLOTS, newPitch, type Pitch } from "@/lib/docs";
-import { formBoxes, rowOf, v14Level } from "@/lib/grades14";
+import { formBoxes, idOk, rowOf, v14Level, withOwnId } from "@/lib/grades14";
 
 // A player's own changes: his profile and his arsenal. They go through pc_push like the iPad's, which keeps only the
 // fields that are his (name, number, hand, slot, height, grad year, pitches) and logs every grade change.
@@ -38,6 +38,7 @@ export async function saveArsenal(f: FormData) {
   let stale14 = false;
   const row = rowOf(f);
   let pitches: Pitch[] = (p.pitches || []).map((d0, r) => {
+    if (!idOk(p.pitches || [], r)) return withOwnId(d0);   // no id of its own: kept as it is, given one (its row was locked)
     const i = row(d0.id, r);
     if (i === undefined) return d0;   // a pitch with no row on this form (added elsewhere since): saved as it is
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the

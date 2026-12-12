@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, playerBoxes, rowOf, shown14, suggest14, v14Level } from "./grades14.ts";
+import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, idOk, playerBoxes, rowOf, shown14, suggest14, v14Level, withOwnId } from "./grades14.ts";
 import { newPitch, type Pitch } from "./docs.ts";
 
 const require = createRequire(import.meta.url);
@@ -140,4 +140,12 @@ test("every row is matched to its pitch by id: a removed or added pitch never ta
   assert.equal(at("pA", 0), 0);
   assert.equal(at("pNew", 2), undefined, "a pitch added since the page opened has no row: saved as it is");
   assert.equal(rowOf(form({ name_0: "x" }))("pZ", 3), 3, "a page from before this build (no ids) keeps matching by row");
+});
+
+test("a pitch with no id, or a second pitch with the same id, has no row of its own (review 4)", () => {
+  const ps = [{ id: "pA" }, {}, { id: "pA" }, { id: "pB" }];
+  assert.deepEqual(ps.map((_, j) => idOk(ps, j)), [true, false, false, true]);
+  const given = withOwnId({ name: "Changeup" } as { id?: string; name: string });
+  assert.ok(/^pt_/.test(given.id || "") && given.name === "Changeup", "a save gives it an id of its own and keeps the rest");
+  assert.equal(rowOf(form({ pid_0: "pA", pid_1: "", pid_2: "pB" }))("", 1), undefined, "an empty row id never matches");
 });

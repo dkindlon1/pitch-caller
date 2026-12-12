@@ -6,7 +6,7 @@
 //   - a player can change both numbers; a strike grade he changes waits for his coach again (Drew, Dec 12, answer 1:
 //     "the coach confirms").
 // Only for the levels the V1.4 calls are built for (high school and travel ball); other levels keep the fields untouched.
-import type { Pitch } from "./docs";
+import { uid, type Pitch } from "./docs.ts";
 
 export const V14_LEVELS = ["hs", "travel"];
 export const v14Level = (level: string | null | undefined) => V14_LEVELS.includes(level || "");
@@ -51,10 +51,16 @@ export function coachBoxes(d: Grades, raw: { strike: string; confidence: string;
 // Each arsenal row carries its pitch's id (pid_<row>). A save matches every row to its pitch by that id, so a pitch the
 // iPad removed or added while the page was open never takes another row's name, type, grades or In use; a pitch with
 // no row on the form is saved as it is. A form without ids (a page opened before this build) keeps matching by row.
+// A pitch with no id, or with an id an earlier pitch already has (the iPad's Setup can add a pitch with no id), can't be
+// matched to its row: the page shows its row locked, and a save keeps it as it is but gives it an id of its own, so it
+// can be edited after that.
+export const idOk = (pitches: { id?: string }[], idx: number) => { const id = pitches[idx] && pitches[idx].id; return !!id && pitches.findIndex((x) => x && x.id === id) === idx; };
+export const withOwnId = <T extends { id?: string }>(d: T): T => ({ ...d, id: uid("pt") });
+
 export function rowOf(f: { has(k: string): boolean; get(k: string): unknown }): ((id: string, row: number) => number | undefined) {
   if (!f.has("pid_0")) return (_id, row) => row;
   const at = new Map<string, number>();
-  for (let j = 0; f.has(`pid_${j}`); j++) { const id = f.get(`pid_${j}`); if (typeof id === "string" && !at.has(id)) at.set(id, j); }
+  for (let j = 0; f.has(`pid_${j}`); j++) { const id = f.get(`pid_${j}`); if (typeof id === "string" && id && !at.has(id)) at.set(id, j); }
   return (id) => at.get(id);
 }
 

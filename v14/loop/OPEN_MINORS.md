@@ -385,3 +385,10 @@
 1. (Important; fixed) The other row boxes (name, type, stuff, command, velo, in use) were still matched by row; now by pitch id, and a pitch with no row is saved as it is. Unit test and e2e step added.
 2. (Fixed) 7f1084d3 turned seven files' line endings to CRLF; back to LF.
 3. The "newer numbers were kept" note doesn't say which pitch, and the page marks no row. Wording.
+
+## App hookup round 2b, HP review 4 on 7f1084d3 (NOT CLEAN: fixed)
+
+1. (Critical; fixed in 6fd05b5e) A removed pitch let a ticked Confirmed fill from another row's Command; every row is now matched by id.
+2. (Important; fixed) Pitches with no id or a shared id shared one set of boxes; their rows are now locked until a save gives each its own id (the iPad's Setup "Add a pitch" makes id-less pitches).
+3. (Important; fixed in 6fd05b5e) A pitch added since the page opened lost its stuff, command and In use; now saved as it is. Other boxes: the last save still wins when two forms are open, as before HP.
+4. A player can rename or retype a coach-confirmed pitch and the confirmation follows it (the iPad does the same).

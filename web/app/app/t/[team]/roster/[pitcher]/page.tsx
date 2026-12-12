@@ -10,7 +10,7 @@ import { revertGrade, savePitcher, setMinor18 } from "../../actions";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { gameEvents, teamGames, type SB } from "@/lib/report_fetch.ts";
 import { peakLabel } from "@/lib/outcome";
-import { box14, cleanGrade10, confirmed14, shown14, suggest14, v14Level } from "@/lib/grades14";
+import { box14, cleanGrade10, confirmed14, idOk, shown14, suggest14, v14Level } from "@/lib/grades14";
 import { Notice, type Search } from "../../ui";
 
 export const metadata: Metadata = { title: "Pitcher · PitchIQ", robots: { index: false } };
@@ -54,23 +54,24 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
           <legend>Arsenal (stuff and command, 1 to 5; 3 is average; stuff is compared with other pitches of the same type)</legend>
           <p className="shell-note">Velo is his usual speed in mph. Leave it blank and the engine uses a typical speed for the level; the call reasons quote speeds, so enter it when you know it.</p>
           {v14 ? <p className="shell-note">Strike and confidence are 1 to 10 and feed the calls. A grey number is a suggestion from command (strike) and stuff (confidence). Tick Confirmed to take it, or type your own number. A game can&apos;t start until every pitch in use has a confirmed strike grade, and a strike grade the player changes waits for you to confirm it again.</p> : null}
+          {(p.pitches || []).some((_, j) => !idOk(p.pitches || [], j)) ? <p className="shell-note">A pitch added on the iPad without an id of its own is shown locked. Saving this page gives it one; then it can be changed here.</p> : null}
           <div className="tbl-scroll" tabIndex={0}><table className="data-tbl arsenal" aria-label="Arsenal">
             <thead><tr><th>Sign</th><th>Pitch</th><th>Type</th><th title="Compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper">Stuff</th><th>Command</th>{v14 ? <><th>Strike</th><th>Confidence</th><th>Confirmed</th></> : null}<th>Velo</th><th>In use</th></tr></thead>
-            <tbody>{(p.pitches || []).map((d, i) => { const sg = suggest14(d), k = box14(d.id), s10 = cleanGrade10(d.strike_grade), c10 = cleanGrade10(d.confidence_grade); return (
+            <tbody>{(p.pitches || []).map((d, i) => { const own = idOk(p.pitches || [], i), sg = suggest14(d), k = box14(d.id), s10 = cleanGrade10(d.strike_grade), c10 = cleanGrade10(d.confidence_grade); return (
               <tr key={d.id}>
-                <td><input type="hidden" name={`pid_${i}`} value={d.id} /><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
-                <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} disabled={!grades} maxLength={40} /></td>
-                <td><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={!grades}>
+                <td><input type="hidden" name={`pid_${i}`} value={own ? d.id : ""} /><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
+                <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} disabled={!grades || !own} maxLength={40} /></td>
+                <td><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={!grades || !own}>
                   {Object.keys(PITCH_TYPES).map((tp) => <option key={tp} value={tp}>{tp === KINDS[PITCH_TYPES[tp].kind] ? tp : `${tp} (${KINDS[PITCH_TYPES[tp].kind].toLowerCase()})`}</option>)}</select></td>
-                <td><input name={`grade_${i}`} type="number" min={1} max={5} defaultValue={d.grade === "" ? "" : d.grade} placeholder="3" aria-label={`Pitch ${i + 1} stuff`} disabled={!grades} /></td>
-                <td><input name={`command_${i}`} type="number" min={1} max={5} defaultValue={d.command === "" ? "" : d.command} placeholder="3" aria-label={`Pitch ${i + 1} command`} disabled={!grades} /></td>
+                <td><input name={`grade_${i}`} type="number" min={1} max={5} defaultValue={d.grade === "" ? "" : d.grade} placeholder="3" aria-label={`Pitch ${i + 1} stuff`} disabled={!grades || !own} /></td>
+                <td><input name={`command_${i}`} type="number" min={1} max={5} defaultValue={d.command === "" ? "" : d.command} placeholder="3" aria-label={`Pitch ${i + 1} command`} disabled={!grades || !own} /></td>
                 {v14 ? <>
-                  <td><input type="hidden" name={k.shown} value={shown14(d)} /><input name={k.strike} type="number" min={1} max={10} step={1} inputMode="numeric" defaultValue={s10} placeholder={String(sg.strike)} aria-label={`Pitch ${i + 1} strike, 1 to 10${s10 === "" ? `, suggested ${sg.strike}` : ""}`} disabled={!grades} /></td>
-                  <td><input name={k.confidence} type="number" min={1} max={10} step={1} inputMode="numeric" defaultValue={c10} placeholder={String(sg.confidence)} aria-label={`Pitch ${i + 1} confidence, 1 to 10${c10 === "" ? `, suggested ${sg.confidence}` : ""}`} disabled={!grades} /></td>
-                  <td><input name={k.ok} type="checkbox" defaultChecked={confirmed14(d)} aria-label={`Pitch ${i + 1} strike grade confirmed`} disabled={!grades} /></td>
+                  <td><input type="hidden" name={k.shown} value={shown14(d)} /><input name={k.strike} type="number" min={1} max={10} step={1} inputMode="numeric" defaultValue={s10} placeholder={String(sg.strike)} aria-label={`Pitch ${i + 1} strike, 1 to 10${s10 === "" ? `, suggested ${sg.strike}` : ""}`} disabled={!grades || !own} /></td>
+                  <td><input name={k.confidence} type="number" min={1} max={10} step={1} inputMode="numeric" defaultValue={c10} placeholder={String(sg.confidence)} aria-label={`Pitch ${i + 1} confidence, 1 to 10${c10 === "" ? `, suggested ${sg.confidence}` : ""}`} disabled={!grades || !own} /></td>
+                  <td><input name={k.ok} type="checkbox" defaultChecked={confirmed14(d)} aria-label={`Pitch ${i + 1} strike grade confirmed`} disabled={!grades || !own} /></td>
                 </> : null}
-                <td><input name={`velo_${i}`} type="number" min={40} max={105} step={0.5} inputMode="decimal" defaultValue={d.velo === "" || d.velo == null ? "" : d.velo} placeholder="mph" aria-label={`Pitch ${i + 1} velocity, mph`} disabled={!grades} /></td>
-                <td><input name={`active_${i}`} type="checkbox" defaultChecked={d.active !== false} aria-label={`Pitch ${i + 1} in use`} disabled={!grades} /></td>
+                <td><input name={`velo_${i}`} type="number" min={40} max={105} step={0.5} inputMode="decimal" defaultValue={d.velo === "" || d.velo == null ? "" : d.velo} placeholder="mph" aria-label={`Pitch ${i + 1} velocity, mph`} disabled={!grades || !own} /></td>
+                <td><input name={`active_${i}`} type="checkbox" defaultChecked={d.active !== false} aria-label={`Pitch ${i + 1} in use`} disabled={!grades || !own} /></td>
               </tr>); })}</tbody>
           </table></div>
           {grades ? <label className="w-wide">Add a pitch<select name="add_type" defaultValue=""><option value="">None</option>{Object.keys(PITCH_TYPES).map((tp) => <option key={tp} value={tp}>{tp}</option>)}</select></label> : null}
