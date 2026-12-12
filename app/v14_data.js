@@ -77,9 +77,11 @@
   }
 
   // Which earlier pitches a summary is made of: a fingerprint of every used event's id and last change (updatedAt), so
-  // an edit, a delete or an older event pulled from another iPad all rebuild it. FNV-1a over the sorted list.
-  function signature(events) {
-    var keys = events.map(function (e) { return e.id + '@' + (e.updatedAt || 0) + '@' + (e.ts || 0); }).sort();
+  // an edit, a delete or an older event pulled from another iPad all rebuild it; kinds (optional, same order) is the kind
+  // each was counted as, so a change to a pitch's type in the arsenal (a cross-up reads it) rebuilds it too.
+  // FNV-1a over the sorted list.
+  function signature(events, kinds) {
+    var keys = events.map(function (e, i) { return e.id + '@' + (e.updatedAt || 0) + '@' + (e.ts || 0) + '@' + (kinds ? kinds[i] : ''); }).sort();
     var h = 0x811c9dc5, txt = keys.join('|');
     for (var i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return events.length + '|' + ('00000000' + h.toString(16)).slice(-8);
@@ -108,7 +110,7 @@
       return (a.ts || 0) - (b.ts || 0) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0); });
     var pitches = [], used = [];
     evs.forEach(function (e) { var p = historyPitch(e, opts.kindOfId); if (p) { pitches.push(p); used.push(e); } });
-    var sig = signature(used);
+    var sig = signature(used, pitches.map(function (p) { return p.kind; }));
     var have = (opts.cache && opts.cache.get(docId)) || await D.get(STORE, docId);
     if (have && have.kind === 'v14_history' && have.bundle_hash === bundle.hash && have.sig === sig) {
       if (opts.cache) opts.cache.set(docId, have);

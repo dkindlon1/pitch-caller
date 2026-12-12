@@ -74,6 +74,8 @@
           e.code = "other-user"; e.owner = s.userEmail || null; e.waiting = waiting; throw e;
         }
         for (const t of TABLES) for (const x of await db.all(t, true)) await db.forget(t, x.id);
+        // V1.4 (app hookup H2): the pitch-history summaries kept on this device only go with the account's data
+        for (const x of await db.all("meta", true)) if (x.kind === "v14_history") await db.forget("meta", x.id);
       }
       await saveState(Object.assign(s, { userId, userEmail: opts.userEmail || null, lastPush: {}, cursor: {}, parked: {}, rejected: [], access: null }));
     }

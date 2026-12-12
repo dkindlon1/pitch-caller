@@ -4983,6 +4983,8 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
           e.code = "other-user"; e.owner = s.userEmail || null; e.waiting = waiting; throw e;
         }
         for (const t of TABLES) for (const x of await db.all(t, true)) await db.forget(t, x.id);
+        // V1.4 (app hookup H2): the pitch-history summaries kept on this device only go with the account's data
+        for (const x of await db.all("meta", true)) if (x.kind === "v14_history") await db.forget("meta", x.id);
       }
       await saveState(Object.assign(s, { userId, userEmail: opts.userEmail || null, lastPush: {}, cursor: {}, parked: {}, rejected: [], access: null }));
     }
@@ -6464,9 +6466,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
   }
 
   // Which earlier pitches a summary is made of: a fingerprint of every used event's id and last change (updatedAt), so
-  // an edit, a delete or an older event pulled from another iPad all rebuild it. FNV-1a over the sorted list.
-  function signature(events) {
-    var keys = events.map(function (e) { return e.id + '@' + (e.updatedAt || 0) + '@' + (e.ts || 0); }).sort();
+  // an edit, a delete or an older event pulled from another iPad all rebuild it; kinds (optional, same order) is the kind
+  // each was counted as, so a change to a pitch's type in the arsenal (a cross-up reads it) rebuilds it too.
+  // FNV-1a over the sorted list.
+  function signature(events, kinds) {
+    var keys = events.map(function (e, i) { return e.id + '@' + (e.updatedAt || 0) + '@' + (e.ts || 0) + '@' + (kinds ? kinds[i] : ''); }).sort();
     var h = 0x811c9dc5, txt = keys.join('|');
     for (var i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return events.length + '|' + ('00000000' + h.toString(16)).slice(-8);
@@ -6495,7 +6499,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { pcLearnM
       return (a.ts || 0) - (b.ts || 0) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0); });
     var pitches = [], used = [];
     evs.forEach(function (e) { var p = historyPitch(e, opts.kindOfId); if (p) { pitches.push(p); used.push(e); } });
-    var sig = signature(used);
+    var sig = signature(used, pitches.map(function (p) { return p.kind; }));
     var have = (opts.cache && opts.cache.get(docId)) || await D.get(STORE, docId);
     if (have && have.kind === 'v14_history' && have.bundle_hash === bundle.hash && have.sig === sig) {
       if (opts.cache) opts.cache.set(docId, have);
@@ -14324,6 +14328,7 @@ async function syncOnce(quiet) {
     SYNC.locked = !!r.locked;
     if (SYNC.staff) SYNC.staff = null;   // who accepted, who left: the staff list is fetched again with the sync
     SYNC.pending = await SYNC.sync.pending();
+    if (V14.loaded) { V14.cache.clear(); V14.loaded = false; await loadV14Cache().catch(() => {}); }   // a purge or another account's sign-in may have removed summaries
     if (r.error) SYNC.error = `Some changes couldn't go up: ${r.error}. Everything stays on this iPad and is tried again next time.`;
     if (r.pull.merged || (r.push.skipped && r.push.skipped > 0)) { await reloadFromDb(); if (await checkDuplicates().then((x) => x.length).catch(() => 0)) await SYNC.sync.push().catch(() => {}); }
     if (!quiet) toast(r.locked ? LOCKED : `Synced: ${r.push.applied} up, ${r.pull.merged} down${r.push.rejected.length ? `, ${r.push.rejected.length} kept on this iPad` : ""}`);

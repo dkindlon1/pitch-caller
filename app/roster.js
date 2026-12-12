@@ -1274,6 +1274,7 @@ async function syncOnce(quiet) {
     SYNC.locked = !!r.locked;
     if (SYNC.staff) SYNC.staff = null;   // who accepted, who left: the staff list is fetched again with the sync
     SYNC.pending = await SYNC.sync.pending();
+    if (V14.loaded) { V14.cache.clear(); V14.loaded = false; await loadV14Cache().catch(() => {}); }   // a purge or another account's sign-in may have removed summaries
     if (r.error) SYNC.error = `Some changes couldn't go up: ${r.error}. Everything stays on this iPad and is tried again next time.`;
     if (r.pull.merged || (r.push.skipped && r.push.skipped > 0)) { await reloadFromDb(); if (await checkDuplicates().then((x) => x.length).catch(() => 0)) await SYNC.sync.push().catch(() => {}); }
     if (!quiet) toast(r.locked ? LOCKED : `Synced: ${r.push.applied} up, ${r.pull.merged} down${r.push.rejected.length ? `, ${r.push.rejected.length} kept on this iPad` : ""}`);

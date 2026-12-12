@@ -242,3 +242,7 @@
 2. pc_revert_grade restores an old blank ("") as JSON null: the app's cleanGrade reads null as blank.
 3. historyPitch skips events from before the six kinds (no type mapping, unlike relearnHitter); a seed of 1.0e2 is stored as 100.
 4. web/lib/opp_model.test.ts runs in the web CI (npm test), not scripts/test-app.sh, like the other web unit tests.
+5. (review 3 on 5fa7860e) A purge leaves the purged pitcher's pitches inside opponent hitters' summaries until they are rebuilt (his local events are not removed by purge, as before).
+6. Dev iPads that ran f2d02b1c may hold v14p:/v14h: docs in the synced `learned` store; nothing cleans them up (dev only, never released).
+7. Kinds in history: an event with a cross-up (thrownId) counts the arsenal's current kind; others keep the kind logged at the time.
+8. The portal's HitterEditor note says the V1.4 calls read Eye; the call wiring lands in H3/H4.

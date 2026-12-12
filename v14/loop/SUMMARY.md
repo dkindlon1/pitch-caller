@@ -14,7 +14,27 @@ then screenshots to Drew and stop. Frozen check at the start and end of every jo
 
 ## Decided by the loop (app hookup round 1) - flagged
 
-(filled in job by job)
+Flagged: each of these was the loop's choice where the plan didn't say. Drew can change any of them.
+
+H0 (wiring map)
+- V1.4 events keep a V1.3-style `quad`, `sit` and `v08.radar` so the existing reports, drift and portal readers keep working.
+
+H1 (adapter)
+- When "Mostly <pitch>" replaces the engine's mixing sentence, the "Mixing only among..." group sentence that follows it is dropped too.
+- Stale names are dropped before the engine is called: a shake-off from an earlier pitcher, and off-today or shaken-off names that are not in today's active arsenal.
+- A player with no id gets "slot-<lineup slot>" (hitter) or "pitcher-<name>" (pitcher).
+- The draw seed comes from the device's secure random source; it is logged with every engine pitch.
+- Plain error messages, one per kind of problem (level, innings, chase spot, game over, impossible situation, players, roster, grades, no pitches, history, engine); every one offers manual entry.
+- Strike and confidence grades accept any number 1-10, rounded to a whole number.
+- The chase-spot block is checked before the engine is called, using the engine's own counts and pitch-around rule.
+
+H2 (data)
+- History summaries are kept on the device only (never synced), one per pitcher and one per hitter, rebuilt at "Get ready for offline" and after each game, and whenever the bundle or any earlier pitch changes. Games charted twice or deleted are left out, as the learner leaves them out.
+- V1.4 event fields: source, aim, shaken_off, inning, seed, result14 (the V1.4 result code) and v14 {engine, bundle_hash}, next to the existing V1.3 fields.
+- grade_history (the portal's grade-change log) also tracks strike grade and confidence.
+- Eye words on the portal: 1 "Chases a lot", 2 "Average eye", 3 "Takes his walks".
+- The portal's opponent form note says power, contact and eye drive the V1.4 calls; speed and spray are scouting only.
+- Dev database: the events table gets three filled-in columns (v14_source, v14_seed, v14_bundle) for reports; applied to the local Docker stack only.
 
 ## Drew's rulings, Dec 11, step B
 

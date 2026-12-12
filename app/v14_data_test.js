@@ -126,6 +126,10 @@ const throws = (f) => { try { f(); return false; } catch (e) { return true; } };
   const b5 = await D14.summaryFor(DB2, E, B, 'pitcher', 'pB', { cache: c2, kindOfId: kindOf });
   check(b5.rebuilt && b5.doc.n === 29, 'a deleted game is left out');
 
+  const kindOf2 = (id) => (id === 'pt-ch' ? 'SL' : null);   // the coach changes that pitch's type in the arsenal
+  const b6 = await D14.summaryFor(DB2, E, B, 'pitcher', 'pB', { cache: c2, kindOfId: kindOf2 });
+  check(b6.rebuilt, 'a pitch type changed in the arsenal (read through a cross-up) rebuilds it');
+
   console.log('4c. A purge from the server removes his summary on this iPad');
   const Sync = require('./sync.js');
   const DB3 = await PCDB.open({ name: 'v14data3' });
@@ -136,6 +140,14 @@ const throws = (f) => { try { f(); return false; } catch (e) { return true; } };
   const sy = Sync.createSync({ db: DB3, transport: tr, programId: 'prog' });
   const st = await sy.pull();
   check(st.purged >= 1 && !(await DB3.get('meta', 'v14p:kid')) && !!(await DB3.get('meta', 'v14h:hz')), 'purged: his summary is gone, the hitter\'s stays');
+
+  console.log('4d. Another account signing in on this iPad takes the summaries with the old account\'s data');
+  { const z = await DB3.get('events', 'z1'); await DB3.mergeRows('events', [Object.assign({}, z, { _pulled: z.updatedAt })], { force: true }); }   // nothing waiting to go up
+  await DB3.put('meta', { id: 'sync:prog', programId: 'prog', userId: 'u1', userEmail: 'a@b', lastPush: {}, cursor: {}, parked: {}, rejected: [], log: [] });
+  await DB3.put('meta', { id: 'boundProgram', programId: 'prog', at: 1 });
+  const sy2 = Sync.createSync({ db: DB3, transport: tr, programId: 'prog', userId: 'u2' });
+  await sy2.pull();
+  check(!(await DB3.get('meta', 'v14h:hz')) && !!(await DB3.get('meta', 'boundProgram')), 'the new account starts with no V1.4 summaries (the device settings stay)');
 
   console.log('5. Eye in the opponent CSV importer');
   const rows = PCImport.parseHitters('Name,Bats,Power,Contact,Speed,Eye\nA Hitter,L,3,1,2,3\nB Hitter,R,,,,u\nC Hitter,S,1,2,3,\n');
