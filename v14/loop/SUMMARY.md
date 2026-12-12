@@ -53,6 +53,13 @@ HP (Strike and Confidence 1-10 in the portal; code: web/lib/grades14.ts; test: w
 - TrackMan and Rapsodo uploads don't touch these fields, so nothing from an upload reaches them without a coach or player typing it; the upload review is unchanged.
 - The arsenal table sits tighter (smaller side padding, narrower number boxes) so all ten columns fit a laptop screen without scrolling sideways; on a phone it scrolls sideways as before.
 
+DBFIX (dev's migration history and v09_intent on dev; record: the DBFIX section of docs/DEV_PROJECT_v14_2026-12-12.md)
+- The repair was done in place on dev's history rows (each renamed to the repo's version, matched by name, keeping its statements), not by deleting and re-adding as the CLI's repair would; the result is the same version list, and the stored statements stay for the record.
+- Dev's prototype row (20261104142520 initial_pitch_caller_schema: tables no repo file has and dev's schema doesn't hold) was removed from the history; its text is kept in scripts/dev_project/dev_history_initial_prototype.sql.
+- v09_intent went on as its file is (its header still says "NOT applied to any project"; the comment was left alone so the file is unchanged), and its history row got the file's version.
+- The CLI itself wasn't run: the loop has no dev connection string and doesn't look for one. scripts/dev_project/pending.js applies the CLI's db push rules to the repo files and dev's version list instead; the two CLI commands for Drew to see it himself are in the doc.
+- local_schema.js (the local build check 1 compares with) now includes v09_intent, since dev has it.
+
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 
 Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,

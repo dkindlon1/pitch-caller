@@ -8,7 +8,7 @@ Project: pitch-caller (dev). pitchiq-prod was not touched: every call named the 
 
 The dev project was paused (inactive); it was restored first. It held only the first schema (two Nov 4 migrations,
 equal to the repo's `20261103000000_pitch_caller.sql`: same 159 schema items) and no rows in any app table (auth
-holds one earlier account, not a test user). It was 20
+holds one earlier account, not a test user). It was 21
 migrations behind the repo, so the round-1 change (`20261211000000_v14_app.sql`) could not go on by itself: it changes
 `grade_history` and `pc_log_grades`, which come from later migrations.
 
@@ -20,13 +20,14 @@ waitlist, pitchiq_teams, portal, billing, players_admin, uploads, lapse, terms, 
 v11_kinds, build1_logging, reports, report_backfill, opponent_db, owner_opponents, outcome_tracking, watch_security,
 v14_app.
 
-- Not applied: `20261112120100_v09_intent.sql`. Its header says "NOT applied to any project: apply only on Drew's
-  go-ahead". It only adds three read-only columns to events; nothing after it uses them.
+- Not applied in DEV: `20261112120100_v09_intent.sql`. Its header says "NOT applied to any project: apply only on Drew's
+  go-ahead". It only adds three read-only columns to events; nothing after it uses them. (Applied later, on Drew's go,
+  in DBFIX: see "DBFIX" below.)
 - The SQL sent is each file's statements as they are. Comments outside function bodies were left out. Comments inside
   function bodies were kept, so the stored functions match a local build exactly (checked below).
 - Supabase stamps each migration with the time it was applied (Dec 12, 2026), not the repo's file date. The names
   match the files.
-  **For Drew:** because the version numbers differ, the repo's normal tool (`supabase db push`, as in
+  **For Drew (done in DBFIX, on Drew's go; see "DBFIX" below):** because the version numbers differ, the repo's normal tool (`supabase db push`, as in
   .github/workflows/promote.yml) sees dev's 22 entries as unknown and every repo file as not applied, so it won't run
   against dev. The loop tried to set dev's history to the repo's version numbers (a change to the migration list only,
   not the schema); the session's safety check refused that step, so it was left alone. Repairing it takes two
@@ -41,6 +42,75 @@ v14_app.
   promote run if production doesn't have v09_intent; the loop can't look at production, so that is not checked.
 - One failure along the way: two migrations were sent at the same moment, so they got the same stamp and the second
   (billing) was refused. Nothing from it stayed. It was sent again by itself and went on. From then on, one at a time.
+
+## DBFIX: dev's migration history repaired, v09_intent applied (round 2b, Dec 12, 2026)
+
+Drew's answers: "Go: repair the dev project's migration history (pitch-caller only, never pitchiq-prod) ... so
+`supabase db push` works on dev" and "Go: apply v09_intent to the dev project." Every call named the dev project;
+pitchiq-prod was not touched.
+
+1. A record of dev's history before the change: `scripts/dev_project/dev_history_before_repair.txt` (each row's version,
+   name, and the length and md5 of its stored statements).
+2. The repair, `scripts/dev_project/repair_history.sql`, one transaction that stops and changes nothing unless every
+   count comes out exactly: each of the 21 rows gets the repo's version number, matched by name, and keeps its name and
+   statements. The row `20261104142520 initial_pitch_caller_schema` is removed. It is an early prototype (tables teams,
+   hitters, games, at_bats, pitch_calls, learned_values) that no repo file matches and that isn't in dev's schema
+   (check 1 matches a local build without it). This is what `migration repair --status reverted` does. Its text is kept
+   in `scripts/dev_project/dev_history_initial_prototype.sql`. History only: no schema change.
+3. v09_intent applied to dev as its file is, then its history row set to the file's version, 20261112120100. dev's
+   events now have the three generated columns intent, intent_mechanism and why_line.
+4. Check 1 run again, with the local build now including v09_intent: every kind matches, 419 columns on each side
+   (`7a0d3a270a56825748c2b5997a7e5c3f`), and the grants differ only for the server key, as before (same numbers as
+   check 1).
+
+The migration list (dev's history, as the Supabase connector lists it; the CLI's `supabase migration list` shows the
+same versions in its REMOTE column):
+
+```
+before                                      after
+20261104142520 initial_pitch_caller_schema  20261103000000 pitch_caller
+20261104143136 pitch_caller                 20261105180000 waitlist
+20261212050519 waitlist                     20261106000000 pitchiq_teams
+20261212050950 pitchiq_teams                20261107000000 portal
+20261212051037 portal                       20261108000000 billing
+20261212051118 billing                      20261109000000 players_admin
+20261212051213 players_admin                20261110000000 uploads
+20261212052026 uploads                      20261111000000 lapse
+20261212052106 lapse                        20261112000000 terms
+20261212052134 terms                        20261112120000 v08_inputs
+20261212052151 v08_inputs                   20261112120100 v09_intent
+20261212052205 retention                    20261113000000 retention
+20261212053339 game_plans                   20261114000000 game_plans
+20261212053403 v11_kinds                    20261115000000 v11_kinds
+20261212053519 build1_logging               20261118000000 build1_logging
+20261212053642 reports                      20261118010000 reports
+20261212053654 report_backfill              20261118020000 report_backfill
+20261212053712 opponent_db                  20261119000000 opponent_db
+20261212053759 owner_opponents              20261119003000 owner_opponents
+20261212053808 outcome_tracking             20261119010000 outcome_tracking
+20261212053820 watch_security               20261119020000 watch_security
+20261212055507 v14_app                      20261211000000 v14_app
+```
+
+What `db push --dry-run` would decide, from the repo's files and dev's history (`scripts/dev_project/pending.js`, which
+applies the CLI's rules: a history entry with no file stops it, a missing file older than the last applied one stops it
+and asks for `--include-all`, a newer one is applied):
+
+```
+before: NOT UP TO DATE: 22 unknown, 22 to apply
+after:  repo files 22, project history 22
+        Remote database is up to date: nothing to apply, nothing unknown
+```
+
+**For Drew (flagged):** the loop has no dev connection string and doesn't look for one, so it could not run the CLI
+itself. To see it from the CLI (pointed at dev, never at production):
+
+```
+supabase migration list --db-url "<dev pitch-caller connection string>"
+supabase db push --dry-run --db-url "<dev pitch-caller connection string>"
+```
+
+The first should show LOCAL and REMOTE equal on all 22 rows, and the second "Remote database is up to date."
 
 ## Check 1: the schema matches a local build of the same migrations
 

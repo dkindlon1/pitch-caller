@@ -1,6 +1,6 @@
 /*
- * Build every migration in supabase/migrations (but 20261112120100_v09_intent, never applied to a project: it waits for
- * Drew's go) in a scratch database and print a count and an md5 per kind of schema item (schema_items.sql), to compare
+ * Build every migration in supabase/migrations (v09_intent included: on Drew's go it was applied to dev in DBFIX, Dec 12
+ * 2026) in a scratch database and print a count and an md5 per kind of schema item (schema_items.sql), to compare
  * with schema_digest.sql run on the dev project.
  * Run from the repo root: PGURL=postgresql://postgres:postgres@127.0.0.1:54329/postgres node scripts/dev_project/local_schema.js
  */
@@ -16,7 +16,7 @@ const root = path.join(__dirname, "../..");
   try {
     await c.query(fs.readFileSync(path.join(root, "supabase/test/auth_stub.sql"), "utf8"));
     const dir = path.join(root, "supabase/migrations");
-    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) if (!f.includes("v09_intent")) await c.query(fs.readFileSync(path.join(dir, f), "utf8"));
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) await c.query(fs.readFileSync(path.join(dir, f), "utf8"));
     const rows = (await c.query(fs.readFileSync(path.join(__dirname, "schema_items.sql"), "utf8"))).rows.map((x) => x.item);
     const by = {};
     for (const r of rows) (by[r.split(" ")[0]] = by[r.split(" ")[0]] || []).push(r);

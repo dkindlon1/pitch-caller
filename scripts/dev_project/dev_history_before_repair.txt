@@ -1,0 +1,29 @@
+Dev project (pitch-caller, fpoiqnswdmyprbyhgukq) migration history before the DBFIX repair, Dec 12 2026.
+version name chars-of-statements md5-of-statements (statements joined with newlines)
+
+20261104142520 initial_pitch_caller_schema 3705 e52d25f854c107990f95ee43894d4b74
+20261104143136 pitch_caller 24427 a4bac1e9254e5184932ceeb04ba71d3e
+20261212050519 waitlist 2398 30011bba053533b1bac890c3030d3120
+20261212050950 pitchiq_teams 67436 1f1d82db2034e36f41a9bcd0747df1d7
+20261212051037 portal 2410 e1d0acc9898b442de3d9d2aea9a7bee7
+20261212051118 billing 10099 d69e42e119976f32b5f4da0d7f973ddc
+20261212051213 players_admin 17093 aefdd3647b1284a2dcf853700a843ec3
+20261212052026 uploads 19760 745fdcbad9b19321c9625ae3b68ba029
+20261212052106 lapse 10109 b8bc46fee094c38c2fecb6da07a88bbd
+20261212052134 terms 1749 5f3cce4b433f1394b6c91307daee18f4
+20261212052151 v08_inputs 1581 2239c87b8b244848af51e22aaface6e6
+20261212052205 retention 1981 62bfbb1f7738d2e3c734a4cf0224422a
+20261212053339 game_plans 5824 a2d27f8a5cada4b5972cf65577ac8a98
+20261212053403 v11_kinds 6532 fba9852c8302829cd7a6cb737ae3379e
+20261212053519 build1_logging 706 da2529bb564b5f18fc26ebb1c50ead1d
+20261212053642 reports 28896 fa45f0de91f660ee41ccb506c7307abd
+20261212053654 report_backfill 868 bc497a152827d1b5b025f2e5ad408ea2
+20261212053712 opponent_db 6253 af6438575a98f7633a39fec1c6d33e2f
+20261212053759 owner_opponents 15746 1560a666523db751c36cc8c8b3609ba9
+20261212053808 outcome_tracking 1436 48496cd8d8fe7ce37051e43866050a20
+20261212053820 watch_security 3944 df1842e0ebd7e648ba5a33e4471496b8
+20261212055507 v14_app 3198 6e27d33770f232a6dd758d8d089da430
+
+The repair renames each row to the repo's version by name (statements kept, md5s above unchanged) and removes
+20261104142520 initial_pitch_caller_schema: an early prototype (tables teams, pitchers, hitters, games, at_bats,
+pitch_calls, learned_values) that no repo file matches; its text is in dev_history_initial_prototype.sql.
