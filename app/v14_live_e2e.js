@@ -111,6 +111,16 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     await page.keyboard.press('b'); await page.waitForTimeout(250);
     ev = await lastEvent();
     check(ev && (ev.shaken_off || []).length === 0, 'and the pitch is logged with no shake-off');
+    // a shake-off, the pitch logged, then that pitch undone (a mis-tapped result) and logged again: the shake-off stays
+    const re = await page.evaluate(() => { G().call = null; makeCall(); const shook = G().call.pitch; shakeOff(); return shook; });
+    await page.keyboard.press('b'); await page.waitForTimeout(250);
+    const first = await lastEvent();
+    await page.evaluate(() => undoLast()); await page.waitForTimeout(150);
+    const mid = await page.evaluate(() => v14AppState().shaken_off_now.slice());
+    await page.keyboard.press('c'); await page.waitForTimeout(250);
+    const again = await lastEvent();
+    check((first.shaken_off || []).includes(re) && mid.includes(re) && (again.shaken_off || []).includes(re) && again.choice === 'recall',
+      'undoing a logged pitch keeps the shake-off before it: ' + JSON.stringify({ re, first: first.shaken_off, mid, again: again.shaken_off, choice: again.choice }));
     const pc = await page.evaluate(() => {
       G().call = null; makeCall(); const shook = G().call.pitch; shakeOff();
       changePitcher();

@@ -12194,7 +12194,8 @@ function record(res) {
     if (!c || !arsenal().some((x) => x.name === c.pitch)) { G().call = null; render(); toast("The roster changed under that call. Here's a fresh one: record the pitch again."); return; }
   }
   const shakenBefore = v14On() ? v14Shaken() : shakenNow.slice();
-  if (v14On()) G().v14shaken = null;
+  // (no clear here: the shake-off record is keyed to this pitch number, so it lapses once the pitch is logged, and undo of
+  // the pitch brings it back with the rest of the game)
   shakenNow = [];
   if (pendingLoc && !res.loc) { res.loc = pendingLoc.z; res.locCell = pendingLoc.cell; }
   if (pendingGlove && !res.glove) res.glove = pendingGlove;   // v1.2: where the catcher set up (optional)
