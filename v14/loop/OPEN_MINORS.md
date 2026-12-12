@@ -325,3 +325,10 @@
 2. A pinch hitter put in through Setup, then an undo: the call made for the earlier hitter can stay when the controls and taps are the same.
 3. Fixed: "Leave him at least one pitch" now counts only pitches he still has.
 4. Test 4c's title says more than it checks at high school (see review 5, item 4).
+
+## App hookup H4, reviews 13 and 14 on 0323215d (both CLEAN: H4 has its two clean reviews); minors
+1. Test 7d's stuck-screen check drives the app's functions rather than taps (review 13's probe did it by keys, same result).
+2. At high school engineDown no longer decides anything (liveView and the call panel go by G().v14err); a comment would guard it.
+3. The Bullpen's "Bring in" calls makeCall() directly, without recall() (harmless: the key changes).
+4. A pinch hitter put in while the chase-spot error is up keeps the old message until the coach taps a control or enters a pitch (manual entry and the controls stay; before this commit too).
+5. Undo within the 15 ms between a pitch and its re-call can replace the restored call with a fresh, valid draw (before H4).
