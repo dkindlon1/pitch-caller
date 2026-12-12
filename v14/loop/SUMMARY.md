@@ -1,5 +1,21 @@
 # V1.4 loop summary
 
+# V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
+
+Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,
+then screenshots to Drew and stop. Frozen check at the start and end of every job: `node v14/app/hashes.js`.
+
+## Drew's app decisions, Dec 11
+
+1. Levels: V1.4 is HS/travel only. College setup (D1/D2/D3) is turned off until a college V1.4 exists, with a plain message. V1.3 code stays in the repo until V1.4 ships; deleting it is a later job on Drew's go.
+2. Grades: HS/travel pitchers get two new boxes per pitch: Strike grade 1–10 (required) and Confidence 1–10. Existing pitchers are prefilled from Command (strike) and Stuff (confidence); the coach confirms. A game can't start until every active pitch has a confirmed strike grade.
+3. The reason line sits behind an info button. The call is big and clean; tapping "i" shows the reason line, runner-up, walk option, close calls, setup label and notes.
+4. Eye is added to the opponent database, same 1–3 + Unknown style as power and contact.
+
+## Decided by the loop (app hookup round 1) - flagged
+
+(filled in job by job)
+
 ## Drew's rulings, Dec 11, step B
 
 Drew's picks, Dec 11, 2026:
