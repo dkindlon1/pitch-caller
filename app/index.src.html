@@ -130,9 +130,19 @@ const SLOT_OPTS = ["over the top", "high three-quarter", "three-quarter", "low t
 const LOC = { "up-in": "Up and in", "up-away": "Up and away", "down-in": "Down and in", "down-away": "Down and away", middle: "Get it over", chase: "Chase", "down-middle": "Keep it down" };
 const GLYPH = { ball: "•", cstrike: "✓", whiff: "✓", foul: "F", play: "X", hbp: "H" };
 
+// V1.4 app hookup H3: high school and travel ball only; college and pro are turned off (Drew, Dec 11, decision 1). The
+// V1.3 code for them stays: a test page sets window.PC_V13_LEVELS = true before the app loads to get the V1.3 app back
+// exactly (every level, the college sample, no V1.4 checks), so the existing V1.3 tests keep testing it. Never set in use.
+const V13_TEST = typeof window !== "undefined" && window.PC_V13_LEVELS === true;
+const v14On = () => !V13_TEST && typeof PCV14Game !== "undefined" && PCV14Game.isOn(S.setup.level);
+// why the game can't start (or go on): college / pro turned off, home or away not set, strike grades not confirmed
+const v14Blockers = () => (V13_TEST || typeof PCV14Game === "undefined" ? [] : PCV14Game.blockers(S.setup, S.setup.staff));
+// the sample staff comes with its strike and confidence grades confirmed (the prefill), so the sample game can start
+const sampleGrades = (d) => (V13_TEST ? d : Object.assign(d, { strike_grade: 2 * d.command, confidence_grade: 2 * d.grade, strike_confirmed: true }));
 function sampleSetup() {
   return {
-    level: "college_d3", inputs: 3, logLoc: true,   // v1.2 (Q3): location logging on by default for new setups
+    level: V13_TEST ? "college_d3" : "hs", inputs: 3, logLoc: true,   // v1.2 (Q3): location logging on by default for new setups
+    home: V13_TEST ? undefined : true,   // V1.4: the calls need home or away
     staff: [
       { name: "Starter", hand: "R", slot: "three-quarter", height_ft: 6.1, pitches: [
         { name: "Fastball", kind: "FB", grade: 3, command: 4, feel: 0.80, shape: "ride", velo: 86 },
@@ -142,7 +152,7 @@ function sampleSetup() {
         { name: "Fastball", kind: "FB", grade: 4, command: 3, feel: 0.80, shape: "ride", velo: 89 },
         { name: "Curveball", kind: "CB", grade: 3, command: 3, feel: 0.70, shape: "loopy", velo: 72 },
         { name: "Changeup", kind: "CH", grade: 2, command: 3, feel: 0.55, shape: "fade", velo: 80 } ] },
-    ],
+    ].map((p) => Object.assign(p, { pitches: p.pitches.map(sampleGrades) })),
     lineup: ["R", "R", "L", "R", "L", "R", "R", "L", "S"].map((h) => ({ name: "", hand: h })),
   };
 }
@@ -334,6 +344,18 @@ function v08Inputs() {
 
 // ------------------------------------------------------------------ the call
 let shakenNow = [];   // pitch-and-spot calls he shook off on this pitch
+// V1.4 (H3): the adapter's input from the game on screen: lineup slot (1-based), the opponent's 1-3 power / contact /
+// eye from his roster record, today's arsenal with its strike and confidence grades, the history summaries (H2), this
+// game's V1.4 log entries (each logged pitch keeps the adapter's entry as v14log, H4) and the coach's taps (H4).
+function v14AppState() {
+  const g = G(), pd = pitcherDef() || {};
+  const rec = (b) => (DB.ready && b && b.hitterId ? DB.hitters.get(b.hitterId) || null : null);
+  const bat = S.setup.lineup[g.batter % Math.max(1, S.setup.lineup.length)];
+  return PCV14Game.appState({ setup: S.setup, game: g, pitcher: pd, lineup: S.setup.lineup, hitterRecord: rec,
+    history: { pitcher: DB.ready && pd.id ? v14Summary("pitcher", pd.id) : null, hitter: DB.ready && bat && bat.hitterId ? v14Summary("hitter", bat.hitterId) : null },
+    taps: g.v14taps || {}, gameLog: (g.log || []).map((e) => e && e.v14log).filter(Boolean),
+    shakenNow: shakenNow.map((x) => (Array.isArray(x) ? x[0] : x)) });
+}
 // v0.8 (spec 6.2): one table per plate appearance, solved with the inputs frozen when he steps in; re-solved only when
 // the pitcher changes, a confidence or wild-today value moves by more than 0.10, or the umpire read by more than 0.20.
 // The table isn't saved: g.pa keeps the exact situation and arsenal it was solved from, so a reload rebuilds the same one.
@@ -365,6 +387,7 @@ function makeCall() {
   // land after the inning-ending pitch, and a pitching change between innings calls this too; either asked the engine
   // with 3 outs, which it rejects (seen as "impossible number of outs 3" in web/tests/offline_game_e2e.js, Nov 11).
   if (G().inningOver) return;
+  if (v14Blockers().length) { G().call = null; return; }   // V1.4 (H3): the game screen shows what's missing instead
   const ars = arsenal();
   let s, tab, r, shakenPA;
   // Audit fix (Nov 27): an engine error used to escape here, skip save()/render() in recall() and leave the last call and
@@ -956,8 +979,20 @@ function peakPanel() {
 }
 
 // ------------------------------------------------------------------ game screen
+// V1.4 (H3): the game can't start, or go on, until the setup is complete. Shown in place of the call.
+function blockedView(blk) {
+  const toRoster = (id) => { S.view = "roster"; rosterTab = "ours"; if (id) rosterSel = id; save(); render(); };
+  return h("main", {}, typeof prepNotice === "function" ? prepNotice() : null,
+    h("div", { class: "head" }, h("div", {}, h("h1", {}, blk[0].code === "level" ? "This level is turned off" : "Before the first pitch"),
+      h("p", { class: "sub" }, blk[0].code === "level" ? "" : "The calls start once these are done."))),
+    h("section", { class: "panel glass v14-block", role: "alert", "aria-label": "What the game needs before it can start" },
+      h("ul", { class: "v14-needs" }, blk.map((b) => h("li", {}, h("span", {}, b.text),
+        b.code === "grades" && DB.ready && b.id ? h("button", { class: "btn pill", on: { click: () => toRoster(b.id) } }, `Open ${b.who}'s arsenal`) :
+        h("button", { class: "btn pill", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup"))))));
+}
 function liveView() {
   const g = G();
+  { const blk = v14Blockers(); if (blk.length) { if (g.call) { g.call = null; save(); } return blockedView(blk); } }
   if (!g.call && !g.inningOver && engineDown !== engineKey()) makeCall();
   const ars = arsenal();
   const pcReal = g.pc[pKey()] || 0, pcAdj = pcReal + fatigueShift(pitcherDef());
@@ -1590,6 +1625,28 @@ function hittersPanel(rows) {
 
 /*__ROSTER__*/
 
+// ------------------------------------------------------------------ V1.4 grade boxes (H3), used by Setup and the Roster
+// Strike (required) and confidence (optional), 1 to 10. A blank box shows the prefill from Command / Stuff, marked
+// "suggested"; the pitch counts only once the coach confirms it (Confirm) or types his own strike grade.
+function v14GradeBoxes(d, idp, done) {
+  const v = PCV14Game.shown(d);
+  const box = (key, val, sug, label) => h("label", { class: "g10" }, h("span", {}, label),
+    h("input", { id: `${idp}-${key}`, name: `${idp}-${key}`, type: "number", inputmode: "numeric", step: 1, min: 1, max: 10, autocomplete: "off",
+      value: sug ? "" : val, placeholder: String(val), class: sug ? "suggested" : null,
+      "aria-label": `${d.name} ${label.toLowerCase()}, 1 to 10${sug ? `, suggested ${val}` : ""}`,
+      on: { change: (e) => { if (!PCV14Game.setGrade(d, key, e.target.value)) toast(`${label} is a whole number from 1 to 10`); done(); } } }));
+  return h("div", { class: `g10s${v.confirmed ? " ok" : ""}` },
+    box("strike_grade", v.strike, v.strikePrefill, "Strike"), box("confidence_grade", v.confidence, v.confidencePrefill, "Confidence"),
+    v.confirmed ? h("span", { class: "g10-state", "aria-label": `${d.name}: strike grade confirmed` }, "Confirmed")
+      : h("button", { class: "btn pill", "aria-label": `Confirm ${d.name}: strike ${v.strike}, confidence ${v.confidence}`, on: { click: () => { PCV14Game.confirm(d); done(); } } }, "Confirm"));
+}
+function v14ConfirmAllRow(p, done) {
+  const left = (p.pitches || []).filter((d) => d.active !== false && !PCV14Game.confirmed(d));
+  return h("div", { class: "row-acts g10-all" },
+    h("span", { class: left.length ? "pstat watch" : "pstat ok" }, left.length ? `Strike grades to confirm: ${left.map((d) => d.name).join(", ")}` : "Every strike grade is confirmed"),
+    left.length ? h("button", { class: "btn", on: { click: () => { const n = PCV14Game.confirmAll(p); toast(`Confirmed ${n.join(", ")}`); done(); } } }, "Confirm the suggested grades") : null);
+}
+
 // ------------------------------------------------------------------ setup screen
 function setupView() {
   const st = S.setup;
@@ -1599,7 +1656,13 @@ function setupView() {
     ["hs", "High school", "MaxPreps 2026 national averages, 7-inning games"], ["travel", "Travel ball", "Uses the high school numbers until there's travel-ball data"], ["college_d3", "College D3", "2026 Liberty League, Empire 8, NESCAC and UAA"],
     ["college_d2", "College D2", "Its own count and run tables; D3 settings where D2 data is thin"],   // v1.3; Drew, Nov 27: ship labelled (release_guard_d2 lists the D3 settings)
     ["college_d1", "College D1", "2026 Big East, America East and Ivy"], ["mlb", "Pro", "MLB 2010-15 run values, for comparison"],
-  ].map(([k, t, d]) => h("button", { class: "choice", "aria-pressed": String(st.level === k), on: { click: () => { st.level = k; changed(true); } } }, h("b", {}, t), h("span", {}, d))));
+  ].map(([k, t, d]) => {
+    // V1.4 (H3): college and pro are turned off for now (their V1.3 code stays; V13_TEST brings them back for tests)
+    const off = !V13_TEST && typeof PCV14Game !== "undefined" && !PCV14Game.isOn(k);
+    return h("button", { class: off ? "choice off" : "choice", "aria-pressed": String(st.level === k), "aria-disabled": off ? "true" : null,
+      on: { click: () => { if (off) { toast(PCV14Game.MSG.levelChoice); return; } st.level = k; if (!V13_TEST && typeof PCV14Game !== "undefined") PCV14Game.normalizeSetup(st); changed(true); } } },
+      h("b", {}, t), h("span", {}, off ? PCV14Game.MSG.levelChoice : d));
+  }));
   const tierChoices = h("div", { class: "choices" }, TIERS.map((t) => h("button", { class: "choice", "aria-pressed": String(st.inputs === t.n), on: { click: () => { st.inputs = t.n; changed(true); } } }, h("b", {}, t.t), h("span", {}, t.d))));
 
   const staff = st.staff.map((pd, pi) => {
@@ -1616,6 +1679,7 @@ function setupView() {
         // D8: a blank grade is "not graded": the calls use the level average (3) and nothing is flagged until he sets it
         ...["grade", "command"].map((k) => h("td", {}, num(d, k, i, 1, 1, 5, "3", k === "grade" ? "Stuff, 1 to 5, compared with other pitches of this profile" : "Command, 1 to 5"),
           PCLearner.graded(d, k) ? null : h("small", { class: "muted", style: { display: "block" } }, "not graded: calls use 3"))),
+        v14On() ? h("td", {}, v14GradeBoxes(d, `p${pi}-${i}`, () => changed(true))) : null,
         h("td", {}, h("div", { class: "feel" }, h("input", { id: `p${pi}-${i}-feel`, type: "range", min: 0.3, max: 0.95, step: 0.05, value: d.feel, "aria-label": "Bullpen feel",
           on: { input: (e) => { d.feel = +e.target.value; out.textContent = (+d.feel).toFixed(2); }, change: () => changed() } }), out)),
         h("td", {}, h("select", { id: `p${pi}-${i}-shape`, "aria-label": "Shape", style: { minWidth: "110px" }, on: { change: (e) => { d.shape = e.target.value; changed(); } } },
@@ -1641,11 +1705,12 @@ function setupView() {
         h("label", { class: "f", style: { width: "130px" } }, "Time to plate, s", h("input", { id: `pttp${pi}`, type: "number", inputmode: "decimal", step: 0.05, min: 0.9, max: 2.5, value: pd.ttp || "", placeholder: "optional", on: { change: (e) => { pd.ttp = e.target.value === "" ? null : +e.target.value; changed(); } } }))),
       signNote(pd),
       h("div", { class: "tbl-wrap", tabindex: "0", role: "group", "aria-label": "Table (scrolls sideways when it is wider than the screen)" }, h("table", { class: "ptable" },
-        h("thead", {}, h("tr", {}, ["Pitch", "Type and sign", "Stuff", "Command", "Bullpen feel", "Shape", "Main FB", "Velo", "Misses"].map((t) => h("th", t === "Stuff" ? { title: "Compared with other pitches of this profile: a 3 sweeper is an average sweeper" } : {}, t)),
+        h("thead", {}, h("tr", {}, ["Pitch", "Type and sign", "Stuff", "Command", v14On() ? "Strike and confidence, 1 to 10" : null, "Bullpen feel", "Shape", "Main FB", "Velo", "Misses"].filter(Boolean).map((t) => h("th", t === "Stuff" ? { title: "Compared with other pitches of this profile: a 3 sweeper is an average sweeper" } : {}, t)),
           measured ? [h("th", {}, "V break"), h("th", {}, "H break")] : null, h("th", {}, ""))),
         h("tbody", {}, rows))),
       h("p", { class: "muted", style: { fontSize: "13px", margin: "6px 0" } }, "Stuff is compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper, a 5 is a plus one. Main FB is the fastball every pitch's speed and shape is measured against; if none is marked, the one he throws most."),
-      h("div", {}, h("button", { class: "btn", on: { click: () => { pd.pitches.push({ name: uniqueName(pd, "Changeup"), kind: "CH", grade: 3, command: 3, feel: 0.6, shape: "fade", velo: "" }); changed(true); } } }, "Add a pitch")));
+      v14On() ? v14ConfirmAllRow(pd, () => changed(true)) : null,
+      h("div", {}, h("button", { class: "btn", on: { click: () => { pd.pitches.push({ name: uniqueName(pd, "Changeup"), kind: "CH", grade: 3, command: 3, feel: 0.6, shape: "fade", velo: "", strike_grade: "", confidence_grade: "", strike_confirmed: false }); changed(true); } } }, "Add a pitch")));
   });
 
   const lineup = h("div", { class: "lineup" }, st.lineup.map((b, i) => h("div", { class: "slot" },
@@ -1658,13 +1723,18 @@ function setupView() {
   return h("main", {},
     h("div", { class: "head" }, h("div", {}, h("h1", {}, "Setup"), h("p", { class: "sub" }, "Your level, what you'll log, your staff and their lineup. Changes apply to the game right away."))),
     row("Level", "Sets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.", levelChoices),
-    row("Game situation", "Home or away and the scheduled innings let the engine weigh the score late in close games. Leave home/away unset and it plays for runs only.",
+    row("Game situation", v14On() ? "Home or away lets the calls weigh the score late in close games: set it before the first pitch. High school and travel games are 7 innings."
+      : "Home or away and the scheduled innings let the engine weigh the score late in close games. Leave home/away unset and it plays for runs only.",
       h("div", { class: "fields" },
         h("div", { class: "f" }, "We're", h("div", { class: "hands wide", role: "group", "aria-label": "Home or away" }, [[true, "Home"], [false, "Away"], [null, "Not set"]].map(([v, l]) =>
           h("button", { "aria-pressed": String((st.home === undefined ? null : st.home) === v), on: { click: () => { st.home = v; G().pa = null; changed(true); } } }, l)))),
-        h("label", { class: "f", style: { width: "130px" } }, "Scheduled innings", h("input", { type: "number", inputmode: "numeric", min: 5, max: 12, value: st.innings || "", placeholder: String(defaultInnings()),
+        // V1.4 (H3): high school and travel games are 7 innings with no extras runner (locked)
+        h("label", { class: "f", style: { width: "130px" } }, "Scheduled innings", h("input", { type: "number", inputmode: "numeric", min: 5, max: 12, value: v14On() ? 7 : st.innings || "", placeholder: String(defaultInnings()),
+          disabled: v14On() ? true : null, title: v14On() ? PCV14Game.MSG.innings : null,
           on: { change: (e) => { st.innings = e.target.value === "" ? null : +e.target.value; G().pa = null; changed(); } } })),
-        h("label", { class: "check" }, h("input", { type: "checkbox", checked: st.extrasRunner ? true : null, on: { change: (e) => { st.extrasRunner = e.target.checked; G().pa = null; changed(); } } }), "Extra innings start with a runner on 2nd"),
+        h("label", { class: "check" }, h("input", { type: "checkbox", checked: st.extrasRunner && !v14On() ? true : null, disabled: v14On() ? true : null,
+          on: { change: (e) => { st.extrasRunner = e.target.checked; G().pa = null; changed(); } } }), "Extra innings start with a runner on 2nd"),
+        v14On() ? h("p", { class: "note", style: { flexBasis: "100%", margin: 0 } }, PCV14Game.MSG.innings) : null,
         h("div", { class: "f" }, "Umpire", h("div", { class: "hands wide", role: "group", "aria-label": "Umpire's zone" }, [["tight", "Tight"], ["normal", "Normal"], ["wide", "Wide"]].map(([v, l]) =>
           h("button", { "aria-pressed": String((st.umpSeed || "normal") === v), on: { click: () => { st.umpSeed = v; changed(true); } } }, l)))),
         h("label", { class: "check" }, h("input", { type: "checkbox", checked: st.radar ? true : null, on: { change: (e) => { st.radar = e.target.checked; changed(); } } }), "Log radar readings (optional, per pitch)"))),

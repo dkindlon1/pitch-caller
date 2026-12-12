@@ -268,7 +268,7 @@
   // Moves the staff, any named lineup and the saved games from the prototype's single saved blob into real records.
   async function migrateLegacy(D, S) {
     if (await D.get("meta", "migrated")) return null;
-    const ours = await D.put("teams", { name: "Our team", isOurs: true, level: (S && S.setup && S.setup.level) || "college_d3" });
+    const ours = await D.put("teams", { name: "Our team", isOurs: true, level: (S && S.setup && S.setup.level) || "hs" });   // V1.4 (H3): college is turned off
     const staffIds = [];
     if (S && S.setup && Array.isArray(S.setup.staff)) {
       for (const pd of S.setup.staff) {

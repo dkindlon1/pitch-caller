@@ -713,3 +713,28 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .peak-panel { margin: 8px 16px 0; padding: 12px 16px; border-radius: 18px; display: grid; gap: 8px; max-width: 640px; }
 .peak-panel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 @media (max-width: 560px) { .bar:has(#peak-btn) { flex-wrap: wrap; row-gap: 8px; height: auto; padding: 8px 8px 8px 16px; border-radius: 28px; } .bar:has(#peak-btn) .end { flex: 1 0 100%; justify-content: flex-end; margin-left: 0; } .btn.pill.peak { padding-inline: 10px; } }
+
+/* V1.4 app hookup H3: levels turned off, the game-start checklist, the strike / confidence boxes (1 to 10) */
+.choice.off { opacity: 0.55; border-style: dashed; cursor: not-allowed; }
+.choice.off:hover { border-color: var(--stroke-2); }
+.choice.off:active { transform: none; }
+.v14-block { padding: 18px 20px; }
+.v14-needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.v14-needs li { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border-radius: var(--r-ctl);
+  background: var(--warn-bg); color: var(--alert); box-shadow: inset 0 0 0 1px rgb(var(--alert-rgb) / 0.4); font-size: 16px; }
+.v14-needs li span { flex: 1 1 260px; }
+.g10s { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.g10 { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.g10 input { width: 64px; min-height: 44px; }
+.g10 input.suggested::placeholder { color: var(--muted); font-style: italic; opacity: 1; }
+.g10s .btn.pill { min-height: 44px; }
+.g10-state { font-size: 13px; font-weight: 650; color: var(--land); padding: 0 4px 12px; }
+.g10-all { align-items: center; gap: 12px; }
+.g10-all .pstat { margin: 0; }
+.pstat.ok { background: rgb(var(--land-rgb) / 0.12); color: var(--ink); }
+.ag10 { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; padding-top: 2px; }
+.ag10-t { font-size: 12.5px; color: var(--muted); align-self: center; min-width: 120px; }
+/* H3 (flagged): Misses gets its own row in an arsenal card; before, a card without the Main FB mark put it in the 44px column */
+.arow .a-miss { grid-column: 1 / -1; }
+.arow .a-miss > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.arow .a-miss select { max-width: 280px; }

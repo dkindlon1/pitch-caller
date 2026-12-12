@@ -113,6 +113,7 @@ const GAMES = [
   try {
     // ---------------------------------------------------------------- the coach's iPad: sign in, set up the roster
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "block" });
+    await ctx.addInitScript(() => { window.PC_V13_LEVELS = true; });   // V1.4 app hookup H3: the V1.3 app (college levels), which this test drives
     await ctx.addInitScript(seededRandomInit, 2026);
     const page = await ctx.newPage();
     await page.clock.setSystemTime(at("2026-02-14"));
@@ -211,6 +212,7 @@ const GAMES = [
       });
       await new Promise((r) => proxy.listen(PORT + 2, "127.0.0.1", r));
       const c2 = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "block" });
+      await c2.addInitScript(() => { window.PC_V13_LEVELS = true; });   // V1.4 app hookup H3: the V1.3 app (college levels), which this test drives
       await c2.addInitScript(seededRandomInit, 77);
       const p2 = await c2.newPage();
       // two hours before the game: the clock only ever moves forward on an iPad (a rewound clock stamps new pitches before

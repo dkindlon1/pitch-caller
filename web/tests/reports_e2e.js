@@ -115,7 +115,9 @@ const status = () => JSON.parse(execFileSync("npx", ["-y", "supabase@2.122.1", "
     console.log("4. Email");
     const inbox0 = mail.inbox.length;
     {   // a new game on the coach's iPad (today), one inning, End game, sync
-      const c = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "block" }), p = await c.newPage();
+      const c = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "block" });
+      await c.addInitScript(() => { window.PC_V13_LEVELS = true; });   // V1.4 app hookup H3: the V1.3 app (college levels), which this test drives
+      const p = await c.newPage();
       await p.goto(SITE + "/app/game/"); await p.waitForFunction(() => typeof DB !== "undefined" && DB.ready && DB.warm === true, null, { timeout: 20000 });
       await p.waitForFunction(() => typeof SYNC !== "undefined" && SYNC.cfg && SYNC.cfg.managed, null, { timeout: 10000 });
       await p.locator(".tabs button", { hasText: "Setup" }).click(); await p.waitForTimeout(300);

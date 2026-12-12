@@ -51,6 +51,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
 
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "allow" });
+  await ctx.addInitScript(() => { window.PC_V13_LEVELS = true; });   // V1.4 app hookup H3: the V1.3 app (college levels), which this test drives
   const page = await ctx.newPage();
   const errs = [];
   page.on("pageerror", (e) => errs.push(String(e)));

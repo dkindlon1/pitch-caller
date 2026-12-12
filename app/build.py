@@ -5,7 +5,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src = open("index.src.html").read()
 eng = open("engine.js").read()
 data = json.dumps(json.load(open("engine_data.json")), separators=(",", ":"))
-modules = "\n".join(open(f).read() for f in ("db.js", "learn.js", "learner.js", "import.js", "sync.js", "pitch_rules.js", "watch_sec.js", "watch.js", "peak.js", "worker.js", "v14_data.js"))
+modules = "\n".join(open(f).read() for f in ("db.js", "learn.js", "learner.js", "import.js", "sync.js", "pitch_rules.js", "watch_sec.js", "watch.js", "peak.js", "worker.js", "v14_data.js", "v14_game.js"))
 # V1.4 app hookup (job H2): the frozen V1.4 engine, its adapter and the bundle's exact text (load_bundle checks the hash
 # against the file's own characters, so the text goes in as one string, unchanged)
 bundle_text = open("engine_v14_bundle.json", encoding="utf-8", newline="").read()

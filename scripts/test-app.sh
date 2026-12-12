@@ -52,35 +52,38 @@ done
 echo "web/lib: engine.js and engine_data.json match the app's"
 node --test web/lib/demo.test.ts > /tmp/web_demo.txt 2>&1 || { cat /tmp/web_demo.txt; echo "::error::web demo test failed"; exit 1; }
 echo "web_demo: $(grep -E "^# pass" /tmp/web_demo.txt) (the website demo runs the engine with that data)"
-for t in learn_test db_test import_test import_opp_test peak_test rails_test schema_test stage2_test worlds_test pitch_rules_test kinds_test v11_fixture_test lean_test hitter_tags_test watch_test watch_sec_test engine_v14_adapter_test v14_data_test; do   # engine_v14_adapter_test, v14_data_test: V1.4 app hookup H1 / H2   # watch_sec_test: Build 4, the watch crypto on both sides (test vectors, innings 1-255)   # watch_test: the watch prototype's link against fake watches running the real watch app   # lean_test: v1.2 Step 3, the miss-lean estimate   # v11_fixture_test: v1.1 Step 5, a real v1.0 backup migrates and replays
+for t in learn_test db_test import_test import_opp_test peak_test rails_test schema_test stage2_test worlds_test pitch_rules_test kinds_test v11_fixture_test lean_test hitter_tags_test watch_test watch_sec_test engine_v14_adapter_test v14_data_test v14_game_test; do   # engine_v14_adapter_test, v14_data_test, v14_game_test: V1.4 app hookup H1 / H2 / H3   # watch_sec_test: Build 4, the watch crypto on both sides (test vectors, innings 1-255)   # watch_test: the watch prototype's link against fake watches running the real watch app   # lean_test: v1.2 Step 3, the miss-lean estimate   # v11_fixture_test: v1.1 Step 5, a real v1.0 backup migrates and replays
   [ -f "app/$t.js" ] || continue
   (cd app && ../$run "$t" node "$t.js")
 done
 $run watch_app node watch/bangle/test.js   # watch prototype: the Bangle app against stand-ins for its firmware
 node app/smoke.js
+$run v14_setup_e2e node app/v14_setup_e2e.js   # V1.4 app hookup H3: levels, grade boxes, the game-start checklist, 7 innings (browser)
 echo "smoke: passed"
-(cd app && ../$run rules_e2e node rules_e2e.js)
-(cd app && ../$run relearn_data_e2e node relearn_data_e2e.js)   # Drew Nov 28: a model learned on older engine data is relearned once, served values restart
-(cd app && ../$run engine_down_e2e_1 node engine_down_e2e.js 1)   # audit Nov 27: callV08 throws mid-game: no stale call, own sign, pitches kept, engine back next pitch
-(cd app && ../$run engine_down_e2e_2 node engine_down_e2e.js 2)   # the same with solveTable and gradeCall throwing too
-(cd app && ../$run v10_step1_e2e node v10_step1_e2e.js)   # v1.0 Step 1: shake-off by pitch (D2), re-solve on bases/outs (#2)
-(cd app && ../$run v10_step3_e2e node v10_step3_e2e.js)   # v1.0 Step 3: chase balls, HBP, landing record, old-format games
-(cd app && ../$run v10_step5_e2e node v10_step5_e2e.js)
-(cd app && ../$run v11_step5_e2e node v11_step5_e2e.js)   # v1.1 Step 5: profile names, the stuff hint, the main fastball mark
-(cd app && ../$run v12_step4_e2e node v12_step4_e2e.js)   # v1.2 Step 4: bullpen mode, way-off direction, ph / bs / glove, fixes at cell resolution
-(cd app && ../$run v12_oldapp_test node v12_oldapp_test.js)   # v1.2 Step 4: a v1.1 build (14e0ad2) opens a v1.2 database
-(cd app && ../$run v12_tags_e2e node v12_tags_e2e.js)   # v1.2 Part B: hitter tags on the card, the engine, snapshots and the importer
-(cd app && ../$run v121_shake_e2e node v121_shake_e2e.js)   # v1.2.1: back after one shake, out after the second, toasts, version line
-(cd app && ../$run v123_fixes_e2e node v123_fixes_e2e.js)   # v1.2.3: umpire after one strike, radar box, bullpen faced, bases at the third out, coach call after a shake-off, version line
-(cd app && ../$run d2_e2e node d2_e2e.js)   # v1.3 Part 3: the coach picks College D2, a nine-inning game charts at D2 and saves as a D2 game
-(cd app && ../$run game_mix_e2e node game_mix_e2e.js)    # v1.1: whole games through the app keep a mix (FINDING_v1.0_game_mix_collapse)   # v1.0 Step 5: look from logged spot (#24), one owner of hitter memory (#7), seed centering (#20)
-(cd app && ../$run watch_e2e node watch_e2e.js)   # watch prototype: Accept, clears, shared signs, two watches; nothing changes without Web Bluetooth
-(cd app && ../$run fold_e2e node fold_e2e.js)   # app v2: on an iPad in landscape (1180x820 and Safari's 1180x740) the call, Accept and all result keys fit without scrolling
-(cd app && ../$run watch_optin_e2e node watch_optin_e2e.js)   # app v2: watch mode (Setup switch or ?watch=1) is kept on the device; the Game Day hand-off respects it; the card only when on
-(cd app && ../$run sync_pill_e2e node sync_pill_e2e.js)   # app v2: the offline / syncing pill in the game bar
-(cd app && ../$run readout_sessions_e2e node readout_sessions_e2e.js)   # app v2: the line under the call reads his sessions from the device only, after the first render, offline too
-(cd app && ../$run logging_exact_test node logging_exact_test.js 2)   # Build 1: logging the full mix changes no call (old build vs new, same seeded games, every event field for field)
-(cd app && ../$run opponent_exact_test node opponent_exact_test.js 2)   # Build 2: every new opponent field set = identical calls
-(cd app && ../$run peak_sim node peak_sim.js 200)   # Build 3: findings and drift on simulated seasons (false-alarm targets)
-(cd app && ../$run drift_exact_test node drift_exact_test.js 4)   # Build 3: drift notes change no call (before vs with outcome tracking, every event field for field). v1.3 Part 10: 4 games (was 2): under W = 32 the engine repeats calls less, and seed 3 first shows a drift note in its 4th game (2 or 3 games: 0 notes; seed 29 shows 2 at every length)
-(cd app && ../$run drift_e2e node drift_e2e.js)   # Build 3: the Notes button's badge, plain-words note, undo, reload; no sound, no pop-up
+# V1.4 app hookup H3: the browser tests below drive the V1.3 app (college levels, no strike grades); -r ./v13_test_mode.js
+# opens it as the V1.3 app (window.PC_V13_LEVELS), whose code stays. smoke.js and v14_setup_e2e above test the shipped app.
+(cd app && ../$run rules_e2e node -r ./v13_test_mode.js rules_e2e.js)
+(cd app && ../$run relearn_data_e2e node -r ./v13_test_mode.js relearn_data_e2e.js)   # Drew Nov 28: a model learned on older engine data is relearned once, served values restart
+(cd app && ../$run engine_down_e2e_1 node -r ./v13_test_mode.js engine_down_e2e.js 1)   # audit Nov 27: callV08 throws mid-game: no stale call, own sign, pitches kept, engine back next pitch
+(cd app && ../$run engine_down_e2e_2 node -r ./v13_test_mode.js engine_down_e2e.js 2)   # the same with solveTable and gradeCall throwing too
+(cd app && ../$run v10_step1_e2e node -r ./v13_test_mode.js v10_step1_e2e.js)   # v1.0 Step 1: shake-off by pitch (D2), re-solve on bases/outs (#2)
+(cd app && ../$run v10_step3_e2e node -r ./v13_test_mode.js v10_step3_e2e.js)   # v1.0 Step 3: chase balls, HBP, landing record, old-format games
+(cd app && ../$run v10_step5_e2e node -r ./v13_test_mode.js v10_step5_e2e.js)
+(cd app && ../$run v11_step5_e2e node -r ./v13_test_mode.js v11_step5_e2e.js)   # v1.1 Step 5: profile names, the stuff hint, the main fastball mark
+(cd app && ../$run v12_step4_e2e node -r ./v13_test_mode.js v12_step4_e2e.js)   # v1.2 Step 4: bullpen mode, way-off direction, ph / bs / glove, fixes at cell resolution
+(cd app && ../$run v12_oldapp_test node -r ./v13_test_mode.js v12_oldapp_test.js)   # v1.2 Step 4: a v1.1 build (14e0ad2) opens a v1.2 database
+(cd app && ../$run v12_tags_e2e node -r ./v13_test_mode.js v12_tags_e2e.js)   # v1.2 Part B: hitter tags on the card, the engine, snapshots and the importer
+(cd app && ../$run v121_shake_e2e node -r ./v13_test_mode.js v121_shake_e2e.js)   # v1.2.1: back after one shake, out after the second, toasts, version line
+(cd app && ../$run v123_fixes_e2e node -r ./v13_test_mode.js v123_fixes_e2e.js)   # v1.2.3: umpire after one strike, radar box, bullpen faced, bases at the third out, coach call after a shake-off, version line
+(cd app && ../$run d2_e2e node -r ./v13_test_mode.js d2_e2e.js)   # v1.3 Part 3: the coach picks College D2, a nine-inning game charts at D2 and saves as a D2 game
+(cd app && ../$run game_mix_e2e node -r ./v13_test_mode.js game_mix_e2e.js)    # v1.1: whole games through the app keep a mix (FINDING_v1.0_game_mix_collapse)   # v1.0 Step 5: look from logged spot (#24), one owner of hitter memory (#7), seed centering (#20)
+(cd app && ../$run watch_e2e node -r ./v13_test_mode.js watch_e2e.js)   # watch prototype: Accept, clears, shared signs, two watches; nothing changes without Web Bluetooth
+(cd app && ../$run fold_e2e node -r ./v13_test_mode.js fold_e2e.js)   # app v2: on an iPad in landscape (1180x820 and Safari's 1180x740) the call, Accept and all result keys fit without scrolling
+(cd app && ../$run watch_optin_e2e node -r ./v13_test_mode.js watch_optin_e2e.js)   # app v2: watch mode (Setup switch or ?watch=1) is kept on the device; the Game Day hand-off respects it; the card only when on
+(cd app && ../$run sync_pill_e2e node -r ./v13_test_mode.js sync_pill_e2e.js)   # app v2: the offline / syncing pill in the game bar
+(cd app && ../$run readout_sessions_e2e node -r ./v13_test_mode.js readout_sessions_e2e.js)   # app v2: the line under the call reads his sessions from the device only, after the first render, offline too
+(cd app && ../$run logging_exact_test node -r ./v13_test_mode.js logging_exact_test.js 2)   # Build 1: logging the full mix changes no call (old build vs new, same seeded games, every event field for field)
+(cd app && ../$run opponent_exact_test node -r ./v13_test_mode.js opponent_exact_test.js 2)   # Build 2: every new opponent field set = identical calls
+(cd app && ../$run peak_sim node -r ./v13_test_mode.js peak_sim.js 200)   # Build 3: findings and drift on simulated seasons (false-alarm targets)
+(cd app && ../$run drift_exact_test node -r ./v13_test_mode.js drift_exact_test.js 4)   # Build 3: drift notes change no call (before vs with outcome tracking, every event field for field). v1.3 Part 10: 4 games (was 2): under W = 32 the engine repeats calls less, and seed 3 first shows a drift note in its 4th game (2 or 3 games: 0 notes; seed 29 shows 2 at every length)
+(cd app && ../$run drift_e2e node -r ./v13_test_mode.js drift_e2e.js)   # Build 3: the Notes button's badge, plain-words note, undo, reload; no sound, no pop-up

@@ -76,7 +76,9 @@ const connect = async () => { const c = new Client({ connectionString: BASE.repl
   const browser = await chromium.launch();
   const errs = [];
   const open = async () => {
-    const page = await (await browser.newContext({ viewport: { width: 1180, height: 900 } })).newPage();
+    const v13ctx = await browser.newContext({ viewport: { width: 1180, height: 900 } });
+    await v13ctx.addInitScript(() => { window.PC_V13_LEVELS = true; });   // V1.4 app hookup H3: the V1.3 app (college levels), which this test drives
+    const page = await v13ctx.newPage();
     page.on("pageerror", (e) => errs.push(String(e) + " @ " + (e.stack || "").split("\n").slice(1, 4).join(" "))); page.on("console", (m) => { if (m.type() === "error" && !/403|Failed to load resource/.test(m.text())) errs.push(m.text()); });
     await page.goto(url + "/"); await page.waitForFunction(() => typeof DB !== "undefined" && DB.ready, null, { timeout: 8000 });
     return page;

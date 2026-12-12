@@ -618,6 +618,8 @@ function arsenalEditor(p) {
           on: { change: () => { for (const x of p.pitches) delete x.main; d.main = true; savePitcher(p); } } }), "a-n") : null,
         lab("Misses", h("div", {}, missFields(d, () => savePitcher(p)), leanNote(p.id, d.name)), "a-miss"),   // v1.2
         h("button", { class: "x", "aria-label": `Remove ${d.name}`, on: { click: () => { if (p.pitches.length > 1) { if (!confirmTwice("rmp:" + p.id + ":" + d.id)) { toast(`Tap × again to remove ${d.name}`); return; } p.pitches.splice(i, 1); savePitcher(p); } } } }, "×")),
+      // V1.4 (H3): strike and confidence, 1 to 10, on their own row
+      v14On() ? h("div", { class: "ag10" }, h("span", { class: "ag10-t" }, "Strike and confidence, 1 to 10"), v14GradeBoxes(d, `a${i}`, () => savePitcher(p))) : null,
       h("div", { class: "ameas" },
         lab("Velo", num(d, "velo", 0.5, 40, 105, "mph", "Velocity, mph", "100%")), lab("V break", num(d, "ivb", 0.5, -30, 30, "in", "Induced vertical break, inches", "100%")),
         lab("H break", num(d, "hb", 0.5, -30, 30, "in", "Horizontal break toward his arm side, inches", "100%")), lab("Spin", num(d, "spin", 10, 500, 3500, "rpm", "Spin rate", "100%"))));
@@ -625,6 +627,7 @@ function arsenalEditor(p) {
   return h("section", { class: "panel glass", "aria-label": "Arsenal" },
     h("div", { class: "panel-head" }, h("h2", {}, "Arsenal"), h("span", { class: "meta" }, "Stuff and command 1 to 5; break from TrackMan or Rapsodo")),
     signNote(p),
+    v14On() ? v14ConfirmAllRow(p, () => savePitcher(p)) : null,   // V1.4 (H3)
     h("div", { class: "acards" }, cards),
     h("div", { class: "row-acts" },
       h("select", { "aria-label": "Add a pitch", style: { width: "auto" }, on: { change: (e) => {
@@ -1163,6 +1166,10 @@ async function prepGame() {
     add(staff.length, `${staff.length} pitcher${staff.length === 1 ? "" : "s"} on today's staff${notYet.length ? `; not eligible: ${notYet.map((p) => p.name).join(", ")}` : ""}`, true);
     const opp = S.setup.opponentId && DB.teams.get(S.setup.opponentId);
     add(opp, opp ? `Opponent: ${opp.name}, ${teamHitters(opp.id).length} hitters` : "No opponent picked: every hitter starts as average");
+    {   // V1.4 (job H3): the game can't start until the setup is complete
+      const blk = v14Blockers();
+      add(!blk.length, blk.length ? blk.map((b) => b.text).join(" ") : "Level, home or away, and every strike grade on today's staff are set", true);
+    }
     {   // V1.4 (job H2): the history summaries travel with the game
       const hs = await refreshV14History().catch((e) => { console.warn("V1.4 history", e); return null; });
       add(hs, hs ? `Pitch history for the V1.4 calls: ${hs.pitchers} pitcher${hs.pitchers === 1 ? "" : "s"}, ${hs.hitters} hitter${hs.hitters === 1 ? "" : "s"}${hs.failed && hs.failed.length ? ` (${hs.failed.length} couldn't be read and go without one)` : ""}` : "Pitch history for the V1.4 calls isn't ready: the calls go on without it");
@@ -1276,7 +1283,8 @@ async function syncOnce(quiet) {
     SYNC.pending = await SYNC.sync.pending();
     if (V14.loaded) { V14.cache.clear(); V14.loaded = false; await loadV14Cache().catch(() => {}); }   // a purge or another account's sign-in may have removed summaries
     if (r.error) SYNC.error = `Some changes couldn't go up: ${r.error}. Everything stays on this iPad and is tried again next time.`;
-    if (r.pull.merged || (r.push.skipped && r.push.skipped > 0)) { await reloadFromDb(); if (await checkDuplicates().then((x) => x.length).catch(() => 0)) await SYNC.sync.push().catch(() => {}); }
+    if (r.pull.merged || r.pull.purged || (r.push.skipped && r.push.skipped > 0)) { await reloadFromDb();   // H3: a purge alone reloads too (H2 review 6)
+      if (await checkDuplicates().then((x) => x.length).catch(() => 0)) await SYNC.sync.push().catch(() => {}); }
     if (!quiet) toast(r.locked ? LOCKED : `Synced: ${r.push.applied} up, ${r.pull.merged} down${r.push.rejected.length ? `, ${r.push.rejected.length} kept on this iPad` : ""}`);
     if (r.push && r.push.applied > 0 && !r.locked) reportsReady();
     return r;
@@ -1644,11 +1652,15 @@ async function startPlanned(rec) {
   // college_d2 plan, and stayed blank after reloads because the level was saved); refuse it with a message instead
   if (rec.level && !(typeof FATIGUE === "object" && rec.level in FATIGUE))
     throw new Error(`This plan is for a level this app version doesn't have (${rec.level}). Open the app on Wi-Fi to update it, then try again.`);
+  // V1.4 (H3): college and pro are turned off for now
+  if (rec.level && !V13_TEST && typeof PCV14Game !== "undefined" && !PCV14Game.isOn(rec.level))
+    throw new Error(`This game is planned at the ${LEVELS[rec.level] || rec.level} level. ${PCV14Game.MSG.level}`);
   if (rec.level) st.level = rec.level;
   st.inputs = [1, 2, 3, 4].includes(+rec.inputs) ? +rec.inputs : st.inputs;
   st.logLoc = !!rec.logLoc; st.radar = !!rec.radar;
   st.home = s.home === true || s.home === false ? s.home : null;
   st.innings = s.innings || null; st.extrasRunner = !!s.extrasRunner; st.umpSeed = s.umpSeed || "normal";
+  if (!V13_TEST && typeof PCV14Game !== "undefined") PCV14Game.normalizeSetup(st);   // V1.4 (H3): 7 innings, no extras runner
   st.opponentId = rec.opponentId && DB.teams.has(rec.opponentId) ? rec.opponentId : null;
   st.catcherId = rec.catcherId && DB.catchers.has(rec.catcherId) ? rec.catcherId : null;
   st.staffIds = staffIds;   // the starter is first: he's the one on the mound
