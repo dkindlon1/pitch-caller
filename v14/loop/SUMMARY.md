@@ -1,5 +1,25 @@
 # V1.4 loop summary
 
+# V1.4 app hookup, round 2 (started 2026-12-12, on Drew's go)
+
+Branch feat/v14-app from 9f335312. Plan: docs/PLAN_v14_app_hookup_round2_2026-12-12.md. Jobs R1a, DEV, HP, H5, H6, H7, then
+the report to Drew and stop.
+
+## Drew's app answers, round 1
+
+Drew's answers, Dec 12, 2026:
+1. Prefill stays: strike grade = 2 × Command, confidence = 2 × Stuff; a blank box suggests 6; the coach confirms.
+2. Yes: put the database change on the dev Supabase project (pitch-caller). Never pitchiq-prod.
+3. Yes: the portal's pitch/grade forms get the Strike 1–10 and Confidence 1–10 boxes, as their own job.
+4. Yes: home or away is required for HS/travel games.
+5. Undo brings back everything as it was before that pitch, including the coach's spot and any taps.
+Change to a loop choice: "Go back to the engine's call" reuses the same seed and shows the same call, unless the game state changed since. It doesn't draw a new call.
+All other "Decided by the loop" items from round 1 are accepted.
+
+## Decided by the loop (app hookup round 2) - flagged
+
+Flagged: each of these was the loop's choice where Drew's answers and the plan didn't say. Drew can change any of them.
+
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 
 Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,
