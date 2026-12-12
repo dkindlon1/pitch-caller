@@ -247,3 +247,10 @@
 7. Kinds in history: an event with a cross-up (thrownId) counts the arsenal's current kind; others keep the kind logged at the time.
 8. The portal's HitterEditor note says the V1.4 calls read Eye; the call wiring lands in H3/H4.
 9. (review 4) An unfinished game left in S.game is left out of the summaries at "Get ready for offline" until it is ended; a cross-up logged with `thrown` but no `thrownId` counts the called pitch's kind; events whose game record is missing are counted (as the learner counts them); reverting a strike_grade with pc_revert_grade leaves strike_confirmed as it was.
+
+## App hookup H2, reviews 5 and 6 on 15a05541 (both CLEAN); minors
+1. pc_events_v14_cols is revoked from public and anon but not authenticated (a trigger function can't be called directly).
+2. cleanGrade rounds before the range check (0.6 -> 1, true -> 1, [5] -> 5); eventFields doesn't check inning; a non-array shaken_off throws a generic TypeError.
+3. v14_app_test's "coaches see the new rows" checks >= 2 as the viewer, weaker than its label.
+4. For H4 (calls read the summaries): a purge alone doesn't reload the roster (syncOnce reloads only on merged / skipped), so a purged pitcher can stay on today's staff and get a summary rebuilt until the next sync; a refresh running during handOver / purge can write a just-deleted summary back; summaryOf checks the bundle hash but not that the earlier pitches are unchanged (a pull or a restore uses the last built summary until prep or after-game); joining a locked team leaves V14.cache until restart; dropped pitchers keep their v14p: docs.
+5. learnAfterGame loads the bundle the first time before the background sync is scheduled (about 40 ms in Node).
