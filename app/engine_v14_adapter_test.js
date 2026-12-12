@@ -160,7 +160,7 @@ test('8 the rebuilt draw pool is the engine\'s: the same u picks the same call, 
     }
   }
   assert(n > 2000 && mixed > 300, `enough states: ${n} calls, ${mixed} mixed`);
-  for (const g of ['all', 'best_strike', 'starts']) assert(groups[g] > 0, 'draw group covered: ' + g + ' ' + JSON.stringify(groups));
+  for (const g of ['all', 'best_strike', 'starts', 'finishes', 'missed']) assert(groups[g] > 0, 'draw group covered: ' + g + ' ' + JSON.stringify(groups));
   return `${n} calls, ${mixed} mixed, groups ${JSON.stringify(groups)}`;
 });
 
@@ -250,7 +250,7 @@ test('13 level guard: HS and travel only; college and pro levels go to manual en
 test('14 unsupported game length: a 9-inning game goes to manual entry; 7 or unset is fine', () => {
   expectErr(adapter().call(app({ innings: 9 }), noCoach), 'innings', /7-inning/);
   expectErr(adapter().call(app({ innings: 5 }), noCoach), 'innings');
-  assert(adapter().call(app({ innings: 7 }), noCoach).ok && adapter().call(app({ innings: null }), noCoach).ok, '7 / unset');
+  assert(adapter().call(app({ innings: 7 }), noCoach).ok && adapter().call(app({ innings: null }), noCoach).ok && adapter().call(app({ innings: '' }), noCoach).ok, '7 / unset / blank');
 });
 
 test('15 the game is over: home team ahead after the top of the 7th (we are home) or in the bottom (we are away)', () => {
@@ -265,8 +265,8 @@ test('16 impossible states: count, outs, inning, bases, home unset, hand', () =>
   expectErr(adapter().call(app({ inning: 0 }), noCoach), 'impossible');
   expectErr(adapter().call(app({ we_are_home: null }), noCoach), 'impossible');
   expectErr(adapter().call(app({ us: 1.5 }), noCoach), 'impossible');
-  const a = app(); a.hitter.hand = 'X'; expectErr(adapter().call(a, noCoach), 'impossible');
-  const b = app(); b.pitcher.hand = 'S'; expectErr(adapter().call(b, noCoach), 'impossible');
+  const a = app(); a.hitter.hand = 'X'; expectErr(adapter().call(a, noCoach), 'players', /batting side/);
+  const b = app(); b.pitcher.hand = 'S'; expectErr(adapter().call(b, noCoach), 'players');
 });
 
 test('17 strike grades: an active pitch without a confirmed strike grade goes to manual entry', () => {
@@ -317,7 +317,9 @@ test('21 every engine error message maps to a code', () => {
     ['engine_v14: bundle refused: only 7-inning games with plain extra innings are supported', 'innings'],
     ['engine_v14: chase spots at 2-0, 3-0 and 3-1 need pitch-around', 'chase_spot'],
     ['engine_v14: pitcher history summary was made with another bundle (hash x); recompute it with summarize_history', 'history'],
-    ['engine_v14: arsenal is empty', 'no_pitches'], ['engine_v14: unknown kind KN for x', 'engine']];
+    ['engine_v14: arsenal is empty', 'no_pitches'], ['engine_v14: unknown kind KN for x (FB, SI, FC, SL, CB or CH)', 'roster'],
+    ['engine_v14: two arsenal pitches share the name Heater', 'roster'], ['engine_v14: every arsenal pitch needs a name', 'roster'],
+    ['engine_v14: hitter hand must be L, R or S', 'players'], ['engine_v14: game_log 3: unknown kind KN', 'engine'], ['engine_v14: something new', 'engine']];
   for (const [t, c] of m) assert(A.classify(new Error(t)) === c, `${t} -> ${A.classify(new Error(t))}`);
   for (const code of Object.keys(A.MSG)) assert(A.MSG[code].title && A.MSG[code].message, 'message for ' + code);
 });
@@ -377,7 +379,10 @@ test('26 a pitch shaken off (or marked off today) and since taken out of the ars
   a.game_log.push(ad.logEntry(a, { source: 'engine', pitch: a.pitcher.pitches[0].name, kind: 'FB', result: 'ball', aim: { intent: 'strike', spot: null }, shaken_off: [cb.name], seed: 3 }));
   a.shaken_off_now = [cb.name];
   cb.active = false;
-  let threw = false; try { E.call_v14(Object.assign(A.buildSituation(app()), { game_log: a.game_log, shaken_off_now: [cb.name] }), B, 1, noCoach); } catch (e) { threw = true; }
+  const raw = A.buildSituation(app()); raw.pitcher.arsenal = raw.pitcher.arsenal.filter((x) => x.name !== cb.name);
+  raw.game_log = JSON.parse(JSON.stringify(a.game_log)); raw.shaken_off_now = [cb.name];
+  let threw = false; try { E.call_v14(raw, B, 1, noCoach); } catch (e) { threw = true; }
+  assert(threw, 'control: the engine alone refuses a stale shake-off');
   const r = ad.call(a, { pitch_around: false, off_today: [cb.name], spot: null });
   assert(r.ok, 'call made: ' + JSON.stringify(r.error));
   assert(r.situation.game_log[0].shaken_off.length === 0 && r.situation.shaken_off_now.length === 0 && r.coach.off_today.length === 0, 'stale names dropped');
@@ -385,7 +390,7 @@ test('26 a pitch shaken off (or marked off today) and since taken out of the ars
   const b = app(); b.game_log.push(Object.assign(ad.logEntry(b, { source: 'manual', pitch: 'Slurve', kind: 'SL', result: 'ball', shaken_off: ['Splitter'] }), { pitcher_id: 'p-other' }));
   const r2 = ad.call(b, noCoach);
   assert(r2.ok && r2.situation.game_log[0].shaken_off[0] === 'Splitter', 'other pitcher kept');
-  return threw ? 'the engine alone refuses that state; the adapter calls' : 'engine accepted';
+  return 'the engine alone refuses that state; the adapter calls';
 });
 
 test('27 ids are never blank: a hitter with no database id is "slot-<slot>", a pitcher "pitcher-<name>"; numbers become text', () => {
@@ -410,6 +415,9 @@ test('28 logEntry refuses what would break later calls: bad aim, missing seed on
     { source: 'engine', pitch: 'Fastball', kind: 'FB', result: 'ball', seed: -1 },
     { source: 'manual', pitch: '', kind: 'FB', result: 'ball' }];
   for (const x of bad) { let t = false; try { ad.logEntry(a, x); } catch (e) { t = true; } assert(t, 'refused: ' + JSON.stringify(x)); }
+  let t3 = false; try { ad.logEntry(a, { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball', shaken_off: 'Fastball' }); } catch (e) { t3 = true; }
+  let t4 = false; try { ad.logEntry(Object.assign({}, a, { inning: '2' }), { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball' }); } catch (e) { t4 = true; }
+  assert(t3 && t4, 'shaken_off a list, inning a whole number');
   let t2 = false; try { ad.logEntry({}, { source: 'manual', pitch: 'Fastball', kind: 'FB', result: 'ball' }); } catch (e) { t2 = /pitcher and hitter/.test(e.message); }
   assert(t2, 'no pitcher: a clear error');
 });
@@ -428,6 +436,22 @@ test('29 display: the "Mostly" line falls back to the engine\'s own line if its 
   assert(d2.info.line === 'Mostly Fastball.' && d2.info.mostly === 'Fastball', d2.info.line);
   fake.draw.close[1].weight = 0.2;   // 1 / 1.2 = 83%: not mostly
   assert(A.display(fake, B).info.mostly === null, 'under 90%: mixing kept');
+});
+
+test('30 a "$" in a pitch name never garbles the Mostly line; a group sentence after it is dropped with the mixing sentence', () => {
+  const r = adapter().call(app({ balls: 0, strikes: 2 }), noCoach).result;
+  const fake = JSON.parse(JSON.stringify(r));
+  fake.why.mixed = true; fake.draw.among = 'all';
+  fake.draw.close = [{ pitch: "Fast$&", intent: 'strike', value: 0, weight: 1, finishes: [], starts: [], missed: false },
+    { pitch: "Curve$'", intent: 'chase_down', value: 0, weight: 0.05, finishes: [], starts: [], missed: false }];
+  fake.why.line = "Fast$& or Curve$' (chase down): too close to call, mixing so he can't sit on one. Mixing only among the close calls that start a setup.";
+  const d = A.display(fake, B);
+  assert(d.info.line === 'Mostly Fast$&.', d.info.line);
+  const roster = app(); roster.pitcher.pitches[1].name = roster.pitcher.pitches[0].name;
+  expectErr(adapter().call(roster, noCoach), 'roster', /no two can share a name/);
+  const k = app(); k.pitcher.pitches[2].kind = 'KN'; expectErr(adapter().call(k, noCoach), 'roster');
+  assert(adapter().call(app(), { pitch_around: 'yes', off_today: 'Fastball', spot: null }).coach.pitch_around === false, 'pitch_around only when true; off_today a list');
+  const nl = app(); nl.game_log = [null]; assert(adapter().call(nl, noCoach).ok, 'a blank log entry is skipped');
 });
 
 test('25 create() refuses a missing engine or a bundle not loaded', () => {

@@ -44,6 +44,9 @@ var INTENT_WORDS = { strike: 'Strike', chase_up: 'Chase, above the zone', chase_
 // the engine's own label words for a close call (engine_v14.js reason_line), to find its "too close to call" sentence
 var ENGINE_INTENT_WORDS = { strike: '', chase_up: ' (chase up)', chase_down: ' (chase down)', chase_away: ' (chase away)' };
 var MIX_TAIL = ": too close to call, mixing so he can't sit on one.";
+var MIX_GROUP = ['Mixing only among the close calls that finish a setup.', 'Mixing only among the close calls that start a setup.',
+  'Mixing only among the close calls that go back to the pitch he missed.',
+  'Mixing among the close calls that start a setup and the ones better than at least one of them.'];
 
 var MSG = {
   level: { title: 'V1.4 calls are for high school and travel ball', message: 'This game is set to another level. College calls stay off until a college V1.4 exists. Enter each pitch manually.' },
@@ -51,9 +54,11 @@ var MSG = {
   chase_spot: { title: 'Chase spot not allowed', message: "Chase spots aren't allowed here: pick a zone spot or enter the pitch manually." },
   game_over: { title: 'The game is over', message: 'The score says this game has ended. Fix the score, or enter the pitch manually.' },
   impossible: { title: "This game state isn't possible", message: 'Check the count, outs, bases, inning and score. Until it is fixed, enter the pitch manually.' },
+  players: { title: 'A batting side or throwing hand is missing', message: "Check the hitter's batting side (L, R or S) and the pitcher's throwing hand. Until then, enter the pitch manually." },
+  roster: { title: "This pitcher's pitches need fixing", message: 'On the roster, every active pitch needs a name and a pitch type, and no two can share a name. Until then, enter the pitch manually.' },
   grades: { title: 'Strike grades missing', message: 'Every active pitch needs a confirmed strike grade before V1.4 can call it. Enter the pitch manually.' },
   no_pitches: { title: 'No active pitches', message: 'This pitcher has no active pitch. Add one on the roster, or enter the pitch manually.' },
-  history: { title: 'Pitch history is out of date', message: 'The history summary was made for another engine bundle. Calls go on without it after a refresh; for now, enter the pitch manually.' },
+  history: { title: 'Pitch history is out of date', message: 'The history summary was made for another engine bundle. Get ready for offline again to rebuild it; for now, enter the pitch manually.' },
   engine: { title: "The engine couldn't make this call", message: 'Enter the pitch manually. The next pitch tries the engine again.' },
 };
 
@@ -69,7 +74,9 @@ function err(code, detail, seed) {
 function classify(e) {
   var t = String((e && e.message) || e || '');
   if (/already over/.test(t)) return 'game_over';
-  if (/impossible|we_are_home|hitter hand|pitcher hand/.test(t)) return 'impossible';
+  if (/hitter hand|pitcher hand/.test(t)) return 'players';
+  if (/unknown kind .* for |share the name|needs a name/.test(t)) return 'roster';
+  if (/impossible|we_are_home/.test(t)) return 'impossible';
   if (/only 7-inning/.test(t)) return 'innings';
   if (/chase spots at 2-0/.test(t)) return 'chase_spot';
   if (/history summary was made with another bundle/.test(t)) return 'history';
@@ -109,7 +116,7 @@ function activePitches(p) { return ((p && p.pitches) || []).filter(function (d) 
 // ------------------------------------------------------------------------------------------------ inputs
 function buildSituation(app) {
   if (!app || !LEVELS[app.level]) throw new AdapterError('level', app && app.level);
-  if (app.innings !== undefined && app.innings !== null && Number(app.innings) !== 7) throw new AdapterError('innings', app.innings);
+  if (app.innings !== undefined && app.innings !== null && app.innings !== '' && Number(app.innings) !== 7) throw new AdapterError('innings', app.innings);
   var pd = app.pitcher || {};
   var act = activePitches(pd);
   if (!act.length) throw new AdapterError('no_pitches');
@@ -139,7 +146,7 @@ function buildSituation(app) {
       taps: { late_fastball: !!taps.late_fastball, out_front_offspeed: !!taps.out_front_offspeed, crowds_plate: !!taps.crowds_plate } },
     on_deck: app.on_deck ? { lineup_slot: lineupSlot(app.on_deck.slot), opp_grades: oppGrades(app.on_deck.grades) } : null,
     pitcher: { id: pid, hand: pd.hand, arsenal: arsenal, history: hist.pitcher || null },
-    game_log: (app.game_log || []).map(function (e) {
+    game_log: (app.game_log || []).filter(function (e) { return e && typeof e === 'object'; }).map(function (e) {
       return { pitcher_id: e.pitcher_id, hitter_id: e.hitter_id, pitch: e.pitch, kind: e.kind, result: e.result,
         // a pitch shaken off earlier and since taken out of the arsenal would make the engine refuse every call
         source: e.source, shaken_off: String(e.pitcher_id) === pid ? known(e.shaken_off) : (e.shaken_off || []).slice(), aim: e.aim ? { intent: e.aim.intent, spot: e.aim.spot === undefined ? null : e.aim.spot } : null,
@@ -159,17 +166,17 @@ function chaseSpotBlocked(app, controls) {
   var c = controls || {};
   if (!c.spot || !CHASE[c.spot]) return false;
   if (!CHASE_BLOCK_COUNTS[countKey(app)]) return false;
-  var paOn = !!c.pitch_around && !(app.bases && app.bases[0]);
+  var paOn = c.pitch_around === true && !(app.bases && app.bases[0]);
   return !paOn;
 }
 function buildCoach(controls, situation) {
   var c = controls || {};
-  var off = (c.off_today || []).slice();
+  var off = Array.isArray(c.off_today) ? c.off_today.slice() : [];
   if (situation) {                                                             // a pitch taken out of the arsenal since
     var names = {}; situation.pitcher.arsenal.forEach(function (x) { names[x.name] = true; });
     off = off.filter(function (nm) { return names[nm]; });
   }
-  return { pitch_around: !!c.pitch_around, off_today: off, spot: c.spot || null };
+  return { pitch_around: c.pitch_around === true, off_today: off, spot: c.spot || null };
 }
 
 // A whole number 0 .. 2^32 - 1 from a crypto source (logged with the pitch).
@@ -245,7 +252,10 @@ function display(result, bundle) {
     if (line.indexOf(sentence) >= 0) {                                         // never blocks a call: else the engine's line
       var multi = pool.filter(function (c) { return c.pitch === top.pitch; }).length > 1;
       mostly = callLabel(top.pitch, top.intent, multi);
-      line = line.replace(sentence, 'Mostly ' + mostly + '.');
+      var mline = 'Mostly ' + mostly + '.';
+      line = line.split(sentence).join(mline);                                 // never String.replace: a "$" in a name
+      // the group sentence after it would say "mixing" again: dropped with it (decided by the loop, flagged)
+      MIX_GROUP.forEach(function (g) { line = line.split(' ' + g).join(''); });
     }
   }
   var ru = result.runner_up;
@@ -303,6 +313,8 @@ function create(opts) {
     if (!RESULTS[p.result]) throw new Error('logEntry: unknown result ' + p.result);
     if (typeof p.pitch !== 'string' || p.pitch === '') throw new Error('logEntry: pitch name missing');
     if (!app || !app.pitcher || !app.hitter) throw new Error('logEntry: pitcher and hitter needed');
+    if (p.shaken_off !== undefined && p.shaken_off !== null && !Array.isArray(p.shaken_off)) throw new Error('logEntry: shaken_off must be a list');
+    if (!(Number.isInteger(app.inning) && app.inning >= 1)) throw new Error('logEntry: inning must be a whole number >= 1');
     if (p.source === 'engine' && !(Number.isInteger(p.seed) && p.seed >= 0 && p.seed <= 4294967295)) throw new Error('logEntry: an engine pitch needs its seed');
     var aim = null;
     if (p.aim && p.aim.intent) {
