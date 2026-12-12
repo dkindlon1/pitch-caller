@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, playerBoxes, shown14, suggest14, v14Level } from "./grades14.ts";
+import { box14, cleanGrade10, coachBoxes, confirmed14, formBoxes, playerBoxes, rowOf, shown14, suggest14, v14Level } from "./grades14.ts";
 import { newPitch, type Pitch } from "./docs.ts";
 
 const require = createRequire(import.meta.url);
@@ -131,4 +131,13 @@ test("a form opened before someone else saved that pitch keeps the newer numbers
 test("no boxes for a pitch (another level, or a pitch added after the page opened): the pitch is left as it is", () => {
   const d = { ...newPitch("Changeup"), id: "pC", strike_grade: 6 as const, strike_confirmed: true };
   assert.deepEqual(formBoxes(form({}), d, d, "coach"), { pitch: d, stale: false });
+});
+
+test("every row is matched to its pitch by id: a removed or added pitch never takes another row (review 3)", () => {
+  const f = form({ pid_0: "pA", name_0: "Heater", pid_1: "pB", name_1: "Sweeper" });
+  const at = rowOf(f);
+  assert.equal(at("pB", 0), 1, "the iPad removed pA: pB, now first, still reads row 1");
+  assert.equal(at("pA", 0), 0);
+  assert.equal(at("pNew", 2), undefined, "a pitch added since the page opened has no row: saved as it is");
+  assert.equal(rowOf(form({ name_0: "x" }))("pZ", 3), 3, "a page from before this build (no ids) keeps matching by row");
 });

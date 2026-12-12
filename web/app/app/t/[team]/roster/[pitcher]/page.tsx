@@ -58,7 +58,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
             <thead><tr><th>Sign</th><th>Pitch</th><th>Type</th><th title="Compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper">Stuff</th><th>Command</th>{v14 ? <><th>Strike</th><th>Confidence</th><th>Confirmed</th></> : null}<th>Velo</th><th>In use</th></tr></thead>
             <tbody>{(p.pitches || []).map((d, i) => { const sg = suggest14(d), k = box14(d.id), s10 = cleanGrade10(d.strike_grade), c10 = cleanGrade10(d.confidence_grade); return (
               <tr key={d.id}>
-                <td><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
+                <td><input type="hidden" name={`pid_${i}`} value={d.id} /><span className={`chip k-${v11Pitch(d).kind}`}>{signOf(v11Pitch(d))}</span></td>
                 <td><input name={`name_${i}`} defaultValue={d.name} aria-label={`Pitch ${i + 1} name`} disabled={!grades} maxLength={40} /></td>
                 <td><select name={`type_${i}`} defaultValue={d.type} aria-label={`Pitch ${i + 1} type`} disabled={!grades}>
                   {Object.keys(PITCH_TYPES).map((tp) => <option key={tp} value={tp}>{tp === KINDS[PITCH_TYPES[tp].kind] ? tp : `${tp} (${KINDS[PITCH_TYPES[tp].kind].toLowerCase()})`}</option>)}</select></td>

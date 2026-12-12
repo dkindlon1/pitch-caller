@@ -379,3 +379,9 @@
 5. (Both) Retyping the same number doesn't confirm (the iPad's typing does); unticking while typing a new number still confirms (in SUMMARY, not on the page note).
 6. (Review 1) The portal shows the boxes by the program's level; the iPad asks by the game's level. A college program's iPad HS game still confirms on the iPad.
 7. (Review 1) The grey suggestion is from the stored Command; a Command changed in the same save gives the new suggestion.
+
+## App hookup round 2b, HP review 3 on 7f1084d3 (NOT CLEAN: fixed)
+
+1. (Important; fixed) The other row boxes (name, type, stuff, command, velo, in use) were still matched by row; now by pitch id, and a pitch with no row is saved as it is. Unit test and e2e step added.
+2. (Fixed) 7f1084d3 turned seven files' line endings to CRLF; back to LF.
+3. The "newer numbers were kept" note doesn't say which pitch, and the page marks no row. Wording.

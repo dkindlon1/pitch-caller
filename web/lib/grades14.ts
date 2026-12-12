@@ -48,6 +48,16 @@ export function coachBoxes(d: Grades, raw: { strike: string; confidence: string;
   return { strike_grade: s, confidence_grade: c, strike_confirmed: s !== "" && (raw.ok || own) };
 }
 
+// Each arsenal row carries its pitch's id (pid_<row>). A save matches every row to its pitch by that id, so a pitch the
+// iPad removed or added while the page was open never takes another row's name, type, grades or In use; a pitch with
+// no row on the form is saved as it is. A form without ids (a page opened before this build) keeps matching by row.
+export function rowOf(f: { has(k: string): boolean; get(k: string): unknown }): ((id: string, row: number) => number | undefined) {
+  if (!f.has("pid_0")) return (_id, row) => row;
+  const at = new Map<string, number>();
+  for (let j = 0; f.has(`pid_${j}`); j++) { const id = f.get(`pid_${j}`); if (typeof id === "string" && !at.has(id)) at.set(id, j); }
+  return (id) => at.get(id);
+}
+
 // The form's boxes are keyed by the pitch's id, not its row (a pitch removed or added on the iPad while the page was open
 // would otherwise move numbers and a Confirmed tick onto another pitch), and each row carries what the page showed. If
 // the stored pitch no longer matches that (someone saved it elsewhere since), this form's boxes for it are not used: the

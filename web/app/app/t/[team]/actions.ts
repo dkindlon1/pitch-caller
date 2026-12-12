@@ -7,7 +7,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { ensureOurTeam, hittersOf, pitchersOf, push, teamFor, teamsOf, TOGGLES, PRESET_PERMS, OWNER_ONLY } from "@/lib/team";
 import { PITCH_TYPES, newHitter, newPitch, newPitcher, parseHitters, parseRoster, type Pitch } from "@/lib/docs";
 import PCRules from "@/lib/pitch_rules";
-import { formBoxes, v14Level } from "@/lib/grades14";
+import { formBoxes, rowOf, v14Level } from "@/lib/grades14";
 import { runReports } from "@/lib/report_jobs";
 
 // Every action checks the user again and writes through the server's own rules (pc_push and the pc_ functions), then
@@ -63,7 +63,10 @@ export async function savePitcher(f: FormData) {
   // velocity, mph: blank keeps it unset (the engine uses a typical speed); out-of-range or junk keeps what was there
   const velo = (v: string, was: number | ""): number | "" => (v === "" ? "" : Number.isFinite(+v) && +v >= 40 && +v <= 105 ? Math.round(+v * 2) / 2 : was);
   let stale14 = false;
-  next.pitches = (p!.pitches || []).map((d0: Pitch, i: number) => {
+  const row = rowOf(f);
+  next.pitches = (p!.pitches || []).map((d0: Pitch, r: number) => {
+    const i = row(d0.id, r);
+    if (i === undefined) return d0;   // a pitch with no row on this form (added elsewhere since): saved as it is
     // v1.1: the type sets kind and shape only when it changes (a shape accepted from his uploads stays); otherwise the
     // pitch is read in v1.1 terms, as the app does (lib/engine_server.ts v11Pitch)
     const d = v11Pitch(d0), type = str(f, `type_${i}`) in PITCH_TYPES ? str(f, `type_${i}`) : d.type;

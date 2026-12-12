@@ -180,6 +180,16 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await goto(viewer, `/app/t/${team}/roster/${P1}`);
     check(await viewer.getByLabel(/^Pitch 1 strike, 1 to 10/).isDisabled() && await viewer.getByLabel("Pitch 1 strike grade confirmed").isDisabled()
       && await viewer.getByRole("button", { name: "Save" }).count() === 0, "a viewer sees the boxes but can't change them (as the 1-5 grades)");
+    // the iPad removes the Fastball while the coach's page is open; he renames the Changeup and saves
+    await goto(coach, `/app/t/${team}/roster/${P1}`);
+    const cur = await doc(team, P1);
+    await rpc("coach", "pc_push", { p: team, tbl: "pitchers", rows: [{ ...cur, pitches: cur.pitches.slice(1), updatedAt: Date.now() }] });
+    await coach.getByLabel("Pitch 3 name").fill("Circle change");
+    await submit(coach, "Pitcher", "Save", (u) => /ok=saved/.test(u.search));
+    d = await doc(team, P1);
+    check(d.pitches.length === 2 && d.pitches[0].name === "Slider" && d.pitches[0].strike_grade === 9 && d.pitches[0].strike_confirmed === true && d.pitches[0].active === true
+      && d.pitches[1].name === "Circle change" && d.pitches[1].active === false && d.pitches[1].strike_confirmed === false,
+      "a pitch removed on the iPad while the page was open: every row still lands on its own pitch (review 3) (" + JSON.stringify(d.pitches.map((x) => [x.name, x.strike_grade, x.strike_confirmed, x.active])) + ")");
     const cphone = await fresh(390, 844); await signIn(cphone, "coach"); await goto(cphone, `/app/t/${team}/roster/${P1}`);
     check(await cphone.evaluate(() => [...document.querySelectorAll(".arsenal input[name^=name_], .arsenal select")].every((e) => e.clientWidth >= 100)), "on a phone the pitch name and type boxes keep their width (the table scrolls sideways)");
     await shoot(cphone, "grades14-coach-phone.png");
