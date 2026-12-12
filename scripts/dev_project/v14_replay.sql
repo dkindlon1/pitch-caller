@@ -1,6 +1,7 @@
 -- V1.4 database checks (supabase/test/v14_app_test.js, all 19) replayed in one block; it ends by raising an exception
--- that carries the results, so every row it wrote is rolled back. A check that comes out null (a missing row or
--- column) prints FAIL and counts as failed.
+-- that carries the results, so every row it wrote is rolled back. A check that comes out null, a row that isn't
+-- there, or a value of the wrong type (a string where the test wants a number) prints FAIL and counts as failed; an
+-- error partway through counts as a failure and keeps every line printed before it.
 do $replay$
 declare
   uh uuid := gen_random_uuid(); up uuid := gen_random_uuid(); uv uuid := gen_random_uuid();
@@ -9,6 +10,7 @@ declare
   r jsonb; d jsonb; c record; out text := ''; fails int := 0; checks int := 0; ok boolean; msg text;
   sg record; cg record; nh int; err text; seen int;
 begin
+  begin   -- an error partway through is reported as a failure, with every line before it
   insert into auth.users (id, email, email_confirmed_at) values (uh, 'v14replay-head@x.invalid', now()), (up, 'v14replay-player@x.invalid', now()), (uv, 'v14replay-viewer@x.invalid', now());
   -- the team, as the test fixture makes it: the head coach creates the org and team (level hs), billing switched on
   execute 'set local role authenticated';
@@ -34,29 +36,29 @@ begin
     ('e5', jsonb_build_object('source', 'engine', 'seed', 4294967296, 'v14', jsonb_build_object('bundle_hash', b))),
     ('e6', '{"source":"engine","seed":12.5}'::jsonb)) x(id, extra)));
   execute 'reset role';
-  ok := (r ->> 'applied')::int = 6; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := r -> 'applied' = '6'::jsonb; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || 'six events pushed: ' || coalesce(r::text, 'nothing') || E'\n';
 
   select v14_source, v14_seed, v14_bundle, doc into c from public.events where program_id = t and id = 'e1';
-  ok := c.v14_source = 'engine' and c.v14_seed = 4294967295 and c.v14_bundle = b; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_source = 'engine' and c.v14_seed = 4294967295 and c.v14_bundle = b; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'an engine pitch: source, seed (up to 2^32 - 1) and bundle hash\n';
-  ok := c.doc -> 'aim' ->> 'spot' = 'down' and (c.doc ->> 'inning')::int = 3 and c.doc ->> 'result14' = 'ball' and jsonb_typeof(c.doc -> 'shaken_off') = 'array';
+  ok := c.doc -> 'aim' ->> 'spot' = 'down' and c.doc -> 'inning' = '3'::jsonb and c.doc ->> 'result14' = 'ball' and jsonb_typeof(c.doc -> 'shaken_off') = 'array';
   checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'aim, inning, result and shake-offs stay in the doc\n';
   select v14_source, v14_seed, v14_bundle into c from public.events where program_id = t and id = 'e2';
-  ok := c.v14_source = 'manual' and c.v14_seed is null and c.v14_bundle = b; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_source = 'manual' and c.v14_seed is null and c.v14_bundle = b; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'a manual pitch: no seed\n';
   select v14_source, v14_seed, v14_bundle into c from public.events where program_id = t and id = 'e3';
-  ok := c.v14_source is null and c.v14_seed is null and c.v14_bundle is null; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_source is null and c.v14_seed is null and c.v14_bundle is null; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'an older event: all null\n';
   select v14_source, v14_seed, v14_bundle into c from public.events where program_id = t and id = 'e4';
-  ok := c.v14_source is null and c.v14_seed is null and c.v14_bundle is null; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_source is null and c.v14_seed is null and c.v14_bundle is null; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'odd values: null, never an error\n';
   select v14_seed, v14_bundle into c from public.events where program_id = t and id = 'e5';
-  ok := c.v14_seed is null and c.v14_bundle = b; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_seed is null and c.v14_bundle = b; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'a seed past 2^32 - 1: null\n';
   select v14_seed into c from public.events where program_id = t and id = 'e6';
-  ok := c.v14_seed is null; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_seed is null; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'a fractional seed: null\n';
 
   execute 'set local role authenticated';
@@ -65,10 +67,10 @@ begin
          'type', 'pitch', 'kind', 'FB', 'count', '0-0', 'res', 'ball', 'source', 'engine', 'seed', 7, 'v14', jsonb_build_object('engine', '1.4.0', 'bundle_hash', b))));
   execute 'reset role';
   select v14_source, v14_seed into c from public.events where program_id = t and id = 'e3';
-  ok := c.v14_source = 'engine' and c.v14_seed = 7; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.v14_source = 'engine' and c.v14_seed = 7; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'an update of the doc refills the columns\n';
   select has_mix into c from public.events where program_id = t and id = 'e1';
-  ok := c.has_mix = false; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := found and c.has_mix = false; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || E'the Build 1 logging trigger still runs beside it\n';
 
   out := out || E'2. Grade history: strike grade and confidence\n';
@@ -122,7 +124,7 @@ begin
   exception when others then err := sqlerrm; end;
   execute 'reset role';
   select doc into d from public.pitchers where program_id = t and id = 'p1';
-  ok := err is null and (d -> 'pitches' -> 1 ->> 'confidence_grade')::numeric = 6; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
+  ok := err is null and d -> 'pitches' -> 1 -> 'confidence_grade' = '6'::jsonb; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || 'a coach reverts the player''s confidence change: back to 6' || coalesce(' (' || err || ')', '') || E'\n';
   err := null;
   begin
@@ -150,6 +152,10 @@ begin
   ok := seen >= 2; checks := checks + 1; if ok is not true then fails := fails + 1; end if;
   out := out || case when ok then '  ok   ' else '  FAIL ' end || 'the team''s coaches see the new rows (' || coalesce(seen, 0) || E')\n';
 
+  exception when others then
+    fails := fails + 1;
+    out := out || '  FAIL stopped by an error: ' || coalesce(sqlerrm, '?') || E'\n';
+  end;
   out := out || case when fails > 0 then fails || ' of ' || checks || ' FAILED' else 'ALL ' || checks || ' V1.4 DATABASE CHECKS PASSED' end;
   raise exception using message = E'ROLLED BACK ON PURPOSE\n' || out;
 end $replay$;

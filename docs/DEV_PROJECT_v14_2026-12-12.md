@@ -27,12 +27,18 @@ v14_app.
 - Supabase stamps each migration with the time it was applied (Dec 12, 2026), not the repo's file date. The names
   match the files.
   **For Drew:** because the version numbers differ, the repo's normal tool (`supabase db push`, as in
-  .github/workflows/promote.yml) would see dev's 22 entries as unknown and every repo file as not applied, and refuse to
-  run against dev until the history is repaired. The loop tried to set dev's history to the repo's version numbers (a
-  change to the migration list only, not the schema) and that step was refused by the session's safety check, so it
-  was left alone. To repair it: `supabase migration repair --status reverted` for dev's 22 versions, then
-  `supabase migration repair --status applied` for the 21 repo versions (all but v09_intent), against the dev database.
-  Production is not affected: it gets the repo's files through the promote workflow as before.
+  .github/workflows/promote.yml) sees dev's 22 entries as unknown and every repo file as not applied, so it won't run
+  against dev. The loop tried to set dev's history to the repo's version numbers (a change to the migration list only,
+  not the schema); the session's safety check refused that step, so it was left alone. Repairing it takes two
+  decisions from Drew:
+  1. Point the CLI at dev, never at production: `--db-url "<dev pitch-caller connection string>"` on each command (or
+     `supabase link --project-ref fpoiqnswdmyprbyhgukq` first).
+  2. Then `supabase migration repair --status reverted <dev's 22 versions>` and
+     `supabase migration repair --status applied <the 21 repo versions, all but v09_intent>`.
+  Even after that, `db push` stops on v09_intent: its file (20261112120100) is older than the last applied version, so
+  the CLI asks for `--include-all`, which would apply it, and v09_intent waits for Drew's go-ahead. Drew decides whether
+  to apply it, mark it applied, or move it out of the folder. The same question may already apply to production's
+  promote run if production doesn't have v09_intent; the loop can't look at production, so that is not checked.
 - One failure along the way: two migrations were sent at the same moment, so they got the same stamp and the second
   (billing) was refused. Nothing from it stayed. It was sent again by itself and went on. From then on, one at a time.
 
@@ -68,11 +74,13 @@ The full SQL suites can't run on a cloud project. They make and drop their own d
 schema, which needs a superuser. So the 19 checks of `supabase/test/v14_app_test.js` were rewritten as one SQL block,
 `scripts/dev_project/v14_replay.sql`. It makes three users, an HS team (head coach, player, viewer), pushes events and
 pitcher records through `pc_push` as those users, and checks the results. It ends by raising an error that carries the
-results, so everything it wrote is rolled back. A check that comes out empty (a missing row or column) prints FAIL
-and counts as a failure (review 1 found it printed FAIL without counting it; fixed, and a deliberately broken copy
-was run locally to prove it now reports "1 of 19 FAILED"). It was tried on a local build first (19 of 19, nothing left), then run
-on dev (the output below is from the fixed script, run again on dev after review 1; the first run printed the same
-19 lines):
+results, so everything it wrote is rolled back. A check that comes out empty, a row that isn't there, or a value of
+the wrong type (a string where the test wants a number) prints FAIL and counts as a failure; an error partway through
+also counts, and keeps the lines printed before it. Reviews 1 and 4 found gaps here (a null check printed FAIL
+without counting it; three checks passed on a missing row; two read "3" as 3); all fixed, and broken copies were run
+locally to prove each now reports a failure. It was tried on a local build first (19 of 19, nothing left), then run on
+dev (the output below is from the final script, run again on dev after review 4; the earlier runs printed the same 19
+lines; what was sent is the script without its comment lines):
 
 ```
 ROLLED BACK ON PURPOSE
@@ -102,7 +110,7 @@ ALL 19 V1.4 DATABASE CHECKS PASSED
 
 Afterwards on dev: 0 test users (auth keeps its one earlier account), 0 organizations, 0 teams, 0 events, 0 grade history rows. The events table has
 v14_bundle, v14_seed and v14_source. The grade field check is
-`CHECK ((field = ANY (ARRAY['grade', 'command', 'strike_grade', 'confidence_grade'])))`.
+`CHECK ((field = ANY (ARRAY['grade'::text, 'command'::text, 'strike_grade'::text, 'confidence_grade'::text])))`.
 
 ## Supabase's security advisor on dev
 
@@ -112,4 +120,4 @@ No errors. What it lists is what these migrations are expected to give (a local 
 - 12 notes: "row level security on, no policy". These are server-only tables (waitlist, invites, report_mail, ...):
   no signed-in user reads them directly.
 - 1 warning about an auth setting on dev: leaked-password protection is off. That's a dashboard switch, not part of any
-  migration. Worth turning on in production; it's on the release checklist.
+  migration. Worth turning on in production; it goes on the release checklist this round writes (job H7).

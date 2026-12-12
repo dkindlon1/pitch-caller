@@ -351,3 +351,14 @@
 5. Fixed in the record: anon has no table or function grants, but can use 10 id counters on both sides (Supabase defaults).
 6. The replay runs in one transaction (one now(), the last user's claims stay set during the superuser steps) where the JS test commits each call; none of the 19 checks depends on it.
 7. local_schema.js skips v09_intent; the JS suites' fixture applies it. "A repo build" in the record means the chain without v09.
+
+## App hookup round 2, DEV reviews 3 and 4 on b8c7bc1c (both NOT CLEAN; fixed)
+
+1. (Review 3, Important; fixed in the record) The repair steps alone don't let `db push` run: v09_intent is older than the last applied version, so the CLI wants --include-all. Now a decision for Drew; production may share it (unchecked).
+2. (Review 3, Important; fixed) The record said leaked-password protection was already on the release checklist; it goes on the checklist job H7 writes.
+3. (Review 3) The repair commands now say to point the CLI at dev (--db-url or link to fpoiqnswdmyprbyhgukq) so production can't be repaired by mistake.
+4. (Review 3) The quoted field CHECK now reads exactly as dev returns it (with ::text).
+5. (Review 4, Important; fixed) Three checks passed on a missing row (a missing row reads as all nulls): now `found and ...`; broken copies (e4, e3/e6 lookups missing) report 1 of 19 FAILED.
+6. (Review 4; fixed) An error partway through lost the lines so far: now caught, reported as "FAIL stopped by an error", with the lines before it (a bad table name gives 1 of 11 FAILED).
+7. (Review 4; fixed) inning, applied and the reverted confidence are compared as JSON numbers, so a string "3" fails as in the JS test; proved with a broken copy.
+8. A failure that stops the run counts one failure against the checks run so far ("1 of 11 FAILED"), not against 19. Wording only.
