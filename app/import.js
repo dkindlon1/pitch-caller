@@ -232,7 +232,7 @@
       approach: col(["approach", "early"]), path: col(["path", "swingpath", "swing"]), offspeed: col(["offspeed", "os"]),   // v1.2 Part B tags
       // Build 2 (opponent database): ratings 1 / 2 / 3 or Unknown, spray, and hot / cold spots (scouting only: the
       // engine doesn't read these)
-      power: col(["power", "pow"]), contact: col(["contact", "con"]), speed: col(["speed", "spd", "run"]), spray: col(["spray", "sprays"]),
+      power: col(["power", "pow"]), contact: col(["contact", "con"]), speed: col(["speed", "spd", "run"]), eye: col(["eye", "discipline"]), spray: col(["spray", "sprays"]),
       hot: col(["hot", "hotzones", "hotspots"]), cold: col(["cold", "coldzones", "coldspots"]) };
     if (ix.name < 0 && ix.last < 0) throw new Error("Needs a Name column (or First and Last).");
     const out = [];
@@ -257,7 +257,7 @@
       const bats = ["R", "L", "S", "B"].includes(b) ? (b === "B" ? "S" : b) : "R";
       // Build 2: ratings ("1" / "2" / "3", or "unknown" / "?" / "u"); blank leaves a hitter's rating as it was
       const ratings = {};
-      for (const k of ["power", "contact", "speed"]) {
+      for (const k of ["power", "contact", "speed", "eye"]) {   // eye: V1.4 app hookup (Drew, Dec 11)
         const v = ix[k] >= 0 ? norm(r[ix[k]] || "") : "";
         if (v === "1" || v === "2" || v === "3") ratings[k] = +v; else if (v === "unknown" || v === "u" || v === "?" || v === "unk") ratings[k] = "unknown";
       }

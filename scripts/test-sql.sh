@@ -22,3 +22,4 @@ $run logging_lock_test  env LOCK_ROWS=20000 node supabase/test/logging_lock_test
 $run opp_rls_test       node supabase/test/opp_rls_test.js   # Build 2: opponent database permissions
 $run outcome_rls_test   node supabase/test/outcome_rls_test.js   # Build 3: outcome tracking tables
 $run watch_rls_test     node supabase/test/watch_rls_test.js   # Build 4: the team watch list (register, see, remove)
+$run v14_app_test       node supabase/test/v14_app_test.js   # V1.4 app hookup H2: V1.4 game-log columns on events, strike grade / confidence in grade history

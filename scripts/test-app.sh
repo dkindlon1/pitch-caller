@@ -52,7 +52,7 @@ done
 echo "web/lib: engine.js and engine_data.json match the app's"
 node --test web/lib/demo.test.ts > /tmp/web_demo.txt 2>&1 || { cat /tmp/web_demo.txt; echo "::error::web demo test failed"; exit 1; }
 echo "web_demo: $(grep -E "^# pass" /tmp/web_demo.txt) (the website demo runs the engine with that data)"
-for t in learn_test db_test import_test import_opp_test peak_test rails_test schema_test stage2_test worlds_test pitch_rules_test kinds_test v11_fixture_test lean_test hitter_tags_test watch_test watch_sec_test; do   # watch_sec_test: Build 4, the watch crypto on both sides (test vectors, innings 1-255)   # watch_test: the watch prototype's link against fake watches running the real watch app   # lean_test: v1.2 Step 3, the miss-lean estimate   # v11_fixture_test: v1.1 Step 5, a real v1.0 backup migrates and replays
+for t in learn_test db_test import_test import_opp_test peak_test rails_test schema_test stage2_test worlds_test pitch_rules_test kinds_test v11_fixture_test lean_test hitter_tags_test watch_test watch_sec_test engine_v14_adapter_test v14_data_test; do   # engine_v14_adapter_test, v14_data_test: V1.4 app hookup H1 / H2   # watch_sec_test: Build 4, the watch crypto on both sides (test vectors, innings 1-255)   # watch_test: the watch prototype's link against fake watches running the real watch app   # lean_test: v1.2 Step 3, the miss-lean estimate   # v11_fixture_test: v1.1 Step 5, a real v1.0 backup migrates and replays
   [ -f "app/$t.js" ] || continue
   (cd app && ../$run "$t" node "$t.js")
 done

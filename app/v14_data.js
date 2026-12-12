@@ -1,0 +1,140 @@
+// V1.4 app data (docs/PLAN_v14_app_hookup_2026-12-11.md, job H2). One file for the browser (window.PCV14Data) and Node.
+//   - the two new per-pitch grades: strike grade 1-10 (required to call a game) and confidence 1-10, with the coach's
+//     confirmation (Drew, Dec 11, decision 2);
+//   - the V1.4 fields every logged pitch carries: source, aim, shaken_off, inning, seed, engine version, bundle hash;
+//   - the history summaries (contract 2.3): per pitcher (by kind) and per hitter (all), from earlier games' logged
+//     pitches, kept in the `learned` store under "v14p:<pitcher id>" / "v14h:<hitter id>" and rebuilt when the engine
+//     bundle's hash or the set of earlier pitches changes. Built at "Get ready for offline", so they travel with the game.
+// The engine and its bundle are not touched: summaries come from EngineV14.summarize_history.
+(function (root) {
+  'use strict';
+
+  var KINDS = { FB: true, SI: true, FC: true, SL: true, CB: true, CH: true };
+  // the game app's result keys (record()) -> the engine's result codes
+  var RESULT_OF = { ball: 'ball', cstrike: 'called', whiff: 'whiff', foul: 'foul', play: 'inplay', hbp: 'hbp' };
+  var V14_RESULTS = { ball: true, hbp: true, called: true, whiff: true, foul: true, inplay: true };
+  var INTENTS = { strike: true, chase_up: true, chase_down: true, chase_away: true };
+  var SPOTS = { up: true, down: true, 'in': true, away: true, up_in: true, up_away: true, down_in: true, down_away: true,
+    chase_up: true, chase_down: true, chase_away: true };
+  var GRADE_KEYS = ['strike_grade', 'confidence_grade'];
+
+  // ---------------------------------------------------------------------------------------------- grades
+  // A grade box's value: a whole number 1-10, or "" (blank). Anything else is blank.
+  function cleanGrade(v) {
+    if (v === '' || v === null || v === undefined) return '';
+    var n = Math.round(Number(v));
+    return Number.isFinite(Number(v)) && n >= 1 && n <= 10 ? n : '';
+  }
+  // the fields a new pitch starts with: both boxes blank, not confirmed
+  function newPitchGrades() { return { strike_grade: '', confidence_grade: '', strike_confirmed: false }; }
+  // a pitch's two boxes, cleaned; strike_confirmed only with a strike grade
+  function pitchGrades(d) {
+    var s = cleanGrade(d && d.strike_grade), c = cleanGrade(d && d.confidence_grade);
+    return { strike_grade: s, confidence_grade: c, strike_confirmed: !!(d && d.strike_confirmed === true && s !== '') };
+  }
+  // every active pitch has a confirmed strike grade (Drew, Dec 11: a game can't start until then)
+  function missingGrades(pitcher) {
+    return ((pitcher && pitcher.pitches) || []).filter(function (d) { return d && d.active !== false; })
+      .filter(function (d) { var g = pitchGrades(d); return g.strike_grade === '' || !g.strike_confirmed; })
+      .map(function (d) { return d.name; });
+  }
+
+  // ---------------------------------------------------------------------------------------------- the game log
+  // The V1.4 fields of one pitch event, checked. `e` is the adapter's logEntry() output.
+  function eventFields(e) {
+    if (!e || (e.source !== 'engine' && e.source !== 'manual')) throw new Error('v14 event: source must be engine or manual');
+    var aim = null;
+    if (e.aim) {
+      if (!INTENTS[e.aim.intent]) throw new Error('v14 event: aim intent ' + e.aim.intent);
+      var sp = e.aim.spot === undefined ? null : e.aim.spot;
+      if (sp !== null && !SPOTS[sp]) throw new Error('v14 event: aim spot ' + sp);
+      aim = { intent: e.aim.intent, spot: sp };
+    }
+    var seed = e.seed === undefined ? null : e.seed;
+    if (e.source === 'engine' && !(Number.isInteger(seed) && seed >= 0 && seed <= 4294967295)) throw new Error('v14 event: an engine pitch needs its seed');
+    if (e.source === 'manual') seed = null;
+    if (typeof e.engine_version !== 'string' || typeof e.bundle_hash !== 'string') throw new Error('v14 event: engine version and bundle hash');
+    return { source: e.source, aim: aim, shaken_off: (e.shaken_off || []).map(String), inning: e.inning, seed: seed,
+      result14: V14_RESULTS[e.result] ? e.result : null, v14: { engine: e.engine_version, bundle_hash: e.bundle_hash } };
+  }
+
+  // ---------------------------------------------------------------------------------------------- history
+  // One pitch event -> { kind, count, result } for summarize_history, or null when it can't be read (a play, an old
+  // event with no result, an unknown kind). The kind is the pitch actually thrown (a cross-up logs both).
+  function historyPitch(ev, kindOfId) {
+    if (!ev || (ev.type !== undefined && ev.type !== null && ev.type !== 'pitch')) return null;
+    if (ev.legacy) return null;
+    var result = ev.result14 && V14_RESULTS[ev.result14] ? ev.result14 : RESULT_OF[ev.res];
+    if (!result) return null;
+    var kind = ev.kind;
+    if (ev.thrownId && typeof kindOfId === 'function') { var k2 = kindOfId(ev.thrownId); if (k2) kind = k2; }
+    if (!KINDS[kind]) return null;
+    var m = /^([0-3])-([0-2])$/.exec(String(ev.count || ''));
+    if (!m) return null;
+    return { kind: kind, count: { balls: +m[1], strikes: +m[2] }, result: result };
+  }
+
+  // Which earlier pitches a summary is made of: a short fingerprint (count and the newest event), so the cache knows when
+  // to rebuild without keeping the list.
+  function signature(events) {
+    var n = 0, last = '';
+    events.forEach(function (e) { n++; var k = (e.ts || 0) + ':' + e.id; if (k > last) last = k; });
+    return n + '|' + last;
+  }
+
+  function earlier(events, beforeGameId) {
+    return events.filter(function (e) { return e.gameId && e.gameId !== beforeGameId; });
+  }
+
+  // Build (or reuse) one summary. who: 'pitcher' | 'hitter'. Returns { doc (the cache document), rebuilt }.
+  //   D: the PCDB handle; engine: EngineV14; bundle: loaded bundle; opts: { gameId (the current game, left out), kindOfId, cache: Map }
+  async function summaryFor(D, engine, bundle, who, id, opts) {
+    opts = opts || {};
+    var docId = (who === 'pitcher' ? 'v14p:' : 'v14h:') + id;
+    var idx = who === 'pitcher' ? 'pitcherId' : 'hitterId';
+    // a fixed order (time, then id), so the sums come out the same on every device whatever order the store returns
+    var evs = earlier(await D.byIndex('events', idx, id), opts.gameId || null).sort(function (a, b) {
+      return (a.ts || 0) - (b.ts || 0) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0); });
+    var pitches = [], used = [];
+    evs.forEach(function (e) { var p = historyPitch(e, opts.kindOfId); if (p) { pitches.push(p); used.push(e); } });
+    var sig = signature(used);
+    var have = (opts.cache && opts.cache.get(docId)) || await D.get('learned', docId);
+    if (have && have.kind === 'v14_history' && have.bundle_hash === bundle.hash && have.sig === sig) {
+      if (opts.cache) opts.cache.set(docId, have);
+      return { doc: have, rebuilt: false };
+    }
+    var sum = engine.summarize_history(pitches, bundle);
+    var doc = { id: docId, kind: 'v14_history', who: who, of: id, bundle_hash: bundle.hash, sig: sig, n: pitches.length,
+      games: Array.from(new Set(used.map(function (e) { return e.gameId; }))).length, summary: sum, builtAt: Date.now() };
+    var put = await D.put('learned', doc);
+    if (opts.cache) opts.cache.set(docId, put);
+    return { doc: put, rebuilt: true };
+  }
+
+  // Every summary today's game needs: the staff and the opponent's hitters (and anyone already in the lineup).
+  async function refreshAll(D, engine, bundle, ids, opts) {
+    var out = { pitchers: 0, hitters: 0, rebuilt: 0 };
+    var seen = {};
+    async function one(who, id) {
+      if (!id || seen[who + id]) return;
+      seen[who + id] = true;
+      var d = await summaryFor(D, engine, bundle, who, id, opts);
+      if (d.rebuilt) out.rebuilt++;
+      out[who === 'pitcher' ? 'pitchers' : 'hitters']++;
+    }
+    for (var i = 0; i < (ids.pitchers || []).length; i++) await one('pitcher', ids.pitchers[i]);
+    for (var j = 0; j < (ids.hitters || []).length; j++) await one('hitter', ids.hitters[j]);
+    return out;
+  }
+
+  // The summary to send for a call: this bundle's, else null (the adapter also drops a stale one).
+  function summaryOf(doc, bundle) {
+    return doc && doc.kind === 'v14_history' && doc.bundle_hash === bundle.hash ? doc.summary : null;
+  }
+
+  var api = { KINDS: KINDS, RESULT_OF: RESULT_OF, GRADE_KEYS: GRADE_KEYS, cleanGrade: cleanGrade, newPitchGrades: newPitchGrades,
+    pitchGrades: pitchGrades, missingGrades: missingGrades, eventFields: eventFields, historyPitch: historyPitch,
+    signature: signature, summaryFor: summaryFor, refreshAll: refreshAll, summaryOf: summaryOf };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PCV14Data = api;
+}(typeof self !== 'undefined' ? self : this));

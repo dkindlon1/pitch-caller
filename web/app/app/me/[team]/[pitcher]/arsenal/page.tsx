@@ -10,7 +10,7 @@ import { Notice, when, type Search } from "../ui";
 
 export const metadata: Metadata = { title: "Arsenal · PitchIQ", robots: { index: false } };
 type Params = Promise<{ team: string; pitcher: string }>;
-const FIELD = { grade: "stuff", command: "command" } as const;
+const FIELD = { grade: "stuff", command: "command", strike_grade: "strike grade", confidence_grade: "confidence" } as const;
 
 export default function Arsenal({ params, searchParams }: { params: Params; searchParams: Search }) {
   return <Suspense fallback={<p className="shell-note">Loading…</p>}><Body params={params} searchParams={searchParams} /></Suspense>;

@@ -10,7 +10,7 @@ import type { Rule } from "./pitch_rules";
 // record comes through pc_pull (without the coaches' notes), his outings and what the engine learned through
 // functions that return only his rows (supabase/migrations/20261109000000_players_admin.sql).
 export type Outing = { pitcher_id: string; game_id: string; date: string; pitches: number; strikes: number; by_pitch: Record<string, { n: number; strikes: number }> };
-export type GradeChange = { id: number; pitch_id: string; pitch_name: string | null; field: "grade" | "command"; old_value: number | null; new_value: number | null;
+export type GradeChange = { id: number; pitch_id: string; pitch_name: string | null; field: "grade" | "command" | "strike_grade" | "confidence_grade"; old_value: number | null; new_value: number | null;
   by_role: string | null; changed_by: string | null; changed_at: string; reverted_at: string | null };
 export type Learned = { at?: number; learner?: string; pitches: Record<string, Record<string, unknown>> } | null;
 

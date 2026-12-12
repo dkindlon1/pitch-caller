@@ -437,7 +437,36 @@ async function learnAfterGame(job) {
   if (names.length) toast(`Learned from the game: ${names.join(", ")}`);
   if (S.view === "roster") render();
   await refreshOutings().catch(() => {}); logGames = null;   // rest and eligible-on take in the finished game
+  await refreshV14History({ pitchers: job.pids || [], hitters: job.hids || [] }).catch((e) => console.warn("V1.4 history", e));   // H2
   if (SYNC.sync) setTimeout(() => syncNow(true), 0);   // the finished game goes up in the background
+}
+
+// ---------------------------------------------------------------- V1.4 (app hookup, job H2): the frozen engine, its
+// bundle (checked by hash when first used) and the history summaries the calls send (contract 2.3): per pitcher by kind,
+// per hitter all, from earlier games only, kept in the learned store ("v14p:" / "v14h:") and rebuilt when the bundle hash
+// or the earlier pitches change.
+const V14 = { B: null, A: null, err: null };
+function v14() {
+  if (V14.A || V14.err || typeof EngineV14 === "undefined" || typeof PC_V14_BUNDLE_TEXT === "undefined") return V14.A;
+  try { V14.B = EngineV14.load_bundle(PC_V14_BUNDLE_TEXT); V14.A = PCV14.create({ engine: EngineV14, bundle: V14.B }); }
+  catch (e) { V14.err = e; console.warn("V1.4 engine unavailable", e); }
+  return V14.A;
+}
+const v14KindOf = (pitchId) => { for (const p of DB.pitchers.values()) for (const d of p.pitches || []) if (d.id === pitchId) return d.kind; return null; };
+// who today's game needs: the staff, the opponent's hitters and anyone linked in the lineup (or the ids given)
+function v14HistoryIds() {
+  const opp = S.setup.opponentId && DB.teams.get(S.setup.opponentId);
+  const hitters = (opp ? teamHitters(opp.id).map((x) => x.id) : []).concat((S.setup.lineup || []).map((b) => b.hitterId).filter(Boolean));
+  return { pitchers: (S.setup.staffIds || []).slice(), hitters };
+}
+async function refreshV14History(ids) {
+  if (!DB.ready || typeof PCV14Data === "undefined" || !v14()) return null;
+  return PCV14Data.refreshAll(DB.D, EngineV14, V14.B, ids || v14HistoryIds(), { gameId: (S.game && S.game.dbId) || null, kindOfId: v14KindOf, cache: DB.models });
+}
+// the summary a call sends (null when none for this bundle)
+function v14Summary(who, id) {
+  if (!id || !v14()) return null;
+  return PCV14Data.summaryOf(DB.models.get((who === "pitcher" ? "v14p:" : "v14h:") + id), V14.B);
 }
 
 // ------------------------------------------------------------------ roster screen
@@ -1127,6 +1156,10 @@ async function prepGame() {
     add(staff.length, `${staff.length} pitcher${staff.length === 1 ? "" : "s"} on today's staff${notYet.length ? `; not eligible: ${notYet.map((p) => p.name).join(", ")}` : ""}`, true);
     const opp = S.setup.opponentId && DB.teams.get(S.setup.opponentId);
     add(opp, opp ? `Opponent: ${opp.name}, ${teamHitters(opp.id).length} hitters` : "No opponent picked: every hitter starts as average");
+    {   // V1.4 (job H2): the history summaries travel with the game
+      const hs = await refreshV14History().catch((e) => { console.warn("V1.4 history", e); return null; });
+      add(hs, hs ? `Pitch history for the V1.4 calls: ${hs.pitchers} pitcher${hs.pitchers === 1 ? "" : "s"}, ${hs.hitters} hitter${hs.hitters === 1 ? "" : "s"}` : "Pitch history for the V1.4 calls isn't ready: the calls go on without it");
+    }
     PREP = { id: "prep", at: Date.now(), date: todayT(), checks, ready: checks.every((c) => c.ok || !c.must) };
     await DB.D.put("meta", PREP);
     toast(PREP.ready ? "Ready to call this game offline." : "Not ready yet: see what's missing in Setup.");

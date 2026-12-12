@@ -222,3 +222,17 @@
 1. Every breakage also fails test 13 (bench page) by design; the real proof is the other failing tests.
 2. Test 86 compares exempt states with START10O (job 10n's engine + 2x size), valid because job 10q only touches rule states.
 3. Test 96's mix is one pitch in two chase directions; test 97 shows two pitches.
+
+## App hookup H0 (wiring map), reviews 4 and 5 on e7330cf2 (both CLEAN)
+1. Line offsets: radar is written at index.src.html:475 (not :478); grade_history check at players_admin.sql:18; gameplan.ts defaultInnings :16; startPlanned level guard :1603-1605.
+2. engine_v14.js:220 checks the bundle's extras_runner, not a game input: the app keeps the checkbox off itself.
+3. More sit readers: PCDB.likelyDuplicates (db.js:303-305) and pastFixPanel (roster.js:936); more quad readers: learn.js:76,126,247, db.js:290.
+4. More portal level lists for college-off: billing/actions.ts:14, app/page.tsx:17, t/[team]/page.tsx:122, _reports/outing.tsx:22, engine_server.ts:8, games/[game]/page.tsx:58.
+5. web/lib/pc_import.js is the pitch-file upload parser (the portal's opponent CSV is docs.ts parseHitters: name, number, bats only); it changes only because of the byte check.
+6. spotLower and zoneSVG's label throw on an unknown spot (used at index.src.html:1073, 1289, 1363); migrateLegacy copies only grade / command / feel; opp_suggest makes no Eye suggestions; the portal grade() clamp is 1-5.
+
+## App hookup H1 (adapter), reviews 4 and 5 on d6b25900 (both CLEAN)
+1. "Mostly <pitch>" can name a different pitch from the drawn call (about 3% of Mostly cases): for Drew.
+2. classify reads error text: a pitch named "Game already over" sharing a name would show the game-over message.
+3. Test 23's `w` is unchecked; test 9 does not check the dropped group sentence on real engine output (test 30 does, on a made-up line); test 24 runs without coach controls.
+4. Chase-spot check runs before the game-length check; two pitchers with no id and the same name share an id; off_today given as a string is dropped silently; an unknown coach spot shows the generic message.

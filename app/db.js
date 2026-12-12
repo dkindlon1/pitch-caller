@@ -251,7 +251,10 @@
   function newPitch(type, extra = {}) {
     const t = PITCH_TYPES[type] || PITCH_TYPES["Four-seam"];
     return Object.assign({ id: uid("pt"), type, name: type === "Four-seam" ? "Fastball" : type, kind: t.kind, shape: t.shape,
-      grade: 3, command: 3, feel: 0.7, velo: "", ivb: "", hb: "", spin: "", active: true }, extra);
+      grade: 3, command: 3, feel: 0.7, velo: "", ivb: "", hb: "", spin: "", active: true,
+      // V1.4 (Drew, Dec 11, decision 2): strike grade 1-10 (required to call a game) and confidence 1-10, both blank and
+      // unconfirmed until the coach confirms them
+      strike_grade: "", confidence_grade: "", strike_confirmed: false }, extra);
   }
   function newPitcher(teamId, extra = {}) {
     return Object.assign({ teamId, name: "", number: "", hand: "R", slot: "three-quarter", height_ft: 6.1, role: "SP", gradYear: "",

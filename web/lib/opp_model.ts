@@ -4,16 +4,17 @@
 // `grades` and the approach / path / off-speed `scoutTags` only, and nothing here writes those. Pure: opp_model.test.ts.
 
 export type Rating = 1 | 2 | 3 | "unknown";
-export type RatingKey = "power" | "contact" | "speed";
+export type RatingKey = "power" | "contact" | "speed" | "eye";
 export type Spray = "pull" | "mixed" | "oppo" | "unknown";
 export type Heat = "hot" | "cold";
 export type FieldKind = "checkbox" | "dropdown" | "grid" | "text";
 export type FieldDef = { id: string; scope: "hitter" | "team"; kind: FieldKind; label: string; options: string[]; position: number; archived_at?: string | null };
 
-export const RATING_KEYS: RatingKey[] = ["power", "contact", "speed"];
-export const RATING_LABEL: Record<RatingKey, string> = { power: "Power", contact: "Contact", speed: "Speed" };
+export const RATING_KEYS: RatingKey[] = ["power", "contact", "speed", "eye"];   // eye: V1.4 app hookup (Drew, Dec 11, decision 4)
+export const RATING_LABEL: Record<RatingKey, string> = { power: "Power", contact: "Contact", speed: "Speed", eye: "Eye" };
 export const RATING_WORDS: Record<RatingKey, [string, string, string]> = {
-  power: ["Little power", "Average power", "Power hitter"], contact: ["Swings and misses", "Average contact", "Puts it in play"], speed: ["Slow", "Average speed", "Fast"] };
+  power: ["Little power", "Average power", "Power hitter"], contact: ["Swings and misses", "Average contact", "Puts it in play"], speed: ["Slow", "Average speed", "Fast"],
+  eye: ["Chases a lot", "Average eye", "Takes his walks"] };
 export const SPRAY: [Spray, string][] = [["pull", "Pull side"], ["mixed", "Mixed"], ["oppo", "Opposite field"]];
 // plan section 3's default list (Drew to edit)
 export const PITCH_FLAGS: [string, string][] = [["crushesFB", "Crushes fastballs"], ["chasesSL", "Chases sliders"], ["chasesCB", "Chases curveballs"],

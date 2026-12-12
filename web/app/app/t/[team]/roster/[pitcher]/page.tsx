@@ -28,7 +28,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
   const roster = manage("manage_roster"), grades = can("edit_grades") || roster;
   const hist = await gradeHistory(team, p.id);
   const byPlayer = hist.filter((h) => h.by_role === "player" && !h.reverted_at);
-  const FIELD = { grade: "stuff", command: "command" } as const;
+  const FIELD = { grade: "stuff", command: "command", strike_grade: "strike grade", confidence_grade: "confidence" } as const;
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const ro = !roster;
   const { data: minorRows } = await (await getServerSupabase()).from("minor_guardians").select("parent_email").eq("program_id", team).eq("pitcher_id", p.id).limit(1);

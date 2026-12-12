@@ -48,7 +48,7 @@ export function HitterEditor({ team, opp, hitter, bats, init, defs, canEdit }: {
                 <span className="op-word">{typeof s.ratings[k] === "number" ? RATING_WORDS[k][(s.ratings[k] as number) - 1] : "Unknown"}</span></dd></div>))}
           <div><dt>Spray</dt><dd>{seg("Spray", [...SPRAY, ["unknown", "Unknown"]], s.spray || "unknown", (v) => set({ spray: v as Spray }))}</dd></div>
         </dl>
-        <p className="rp-note">Ratings and spray are scouting for the staff: the engine doesn&rsquo;t read them yet (that comes after the hitter model update).</p>
+        <p className="rp-note">For high school and travel games, the V1.4 calls read power, contact and eye (1 and 3 move a hitter; 2 and Unknown leave him at his lineup spot). Speed and spray are scouting for the staff.</p>
       </section>
       <div className="op-two">
         <section className="rp-card op-block" aria-labelledby="h-zone">

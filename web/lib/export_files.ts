@@ -21,7 +21,7 @@ const ABOUT: Record<string, string> = {
   learned: "what the engine learned about each pitcher",
   uploads: "TrackMan, Rapsodo and other files uploaded",
   upload_pitches: "each pitch in those files",
-  grade_history: "every change to a pitch's grade or command, who made it and when",
+  grade_history: "every change to a pitch's grade, command, strike grade or confidence, who made it and when",
 };
 
 const FORMULA = /^[=+\-@\t\r]/;

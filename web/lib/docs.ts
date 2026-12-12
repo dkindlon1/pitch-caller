@@ -26,7 +26,8 @@ export const profileLabel = (kind: string, tag: string | null | undefined) => (P
 export const signOf = (d: { kind: string; sign?: number | string }) => +(d.sign || 0) || SIGN[d.kind as Kind] || 0;
 
 export type Pitch = { id: string; type: string; name: string; kind: Kind; shape: string; grade: number | ""; command: number | ""; feel: number;
-  velo: number | ""; ivb: number | ""; hb: number | ""; spin: number | ""; active: boolean };
+  velo: number | ""; ivb: number | ""; hb: number | ""; spin: number | ""; active: boolean;
+  strike_grade?: number | ""; confidence_grade?: number | ""; strike_confirmed?: boolean };   // V1.4 (H2)
 export type Doc = { id: string; createdAt: number; updatedAt: number; deletedAt?: number | null; [k: string]: unknown };
 export type Pitcher = Doc & { teamId: string; name: string; number: string; hand: "R" | "L"; role: string; pitches: Pitch[]; notes?: string;
   slot?: string; height_ft?: number; gradYear?: string };
@@ -51,7 +52,9 @@ export function stamp<T extends Partial<Doc>>(o: T, prefix: string): T & Doc {
 export function newPitch(type: string, extra: Partial<Pitch> = {}): Pitch {
   const t = PITCH_TYPES[type] || PITCH_TYPES["Four-seam"];
   return Object.assign({ id: uid("pt"), type, name: type === "Four-seam" ? "Fastball" : type, kind: t.kind, shape: t.shape,
-    grade: 3 as number | "", command: 3 as number | "", feel: 0.7, velo: "" as const, ivb: "" as const, hb: "" as const, spin: "" as const, active: true }, extra);
+    grade: 3 as number | "", command: 3 as number | "", feel: 0.7, velo: "" as const, ivb: "" as const, hb: "" as const, spin: "" as const, active: true,
+    // V1.4 (Drew, Dec 11, decision 2): strike grade and confidence 1-10, blank and unconfirmed until the coach confirms
+    strike_grade: "" as number | "", confidence_grade: "" as number | "", strike_confirmed: false }, extra);
 }
 export function newPitcher(teamId: string, extra: Partial<Pitcher> = {}) {
   return Object.assign({ teamId, name: "", number: "", hand: "R" as const, slot: "three-quarter", height_ft: 6.1, role: "SP", gradYear: "",
