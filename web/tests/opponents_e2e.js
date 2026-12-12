@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Build 2: the opponent database end to end on the built site and the LOCAL Supabase, on the seeded two-part season
  * (node web/tests/season_seed.js first: spring and fall against the same three opponents).

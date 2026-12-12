@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * The organization's owner and opponents in the portal (Drew, Nov 19; 20261119003000_owner_opponents.sql). Against the
  * seeded season and the running local site: ownership of the organization goes to an account that isn't on the team's

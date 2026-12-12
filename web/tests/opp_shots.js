@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Build 2 visual loop: the opponent screens at 1440x900, 1180x820, 820x1180 and 390x844 (full page), as the head coach,
  * a viewer (read-only) and a player (refused). Against the seeded season and a running local site (SITE).

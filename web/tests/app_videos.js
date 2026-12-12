@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * The app on film: records three videos of the PitchIQ portal and game app being used, converts them to mp4, extracts
  * frames and builds contact sheets. Recording only: it reads the seed file, signs in as the seeded coach and player, and

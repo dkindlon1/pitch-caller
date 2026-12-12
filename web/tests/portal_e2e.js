@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * The coach portal (Plan 3a) against a real local Supabase and the built site: each screen's flow, a coach on two teams,
  * a viewer, and an edit made on the website arriving on the iPad and the other way round.

@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Game Day (docs/PLAN_portal_2026-11-12.md) against a real local Supabase and the built site: the glass launcher by
  * role, a game set up on the website, who may see its plan (the owner decides), and starting it on a device: the

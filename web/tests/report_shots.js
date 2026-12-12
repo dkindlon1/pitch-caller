@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Build 1 visual loop: every new screen at 1440x900, 1180x820, 820x1180 and 390x844 (full page), signed in as the head
  * coach, a pitcher, the under-18 player, his parent, and signed out (the public recap); plus the heat map's states and

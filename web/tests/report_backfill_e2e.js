@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Review fixes (Nov 19): the report emails start with 20261118020000_report_backfill.sql. Against the seeded season (its
  * games and seasons stand in for production's past ones) and a running local site:

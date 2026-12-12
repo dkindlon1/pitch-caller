@@ -12613,7 +12613,7 @@ function blockedView(blk) {
   return h("main", {}, typeof prepNotice === "function" ? prepNotice() : null,
     h("div", { class: "head" }, h("div", {}, h("h1", {}, blk[0].code === "level" ? "This level is turned off" : "Before the first pitch"),
       h("p", { class: "sub" }, blk[0].code === "level" ? "" : "The calls start once these are done."))),
-    h("section", { class: "panel glass v14-block", role: "alert", "aria-label": "What the game needs before it can start" },
+    h("section", { class: "panel glass v14-block", "aria-label": "What the game needs before it can start" },
       h("ul", { class: "v14-needs" }, blk.map((b) => h("li", {}, h("span", {}, b.text),
         b.code === "grades" && DB.ready && b.id ? h("button", { class: "btn pill", on: { click: () => toRoster(b.id) } }, `Open ${b.who}'s arsenal`) :
         h("button", { class: "btn pill", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup"))))));
@@ -14948,7 +14948,7 @@ function v14GradeBoxes(d, idp, done) {
       on: { change: (e) => { if (!PCV14Game.setGrade(d, key, e.target.value)) toast(`${label} is a whole number from 1 to 10`); done(); } } }));
   return h("div", { class: `g10s${v.confirmed ? " ok" : ""}` },
     box("strike_grade", v.strike, v.strikePrefill, "Strike"), box("confidence_grade", v.confidence, v.confidencePrefill, "Confidence"),
-    v.confirmed ? h("span", { class: "g10-state", "aria-label": `${d.name}: strike grade confirmed` }, "Confirmed")
+    v.confirmed ? h("span", { class: "g10-state" }, "Confirmed")
       : h("button", { class: "btn pill", "aria-label": `Confirm ${d.name}: strike ${v.strike}, confidence ${v.confidence}`, on: { click: () => { PCV14Game.confirm(d); done(); } } }, "Confirm"));
 }
 function v14ConfirmAllRow(p, done) {

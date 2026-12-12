@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Build 4: the team's watch list in the portal (docs/PLAN_watch_security_2026-11-18.md 2.8), against a real local
  * Supabase and the built site. A pitch caller registers two paired watches (as the game app does after pairing); the

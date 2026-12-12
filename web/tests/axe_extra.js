@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Review: axe (WCAG 2.x A/AA + best practice) on the new routes report_audit.js doesn't cover, at 1440 and 390:
  * custom fields (coach), the player's home (At your best), the owner-off-staff team and hitter pages, Settings (on the

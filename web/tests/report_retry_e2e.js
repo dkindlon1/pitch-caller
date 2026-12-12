@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Pre-release (Nov 20, review S4): a report email recorded as "no_provider" (no email provider set up when it was due) is
  * sent by the next job run once a provider is set up, never twice, and the backfill and joined-date rules still hold.

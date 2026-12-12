@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Key passes in WebKit and Firefox (app v2): the entry, the launcher, a pitcher's stats, the Game Day wizard, and the
  * game app's Game screen in both themes with one pitch logged. For each: no page errors, both typefaces in use, no

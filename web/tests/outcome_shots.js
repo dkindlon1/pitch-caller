@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Build 3 visual loop: the outcome tracking views at 1440x900, 1180x820, 820x1180 and 390x844 (full page): an outing
  * report (head coach; the section and the drift notes), a season so far recap (coach), the pitcher page (At his best),

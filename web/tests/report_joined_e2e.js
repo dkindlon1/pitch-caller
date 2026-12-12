@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Pre-release (Nov 19): a coach or pitcher added to a team never gets an outing report, game summary or final recap
  * email for a game (or season) that ended before they joined. They can still open those reports in the portal.

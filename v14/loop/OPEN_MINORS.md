@@ -260,3 +260,8 @@
 2. If PCV14Game failed to load, the app fails open (no block, no levels turned off) with no warning.
 3. An empty lineup makes render() throw in the V1.3 live view (before H3).
 4. watchCur() can still hold a stored call while the coach is on another screen after a sync removes a confirmation, until the Game screen redraws.
+
+## App hookup H3, review 1 on 4950ede4 (NOT CLEAN: gameplan_e2e not switched; fixed); minors
+1. A strike grade typed as 5.5 is rounded to 6 and confirmed (the H1 rounding rule), though the box steps by 1.
+2. No test covers a pitcher brought in mid-game with unconfirmed grades (the block reads the whole staff, so it applies).
+3. v11_fixture_test fails 1 of 8 on this Windows machine on a tar path (environment, not this change).

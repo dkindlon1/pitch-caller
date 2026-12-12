@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * "Effectively wild" is staff-only (Drew, Nov 19). Against the seeded season and the running local site (SITE):
  *   - as the head coach, at least one pitcher's "At his best" label says it (so this test isn't empty);

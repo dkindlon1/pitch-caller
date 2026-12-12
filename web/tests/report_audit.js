@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Build 1: accessibility and speed on the new routes, against the seeded season and a running local production build.
  *   - axe-core (WCAG 2.x A/AA) on every new route at 1440 and 390 wide, as the head coach, a pitcher, the under-18

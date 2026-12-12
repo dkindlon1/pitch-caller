@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Screenshots of the game app's states that need a signed-in program (local Supabase only, the built site):
  * not-ready-offline, offline-in-game, back-online-syncing, synced, second-device-refused, each in night and day.

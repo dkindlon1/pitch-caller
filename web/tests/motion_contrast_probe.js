@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Pre-release fix 2: is the faded 6th row on the player's home (390 wide) a real color, or a capture mid-animation?
  * For each of the player's home and his pitcher home, at 390: (a) axe straight after networkidle (as axe_extra ran),

@@ -1,3 +1,4 @@
+require("../../app/v13_test_mode.js");   // V1.4 app hookup H3: this test opens the V1.3 iPad app (college levels, no strike grades)
 /*
  * Pre-release (Nov 20): the public recap's pitch-mix table on a phone. At 390 it was cut off after "Strike" (Whiff per
  * swing, Hard contact, Positive, Negative past the screen's edge, behind a scroll with no cue). Against the seeded season
