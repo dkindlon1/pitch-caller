@@ -131,6 +131,12 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     check(back.length === 0, 'and bringing the first pitcher back doesn\'t bring his old shake-off back: ' + JSON.stringify(back));
     const skip = await page.evaluate(() => { G().call = null; makeCall(); shakeOff(); nextBatter(); G().call = null; recall(); return { now: v14AppState().shaken_off_now.slice(), batter: G().batter }; });
     check(skip.now.length === 0, 'a skip to the next hitter starts him with no shake-offs: ' + JSON.stringify(skip));
+    const ph = await page.evaluate(() => {
+      G().call = null; makeCall(); shakeOff(); const st = v14State(); st.pa.pitchAround = true; G().v14taps.crowds_plate = true;
+      const i = G().batter % S.setup.lineup.length; S.setup.lineup[i] = { name: 'Pinch Hitter', hand: 'L' }; G().call = null; recall();
+      const a = v14AppState(); return { shaken: a.shaken_off_now.slice(), pa: v14State().pa.pitchAround, crowd: !!G().v14taps.crowds_plate };
+    });
+    check(ph.shaken.length === 0 && ph.pa === false && ph.crowd === false, 'a pinch hitter in the same turn starts with no shake-offs, taps or pitch-around: ' + JSON.stringify(ph));
     await page.waitForTimeout(150);
   }
 

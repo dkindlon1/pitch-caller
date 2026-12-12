@@ -295,3 +295,7 @@
 1. The Bullpen panel on the Data screen still uses the V1.3 confidence words ("shaky today") at high school (not the live call screen).
 2. Undo after a reload does nothing: the undo stack is kept in memory only (before H4).
 3. With every pitch shaken off, the engine calls one that was just shaken off (the engine's soft penalty; see H4 minor 2 above).
+
+## App hookup H4, review 6 on be96026e (NOT CLEAN: a pinch hitter in the same lineup turn kept the last hitter's taps, pitch-around and shake-offs; fixed, with K on the inning-over screen); minors
+1. Taking the pitcher on the mound off today's staff in Setup moves the game to the first pitcher without bumping the turn counter (contrived: an old shake-off could come back only at the same pitch, batter and inning).
+2. Changing a control (off today, a tap, the spot) while his own pitch is on screen replaces it with a new engine call.

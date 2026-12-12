@@ -350,7 +350,9 @@ let shakenNow = [];   // pitch-and-spot calls he shook off on this pitch
 // pitcher, so undo brings them back with the rest of the game and a pitching change or the next pitch drops them
 // keyed to the pitch, the inning, the batter and this pitcher's turn on the mound (v14pin moves at every pitching change),
 // so a skip to the next hitter, a new inning, or a pitcher brought back later never revives an old shake-off
-const v14ShakeKey = () => { const g = G(); return `${g.pitchNo}|${g.inning}|${g.batter}|${pKey()}|${g.v14pin || 0}`; };
+// the hitter himself, not only his lineup turn: a pinch hitter in the same turn starts fresh (H4 review 6)
+const v14Who = () => { const b = S.setup.lineup[G().batter % Math.max(1, S.setup.lineup.length)] || {}; return `${b.hitterId || ""}:${b.name || ""}:${b.hand || ""}`; };
+const v14ShakeKey = () => { const g = G(); return `${g.pitchNo}|${g.inning}|${g.batter}|${v14Who()}|${pKey()}|${g.v14pin || 0}`; };
 const v14Shaken = () => { const s = G().v14shaken; return s && s.key === v14ShakeKey() ? s.list.slice() : []; };
 // V1.4 (H3): the adapter's input from the game on screen: lineup slot (1-based), the opponent's 1-3 power / contact /
 // eye from his roster record, today's arsenal with its strike and confidence grades, the history summaries (H2), this
@@ -452,7 +454,7 @@ const V14_AIM = (code) => (code && code.startsWith("chase_") ? { intent: code, s
 const V14_TAPS = [["late_fastball", "Late on the fastball"], ["out_front_offspeed", "Out front on off-speed"], ["crowds_plate", "Crowds the plate"]];
 // per game: pitches off today (by pitcher); per plate appearance: pitch-around and the three taps; per pitch: the spot
 function v14State() {
-  const g = G(), key = `${g.inning}|${g.batter}|${pKey()}|${g.v14pin || 0}`;
+  const g = G(), key = `${g.inning}|${g.batter}|${v14Who()}|${pKey()}|${g.v14pin || 0}`;
   const st = (g.v14 = g.v14 || { off: {}, spot: null, pa: null });
   if (!st.pa || st.pa.key !== key) { st.pa = { key, pitchAround: false }; st.spot = null; }   // a new batter or pitcher: no spot carried over
   g.v14taps = g.v14taps && g.v14taps.key === key ? g.v14taps : { key, late_fastball: false, out_front_offspeed: false, crowds_plate: false };
@@ -736,7 +738,7 @@ function tapResult(result) {
 }
 function shakeOff() {
   const g = G(), ars = arsenal();
-  if (g.call && g.call.v14 && g.call.v14.source === "manual") return;   // V1.4: his own pitch has nothing to shake off (the K key)
+  if (g.call && g.call.v14 && (g.call.v14.source === "manual" || g.inningOver)) return;   // V1.4: his own pitch, or the inning-over screen's stale call (the K key)
   snapshot();
   confEvent(ars, g.call.pitch, "shakeoff"); storeConf(ars);
   shakenNow.push([g.call.pitch, g.call.quad]);
