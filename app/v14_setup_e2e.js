@@ -81,6 +81,12 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   check(/Set home or away in Setup/.test(await page.locator('.v14-needs').innerText()), 'home or away not set: the game waits, with the reason');
   await page.evaluate(() => { S.setup.home = false; save(); render(); });
 
+  console.log('4b. A setup saved by V1.3 at high school with 9 innings and the extras runner');
+  await page.evaluate(() => { S.setup.level = 'hs'; S.setup.innings = 9; S.setup.extrasRunner = true; save(); });
+  await page.reload(); await page.waitForFunction(() => typeof DB !== 'undefined' && DB.ready, null, { timeout: 15000 }); await page.waitForTimeout(300);
+  const after = await page.evaluate(() => { const s = situation(); return { innings: S.setup.innings, er: S.setup.extrasRunner, si: s.sched_innings, ser: s.extras_runner }; });
+  check(after.innings === null && after.er === false && after.si === 7 && after.ser === false, 'reopened as 7 innings with no runner, and the call reads 7 / no runner: ' + JSON.stringify(after));
+
   console.log('5. An old college setup, and a college plan from the website');
   await page.evaluate(() => { S.setup.level = 'college_d3'; S.view = 'live'; save(); render(); });
   check(await page.locator('h1', { hasText: 'This level is turned off' }).count() === 1 && /College and pro games are turned off for now/.test(await page.locator('.v14-needs').innerText()), 'a setup saved at College D3: the Game screen says it\'s off');

@@ -3408,7 +3408,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
   // Moves the staff, any named lineup and the saved games from the prototype's single saved blob into real records.
   async function migrateLegacy(D, S) {
     if (await D.get("meta", "migrated")) return null;
-    const ours = await D.put("teams", { name: "Our team", isOurs: true, level: (S && S.setup && S.setup.level) || "hs" });   // V1.4 (H3): college is turned off
+    const ours = await D.put("teams", { name: "Our team", isOurs: true, level: (S && S.setup && S.setup.level) || (typeof window !== "undefined" && window.PC_V13_LEVELS === true ? "college_d3" : "hs") });   // V1.4 (H3): college is turned off (the V1.3 test switch keeps D3)
     const staffIds = [];
     if (S && S.setup && Array.isArray(S.setup.staff)) {
       for (const pd of S.setup.staff) {
@@ -11798,6 +11798,8 @@ let S = load() || { setup: sampleSetup(), game: null, view: "live", sample: true
 if (!S.game || S.game.v !== 2) S.game = newGame();
 for (const [k, v] of Object.entries({ pa: null, fam: {}, takes: [], usageCall: {}, radar: {}, infieldIn: false, steal: {}, mm: {} })) if (S.game[k] === undefined) S.game[k] = v;
 S.setup.engine = "v09";      // a setup saved on v0.8 or v0.7c opens on v0.9: there is no other engine now
+// V1.4 (H3 review 2): a setup saved at HS / travel with 9 innings or the extras runner opens as 7 innings, no runner
+if (!V13_TEST && typeof PCV14Game !== "undefined") PCV14Game.normalizeSetup(S.setup);
 let undo = [];
 let pending = null;
 let pickMode = false;
@@ -11964,8 +11966,8 @@ function v08Inputs() {
   return { ...(tags ? { hitter_tags: tags } : {}), familiar: famFor(), matchup: mmFor(), crowding: !!((x && x.crowd) || b.crowd), grades: hitterGrades(),
     ump_u: E.v08.umpEstimate(g.takes || [], S.setup.level, umpSeed()), radar: radarFor(pKey()), infield_in: !!g.infieldIn,
     usage_by_call: Object.assign({}, ((g.usageCall || {})[pKey()] || {})[g.balls + "-" + g.strikes] || {}), steal: stealFor(),
-    pitch_cap: +pd.pitchCap || 105, home: S.setup.home === undefined ? null : S.setup.home, sched_innings: +S.setup.innings || null,
-    extras_runner: !!S.setup.extrasRunner, look: g.pa ? g.pa.look : null, win: g.pa ? g.pa.win : null };
+    pitch_cap: +pd.pitchCap || 105, home: S.setup.home === undefined ? null : S.setup.home, sched_innings: v14On() ? 7 : +S.setup.innings || null,   // V1.4 (H3): HS / travel are 7 innings, no runner
+    extras_runner: v14On() ? false : !!S.setup.extrasRunner, look: g.pa ? g.pa.look : null, win: g.pa ? g.pa.win : null };
 }
 
 // ------------------------------------------------------------------ the call
@@ -15019,7 +15021,7 @@ function setupView() {
         h("tbody", {}, rows))),
       h("p", { class: "muted", style: { fontSize: "13px", margin: "6px 0" } }, "Stuff is compared with other pitches of the same type and shape: a 3 sweeper is an average sweeper, a 5 is a plus one. Main FB is the fastball every pitch's speed and shape is measured against; if none is marked, the one he throws most."),
       v14On() ? v14ConfirmAllRow(pd, () => changed(true)) : null,
-      h("div", {}, h("button", { class: "btn", on: { click: () => { pd.pitches.push({ name: uniqueName(pd, "Changeup"), kind: "CH", grade: 3, command: 3, feel: 0.6, shape: "fade", velo: "", strike_grade: "", confidence_grade: "", strike_confirmed: false }); changed(true); } } }, "Add a pitch")));
+      h("div", {}, h("button", { class: "btn", on: { click: () => { pd.pitches.push(Object.assign({ name: uniqueName(pd, "Changeup"), kind: "CH", grade: 3, command: 3, feel: 0.6, shape: "fade", velo: "" }, V13_TEST ? {} : { strike_grade: "", confidence_grade: "", strike_confirmed: false })); changed(true); } } }, "Add a pitch")));
   });
 
   const lineup = h("div", { class: "lineup" }, st.lineup.map((b, i) => h("div", { class: "slot" },

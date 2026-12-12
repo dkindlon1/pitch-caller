@@ -254,3 +254,9 @@
 3. v14_app_test's "coaches see the new rows" checks >= 2 as the viewer, weaker than its label.
 4. For H4 (calls read the summaries): a purge alone doesn't reload the roster (syncOnce reloads only on merged / skipped), so a purged pitcher can stay on today's staff and get a summary rebuilt until the next sync; a refresh running during handOver / purge can write a just-deleted summary back; summaryOf checks the bundle hash but not that the earlier pitches are unchanged (a pull or a restore uses the last built summary until prep or after-game); joining a locked team leaves V14.cache until restart; dropped pitchers keep their v14p: docs.
 5. learnAfterGame loads the bundle the first time before the background sync is scheduled (about 40 ms in Node).
+
+## App hookup H3, review 2 on 4950ede4 (NOT CLEAN: 9 innings after reload; fixed); minors
+1. Every pitcher in S.setup.staff must be confirmed, even ones not on the mound or not yet eligible (strict, as the spec reads).
+2. If PCV14Game failed to load, the app fails open (no block, no levels turned off) with no warning.
+3. An empty lineup makes render() throw in the V1.3 live view (before H3).
+4. watchCur() can still hold a stored call while the coach is on another screen after a sync removes a confirmation, until the Game screen redraws.
