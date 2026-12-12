@@ -168,6 +168,20 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
       return { off: G().v14.off[pKey()] || [], late: G().v14taps.late_fastball, calls: out }; });
     check(u.off.includes('Changeup') && !u.calls.includes('Changeup') && u.late === lateBefore, 'after undo: still off today, never called, taps kept: ' + JSON.stringify({ off: u.off, late: u.late, called: [...new Set(u.calls)] }));
     await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(150);
+    // undo of a pitch that ended the at-bat, and of a pitching change: the hitter coming back keeps his taps and pitch around
+    for (const how of ['hbp', 'change']) {
+      const r = await page.evaluate((how) => {
+        const st = v14State(); st.pa.pitchAround = true; G().v14taps.late_fastball = true; G().call = null; makeCall();
+        if (how === 'hbp') record({ result: 'hbp' }); else changePitcher();
+        undoLast();
+        const s2 = v14State();
+        return { pa: s2.pa.pitchAround, late: G().v14taps.late_fastball, callPa: G().call ? !!G().call.v14.controls.pitch_around : null };
+      }, how);
+      await page.waitForTimeout(200);
+      const shown = await page.evaluate(() => ({ callPa: G().call ? !!G().call.v14.controls.pitch_around : null }));
+      check(r.pa === true && r.late === true && shown.callPa === true, `undo of ${how === 'hbp' ? 'a hit-by-pitch that ended the at-bat' : 'a pitching change'}: his taps and pitch around are back, and the call agrees: ` + JSON.stringify({ r, shown }));
+      await page.evaluate(() => { const st = v14State(); st.pa.pitchAround = false; G().v14taps.late_fastball = false; G().call = null; recall(); });
+    }
   }
 
   console.log('8. Pitch around');

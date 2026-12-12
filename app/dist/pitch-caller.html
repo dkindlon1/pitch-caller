@@ -12112,8 +12112,9 @@ const V14_SPOTS = [["", "Any spot"], ["up", "Up"], ["down", "Down"], ["in", "In"
 const V14_AIM = (code) => (code && code.startsWith("chase_") ? { intent: code, spot: null } : { intent: "strike", spot: code || null });
 const V14_TAPS = [["late_fastball", "Late on the fastball"], ["out_front_offspeed", "Out front on off-speed"], ["crowds_plate", "Crowds the plate"]];
 // per game: pitches off today (by pitcher); per plate appearance: pitch-around and the three taps; per pitch: the spot
+const v14PaKey = () => { const g = G(); return `${g.inning}|${g.batter}|${v14Who()}|${pKey()}|${g.v14pin || 0}`; };
 function v14State() {
-  const g = G(), key = `${g.inning}|${g.batter}|${v14Who()}|${pKey()}|${g.v14pin || 0}`;
+  const g = G(), key = v14PaKey();
   const st = (g.v14 = g.v14 || { off: {}, spot: null, pa: null });
   if (!st.pa || st.pa.key !== key) { st.pa = { key, pitchAround: false }; st.spot = null; }   // a new batter or pitcher: no spot carried over
   g.v14taps = g.v14taps && g.v14taps.key === key ? g.v14taps : { key, late_fastball: false, out_front_offspeed: false, crowds_plate: false };
@@ -12419,8 +12420,19 @@ function undoLast() {
   for (const k of ["dbId", "packId", "packV", "seq", "keepEvIds"]) if (before[k] !== undefined) S.game[k] = before[k];
   // V1.4 (H4 review 8): the coach's choices aren't undone with a pitch: off today (the game), and the taps and pitch
   // around (kept only while the at-bat they were set in is the one on screen again: their keys check that)
-  if (before.v14) S.game.v14 = Object.assign({}, S.game.v14 || {}, { off: before.v14.off || {}, pa: before.v14.pa || null });
-  if (before.v14taps) S.game.v14taps = before.v14taps;
+  // (review 10: the taps and pitch around come over only if they were set for the at-bat that's back on screen)
+  if (v14On()) {
+    const key = v14PaKey();
+    if (before.v14) S.game.v14 = Object.assign({}, S.game.v14 || {}, { off: before.v14.off || {} },
+      before.v14.pa && before.v14.pa.key === key ? { pa: before.v14.pa } : {});
+    if (before.v14taps && before.v14taps.key === key) S.game.v14taps = before.v14taps;
+    // a restored call made with other choices than the ones now showing is asked for again
+    const c = S.game.call, st = S.game.v14;
+    if (c && c.v14 && c.v14.source === "engine" && c.v14.controls) {
+      const now = { pa: !!(st && st.pa && st.pa.key === key && st.pa.pitchAround), off: ((st && st.off[pKey()]) || []).slice().sort().join("|") };
+      if (now.pa !== !!c.v14.controls.pitch_around || now.off !== (c.v14.controls.off_today || []).slice().sort().join("|")) S.game.call = null;
+    }
+  }
   pending = null; pickMode = false; pendingLoc = null; pendingGlove = null; syncUndone(before, S.game); save(); render(); toast("Last entry undone");
 }
 function changePitcher() {

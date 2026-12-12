@@ -313,3 +313,6 @@
 
 ## App hookup H4, review 7 on 867c3411 (NOT CLEAN: the same undo issue as review 8, fixed in e203a9c4); minors
 1. The coach's spot and pitch-around notes live in the V1.4 state only; the watch and the V1.3 reports never see the spot (the logged aim carries it).
+
+## App hookup H4, review 10 on fdb8da56 (NOT CLEAN: undo copied the next at-bat's taps and pitch around over the hitter coming back; fixed: they come over only for the same at-bat, and a restored call made with other choices is asked for again); minors
+1. Not checked by the reviewer: undo after Correct with V1.4 choices set.
