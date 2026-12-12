@@ -64,8 +64,9 @@ const FAKE_BT = `
   const screen = () => page.evaluate(() => {
     const c = G().call; if (!c) return null;
     const k = kindOf(c.pitch), def = pitcherDef().pitches.find((p) => p.name === c.pitch);
-    return { pitch: c.pitch, sign: signFor(k, c.pitch), type: (def && def.type) || PCDB.DEFAULT_TYPE[k], v14: c.v14 && { source: c.v14.source, intent: c.v14.intent, spot: c.v14.spot }, quad: c.quad };
+    return { pitch: c.pitch, sign: signFor(k, c.pitch), type: (def && def.type) || null, v14: c.v14 && { source: c.v14.source, intent: c.v14.intent, spot: c.v14.spot }, quad: c.quad };
   });
+  const up = (t) => (t ? t.toUpperCase() : null);   // what the watch shows for a type (none: no type line)
   const words = (s) => PCW.WORDS[PCW.locCode14(s.v14.intent, s.v14.spot)].join(" ");
   const accept = async () => { await page.getByRole("button", { name: "Accept" }).click(); await page.waitForTimeout(300); };
 
@@ -86,7 +87,7 @@ const FAKE_BT = `
 
   console.log("2. Accept sends the pitch type and the spot in words");
   await accept(); w = await watch();
-  check(w.view.sign === String(s.sign) && w.view.type === s.type.toUpperCase() && (w.view.words || []).join(" ") === words(s) && w.buzzes.join() === "new",
+  check(w.view.sign === String(s.sign) && w.view.type === up(s.type) && (w.view.words || []).join(" ") === words(s) && w.buzzes.join() === "new",
     `the engine's call: ${w.view.sign} / ${w.view.type} / ${(w.view.words || []).join(" ") || "(no spot words)"} for ${s.pitch}, ${s.v14.intent}/${s.v14.spot || "anywhere"}`);
   check(w.raw.length >= 2 && w.raw.slice(1).every((t) => t.length === 16) && !w.raw.some((t) => /[A-Z]{4}/.test(t) && /SLIDER|FASTBALL|OUTSIDE|INSIDE|FOUR|CURVE|CHANGE/i.test(t)), "every message after the game key is a 16-byte sealed frame: no pitch or spot readable on the air");
 
@@ -101,13 +102,17 @@ const FAKE_BT = `
   };
   let o = await own("chase_away");
   check(!o.w0.view.sign, "the coach makes his own call: the watch is cleared until he accepts it");
-  check(o.s2.v14.source === "manual" && o.w2.view.sign === String(o.s2.sign) && o.w2.view.type === o.s2.type.toUpperCase() && o.w2.view.words.join(" ") === "CHASE OUTSIDE",
+  check(o.s2.v14.source === "manual" && o.w2.view.sign === String(o.s2.sign) && o.w2.view.type === up(o.s2.type) && o.w2.view.words.join(" ") === "CHASE OUTSIDE",
     `his own call, chase away (V1.3 had no such spot): ${o.w2.view.sign} / ${o.w2.view.type} / ${o.w2.view.words.join(" ")}`);
   check(o.w2.buzzes.length === o.before + 1 && o.w2.buzzes[o.w2.buzzes.length - 1] === "changed", "a new call at the same pitch is a change: two short buzzes");
   o = await own("in");
-  check(o.w2.view.words.join(" ") === "INSIDE" && o.w2.view.type === o.s2.type.toUpperCase(), `a spot inside: ${o.w2.view.sign} / ${o.w2.view.type} / INSIDE (V1.3's quad would have said middle)`);
+  check(o.w2.view.words.join(" ") === "INSIDE" && o.w2.view.type === up(o.s2.type), `a spot inside: ${o.w2.view.sign} / ${o.w2.view.type} / INSIDE (V1.3's quad would have said middle)`);
   o = await own("");
-  check(o.w2.view.words.length === 0 && o.w2.view.type === o.s2.type.toUpperCase(), `strike, anywhere: ${o.w2.view.sign} / ${o.w2.view.type}, no spot words`);
+  check(o.w2.view.words.length === 0 && o.w2.view.type === up(o.s2.type), `strike, anywhere: ${o.w2.view.sign} / ${o.w2.view.type}, no spot words`);
+  await page.evaluate(() => { const p = pitcherDef().pitches.find((d) => d.name === arsenal()[0].name); window.__savedType = p.type; delete p.type; });
+  o = await own("up");
+  check(o.s2.type === null && o.w2.view.type === null && o.w2.view.words.join(" ") === "HIGH", "a pitch with no type: no type line (no guess), up: HIGH");
+  await page.evaluate(() => { pitcherDef().pitches.find((d) => d.name === arsenal()[0].name).type = window.__savedType; });
   o = await own("down_away");
   check(o.w2.view.words.join(" ") === "LOW AND OUTSIDE", "down and away: LOW AND OUTSIDE");
   const last = o.w2.view;
@@ -125,12 +130,12 @@ const FAKE_BT = `
   check(!w.view.sign && !w.view.again, "about 5 s later it goes back to —");
   s = await screen();
   await accept(); w = await watch();
-  check(w.view.sign === String(s.sign) && w.view.type === s.type.toUpperCase() && !w.view.again, "the next call needs Accept again and shows as usual");
+  check(w.view.sign === String(s.sign) && w.view.type === up(s.type) && !w.view.again, "the next call needs Accept again and shows as usual");
   const nb2 = w.buzzes.length;
   await page.getByRole("button", { name: "He shook it off" }).click(); await page.waitForTimeout(400); w = await watch();
   check(!w.view.sign, "he shakes off the engine's call: the watch is cleared");
   s = await screen(); await accept(); w = await watch();
-  check(w.view.sign === String(s.sign) && w.view.type === s.type.toUpperCase() && (w.view.words || []).join(" ") === words(s) && w.buzzes.length === nb2 + 1 && w.buzzes[nb2] === "changed",
+  check(w.view.sign === String(s.sign) && w.view.type === up(s.type) && (w.view.words || []).join(" ") === words(s) && w.buzzes.length === nb2 + 1 && w.buzzes[nb2] === "changed",
     `the next engine call, accepted: ${w.view.sign} / ${w.view.type} / ${(w.view.words || []).join(" ") || "(no spot words)"}, two short buzzes`);
   check(w.overlaps === 0, "no overlapping writes");
   check(errs.length === 0, "no page errors" + (errs.length ? ": " + errs.join(" | ") : ""));

@@ -126,6 +126,7 @@ var PQSec = (function () {
     var f = new Uint8Array(16), body = new Uint8Array(3), li = m.loc ? LOCS.indexOf(m.loc) : 0, pt = m.pt || 0, i;
     if (!(n >= 1 && n <= 65535) || !(inning >= 1 && inning <= 255) || !KIND[m.kind] || li < 0) throw new Error("bad message");
     if (!(pt >= 0 && pt < TYPES.length && pt === Math.floor(pt))) throw new Error("bad message");
+    if (m.kind === "call" && !(+m.sign >= 1 && +m.sign <= 9 && +m.sign === Math.floor(+m.sign))) throw new Error("bad message");
     f[0] = 0x51; f[1] = keyId & 0xff; f[2] = inning; f[3] = (n >> 8) & 0xff; f[4] = n & 0xff;
     body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
     var ct = ctr(keys.enc, f, body); for (i = 0; i < 3; i++) f[5 + i] = ct[i];
@@ -177,7 +178,8 @@ function PQCore(io) {
   function clearShown() { st.show = null; st.held = null; st.replayUntil = 0; }
   function wipe() { st.key = null; st.keyId = -1; st.keys = null; st.keysInning = 0; st.lastN = 0; st.inning = 0; st.mode = null; st.last = null; clearShown(); }
   function onConnect() { clearShown(); st.link = true; st.lastRx = io.now(); io.draw(view()); }
-  function onDisconnect() { st.link = false; clearShown(); io.draw(view()); }
+  // a dropped link forgets the last call too: calls may have come and gone meanwhile (H5 review 1)
+  function onDisconnect() { st.link = false; clearShown(); st.last = null; io.draw(view()); }
   function keysFor(inning) { if (st.keysInning !== inning) { st.keys = PQSec.inningKeys(st.key, inning); st.keysInning = inning; } return st.keys; }
   function bytesOf(text) { var b = new Uint8Array(text.length); for (var i = 0; i < text.length; i++) b[i] = text.charCodeAt(i) & 0xff; return b; }
   // a plain message (pairing-only mode): C<n>,<sign>,<loc>,<chg>[,<pitch type number>]  X<n>  E<n>
@@ -230,7 +232,7 @@ function PQCore(io) {
     var n = m.n;
     if (n < st.lastN) return drop();                                  // older than what's shown (a replay): dropped
     if (n === st.lastN) {                                             // a repeat: receipt only, no buzz
-      if (!st.show && st.held && st.held.n === n) { st.show = st.held.show; st.held = null; redraw = true; }
+      if (!st.show && st.held && st.held.n === n) { st.show = st.held.show; st.last = st.show; st.held = null; redraw = true; }
       if (redraw) io.draw(view());
       io.notify("A" + n);
       return;
@@ -256,7 +258,7 @@ function PQCore(io) {
   function tick() {
     if (st.replayUntil && io.now() >= st.replayUntil) { st.replayUntil = 0; io.draw(view()); }
     if (st.mode && io.now() - st.keyAt > PQ_KEY_MS) { wipe(); io.draw(view()); }
-    if (st.link && io.now() - st.lastRx > PQ_LINK_MS) { st.link = false; st.held = st.show ? { n: st.lastN, show: st.show } : null; st.show = null; io.draw(view()); }
+    if (st.link && io.now() - st.lastRx > PQ_LINK_MS) { st.link = false; st.held = st.show ? { n: st.lastN, show: st.show } : null; st.show = null; st.last = null; st.replayUntil = 0; io.draw(view()); }
   }
   return { onConnect: onConnect, onDisconnect: onDisconnect, onWrite: onWrite, tick: tick, replay: replay, view: view, st: st };
 }

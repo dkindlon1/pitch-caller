@@ -461,3 +461,12 @@ Note: review 4 ran the real Supabase CLI (2.122.1, the version promote.yml pins)
 
 1. A player can push his record's pitches as something other than a list (an object); the guard skips it and pc_push stores it. No confirmation leaks (nothing reads it as pitches), but the coach's iPad can copy that broken list over its own and push it back. Older than HP2; a fix would refuse a player's row whose pitches isn't a list (pc_push) or drop it in the guard.
 2. Next to review 1 item 8: the portal turns a never-migrated v1.0 pitch (kind FB, shape sink) into kind SI on a player's save, so the kind check unconfirms it. Only for a record a coach confirmed without it ever being migrated; real V1.4 data is migrated.
+
+## App hookup round 2b, H5 review 1 on da19ce9a (CLEAN; minors fixed)
+
+1. (Fixed) After a radio gap, LAST could show a call older than the last one (calls accepted and recorded while the watch was out of reach). A dropped link or a quiet spell now forgets the last call.
+2. (Fixed) The sender didn't check the sign when sealing; it shares its byte with the type now (17 would read as 1 / Four-seam). It now refuses a sign outside 1-9.
+3. A watch still running the old app drops calls with a type or a new spot (it shows nothing; with receipts on the coach sees the call missing). Goes on the release checklist: upload the watch app again.
+4. (Fixed) Tests: the watch app's own test now covers the type line, LAST, the button and the layout with four lines; a test checks the frame's type list against the app's PITCH_TYPES; a stale comment and a stale test label fixed.
+5. (Fixed) The V1.3 "Call my own" box kept a V1.4 aim from the call it replaced (only if the level changed mid-game); it now drops it.
+6. (Fixed, loop's choice) A pitch with no type sent its kind's usual type (a guess shown as fact); it now sends none.

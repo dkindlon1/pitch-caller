@@ -112,6 +112,7 @@ var PQSec = (function () {
     var f = new Uint8Array(16), body = new Uint8Array(3), li = m.loc ? LOCS.indexOf(m.loc) : 0, pt = m.pt || 0, i;
     if (!(n >= 1 && n <= 65535) || !(inning >= 1 && inning <= 255) || !KIND[m.kind] || li < 0) throw new Error("bad message");
     if (!(pt >= 0 && pt < TYPES.length && pt === Math.floor(pt))) throw new Error("bad message");
+    if (m.kind === "call" && !(+m.sign >= 1 && +m.sign <= 9 && +m.sign === Math.floor(+m.sign))) throw new Error("bad message");
     f[0] = 0x51; f[1] = keyId & 0xff; f[2] = inning; f[3] = (n >> 8) & 0xff; f[4] = n & 0xff;
     body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
     var ct = ctr(keys.enc, f, body); for (i = 0; i < 3; i++) f[5 + i] = ct[i];

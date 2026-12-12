@@ -116,6 +116,10 @@ const bad = refSeal(gk, 0x2a, 1, 12, { kind: "call", sign: "2", loc: "M", chg: f
 check(Watch.open(bad, 0x2a, (x) => Watch.inningKeys(gk, x)) === null && Sender.open(bad, 0x2a, (x) => Sender.inningKeys(gk, x)) === null, "a properly sealed frame with a type number past the list: not opened on either side");
 let threw = 0; for (const pt of [14, 15, -1, 1.5]) { try { Sender.seal(Sender.inningKeys(gk, 1), 1, 1, 1, { kind: "call", sign: "2", loc: "M", pt }); } catch (e) { threw++; } }
 check(threw === 4, "the sender refuses a type number outside the list");
+let threwS = 0; for (const sign of ["0", "10", "17", "1.5", "x"]) { try { Sender.seal(Sender.inningKeys(gk, 1), 1, 1, 1, { kind: "call", sign, loc: "M" }); } catch (e) { threwS++; } }
+check(threwS === 5, "the sender refuses a sign outside 1-9 (it shares its byte with the type: 17 would read as 1 / Four-seam)");
+const PCDB = require("./db.js");
+check(JSON.stringify(Sender.TYPES.slice(1)) === JSON.stringify(Object.keys(PCDB.PITCH_TYPES)), "the frame's type list is the app's PITCH_TYPES, in order (a type added to db.js must be added here, at the end)");
 check(one.length === 16 && Sender.keyFrame(1, gk).length === 18, "sizes: a message 16 bytes, the key 18 (one 20-byte write each)");
 
 console.log(fails ? `${fails} of ${checks} watch crypto checks FAILED` : `all ${checks} watch crypto checks passed`);

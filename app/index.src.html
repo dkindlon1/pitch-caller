@@ -887,7 +887,7 @@ function watchAccept() {
   if (!c.id) c.id = nextCallId();   // a call made before this build had no id
   const kind = kindOf(c.pitch), def = pitcherDef().pitches.find((p) => p.name === c.pitch);
   // job H5: a V1.4 call sends its own aim (intent and spot) and the pitch's type; the watch shows the type and the spot in words
-  const type = (def && def.type) || (typeof PCDB !== "undefined" && PCDB.DEFAULT_TYPE[kind]) || null;
+  const type = (def && def.type) || null;   // a pitch with no type sends none (no guess shown as fact; H5 review 1)
   const aim = c.v14 ? { intent: c.v14.intent, spot: c.v14.spot } : {};
   try { WATCH.accept(Object.assign({ gid: g.watchGid, id: c.id, pitchNo: g.pitchNo, inning: g.inning, ab: `${g.inning}|${g.batter}`, sign: signFor(kind, c.pitch), quad: c.quad, kind, type }, aim)); }
   catch (e) { toast(e.message); return; }
@@ -1439,7 +1439,7 @@ function pickBox() {
       console.error("PitchIQ engine: no grade", e);
       gr = { runs_vs_best: 0, verdict: null, allowed: true, ungraded: true };
     }
-    g.call = Object.assign({ dist: [], mix: [] }, g.call, { id: nextCallId(), pitch: pickSel.pitch, quad: pickSel.quad, coach: true, runs: gr.runs_vs_best,
+    g.call = Object.assign({ dist: [], mix: [] }, g.call, { id: nextCallId(), pitch: pickSel.pitch, quad: pickSel.quad, coach: true, runs: gr.runs_vs_best, v14: undefined,
       verdict: gr.ungraded ? "Your call (the engine couldn't grade it)" : gr.allowed === false ? "Against the rule: no chase pitch at 3-0 or 3-1" : gr.verdict === "in the engine's mix" ? "In the engine's mix" : gr.verdict === "close" ? "Close to the engine's best" : "Costly" });
     pickMode = false; save(); render();
   };

@@ -63,8 +63,8 @@
   const typeCode = (type) => { const i = Sec && type ? Sec.TYPES.indexOf(type) : -1; return i > 0 ? i : 0; };
   const signOk = (s) => /^[1-9]$/.test(String(s));
 
-  // active pitches of one pitcher that share a sign: [{ sign, names }] (the watch shows no pitch type, so they'd look
-  // identical; review 11 / plan rev 3)
+  // active pitches of one pitcher that share a sign: [{ sign, names }] (two pitches of the same type, or with none, would
+  // look identical on the watch; review 11 / plan rev 3)
   function sharedSigns(pitches, signOf) {
     const by = {};
     for (const d of pitches || []) {

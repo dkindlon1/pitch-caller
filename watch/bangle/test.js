@@ -69,7 +69,7 @@ function firmware(o = {}) {
     check(s[c.PQ_TX].notify === true && s[c.PQ_TX].readable === true, "a notify characteristic for receipts");
     check(c.PQ_SVC === require("../../app/watch.js").SVC && c.PQ_RX === require("../../app/watch.js").RX && c.PQ_TX === require("../../app/watch.js").TX, "the same UUIDs as the coach's app");
     check(!/\beval\s*\(|new Function/.test(src), "never runs code it receives (no eval)");
-    check(fw.ui && fw.ui.mode === "custom" && typeof fw.ui.btn === "function" && fw.options && fw.options.btnLoadTimeout === 3000, "a short button press does nothing; hold 3 s to leave");
+    check(fw.ui && fw.ui.mode === "custom" && typeof fw.ui.btn === "function" && fw.options && fw.options.btnLoadTimeout === 3000, "a short button press is handled by the app (it shows the last call again, section 4b); hold 3 s to leave");
     check(fw.texts().includes("NO LINK"), "before the coach connects: NO LINK");
   }
 
@@ -125,6 +125,42 @@ function firmware(o = {}) {
     check(signSize >= 140, `get it over: the sign alone, larger (${signSize})`);
     fw.send(n++, { kind: "clear" });
     check(!fw.texts().length && fw.rects === 1, "clear: back to — (no \"no key\": the key is held)");
+  }
+
+  console.log("4b. Job H5: the pitch type under the sign, V1.4's spots, and the button");
+  {
+    const fw = firmware();
+    fw.handlers.connect(); fw.sendKey();
+    const fits = (label) => {
+      check(fw.strings.every((x) => x.w <= 176), `${label}: every line fits the 176 px width (widest ${Math.max(...fw.strings.map((x) => x.w))} px, estimated)`);
+      const body = fw.strings.filter((x) => x.t !== "LAST").map((x) => [x.y - x.size / 2, x.y + x.size / 2]);
+      check(body.every(([a, b]) => a >= 0 && b <= 176) && body.every((r, i) => i === 0 || r[0] >= body[i - 1][1] - 1),
+        `${label}: fits the height, no overlap (sign ${fw.strings.find((x) => x.t !== "LAST").size}px, ${body.map(([a, b]) => `${Math.round(a)}-${Math.round(b)}`).join(", ")})`);
+    };
+    let n = 1;
+    const T = fw.ctx.PQSec.TYPES;
+    for (const [loc, pt, words] of [["CA", T.indexOf("Knuckle curve"), ["CHASE", "OUTSIDE"]], ["U", T.indexOf("Four-seam"), ["HIGH"]], ["IN", T.indexOf("12-6 curve"), ["INSIDE"]],
+      ["OUT", T.indexOf("Sweeper"), ["OUTSIDE"]], ["M", T.indexOf("Changeup"), []], ["HO", 0, ["HIGH AND", "OUTSIDE"]]]) {
+      fw.send(n++, { kind: "call", sign: "4", loc, chg: false, pt });
+      const want = ["4"].concat(pt ? [T[pt].toUpperCase()] : [], words);
+      check(JSON.stringify(fw.texts()) === JSON.stringify(want), `${loc}${pt ? " with " + T[pt] : ", no type"}: ${fw.texts().join(" / ")}`);
+      fits(`${loc}${pt ? " + type" : ""}`);
+    }
+    const b0 = fw.buzz.length;
+    fw.ui.btn();
+    check(fw.buzz.length === b0 + 1 && fw.texts().join(" / ") === "4 / HIGH AND / OUTSIDE" && !fw.texts().includes("LAST"), "a press with the call on the watch: one more buzz, no LAST");
+    fw.send(n++, { kind: "clear" });
+    fw.ui.btn();
+    check(fw.texts()[0] === "LAST" && fw.texts().slice(1).join(" / ") === "4 / HIGH AND / OUTSIDE" && fw.buzz.length === b0 + 2, `after a clear, a press: ${fw.texts().join(" / ")}`);
+    fits("LAST");
+    const last = fw.strings.find((x) => x.t === "LAST");
+    check(last && last.y <= 4 && last.w <= 50, "LAST sits small in the top left, clear of the sign and the link dot");
+    await fw.advance(5950);
+    check(!fw.texts().length && fw.rects === 1, "about 5 s later: back to —");
+    fw.handlers.disconnect(); fw.handlers.connect(); fw.sendKey();
+    const b1 = fw.buzz.length;
+    fw.ui.btn();
+    check(!fw.texts().length && fw.buzz.length === b1, "after the link dropped and came back, nothing to replay until the next call");
   }
 
   console.log("5. Buzz, receipts, message rules");
