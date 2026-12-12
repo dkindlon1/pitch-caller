@@ -36,6 +36,18 @@ H2 (data)
 - The portal's opponent form note says power, contact and eye drive the V1.4 calls; speed and spray are scouting only.
 - Dev database: the events table gets three filled-in columns (v14_source, v14_seed, v14_bundle) for reports; applied to the local Docker stack only.
 
+H3 (setup and roster)
+- Prefill formula (proposal): strike grade = 2 x Command, confidence = 2 x Stuff, rounded (3 -> 6, 1 -> 2, 5 -> 10); a blank 1-5 box suggests 6. A suggestion shows in the box until the coach taps Confirm (per pitch, or "Confirm the suggested grades" for the rest of a pitcher), or types his own strike grade, which counts as confirming it. Confidence alone never confirms a pitch.
+- A later Command or Stuff change doesn't move a confirmed strike / confidence grade.
+- The game-start checklist (shown on the Game screen instead of the call, and as a must in "Get ready for offline"): the level is high school or travel, home or away is set, and every active pitch of today's staff has a confirmed strike grade. It also applies mid-game (a pitcher brought in with unconfirmed grades stops the calls until confirmed).
+- Home or away is now required at high school and travel (the V1.4 engine needs it); "Not set" stays on the screen but blocks the game.
+- College D3 / D2 / D1 and Pro show as "Turned off for now" in Setup; a saved college setup shows "This level is turned off" on the Game screen; a college game planned on the website is refused with the same words. New teams default to high school. The portal's level lists are unchanged in this job.
+- The strike and confidence boxes are in the iPad app only (Roster and Setup); the portal's coach and player grade forms don't show them yet.
+- The sample staff comes with its grades confirmed (the prefill), so the sample game starts.
+- A test-only switch (window.PC_V13_LEVELS, set before the page loads) gives back the V1.3 app exactly (every level, the college sample, no V1.4 checks). The 25 existing V1.3 browser tests in scripts/test-app.sh run with it through app/v13_test_mode.js, and so do the database / portal tests that drive V1.3 college games (app_sync_e2e, offline_game_e2e, season_seed, reports_e2e). smoke.js and the new v14_setup_e2e test the shipped app. The app never sets it.
+- Arsenal card layout: the Misses fields get their own row (before, a card without the main-fastball mark squeezed them into a 44-pixel column).
+- A purge from the server alone now reloads the roster (from H2 review 6).
+
 ## Drew's rulings, Dec 11, step B
 
 Drew's picks, Dec 11, 2026:
