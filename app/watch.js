@@ -3,11 +3,12 @@
  * Bangle.js 2 watches running watch/bangle/pitchiq.app.js, over Web Bluetooth (Chrome on a PC, laptop or Android; iPad
  * Safari has none, so nothing here runs there).
  *
- * What goes over the air (docs/PLAN_watch_security_2026-11-18.md), one write of at most 20 bytes, never a name:
+ * What goes over the air (docs/PLAN_watch_security_2026-11-18.md), one write of at most 20 bytes, never a person's name:
  *   K<id><key>        the game's key (18 bytes): a fresh random 128-bit key per game, written to each watch over the
  *                     passkey-bonded link as the first write of every connection while a game is on. Never stored.
- *   <16-byte frame>   a call (sign, location, changed flag), a clear, a heartbeat or "end of game", encrypted and
- *                     authenticated with that inning's key (app/watch_sec.js: AES-CTR + CMAC, keys derived per inning)
+ *   <16-byte frame>   a call (sign, location, changed flag, and since job H5 the pitch type as a number), a clear, a
+ *                     heartbeat or "end of game", encrypted and authenticated with that inning's key (app/watch_sec.js:
+ *                     AES-CTR + CMAC, keys derived per inning)
  *   H                 plain heartbeat, only while no game key is out (the watch can show nothing without one)
  * The heartbeat (every 3 s) re-sends the newest frame (a repeat: no second buzz), so a watch that missed or dropped it
  * gets it back. Message numbers count up through the game across every watch and connection (never per connection: a
@@ -45,11 +46,21 @@
   const LOC = { "up-in": "HI", "up-away": "HO", "down-in": "LI", "down-away": "LO", "down-middle": "L", middle: "M" };
   const OFFSPEED = ["SL", "CB", "CH"];
   const WORDS = { HI: ["HIGH AND", "INSIDE"], HO: ["HIGH AND", "OUTSIDE"], LI: ["LOW AND", "INSIDE"], LO: ["LOW AND", "OUTSIDE"],
-    L: ["LOW"], M: [], CH: ["CHASE", "HIGH"], CL: ["CHASE", "LOW"] };
+    L: ["LOW"], M: [], CH: ["CHASE", "HIGH"], CL: ["CHASE", "LOW"], U: ["HIGH"], IN: ["INSIDE"], OUT: ["OUTSIDE"], CA: ["CHASE", "OUTSIDE"] };
   function locCode(quad, kind) {
     if (quad === "chase") return OFFSPEED.includes(kind) ? "CL" : "CH";
     return LOC[quad] || null;
   }
+  // job H5: the V1.4 call's own aim (intent and spot, engine_v14_adapter.js), word for word: a strike with no spot is
+  // "get it over" (the sign alone); chase goes where the call says (above, below, off the plate away)
+  const LOC14 = { up: "U", down: "L", in: "IN", away: "OUT", up_in: "HI", up_away: "HO", down_in: "LI", down_away: "LO" };
+  const CHASE14 = { chase_up: "CH", chase_down: "CL", chase_away: "CA" };
+  function locCode14(intent, spot) {
+    if (intent === "strike") return spot == null || spot === "" ? "M" : LOC14[spot] || null;
+    return CHASE14[intent] || null;
+  }
+  // the pitch type's number in the frame (0: none sent)
+  const typeCode = (type) => { const i = Sec && type ? Sec.TYPES.indexOf(type) : -1; return i > 0 ? i : 0; };
   const signOk = (s) => /^[1-9]$/.test(String(s));
 
   // active pitches of one pitcher that share a sign: [{ sign, names }] (the watch shows no pitch type, so they'd look
@@ -102,7 +113,7 @@
     const saveSettings = () => { try { storage && storage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
 
     const devs = [];
-    let target = null;      // what every watch should show now: { kind: "call", sign, loc, chg } or { kind: "clear" }
+    let target = null;      // what every watch should show now: { kind: "call", sign, loc, chg, pt } or { kind: "clear" }
     let accepted = null;    // the accepted call: { gid, id, pitchNo }
     let lastAcc = null;     // the last accepted call and the at-bat moment it was for (the changed flag)
     let hbTimer = null;
@@ -122,14 +133,14 @@
     // the frame for this target under the game key: every watch gets the same frame for the same content, and new
     // content always gets a new number (a counter block never repeats under one key)
     function frameFor(tgt) {
-      const content = `${game.inning}|${tgt.kind}|${tgt.sign || ""}|${tgt.loc || ""}|${tgt.chg ? 1 : 0}`;
+      const content = `${game.inning}|${tgt.kind}|${tgt.sign || ""}|${tgt.loc || ""}|${tgt.chg ? 1 : 0}|${tgt.pt || 0}`;
       let f = game.content[content];
       if (!f) { game.seq += 1; f = game.content[content] = { n: game.seq, bytes: game.mode === "pairing" ? enc.encode(plainText(tgt, game.seq)) : seal(game, game.inning, game.seq, tgt) }; }
       return f;
     }
-    // pairing-only mode's plain message (at most 13 bytes: C65535,9,CL,1)
+    // pairing-only mode's plain message (at most 17 bytes: C65535,9,OUT,1,13; the last number is the pitch type)
     function plainText(tgt, n) {
-      return tgt.kind === "call" ? `C${n},${tgt.sign},${tgt.loc},${tgt.chg ? 1 : 0}` : tgt.kind === "end" ? `E${n}` : `X${n}`;
+      return tgt.kind === "call" ? `C${n},${tgt.sign},${tgt.loc},${tgt.chg ? 1 : 0},${tgt.pt || 0}` : tgt.kind === "end" ? `E${n}` : `X${n}`;
     }
     function startGame(gid) {
       const key = random(16), keyId = random(1)[0];
@@ -404,19 +415,20 @@
     }
 
     // ---------------------------------------------------------------- the call
-    // accept the call on screen: { gid, id, pitchNo, ab, sign, quad, kind } (ab: the moment in the game, e.g. inning and
-    // batter, so the first call of a new inning isn't taken for a change)
+    // accept the call on screen: { gid, id, pitchNo, ab, sign, quad, kind, intent, spot, type } (ab: the moment in the
+    // game, e.g. inning and batter, so the first call of a new inning isn't taken for a change). A V1.4 call (intent given)
+    // sends its own spot; a call without one, V1.3's quad. type: the pitch's type (the watch shows it under the sign).
     function accept(c) {
-      const loc = locCode(c.quad, c.kind);
+      const loc = c.intent ? locCode14(c.intent, c.spot) : locCode(c.quad, c.kind);
       if (!signOk(c.sign)) throw new Error(`sign ${c.sign} can't go to the watch (1 to 9)`);
-      if (!loc) throw new Error(`unknown spot ${c.quad}`);
+      if (!loc) throw new Error(`unknown spot ${c.intent ? c.intent + "/" + (c.spot || "") : c.quad}`);
       const at = `${c.pitchNo}|${c.ab || ""}`;
       if (!game || game.gid !== c.gid) startGame(c.gid);   // a new game: a new key, to every watch, before its first call
       if (c.inning) setInning(c.inning);
       const chg = !!(lastAcc && lastAcc.gid === c.gid && lastAcc.at === at && lastAcc.id !== c.id);
       accepted = { gid: c.gid, id: c.id, pitchNo: c.pitchNo };
       lastAcc = { gid: c.gid, id: c.id, at };
-      target = { kind: "call", sign: String(c.sign), loc, chg, soak: !!c.soak };
+      target = { kind: "call", sign: String(c.sign), loc, chg, pt: typeCode(c.type), soak: !!c.soak };
       game.content = {};   // a new target: new frames, new numbers
       for (const d of devs) if (d.state === "ok") send(d, target);
       changed();
@@ -500,7 +512,7 @@
       soakStart, soakStop, soakStats, get soaking() { return soak.on; }, get receipt() { return settings.receipt; }, _devs: devs };
   }
 
-  const PCWatch = { VERSION: "0.3.0", SVC, RX, TX, MAX_LEN, LOC, WORDS, locCode, sharedSigns, create,
+  const PCWatch = { VERSION: "0.4.0", SVC, RX, TX, MAX_LEN, LOC, WORDS, LOC14, CHASE14, locCode, locCode14, typeCode, sharedSigns, create,
     supported: () => typeof navigator !== "undefined" && !!navigator.bluetooth };
   root.PCWatch = PCWatch;
   if (typeof module !== "undefined" && module.exports) module.exports = PCWatch;

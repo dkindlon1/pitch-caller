@@ -248,7 +248,7 @@ const FAKE_BT = `
   await key("Enter"); await page.waitForTimeout(400);
   const pa = await watch(0), pb = await watch(1), fresh = pa.raw.slice(rawBefore);
   check(pa.view.sign && JSON.stringify(pa.view) === JSON.stringify(pb.view), `pairing-only: both watches show the call (${pa.view.sign} / ${(pa.view.words || []).join(" ") || "(sign alone)"})`);
-  check(fresh.includes("P") && fresh.some((t) => /^C\d+,[1-9],(HI|HO|LI|LO|L|M|CH|CL),[01]$/.test(t)) && !fresh.some((t) => t.length === 16 || t.length === 18), `the air: a P, then plain calls, no key and no sealed frames (${fresh.filter((t) => t !== "H").join(" ")})`);
+  check(fresh.includes("P") && fresh.some((t) => /^C\d+,[1-9],(HI|HO|LI|LO|L|M|CH|CL|U|IN|OUT|CA),[01],([0-9]|1[0-3])$/.test(t)) && !fresh.some((t) => t.length === 16 || t.length === 18), `the air: a P, then plain calls, no key and no sealed frames (${fresh.filter((t) => t !== "H").join(" ")})`);
   check(/On both watches ✓/.test(await pill()), `pill: "${await pill()}"`);
   await page.getByRole("button", { name: "Setup" }).first().click(); await page.waitForTimeout(200);
   await page.getByRole("group", { name: "Message security" }).getByRole("button", { name: /Full encryption/ }).click(); await page.waitForTimeout(500);

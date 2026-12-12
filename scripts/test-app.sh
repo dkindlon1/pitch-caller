@@ -79,6 +79,7 @@ echo "smoke: passed"
 (cd app && ../$run d2_e2e node -r ./v13_test_mode.js d2_e2e.js)   # v1.3 Part 3: the coach picks College D2, a nine-inning game charts at D2 and saves as a D2 game
 (cd app && ../$run game_mix_e2e node -r ./v13_test_mode.js game_mix_e2e.js)    # v1.1: whole games through the app keep a mix (FINDING_v1.0_game_mix_collapse)   # v1.0 Step 5: look from logged spot (#24), one owner of hitter memory (#7), seed centering (#20)
 (cd app && ../$run watch_e2e node -r ./v13_test_mode.js watch_e2e.js)   # watch prototype: Accept, clears, shared signs, two watches; nothing changes without Web Bluetooth
+(cd app && ../$run watch14_e2e node watch14_e2e.js)   # V1.4 round 2b H5: at HS the watch gets the pitch type and the V1.4 spot in words after Accept; its button replays the last call
 (cd app && ../$run fold_e2e node -r ./v13_test_mode.js fold_e2e.js)   # app v2: on an iPad in landscape (1180x820 and Safari's 1180x740) the call, Accept and all result keys fit without scrolling
 (cd app && ../$run watch_optin_e2e node -r ./v13_test_mode.js watch_optin_e2e.js)   # app v2: watch mode (Setup switch or ?watch=1) is kept on the device; the Game Day hand-off respects it; the card only when on
 (cd app && ../$run sync_pill_e2e node -r ./v13_test_mode.js sync_pill_e2e.js)   # app v2: the offline / syncing pill in the game bar

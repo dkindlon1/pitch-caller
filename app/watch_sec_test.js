@@ -34,13 +34,13 @@ function refCmac(key, msg) {
   return aesECB(key, y);
 }
 const refKdf = (key, label, inning) => refCmac(key, Buffer.concat([Buffer.from([1]), Buffer.from(label, "latin1"), Buffer.from([0, inning]), Buffer.from([0x00, 0x80])]));
-const LOCS = ["HI", "HO", "LI", "LO", "L", "M", "CH", "CL"], KIND = { call: 1, clear: 2, hb: 3, end: 4 };
+const LOCS = ["HI", "HO", "LI", "LO", "L", "M", "CH", "CL", "U", "IN", "OUT", "CA"], NTYPES = 14, KIND = { call: 1, clear: 2, hb: 3, end: 4 };
 function refSeal(gameKey, keyId, inning, n, m) {
   const enc = refKdf(gameKey, "PQ-ENC", inning), mac = refKdf(gameKey, "PQ-MAC", inning);
   const head = Buffer.from([0x51, keyId, inning, n >> 8, n & 0xff]);
   // AES-CTR from OpenSSL itself, counter block = the 5 header bytes then zeros
   const c = crypto.createCipheriv("aes-128-ctr", Buffer.from(enc), Buffer.concat([head, Buffer.alloc(11)]));
-  const body = Buffer.from([KIND[m.kind], m.kind === "call" ? +m.sign : 0, (m.kind === "call" ? LOCS.indexOf(m.loc) : 0) | (m.chg ? 16 : 0)]);
+  const body = Buffer.from([KIND[m.kind], m.kind === "call" ? (+m.sign | ((m.pt || 0) << 4)) : 0, (m.kind === "call" ? LOCS.indexOf(m.loc) : 0) | (m.chg ? 16 : 0)]);
   const first8 = Buffer.concat([head, c.update(body)]);
   return new Uint8Array(Buffer.concat([first8, Buffer.from(refCmac(mac, first8)).subarray(0, 8)]));
 }
@@ -91,17 +91,31 @@ let cross = 0, total = 0;
 for (let i = 0; i < 400; i++) {
   const key = crypto.randomBytes(16), id = crypto.randomBytes(1)[0], inn = 1 + (i % 255), n = 1 + crypto.randomBytes(2).readUInt16BE(0) % 65535;
   const kinds = ["call", "clear", "hb", "end"], kind = kinds[i % 4];
-  const m = kind === "call" ? { kind, sign: String(1 + (i % 9)), loc: LOCS[i % 8], chg: i % 3 === 0 } : { kind };
+  const m = kind === "call" ? { kind, sign: String(1 + (i % 9)), loc: LOCS[i % LOCS.length], chg: i % 3 === 0, pt: i % NTYPES } : { kind };
   const a = Sender.seal(Sender.inningKeys(key, inn), id, inn, n, m), b = Watch.seal(Watch.inningKeys(key, inn), id, inn, n, m), r = refSeal(key, id, inn, n, m);
   const oa = Watch.open(a, id, (x) => Watch.inningKeys(key, x)), ob = Sender.open(b, id, (x) => Sender.inningKeys(key, x));
   total++;
-  if (hx(a) === hx(b) && hx(a) === hx(r) && oa && ob && oa.kind === kind && oa.n === n && oa.inning === inn && (kind !== "call" || (oa.sign === m.sign && oa.loc === m.loc && oa.chg === m.chg)) && JSON.stringify(oa) === JSON.stringify(ob)) cross++;
+  if (hx(a) === hx(b) && hx(a) === hx(r) && oa && ob && oa.kind === kind && oa.n === n && oa.inning === inn && (kind !== "call" || (oa.sign === m.sign && oa.loc === m.loc && oa.chg === m.chg && oa.pt === m.pt)) && JSON.stringify(oa) === JSON.stringify(ob)) cross++;
 }
 check(cross === total, `400 random messages (every kind, innings 1-255, random keys): identical on both sides and the independent build, and each opens on the other side (${cross}/${total})`);
 const one = Sender.seal(Sender.inningKeys(gk, 3), 1, 3, 5, { kind: "call", sign: "2", loc: "HI", chg: false });
 check(Watch.open(one, 2, (x) => Watch.inningKeys(gk, x)) === null, "the wrong game key id: not opened");
 check(Watch.open(one, 1, (x) => Watch.inningKeys(gk2, x)) === null, "the wrong game key: not opened");
 check(Watch.open(one.slice(0, 15), 1, (x) => Watch.inningKeys(gk, x)) === null, "a short frame: not opened");
+console.log("5. Job H5: the pitch type and V1.4's spots in the frame");
+check(JSON.stringify(Sender.TYPES) === JSON.stringify(Watch.TYPES) && Sender.TYPES.length === NTYPES && Sender.TYPES[0] === "", "both sides list the same 13 pitch types (0 = none)");
+const PINNED14 = [[2, 9, { kind: "call", sign: "4", loc: "CA", chg: false, pt: 6 }], [3, 10, { kind: "call", sign: "9", loc: "OUT", chg: true, pt: 13 }], [1, 11, { kind: "call", sign: "1", loc: "U", chg: false, pt: 1 }]];
+for (const [inn, n, m] of PINNED14) {
+  const s1 = hx(Sender.seal(Sender.inningKeys(gk, inn), 0x2a, inn, n, m)), s2 = hx(Watch.seal(Watch.inningKeys(gk, inn), 0x2a, inn, n, m)), r = hx(refSeal(gk, 0x2a, inn, n, m));
+  const o = Watch.open(Sender.seal(Sender.inningKeys(gk, inn), 0x2a, inn, n, m), 0x2a, (x) => Watch.inningKeys(gk, x));
+  check(s1 === r && s2 === r && o && o.pt === m.pt && o.loc === m.loc && o.sign === m.sign && Watch.TYPES[o.pt] === Sender.TYPES[m.pt], `${Sender.TYPES[m.pt]} ${m.sign}/${m.loc}: sealed the same on both sides and the independent build; the watch reads the type back`);
+}
+const old = Watch.open(Sender.seal(Sender.inningKeys(gk, 1), 0x2a, 1, 1, { kind: "call", sign: "3", loc: "LO", chg: false }), 0x2a, (x) => Watch.inningKeys(gk, x));
+check(old && old.pt === 0 && hx(Sender.seal(Sender.inningKeys(gk, 1), 0x2a, 1, 1, { kind: "call", sign: "3", loc: "LO", chg: false })) === PINNED[0][3], "a call with no type seals exactly as before (pinned frame unchanged) and reads back type 0");
+const bad = refSeal(gk, 0x2a, 1, 12, { kind: "call", sign: "2", loc: "M", chg: false, pt: 14 });
+check(Watch.open(bad, 0x2a, (x) => Watch.inningKeys(gk, x)) === null && Sender.open(bad, 0x2a, (x) => Sender.inningKeys(gk, x)) === null, "a properly sealed frame with a type number past the list: not opened on either side");
+let threw = 0; for (const pt of [14, 15, -1, 1.5]) { try { Sender.seal(Sender.inningKeys(gk, 1), 1, 1, 1, { kind: "call", sign: "2", loc: "M", pt }); } catch (e) { threw++; } }
+check(threw === 4, "the sender refuses a type number outside the list");
 check(one.length === 16 && Sender.keyFrame(1, gk).length === 18, "sizes: a message 16 bytes, the key 18 (one 20-byte write each)");
 
 console.log(fails ? `${fails} of ${checks} watch crypto checks FAILED` : `all ${checks} watch crypto checks passed`);

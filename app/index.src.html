@@ -885,8 +885,11 @@ function watchAccept() {
   if (clash.length) { toast(`${clash[0].names.join(" and ")} share sign ${clash[0].sign}. Give one its own number in ${DB.ready ? "Roster" : "Setup"} first.`); return; }
   if (!g.watchGid) g.watchGid = Math.random().toString(36).slice(2, 10);
   if (!c.id) c.id = nextCallId();   // a call made before this build had no id
-  const kind = kindOf(c.pitch);
-  try { WATCH.accept({ gid: g.watchGid, id: c.id, pitchNo: g.pitchNo, inning: g.inning, ab: `${g.inning}|${g.batter}`, sign: signFor(kind, c.pitch), quad: c.quad, kind }); }
+  const kind = kindOf(c.pitch), def = pitcherDef().pitches.find((p) => p.name === c.pitch);
+  // job H5: a V1.4 call sends its own aim (intent and spot) and the pitch's type; the watch shows the type and the spot in words
+  const type = (def && def.type) || (typeof PCDB !== "undefined" && PCDB.DEFAULT_TYPE[kind]) || null;
+  const aim = c.v14 ? { intent: c.v14.intent, spot: c.v14.spot } : {};
+  try { WATCH.accept(Object.assign({ gid: g.watchGid, id: c.id, pitchNo: g.pitchNo, inning: g.inning, ab: `${g.inning}|${g.batter}`, sign: signFor(kind, c.pitch), quad: c.quad, kind, type }, aim)); }
   catch (e) { toast(e.message); return; }
   save(); render();
 }

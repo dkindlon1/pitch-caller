@@ -1,7 +1,7 @@
 # PitchIQ watch app (prototype), Bangle.js 2
 
-Shows the call the coach accepts: the catcher's sign, big, with the location in words under it ("3 / LOW AND OUTSIDE").
-"Get it over" shows the sign alone. Pitcher and catcher wear the same thing. Plan: `docs/plans/PLAN_watch_prototype_2026-11-15.md`
+Shows the call the coach accepts: the catcher's sign, big, with the pitch type and the location in words under it
+("3 / SWEEPER / LOW AND OUTSIDE"; job H5). "Get it over" has no location words. Pitcher and catcher wear the same thing. Plan: `docs/plans/PLAN_watch_prototype_2026-11-15.md`
 (rev 3), in the repo at `docs/plans/` and in the project.
 
 | On the watch | Means |
@@ -11,6 +11,7 @@ Shows the call the coach accepts: the catcher's sign, big, with the location in 
 | a short bar ("—") | no call right now (between pitches, or waiting for the coach's Accept) |
 | **NO LINK** (red) | the link to the coach dropped, or nothing came for 6 s. The call is taken off; the coach gives the sign by hand |
 | green / red dot, top right | link up / down |
+| **LAST**, top left, over a call | a press of the button: the last call again, for about 5 s, after it was taken off |
 | "no key" under the bar | this game's key hasn't arrived (the coach's app sends it with the first call of the game); nothing can show until it does |
 | "Pair 123456" at the bottom | not paired yet: type this code on the laptop when Chrome asks |
 
@@ -28,7 +29,9 @@ Shows the call the coach accepts: the catcher's sign, big, with the location in 
 6. Open **PitchIQ** from the launcher. If it isn't listed, run `load("pitchiq.app.js")` in the IDE console with
    Programmable on, then turn Programmable off again.
 
-To leave the app, **hold the button 3 seconds**. A short press (a glove) does nothing.
+To leave the app, **hold the button 3 seconds**. A short press shows the last call again (job H5): with the call on the
+watch it buzzes again; after it was taken off (the pitch recorded, a shake-off) it shows for about 5 s marked LAST. With
+no link, or before the game's first call, a press does nothing.
 
 ## Security (docs/PLAN_watch_security_2026-11-18.md)
 - **Pairing, once per watch:** the first connection asks Chrome (Windows / macOS / Android) for the 6-digit code the watch
@@ -95,12 +98,14 @@ Security (plan section 4, items 6-9; Build 4 tested everything else against fake
 The prototype's own checks:
 - [ ] The watch connects; Setup shows its name and battery.
 - [ ] Accept puts the sign and words on the watch with one long buzz; "On the watch ✓" on the coach's screen.
-- [ ] Every spot reads right: high/low and inside/outside, LOW, CHASE HIGH, CHASE LOW, and the sign alone for "get it over".
+- [ ] The pitch type shows under the sign (e.g. SWEEPER, FOUR-SEAM, 12-6 CURVE), readable at a glance.
+- [ ] Every spot reads right: high/low and inside/outside, HIGH, LOW, INSIDE, OUTSIDE, CHASE HIGH, CHASE LOW, CHASE OUTSIDE,
+      and no spot words for "get it over".
 - [ ] Shake-off → the watch clears; a new Accept gives two short buzzes.
 - [ ] Recording the pitch clears the watch to "—".
 - [ ] Walk out of range: NO LINK on the watch, "No link" on the coach's screen; come back: it reconnects by itself.
 - [ ] The service works with Programmable **Off**.
-- [ ] A short press of the button doesn't leave the app; a 3 s hold does.
+- [ ] A short press of the button shows the last call again (LAST after it was taken off) and doesn't leave the app; a 3 s hold does.
 - [ ] Sun: the sign and words read at a glance with the backlight off.
 
 ## Files

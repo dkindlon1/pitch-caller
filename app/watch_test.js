@@ -450,7 +450,7 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     check(L.summary().mode === "pairing" && JSON.parse(store.getItem("pitchiq.watch")).mode === "pairing", "the setting switches to pairing-only and is kept on this device");
     let p = L.connect(); await advance(200); await p; p = L.connect(); await advance(200); await p;
     L.accept({ gid: "pm", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 3, quad: "down-away", kind: "SL" }); await advance(300);
-    check(a.writes[a.writes.indexOf("P") + 1] === "C1,3,LO,0" && a.writes.indexOf("P") >= 0 && !a.writes.some((t) => /^K/.test(t)), `a game starts with P (no key), then plain calls (${a.writes.filter((t) => t !== "H").slice(0, 2).join(" ")})`);
+    check(a.writes[a.writes.indexOf("P") + 1] === "C1,3,LO,0,0" && a.writes.indexOf("P") >= 0 && !a.writes.some((t) => /^K/.test(t)), `a game starts with P (no key), then plain calls (${a.writes.filter((t) => t !== "H").slice(0, 2).join(" ")})`);
     check(a.view.sign === "3" && a.view.words.join(" ") === "LOW AND OUTSIDE" && a.buzzes.join() === "new" && b.view.sign === "3", "both watches show 3 / LOW AND OUTSIDE, one long buzz");
     check(L.line().text === "On both watches ✓" && L.summary().devices.every((d) => d.keyed), `receipts come back; each watch acknowledged the pairing-only session (${L.line().text})`);
     // the whole flow: a pitch clears, the same call again buzzes again, a shake-off is a change, a reconnect re-sends as new
@@ -498,6 +498,79 @@ const mem = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem
     check(a.core.st.mode === null, "a pairing-only session nobody ended expires after 6 hours (fake clock)");
     check(!a.tooLong && !b.tooLong && a.raw.every((x) => x.length <= 20) && Math.max(...a.raw.map((x) => x.length)) <= 18, `every write fits 20 bytes (largest ${Math.max(...a.raw.map((x) => x.length))})`);
     check(a.overlaps === 0 && b.overlaps === 0, "no overlapping writes");
+  }
+
+  console.log("11. Job H5: the V1.4 call's pitch type and spot in words; the button shows the last call again");
+  {
+    const want = { up: "U", down: "L", in: "IN", away: "OUT", up_in: "HI", up_away: "HO", down_in: "LI", down_away: "LO" };
+    check(Object.entries(want).every(([sp, c]) => W.locCode14("strike", sp) === c) && W.locCode14("strike", null) === "M" && W.locCode14("strike", "") === "M"
+      && W.locCode14("chase_up", null) === "CH" && W.locCode14("chase_down", null) === "CL" && W.locCode14("chase_away", null) === "CA",
+      "every V1.4 aim has its code: the eight zone spots, a strike anywhere (M), the three chases");
+    check(W.locCode14("strike", "middle") === null && W.locCode14("chase", null) === null && W.locCode14(undefined, "up") === null, "anything else has none");
+    check(Object.values(W.LOC14).concat(Object.values(W.CHASE14), ["M"]).every((c) => Sec.LOCS.includes(c) && Array.isArray(W.WORDS[c])), "every V1.4 code has a slot in the frame and words");
+    check(W.typeCode("Sweeper") === 6 && W.typeCode("Four-seam") === 1 && W.typeCode("Knuckleball") === 0 && W.typeCode(null) === 0, "pitch types by name (an unknown one sends none)");
+
+    const { T, advance } = clock();
+    const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
+    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    const p = L.connect(); await advance(200); await p;
+    const tickT = T.setInterval(() => a.core.tick(), 1000);
+    L.accept({ gid: "h5", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 3, quad: "middle", kind: "SL", intent: "strike", spot: "away", type: "Sweeper" }); await advance(300);
+    check(a.view.sign === "3" && a.view.type === "SWEEPER" && a.view.words.join(" ") === "OUTSIDE" && a.buzzes.join() === "new", `a V1.4 strike away with a sweeper: 3 / SWEEPER / OUTSIDE, one buzz (${a.view.type} ${a.view.words.join(" ")})`);
+    check(a.raw.slice(1).every((b) => b.length === 16 && !/SWEEP|OUT/.test(bin(b))), "still nothing readable on the air");
+    L.sync({ gid: "h5", id: 2, pitchNo: 0 }); await advance(200);
+    L.accept({ gid: "h5", id: 2, pitchNo: 0, inning: 1, ab: "1|0", sign: 1, quad: "chase", kind: "FB", intent: "chase_away", spot: null, type: "Four-seam" }); await advance(300);
+    check(a.view.sign === "1" && a.view.type === "FOUR-SEAM" && a.view.words.join(" ") === "CHASE OUTSIDE", "chase away (V1.3 had no such spot): 1 / FOUR-SEAM / CHASE OUTSIDE");
+    L.sync({ gid: "h5", id: 3, pitchNo: 1 }); await advance(200);
+    L.accept({ gid: "h5", id: 3, pitchNo: 1, inning: 1, ab: "1|0", sign: 4, quad: "middle", kind: "CH", intent: "strike", spot: null, type: "Changeup" }); await advance(300);
+    check(a.view.sign === "4" && a.view.type === "CHANGEUP" && a.view.words.length === 0, "a strike anywhere: 4 / CHANGEUP, no spot words");
+    L.sync({ gid: "h5", id: 4, pitchNo: 1 }); await advance(200);
+    L.accept({ gid: "h5", id: 4, pitchNo: 1, inning: 1, ab: "1|0", sign: 5, quad: "up-in", kind: "SI", intent: "strike", spot: "up", type: "Knuckleball" }); await advance(300);
+    check(a.view.sign === "5" && a.view.type === null && a.view.words.join(" ") === "HIGH", "a type the list doesn't have: no type line; up: HIGH (not V1.3's up-in quad)");
+    let bad = false; try { L.accept({ gid: "h5", id: 5, pitchNo: 1, sign: 2, quad: "middle", kind: "CB", intent: "strike", spot: "middle" }); } catch (e) { bad = true; }
+    check(bad && a.view.sign === "5", "an aim with no code is refused, and the watch keeps what it shows");
+    L.accept({ gid: "h5", id: 6, pitchNo: 1, inning: 1, ab: "1|0", sign: 2, quad: "down-away", kind: "CB" }); await advance(300);
+    check(a.view.sign === "2" && a.view.type === null && a.view.words.join(" ") === "LOW AND OUTSIDE", "a call with no V1.4 aim and no type goes as before (V1.3's quad)");
+
+    console.log("   the button");
+    let n = a.buzzes.length;
+    check(a.core.replay() === true && a.view.sign === "2" && !a.view.again && a.buzzes.length === n + 1 && a.buzzes[n] === "new", "the call is on screen: a press buzzes it again (no LAST mark)");
+    L.sync({ gid: "h5", id: 7, pitchNo: 2 }); await advance(200);
+    check(!a.view.sign, "the pitch is recorded: the watch shows —");
+    n = a.buzzes.length;
+    check(a.core.replay() === true && a.view.sign === "2" && a.view.again && a.view.words.join(" ") === "LOW AND OUTSIDE" && a.buzzes.length === n + 1, "a press shows the last call again, marked LAST, with one buzz");
+    await advance(3500, 50);
+    check(a.view.sign === "2" && a.view.again, "it stays up through the heartbeats");
+    await advance(2600, 50);
+    check(!a.view.sign && !a.view.again, "within a second of the 5 s (the watch's once-a-second tick) it goes back to —");
+    a.core.replay(); await advance(200);
+    L.accept({ gid: "h5", id: 7, pitchNo: 2, inning: 1, ab: "1|1", sign: 6, quad: "middle", kind: "FC", intent: "strike", spot: "in", type: "Cutter" }); await advance(300);
+    check(a.view.sign === "6" && !a.view.again && a.view.type === "CUTTER" && a.view.words.join(" ") === "INSIDE", "a new call while the replay is up takes over: 6 / CUTTER / INSIDE");
+    L.sync({ gid: "h5", id: 8, pitchNo: 3 }); await advance(200);
+    a.core.replay();
+    check(a.view.sign === "6" && a.view.type === "CUTTER", "the replay is always the newest call");
+    await advance(5200, 50);
+    a.drop(); await advance(50);
+    n = a.buzzes.length;
+    check(a.core.replay() === false && !a.view.sign && a.buzzes.length === n, "no link: a press does nothing (the screen says the coach gives the sign)");
+    await advance(3000);
+    L.endGame(); await advance(500);
+    check(a.core.replay() === false && !a.view.sign && a.core.st.last === null, "after the end of the game: nothing to show, the last call is forgotten");
+    T.clearInterval(tickT);
+  }
+  {
+    // pairing-only mode carries the type too (plain over the bonded link)
+    const { T, advance } = clock();
+    const a = fakeWatch(T, "Bangle.js a1"), bt = fakeBluetooth([a]);
+    const L = W.create({ bluetooth: bt, timers: T, storage: mem() });
+    L.setMode("pairing");
+    const p = L.connect(); await advance(200); await p;
+    L.accept({ gid: "h5p", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 3, quad: "middle", kind: "SL", intent: "chase_down", spot: null, type: "12-6 curve" }); await advance(300);
+    check(a.writes.includes("C1,3,CL,0,10") && a.view.type === "12-6 CURVE" && a.view.words.join(" ") === "CHASE LOW", `pairing-only: C1,3,CL,0,10 shows 3 / 12-6 CURVE / CHASE LOW (${a.writes.filter((t) => t !== "H").join(" ")})`);
+    a.core.onWrite("C2,3,CL,0,14");
+    check(a.view.type === "12-6 CURVE" && a.core.st.lastN === 1, "a plain call with a type number past the list is dropped");
+    a.core.onWrite("C3,4,M,0");
+    check(a.view.sign === "4" && a.view.type === null, "a plain call without the type number (the old form) still shows, with no type");
   }
 
   console.log(fails ? `\n${fails} FAILED` : "\nall passed");

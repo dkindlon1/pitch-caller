@@ -102,18 +102,23 @@ var PQSec = (function () {
     return out;
   }
   var KIND = { call: 1, clear: 2, hb: 3, end: 4 }, KINDS = ["", "call", "clear", "hb", "end"];
-  var LOCS = ["HI", "HO", "LI", "LO", "L", "M", "CH", "CL"];
-  /** m: { kind, sign, loc, chg }; keys: inningKeys(); returns 16 bytes */
+  // spots: V1.3's eight, then V1.4's own (job H5): U high, IN inside, OUT outside, CA chase away (at most 16: low 4 bits)
+  var LOCS = ["HI", "HO", "LI", "LO", "L", "M", "CH", "CL", "U", "IN", "OUT", "CA"];
+  // pitch types (job H5), the app's PITCH_TYPES in its order; 0 = none sent. At most 16 (the sign byte's high 4 bits).
+  var TYPES = ["", "Four-seam", "Two-seam", "Sinker", "Cutter", "Slider", "Sweeper", "Slurve", "Curveball", "Knuckle curve",
+    "12-6 curve", "Changeup", "Splitter", "Forkball"];
+  /** m: { kind, sign, loc, chg, pt } (pt: an index into TYPES, 0 or left out for none); keys: inningKeys(); returns 16 bytes */
   function seal(keys, keyId, inning, n, m) {
-    var f = new Uint8Array(16), body = new Uint8Array(3), li = m.loc ? LOCS.indexOf(m.loc) : 0, i;
+    var f = new Uint8Array(16), body = new Uint8Array(3), li = m.loc ? LOCS.indexOf(m.loc) : 0, pt = m.pt || 0, i;
     if (!(n >= 1 && n <= 65535) || !(inning >= 1 && inning <= 255) || !KIND[m.kind] || li < 0) throw new Error("bad message");
+    if (!(pt >= 0 && pt < TYPES.length && pt === Math.floor(pt))) throw new Error("bad message");
     f[0] = 0x51; f[1] = keyId & 0xff; f[2] = inning; f[3] = (n >> 8) & 0xff; f[4] = n & 0xff;
-    body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? +m.sign : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
+    body[0] = KIND[m.kind]; body[1] = m.kind === "call" ? (+m.sign | (pt << 4)) : 0; body[2] = (m.kind === "call" ? li : 0) | (m.chg ? 16 : 0);
     var ct = ctr(keys.enc, f, body); for (i = 0; i < 3; i++) f[5 + i] = ct[i];
     var tag = cmac(keys.mac, f.subarray ? f.subarray(0, 8) : f.slice(0, 8)); for (i = 0; i < 8; i++) f[8 + i] = tag[i];
     return f;
   }
-  /** frame: 16 bytes; keysFor(inning) -> inningKeys; returns { keyId, inning, n, kind, sign, loc, chg } or null (forged / malformed) */
+  /** frame: 16 bytes; keysFor(inning) -> inningKeys; returns { keyId, inning, n, kind, sign, loc, chg, pt } or null (forged / malformed) */
   function open(frame, keyId, keysFor) {
     if (!frame || frame.length !== 16 || frame[0] !== 0x51 || frame[1] !== (keyId & 0xff) || frame[2] < 1) return null;
     var keys = keysFor(frame[2]), head = new Uint8Array(8), i;
@@ -125,12 +130,15 @@ var PQSec = (function () {
     var n = (frame[3] << 8) | frame[4], kind = KINDS[body[0]];
     if (!kind || n < 1) return null;
     var out = { keyId: frame[1], inning: frame[2], n: n, kind: kind, chg: !!(body[2] & 16) };
-    if (kind === "call") { out.sign = String(body[1]); out.loc = LOCS[body[2] & 15]; if (!(body[1] >= 1 && body[1] <= 9) || !out.loc) return null; }
+    if (kind === "call") {
+      var sg = body[1] & 15; out.sign = String(sg); out.loc = LOCS[body[2] & 15]; out.pt = body[1] >> 4;
+      if (!(sg >= 1 && sg <= 9) || !out.loc || out.pt >= TYPES.length) return null;
+    }
     return out;
   }
   function keyFrame(keyId, key) { var f = new Uint8Array(18), i; f[0] = 0x4b; f[1] = keyId & 0xff; for (i = 0; i < 16; i++) f[2 + i] = key[i]; return f; }
   return { aes: function (key, block) { return cipher(key)(block); }, jsAes: function (key, block) { return jsBlock(expand(key), block); }, cmac: cmac, kdf: kdf,
-    inningKeys: inningKeys, seal: seal, open: open, keyFrame: keyFrame, LOCS: LOCS, FRAME: 16, KEY_FRAME: 18,
+    inningKeys: inningKeys, seal: seal, open: open, keyFrame: keyFrame, LOCS: LOCS, TYPES: TYPES, FRAME: 16, KEY_FRAME: 18,
     useNative: function (f) { native = f; }, isNative: function () { return !!native; } };
 })();
 /*PQSEC-END*/

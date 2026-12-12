@@ -69,6 +69,14 @@ HP2 (a player can't confirm his own strike grade; code: supabase/migrations/2026
 - The fixes made after reviews 1 and 2 went into the same migration file (not a new one), since it is on dev and local only; the changed function was replaced on both.
 - Writes run with no signed-in person (server jobs, such as a purge) are left alone.
 
+H5 (the watch: pitch and spot in words after Accept; the button replays; code: app/watch.js, app/watch_sec.js, watch/bangle/pitchiq.app.js, app/index.src.html watchAccept; tests: app/watch_test.js section 11, app/watch_sec_test.js section 5, app/watch14_e2e.js)
+- (Flagged) "The pitch name" is sent as the pitch's type (one of the app's 13 types: Four-seam, Sweeper, 12-6 curve, ...), shown in capitals under the sign. The pitch's own roster name can't go: every message is one sealed 16-byte frame with 3 bytes of content (security plan), and a name doesn't fit. A pitch with no type sends its kind's usual type; a type the list doesn't have sends none (no type line).
+- (Flagged) The spot is the V1.4 call's own aim in words, not V1.3's nearest quad: up HIGH, down LOW, in INSIDE, away OUTSIDE, the four corners as before (HIGH AND INSIDE ...), chase up CHASE HIGH, chase down CHASE LOW, chase away CHASE OUTSIDE (new), a strike anywhere no spot words. A call without a V1.4 aim goes as before.
+- Only after Accept, as before: nothing new reaches the watch without the coach's Accept, and a new call clears it.
+- (Flagged) "The watch button" is read as the button on the watch: a press shows the last call this game again with one long buzz. With the call on the watch it just buzzes again; once it was taken off (the pitch recorded, a shake-off, the coach's own call) it shows for about 5 s marked LAST, then back to the bar. With no link (NO LINK: the coach gives the sign) or before the game's first call, a press does nothing; the end of the game forgets the last call. A 3 s hold still leaves the app.
+- (Flagged) The frame changed: the type goes in the sign byte's top 4 bits and four new spot codes in the list (12 of 16). A call with no type seals exactly as before (the pinned test frames are unchanged). A watch still running the old app drops a call with a type or a new spot, so the watch app has to be uploaded again with this release (README). Pairing-only mode adds the type as a fifth number (C<n>,<sign>,<spot>,<changed>,<type>); the watch still takes the old four-part form.
+- The type is sent for every accepted call, at any level, not only V1.4 calls.
+
 # V1.4 app hookup, round 1 (started 2026-12-11, on Drew's go)
 
 Branch feat/v14-app from tag v14-engine-frozen-2 (5f994771). Plan: docs/PLAN_v14_app_hookup_2026-12-11.md. Jobs H0-H4,
