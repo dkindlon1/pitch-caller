@@ -104,9 +104,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const cur = async () => { await settle(); return page.evaluate(() => { const g = G(), c = g.call; return { pid: pitcherDef().id, name: pitcherDef().name, n: g.pitchNo, inning: g.inning, balls: g.balls, strikes: g.strikes, outs: g.outs,
     over: !!g.inningOver, call: c && { pitch: c.pitch, quad: c.quad, source: c.v14 && c.v14.source, intent: c.v14 && c.v14.intent, spot: c.v14 && c.v14.spot, controls: c.v14 && c.v14.controls } }; }); };
   const calls = [];        // every call a pitch was thrown to: { inning, pid, pitch, source, intent, spot, pa, off }
+  let GI = 1;              // which game: 1 or 2
+  const pre = {};          // "game:n" -> the count and outs before that pitch, by this test's own count
+  const ownMix = {};       // "game:n" -> the engine mix on screen when the coach entered his own pitch
+  let lastOwnMix = null;
   async function pitch(step, o = {}) {
     const b = await cur();
     if (!b.call) throw new Error(`no call on screen (inning ${b.inning}, pitch ${b.n + 1})`);
+    pre[`${GI}:${b.n + 1}`] = { count: `${balls}-${strikes}`, outs };
+    if (b.call.source === "manual") ownMix[`${GI}:${b.n + 1}`] = lastOwnMix;
     calls.push(Object.assign({ inning: b.inning, pid: b.pid, n: b.n + 1 }, b.call, { pa: !!(b.call.controls && b.call.controls.pitch_around), off: (b.call.controls && b.call.controls.off_today) || [] }));
     if (o.loc !== undefined) await page.locator(".locpick .lc").nth(o.loc).click();
     await page.locator(`.keys .key[aria-keyshortcuts="${KEY[step].toUpperCase()}"]`).click();   // the on-screen result buttons
@@ -206,16 +212,19 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.evaluate(() => { PCDB.today = window.__realToday; });
     check(!!g1 && sh && sh.from, `the first pitch: ${sh.from} shaken off, ${sh.to} thrown`);
     await nextInning();
-    // the 2nd: the coach's own pitch twice (one aimed, one "strike, anywhere"), then a spot from him
+    // the 2nd: the coach's own pitch twice (one aimed, one "strike, anywhere"), then a spot from him, then his own pitch
+    // entered over another of his own (the engine's mix from before both goes with it)
     const own = async (name, aim) => {
       await page.getByRole("button", { name: "Enter my own pitch" }).click();
       await page.getByRole("group", { name: "Pitch" }).getByRole("button", { name, exact: true }).click();
       if (aim) await page.getByLabel("Where he's aiming it").selectOption(aim);
+      lastOwnMix = await page.evaluate(() => (G().call && G().call.mix) || []);   // the call he sets aside
       await page.getByRole("button", { name: "Use this pitch" }).click(); await page.waitForTimeout(200);
     };
     await inning([["b", "c", "o"], ["c", "c", "b", "s"], ["o"]], {
       0: { 0: () => own("Changeup", "down_away"), 1: () => own("Curveball", "") },
       1: { 0: async () => { await page.locator(".v14-ctl select").selectOption("up_in"); await page.waitForTimeout(200); } },
+      2: { 0: async () => { await own("Fastball", ""); await own("Changeup", "down_away"); } },
     });
     await nextInning();
 
@@ -273,9 +282,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(/No signal/.test(off1) && /No signal/.test(await page.evaluate(() => SYNC.error || "")), "Sync now with no signal says so on the screen and keeps everything");
     const T1 = JSON.parse(JSON.stringify(T)); for (const k of Object.keys(T)) delete T[k];
 
-    console.log("4. The signal comes back: the game on the server");
-    await ctx.setOffline(false);
-    await page.evaluate(() => window.dispatchEvent(new Event("online"))); await page.waitForTimeout(500);
+    console.log("4. Game 2 starts with no signal; the signal comes back mid-game; Sync now");
+    GI = 2; balls = strikes = outs = 0;
+    await tab("Game"); await live();
+    await pitch("b");   // game 2's first pitch, still offline (today's date)
+    const g2 = await page.evaluate(() => G().dbId);
+    // learning from game 1 runs in the background and then sends the finished game up (by design): let it finish
+    // while there's still no signal, so only Sync now can send it
+    await page.waitForFunction(() => !window.PC_BUSY, null, { timeout: 60000 }); await page.waitForTimeout(500);
+    await ctx.setOffline(false); await page.waitForTimeout(2500);
+    const waiting = (await rows(g1)).filter((r) => r.type === "pitch" && !r.deleted_at).length;
+    check(waiting === 0, `with a game under way the app doesn't sync by itself when the signal comes back: game 1 isn't on the server yet (${waiting})`);
     const on1 = await syncTap();
     check(!/No signal|Couldn.t/.test(on1) && !(await page.evaluate(() => SYNC.error)), "Sync now with the signal back: no error");
     const r1 = await rows(g1), p1 = r1.filter((r) => r.type === "pitch"), live1 = p1.filter((r) => !r.deleted_at);
@@ -285,8 +302,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(ev.every((e) => (e.source === "engine" || e.source === "manual") && e.v14 && e.v14.engine === ENGINE && e.v14.bundle_hash === BUNDLE), `every pitch says where its call came from, with engine ${ENGINE} and the bundle's hash`);
     check(ev.filter((e) => e.source === "engine").every((e) => Number.isInteger(e.seed)) && ev.filter((e) => e.source === "manual").every((e) => e.seed === null), "engine calls carry their seed; the coach's own pitches none");
     const man = ev.filter((e) => e.source === "manual");
-    check(man.length === 2 && man.some((e) => e.pitchName === "Changeup" && e.aim && e.aim.spot === "down_away") && man.some((e) => e.pitchName === "Curveball" && e.aim && e.aim.intent === "strike" && e.aim.spot === null),
+    check(man.length === 3 && man.filter((e) => e.pitchName === "Changeup" && e.aim && e.aim.spot === "down_away").length === 2 && man.some((e) => e.pitchName === "Curveball" && e.aim && e.aim.intent === "strike" && e.aim.spot === null),
       `the coach's two pitches as entered: ${man.map((e) => `${e.pitchName} ${e.aim && e.aim.intent}/${e.aim && e.aim.spot}`).join(", ")}`);
+    const mixOk = man.map((e) => { const want = ownMix[`1:${e.n}`] || [], got = (e.mix || []).map((m) => [m[1], m[2], m[3]]);
+      const pairs = got.map((m) => m[0] + "|" + m[1]); return want.length > 0 && JSON.stringify(got) === JSON.stringify(want) && new Set(pairs).size === pairs.length; });
+    check(mixOk.length === 3 && mixOk.every(Boolean), `each of his own pitches logs exactly the engine's mix from the call he set aside, one entry per pitch and spot (${mixOk.join(", ")})`);
+    const cBad = ev.filter((e) => { const w = pre[`1:${e.n}`]; return !w || e.count !== w.count || (e.sit && (`${e.sit.balls}-${e.sit.strikes}` !== w.count || e.sit.outs !== w.outs)); });
+    check(cBad.length === 0, `every logged pitch has the count and outs before it, as counted here (${ev.length - cBad.length}/${ev.length}${cBad.length ? "; first off: " + JSON.stringify({ n: cBad[0].n, count: cBad[0].count, sit: cBad[0].sit && [cBad[0].sit.balls, cBad[0].sit.strikes, cBad[0].sit.outs], want: pre[`1:${cBad[0].n}`] }) : ""})`);
     check(ev.some((e) => e.source === "engine" && e.aim && e.aim.spot === "up_in" && e.inning === 2), `the coach's spot (up and in) went with the engine's pitch (the 2nd: ${ev.filter((e) => e.inning === 2).map((e) => `${e.source} ${e.aim && e.aim.intent}/${e.aim && e.aim.spot}`).join(", ")})`);
     const shook = ev.filter((e) => (e.shaken_off || []).length);
     check(shook.length === 2 && shook.some((e) => e.inning === 1 && e.shaken_off.length === 1 && e.shaken_off[0] === sh.from) && shook.some((e) => e.inning === 6 && JSON.stringify(e.shaken_off) === JSON.stringify(sh2.map((x) => x.from))),
@@ -303,10 +325,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(ev.every((e) => e.quad && e.res && e.count), "each pitch keeps the V1.3 fields the reports read (spot code, result, count)");
 
     console.log("5. Game 2, today: two innings for Cole Ramsey");
-    balls = strikes = outs = 0;
     await tab("Game"); await live();
-    await inning([["c", "b", "o"], ["s", "s", "s"], ["b", "c", "1"], ["f", "o"]]);
-    const g2 = await page.evaluate(() => G().dbId);
+    await inning([["c", "o"], ["s", "s", "s"], ["b", "c", "1"], ["f", "o"]]);   // the first batter's ball was thrown offline
     await nextInning();
     await inning([["c", "s", "c"], ["o"], ["b", "b", "c", "o"]]);
     await page.evaluate(() => { S.view = "live"; render(); });

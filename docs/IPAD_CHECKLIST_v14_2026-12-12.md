@@ -18,7 +18,7 @@ with your own account on a high school team. About 30 minutes.
 
 ## During the game
 
-5. Call a few pitches with the result buttons on screen, and tap **where it went** on some of them. The buttons should
+5. Call a few pitches with the result buttons on screen, and tap the **Where it ended up** grid on some of them. The buttons should
    be easy to hit with a thumb, in both landscape and portrait, and tapping fast should never zoom the page.
    Log a pitch, then tap **Undo**: the pitch and the count go back, with the same call.
 6. **He shook it off**: a new call appears. **Undo** right after: the call you shook comes back.
@@ -36,7 +36,7 @@ with your own account on a high school team. About 30 minutes.
 
 ## After the game
 
-14. Still in Airplane mode, tap **End game** (under the pitch log) twice: the game saves and a new one is up. **Sync now** should say there's
+14. Still in Airplane mode, tap **End game** (at the top of the Pitch log panel) twice: the game saves and a new one is up. **Sync now** should say there's
     no signal and keep everything.
 14b. Ballpark Wi-Fi: connect to a Wi-Fi network with no internet (a phone hotspot with its data off) and tap **Sync now**:
     it should say it couldn't reach the server and keep everything.

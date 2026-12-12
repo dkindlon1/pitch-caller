@@ -506,3 +506,12 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 8. The game summary check only looks for the pitchers' names on the page. Recorded.
 9. Ballpark Wi-Fi with no internet ("Couldn't reach the server") isn't run by the test (the browser's offline switch is); it is on the iPad checklist. Recorded.
 10. For Drew: at high school most engine calls are "strike, anywhere", logged in the reports' words as "middle", so the portal's heat map of where pitches were called shows most of them as "Get it over"; and an engine pitch thrown to the coach's own spot is logged as the engine's call. Added to SUMMARY.
+
+## App hookup round 2b, H6 review 2 on 0bc02e46 (1 Important, fixed; minors)
+
+1. (Important, fixed in the test) Sync now wasn't really tested: the app's own background sync sent game 1 first. Game 2 now starts offline, the test waits for game 1's learning (which syncs on its own, by design) while still offline, brings the signal back mid-game, checks game 1 isn't on the server, then taps Sync now and checks it all arrives.
+2. (Fixed) The test now checks every logged pitch's count and outs against its own count (the outcome code reads them), and that each of the coach's own pitches logs exactly the mix of the call he set aside, including one entered over another.
+3. Since V1.4, for an engine call: prob is the share of its own aim, while the logged mix adds up the chase directions and calls every strike "middle", so prob need not equal a mix entry's share, and dist need not be the first five of the mix. Nothing reads them that way at V1.4 (only the V1.3 logging_exact_test checks it). Don't build on it.
+4. A pitch thrown with the engine down logs an empty mix; the portal's table says "Not logged (older app)". Same as V1.3; wording wrong for that case. Recorded.
+5. (Fixed, checklist) "Where it ended up" grid; End game at the top of the Pitch log panel.
+6. Dev mode refuses pitchiq-prod by its project ref only (a custom domain would get through) and checks the team for pitchers and games only (the test touches nothing else). Recorded.
