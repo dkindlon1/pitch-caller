@@ -351,7 +351,7 @@ let shakenNow = [];   // pitch-and-spot calls he shook off on this pitch
 // keyed to the pitch, the inning, the batter and this pitcher's turn on the mound (v14pin moves at every pitching change),
 // so a skip to the next hitter, a new inning, or a pitcher brought back later never revives an old shake-off
 // the hitter himself, not only his lineup turn: a pinch hitter in the same turn starts fresh (H4 review 6)
-const v14Who = () => { const b = S.setup.lineup[G().batter % Math.max(1, S.setup.lineup.length)] || {}; return `${b.hitterId || ""}:${b.name || ""}:${b.hand || ""}`; };
+const v14Who = () => { const b = S.setup.lineup[G().batter % Math.max(1, S.setup.lineup.length)] || {}; return b.hitterId ? `id:${b.hitterId}` : `${b.name || ""}:${b.hand || ""}`; };
 const v14ShakeKey = () => { const g = G(); return `${g.pitchNo}|${g.inning}|${g.batter}|${v14Who()}|${pKey()}|${g.v14pin || 0}`; };
 const v14Shaken = () => { const s = G().v14shaken; return s && s.key === v14ShakeKey() ? s.list.slice() : []; };
 // V1.4 (H3): the adapter's input from the game on screen: lineup slot (1-based), the opponent's 1-3 power / contact /
@@ -758,6 +758,10 @@ function undoLast() {
   // the game's identity isn't undone: its record id, its pack versions (a re-grade since then still stands) and the
   // running event order stay, so undoing the first pitch can't start a second game record, and no pack version repeats
   for (const k of ["dbId", "packId", "packV", "seq", "keepEvIds"]) if (before[k] !== undefined) S.game[k] = before[k];
+  // V1.4 (H4 review 8): the coach's choices aren't undone with a pitch: off today (the game), and the taps and pitch
+  // around (kept only while the at-bat they were set in is the one on screen again: their keys check that)
+  if (before.v14) S.game.v14 = Object.assign({}, S.game.v14 || {}, { off: before.v14.off || {}, pa: before.v14.pa || null });
+  if (before.v14taps) S.game.v14taps = before.v14taps;
   pending = null; pickMode = false; pendingLoc = null; pendingGlove = null; syncUndone(before, S.game); save(); render(); toast("Last entry undone");
 }
 function changePitcher() {

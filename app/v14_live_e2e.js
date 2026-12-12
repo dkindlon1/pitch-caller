@@ -156,6 +156,20 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     await page.evaluate(() => { fixingPitch = null; render(); });
   }
 
+  console.log('7d. Undo of a pitch keeps the coach\'s off-today choice and the taps');
+  {
+    await page.evaluate(() => { G().v14.off[pKey()] = []; G().call = null; recall(); });   // every pitch on (step 4 left Changeup off)
+    await page.keyboard.press('b'); await page.waitForTimeout(250);
+    await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(150);
+    await page.getByRole('button', { name: 'Late on the fastball' }).click(); await page.waitForTimeout(150);
+    const lateBefore = await page.evaluate(() => G().v14taps.late_fastball);
+    await page.evaluate(() => undoLast()); await page.waitForTimeout(150);
+    const u = await page.evaluate(() => { const out = []; for (let i = 0; i < 15; i++) { G().call = null; makeCall(); out.push(G().call.pitch); }
+      return { off: G().v14.off[pKey()] || [], late: G().v14taps.late_fastball, calls: out }; });
+    check(u.off.includes('Changeup') && !u.calls.includes('Changeup') && u.late === lateBefore, 'after undo: still off today, never called, taps kept: ' + JSON.stringify({ off: u.off, late: u.late, called: [...new Set(u.calls)] }));
+    await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(150);
+  }
+
   console.log('8. Pitch around');
   await page.getByRole('button', { name: 'Pitch around him' }).click(); await page.waitForTimeout(200);
   c = await state();

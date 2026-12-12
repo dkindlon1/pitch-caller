@@ -306,3 +306,7 @@
 3. Undo doesn't reset the manual box's picks or the "Why" view (cosmetic).
 4. Test 4c at high school now only checks the 7 innings the V1.4 call reads (the old at-bat table isn't used there any more).
 5. The "Why" view closes on every new call, including one redrawn by a control or tap change.
+
+## App hookup H4, review 8 on 867c3411 (NOT CLEAN: undo of a pitch dropped the off-today choices, taps and pitch-around made after it; fixed, and the hitter key uses his id alone when he has one); minors
+1. If a pitcher without a database id gets one mid-game, his off-today list and the at-bat choices are keyed to the old staff index and lost (the sample staff and roster pitchers always have ids).
+2. Correcting a hitter's batting hand mid at-bat (a hitter with no database id) starts his at-bat choices over.
