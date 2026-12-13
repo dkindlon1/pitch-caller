@@ -1,7 +1,7 @@
 # V1.4: what to check on your real iPad in Safari (job H6, Dec 12, 2026)
 
 The automated game (web/tests/v14_game_e2e.js) plays a full 7-inning high school game in Chrome, not in Safari on an
-iPad. These are the things only a real iPad can show. About 45 minutes once the site below exists. Do the steps in
+iPad. These are the things only a real iPad can show. About 45 minutes once the site below exists, plus a short look the next day (step 26). Do the steps in
 order.
 
 ## A. Before you start: a site that uses the dev project, never production
@@ -21,11 +21,13 @@ production yet, and test games must never go there.
    Then redeploy the branch's preview. (Claude didn't do this: Vercel is yours.)
 3. If the preview asks for a Vercel login, turn off Vercel Authentication for previews while you test (Vercel,
    Settings, Deployment Protection), and keep that window short: it opens every branch's preview, not only this one
-   (they still need a sign-in). Vercel's protection bypass for this branch is an alternative. Turn it back on in section F. The home screen app keeps its own cookies and can get
+   (they still need a sign-in). Vercel's protection bypass for this branch is an alternative. Turn it back on right
+   after step 25: step 26 doesn't need the preview (the app opens from its own copy and syncs straight to Supabase). The home screen app keeps its own cookies and can get
    stuck on that login page.
 4. You need an account on the dev project with an active high school team whose name says dev (for example
-   "DEV test team"), and at least two pitchers with their pitches. Dev has its own accounts, apart from production's.
-   Ask Claude to make it the way the H6 test coach was made. It needs your go, and the email to use. Use a password you
+   "DEV test team"), and at least two pitchers with their pitches and their strike grades left unconfirmed (steps 8 to
+   11 check confirming them). Dev has its own accounts, apart from production's. Ask Claude to make it the way the H6
+   test coach was made, or add the pitchers yourself on the iPad after step 7 (Roster, **Add a pitcher**). It needs your go, and the email to use. Use a password you
    don't use for production.
 5. On the iPad, in Safari, open `<the preview's https address>/app/game/config.json`. It must show
    `fpoiqnswdmyprbyhgukq`. If it shows `csjgwpgqxaywgspxakfs` (production), stop: don't sign in.
@@ -36,13 +38,16 @@ production yet, and test games must never go there.
    the Add to Home Screen sheet. If the iPad already has a PitchIQ icon (production), move it out of the way for the
    session: test games must never be called in it. Open **PitchIQ dev**. It should open full screen with no Safari bar.
    From here on use only that icon: it keeps its own data, apart from the Safari tab.
-7. It must ask you to sign in (it's a fresh app). If it opens already signed in, it's the wrong app: close it. Sign in
-   on Setup with the dev account and pick the DEV team. Then Setup, Sync with Supabase must read "DEV test team as head
+7. A fresh app opens on "Before the first pitch" for two sample pitchers, Starter and Reliever, and Setup, Sync with
+   Supabase shows Email and Password boxes. If it shows your real team's pitchers, or a Synced / Offline pill in the top
+   bar, it's the wrong app: close it. Don't log a pitch before signing in (a pitch on the sample staff would carry them
+   onto the DEV team). Sign in on Setup with the dev account and pick the DEV team. Then Setup, Sync with Supabase must read "DEV test team as head
    coach, signed in as <the dev email>". If it names any other team, stop.
 8. On Roster, check both pitchers are there with their pitches. Each should show **Take off today's staff**, which means
    he's already on today's staff: don't tap it. If one shows **Add to today's staff**, tap that. On the Game
    screen you'll see "Before the first pitch", listing the strike grades still to confirm. That's expected.
-9. On Roster, for each pitcher, tap **Confirm** on every strike grade (or type your own). On Setup, check **Home** or
+9. On Roster, for each pitcher, tap **Confirm** on every strike grade, or type your own on one of them (the number keys
+   should come up, and the page shouldn't stay zoomed in after). On Setup, check **Home** or
    **Away** is right (it starts on Home). The Game screen should now show the V1.4 call: the pitch and the aim in words.
 10. Setup, Game day: tap **Get ready for offline**. Each line is marked ✓ or !. Pitch counts and the opponent can stay
     "!" if you skip them. Note how the line about the iPad keeping this app's data comes out ("keeps" or "may clear"): that one depends on
@@ -88,7 +93,8 @@ production yet, and test games must never go there.
       game should be in the portal.
     - End another game in Airplane mode, lock the iPad, turn Airplane mode off, then unlock it with no new pitch thrown.
       It should sync on its own: Setup, Sync with Supabase goes to "Nothing waiting to go up".
-26. Leave the app closed for a day, then open **PitchIQ dev**. The team and the staff are still there (Setup, Roster),
+25b. Turn Vercel Authentication for previews back on now, if you turned it off in step 3.
+26. The next day (the app closed overnight), open **PitchIQ dev**. The team and the staff are still there (Setup, Roster),
     and so are the games (the Data tab's button "With saved games (N)" counts them). Safari can clear a site's data when
     the iPad is short on space; the home screen app is safer.
 
@@ -101,6 +107,5 @@ production yet, and test games must never go there.
 
 27. Delete the **PitchIQ dev** icon (press and hold, Remove App, Delete). Put the production icon back. A dev icon left on
     the iPad could be opened by mistake on a game day.
-28. In Vercel, remove the `feat/v14-app` Preview variables, and turn Vercel Authentication for previews back on if you
-    turned it off.
+28. In Vercel, remove the `feat/v14-app` Preview variables (and check Vercel Authentication for previews is back on).
 29. Tell Claude when the dev account can be removed.

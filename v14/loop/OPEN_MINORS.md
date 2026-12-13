@@ -565,3 +565,10 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 3. (Fixed) The coach's portal shows confirmation as the ticked Confirmed box in the Arsenal table.
 4. (Fixed) Home is already set on a fresh app: check it.
 5. (Fixed) Turning off Vercel's preview login opens every branch's preview: keep it short, or use the bypass.
+
+## App hookup round 2b, H6 review 9 on ef86a299 (CLEAN; wording fixed)
+
+1. (Fixed) Step 7: a fresh app doesn't ask to sign in; it opens on Before the first pitch with the sample Starter and Reliever. The wrong-app check is now your real pitchers or a sync pill; and no pitch before signing in.
+2. (Fixed) Vercel's preview login back on right after step 25 (step 26 is the next day and doesn't need the preview).
+3. (Fixed) Step 4: the pitchers' strike grades left unconfirmed, or added on the iPad with Add a pitcher.
+4. (Fixed) Step 9: typing a grade brings up the number keys and the page shouldn't stay zoomed.
