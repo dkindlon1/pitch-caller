@@ -629,3 +629,10 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 3. (Fixed) Abandoning after the merge: revert the merge on main first, then turn auto-assign back on.
 4. (Fixed) The new-app device query groups by each pitch's own deviceId (a game's deviceId follows the device that last took it).
 5. (Fixed) The rollback notes that Vercel may stop auto-assigning after an Instant Rollback (from the reviewer's memory of Vercel's docs, not checked).
+
+## App hookup round 2b, H7 review 6 on b2ba4e42 (1 Important, fixed; minors fixed)
+
+1. (Important, fixed) Abandoning after the merge and reverting left a trap: merging the branch again says "Already up to date". Section 3 now ends with what to do when stopping at each point (before the merge, after it, after section 4), and says to ask Claude to retry (revert the revert), never to repeat the merge.
+2. (Fixed) The rebuild must change nothing; if app/dist changed, stop (a fresh Windows clone with core.autocrlf true changes the bundle's bytes).
+3. (Fixed) Every git step runs in one clean release worktree, C:/dev/pc-release (shares the repo's core.autocrlf false); the patch commit names its file instead of -am.
+4. (Fixed) Auto-assign goes off after the backup, live-game and room checks (3.4), so stopping at those needs nothing undone.

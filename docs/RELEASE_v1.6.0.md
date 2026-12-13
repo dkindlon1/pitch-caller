@@ -37,31 +37,32 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
      `select id, name, level, status from public.programs where coalesce(level, '') not in ('hs', 'travel');`
    - Watch users: don't use the watch from the release until its app is re-uploaded (step 6). An old watch app drops
      calls that carry a pitch type.
-4. Apply `scripts/release/promote_include_all_dry_run.patch` to `.github/workflows/promote.yml` on main and push it.
-   In Git Bash: `git fetch origin`, `git checkout main && git pull`,
+4. **A clean folder for every git step in this checklist.** In Git Bash:
+   `git -C C:/dev/pitch-caller worktree add C:/dev/pc-release main`, then `cd C:/dev/pc-release && git pull`.
+   `git status` must say the working tree is clean. This folder shares the repo's settings (`core.autocrlf false`, so
+   files keep their exact bytes; a fresh Windows clone would change them and break the app's build check). Work only
+   here, never in a folder with other edits.
+5. Apply `scripts/release/promote_include_all_dry_run.patch` to `.github/workflows/promote.yml` on main and push it.
+   In C:/dev/pc-release: `git fetch origin`,
    `git show origin/feat/v14-app:scripts/release/promote_include_all_dry_run.patch | git apply`,
-   `git commit -am "Promote workflow: include_all and dry_run_only"`, `git push origin main`. It adds two options to the Promote workflow, both off by default:
-   include_all (apply a pending file dated before production's last migration) and dry_run_only (list what would be
-   applied, apply nothing). Claude couldn't push it: its GitHub access may not change workflow files. Doing it now
-   means CI runs once for it, before the merge.
-5. In production's SQL editor, see which migrations are applied:
+   `git commit -m "Promote workflow: include_all and dry_run_only" .github/workflows/promote.yml`,
+   `git push origin main`. It adds two options to the Promote workflow, both off by default: include_all (apply a
+   pending file dated before production's last migration) and dry_run_only (list what would be applied, apply
+   nothing). Claude couldn't push it: its GitHub access may not change workflow files. Doing it now means CI runs once
+   for it, before the merge.
+6. In production's SQL editor, see which migrations are applied:
    `select version, name from supabase_migrations.schema_migrations where version in ('20261112120000', '20261112120100', '20261119020000', '20261211000000', '20261212000000') order by version;`
    - `20261119020000` (builds 1-4's last) and `20261112120000` (v08_inputs) must both be there. If either is missing,
      stop and ask Claude.
    - If `20261112120100` (v09_intent) is **not** there, three migrations are pending, and section 4 needs include_all.
    - If it **is** there, two are pending (v14_app and v14_strike_confirm): leave include_all off.
    Nobody has checked this yet.
-6. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
+7. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
    turned off in the app anyway).
-7. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
+8. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
 
 ## 3. Release day: back up, check no game is live, merge
 
-0. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
-   "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
-   you promote it (section 5). If you abandon the release after the merge, first revert the merge on main
-   (`git revert -m 1 <merge commit>`, push), then turn auto-assign back on: otherwise the next push to main serves 1.6.0
-   without its migrations.
 1. **Back up pitchiq-prod.** Supabase, pitchiq-prod, Database, Backups: note the latest daily backup's time, and if the
    plan allows it take an on-demand backup (or a `pg_dump` from your PC with the session-pooler URL). Write down the
    time: it's the point a restore would go back to.
@@ -75,28 +76,40 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    the end: the database needs about three times the events size free on top of what it uses, within the plan's
    limit (the free plan allows 500 MB). If it doesn't fit, stop and ask Claude. The lock lasts longer the bigger the
    table: builds 1-4's events change took milliseconds on a 1 GB copy, but it didn't rewrite the table.
-4. Merge: `git fetch origin`, `git checkout main && git pull`, then `git merge --no-ff -m "Merge feat/v14-app: PitchIQ 1.6.0 (engine 1.4.0)" origin/feat/v14-app`. Don't
-   squash: the job commits are the record.
-5. Rebuild the game app rather than trusting the text merge: `cd app && python -X utf8 build.py` (without `-X utf8`,
-   Windows Python can't read the files). Commit `app/dist` if it
-   changed. Then `git push origin main`.
-6. CI on main must pass: "Supabase sync and security (Postgres 17)", "Engine, parity, build and app checks", "Web app
+4. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
+   "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
+   you promote it (section 5).
+5. Merge, in C:/dev/pc-release: `git fetch origin && git pull`, then
+   `git merge --no-ff -m "Merge feat/v14-app: PitchIQ 1.6.0 (engine 1.4.0)" origin/feat/v14-app`. Don't squash: the
+   job commits are the record.
+6. Rebuild the game app rather than trusting the text merge: `cd app && python -X utf8 build.py && cd ..` (without
+   `-X utf8`, Windows Python can't read the files). Then `git status` must show nothing changed: the branch's built
+   page already matches. If app/dist changed, stop and ask Claude. Then `git push origin main`.
+7. CI on main must pass: "Supabase sync and security (Postgres 17)", "Engine, parity, build and app checks", "Web app
    (public site)" and "Web shell, offline game and coach portal on a real local Supabase" (job ids `sql`,
-   `engine-and-app`, `web`, `web-shell`) green. "V1.4 scoreboard" is allowed to
-   be red (it's marked continue-on-error; V1.3 fails some of its gates on purpose). If CI fails, stop: with auto-assign
-   off nothing has changed for anyone (see 3.0 before turning it back on).
+   `engine-and-app`, `web`, `web-shell`) green. "V1.4 scoreboard" is allowed to be red (it's marked continue-on-error;
+   V1.3 fails some of its gates on purpose). If CI fails, stop: with auto-assign off nothing has changed for anyone.
+
+**If you stop partway through section 3:**
+- Before the merge (3.1 to 3.4): just turn auto-assign back on if you turned it off.
+- After the merge was pushed: revert it on main (`git revert -m 1 <merge commit>`, push), then turn auto-assign back on;
+  otherwise the next push to main serves 1.6.0 without its migrations. To try again later, don't repeat 3.5: git
+  would say "Already up to date", because the branch is already in main's history. Ask Claude (the usual way is to
+  revert the revert, `git revert <revert commit>`, then merge any newer branch commits).
+- If section 4 had already run, don't revert the migration files off main: production has them applied, and the next
+  Promote would stop on a history mismatch. Ask Claude.
 
 ## 4. Production database: the Promote workflow (the repo's only route to production)
 
 | Migration | What it does | Lock |
 |---|---|---|
-| `20261112120100_v09_intent.sql` (if pending, see 2.5) | Three read-only stored columns on `events` (intent labels from each event's doc) | **Rewrites `events` three times**, with an exclusive lock for as long as that takes: the portal's reads of events and any sync wait |
+| `20261112120100_v09_intent.sql` (if pending, see 2.6) | Three read-only stored columns on `events` (intent labels from each event's doc) | **Rewrites `events` three times**, with an exclusive lock for as long as that takes: the portal's reads of events and any sync wait |
 | `20261211000000_v14_app.sql` | Grade history for the new grades, the V1.4 log columns (plain nullable, filled by a trigger from now on) | Milliseconds (no rewrite) |
 | `20261212000000_v14_strike_confirm.sql` | HP2: a player can't confirm his own strike grade (a trigger on pitchers) | Milliseconds |
 
 1. Actions, "Promote migrations to prod", Run workflow on `main`: type `PROMOTE`, tick **dry_run_only** (and
-   **include_all** if 2.5 said so), approve on the production environment. The run's summary lists what would be
-   applied: it must be exactly what 2.5 said (three or two). If it lists anything else, shows an error, or stops on a
+   **include_all** if 2.6 said so), approve on the production environment. The run's summary lists what would be
+   applied: it must be exactly what 2.6 said (three or two). If it lists anything else, shows an error, or stops on a
    history mismatch, stop and ask Claude (dev needed a history repair: the DBFIX section of
    docs/DEV_PROJECT_v14_2026-12-12.md).
 2. Just before, run the live-game query from 3.2 again: a game that started since would wait on the lock. Then run the
@@ -128,8 +141,10 @@ Supabase, pitchiq-prod, Authentication, Attack Protection (or Providers, Email):
 
 ## 8. Tag
 
-Tag the commit of the last push to main: `git tag -a v1.6.0 -m "PitchIQ 1.6.0 (engine 1.4.0)"`, then
+In C:/dev/pc-release, after `git pull`, tag the commit of the last push to main: `git tag -a v1.6.0 -m "PitchIQ 1.6.0 (engine 1.4.0)"`, then
 `git push origin v1.6.0`.
+
+Afterwards the release folder can go: `git -C C:/dev/pitch-caller worktree remove C:/dev/pc-release`.
 
 ## 9. After
 

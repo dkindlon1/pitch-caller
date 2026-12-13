@@ -41,7 +41,7 @@ The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or trave
   opponent record, no migration;
   `20261212000000_v14_strike_confirm.sql`: the confirm rule) and the older `20261112120100_v09_intent.sql` (three
   read-only columns), all three on the dev project and local. The two new ones aren't on production; whether v09_intent already is wasn't
-  checked (release checklist, 2.5).
+  checked (release checklist, 2.6).
 - Tests added: the adapter, the data layer, setup, the live screen, the watch frames, the portal grade boxes, the confirm
   rule, and a full 7-inning high school game end to end against a real database (54 checks; also run on the dev project).
 - Not changed: the V1.3 engine and the learners stay in the app (the record keeping on every pitch, the logged
