@@ -621,3 +621,11 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 2. (Important, fixed) `python build.py` crashes on Windows (cp1252); the checklist says `python -X utf8 build.py`.
 3. (Fixed) SUMMARY: engine 1.3.5 shows only in the V1.3 test mode (a failed bundle load still reads 1.4.0 and goes to manual entry).
 4. (Done when H7 closes) STATE's H7 line.
+
+## App hookup round 2b, H7 review 5 on 2b6647ea (CLEAN; minors fixed)
+
+1. (Fixed) The patch step has commands Drew can run on main (the file is on the branch: `git show origin/feat/v14-app:... | git apply`), with the commit and push.
+2. (Fixed) The merge has -m, so no editor opens.
+3. (Fixed) Abandoning after the merge: revert the merge on main first, then turn auto-assign back on.
+4. (Fixed) The new-app device query groups by each pitch's own deviceId (a game's deviceId follows the device that last took it).
+5. (Fixed) The rollback notes that Vercel may stop auto-assigning after an Instant Rollback (from the reviewer's memory of Vercel's docs, not checked).

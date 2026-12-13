@@ -37,8 +37,10 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
      `select id, name, level, status from public.programs where coalesce(level, '') not in ('hs', 'travel');`
    - Watch users: don't use the watch from the release until its app is re-uploaded (step 6). An old watch app drops
      calls that carry a pitch type.
-4. Apply `scripts/release/promote_include_all_dry_run.patch` to `.github/workflows/promote.yml` on main and push it
-   (`git apply` it, or make the same edit on GitHub). It adds two options to the Promote workflow, both off by default:
+4. Apply `scripts/release/promote_include_all_dry_run.patch` to `.github/workflows/promote.yml` on main and push it.
+   In Git Bash: `git fetch origin`, `git checkout main && git pull`,
+   `git show origin/feat/v14-app:scripts/release/promote_include_all_dry_run.patch | git apply`,
+   `git commit -am "Promote workflow: include_all and dry_run_only"`, `git push origin main`. It adds two options to the Promote workflow, both off by default:
    include_all (apply a pending file dated before production's last migration) and dry_run_only (list what would be
    applied, apply nothing). Claude couldn't push it: its GitHub access may not change workflow files. Doing it now
    means CI runs once for it, before the merge.
@@ -57,7 +59,9 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 
 0. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
    "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
-   you promote it (section 5). If you abandon the release, turn it back on.
+   you promote it (section 5). If you abandon the release after the merge, first revert the merge on main
+   (`git revert -m 1 <merge commit>`, push), then turn auto-assign back on: otherwise the next push to main serves 1.6.0
+   without its migrations.
 1. **Back up pitchiq-prod.** Supabase, pitchiq-prod, Database, Backups: note the latest daily backup's time, and if the
    plan allows it take an on-demand backup (or a `pg_dump` from your PC with the session-pooler URL). Write down the
    time: it's the point a restore would go back to.
@@ -71,7 +75,7 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    the end: the database needs about three times the events size free on top of what it uses, within the plan's
    limit (the free plan allows 500 MB). If it doesn't fit, stop and ask Claude. The lock lasts longer the bigger the
    table: builds 1-4's events change took milliseconds on a 1 GB copy, but it didn't rewrite the table.
-4. Merge: `git fetch origin`, `git checkout main && git pull`, then `git merge --no-ff origin/feat/v14-app`. Don't
+4. Merge: `git fetch origin`, `git checkout main && git pull`, then `git merge --no-ff -m "Merge feat/v14-app: PitchIQ 1.6.0 (engine 1.4.0)" origin/feat/v14-app`. Don't
    squash: the job commits are the record.
 5. Rebuild the game app rather than trusting the text merge: `cd app && python -X utf8 build.py` (without `-X utf8`,
    Windows Python can't read the files). Commit `app/dist` if it
@@ -80,7 +84,7 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    (public site)" and "Web shell, offline game and coach portal on a real local Supabase" (job ids `sql`,
    `engine-and-app`, `web`, `web-shell`) green. "V1.4 scoreboard" is allowed to
    be red (it's marked continue-on-error; V1.3 fails some of its gates on purpose). If CI fails, stop: with auto-assign
-   off nothing has changed for anyone.
+   off nothing has changed for anyone (see 3.0 before turning it back on).
 
 ## 4. Production database: the Promote workflow (the repo's only route to production)
 
@@ -132,7 +136,7 @@ Tag the commit of the last push to main: `git tag -a v1.6.0 -m "PitchIQ 1.6.0 (e
 1. Sign in to the portal as a coach and as a player: the home page, a pitcher's arsenal (the Strike and Confidence
    boxes on a high school team) and a past game's report open without errors.
 2. Which devices have the new app, after each device's first game syncs (a V1.4 pitch carries its source):
-   `select g.doc->>'deviceId' as device, bool_or(e.v14_source is not null) as new_app, count(*) from public.events e join public.games g on g.program_id = e.program_id and g.id = e.game_id where e.synced_at > now() - interval '1 day' and e.doc->>'type' = 'pitch' group by 1;`
+   `select e.doc->>'deviceId' as device, bool_or(e.v14_source is not null) as new_app, count(*) from public.events e where e.synced_at > now() - interval '1 day' and e.doc->>'type' = 'pitch' group by 1;`
    A device showing `false` is still on the old app: reopen it.
 3. Watch the first real high school game's reports (Game Day, Played, Reports): the lines match the scorebook, and the
    coach's own pitches show under Overrides and style.
@@ -140,7 +144,8 @@ Tag the commit of the last push to main: `git tag -a v1.6.0 -m "PitchIQ 1.6.0 (e
 ## If it goes wrong
 
 - **Portal or game app:** Vercel, Deployments, the previous production deployment (built from main before the merge),
-  Promote (Instant Rollback). Then point coaches back to the old app: an iPad that already loaded 1.6.0 keeps it until
+  Promote (Instant Rollback). Vercel may then stop putting later pushes to main live by themselves until you undo the
+  rollback: check before rolling forward. Then point coaches back to the old app: an iPad that already loaded 1.6.0 keeps it until
   it's reopened.
 - **The database stays as it is.** The migrations only add columns, a trigger and functions. None has a down script,
   and a rollback doesn't need one. A restore to the backup in 3.1 is the last resort: it loses everything since.
