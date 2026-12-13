@@ -33,7 +33,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    - High school and travel: the Game screen no longer shows the pitcher's confidence, strike rate, trust line or
      fatigue warnings, just his pitches and his pitch count. Check-ins and what the app learned still show on Roster,
      but no longer change a call.
-   - Teams at a college or pro level get "turned off" instead of calls. Check which those are in production first.
+   - Teams at a college or pro level get "turned off" instead of calls. Find them first in production's SQL editor:
+     `select id, name, level, status from public.programs where coalesce(level, '') not in ('hs', 'travel');`
    - Watch users: don't use the watch from the release until its app is re-uploaded (step 6). An old watch app drops
      calls that carry a pitch type.
 4. Apply `scripts/release/promote_include_all_dry_run.patch` to `.github/workflows/promote.yml` on main and push it
@@ -43,18 +44,20 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    means CI runs once for it, before the merge.
 5. In production's SQL editor, see which migrations are applied:
    `select version, name from supabase_migrations.schema_migrations order by version desc limit 8;`
-   - If `20261112120100` (v09_intent) is **not** there, three migrations are pending, and step 4 needs include_all.
+   - `20261119020000` (builds 1-4's last) and `20261112120000` (v08_inputs) must both be there. If either is missing,
+     stop and ask Claude.
+   - If `20261112120100` (v09_intent) is **not** there, three migrations are pending, and section 4 needs include_all.
    - If it **is** there, two are pending (v14_app and v14_strike_confirm): leave include_all off.
    Nobody has checked this yet.
 6. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
    turned off in the app anyway).
-7. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
-   "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
-   you promote it (step 5). If you abandon the release later, turn it back on.
-8. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
+7. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
 
 ## 3. Release day: back up, check no game is live, merge
 
+0. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
+   "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
+   you promote it (section 5). If you abandon the release, turn it back on.
 1. **Back up pitchiq-prod.** Supabase, pitchiq-prod, Database, Backups: note the latest daily backup's time, and if the
    plan allows it take an on-demand backup (or a `pg_dump` from your PC with the session-pooler URL). Write down the
    time: it's the point a restore would go back to.
@@ -62,14 +65,19 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    `select program_id, id, doc->>'date' from public.games where deleted_at is null and doc->>'status' = 'live';`
    should return nothing from today (an old row from a game never ended doesn't matter, but check its date). Ideally a
    weekday morning with no games scheduled.
-3. **How big the events table is**, to judge the v09_intent lock:
-   `select pg_size_pretty(pg_total_relation_size('public.events'));`. Builds 1-4's events change took milliseconds on a
-   1 GB copy, but that one didn't rewrite the table; v09_intent does, so allow longer the bigger it is.
+3. **How big the events table is, and the room for v09_intent's rewrite:**
+   `select pg_size_pretty(pg_total_relation_size('public.events')) as events, pg_size_pretty(pg_database_size(current_database())) as database;`
+   v09_intent is three changes in one go, so `events` is rewritten three times and the old copies are freed only at
+   the end: the database needs about three times the events size free on top of what it uses, within the plan's
+   limit (the free plan allows 500 MB). If it doesn't fit, stop and ask Claude. The lock lasts longer the bigger the
+   table: builds 1-4's events change took milliseconds on a 1 GB copy, but it didn't rewrite the table.
 4. Merge: `git fetch origin`, `git checkout main && git pull`, then `git merge --no-ff origin/feat/v14-app`. Don't
    squash: the job commits are the record.
 5. Rebuild the game app rather than trusting the text merge: `cd app && python build.py`. Commit `app/dist` if it
    changed. Then `git push origin main`.
-6. CI on main must pass: the jobs `sql`, `engine-and-app`, `web` and `web-shell` green. `v14-scoreboard` is allowed to
+6. CI on main must pass: "Supabase sync and security (Postgres 17)", "Engine, parity, build and app checks", "Web app
+   (public site)" and "Web shell, offline game and coach portal on a real local Supabase" (job ids `sql`,
+   `engine-and-app`, `web`, `web-shell`) green. "V1.4 scoreboard" is allowed to
    be red (it's marked continue-on-error; V1.3 fails some of its gates on purpose). If CI fails, stop: with auto-assign
    off nothing has changed for anyone.
 
@@ -77,8 +85,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 
 | Migration | What it does | Lock |
 |---|---|---|
-| `20261112120100_v09_intent.sql` (if pending, see 2.5) | Three read-only stored columns on `events` (intent labels from each event's doc) | **Rewrites `events`**, with an exclusive lock for as long as that takes: the portal's reads of events and any sync wait |
-| `20261211000000_v14_app.sql` | Grades, the V1.4 log columns (plain nullable, filled by a trigger from now on), opponent eye, grade history | Milliseconds (no rewrite) |
+| `20261112120100_v09_intent.sql` (if pending, see 2.5) | Three read-only stored columns on `events` (intent labels from each event's doc) | **Rewrites `events` three times**, with an exclusive lock for as long as that takes: the portal's reads of events and any sync wait |
+| `20261211000000_v14_app.sql` | Grade history for the new grades, the V1.4 log columns (plain nullable, filled by a trigger from now on) | Milliseconds (no rewrite) |
 | `20261212000000_v14_strike_confirm.sql` | HP2: a player can't confirm his own strike grade (a trigger on pitchers) | Milliseconds |
 
 1. Actions, "Promote migrations to prod", Run workflow on `main`: type `PROMOTE`, tick **dry_run_only** (and
@@ -86,8 +94,10 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    applied: it must be exactly what 2.5 said (three or two). If it lists anything else, shows an error, or stops on a
    history mismatch, stop and ask Claude (dev needed a history repair: the DBFIX section of
    docs/DEV_PROJECT_v14_2026-12-12.md).
-2. Run it again the same way, but with **dry_run_only** not ticked. It applies them, checks nothing is left, and checks
-   row-level security on every public table: both must pass.
+2. Just before, run the live-game query from 3.2 again: a game that started since would wait on the lock. Then run the
+   workflow again the same way, but with **dry_run_only** not ticked. It applies them, checks nothing is left, and
+   checks row-level security on every public table: both must pass. If Apply fails part way, don't do section 5: ask
+   Claude. The files before the failing one stay applied; the old portal and app don't use them.
 3. Supabase, pitchiq-prod, Advisors: no new security errors.
 
 ## 5. Vercel
@@ -118,8 +128,13 @@ Tag the commit of the last push to main: `git tag -a v1.6.0 -m "PitchIQ 1.6.0 (e
 
 ## 9. After
 
-Watch the first real high school game's reports in the portal (Game Day, Played, Reports): the lines match the
-scorebook, and the coach's own pitches show under Overrides and style.
+1. Sign in to the portal as a coach and as a player: the home page, a pitcher's arsenal (the Strike and Confidence
+   boxes on a high school team) and a past game's report open without errors.
+2. Which devices have the new app, after each device's first game syncs (a V1.4 pitch carries its source):
+   `select g.doc->>'deviceId' as device, bool_or(e.v14_source is not null) as new_app, count(*) from public.events e join public.games g on g.program_id = e.program_id and g.id = e.game_id where e.synced_at > now() - interval '1 day' and e.doc->>'type' = 'pitch' group by 1;`
+   A device showing `false` is still on the old app: reopen it.
+3. Watch the first real high school game's reports (Game Day, Played, Reports): the lines match the scorebook, and the
+   coach's own pitches show under Overrides and style.
 
 ## If it goes wrong
 

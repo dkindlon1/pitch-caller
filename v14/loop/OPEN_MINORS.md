@@ -602,3 +602,15 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 7. (Fixed) CI: the four required jobs named; v14-scoreboard may be red.
 8. (Fixed) Merge from origin/feat/v14-app after a fetch; turn auto-assign back on if the release is abandoned.
 9. (Fixed) The rollback's "not checked" names the old portal too (its pitch form may drop the strike grade and confirmation).
+
+## App hookup round 2b, H7 review 3 on b132f3bc (CLEAN; minors fixed)
+
+1. (Fixed) The live-game query is run again just before the apply (a game could start during the merge and CI).
+2. (Fixed) Disk room for v09_intent: three rewrites of events in one transaction; 3.3 checks the events and database sizes against the plan.
+3. (Fixed) 2.5 also checks builds 1-4's last migration and v08_inputs are applied.
+4. (Fixed) "section 4" / "section 5" instead of ambiguous step numbers; auto-assign off moved to release day (3.0).
+5. (Fixed) CI jobs by their display names and ids.
+6. (Fixed) What to do if Apply stops part way.
+7. (Fixed) Opponent eye is in the opponent record, not a migration; eye joins power, contact and speed.
+8. (Fixed) Section 9: portal sign-in checks and a query for which devices run the new app.
+9. (Fixed) SUMMARY's "exactly the three" updated; a query to find college and pro teams.

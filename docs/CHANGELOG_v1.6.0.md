@@ -24,7 +24,7 @@ The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or trave
   what the app learned still show on Roster, but no longer change a call.
 - **Undo puts everything back** as it was before that pitch, including the spot and the taps.
 - **Engine errors never block a game**: a clear message, and the coach enters the pitch himself.
-- **Eye** joins power and contact in the opponent database (1 to 3, or Unknown), on the iPad and in the portal.
+- **Eye** joins power, contact and speed in the opponent database (1 to 3, or Unknown), on the iPad and in the portal.
 - **The watch** shows the pitch type and the spot in words after the coach accepts the call, and the watch's button
   shows the last call again. The message format changed: **the watch app must be re-uploaded** (an old watch app drops
   calls that carry a type).
@@ -37,7 +37,8 @@ The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or trave
   the engine version and the bundle's hash, plus the engine's mix of the call (for the reports).
 - Each pitcher's and hitter's history from earlier games is summarized for the engine, cached by the bundle's hash, and
   included in the offline game-plan download.
-- Database: two new migrations (`20261211000000_v14_app.sql`: grades, the log fields, opponent eye;
+- Database: two new migrations (`20261211000000_v14_app.sql`: grade history for the new grades and the log fields; opponent eye lives in the
+  opponent record, no migration;
   `20261212000000_v14_strike_confirm.sql`: the confirm rule) and the older `20261112120100_v09_intent.sql` (three
   read-only columns), all three on the dev project and local. The two new ones aren't on production; whether v09_intent already is wasn't
   checked (release checklist, 2.5).
