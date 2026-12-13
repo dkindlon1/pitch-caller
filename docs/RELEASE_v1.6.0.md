@@ -30,57 +30,75 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 3. Tell coaches before the release:
    - High school and travel: the first game after the update needs each pitcher's strike grades confirmed once (Roster,
      Confirm). A game can't start until then.
+   - High school and travel: the Game screen no longer shows the pitcher's confidence, strike rate, trust line or
+     fatigue warnings, just his pitches and his pitch count. Check-ins and what the app learned still show on Roster,
+     but no longer change a call.
    - Teams at a college or pro level get "turned off" instead of calls. Check which those are in production first.
    - Watch users: don't use the watch from the release until its app is re-uploaded (step 6). An old watch app drops
      calls that carry a pitch type.
-4. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
+4. Apply `scripts/release/promote_include_all_dry_run.patch` to `.github/workflows/promote.yml` on main and push it
+   (`git apply` it, or make the same edit on GitHub). It adds two options to the Promote workflow, both off by default:
+   include_all (apply a pending file dated before production's last migration) and dry_run_only (list what would be
+   applied, apply nothing). Claude couldn't push it: its GitHub access may not change workflow files. Doing it now
+   means CI runs once for it, before the merge.
+5. In production's SQL editor, see which migrations are applied:
+   `select version, name from supabase_migrations.schema_migrations order by version desc limit 8;`
+   - If `20261112120100` (v09_intent) is **not** there, three migrations are pending, and step 4 needs include_all.
+   - If it **is** there, two are pending (v14_app and v14_strike_confirm): leave include_all off.
+   Nobody has checked this yet.
+6. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
    turned off in the app anyway).
-5. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
+7. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
    "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
-   you promote it (step 5).
-6. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
+   you promote it (step 5). If you abandon the release later, turn it back on.
+8. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
 
-## 3. Merge to main (pick a quiet day, no games)
+## 3. Release day: back up, check no game is live, merge
 
-1. `git checkout main && git pull`, then `git merge --no-ff feat/v14-app`. Don't squash: the job commits are the record.
-2. Rebuild the game app rather than trusting the text merge: `cd app && python build.py`. Commit `app/dist` only if it
+1. **Back up pitchiq-prod.** Supabase, pitchiq-prod, Database, Backups: note the latest daily backup's time, and if the
+   plan allows it take an on-demand backup (or a `pg_dump` from your PC with the session-pooler URL). Write down the
+   time: it's the point a restore would go back to.
+2. **No game being called.** In the SQL editor,
+   `select program_id, id, doc->>'date' from public.games where deleted_at is null and doc->>'status' = 'live';`
+   should return nothing from today (an old row from a game never ended doesn't matter, but check its date). Ideally a
+   weekday morning with no games scheduled.
+3. **How big the events table is**, to judge the v09_intent lock:
+   `select pg_size_pretty(pg_total_relation_size('public.events'));`. Builds 1-4's events change took milliseconds on a
+   1 GB copy, but that one didn't rewrite the table; v09_intent does, so allow longer the bigger it is.
+4. Merge: `git fetch origin`, `git checkout main && git pull`, then `git merge --no-ff origin/feat/v14-app`. Don't
+   squash: the job commits are the record.
+5. Rebuild the game app rather than trusting the text merge: `cd app && python build.py`. Commit `app/dist` if it
    changed. Then `git push origin main`.
-3. CI on main must pass (Actions, CI, every job green) before the migrations. If it fails, stop: with auto-assign off
-   nothing has changed for anyone.
+6. CI on main must pass: the jobs `sql`, `engine-and-app`, `web` and `web-shell` green. `v14-scoreboard` is allowed to
+   be red (it's marked continue-on-error; V1.3 fails some of its gates on purpose). If CI fails, stop: with auto-assign
+   off nothing has changed for anyone.
 
 ## 4. Production database: the Promote workflow (the repo's only route to production)
 
-Three migrations are pending:
-
 | Migration | What it does | Lock |
 |---|---|---|
-| `20261112120100_v09_intent.sql` | Three read-only stored columns on `events` (intent labels from each event's doc) | **Rewrites `events`**, with an exclusive lock for as long as that takes: no game may be syncing |
+| `20261112120100_v09_intent.sql` (if pending, see 2.5) | Three read-only stored columns on `events` (intent labels from each event's doc) | **Rewrites `events`**, with an exclusive lock for as long as that takes: the portal's reads of events and any sync wait |
 | `20261211000000_v14_app.sql` | Grades, the V1.4 log columns (plain nullable, filled by a trigger from now on), opponent eye, grade history | Milliseconds (no rewrite) |
 | `20261212000000_v14_strike_confirm.sql` | HP2: a player can't confirm his own strike grade (a trigger on pitchers) | Milliseconds |
 
-v09_intent is dated before production's last applied migration, so the CLI applies it only with `--include-all`, which
-the workflow doesn't pass today. **Before this step, apply `scripts/release/promote_include_all_dry_run.patch` to
-`.github/workflows/promote.yml` on main** (`git apply` it and push, or make the same edit on GitHub). It adds two
-options, both off by default: include_all, and dry_run_only (lists what would be applied, applies nothing). Claude
-couldn't push it: its GitHub access may not change workflow files.
-
-1. Actions, "Promote migrations to prod", Run workflow on `main`: type `PROMOTE`, tick **include_all** and
-   **dry_run_only**, approve on the production environment. The run's summary lists what would be applied: it must be
-   exactly the three above. If it lists anything else, or stops on a history mismatch, stop and ask Claude (dev needed
-   a history repair: the DBFIX section of docs/DEV_PROJECT_v14_2026-12-12.md).
-2. Run it again with **include_all** ticked and **dry_run_only** not ticked. It applies the three, checks nothing is
-   left, and checks row-level security on every public table: both must pass.
+1. Actions, "Promote migrations to prod", Run workflow on `main`: type `PROMOTE`, tick **dry_run_only** (and
+   **include_all** if 2.5 said so), approve on the production environment. The run's summary lists what would be
+   applied: it must be exactly what 2.5 said (three or two). If it lists anything else, shows an error, or stops on a
+   history mismatch, stop and ask Claude (dev needed a history repair: the DBFIX section of
+   docs/DEV_PROJECT_v14_2026-12-12.md).
+2. Run it again the same way, but with **dry_run_only** not ticked. It applies them, checks nothing is left, and checks
+   row-level security on every public table: both must pass.
 3. Supabase, pitchiq-prod, Advisors: no new security errors.
 
 ## 5. Vercel
 
-1. Promote the production deployment built from the merge commit (Vercel, Deployments, that deployment, Promote). Then
-   turn "Auto-assign Custom Production Domains" back on.
+1. Promote the production deployment built from the last push to main (Vercel, Deployments, that deployment,
+   Promote). Then turn "Auto-assign Custom Production Domains" back on.
 2. Open `<production>/app/game/config.json`: it shows `csjgwpgqxaywgspxakfs`.
 3. Every iPad (and laptop used for games), after its current game: open the game app and check the line under Game on
-   the setup screen. The new app reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school team. If it still reads
-   `PitchIQ 1.4.0 · engine 1.2.3`, close and reopen it again: the new version installs in the background and never
-   takes over during a game, so it can take two reopens.
+   the setup screen. The new app reads `PitchIQ 1.6.0 · engine 1.4.0`. If it still reads `PitchIQ 1.4.0 · engine
+   1.2.3`, close and reopen it again: the new version installs in the background and never takes over during a game,
+   so it can take two reopens.
 
 ## 6. Re-upload the watch app (before any game with a watch)
 
@@ -95,7 +113,8 @@ Supabase, pitchiq-prod, Authentication, Attack Protection (or Providers, Email):
 
 ## 8. Tag
 
-Tag the merge commit on main `v1.6.0` and push the tag.
+Tag the commit of the last push to main: `git tag -a v1.6.0 -m "PitchIQ 1.6.0 (engine 1.4.0)"`, then
+`git push origin v1.6.0`.
 
 ## 9. After
 
@@ -107,10 +126,12 @@ scorebook, and the coach's own pitches show under Overrides and style.
 - **Portal or game app:** Vercel, Deployments, the previous production deployment (built from main before the merge),
   Promote (Instant Rollback). Then point coaches back to the old app: an iPad that already loaded 1.6.0 keeps it until
   it's reopened.
-- **The database stays as it is.** The three migrations only add columns, a trigger and functions. None has a down
-  script, and a rollback doesn't need one.
-- **Not checked:** the old 1.4.0 app reading pitcher and pitch records that 1.6.0 wrote (the new fields are extra keys
-  in the same records, which the old app should carry along, but no test ran it). After a rollback, look at one team's
-  Roster and its last game on an iPad before the next game.
+- **The database stays as it is.** The migrations only add columns, a trigger and functions. None has a down script,
+  and a rollback doesn't need one. A restore to the backup in 3.1 is the last resort: it loses everything since.
+- **Not checked:** the old 1.4.0 app and the old portal reading and saving pitcher and pitch records that 1.6.0 wrote.
+  The new fields are extra keys in the same records. The old app should carry them along, but the old portal's pitch
+  form may drop the strike grade and its confirmation when a coach saves a pitcher, and then coaches would confirm
+  again after rolling forward. No test ran either. After a rollback, look at one team's Roster and its last game on an
+  iPad before the next game.
 - **The watch:** not checked how the rolled-back game app and the new watch app work together. After a rollback,
   re-upload the watch app from `main` as it was before the merge.
