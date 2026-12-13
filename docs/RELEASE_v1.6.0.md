@@ -55,8 +55,9 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    means CI runs once for it, before the merge.
    **Then check main's file is exactly right**, in Git Bash, two commands. First `git -C C:/dev/pc-release pull` (it
    prints its own lines; that's fine). Then:
-   `git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote.yml | diff - C:/dev/pc-release/.github/workflows/promote.yml`
-   It must print nothing (a "No newline at end of file" note alone is fine too). Anything else means stop: a missing
+   `git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote.yml | diff --strip-trailing-cr - C:/dev/pc-release/.github/workflows/promote.yml`
+   It must print nothing. (One exception is fine: the last line shown twice with `\ No newline at end of file`.)
+   Anything else means stop: a missing
    line could make the "dry run" in section 4 apply for real, or drop the row-level security check.
 6. In production's SQL editor, see which migrations are applied:
    `select version, name from supabase_migrations.schema_migrations where version in ('20261112120000', '20261112120100', '20261119020000', '20261211000000', '20261212000000') order by version;`
@@ -77,8 +78,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    (check Supabase, pitchiq-prod, Database, Backups). Make your own copy with Docker (installed on this PC): copy the
    **session pooler** connection string from Supabase, pitchiq-prod, Connect (replace `[YOUR-PASSWORD]`, brackets included, with the database password), then
    in Git Bash: `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_dump "<that connection string>" -Fc -f /out/pitchiq-prod-before-1.6.0.dump`
-   (`MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/out/...`). If the password has `%`, `@`, `#`, `/` or `:` in it,
-   write those as `%25`, `%40`, `%23`, `%2F`, `%3A` in the string. The Connect page doesn't show the password: if you reset it
+   (`MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/out/...`). If the password has `%`, `@`, `#`, `/`, `:`, `$`, `!` or a backtick in it,
+   write those as `%25`, `%40`, `%23`, `%2F`, `%3A`, `%24`, `%21`, `%60` in the string. The Connect page doesn't show the password: if you reset it
    to get one, also update the `SUPABASE_PROD_DB_URL` secret on GitHub's production environment, or section 4 fails.
    The command must print no error, and the file must list its contents:
    `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_restore -l /out/pitchiq-prod-before-1.6.0.dump`

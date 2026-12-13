@@ -668,3 +668,8 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 
 1. (Important, fixed) The apply --check -R check covered only the lines near each change (a paste missing the file's end passed), and its "no output" rule couldn't hold after git pull. Now: copy with GitHub's Copy raw file; pull as its own command; then `diff` of the whole file must print nothing (tested: a good copy prints nothing, a cut copy fails).
 2. (Fixed) "local checks (2.5 and 3.6)"; replace [YOUR-PASSWORD] with the brackets, and % as %25; the revert-then-auto-assign wording; 3b795b94 is still right after the 2.5 edit; the college/pro query is a rough guide (each iPad picks its level), so tell every coach who calls college or pro; a typo in the delete list.
+
+## App hookup round 2b, H7 review 11 on 5261a203 (CLEAN; minors fixed)
+
+1. (Fixed) The promote.yml diff uses --strip-trailing-cr (a CRLF paste prints nothing; a cut copy still fails, tested), and the missing-final-newline exception is described as diff really shows it.
+2. (Fixed) $, ! and backtick added to the password characters to URL-encode (Git Bash expands them inside double quotes).
