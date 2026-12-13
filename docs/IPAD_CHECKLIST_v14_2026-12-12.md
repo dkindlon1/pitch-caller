@@ -15,8 +15,7 @@ production yet, and test games must never go there. So:
 2. On the iPad, open `<the preview's https address>/app/game/config.json` first. It must show
    `fpoiqnswdmyprbyhgukq`. If it shows `csjgwpgqxaywgspxakfs` (production), stop: don't sign in.
 3. You need an account on the dev project with an active high school team (dev has its own accounts, apart from
-   production's). Ask Claude to make one the way the H6 test coach was made (it needs your go and the email to use), or
-   use the throwaway test team's way of doing it in docs/DEV_PROJECT_v14_2026-12-12.md.
+   production's). Ask Claude to make one the way the H6 test coach was made (it needs your go and the email to use).
 
 ## Before the game (on Wi-Fi)
 
