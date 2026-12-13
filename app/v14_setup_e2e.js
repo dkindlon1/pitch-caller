@@ -71,6 +71,8 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   await d3.click({ force: true }); await page.waitForTimeout(100);   // aria-disabled: Playwright won't tap it unforced; a finger does
   check((await page.evaluate(() => S.setup.level)) === 'hs' && /Turned off/.test(await toastText()), 'tapping it keeps high school and says why');
   check(await page.locator('button.choice[aria-disabled="true"]').count() === 4, 'all four college / pro levels are off');
+  const ver = await page.locator('#app-version').innerText();
+  check(ver === 'PitchIQ 1.6.0 · engine 1.4.0', 'the version line names the V1.4 engine at high school: ' + JSON.stringify(ver));
   const inn = page.locator('input[placeholder="7"]').first();
   check((await inn.isDisabled()) && (await inn.inputValue()) === '7', 'scheduled innings: 7, locked');
   check(await page.locator('label.check', { hasText: 'Extra innings start with a runner on 2nd' }).locator('input').isDisabled(), 'extras runner: off, locked');
