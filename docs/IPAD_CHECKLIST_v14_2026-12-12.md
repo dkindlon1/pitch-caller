@@ -43,7 +43,9 @@ with your own account on a high school team. About 30 minutes.
 15. With a working signal, tap **Sync now** (Setup, Sync with Supabase). Then on a laptop, in the portal: the game
     summary lists each pitcher. Each outing report's innings, pitches, strikes, strikeouts, walks and hits should match
     your own count; the undone pitch is not counted. The "coach's calls and shake-offs" table lists your own pitches,
-    with what the engine had, and each shake-off with the pitch he shook. Outcome tracking shows on each report.
+    with what the engine had, and each shake-off with the pitch he shook (a shake-off followed by your own pitch shows as
+    your own pitch only). Outcome tracking shows on each report. If you changed pitchers in the middle of an at-bat,
+    the walk or strikeout goes to the pitcher who threw the last pitch (your scorebook may charge it to the first).
 15b. **The sync that runs by itself** (what a coach relies on; Safari can pause it when the screen locks):
     - With a signal, call a short game, tap **End game** twice and do **not** tap Sync now. Within a minute or two the
       game should be in the portal.

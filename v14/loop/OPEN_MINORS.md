@@ -524,3 +524,14 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 4. (Partly fixed) Each engine pitch's logged mix is now checked (one entry per pitch and spot, sorted, adds up to 1). Recorded: the own-pitch mix is compared with the app's own copy; the order of outings is the portal's own rule copied (the doubleheader point is with Drew); off today with two pitchers who share the pitch, and undo of a batter-ending pitch, aren't run.
 5. Pitch-around, off today and the three taps aren't in the logged pitch, so a logged seed alone can't replay a call made with them, and the portal can't tell a pitch-around walk from another walk. Set in H4. For Drew (SUMMARY).
 6. (Fixed) The header comment said pitches go in with keys.
+
+## App hookup round 2b, H6 review 4 on ce5984bb (CLEAN; ran twice, 54/54 both)
+
+1. A few fixed waits before one-shot checks (sign-in, team load, End game) could fail falsely on a slow machine; they can't pass falsely. Recorded.
+2. "No sync by itself while a game is under way" is a 2.5 s window; the app's rule (quietSync skips while a game is on) makes it hold regardless. Recorded.
+3. Off today lasting the game isn't checked past the 4th. Recorded.
+4. Hit by pitch isn't thrown in the game (the count rule matches the app). Recorded.
+5. A shake-off followed by the coach's own pitch shows only as a coach row in the portal's table (a V1.3 rule). Noted on the iPad checklist.
+6. A pitching change mid at-bat: the portal charges the walk or strikeout to the pitcher who threw the last pitch, not by the official scoring rule (V1.3). Noted on the iPad checklist.
+7. Outcome tracking counts deliberate chase pitches and pitch-around balls against strike rate, which V1.4 calls more often: "strike rate below normal" findings and drift notes can follow. For Drew (SUMMARY).
+8. A renamed pitch keeps its old name in the table's "the engine had" and "shaken off" (outcome tracking keys by id, so it is safe). Recorded.
