@@ -1,8 +1,6 @@
-diff --git a/.github/workflows/promote.yml b/.github/workflows/promote.yml
-index 6baa1e8c..6df434ee 100644
 --- a/.github/workflows/promote.yml
 +++ b/.github/workflows/promote.yml
-@@ -8,6 +8,14 @@ on:
+@@ -8,6 +8,14 @@
        confirm:
          description: Type PROMOTE to apply pending migrations to the prod database
          required: true
@@ -17,7 +15,7 @@ index 6baa1e8c..6df434ee 100644
  
  concurrency:
    group: promote-prod
-@@ -23,6 +31,7 @@ jobs:
+@@ -23,6 +31,7 @@
        # Session-pooler connection string for pitchiq-prod, stored as an environment secret. Never committed.
        DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
        SUPABASE_CLI: npx -y supabase@2.122.1
@@ -25,12 +23,13 @@ index 6baa1e8c..6df434ee 100644
      steps:
        - uses: actions/checkout@v4
        - uses: actions/setup-node@v4
-@@ -31,11 +40,13 @@ jobs:
+@@ -31,11 +40,14 @@
          run: test -n "$DB_URL" || { echo "::error::SUPABASE_PROD_DB_URL is not set on the production environment"; exit 1; }
        - name: Dry run (what would be applied)
          run: |
 -          $SUPABASE_CLI db push --dry-run --db-url "$DB_URL" | tee dry-run.txt
-+          $SUPABASE_CLI db push --dry-run $INCLUDE_ALL --db-url "$DB_URL" | tee dry-run.txt
++          set -o pipefail
++          $SUPABASE_CLI db push --dry-run $INCLUDE_ALL --db-url "$DB_URL" 2>&1 | tee dry-run.txt
            { echo "### Pending migrations"; echo '```'; cat dry-run.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
        - name: Apply
 -        run: $SUPABASE_CLI db push --db-url "$DB_URL" --yes

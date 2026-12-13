@@ -582,7 +582,7 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 
 ## App hookup round 2b, H7 review 1 on 80f81f5c (5 Important, fixed; minors fixed)
 
-1. (Important, fixed) H7's edits turned app/index.src.html, app/v121_shake_e2e.js and app/v123_fixes_e2e.js from LF to CRLF (a whole-file rewrite in git; release step 1's merge would have been one 3,822-line conflict). Back to LF: the H7 change is 6 lines; the built page is byte-identical. OPEN_MINORS.md (mixed after CRLF appends) is LF again. Edits now keep each file's line endings.
+1. (Important, fixed) H7's edits turned app/index.src.html, app/v121_shake_e2e.js and app/v123_fixes_e2e.js from LF to CRLF (a whole-file rewrite in git; release step 1's merge would have been one 3,822-line conflict). Back to LF: the H7 change is 6 lines; the built page is byte-identical. OPEN_MINORS.md is all LF now (review 2: its 168 CRLF lines were there before H7, from earlier rounds; it isn't on main, so no merge harm). Edits now keep each file's line endings.
 2. (Important, fixed) The checklist went around the repo's Promote workflow with bare CLI commands. It now uses the workflow (as builds 1-4), in their order: auto-assign off, merge, CI, Promote, Vercel promote. A change to promote.yml adds include_all (v09_intent is older than production's last migration) and dry_run_only, both off by default (flagged); GitHub refused Claude's push of a workflow file, so it is scripts/release/promote_include_all_dry_run.patch for Drew.
 3. (Important, fixed) A rollback section (Vercel Instant Rollback; the database stays; the old app on new records and the watch marked not checked).
 4. (Important, fixed) Production is on 1.4.0: the changelog has "Also in this release: 1.5.0 to 1.5.5"; the checklist says leave NEXT_PUBLIC_PITCHIQ_D2 off, and offers branch protection and --no-ff.
@@ -590,3 +590,15 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 6. (Fixed) Only v09_intent rewrites events (v14_app adds plain nullable columns).
 7. (Fixed) The version line names engine 1.4.0 at a turned-off level too (new check, v14_setup_e2e 34); the APP_VERSION comment and the changelog no longer say "other levels".
 8. (Fixed) The level block is v14_game.js:71; deleting a suite also removes its test-app.sh run line and PITCHIQ_KNOWN_RED entry; watch users told not to use the watch until it's re-uploaded, and the re-upload comes before any game; "two reopens" for the update; main's fixed-code watch tests get rewritten, not dropped.
+
+## App hookup round 2b, H7 review 2 on db87d0a7 (2 Important, fixed; minors fixed)
+
+1. (Important, fixed) No backup and no live-game check before a migration that rewrites events. Section 3 now: back up pitchiq-prod and note the time, the live-game query, the events table's size.
+2. (Important, fixed) The changelog and "tell coaches" now say what's gone from the HS / travel Game screen (confidence, strike rate, trust line, fatigue warnings) and that check-ins and learned values no longer change a call.
+3. (Fixed) The OPEN_MINORS line-ending record corrected.
+4. (Fixed) Production's migration state isn't known: step 2.5 checks schema_migrations first (three pending, or two if v09_intent is already there: then no include_all); the changelog no longer says "none on production" for v09_intent.
+5. (Fixed) The patch's dry run uses pipefail and 2>&1, so a CLI error turns the step red instead of an empty green list.
+6. (Fixed) The patch goes on main before the merge (CI once); promote and tag the last push to main, with git tag -a.
+7. (Fixed) CI: the four required jobs named; v14-scoreboard may be red.
+8. (Fixed) Merge from origin/feat/v14-app after a fetch; turn auto-assign back on if the release is abandoned.
+9. (Fixed) The rollback's "not checked" names the old portal too (its pitch form may drop the strike grade and confirmation).

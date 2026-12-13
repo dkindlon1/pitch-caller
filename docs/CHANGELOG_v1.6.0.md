@@ -19,6 +19,9 @@ The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or trave
   Coach controls: Pitch around him, Off today, a spot for one pitch, He shook it off, Enter my own pitch (and Go back to
   the engine's call, which shows the same call again), three taps (late on the fastball, out front on off-speed, crowds
   the plate). Results: ball, called, whiff, foul, in play, hit by pitch, with a Where it ended up grid.
+- **No longer on the high school and travel Game screen:** the pitcher's confidence, strike rate, trust line and
+  fatigue warnings. It shows his pitches, their signs, what's off today and his pitch count. Check-ins (arm, sleep) and
+  what the app learned still show on Roster, but no longer change a call.
 - **Undo puts everything back** as it was before that pitch, including the spot and the taps.
 - **Engine errors never block a game**: a clear message, and the coach enters the pitch himself.
 - **Eye** joins power and contact in the opponent database (1 to 3, or Unknown), on the iPad and in the portal.
@@ -36,7 +39,8 @@ The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or trave
   included in the offline game-plan download.
 - Database: two new migrations (`20261211000000_v14_app.sql`: grades, the log fields, opponent eye;
   `20261212000000_v14_strike_confirm.sql`: the confirm rule) and the older `20261112120100_v09_intent.sql` (three
-  read-only columns), all three on the dev project and local, none on production.
+  read-only columns), all three on the dev project and local. The two new ones aren't on production; whether v09_intent already is wasn't
+  checked (release checklist, 2.5).
 - Tests added: the adapter, the data layer, setup, the live screen, the watch frames, the portal grade boxes, the confirm
   rule, and a full 7-inning high school game end to end against a real database (54 checks; also run on the dev project).
 - Not changed: the V1.3 engine and the learners stay in the app (the record keeping on every pitch, the logged
