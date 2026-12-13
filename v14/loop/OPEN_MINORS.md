@@ -643,3 +643,12 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 2. (Fixed) The revert command: find the merge's id with git log, then git revert -m 1 --no-edit (no editor).
 3. (Fixed) Merged but not pushed: git reset --hard origin/main in the release folder, then auto-assign back on.
 4. (Fixed) Branch protection: leave a bypass for yourself, or turn it on after the release (the checklist pushes to main directly).
+
+## App hookup round 2b, H7 review 8 on f9c703a5 (3 Important, fixed; minors fixed)
+
+1. (Important, fixed) Git on this PC signs in through gh without the workflow scope, so Drew's pushes of the patch and of the merge (the branch adds a ci.yml job) would be refused, like Claude's. Every change to main now goes through GitHub's web pages: the promote.yml edit in the browser, the merge as a pull request (Create a merge commit), the PR's Revert button, the tag as a GitHub release. The checklist says not to widen the sign-in (Claude's sessions use it too).
+2. (Important, fixed) No git name or email on this PC: with the web route there are no local commits or tags left; the local folder is only for the rebuild check.
+3. (Important, fixed) pitchiq-prod is on the free plan (may have no dashboard backup): 3.1 gives a Docker pg_dump command with the session pooler string, a size check, and stop if it can't be made.
+4. (Fixed) The live-game query shows only games started from a website plan (others reach the server when they end): 3.2 says ask the coaches, and includes suspended games.
+5. (Fixed) LEVEL_AVG in learn.js stays (refit_chain.py rewrites its line).
+6. (Fixed) 2.6: the two new versions must not be there yet.

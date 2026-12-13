@@ -18,7 +18,8 @@ decision.
      (index.src.html:137). A saved setup at an old level is blocked (v14_game.js:71) and a planned game at one is
      refused (roster.js:1656).
 2. **Learner v1's unused functions in app/learn.js:** `pitcherModel`, `adjusted`, `hitterModel`, `statPrior`,
-   `seedDamage`, `category`, `fit` / `loglik` / `rowsFor`, `LEVEL_AVG`. The app calls only `VERSION`, `predict`,
+   `seedDamage`, `category`, `fit` / `loglik` / `rowsFor`. (`LEVEL_AVG` stays: hitter_data/refit_chain.py rewrites its
+   `mlb:` line and stops if it's missing.) The app calls only `VERSION`, `predict`,
    `snapArsenal`, `snapSituation`, `checkinFeel` and `todayLimitShift`. Goes with them: app/learn_test.js, the V1 parts
    of schema_test.js and worlds_test.js, app/shadow.js (a dev tool).
 3. **app/v13_test_mode.js**, once the tests that use it are retired or moved to high school (list below).
