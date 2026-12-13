@@ -572,3 +572,10 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 2. (Fixed) Vercel's preview login back on right after step 25 (step 26 is the next day and doesn't need the preview).
 3. (Fixed) Step 4: the pitchers' strike grades left unconfirmed, or added on the iPad with Add a pitcher.
 4. (Fixed) Step 9: typing a grade brings up the number keys and the page shouldn't stay zoomed.
+
+## App hookup round 2b, H6 review 10 on a0b66568 (CLEAN, second in a row; wording fixed)
+
+1. (Fixed) Step 12: tap the Where it ended up grid first, then the result (the spot goes with the next pitch logged).
+2. (Fixed) Step 4: Claude makes the account and team; the pitchers by Claude or by Drew on the iPad.
+3. (Fixed) Step 8: the sample Starter and Reliever may still show on the Game screen until Drew's own pitchers are on today's staff (harmless: never synced).
+4. (Fixed) Step 24: the reports are under Game Day, Played, Reports.

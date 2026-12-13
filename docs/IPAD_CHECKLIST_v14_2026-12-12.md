@@ -26,9 +26,10 @@ production yet, and test games must never go there.
    stuck on that login page.
 4. You need an account on the dev project with an active high school team whose name says dev (for example
    "DEV test team"), and at least two pitchers with their pitches and their strike grades left unconfirmed (steps 8 to
-   11 check confirming them). Dev has its own accounts, apart from production's. Ask Claude to make it the way the H6
-   test coach was made, or add the pitchers yourself on the iPad after step 7 (Roster, **Add a pitcher**). It needs your go, and the email to use. Use a password you
-   don't use for production.
+   11 check confirming them). Dev has its own accounts, apart from production's. Claude makes the account and the
+   team the way the H6 test coach was made (it needs your go, and the email to use). The pitchers can be made by Claude
+   too, or added by you on the iPad after step 7 (Roster, **Add a pitcher**). Use a password you don't use for
+   production.
 5. On the iPad, in Safari, open `<the preview's https address>/app/game/config.json`. It must show
    `fpoiqnswdmyprbyhgukq`. If it shows `csjgwpgqxaywgspxakfs` (production), stop: don't sign in.
 
@@ -44,7 +45,9 @@ production yet, and test games must never go there.
    onto the DEV team). Sign in on Setup with the dev account and pick the DEV team. Then Setup, Sync with Supabase must read "DEV test team as head
    coach, signed in as <the dev email>". If it names any other team, stop.
 8. On Roster, check both pitchers are there with their pitches. Each should show **Take off today's staff**, which means
-   he's already on today's staff: don't tap it. If one shows **Add to today's staff**, tap that. On the Game
+   he's already on today's staff: don't tap it. If one shows **Add to today's staff**, tap that. (If you added the
+   pitchers yourself, the Game screen may still list the samples Starter and Reliever until your pitchers are on today's
+   staff.) On the Game
    screen you'll see "Before the first pitch", listing the strike grades still to confirm. That's expected.
 9. On Roster, for each pitcher, tap **Confirm** on every strike grade, or type your own on one of them (the number keys
    should come up, and the page shouldn't stay zoomed in after). On Setup, check **Home** or
@@ -57,7 +60,8 @@ production yet, and test games must never go there.
 
 ## C. During the game
 
-12. Call a few pitches with the result buttons on screen, and tap the **Where it ended up** grid on some of them. The
+12. Call a few pitches with the result buttons on screen. On some of them, tap the **Where it ended up** grid first,
+    then the result button (the spot goes with the next pitch you log). The
     buttons should be easy to hit with a thumb, in landscape and portrait, and tapping fast should never zoom the page.
     Log a pitch, then tap **Undo**: the pitch and the count go back, with the same call.
 13. **He shook it off**: a new call appears. **Undo** right after: the call you shook comes back.
@@ -79,7 +83,8 @@ production yet, and test games must never go there.
     up. **Sync now** (Setup, Sync with Supabase) should say there's no signal and keep everything.
 23. Ballpark Wi-Fi: join a Wi-Fi network with no internet (a phone hotspot with its data off) and tap **Sync now**: it
     should say it couldn't reach the server and keep everything.
-24. With a working signal, tap **Sync now**. Then on the laptop, in the portal (preview address, dev account):
+24. With a working signal, tap **Sync now**. Then on the laptop, in the portal (preview address, dev account), open
+    Game Day, Played, Reports:
     - The game summary lists each pitcher.
     - Each outing report's innings, pitches, strikes, strikeouts, walks and hits match your own count. The undone pitch
       isn't counted.
