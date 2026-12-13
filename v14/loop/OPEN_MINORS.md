@@ -663,3 +663,8 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 6. (Fixed) Which watch file to upload, and how to get the pre-release one for a rollback.
 7. (Fixed) A stop during section 4: auto-assign stays off.
 8. (Fixed) The college/pro query lists teams with no level separately; 2.8's wording; the delete list's build.py lines; "section 1" in the changelog; SUMMARY says the web route.
+
+## App hookup round 2b, H7 review 10 on 4195f506 (1 Important, fixed; minors fixed)
+
+1. (Important, fixed) The apply --check -R check covered only the lines near each change (a paste missing the file's end passed), and its "no output" rule couldn't hold after git pull. Now: copy with GitHub's Copy raw file; pull as its own command; then `diff` of the whole file must print nothing (tested: a good copy prints nothing, a cut copy fails).
+2. (Fixed) "local checks (2.5 and 3.6)"; replace [YOUR-PASSWORD] with the brackets, and % as %25; the revert-then-auto-assign wording; 3b795b94 is still right after the 2.5 edit; the college/pro query is a rough guide (each iPad picks its level), so tell every coach who calls college or pro; a typo in the delete list.

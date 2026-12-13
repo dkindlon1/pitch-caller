@@ -35,28 +35,29 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
      but no longer change a call.
    - Teams at a college or pro level get "turned off" instead of calls. Find them first in production's SQL editor:
      `select id, name, level, status from public.programs where level is null or level not in ('hs', 'travel') order by level nulls first;`
-     A team with no level set shows here too: its coach picks the level on the iPad (Setup), and only high school or
-     travel get calls. Tell those coaches as well.
+     This only roughly finds them: each iPad picks its own level on Setup (starting at high school), and a game planned
+     on the website carries its own. So also tell every coach who calls college or pro games.
    - Watch users: don't use the watch from the release until its app is re-uploaded (section 6). An old watch app drops
      calls that carry a pitch type.
 4. **Main changes go through GitHub's web pages, not pushes from this PC.** Git on this PC signs in to GitHub without
    the "workflow" permission, so GitHub refuses any push that changes a workflow file: the patch in 2.5, and the merge
    itself (the branch adds a job to ci.yml). Don't widen that sign-in: Claude's sessions on this PC use it too. The web
    pages (an edit, a pull request, a release) need neither that permission nor a git name and email on this PC.
-   For the one local check (3.6), make a clean folder now, in Git Bash:
+   For the local checks (2.5 and 3.6), make a clean folder now, in Git Bash:
    `git -C C:/dev/pitch-caller worktree add C:/dev/pc-release main`. It shares the repo's settings
    (`core.autocrlf false`, so files keep their exact bytes; a fresh Windows clone would change them).
-5. **The Promote workflow change, on GitHub.** The whole new file is `scripts/release/promote.yml` on the branch:
-   print it with `git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote.yml` (the change alone is
-   `scripts/release/promote_include_all_dry_run.patch`). On GitHub, open `.github/workflows/promote.yml` on `main`,
-   Edit, select all, paste the new file in its place, and commit directly to `main` ("Promote workflow: include_all and
-   dry_run_only"). It adds two options, both off by default: include_all (apply a pending file dated before
-   production's last migration) and dry_run_only (list what would be applied, apply nothing). Doing it now means CI
-   runs once for it, before the merge.
-   **Then check main's file is exactly right**, in Git Bash:
-   `git -C C:/dev/pc-release pull && git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote_include_all_dry_run.patch | git -C C:/dev/pc-release apply --check -R`
-   No output means it matches. Any error means stop: a missing line could make the "dry run" in section 4 apply for
-   real.
+5. **The Promote workflow change, on GitHub.** The whole new file is `scripts/release/promote.yml` on the branch
+   `feat/v14-app` (the change alone is `scripts/release/promote_include_all_dry_run.patch`). On GitHub, open that file
+   on `feat/v14-app` and press **Copy raw file** (don't copy it from a terminal: a long file gets cut). Then open
+   `.github/workflows/promote.yml` on `main`, Edit, select all, paste, and commit directly to `main` ("Promote workflow:
+   include_all and dry_run_only"). It adds two options, both off by default: include_all (apply a pending file dated
+   before production's last migration) and dry_run_only (list what would be applied, apply nothing). Doing it now
+   means CI runs once for it, before the merge.
+   **Then check main's file is exactly right**, in Git Bash, two commands. First `git -C C:/dev/pc-release pull` (it
+   prints its own lines; that's fine). Then:
+   `git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote.yml | diff - C:/dev/pc-release/.github/workflows/promote.yml`
+   It must print nothing (a "No newline at end of file" note alone is fine too). Anything else means stop: a missing
+   line could make the "dry run" in section 4 apply for real, or drop the row-level security check.
 6. In production's SQL editor, see which migrations are applied:
    `select version, name from supabase_migrations.schema_migrations where version in ('20261112120000', '20261112120100', '20261119020000', '20261211000000', '20261212000000') order by version;`
    - `20261119020000` (builds 1-4's last) and `20261112120000` (v08_inputs) must both be there. If either is missing,
@@ -74,10 +75,10 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 
 1. **Back up pitchiq-prod.** pitchiq-prod is on the free plan, which may have no backup in the dashboard to restore
    (check Supabase, pitchiq-prod, Database, Backups). Make your own copy with Docker (installed on this PC): copy the
-   **session pooler** connection string from Supabase, pitchiq-prod, Connect (with the database password in it), then
+   **session pooler** connection string from Supabase, pitchiq-prod, Connect (replace `[YOUR-PASSWORD]`, brackets included, with the database password), then
    in Git Bash: `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_dump "<that connection string>" -Fc -f /out/pitchiq-prod-before-1.6.0.dump`
-   (`MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/out/...`). If the password has `@`, `#`, `/` or `:` in it,
-   write those as `%40`, `%23`, `%2F`, `%3A` in the string. The Connect page doesn't show the password: if you reset it
+   (`MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/out/...`). If the password has `%`, `@`, `#`, `/` or `:` in it,
+   write those as `%25`, `%40`, `%23`, `%2F`, `%3A` in the string. The Connect page doesn't show the password: if you reset it
    to get one, also update the `SUPABASE_PROD_DB_URL` secret on GitHub's production environment, or section 4 fails.
    The command must print no error, and the file must list its contents:
    `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_restore -l /out/pitchiq-prod-before-1.6.0.dump`
@@ -110,7 +111,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 **If you stop partway through section 3:**
 - Before the merge (3.1 to 3.4): just turn auto-assign back on if you turned it off.
 - After the merge: on the merged pull request's page, press **Revert**, which opens a revert pull request; merge it.
-  Then turn auto-assign back on: otherwise the next change to main serves 1.6.0 without its migrations. To try again
+  Only after the revert is merged, turn auto-assign back on (turned on while main still has 1.6.0, it would serve
+  1.6.0 without its migrations). To try again
   later, don't open the same pull request again (GitHub will say there's nothing to merge, because the branch is
   already in main's history): ask Claude (the usual way is to revert the revert).
 - Stopped during section 4 (waiting for Claude): leave auto-assign off until it's sorted; nothing new is served.
@@ -190,4 +192,4 @@ On GitHub, Releases, Draft a new release: tag `v1.6.0`, target `main` (it must p
 - **The watch:** not checked how the rolled-back game app and the new watch app work together. After a rollback,
   re-upload the watch app from `main` as it was before the merge:
   `git -C C:/dev/pitch-caller show 3b795b94:watch/bangle/pitchiq.app.js > C:/dev/pitchiq-watch-1.4.0.js` (3b795b94 is
-  main before 1.6.0, unless main moved since; then use the commit just before the merge).
+  main before 1.6.0; the 2.5 promote.yml edit doesn't change the watch file).

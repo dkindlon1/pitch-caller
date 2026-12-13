@@ -83,7 +83,7 @@ that are still live:
 
    First Drew decides to drop "what it learned" from the iPad and the portal. Then remove:
    - relearnPitcher, relearnHitter, reserve, staleModel and refreshLineupMemory, with their calls;
-   - the worker glue (roster.js:139-160), build.py:14, 16, 19 and 33 (the worker and its `__WORKER__` marker), worker.js and learner.js in build.py:8,, and `<script id="pc-worker">`
+   - the worker glue (roster.js:139-160), build.py:14, 16, 19 and 33 (the worker and its `__WORKER__` marker), worker.js and learner.js in build.py:8, and `<script id="pc-worker">`
      (index.src.html:31-33);
    - in `arsenal()`, the learned values (swap in the coach's);
    - `learner:` in the logged versions.
