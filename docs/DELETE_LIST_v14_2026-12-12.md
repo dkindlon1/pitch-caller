@@ -15,16 +15,18 @@ decision.
    `hitterRead` (1386-1395), `pitcherPanel` (1550-1565), and the `V13_TEST` switch and its branches (136-145, 176,
    1881-1883, 1933). No build.py change.
    - Reached today only by the test switch (app/v13_test_mode.js) or if the V1.4 glue failed to load
-     (index.src.html:137). A saved setup at an old level is blocked (v14_game.js:75-77) and a planned game at one is
+     (index.src.html:137). A saved setup at an old level is blocked (v14_game.js:71) and a planned game at one is
      refused (roster.js:1656).
 2. **Learner v1's unused functions in app/learn.js:** `pitcherModel`, `adjusted`, `hitterModel`, `statPrior`,
    `seedDamage`, `category`, `fit` / `loglik` / `rowsFor`, `LEVEL_AVG`. The app calls only `VERSION`, `predict`,
    `snapArsenal`, `snapSituation`, `checkinFeel` and `todayLimitShift`. Goes with them: app/learn_test.js, the V1 parts
    of schema_test.js and worlds_test.js, app/shadow.js (a dev tool).
 3. **app/v13_test_mode.js**, once the tests that use it are retired or moved to high school (list below).
-4. **Python files nothing reaches** (from v14/, readthrough/, golden/, scripts/ or CI): compare_sims, familiarity_fit,
-   fetch_statcast, fuzz, hs_rates, inputs_report, pitcher_lines, spread_test, statcast_check. Dynamic loads weren't
-   traced in full: run `python v14/gates.py --quick` and a bundle rebuild check before deleting.
+4. **Python files nothing imports** (from v14/, readthrough/, golden/, scripts/, hitter_data/ or CI): compare_sims,
+   familiarity_fit, fuzz, inputs_report, spread_test, statcast_check. Dynamic loads weren't traced in full: run
+   `python v14/gates.py --quick`, a bundle rebuild check and the hitter_data refit chain before deleting.
+   - fetch_statcast and pitcher_lines are the data fetchers behind fits that B keeps (profiles_fit, seq_fit,
+     talent_spread; README.md 85-104): delete only if that data will never be fetched again.
 
 **Before item 1, the tests that run in the V1.3 test mode must be retired or moved to high school.** Many test things
 that are still live:
@@ -65,7 +67,10 @@ that are still live:
   - root modules imported by v14/, hitter_data/ and readthrough/: calib, college_rates, engine, grid_v10,
     hitter_spread_params, outcome_params, profile_terms_fit, profile_terms_tables, profiles_fit, run_tables, seq_fit,
     simulate, spread_params, tests_v13_tables, fuzz_lib;
-  - release_guard_d2.py (imported by export_data.py).
+  - release_guard_d2.py (imported by export_data.py);
+  - hs_rates and chain_v08: chain_v08.py:11 imports hs_rates, inplay_fit.py imports chain_v08, and
+    hitter_data/refit_chain.py runs both; the same chain uses fit_all, fit_hitter_spread, inplay_fit, refit_mlb,
+    talent_spread, sim_constants and we_tables.
 
 ## C. Can go only after a change first
 
@@ -109,6 +114,9 @@ that are still live:
 | tests_v13_d2 | 4 | can go (history) | D2 on D3's numbers; release_guard_d2.py stays (imported) |
 | tests_v13_tables | 3 | **stays as a file** | imported as a library by tests_v13_core, hitter_data/export_candidates.py:283, data_tables/build_v13refit.py |
 | stage2_test | 1 | C1 only | tests learner v2, still live after every game |
+
+Deleting a suite also means removing its run line and its name in `PITCHIQ_KNOWN_RED` in scripts/test-app.sh (line
+10), and any README rows about it.
 
 The green V1.3 suites (tests_audit_v13, tests_policy_v13, tests_v11_explain, golden_v13core, the fast_parity variants)
 test the same V1.3 call and should be decided together with these 14.

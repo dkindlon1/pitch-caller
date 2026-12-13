@@ -39,8 +39,22 @@ The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or trave
   read-only columns), all three on the dev project and local, none on production.
 - Tests added: the adapter, the data layer, setup, the live screen, the watch frames, the portal grade boxes, the confirm
   rule, and a full 7-inning high school game end to end against a real database (54 checks; also run on the dev project).
-- Not changed: the V1.3 engine and the learners stay in the app (other levels, logged versions). What can be deleted
+- Not changed: the V1.3 engine and the learners stay in the app (the record keeping on every pitch, the logged
+  versions, the learning after each game). What can be deleted
   later is listed in docs/DELETE_LIST_v14_2026-12-12.md; nothing was deleted.
+
+## Also in this release: 1.5.0 to 1.5.5 (V1.3, never released)
+
+Production is on 1.4.0 (engine 1.2.3), so the V1.3 work ships with 1.6.0 too. What coaches or Drew meet for the
+first time:
+- Each pitcher's learned values are worked out again once, on the first open (the V1.3 engine's tables changed; 1.5.1
+  to 1.5.4). It runs in the background; nothing to do.
+- The engine-down fallback and the unknown-level guard (1.5.0). At high school and travel the V1.4 screen's own engine
+  error handling (manual entry) is what coaches see.
+- The portal's copy of the V1.3 engine (its demo and story pages run the V1.3 call) and the college D2 switch
+  (`NEXT_PUBLIC_PITCHIQ_D2`, off: leave it off).
+- The V1.3 calls themselves (1.5.0, 1.5.2 to 1.5.5) reach no live team: high school and travel use V1.4, and college
+  and pro are turned off.
 
 ## Known, for Drew (details in v14/loop/SUMMARY.md)
 

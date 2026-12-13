@@ -579,3 +579,14 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 2. (Fixed) Step 4: Claude makes the account and team; the pitchers by Claude or by Drew on the iPad.
 3. (Fixed) Step 8: the sample Starter and Reliever may still show on the Game screen until Drew's own pitchers are on today's staff (harmless: never synced).
 4. (Fixed) Step 24: the reports are under Game Day, Played, Reports.
+
+## App hookup round 2b, H7 review 1 on 80f81f5c (5 Important, fixed; minors fixed)
+
+1. (Important, fixed) H7's edits turned app/index.src.html, app/v121_shake_e2e.js and app/v123_fixes_e2e.js from LF to CRLF (a whole-file rewrite in git; release step 1's merge would have been one 3,822-line conflict). Back to LF: the H7 change is 6 lines; the built page is byte-identical. OPEN_MINORS.md (mixed after CRLF appends) is LF again. Edits now keep each file's line endings.
+2. (Important, fixed) The checklist went around the repo's Promote workflow with bare CLI commands. It now uses the workflow (as builds 1-4), in their order: auto-assign off, merge, CI, Promote, Vercel promote. A change to promote.yml adds include_all (v09_intent is older than production's last migration) and dry_run_only, both off by default (flagged); GitHub refused Claude's push of a workflow file, so it is scripts/release/promote_include_all_dry_run.patch for Drew.
+3. (Important, fixed) A rollback section (Vercel Instant Rollback; the database stays; the old app on new records and the watch marked not checked).
+4. (Important, fixed) Production is on 1.4.0: the changelog has "Also in this release: 1.5.0 to 1.5.5"; the checklist says leave NEXT_PUBLIC_PITCHIQ_D2 off, and offers branch protection and --no-ff.
+5. (Important, fixed) The delete list had hs_rates (used by chain_v08 and the refit chain) as unused; it and chain_v08 are under Must stay, and the two data fetchers are marked "only if never fetched again".
+6. (Fixed) Only v09_intent rewrites events (v14_app adds plain nullable columns).
+7. (Fixed) The version line names engine 1.4.0 at a turned-off level too (new check, v14_setup_e2e 34); the APP_VERSION comment and the changelog no longer say "other levels".
+8. (Fixed) The level block is v14_game.js:71; deleting a suite also removes its test-app.sh run line and PITCHIQ_KNOWN_RED entry; watch users told not to use the watch until it's re-uploaded, and the re-upload comes before any game; "two reopens" for the update; main's fixed-code watch tests get rewritten, not dropped.

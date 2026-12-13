@@ -104,6 +104,10 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   console.log('5. An old college setup, and a college plan from the website');
   await page.evaluate(() => { S.setup.level = 'college_d3'; S.view = 'live'; save(); render(); });
   check(await page.locator('h1', { hasText: 'This level is turned off' }).count() === 1 && /College and pro games are turned off for now/.test(await page.locator('.v14-needs').innerText()), 'a setup saved at College D3: the Game screen says it\'s off');
+  await page.evaluate(() => { S.view = 'setup'; render(); });
+  const verOff = await page.locator('#app-version').innerText();
+  check(verOff === 'PitchIQ 1.6.0 · engine 1.4.0', 'at a turned-off level the version line still names the V1.4 engine: ' + JSON.stringify(verOff));
+  await page.evaluate(() => { S.view = 'live'; render(); });
   const planErr = await page.evaluate(async () => { try { await startPlanned({ id: 'plan1', level: 'college_d1', staffIds: S.setup.staffIds.slice(), setup: {} }); return null; } catch (e) { return e.message; } });
   check(/planned at the College D1 level\. College and pro games are turned off/.test(planErr || ''), 'a college plan is refused: ' + planErr);
   const st9 = await page.evaluate(async () => { S.setup.level = 'hs';
