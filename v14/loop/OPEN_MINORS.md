@@ -542,3 +542,13 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 2. (Fixed) The spot picker is a pop-up list on the iPad, not a wheel.
 3. (Fixed) Step 16 names where to look.
 4. (Fixed when H6 is done) STATE's H6 line still said 41 checks and the dev run on 866998d5.
+
+## App hookup round 2b, H6 review 6 on 128c34c5 (2 Important, fixed in the checklist; minors fixed)
+
+1. (Important, fixed) Two identical PitchIQ icons, and the app never shows its project after setup: a tap on the production icon would send test games to production. The checklist now has the icon renamed PitchIQ dev, the production icon moved aside, and a fresh sign-in as the check (already signed in to the real team means the wrong app).
+2. (Important, fixed) Vercel's preview login can trap the home screen app. The checklist says to turn off Vercel Authentication for previews while testing, and back on after.
+3. (Fixed) Step 16: the Data tab's "With saved games (N)".
+4. (Fixed) Which portal: the same preview address with the dev account.
+5. (Fixed) The server key: an empty branch value (else it inherits production's key; it can't work against dev, but the wording was wrong).
+6. (Fixed) Check the dev project isn't paused first.
+7. (Fixed) SUMMARY flags that the checklist needs Drew's Vercel change first.
