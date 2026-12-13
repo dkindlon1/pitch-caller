@@ -557,3 +557,11 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 
 1. (Important, fixed) The checklist checked the portal for confirmed grades before anything synced (Confirm saves on the iPad only). The portal check now comes after Get ready for offline, which syncs.
 2. (Fixed) The checklist was rewritten in one order (A site, B iPad setup, C game, D after, E not on the iPad, F cleanup): adding the two pitchers to today's staff; "Before the first pitch" expected until the grades are confirmed; ✓ and ! marks and the Safari-dependent data line; Go back to the engine's call on a later pitch; a team named DEV and Setup's "<team> as head coach, signed in as …" line as the check; a cleanup section (delete the dev icon, remove the Preview variables, Vercel login back on, tell Claude when the dev account can go).
+
+## App hookup round 2b, H6 review 8 on f69aa175 (1 Important, fixed; minors fixed)
+
+1. (Important, fixed) Step 8 said to tap Add to today's staff; with two pitchers both are already on it (the button reads Take off today's staff), so following it took one off and the pitching change never showed. It now says what each button means.
+2. (Fixed) The portal section is Overrides and style, with The engine had and Shaken off.
+3. (Fixed) The coach's portal shows confirmation as the ticked Confirmed box in the Arsenal table.
+4. (Fixed) Home is already set on a fresh app: check it.
+5. (Fixed) Turning off Vercel's preview login opens every branch's preview: keep it short, or use the bypass.

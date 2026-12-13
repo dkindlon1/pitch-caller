@@ -20,7 +20,8 @@ production yet, and test games must never go there.
 
    Then redeploy the branch's preview. (Claude didn't do this: Vercel is yours.)
 3. If the preview asks for a Vercel login, turn off Vercel Authentication for previews while you test (Vercel,
-   Settings, Deployment Protection). Turn it back on in section F. The home screen app keeps its own cookies and can get
+   Settings, Deployment Protection), and keep that window short: it opens every branch's preview, not only this one
+   (they still need a sign-in). Vercel's protection bypass for this branch is an alternative. Turn it back on in section F. The home screen app keeps its own cookies and can get
    stuck on that login page.
 4. You need an account on the dev project with an active high school team whose name says dev (for example
    "DEV test team"), and at least two pitchers with their pitches. Dev has its own accounts, apart from production's.
@@ -38,15 +39,16 @@ production yet, and test games must never go there.
 7. It must ask you to sign in (it's a fresh app). If it opens already signed in, it's the wrong app: close it. Sign in
    on Setup with the dev account and pick the DEV team. Then Setup, Sync with Supabase must read "DEV test team as head
    coach, signed in as <the dev email>". If it names any other team, stop.
-8. On Roster, check both pitchers are there with their pitches, and tap **Add to today's staff** on each. On the Game
+8. On Roster, check both pitchers are there with their pitches. Each should show **Take off today's staff**, which means
+   he's already on today's staff: don't tap it. If one shows **Add to today's staff**, tap that. On the Game
    screen you'll see "Before the first pitch", listing the strike grades still to confirm. That's expected.
-9. On Roster, for each pitcher, tap **Confirm** on every strike grade (or type your own). On Setup, set **Home** or
-   **Away**. The Game screen should now show the V1.4 call: the pitch and the aim in words.
+9. On Roster, for each pitcher, tap **Confirm** on every strike grade (or type your own). On Setup, check **Home** or
+   **Away** is right (it starts on Home). The Game screen should now show the V1.4 call: the pitch and the aim in words.
 10. Setup, Game day: tap **Get ready for offline**. Each line is marked ✓ or !. Pitch counts and the opponent can stay
     "!" if you skip them. Note how the line about the iPad keeping this app's data comes out ("keeps" or "may clear"): that one depends on
     Safari.
-11. Getting ready synced, so on a laptop, in the portal (the same preview address, signed in with the dev account),
-    each pitcher's arsenal shows those strike grades as confirmed.
+11. Getting ready synced, so on a laptop, in the portal (the same preview address, signed in with the dev account):
+    Team, Roster, each pitcher: in the Arsenal table the Confirmed box is ticked on every pitch.
 
 ## C. During the game
 
@@ -76,8 +78,8 @@ production yet, and test games must never go there.
     - The game summary lists each pitcher.
     - Each outing report's innings, pitches, strikes, strikeouts, walks and hits match your own count. The undone pitch
       isn't counted.
-    - The "coach's calls and shake-offs" table lists your own pitches, with what the engine had, and each shake-off with
-      the pitch you shook. A shake-off followed by your own pitch shows as your own pitch only.
+    - The **Overrides and style** section (staff only) lists your own pitches with **The engine had**, and each
+      shake-off with **Shaken off**. A shake-off followed by your own pitch shows as your own pitch only.
     - Outcome tracking shows on each report.
     - If you changed pitchers in the middle of an at-bat, the walk or strikeout goes to the pitcher who threw the last
       pitch (your scorebook may charge it to the first).
