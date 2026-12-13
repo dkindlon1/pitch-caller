@@ -35,7 +35,7 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
      but no longer change a call.
    - Teams at a college or pro level get "turned off" instead of calls. Find them first in production's SQL editor:
      `select id, name, level, status from public.programs where coalesce(level, '') not in ('hs', 'travel');`
-   - Watch users: don't use the watch from the release until its app is re-uploaded (step 6). An old watch app drops
+   - Watch users: don't use the watch from the release until its app is re-uploaded (section 6). An old watch app drops
      calls that carry a pitch type.
 4. **A clean folder for every git step in this checklist.** In Git Bash:
    `git -C C:/dev/pitch-caller worktree add C:/dev/pc-release main`, then `cd C:/dev/pc-release && git pull`.
@@ -59,7 +59,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    Nobody has checked this yet.
 7. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
    turned off in the app anyway).
-8. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it).
+8. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it), but leave yourself able
+   to bypass it, or turn it on after the release: sections 2 and 3 push to main directly.
 
 ## 3. Release day: back up, check no game is live, merge
 
@@ -92,7 +93,10 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 
 **If you stop partway through section 3:**
 - Before the merge (3.1 to 3.4): just turn auto-assign back on if you turned it off.
-- After the merge was pushed: revert it on main (`git revert -m 1 <merge commit>`, push), then turn auto-assign back on;
+- Merged but not pushed (for example 3.6 found app/dist changed): in C:/dev/pc-release run `git reset --hard origin/main`,
+  then turn auto-assign back on.
+- After the merge was pushed: revert it on main (in C:/dev/pc-release: `git log --oneline -3` to find the merge's id, then
+  `git revert -m 1 --no-edit <that id>` and `git push origin main`), then turn auto-assign back on;
   otherwise the next push to main serves 1.6.0 without its migrations. To try again later, don't repeat 3.5: git
   would say "Already up to date", because the branch is already in main's history. Ask Claude (the usual way is to
   revert the revert, `git revert <revert commit>`, then merge any newer branch commits).

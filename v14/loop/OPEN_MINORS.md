@@ -636,3 +636,10 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 2. (Fixed) The rebuild must change nothing; if app/dist changed, stop (a fresh Windows clone with core.autocrlf true changes the bundle's bytes).
 3. (Fixed) Every git step runs in one clean release worktree, C:/dev/pc-release (shares the repo's core.autocrlf false); the patch commit names its file instead of -am.
 4. (Fixed) Auto-assign goes off after the backup, live-game and room checks (3.4), so stopping at those needs nothing undone.
+
+## App hookup round 2b, H7 review 7 on e7a5e30c (CLEAN; minors fixed)
+
+1. (Fixed) "section 6", not "step 6", for the watch re-upload.
+2. (Fixed) The revert command: find the merge's id with git log, then git revert -m 1 --no-edit (no editor).
+3. (Fixed) Merged but not pushed: git reset --hard origin/main in the release folder, then auto-assign back on.
+4. (Fixed) Branch protection: leave a bypass for yourself, or turn it on after the release (the checklist pushes to main directly).
