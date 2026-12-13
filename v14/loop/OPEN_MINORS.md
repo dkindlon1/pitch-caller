@@ -614,3 +614,10 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 7. (Fixed) Opponent eye is in the opponent record, not a migration; eye joins power, contact and speed.
 8. (Fixed) Section 9: portal sign-in checks and a query for which devices run the new app.
 9. (Fixed) SUMMARY's "exactly the three" updated; a query to find college and pro teams.
+
+## App hookup round 2b, H7 review 4 on 582298a0 (2 Important, fixed; minors)
+
+1. (Important, fixed) Step 2.5's query (latest 8 versions) could never show v08_inputs or v09_intent (11th and 12th newest): a false stop. It now asks for the five versions by number.
+2. (Important, fixed) `python build.py` crashes on Windows (cp1252); the checklist says `python -X utf8 build.py`.
+3. (Fixed) SUMMARY: engine 1.3.5 shows only in the V1.3 test mode (a failed bundle load still reads 1.4.0 and goes to manual entry).
+4. (Done when H7 closes) STATE's H7 line.

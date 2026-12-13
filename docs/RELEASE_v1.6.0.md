@@ -43,7 +43,7 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    applied, apply nothing). Claude couldn't push it: its GitHub access may not change workflow files. Doing it now
    means CI runs once for it, before the merge.
 5. In production's SQL editor, see which migrations are applied:
-   `select version, name from supabase_migrations.schema_migrations order by version desc limit 8;`
+   `select version, name from supabase_migrations.schema_migrations where version in ('20261112120000', '20261112120100', '20261119020000', '20261211000000', '20261212000000') order by version;`
    - `20261119020000` (builds 1-4's last) and `20261112120000` (v08_inputs) must both be there. If either is missing,
      stop and ask Claude.
    - If `20261112120100` (v09_intent) is **not** there, three migrations are pending, and section 4 needs include_all.
@@ -73,7 +73,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    table: builds 1-4's events change took milliseconds on a 1 GB copy, but it didn't rewrite the table.
 4. Merge: `git fetch origin`, `git checkout main && git pull`, then `git merge --no-ff origin/feat/v14-app`. Don't
    squash: the job commits are the record.
-5. Rebuild the game app rather than trusting the text merge: `cd app && python build.py`. Commit `app/dist` if it
+5. Rebuild the game app rather than trusting the text merge: `cd app && python -X utf8 build.py` (without `-X utf8`,
+   Windows Python can't read the files). Commit `app/dist` if it
    changed. Then `git push origin main`.
 6. CI on main must pass: "Supabase sync and security (Postgres 17)", "Engine, parity, build and app checks", "Web app
    (public site)" and "Web shell, offline game and coach portal on a real local Supabase" (job ids `sql`,
