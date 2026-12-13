@@ -77,14 +77,14 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 1. **Back up pitchiq-prod.** pitchiq-prod is on the free plan, which may have no backup in the dashboard to restore
    (check Supabase, pitchiq-prod, Database, Backups). Make your own copy with Docker (installed on this PC): copy the
    **session pooler** connection string from Supabase, pitchiq-prod, Connect (replace `[YOUR-PASSWORD]`, brackets included, with the database password), then
-   in Git Bash: `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_dump "<that connection string>" -Fc -f /out/pitchiq-prod-before-1.6.0.dump`
+   in Git Bash, first `set +o history` (so the password isn't saved in Git Bash's history), then: `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_dump "<that connection string>" -Fc -f /out/pitchiq-prod-before-1.6.0.dump`
    (`MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/out/...`). If the password has `%`, `@`, `#`, `/`, `:`, `$`, `!` or a backtick in it,
    write those as `%25`, `%40`, `%23`, `%2F`, `%3A`, `%24`, `%21`, `%60` in the string. The Connect page doesn't show the password: if you reset it
    to get one, also update the `SUPABASE_PROD_DB_URL` secret on GitHub's production environment, or section 4 fails.
    The command must print no error, and the file must list its contents:
    `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_restore -l /out/pitchiq-prod-before-1.6.0.dump`
-   (a long list including `public` tables such as `events`). If pg_dump stops with "permission denied" on a schema, or
-   you can't make it, stop and ask Claude. Keep that file private (it is the whole production database) and delete it once 1.6.0 has run fine for a while. Write down the time.
+   (a long list including `public` tables such as `events`). Afterwards type `set -o history`. If pg_dump stops with
+   "permission denied" on a schema, or you can't make it, stop and ask Claude. Keep that file private (it is the whole production database) and delete it once 1.6.0 has run fine for a while. Write down the time.
 2. **No game being called.** Ask the coaches: most games don't reach the server until they end. In the SQL editor,
    `select program_id, id, doc->>'status', doc->>'date' from public.games where deleted_at is null and doc->>'status' in ('live', 'suspended');`
    shows only games started from a website plan, or paused. It should return nothing from today (an old row from a
@@ -107,7 +107,8 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    (public site)" and "Web shell, offline game and coach portal on a real local Supabase" (job ids `sql`,
    `engine-and-app`, `web`, `web-shell`) green. "V1.4 scoreboard" is allowed to be red (it's marked continue-on-error;
    V1.3 fails some of its gates on purpose). If a job fails, re-run the failed jobs once; if it fails again, stop: with auto-assign off nothing has changed for
-   anyone.
+   anyone. Also, in Vercel, Deployments: the build of the merge commit must say **Ready** before section 4. If it
+   failed, stop and ask Claude.
 
 **If you stop partway through section 3:**
 - Before the merge (3.1 to 3.4): just turn auto-assign back on if you turned it off.
@@ -116,7 +117,7 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
   1.6.0 without its migrations). To try again
   later, don't open the same pull request again (GitHub will say there's nothing to merge, because the branch is
   already in main's history): ask Claude (the usual way is to revert the revert).
-- Stopped during section 4 (waiting for Claude): leave auto-assign off until it's sorted; nothing new is served.
+- Stopped during section 4 or 5 (waiting for Claude): leave auto-assign off until it's sorted; nothing new is served.
 - If section 4 had already run, don't revert the migration files off main: production has them applied, and the next
   Promote would stop on a history mismatch. Ask Claude.
 

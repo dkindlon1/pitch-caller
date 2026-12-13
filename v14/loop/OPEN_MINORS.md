@@ -673,3 +673,8 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 
 1. (Fixed) The promote.yml diff uses --strip-trailing-cr (a CRLF paste prints nothing; a cut copy still fails, tested), and the missing-final-newline exception is described as diff really shows it.
 2. (Fixed) $, ! and backtick added to the password characters to URL-encode (Git Bash expands them inside double quotes).
+
+## App hookup round 2b, H7 review 12 on 6f405e0a (CLEAN; minors fixed)
+
+1. (Fixed) 3.7: Vercel's build of the merge commit must say Ready before section 4; a stop in section 5 leaves auto-assign off.
+2. (Fixed) 3.1: `set +o history` before the docker commands and `set -o history` after, so the production password isn't kept in Git Bash's history.
