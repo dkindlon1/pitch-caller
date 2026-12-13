@@ -1,8 +1,22 @@
 # V1.4: what to check on your real iPad in Safari (job H6, Dec 12, 2026)
 
 The automated game (web/tests/v14_game_e2e.js) plays a full 7-inning high school game in Chrome, not in Safari on an
-iPad. These are the things only a real iPad can show. Use the preview site that points at the dev project, signed in
-with your own account on a high school team. About 30 minutes.
+iPad. These are the things only a real iPad can show. About 30 minutes, once the site below exists.
+
+## Before you start: a site that uses the dev project, never production
+
+Branch previews on Vercel use pitchiq-prod today (docs/PLAN_portal_2026-11-12.md). The V1.4 changes aren't in
+production yet, and test games must never go there. So:
+
+1. In Vercel, for this project, add **Preview** environment variables limited to the branch `feat/v14-app`:
+   `SUPABASE_URL` = `https://fpoiqnswdmyprbyhgukq.supabase.co` and `SUPABASE_PUBLISHABLE_KEY` = the dev project's
+   publishable key (Supabase, pitch-caller, Settings, API keys). Leave `SUPABASE_SERVICE_ROLE_KEY` unset for this branch,
+   so the preview can't send email. Then redeploy the branch's preview. (Claude didn't do this: Vercel is yours.)
+2. On the iPad, open `<the preview's https address>/app/game/config.json` first. It must show
+   `fpoiqnswdmyprbyhgukq`. If it shows `csjgwpgqxaywgspxakfs` (production), stop: don't sign in.
+3. You need an account on the dev project with an active high school team (dev has its own accounts, apart from
+   production's). Ask Claude to make one the way the H6 test coach was made (it needs your go and the email to use), or
+   use the throwaway test team's way of doing it in docs/DEV_PROJECT_v14_2026-12-12.md.
 
 ## Before the game (on Wi-Fi)
 
@@ -26,7 +40,7 @@ with your own account on a high school team. About 30 minutes.
    the engine.
 8. **Pitch around him** on a hitter with first base open: the calls aim off the plate (chase spots).
 9. Under **Off today**, tap one pitch's name: it stops being called until you tap it again.
-9b. The **spot** picker next to the call (Safari shows it as a wheel): pick a spot; the engine's pitch is aimed there,
+9b. The **spot** picker next to the call (on the iPad Safari shows it as a pop-up list): pick a spot; the engine's pitch is aimed there,
     for that one pitch.
 10. **Bring in <the next pitcher>**: the call is now for him.
 11. **Why this call** opens the reason and **Hide why** closes it.
@@ -51,8 +65,8 @@ with your own account on a high school team. About 30 minutes.
       game should be in the portal.
     - End another game in Airplane mode, lock the iPad, turn Airplane mode off, then unlock it with no new pitch thrown:
       it should sync on its own (the count of changes waiting, under Setup, Sync with Supabase, goes to none).
-16. Leave the app closed for a day, then open it from the home screen: the team, the staff and yesterday's game are
-    still there (Safari can clear a site's data when the iPad is short on space; the home screen app is safer).
+16. Leave the app closed for a day, then open it from the home screen: the team and the staff are still there (Setup,
+    Roster), and so is yesterday's game (Game screen, "Which games": With saved games, which counts it) (Safari can clear a site's data when the iPad is short on space; the home screen app is safer).
 
 ## Not on the iPad
 

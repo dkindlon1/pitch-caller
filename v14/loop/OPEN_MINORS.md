@@ -535,3 +535,10 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 6. A pitching change mid at-bat: the portal charges the walk or strikeout to the pitcher who threw the last pitch, not by the official scoring rule (V1.3). Noted on the iPad checklist.
 7. Outcome tracking counts deliberate chase pitches and pitch-around balls against strike rate, which V1.4 calls more often: "strike rate below normal" findings and drift notes can follow. For Drew (SUMMARY).
 8. A renamed pitch keeps its old name in the table's "the engine had" and "shaken off" (outcome tracking keys by id, so it is safe). Recorded.
+
+## App hookup round 2b, H6 review 5 on c3655f2a (1 Important, fixed in the checklist; minors)
+
+1. (Important, fixed) The iPad checklist sent Drew to "the preview site that points at the dev project", which doesn't exist: branch previews use pitchiq-prod (PLAN_portal 2026-11-12). It now starts with how to make the branch's preview use dev (Vercel Preview variables for feat/v14-app; no server key), a check of /app/game/config.json before signing in, and how to get a dev account.
+2. (Fixed) The spot picker is a pop-up list on the iPad, not a wheel.
+3. (Fixed) Step 16 names where to look.
+4. (Fixed when H6 is done) STATE's H6 line still said 41 checks and the dev run on 866998d5.
