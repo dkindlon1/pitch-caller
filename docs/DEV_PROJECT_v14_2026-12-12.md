@@ -148,16 +148,19 @@ The same migration is on the local Supabase (with its history row). Production: 
 
 ## H6: a full game synced to dev (round 2b, Dec 12, 2026)
 
-web/tests/v14_game_e2e.js ran against pitch-caller with a throwaway coach (h6-e2e-coach@example.test) and a team
-"H6 Test Eagles" (org "H6 Test High Baseball"), made by SQL through the Supabase connector. The site ran locally with
-dev's URL and publishable key only. All 41 checks passed. Then, by SQL on dev:
+web/tests/v14_game_e2e.js ran against pitch-caller with a throwaway coach (h6-e2e-coach@example.test), org "H6 Test
+High Baseball", made by SQL through the Supabase connector. The site ran locally with dev's URL and publishable key
+only. A first run (team "H6 Test Eagles", on 866998d5, 41 checks) passed. The final run, on the final test at 4406ee4f
+with a new empty team "H6 Final Eagles": `all 54 V1.4 game checks passed`, no page or server errors. Then, by SQL on
+dev (public.events, type pitch):
 
-| game | live pitches | marked deleted | coach's own | engine | bundle |
-|---|---|---|---|---|---|
-| game 1 (7 innings) | 67 | 1 (the undone pitch) | 2 | 66 (one of them undone) | 09a3ab6a… |
-| game 2 (2 innings) | 19 | 0 | 0 | 19 | 09a3ab6a… |
+| game | live pitches | marked deleted | coach's own | engine | pitchers | with shake-offs | bundle |
+|---|---|---|---|---|---|---|---|
+| game 1 (7 innings) | 67 | 1 (the undone pitch) | 3 | 64 | 2 | 2 | 09a3ab6a… |
+| game 2 | 19 | 0 | 0 | 19 | 1 | 0 | 09a3ab6a… |
 
-The throwaway account, org and team are removed once H6 is done.
+Afterwards the throwaway account, org and both teams were deleted (teams first, then the org, then the user; a
+rolled-back dry run first). Dev then had no teams, and one user that isn't Claude's, untouched.
 
 ## Check 1: the schema matches a local build of the same migrations
 
