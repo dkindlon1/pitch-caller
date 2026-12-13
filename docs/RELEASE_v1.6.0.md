@@ -34,7 +34,9 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
      fatigue warnings, just his pitches and his pitch count. Check-ins and what the app learned still show on Roster,
      but no longer change a call.
    - Teams at a college or pro level get "turned off" instead of calls. Find them first in production's SQL editor:
-     `select id, name, level, status from public.programs where coalesce(level, '') not in ('hs', 'travel');`
+     `select id, name, level, status from public.programs where level is null or level not in ('hs', 'travel') order by level nulls first;`
+     A team with no level set shows here too: its coach picks the level on the iPad (Setup), and only high school or
+     travel get calls. Tell those coaches as well.
    - Watch users: don't use the watch from the release until its app is re-uploaded (section 6). An old watch app drops
      calls that carry a pitch type.
 4. **Main changes go through GitHub's web pages, not pushes from this PC.** Git on this PC signs in to GitHub without
@@ -44,12 +46,17 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
    For the one local check (3.6), make a clean folder now, in Git Bash:
    `git -C C:/dev/pitch-caller worktree add C:/dev/pc-release main`. It shares the repo's settings
    (`core.autocrlf false`, so files keep their exact bytes; a fresh Windows clone would change them).
-5. **The Promote workflow change, on GitHub.** See the change with
-   `git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote_include_all_dry_run.patch`.
-   On GitHub, open `.github/workflows/promote.yml` on `main`, Edit, make exactly those changes (lines with `+` added,
-   lines with `-` removed), and commit directly to `main` ("Promote workflow: include_all and dry_run_only"). It adds
-   two options, both off by default: include_all (apply a pending file dated before production's last migration) and
-   dry_run_only (list what would be applied, apply nothing). Doing it now means CI runs once for it, before the merge.
+5. **The Promote workflow change, on GitHub.** The whole new file is `scripts/release/promote.yml` on the branch:
+   print it with `git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote.yml` (the change alone is
+   `scripts/release/promote_include_all_dry_run.patch`). On GitHub, open `.github/workflows/promote.yml` on `main`,
+   Edit, select all, paste the new file in its place, and commit directly to `main` ("Promote workflow: include_all and
+   dry_run_only"). It adds two options, both off by default: include_all (apply a pending file dated before
+   production's last migration) and dry_run_only (list what would be applied, apply nothing). Doing it now means CI
+   runs once for it, before the merge.
+   **Then check main's file is exactly right**, in Git Bash:
+   `git -C C:/dev/pc-release pull && git -C C:/dev/pitch-caller show origin/feat/v14-app:scripts/release/promote_include_all_dry_run.patch | git -C C:/dev/pc-release apply --check -R`
+   No output means it matches. Any error means stop: a missing line could make the "dry run" in section 4 apply for
+   real.
 6. In production's SQL editor, see which migrations are applied:
    `select version, name from supabase_migrations.schema_migrations where version in ('20261112120000', '20261112120100', '20261119020000', '20261211000000', '20261212000000') order by version;`
    - `20261119020000` (builds 1-4's last) and `20261112120000` (v08_inputs) must both be there. If either is missing,
@@ -61,16 +68,21 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 7. Vercel, production environment variables: no new one is needed. Leave `NEXT_PUBLIC_PITCHIQ_D2` off (college is
    turned off in the app anyway).
 8. If you want it, turn on branch protection for `main` on GitHub (the V1.3 audit asked for it), but leave yourself able
-   to bypass it, or turn it on after the release: sections 2 and 3 push to main directly.
+   to bypass it, or turn it on after the release: 2.5 commits to main directly and 3.5 merges a pull request.
 
 ## 3. Release day: back up, check no game is live, merge
 
 1. **Back up pitchiq-prod.** pitchiq-prod is on the free plan, which may have no backup in the dashboard to restore
    (check Supabase, pitchiq-prod, Database, Backups). Make your own copy with Docker (installed on this PC): copy the
    **session pooler** connection string from Supabase, pitchiq-prod, Connect (with the database password in it), then
-   in Git Bash: `docker run --rm -v C:/dev:/out postgres:17 pg_dump "<that connection string>" -Fc -f /out/pitchiq-prod-before-1.6.0.dump`.
-   `C:/dev/pitchiq-prod-before-1.6.0.dump` must exist and not be tiny (more than a few hundred KB). If you can't make
-   it, stop and ask Claude. Keep that file private (it is the whole production database) and delete it once 1.6.0 has run fine for a while. Write down the time.
+   in Git Bash: `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_dump "<that connection string>" -Fc -f /out/pitchiq-prod-before-1.6.0.dump`
+   (`MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/out/...`). If the password has `@`, `#`, `/` or `:` in it,
+   write those as `%40`, `%23`, `%2F`, `%3A` in the string. The Connect page doesn't show the password: if you reset it
+   to get one, also update the `SUPABASE_PROD_DB_URL` secret on GitHub's production environment, or section 4 fails.
+   The command must print no error, and the file must list its contents:
+   `MSYS_NO_PATHCONV=1 docker run --rm -v C:/dev:/out postgres:17 pg_restore -l /out/pitchiq-prod-before-1.6.0.dump`
+   (a long list including `public` tables such as `events`). If pg_dump stops with "permission denied" on a schema, or
+   you can't make it, stop and ask Claude. Keep that file private (it is the whole production database) and delete it once 1.6.0 has run fine for a while. Write down the time.
 2. **No game being called.** Ask the coaches: most games don't reach the server until they end. In the SQL editor,
    `select program_id, id, doc->>'status', doc->>'date' from public.games where deleted_at is null and doc->>'status' in ('live', 'suspended');`
    shows only games started from a website plan, or paused. It should return nothing from today (an old row from a
@@ -84,15 +96,16 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 4. Hold production deploys back until the migrations are in: Vercel, Settings, Environments, Production, turn **off**
    "Auto-assign Custom Production Domains". The merge then builds a production deployment but doesn't serve it until
    you promote it (section 5).
-5. **Merge, on GitHub:** a pull request from `feat/v14-app` into `main` ("PitchIQ 1.6.0 (engine 1.4.0)"), then merge
-   it with **Create a merge commit** (not squash, not rebase: the job commits are the record).
+5. **Merge, on GitHub:** a pull request from `feat/v14-app` into `main` ("PitchIQ 1.6.0 (engine 1.4.0)"). Wait for
+   its checks to go green (the same jobs as 3.7), then merge it with **Create a merge commit** (not squash, not rebase: the job commits are the record).
 6. **Check the built page**, in Git Bash: `cd C:/dev/pc-release && git pull && cd app && python -X utf8 build.py && cd .. && git status`.
    It must say nothing changed: the branch's built page already matches (without `-X utf8`, Windows Python can't read
    the files). If app/dist changed, stop and ask Claude (see "If you stop" below: main now has the merge).
 7. CI on main must pass: "Supabase sync and security (Postgres 17)", "Engine, parity, build and app checks", "Web app
    (public site)" and "Web shell, offline game and coach portal on a real local Supabase" (job ids `sql`,
    `engine-and-app`, `web`, `web-shell`) green. "V1.4 scoreboard" is allowed to be red (it's marked continue-on-error;
-   V1.3 fails some of its gates on purpose). If CI fails, stop: with auto-assign off nothing has changed for anyone.
+   V1.3 fails some of its gates on purpose). If a job fails, re-run the failed jobs once; if it fails again, stop: with auto-assign off nothing has changed for
+   anyone.
 
 **If you stop partway through section 3:**
 - Before the merge (3.1 to 3.4): just turn auto-assign back on if you turned it off.
@@ -100,6 +113,7 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
   Then turn auto-assign back on: otherwise the next change to main serves 1.6.0 without its migrations. To try again
   later, don't open the same pull request again (GitHub will say there's nothing to merge, because the branch is
   already in main's history): ask Claude (the usual way is to revert the revert).
+- Stopped during section 4 (waiting for Claude): leave auto-assign off until it's sorted; nothing new is served.
 - If section 4 had already run, don't revert the migration files off main: production has them applied, and the next
   Promote would stop on a history mismatch. Ask Claude.
 
@@ -134,14 +148,15 @@ watch/bangle/pitchiq.app.js, its test and README, and app/dist.
 
 ## 6. Re-upload the watch app (before any game with a watch)
 
-H5 changed the message format. Upload the new `watch/bangle/pitchiq.app.js` to every Bangle.js the same way as before
+H5 changed the message format. Upload the new `C:/dev/pc-release/watch/bangle/pitchiq.app.js` (current after 3.6) to every Bangle.js the same way as before
 (watch/bangle/README.md), and pair again if asked. Then on a laptop in Chrome, accept one call: the watch shows the
 pitch type and the spot in words.
 
 ## 7. Leaked-password protection
 
 Supabase, pitchiq-prod, Authentication, Attack Protection (or Providers, Email): turn on leaked-password protection
-(the dev project's advisor flagged it off there; check production the same way). It needs a plan that offers it.
+(the dev project's advisor flagged it off there; check production the same way). It needs a paid plan: on the free
+plan the switch is locked, so skip this step. Nothing breaks; the advisor's warning stays until the plan changes.
 
 ## 8. Tag
 
@@ -173,4 +188,6 @@ On GitHub, Releases, Draft a new release: tag `v1.6.0`, target `main` (it must p
   again after rolling forward. No test ran either. After a rollback, look at one team's Roster and its last game on an
   iPad before the next game.
 - **The watch:** not checked how the rolled-back game app and the new watch app work together. After a rollback,
-  re-upload the watch app from `main` as it was before the merge.
+  re-upload the watch app from `main` as it was before the merge:
+  `git -C C:/dev/pitch-caller show 3b795b94:watch/bangle/pitchiq.app.js > C:/dev/pitchiq-watch-1.4.0.js` (3b795b94 is
+  main before 1.6.0, unless main moved since; then use the commit just before the merge).

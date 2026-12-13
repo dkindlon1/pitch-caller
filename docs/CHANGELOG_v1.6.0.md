@@ -65,7 +65,7 @@ first time:
 
 - Main has two watch commits (Nov 30) this branch doesn't: a different way to show the pitch's name, the button replay,
   and pairing-only as the default message security. They conflict with this branch's watch change and must be merged
-  first (release checklist, step 1).
+  first (release checklist, section 1).
 - The portal's "where it was called" heat map shows most high school calls as "Get it over" (the engine's "strike,
   anywhere").
 - Outcome tracking counts deliberate chase pitches against a pitcher's strike rate.

@@ -652,3 +652,14 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 4. (Fixed) The live-game query shows only games started from a website plan (others reach the server when they end): 3.2 says ask the coaches, and includes suspended games.
 5. (Fixed) LEVEL_AVG in learn.js stays (refit_chain.py rewrites its line).
 6. (Fixed) 2.6: the two new versions must not be there yet.
+
+## App hookup round 2b, H7 review 9 on 3367155b (2 Important, fixed; minors fixed)
+
+1. (Important, fixed) The Docker pg_dump command failed in Git Bash (it rewrites /out/...): MSYS_NO_PATHCONV=1 in front.
+2. (Important, fixed) A hand-typed promote.yml edit was never checked. The whole new file is scripts/release/promote.yml (paste it); then `git apply --check -R` of the patch against main's file must pass, else stop.
+3. (Fixed) The database password: URL-encode special characters; if reset, update SUPABASE_PROD_DB_URL. The backup check is pg_restore -l, not a size guess; what to do on "permission denied".
+4. (Fixed) Wait for the pull request's checks before merging; re-run a failed CI job once before stopping.
+5. (Fixed) Leaked-password protection is locked on the free plan: skip it.
+6. (Fixed) Which watch file to upload, and how to get the pre-release one for a rollback.
+7. (Fixed) A stop during section 4: auto-assign stays off.
+8. (Fixed) The college/pro query lists teams with no level separately; 2.8's wording; the delete list's build.py lines; "section 1" in the changelog; SUMMARY says the web route.
