@@ -552,3 +552,8 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 5. (Fixed) The server key: an empty branch value (else it inherits production's key; it can't work against dev, but the wording was wrong).
 6. (Fixed) Check the dev project isn't paused first.
 7. (Fixed) SUMMARY flags that the checklist needs Drew's Vercel change first.
+
+## App hookup round 2b, H6 review 7 on dd75b8cf (1 Important, fixed; minors fixed)
+
+1. (Important, fixed) The checklist checked the portal for confirmed grades before anything synced (Confirm saves on the iPad only). The portal check now comes after Get ready for offline, which syncs.
+2. (Fixed) The checklist was rewritten in one order (A site, B iPad setup, C game, D after, E not on the iPad, F cleanup): adding the two pitchers to today's staff; "Before the first pitch" expected until the grades are confirmed; ✓ and ! marks and the Safari-dependent data line; Go back to the engine's call on a later pitch; a team named DEV and Setup's "<team> as head coach, signed in as …" line as the check; a cleanup section (delete the dev icon, remove the Preview variables, Vercel login back on, tell Claude when the dev account can go).
