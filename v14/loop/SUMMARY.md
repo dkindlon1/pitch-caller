@@ -37,6 +37,9 @@ app/watch14_e2e.js) ask for full encryption, as main's own did. Reviews and chec
   the check script runs it with the V1.3 test mode, where both rewritten checks pass. Minors fixed (comments that
   still called pairing-only the fallback, section titles, a replay wait too close to NO LINK, README "first call");
   left: the test harness's Storage and AES stubs can't be used together (no test does).
+- Review 2: CLEAN. Minors fixed: a comment and the README said "first pitch" / "bonded link"; release section 6 now
+  says to check a watch for pitchiq.json "none" and to pick Pairing only on a laptop that kept full encryption. Left:
+  a few comments still say "passkey-bonded" where the pairing setting now decides (wording only).
 
 ## Job DEVACCT
 

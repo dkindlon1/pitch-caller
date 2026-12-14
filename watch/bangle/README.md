@@ -70,7 +70,7 @@ call on the wrist in 300 ms. Full encryption stays in Setup for a watch with fas
   before the reconnect can be replayed.
 - Players see the sign, the pitch type and the spot. The encryption only protects the radio.
 - **Pairing-only mode** (Setup → Watches → Message security; the default since Nov 30, see Message security above):
-  the watch's AES is too slow for full encryption. No game key; calls go in plain text over the bonded link only; message numbers still refuse
+  the watch's AES is too slow for full encryption. No game key; calls go in plain text over the paired link only (with pairing `"none"` the link is open: desk and bullpen only); message numbers still refuse
   replays; End game and the 6-hour limit end the session the same way.
 
 ## Connect from the game app

@@ -258,7 +258,7 @@ function PQCore(io) {
   }
   // the button (job H5): the last call again, with one short buzz (not a new call's). On screen already: it buzzes again.
   // Off the screen after it was pitched: it shows for 5 s marked "LAST", then back. Nothing for a call the coach took back,
-  // while there's no link (the screen says the coach gives the sign) or before the game's first pitch.
+  // while there's no link (the screen says the coach gives the sign) or before the game's first call.
   function replay() {
     if (!st.mode || !st.link || !st.last) return false;
     if (!st.show) st.replayUntil = io.now() + PQ_REPLAY_MS;
