@@ -68,7 +68,8 @@ the result: two taps, or one if you skip where it went.
 12. Call a few pitches with the five result buttons along the bottom. On some, tap **Where it went** first (the 3 x 3
     is the zone; the dashed band around it is a chase), then the result. On a result that asks for a little more (In
     play; a foul or a swing at logging level 3), tap the result first, then where it went, then **Log pitch**: it should save either way (the Pitch log, in the
-    menu, shows "edge", "just off" and so on beside it). Skip it on some: nothing should wait for it. The buttons
+    menu, shows "edge", "just off" and so on beside it). Ball and Called strike log at once, so for those tap where it
+    went first (the zone says "tap first, or while a result is open"). Skip it on some: nothing should wait for it. The buttons
     should be easy to hit with a thumb, and tapping fast should never zoom the page. Log a pitch, then tap **Undo**: the
     pitch and the count go back, with the same call.
 12b. **Turn the iPad** mid-pitch: tap where it went, then tap **In play** (its choices open), then turn the iPad from
@@ -85,7 +86,8 @@ the result: two taps, or one if you skip where it went.
 17. In the tray, under **Spot**, tap a spot: the engine's pitch is aimed there, for that one pitch. Tap it again for no
     spot (the engine picks). Close the tray with ✕ or by tapping the dimmed screen.
 18. **Why this call** (on the call) opens the reason over the panels and **Hide why** (or ✕) closes it.
-19. In the tray, **Pitching change** (it names the pitcher it brings in): the call is now for him. **Pinch hitter**
+19. In the tray, **Pitching change**: the next pitcher on today's staff comes in (the strip shows his name), and the
+    call is now for him. **Pinch hitter**
     opens Setup at this hitter's name: type the new name, then **Game** in the bar to go back.
 20. **No signal**: turn on Airplane mode mid-inning. Close the app completely (swipe it away) and open **PitchIQ dev**
     again. The game should be exactly where you left it, and you can keep calling pitches.

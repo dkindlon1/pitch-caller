@@ -222,6 +222,37 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   check(await page.evaluate(() => !!document.activeElement.closest('#gs-menu')), 'turning the iPad keeps focus in the open menu');
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
 
+  console.log('12. Review 3: every iPad size, plain and at its worst (a pitch rule line, a notice, Offline, a long name); focus in the tray');
+  await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(200);
+  await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
+  await page.locator('#gs-tray [data-spot="down"]').focus(); await page.keyboard.press('Enter'); await settle(); await page.waitForTimeout(200);
+  check(await page.evaluate(() => document.activeElement.getAttribute('data-spot') === 'down' && G().v14.spot === 'down'), 'a tray choice made with Enter keeps focus on it');
+  const acc1 = await page.evaluate(() => watchIsAccepted());
+  await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => watchIsAccepted()) === acc1 && await page.locator('#gs-tray').count() === 1, 'Enter with the tray open never sends the call');
+  check(await page.getByRole('button', { name: /^Bring in .+ \(pitching change\)$/ }).count() === 1, 'Pitching change is read out as "Bring in <next pitcher>"');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  await page.evaluate(() => { S.setup.lineup[0].name = 'J. Ramos-Rodriguez'; render(); });
+  const SIZES = [[1180, 820], [1180, 740], [1024, 768], [1024, 694], [1366, 1024], [1080, 810], [1133, 744], [820, 1180], [820, 1106], [810, 1080], [768, 1024], [768, 954], [744, 1133], [744, 1062], [1024, 1366], [834, 1194]];
+  for (const variant of ['plain', 'worst']) {
+    if (variant === 'worst') await page.evaluate(() => { window.__cl2 = countLine; countLine = () => ({ text: '62 left of 105 (20 earlier today) · 14 more: 1 day of rest', warn: true }); PORTAL.msg = 'A message from the website for this team.'; window.__sp = syncPill; syncPill = () => h('span', { class: 'spill off' }, 'Offline'); render(); });
+    const bad = [];
+    for (const [w, hh] of SIZES) {
+      // Safari's own sizes (its bars take height) never have a watch: Safari has no Bluetooth, so no Send to watch there
+      const safari = [[1180, 740], [1024, 694], [820, 1106], [768, 954], [744, 1062]].some(([a, b]) => a === w && b === hh);
+      await page.evaluate((sf) => { WATCH.__s = WATCH.__s || WATCH.summary; WATCH.summary = sf ? () => Object.assign({}, WATCH.__s(), { devices: [] }) : WATCH.__s; render(); }, safari);
+      await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(120);
+      f = await fits(w, hh);
+      const ov = await page.evaluate(() => { const vis = (b) => b.offsetParent && b.getClientRects().length;
+        const b = [...document.querySelectorAll('.gs-act, .gs-coach, .gs-results .key, .gs-call, .gs-strip')].filter(vis).map((x) => x.getBoundingClientRect()); let n = 0;
+        for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (b[i].left < b[j].right - 1 && b[j].left < b[i].right - 1 && b[i].top < b[j].bottom - 1 && b[j].top < b[i].bottom - 1) n++; return n; });
+      const lay = await page.evaluate(() => document.querySelector('main.gs').className);
+      if (f.small.length || f.out.length || f.scroll[1] > hh || ov || !lay.startsWith(w > hh ? 'gs land' : 'gs port')) bad.push(`${w}x${hh} ${JSON.stringify({ small: f.small.slice(0, 2), out: f.out, ov, lay })}`);
+    }
+    check(bad.length === 0, `${variant}: at all ${SIZES.length} iPad sizes the right layout, one screen, nothing overlapping, every button 44 px: ` + bad.join(' | '));
+  }
+  await page.evaluate(() => { countLine = window.__cl2; PORTAL.msg = null; syncPill = window.__sp; if (WATCH.__s) WATCH.summary = WATCH.__s; render(); });
+
   check(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   await browser.close(); server.close();
   console.log(fails ? `${fails} OF ${n} GS1 CHECKS FAILED` : `ALL ${n} GS1 CHECKS PASSED`);

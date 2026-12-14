@@ -279,7 +279,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // End game: two taps (no dialog)
     await tab("Log").catch(() => {});
     await page.evaluate(() => { S.view = "live"; render(); });
-    await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200);   // GS1: End game is in the menu, under the pitch log
+    if (!(await page.locator("#gs-menu").count())) { await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200); }   // GS1: End game is in the menu, under the pitch log
     const endBtn = page.getByRole("button", { name: "End game" });
     await endBtn.click(); await page.waitForTimeout(150); await endBtn.click().catch(() => {}); await page.waitForTimeout(800);
     check(await page.evaluate((gid) => G().dbId !== gid && G().pitchNo === 0, g1), "End game: the game is saved and a new one is up");
@@ -339,7 +339,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await nextInning();
     await inning([["c", "s", "c"], ["o"], ["b", "b", "c", "o"]]);
     await page.evaluate(() => { S.view = "live"; render(); });
-    await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200);   // GS1: End game is in the menu
+    if (!(await page.locator("#gs-menu").count())) { await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200); }   // GS1: End game is in the menu
     const end2 = page.getByRole("button", { name: "End game" });
     await end2.click(); await page.waitForTimeout(150); await end2.click().catch(() => {}); await page.waitForTimeout(800);
     // no tap: with a signal, the finished game goes up by itself once its learning is done

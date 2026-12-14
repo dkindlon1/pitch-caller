@@ -79,6 +79,14 @@ Earlier rules that still apply (same file, word for word):
     doesn't read them, so no call changes.
 11. **Glove logging** (the optional "where the catcher set up" setting): the old screen showed two grids; the new zone
     has a Went / Set up switch in its heading, and each pitch starts on Went. One more tap when it's on.
+12. **The zone's wording** says "tap first, or while a result is open" (the mockup said "before or after the
+    result"), and its hint "Saves with the next result logged", because a tap after Ball or Called strike goes with
+    the next pitch (item 2).
+13. **The coach's notes** ("Your spot: down. The engine picked the pitch." and "Pitching around him: a walk is fine.")
+    sit in the call card's heading row, beside "The call", so the card keeps its height.
+14. **Short screens**: when a notice shows above the strip (a message from the website, not ready for offline, an
+    update), or on Safari's shorter sizes, the call card, the results and the zone's spacing tighten so every zone
+    cell stays 44 px. Checked at 16 iPad sizes in app/gs1_e2e.js.
 
 
 # V1.4 release prep (Dec 12-13, 2026, on Drew's go)

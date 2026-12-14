@@ -928,7 +928,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs .gs-results .key[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--weigh-hi); }
 .gs .gs-results .key[disabled] { opacity: 0.4; cursor: default; transform: none; }
 
-/* laid over a panel: his own pitch, a result's detail (over the history); why this call (over both panels) */
+/* laid over the history panel: his own pitch, a result's detail, why this call */
 .gs-over { position: absolute; inset: 0; z-index: 3; border-radius: 18px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--gs-line-2); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; }
 .gs-over .pick, .gs-over .detail { margin: 0; padding: 0; background: none; border: 0; }
 .gs-over .seg button { min-height: 44px; }
@@ -1046,3 +1046,55 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .port .gs-ways { flex-direction: row; }
 .gs-lab h2, .gs-tsec h3 { font-weight: 400; }
 .gs-tray .chip-t { font-weight: 600; }
+
+/* review 3: portrait on shorter iPads (9th gen, Safari's bars, mini): the zone gives up height first, down to the
+   44 px floor, and the four buttons keep two 52 px rows; on short portraits way off moves beside the box */
+.port .gs-col > .gs-zone { flex: 0 1 482px; min-height: 0; }
+.port .gs-zstage { flex: 1 1 0; min-height: 0; container-type: size; }
+.port .gs-zbox { --z: min(348px, 100cqw, 100cqh - 54px); }
+.port .gs-acts { flex: 1 1 auto; min-height: 112px; }
+.port .gs-col > .gs-coach { flex: none; }
+@media (orientation: portrait) and (max-height: 1150px) {
+  .port .gs-col > .gs-zone { flex-basis: 428px; }
+  .port .gs-zstage { flex-direction: row; }
+  .port .gs-ways { flex-direction: column; }
+  .port .gs-zbox { --ring: 46px; --z: min(348px, 100cqw - 56px, 100cqh); }
+}
+@media (orientation: portrait) and (max-height: 1000px) {
+  .port .gs-call { padding: 14px 18px; gap: 8px; }
+  .port .gs-call .pitch { font-size: min(88px, 12cqw); }
+  .port .gs-call .btn.accept { min-height: 60px; }
+  .port .gs-results { height: 92px; }
+  .port .gs-acts { min-height: 96px; grid-template-rows: repeat(2, minmax(44px, 1fr)); }
+}
+.gs-rule-line { flex: none; margin: 0; padding: 0 16px; font-size: 13px; color: var(--text-2); }
+.gs-rule-line.warn { color: var(--alert); font-weight: 600; }
+/* a notice (portal message, not ready for offline, an update) is one compact line above the strip */
+.gs > .pstat { flex: none; margin: 0; padding: 6px 12px; font-size: 13px; min-height: 0; display: flex; align-items: center; gap: 10px; }
+.gs > .pstat .btn { min-height: 44px; }
+/* the rail: Signs keeps its rows; the buttons give way first */
+.gs-rail .gs-signs { flex: 0 0 auto; max-height: 40%; }
+@media (orientation: landscape) and (max-height: 780px) {
+  .land .gs-results { height: 96px; }
+  .gs-rail { gap: 6px; }
+  .gs-rail .gs-panel { padding: 8px 12px; gap: 4px; }
+  .gs-rail .gs-coach { min-height: 50px; }
+  .gs > .pstat { padding: 0 12px; }
+}
+@media (orientation: landscape) and (max-height: 720px) {   /* a 9th-gen iPad in Safari, landscape */
+  .land .gs-results { height: 84px; }
+  .land .gs-zone .gs-hint { display: none; }
+  .land .gs-call .pitch { font-size: min(64px, 9cqw); }
+  .land .gs-call .btn.accept { min-height: 52px; }
+}
+/* the coach's notes sit in the call's heading row */
+.gs-notes { flex: 1 1 auto; min-width: 0; margin: 0 0 0 10px; font-size: 12.5px; line-height: 1.25; color: var(--weigh-text); }
+/* a notice above the strip: the call card and the zone tighten to keep every zone cell 44 px */
+.gs.has-notice .gs-call { padding-top: 12px; padding-bottom: 12px; gap: 8px; }
+.gs.has-notice.land .gs-call .pitch { font-size: min(68px, 9.5cqw); }
+.gs.has-notice.port .gs-call .pitch { font-size: min(84px, 11.5cqw); }
+.gs.has-notice .gs-call .btn.accept { min-height: 52px; }
+.gs.has-notice .gs-zone .gs-hint { display: none; }
+.gs.has-notice .gs-zbox { --ring: 44px; }
+.gs.has-notice.land .gs-results { height: 92px; }
+.gs.has-notice.port .gs-results { height: 96px; }
