@@ -1879,7 +1879,7 @@ function gsZone() {
     gsLabel(glove ? "Where he set up" : "Where it went", S.setup.logGlove
       ? h("div", { class: "seg gs-zmode", role: "group", "aria-label": "Which to tap" }, [["loc", "Went"], ["glove", "Set up"]].map(([v, t]) =>
           h("button", { "aria-pressed": String(gsZoneMode === v), "aria-label": v === "loc" ? "Where it went" : "Where the catcher set up", on: { click: () => { gsZoneMode = v; render(); } } }, t)))
-      : h("span", { class: "gs-zstate" }, state)),
+      : h("span", { class: "gs-zstate", "aria-live": "polite" }, state)),
     S.setup.logGlove ? h("p", { class: "sr-only", "aria-live": "polite" }, state) : null,
     h("div", { class: "gs-zstage" }, h("div", { class: "gs-zbox lgrid", role: "group", "aria-label": glove ? "Where the catcher set up, catcher's view" : "Where it went, catcher's view" }, cells), ways),
     glove ? null : h("p", { class: "gs-hint" }, "Outside the box = chase. Saves with the next result logged."));
@@ -1897,20 +1897,21 @@ function gsTray(enter) {
   return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
     h("aside", { id: "gs-tray", class: `gs-tray${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": "Coach" },
       h("div", { class: "gs-tray-head" }, h("h2", {}, "Coach"), h("button", { class: "gs-x", "aria-label": "Close the Coach tray", on: { click: close } }, gsIcon(GS_ICON.close))),
-      h("div", { class: "gs-tsec v14-ctl", role: "group", "aria-label": "Your spot for this pitch (the engine picks the pitch)" }, h("h3", {}, "Spot · engine picks unless you choose"),
+      g.inningOver ? h("p", { class: "gs-tray-note" }, "Between innings: pitching change and pinch hitter. The rest opens with the next pitch.") : null,
+      h("div", { class: "gs-tsec v14-ctl", role: "group", inert: g.inningOver ? "" : null, "aria-label": "Your spot for this pitch (the engine picks the pitch)" }, h("h3", {}, "Spot · engine picks unless you choose"),
         h("div", { class: "gs-tgrid four" }, GS_SPOTS.map((s) => spotBtn(s, false))),
         h("div", { class: "gs-tgrid three" }, GS_CHASE.map((s) => spotBtn(s, true)))),
-      h("button", { class: `gs-around${st.pa.pitchAround ? " on" : ""}`, "aria-pressed": String(!!st.pa.pitchAround), title: "Nothing good to hit; a walk is fine",
+      h("button", { class: `gs-around${st.pa.pitchAround ? " on" : ""}`, disabled: g.inningOver ? true : null, "aria-pressed": String(!!st.pa.pitchAround), title: "Nothing good to hit; a walk is fine",
         on: { click: () => { st.pa.pitchAround = !st.pa.pitchAround; redo(); } } }, "Pitch around him", h("span", { class: "box", "aria-hidden": "true" })),
-      h("div", { class: "gs-tsec", role: "group", "aria-label": "Off today" }, h("h3", {}, "Off today"),
+      h("div", { class: "gs-tsec", role: "group", inert: g.inningOver ? "" : null, "aria-label": "Off today" }, h("h3", {}, "Off today"),
         h("div", { class: "gs-tgrid three" }, act.map((p) => h("button", { class: "gs-tb", "aria-pressed": String(off.includes(p.name)), "aria-label": `${p.name} off today`, on: { click: () => {
           const now = off.includes(p.name) ? off.filter((x) => x !== p.name) : off.concat(p.name);
           if (act.every((x) => now.includes(x.name))) { toast("Leave him at least one pitch"); return; }   // counts only pitches he still has
           st.off[pk] = now; redo();
         } } }, p.name)))),
-      h("div", { class: "gs-tsec" }, h("h3", {}, "What you see in the hitter"), v14Taps()),
+      h("div", { class: "gs-tsec", inert: g.inningOver ? "" : null }, h("h3", {}, "What you see in the hitter"), v14Taps()),
       h("div", { class: "gs-tray-foot" },
-        h("button", { class: "gs-tb big", "aria-label": next ? `Bring in ${next} (pitching change)` : "Pitching change", title: next ? `Bring in ${next}` : null, on: { click: () => { coachOpen = false; gsOpener = "coach"; changePitcher(); gsRefocus(); } } }, "Pitching change"),
+        h("button", { class: "gs-tb big", "aria-label": next ? `Bring in ${next} (pitching change)` : "Pitching change", title: next ? `Bring in ${next}` : null, on: { click: () => { coachOpen = false; gsOpener = "coach"; changePitcher(); gsRefocus(); setTimeout(() => { if (document.activeElement === document.body) { const b = document.querySelector(".gs-coach"); if (b) b.focus({ preventScroll: true }); } }, 400); } } }, "Pitching change"),
         h("button", { class: "gs-tb big", "aria-label": `Pinch hitter for ${gsHitter(slotIdx()).no}`, on: { click: gsPinchHitter } }, "Pinch hitter")))];
 }
 // a pinch hitter is a lineup change, made where lineups are edited: Setup, with this hitter's name box ready
@@ -2385,6 +2386,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "ENTER" && pending && (pending.result !== "play" || pending.out)) { e.preventDefault(); record(pending); }
   else if (k === "ENTER" && !pending && watchOn() && G().call && !G().inningOver && !watchIsAccepted() && watchEnterOk()) { e.preventDefault(); watchAccept(); }
   else if (k === "ESCAPE" && (pending || pickMode)) { pending = null; pickMode = false; render(); }
+  else if (k === "ESCAPE" && gsOn() && v14InfoOpen) { v14InfoOpen = false; gsFocusNext = ".gs-call .info-btn"; render(); }   // GS1: ESC closes Why too
 });
 
 // GS1: the iPad turned: the same game, pitch and taps, laid out as A (landscape) or C (portrait)

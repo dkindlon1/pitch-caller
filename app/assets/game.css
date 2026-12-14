@@ -1098,3 +1098,28 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs.has-notice .gs-zbox { --ring: 44px; }
 .gs.has-notice.land .gs-results { height: 92px; }
 .gs.has-notice.port .gs-results { height: 96px; }
+
+/* review 4: when a screen is too short for everything (a notice, a big staff, long names, Safari's bars), nothing
+   overlaps and nothing drops under 44 px: the zone box keeps a floor, and the column that runs out of room scrolls
+   inside itself (the rail, or the call and panels) while the strip and the results stay put */
+.gs .gs-zbox { --zfloor: calc(var(--ring) * 2 + 145px); width: max(var(--zfloor), var(--z)); height: max(var(--zfloor), var(--z)); }
+/* the ring size, known to the whole panel, so the stage can hold the box's floor */
+.gs .gs-zone { --ring: 46px; } .port .gs-zone { --ring: 58px; } .gs.has-notice .gs-zone { --ring: 44px; }
+@media (orientation: portrait) and (max-height: 1150px) { .port .gs-zone { --ring: 46px; } .gs.has-notice.port .gs-zone { --ring: 44px; } }
+.gs .gs-zbox { --ring: inherit; }
+.gs .gs-zstage { min-height: calc(var(--ring) * 2 + 145px); }
+.port .gs-zstage { min-height: calc(var(--ring) * 2 + 145px + 54px); }
+@media (orientation: portrait) and (max-height: 1150px) { .port .gs-zstage { min-height: calc(var(--ring) * 2 + 145px); } }
+.gs .gs-zone { min-height: auto; }
+.gs-main, .gs-rail, .port .gs-cols { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.gs-rail > *, .gs-main > * { flex-shrink: 0; }
+.gs-rail .gs-act { flex: 1 0 44px; }
+.gs-rail .gs-coach { flex: 0 0 auto; min-height: 56px; height: auto; padding-top: 8px; padding-bottom: 8px; }
+.gs-rail .gs-signs { flex: 0 0 auto; max-height: none; }
+.gs-main > .gs-cols { flex: 1 0 auto; }
+/* the strip on narrower screens: the hitter's name gives way (it ends in …), the rest keeps its room */
+.gs-strip > * { flex: none; }
+.gs-strip .gs-who { flex: 1 1 auto; min-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 800px) { .gs-strip, .port .gs-strip { gap: 10px; } }
+.gs-tray [inert], .gs-tray .gs-around[disabled] { opacity: 0.45; }
+.gs-tray-note { margin: 0; font-size: 13px; color: var(--text-2); }

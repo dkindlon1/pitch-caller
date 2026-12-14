@@ -62,7 +62,8 @@ Earlier rules that still apply (same file, word for word):
    foul at logging level 3). Ball and Called strike log at once, as they always have, so for those the zone goes
    first; a missed one is fixed from the Pitch log's Fix.
 3. **Way off** (the app's existing "way off" spots) is kept as four arrow buttons beside the zone (under it in
-   portrait). The dashed band around the 3 x 3 is the existing "just off" spots, and counts as chase.
+   portrait on full-height screens; beside it on shorter portrait screens such as the 9th-gen iPad and the mini). The
+   dashed band around the 3 x 3 is the existing "just off" spots, and counts as chase.
 4. **Earlier today** goes by lineup spot (the log doesn't keep who the hitter was), so after a pinch hitter it shows
    the earlier at-bats of that spot.
 5. **Pitching change** brings in the next pitcher on today's staff, as before. As in the tray mockup the button says
@@ -86,7 +87,12 @@ Earlier rules that still apply (same file, word for word):
     sit in the call card's heading row, beside "The call", so the card keeps its height.
 14. **Short screens**: when a notice shows above the strip (a message from the website, not ready for offline, an
     update), or on Safari's shorter sizes, the call card, the results and the zone's spacing tighten so every zone
-    cell stays 44 px. Checked at 16 iPad sizes in app/gs1_e2e.js.
+    cell stays 44 px. If a screen is still too short for everything (a six-pitch staff, long names and a notice on a
+    small iPad in Safari), the column that runs out of room scrolls inside itself; nothing overlaps and the strip and
+    results stay put. Long hitter names end in "…" in the strip. Checked at 20 iPad sizes (home screen and Safari),
+    plain and at their worst, in app/gs1_e2e.js.
+15. **Between innings** the Coach tray offers Pitching change and Pinch hitter (the old screen had "Bring in" there
+    too); the spot, pitch around, off today and the reads wait for the next pitch, as before.
 
 
 # V1.4 release prep (Dec 12-13, 2026, on Drew's go)

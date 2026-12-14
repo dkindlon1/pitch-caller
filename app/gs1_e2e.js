@@ -233,25 +233,56 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   check(await page.getByRole('button', { name: /^Bring in .+ \(pitching change\)$/ }).count() === 1, 'Pitching change is read out as "Bring in <next pitcher>"');
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   await page.evaluate(() => { S.setup.lineup[0].name = 'J. Ramos-Rodriguez'; render(); });
-  const SIZES = [[1180, 820], [1180, 740], [1024, 768], [1024, 694], [1366, 1024], [1080, 810], [1133, 744], [820, 1180], [820, 1106], [810, 1080], [768, 1024], [768, 954], [744, 1133], [744, 1062], [1024, 1366], [834, 1194]];
+  // the iPads: home screen app sizes, and Safari's (its bars take height: 1180 x 740, 1024 x 694, 1133 x 664, 1080 x 730,
+  // 1194 x 760 in landscape; 820 x 1106, 768 x 954, 744 x 1062 in portrait)
+  const SAFARI = [[1180, 740], [1024, 694], [1133, 664], [1080, 730], [1194, 760], [820, 1106], [768, 954], [744, 1062]];
+  const SIZES = [[1180, 820], [1024, 768], [1366, 1024], [1080, 810], [1133, 744], [1194, 834], [820, 1180], [810, 1080], [768, 1024], [744, 1133], [1024, 1366], [834, 1194]].concat(SAFARI);
+  const LONG = ['Jonathan Ramos-Rodriguez', 'Christopher Wallace', 'Maximilian Abernathy-Stone', 'T. Wells', 'D. Ortiz', 'A. Cruz', 'B. Hall', 'C. Park', 'E. Fox'];
   for (const variant of ['plain', 'worst']) {
-    if (variant === 'worst') await page.evaluate(() => { window.__cl2 = countLine; countLine = () => ({ text: '62 left of 105 (20 earlier today) · 14 more: 1 day of rest', warn: true }); PORTAL.msg = 'A message from the website for this team.'; window.__sp = syncPill; syncPill = () => h('span', { class: 'spill off' }, 'Offline'); render(); });
+    // worst: a pitch rule line, a notice, Offline, a six-pitch staff, long names, two-digit scores and pitch counts
+    if (variant === 'worst') await page.evaluate((LONG) => { window.__cl2 = countLine; countLine = () => ({ text: '62 left of 105 (20 earlier today) · 14 more: 1 day of rest', warn: true }); PORTAL.msg = 'A message from the website for this team.'; window.__sp = syncPill; syncPill = () => h('span', { class: 'spill off' }, 'Offline');
+      window.__ars2 = arsenal; const extra = [['Curveball', 'CB', 2], ['Cutter', 'CT', 5], ['Splitter', 'SP', 6]].map(([name, kind, sign]) => ({ name, kind, sign })); arsenal = () => window.__ars2().concat(extra).slice(0, 6);
+      LONG.forEach((n, i) => { S.setup.lineup[i].name = n; }); G().us = 12; G().them = 24; G().pc[pKey()] = 102; render(); }, LONG);
     const bad = [];
     for (const [w, hh] of SIZES) {
-      // Safari's own sizes (its bars take height) never have a watch: Safari has no Bluetooth, so no Send to watch there
-      const safari = [[1180, 740], [1024, 694], [820, 1106], [768, 954], [744, 1062]].some(([a, b]) => a === w && b === hh);
+      // Safari's own sizes never have a watch: Safari has no Bluetooth, so no Send to watch there
+      const safari = SAFARI.some(([a, b]) => a === w && b === hh);
       await page.evaluate((sf) => { WATCH.__s = WATCH.__s || WATCH.summary; WATCH.summary = sf ? () => Object.assign({}, WATCH.__s(), { devices: [] }) : WATCH.__s; render(); }, safari);
       await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(120);
-      f = await fits(w, hh);
-      const ov = await page.evaluate(() => { const vis = (b) => b.offsetParent && b.getClientRects().length;
-        const b = [...document.querySelectorAll('.gs-act, .gs-coach, .gs-results .key, .gs-call, .gs-strip')].filter(vis).map((x) => x.getBoundingClientRect()); let n = 0;
-        for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (b[i].left < b[j].right - 1 && b[j].left < b[i].right - 1 && b[i].top < b[j].bottom - 1 && b[j].top < b[i].bottom - 1) n++; return n; });
-      const lay = await page.evaluate(() => document.querySelector('main.gs').className);
-      if (f.small.length || f.out.length || f.scroll[1] > hh || ov || !lay.startsWith(w > hh ? 'gs land' : 'gs port')) bad.push(`${w}x${hh} ${JSON.stringify({ small: f.small.slice(0, 2), out: f.out, ov, lay })}`);
+      // what shows: each control clipped by any panel that scrolls; a column too short scrolls inside itself, nothing overlaps
+      const r = await page.evaluate(([vw, vh]) => {
+        const vis = (b) => b.offsetParent && b.getClientRects().length;
+        const clip = (el) => { let r = el.getBoundingClientRect(), t = r.top, b = r.bottom, l = r.left, rt = r.right;
+          for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX)) { const q = p.getBoundingClientRect(); t = Math.max(t, q.top); b = Math.min(b, q.bottom); l = Math.max(l, q.left); rt = Math.min(rt, q.right); } }
+          return { t, b, l, r: rt, shown: b - t > 1 && rt - l > 1 }; };
+        const ctl = [...document.querySelectorAll('main.gs button, .gs-strip > *, .gs-call .pitch')].filter(vis).map((el) => [el, clip(el)]).filter(([, c]) => c.shown);
+        const small = ctl.filter(([el]) => el.tagName === 'BUTTON').map(([el]) => [el, el.getBoundingClientRect()]).filter(([, q]) => q.width < 43.5 || q.height < 43.5).map(([el, q]) => `${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 20)} ${Math.round(q.width)}x${Math.round(q.height)}`);
+        const off = ctl.filter(([, c]) => c.b > vh + 0.5 || c.r > vw + 0.5 || c.t < -0.5 || c.l < -0.5).map(([el]) => (el.className || el.tagName) + ':' + el.textContent.trim().slice(0, 12));
+        const ov = []; for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) { const [ea, a] = ctl[i], [eb, b] = ctl[j];
+          if (ea.contains(eb) || eb.contains(ea)) continue;
+          if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) ov.push((ea.getAttribute('aria-label') || ea.textContent).trim().slice(0, 14) + ' / ' + (eb.getAttribute('aria-label') || eb.textContent).trim().slice(0, 14)); }
+        const res = document.querySelector('.gs-results').getBoundingClientRect(), menu = document.querySelector('.gs-menu-btn').getBoundingClientRect();
+        return { small, off, ov: ov.slice(0, 4), fixed: res.bottom <= vh + 0.5 && menu.right <= vw + 0.5, sh: document.documentElement.scrollHeight, lay: document.querySelector('main.gs').className };
+      }, [w, hh]);
+      if (r.small.length || r.off.length || r.ov.length || !r.fixed || r.sh > hh || !r.lay.startsWith(w > hh ? 'gs land' : 'gs port')) bad.push(`${w}x${hh} ${JSON.stringify(r).slice(0, 300)}`);
     }
     check(bad.length === 0, `${variant}: at all ${SIZES.length} iPad sizes the right layout, one screen, nothing overlapping, every button 44 px: ` + bad.join(' | '));
   }
-  await page.evaluate(() => { countLine = window.__cl2; PORTAL.msg = null; syncPill = window.__sp; if (WATCH.__s) WATCH.summary = WATCH.__s; render(); });
+  await page.evaluate(() => { countLine = window.__cl2; PORTAL.msg = null; syncPill = window.__sp; arsenal = window.__ars2; G().us = 0; G().them = 0; if (WATCH.__s) WATCH.summary = WATCH.__s; render(); });
+
+  console.log('13. Review 4: ESC closes Why; between innings the tray offers only pitching change and pinch hitter');
+  await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(200); await settle();
+  await page.getByRole('button', { name: 'Why this call' }).click(); await page.waitForTimeout(150);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  check(await page.locator('.gs-why-view').count() === 0 && await page.evaluate(() => document.activeElement.classList.contains('info-btn')), 'ESC closes Why and focus goes back to its button');
+  await page.evaluate(() => { G().outs = 2; render(); });
+  for (let i = 0; i < 3 && !(await page.evaluate(() => G().inningOver)); i++) { await page.keyboard.press('c'); await page.waitForTimeout(150); await settle(); }
+  check(await page.evaluate(() => G().inningOver), 'three outs: the inning is over');
+  await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
+  const inert = await page.evaluate(() => [...document.querySelectorAll('#gs-tray [data-spot]')].every((b) => b.closest('[inert]')) && document.querySelector('#gs-tray .gs-around').disabled);
+  check(inert && await page.getByRole('button', { name: /pitching change/ }).isEnabled(), 'the spot, pitch around, off today and reads wait for the next pitch; Pitching change works');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  await page.getByRole('button', { name: /Take the field/ }).click(); await settle();
 
   check(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   await browser.close(); server.close();
