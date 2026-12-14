@@ -1,4 +1,4 @@
-# V1.4: what to check on your real iPad in Safari (job H6, Dec 12, 2026)
+# V1.4: what to check on your real iPad in Safari (job H6, Dec 12, 2026; the game screen steps updated for GS1, Dec 14)
 
 The automated game (web/tests/v14_game_e2e.js) plays a full 7-inning high school game in Chrome, not in Safari on an
 iPad. These are the things only a real iPad can show. About 45 minutes once the site below exists, plus a short look the next day (step 26). Do the steps in
@@ -41,7 +41,8 @@ production yet, and test games must never go there.
    From here on use only that icon: it keeps its own data, apart from the Safari tab.
 7. A fresh app opens on "Before the first pitch" for two sample pitchers, Starter and Reliever, and Setup, Sync with
    Supabase shows Email and Password boxes. If it shows your real team's pitchers, or a Synced / Offline pill in the top
-   bar, it's the wrong app: close it. Don't log a pitch before signing in (a pitch on the sample staff would carry them
+   bar, it's the wrong app: close it. (Once a game is ready, the Game screen has no top bar: Data, Roster, Bullpen and
+Setup are in its **menu**, the ☰ button at the top right.) Don't log a pitch before signing in (a pitch on the sample staff would carry them
    onto the DEV team). Sign in on Setup with the dev account and pick the DEV team. Then Setup, Sync with Supabase must read "DEV test team as head
    coach, signed in as <the dev email>". If it names any other team, stop.
 8. On Roster, check both pitchers are there with their pitches. Each should show **Take off today's staff**, which means
@@ -60,26 +61,39 @@ production yet, and test games must never go there.
 
 ## C. During the game
 
-12. Call a few pitches with the result buttons on screen. On some of them, tap the **Where it ended up** grid first,
-    then the result button (the spot goes with the next pitch you log). The
-    buttons should be easy to hit with a thumb, in landscape and portrait, and tapping fast should never zoom the page.
-    Log a pitch, then tap **Undo**: the pitch and the count go back, with the same call.
-13. **He shook it off**: a new call appears. **Undo** right after: the call you shook comes back.
-14. **Enter my own pitch**: pick a pitch and an aim, **Use this pitch**, and log it. On a later pitch, enter your own
-    pitch again, then tap **Go back to the engine's call** before logging: the engine's call is back.
-15. **Pitch around him** on a hitter with first base open: the calls aim off the plate (chase spots).
-16. Under **Off today**, tap one pitch's name: it isn't called until you tap it again.
-17. The **spot** picker next to the call (on the iPad, Safari shows it as a pop-up list): pick a spot. The engine's pitch
-    is aimed there, for that one pitch.
-18. **Why this call** opens the reason and **Hide why** closes it.
-19. **Bring in <the next pitcher>**: the call is now for him.
+The Game screen (GS1, Dec 14) is layout A in landscape and layout C in portrait (docs/design/game_screen_2026-12-14).
+On the iPad there's no **Send to watch** (Safari has no Bluetooth, section E), so a pitch is **where it went**, then
+the result: two taps, or one if you skip where it went.
+
+12. Call a few pitches with the five result buttons along the bottom. On some, tap **Where it went** first (the 3 x 3
+    is the zone; the dashed band around it is a chase), then the result. On a result that asks for a little more (In
+    play; a foul or a swing at logging level 3), tap the result first, then where it went, then **Log pitch**: it should save either way (the Pitch log, in the
+    menu, shows "edge", "just off" and so on beside it). Skip it on some: nothing should wait for it. The buttons
+    should be easy to hit with a thumb, and tapping fast should never zoom the page. Log a pitch, then tap **Undo**: the
+    pitch and the count go back, with the same call.
+12b. **Turn the iPad** mid-pitch: tap where it went, then tap **In play** (its choices open), then turn the iPad from
+    landscape to portrait. The screen should rearrange (the four buttons go under the zone, Signs and Due up under This
+    at-bat) with the zone you tapped and the In play choices still there. Pick **Out** and **Log pitch**, then check the
+    pitch in the Pitch log has its spot. Turn it back: the landscape layout returns. Do the same with the **Coach** tray
+    open: it stays open.
+13. **He shook it off** (in portrait, **Shook it off**): a new call appears. **Undo** right after: the call you shook comes back.
+14. **My own pitch**: pick a pitch and an aim, **Use this pitch**, and log it. On a later pitch, enter your own
+    pitch again, then tap **Go back to the engine's call** (on the call) before logging: the engine's call is back.
+15. Tap **Coach** (bottom right in landscape, under the buttons in portrait). In the tray, **Pitch around him** on a
+    hitter with first base open: the calls aim off the plate (chase spots).
+16. In the tray, under **Off today**, tap one pitch's name: it isn't called until you tap it again.
+17. In the tray, under **Spot**, tap a spot: the engine's pitch is aimed there, for that one pitch. Tap it again for no
+    spot (the engine picks). Close the tray with ✕ or by tapping the dimmed screen.
+18. **Why this call** (on the call) opens the reason over the panels and **Hide why** (or ✕) closes it.
+19. In the tray, **Pitching change** (it names the pitcher it brings in): the call is now for him. **Pinch hitter**
+    opens Setup at this hitter's name: type the new name, then **Game** in the bar to go back.
 20. **No signal**: turn on Airplane mode mid-inning. Close the app completely (swipe it away) and open **PitchIQ dev**
     again. The game should be exactly where you left it, and you can keep calling pitches.
 21. **Lock the iPad** for a minute mid-inning, then unlock it: the same pitch and count are on screen.
 
 ## D. After the game
 
-22. Still in Airplane mode, tap **End game** (at the top of the Pitch log panel) twice: the game saves and a new one is
+22. Still in Airplane mode, open the **menu** (☰) and tap **End game** (at the top of the Pitch log) twice: the game saves and a new one is
     up. **Sync now** (Setup, Sync with Supabase) should say there's no signal and keep everything.
 23. Ballpark Wi-Fi: join a Wi-Fi network with no internet (a phone hotspot with its data off) and tap **Sync now**: it
     should say it couldn't reach the server and keep everything.
@@ -106,7 +120,7 @@ production yet, and test games must never go there.
 ## E. Not on the iPad
 
 - The watch: Safari has no Web Bluetooth, so the watch works only from Chrome on a laptop or an Android device (the
-  watch plan says the same). On the iPad the game works without one.
+  watch plan says the same). On the iPad the game works without one, and the Game screen has no **Send to watch**.
 
 ## F. When you're done
 

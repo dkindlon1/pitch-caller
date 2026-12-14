@@ -1,5 +1,82 @@
 # V1.4 loop summary
 
+# GS1: the new game screen (Dec 14, 2026, on Drew's go)
+
+Branch feat/v14-app. Layout only. Nothing touched main, pitchiq-prod, Vercel or tags.
+
+## Drew's game screen decisions
+
+Word for word from docs/design/game_screen_2026-12-14/DECISIONS.md (Dec 13-14, 2026):
+
+1. **The interface was too complicated. It has to be easy and fast** (Dec 13). Every control stays reachable and easy to
+   get to, but the screen is ordered by how often each one is used (Drew agreed to this order):
+   - **Every pitch, always on screen, biggest, never moves:** the call, Send to watch, the five result buttons (Ball,
+     Called strike, Swinging strike, Foul, In play), the game strip.
+   - **A few times an inning, one tap:** Undo, He shook it off, My own pitch, Hit by pitch.
+   - **A few times a game, in the Coach tray:** spot (zone, corners, chase), pitch around, off today, the three hitter
+     reads, pitching change, pinch hitter. "Why this call" is a small button on the call card.
+   - **Rare, in the menu:** lineup edits, watch pairing, settings, end game.
+2. **Small text, dense, no wasted space** (Dec 14): "make the wording smaller, I don't need it that big, we can fill
+   more stuff in"; "too much blank space". Space goes to the things that matter most, made bigger, not to extra clutter.
+   Every button stays at least 44 px.
+3. **Landscape uses layout A; portrait uses layout C; the app switches when the iPad rotates** (Dec 14). Layout B on the
+   canvas is not used.
+4. **Where the pitch went is tapped on most pitches** (Dec 14), so the zone is part of the normal flow and big:
+   - It can be tapped before or after the result; it saves with the result; skipping it never blocks anything.
+     *(This either-order rule was Claude's proposal; Drew can change it.)*
+   - Outside the 3 × 3 counts as chase.
+   - A normal pitch: Send → zone → result. Three taps, or two if the zone is skipped.
+5. **Panels Drew approved ("they look good"):** This at-bat (each pitch: number, pitch, aim, result), This inning
+   (earlier hitters and how each at-bat ended), Earlier today (this hitter's earlier at-bats), Signs (each pitch with
+   its sign number), Due up (next two hitters and the side they bat from). They show only data the app already has.
+
+Earlier rules that still apply (same file, word for word):
+
+- The coach accepts every call before it goes to the watch: Send to watch stays its own tap (Nov 15).
+- The reason line, runner-up, walk option, close calls, setup label and notes sit behind "Why this call", never on
+  the main screen (Dec 11, and his Nov 18 rule that reasoning is never prominent).
+- No velo, strike-rate or confidence readings shown as live tiles (Nov 17).
+- Same Floodlight colors and fonts as the app today.
+- Every behavior built and tested in H4, R1a and H5 stays exactly as it is. This is a layout change only.
+
+## What GS1 built
+
+- app/index.src.html (gameScreen and the gs* functions) and app/assets/game.css (the GS1 block): layout A in
+  landscape, layout C in portrait, chosen when the screen is drawn, so turning the iPad redraws it from the same game
+  state (the zone tap, a result waiting for its detail, the Coach tray, Why, the spot and the call all stay). Every
+  button calls the same function the old screen called. The blocked "Before the first pitch" view and V1.3 mode keep
+  the old screen.
+- The menu (☰ in the strip) holds what was in the top bar and the side panels: Game / Data / Roster / Bullpen / Setup,
+  Day / Night, Correct (outs, runners, score, notes), the Pitch log with Fix, and End game.
+- Tests: selector changes only in app/smoke.js, app/v14_live_e2e.js, app/watch14_e2e.js, web/tests/offline_game_e2e.js,
+  web/tests/portal_e2e.js and web/tests/v14_game_e2e.js. New app/gs1_e2e.js (in scripts/test-app.sh): both layouts, the
+  turn mid-pitch, the zone before and after the result, chase, three taps and two, the tray's contents, 44 px, one
+  screen tall, no readings.
+- docs/IPAD_CHECKLIST_v14_2026-12-12.md: section C rewritten for the new screen, with a rotation step (12b).
+
+## For Drew (small calls GS1 made; each is easy to change)
+
+1. **Send to watch shows only when a watch is in use**, as Accept did. On the iPad (no Bluetooth in Safari) there is
+   no Send button, so a pitch there is zone then result: two taps, or one.
+2. **"After the result"**: the zone can be tapped after the result when the result waits for more (In play; a swing or
+   foul at logging level 3). Ball and Called strike log at once, as they always have, so for those the zone goes
+   first; a missed one is fixed from the Pitch log's Fix.
+3. **Way off** (the app's existing "way off" spots) is kept as four arrow buttons beside the zone (under it in
+   portrait). The dashed band around the 3 x 3 is the existing "just off" spots, and counts as chase.
+4. **Earlier today** goes by lineup spot (the log doesn't keep who the hitter was), so after a pinch hitter it shows
+   the earlier at-bats of that spot.
+5. **Pitching change** brings in the next pitcher on today's staff, as before. As in the tray mockup the button says
+   only "Pitching change" (who comes in is in its name read out and its tooltip, and shows in the strip after). **Pinch
+   hitter** opens Setup at that spot's name.
+6. The aim words are the engine's own ("Strike, down"), where the mockup shows "Strike · down".
+7. A small **Watch ready / Sent** pill sits beside Send to watch (it was beside Accept).
+8. **Inside Why this call** the engine's reason line can say "landing today, 7 of 9 for strikes". It is the same text
+   Why showed before, behind the button and never on the screen itself, so GS1 left it. The job said no strike-rate
+   readings anywhere; if that covers Why too, it is an engine wording change, not a layout one, so it waits for you.
+9. Keyboard shortcuts (B, C, S, F, X, H, U, K) still work while the Coach tray is open, as they did before; the tests
+   rely on it.
+
+
 # V1.4 release prep (Dec 12-13, 2026, on Drew's go)
 
 Branch feat/v14-app. Jobs MERGE and DEVACCT. Nothing touched main, pitchiq-prod, Vercel or tags.
