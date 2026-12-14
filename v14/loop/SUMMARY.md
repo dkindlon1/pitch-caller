@@ -75,6 +75,10 @@ Earlier rules that still apply (same file, word for word):
    readings anywhere; if that covers Why too, it is an engine wording change, not a layout one, so it waits for you.
 9. Keyboard shortcuts (B, C, S, F, X, H, U, K) still work while the Coach tray is open, as they did before; the tests
    rely on it.
+10. **Runner inputs** (infield in, runner may go) were on the old strip; they are in the menu now, under Correct. V1.4
+    doesn't read them, so no call changes.
+11. **Glove logging** (the optional "where the catcher set up" setting): the old screen showed two grids; the new zone
+    has a Went / Set up switch in its heading, and each pitch starts on Went. One more tap when it's on.
 
 
 # V1.4 release prep (Dec 12-13, 2026, on Drew's go)

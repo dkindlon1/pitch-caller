@@ -1162,6 +1162,17 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .gs-zmode button { padding: 0 10px; }
 .gs-zstate-line { margin: -4px 0 0; font-size: 12px; color: var(--text-3); }
+
+/* review 2: the rail gives way when the staff has five or six pitches (buttons down to 44 px, then Signs scrolls);
+   portrait's way-off arrows go under the zone so the box keeps C's size; label weights as the mockups */
+.gs-rail .gs-act { flex: 1 1 54px; min-height: 44px; }
+.gs-rail .gs-coach { flex: 0 1 72px; min-height: 56px; }
+.gs-rail .gs-signs { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.port .gs-zstage { flex-direction: column; }
+.port .gs-zbox { --ring: 58px; --z: min(348px, 100cqw); }
+.port .gs-ways { flex-direction: row; }
+.gs-lab h2, .gs-tsec h3 { font-weight: 400; }
+.gs-tray .chip-t { font-weight: 600; }
 </style>
 
 <div class="stage" aria-hidden="true"><div class="glow" id="glow"></div></div>
@@ -12961,7 +12972,8 @@ function render() {
   const gs = gsOn();
   document.documentElement.classList.toggle("gs-on", gs);
   if (!gs) { coachOpen = false; menuOpen = false; }
-  app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, dbNote, S.view === "setup" ? setupView() : S.view === "data" ? dataView() : S.view === "roster" ? rosterView() : S.view === "bullpen" ? bullpenView() : liveView()].filter(Boolean));
+  app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, gs && S.view === "live" ? null : dbNote, S.view === "setup" ? setupView() : S.view === "data" ? dataView() : S.view === "roster" ? rosterView() : S.view === "bullpen" ? bullpenView() : liveView()].filter(Boolean));
+  if (gs && S.view === "live" && dbNote) { const m = app.querySelector("main.gs"); if (m) m.insertBefore(dbNote, m.querySelector(".gs-strip")); else app.prepend(dbNote); }   // GS1: in the screen's column, so the results stay on screen
   if (gsFocusNext) { const f = document.querySelector(gsFocusNext); gsFocusNext = ""; if (f) f.focus({ preventScroll: true }); }
   applyTheme();
   watchSync();
@@ -13053,7 +13065,8 @@ function peakRefresh() {
   }
   PEAK.notes = notes;
   const old = document.getElementById("peak-btn"); if (old) old.replaceWith(peakBtn());
-  const mb = document.querySelector(".gs-strip .gs-menu-btn"); if (mb) mb.replaceWith(gsMenuBtn());   // GS1: the menu button's notes badge
+  const mb = document.querySelector(".gs-strip .gs-menu-btn");   // GS1: the menu button's notes badge (it keeps focus)
+  if (mb) { const had = document.activeElement === mb, nb = gsMenuBtn(); mb.replaceWith(nb); if (had) nb.focus({ preventScroll: true }); }
   const panel = document.getElementById("peak-panel"); if (panel) panel.replaceWith(peakPanel());
 }
 function peakSoon() { clearTimeout(PEAK.timer); PEAK.timer = setTimeout(peakRefresh, 0); }   // after the call has painted
@@ -15996,6 +16009,7 @@ function renamePitch(pi, oldName, newName) { const c = G().conf[String(pi)]; if 
 document.addEventListener("keydown", (e) => {
   if (S.view !== "live" || e.metaKey || e.ctrlKey || e.altKey) return;
   const dlg = coachOpen || menuOpen ? document.getElementById(coachOpen ? "gs-tray" : "gs-menu") : null;
+  if (dlg && (e.key === "Enter" || e.key === " ") && dlg.contains(document.activeElement)) return;   // GS1: in the tray or the menu, Enter presses the focused button
   if (dlg && e.key === "Escape") { e.preventDefault(); coachOpen = false; menuOpen = false; render(); gsRefocus(); return; }   // GS1: ESC closes the tray or the menu
   if (dlg && e.key === "Tab") {   // and Tab goes round inside it (the result keys still work, as they always have)
     const f = [...dlg.querySelectorAll("button, input, select, textarea, [tabindex]")].filter((x) => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
@@ -16017,7 +16031,7 @@ document.addEventListener("keydown", (e) => {
 // GS1: the iPad turned: the same game, pitch and taps, laid out as A (landscape) or C (portrait)
 if (typeof window !== "undefined" && window.matchMedia) {
   const mq = window.matchMedia("(orientation: portrait)");
-  const turned = () => { if (gsOn()) render(); };
+  const turned = () => { if (!gsOn()) return; if (coachOpen || menuOpen) gsFocusNext = coachOpen ? "#gs-tray .gs-x" : "#gs-menu .gs-x"; render(); };
   if (mq.addEventListener) mq.addEventListener("change", turned); else if (mq.addListener) mq.addListener(turned);
 }
 render();

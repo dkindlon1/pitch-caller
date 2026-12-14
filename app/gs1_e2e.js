@@ -194,6 +194,34 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   f = await fits(744, 1133);
   check(await page.locator('main.gs.port').count() === 1 && f.small.length === 0 && f.out.length === 0 && f.scroll[1] <= 1133, 'an iPad mini in portrait (744 x 1133) gets layout C, one screen: ' + JSON.stringify(f));
 
+  console.log('11. Review 2: six pitches in the rail, the database notice, Enter in the tray, focus back on the menu button');
+  await page.evaluate(() => { const p = S.setup.staff[G().pitcher]; window.__ars = arsenal; const extra = [['Curveball', 'CB', 2], ['Cutter', 'CT', 5], ['Splitter', 'SP', 6]].map(([name, kind, sign]) => ({ name, kind, sign }));
+    arsenal = () => window.__ars().concat(extra).slice(0, 6); render(); });
+  for (const [w, hh] of [[1180, 820], [1180, 740], [1024, 768]]) {
+    await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(200);
+    const r = await page.evaluate(() => ({ coach: document.querySelector('.gs-coach').getBoundingClientRect().bottom, results: document.querySelector('.gs-results').getBoundingClientRect().top, signs: document.querySelectorAll('.gs-sign-row').length }));
+    f = await fits(w, hh);
+    check(r.signs === 6 && r.coach <= r.results && f.small.length === 0 && f.out.length === 0, `six pitches at ${w} x ${hh}: the rail fits above the results, every button 44 px: ` + JSON.stringify({ r, f }));
+  }
+  await page.evaluate(() => { arsenal = window.__ars; render(); });
+  await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(200);
+  await page.evaluate(() => { DB.__f = DB.failed; DB.failed = { code: 'x', message: 'test' }; render(); });
+  f = await fits(1180, 820);
+  check(await page.locator('main.gs .pstat').count() === 1 && f.out.length === 0 && f.scroll[1] <= 820, 'the database notice sits in the screen and the results stay on it: ' + JSON.stringify(f));
+  await page.evaluate(() => { DB.failed = DB.__f; render(); });
+  await page.evaluate(() => { if (watchIsAccepted()) { G().call = null; recall(); } }); await settle();
+  const acc0 = await page.evaluate(() => watchIsAccepted());
+  await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  check(await page.locator('#gs-tray').count() === 0 && await page.evaluate(() => watchIsAccepted()) === acc0, 'Enter on the tray\'s close button closes it and sends nothing');
+  await page.getByRole('button', { name: /^Menu/ }).click(); await page.waitForTimeout(200);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.activeElement.classList.contains('gs-menu-btn')), 'closing the menu puts focus back on the menu button');
+  await page.getByRole('button', { name: /^Menu/ }).click(); await page.waitForTimeout(200);
+  await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(300);
+  check(await page.evaluate(() => !!document.activeElement.closest('#gs-menu')), 'turning the iPad keeps focus in the open menu');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+
   check(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   await browser.close(); server.close();
   console.log(fails ? `${fails} OF ${n} GS1 CHECKS FAILED` : `ALL ${n} GS1 CHECKS PASSED`);

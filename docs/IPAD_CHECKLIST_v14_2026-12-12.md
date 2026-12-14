@@ -42,7 +42,7 @@ production yet, and test games must never go there.
 7. A fresh app opens on "Before the first pitch" for two sample pitchers, Starter and Reliever, and Setup, Sync with
    Supabase shows Email and Password boxes. If it shows your real team's pitchers, or a Synced / Offline pill in the top
    bar, it's the wrong app: close it. (Once a game is ready, the Game screen has no top bar: Data, Roster, Bullpen and
-Setup are in its **menu**, the ☰ button at the top right.) Don't log a pitch before signing in (a pitch on the sample staff would carry them
+   Setup are in its **menu**, the ☰ button at the top right.) Don't log a pitch before signing in (a pitch on the sample staff would carry them
    onto the DEV team). Sign in on Setup with the dev account and pick the DEV team. Then Setup, Sync with Supabase must read "DEV test team as head
    coach, signed in as <the dev email>". If it names any other team, stop.
 8. On Roster, check both pitchers are there with their pitches. Each should show **Take off today's staff**, which means
@@ -108,7 +108,7 @@ the result: two taps, or one if you skip where it went.
     - If you changed pitchers in the middle of an at-bat, the walk or strikeout goes to the pitcher who threw the last
       pitch (your scorebook may charge it to the first).
 25. **The sync that runs by itself** (a coach relies on it; Safari can pause it when the screen locks):
-    - With a signal, call a short game, tap **End game** twice and do **not** tap Sync now. Within a minute or two the
+    - With a signal, call a short game, tap **End game** (in the menu) twice and do **not** tap Sync now. Within a minute or two the
       game should be in the portal.
     - End another game in Airplane mode, lock the iPad, turn Airplane mode off, then unlock it with no new pitch thrown.
       It should sync on its own: Setup, Sync with Supabase goes to "Nothing waiting to go up".
