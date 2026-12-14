@@ -5,22 +5,17 @@ change or promote, no tag. What's in the release: docs/CHANGELOG_v1.6.0.md. Prod
 engine 1.2.3. The V1.3 releases (1.5.0 to 1.5.5) never shipped, so they go out with this one too (changelog, "Also in
 this release").
 
-## 1. Bring main's watch commits into the branch (needs your decision first)
+## 1. Bring main's watch commits into the branch: DONE (Dec 13, on Drew's go of Dec 12)
 
-Main has two commits this branch doesn't (Nov 30, `41281566` and `3b795b94`):
-- the watch button replays the last call;
-- pairing-only is the default message security, with a pairing setting;
-- the watch shows the pitch's name through fixed pitch codes.
+Main's two Nov 30 watch commits (`41281566`, `3b795b94`) are merged into `feat/v14-app` (merge commit `7ccd9540`), the
+way Drew chose:
+- kept H5's way of sending the call: the coach's sign, the pitch type in the sign byte, the spot in words, and H5's
+  button replay;
+- kept main's pairing-only default message security, Setup's order, and the watch's pairing setting (`pitchiq.json`);
+- left out main's fixed pitch codes; main's new watch tests were rewritten for H5's format, not dropped.
 
-H5 built the name and the replay another way: the type travels in the sign byte, so the coach's own signs stay, and
-the spot comes in words. A trial merge (never committed) conflicts in app/index.src.html (11 lines), app/watch.js,
-watch/bangle/pitchiq.app.js, its test and README, and app/dist.
-
-- Decide. Claude's suggestion: keep H5's way of sending the name and the replay, and keep main's pairing-only default
-  and pairing setting, which H5 doesn't touch. Main's new tests for the fixed-code name (app/watch_e2e.js,
-  watch/bangle/test.js in `3b795b94`) then get rewritten for H5's format, not dropped.
-- Then ask Claude to merge `main` into `feat/v14-app` that way, rebuild, and run every watch test and the full checks.
-  The rest assumes that merge is done and green.
+The page was rebuilt, every watch test and the full checks ran green after the merge (v14/loop/SUMMARY.md, "Job
+MERGE"). Main itself is unchanged: the merge reaches it with the pull request in 3.5. Nothing else to do here.
 
 ## 2. Before the release day
 

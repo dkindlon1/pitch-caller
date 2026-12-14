@@ -89,7 +89,7 @@ function firmware(o = {}) {
     check(typeof p2 === "string" && p2.length === 6, "each start makes its own code");
   }
 
-  console.log("2b. Pairing kind \"justworks\" (pitchiq.json on the watch; Nov 30: Windows Chrome never offered the passkey box)");
+  console.log("2b. Pairing kinds \"justworks\" and \"none\", and no file (pitchiq.json on the watch; Nov 30: Windows Chrome never offered the passkey box)");
   {
     const fw = firmware({ storage: { "pitchiq.json": { pairing: "justworks" } } }), c = fw.ctx, rx = fw.services[c.PQ_SVC][c.PQ_RX];
     check(fw.security && !fw.security.passkey && fw.security.mitm === 0 && fw.security.lesc === 1, "no passkey, no MITM, still LE Secure Connections");
@@ -292,7 +292,7 @@ function firmware(o = {}) {
     check(!none.ctx.PQSec.isNative(), "no firmware AES: the app's own");
   }
 
-  console.log("8. Pairing-only mode (the fallback if AES is too slow)");
+  console.log("8. Pairing-only mode (the default since Nov 30; passkey pairing here)");
   {
     const fw = firmware();
     fw.handlers.connect();
@@ -342,7 +342,7 @@ function firmware(o = {}) {
     fw.ui.btn();
     check(fw.texts().join(" / ") === "LAST / 5 / SWEEPER / LOW AND / OUTSIDE" && fw.buzz.join() === "150", "after the pitch: a press brings the last call back, tagged LAST, one short buzz");
     check(c.PQ_CORE.view().again === true && c.PQ_CORE.view().sign === "5" && c.PQ_CORE.view().type === "SWEEPER", "the view marks it as a replay");
-    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    await fw.advance(c.PQ_REPLAY_MS + 600);   // past the replay, short of PQ_LINK_MS with no message (review 1)
     check(!fw.texts().length && fw.rects === 1, `after ${c.PQ_REPLAY_MS / 1000} s it goes back to —`);
     fw.ui.btn(); fw.write("C3,1,HI,0,1");
     check(fw.texts()[0] === "1" && !fw.texts().includes("LAST") && fw.buzz.slice(-1)[0] === 450, "a new call during a replay replaces it at once: no LAST, one long buzz");
@@ -350,7 +350,7 @@ function firmware(o = {}) {
     check(!fw.texts().length, "a clear during a replay takes it down too");
     fw.ui.btn();
     check(fw.texts().join(" / ") === "LAST / 1 / FOUR-SEAM / HIGH AND / INSIDE", "the last call is the newest one (1, four-seam, high and inside), not an older one");
-    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    await fw.advance(c.PQ_REPLAY_MS + 600);   // past the replay, short of PQ_LINK_MS with no message (review 1)
     fw.write("C6,2,CH,0"); fw.write("X7"); fw.buzz.length = 0; fw.ui.btn();
     check(!fw.texts().length && fw.buzz.length === 0, "a call taken back (a bare X7: shake-off, the coach's own call, undo): nothing to replay");
     fw.write("C8,2,CH,0"); fw.write("X9,1"); fw.write("E10"); fw.buzz.length = 0; fw.ui.btn();

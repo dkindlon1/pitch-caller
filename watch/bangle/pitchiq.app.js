@@ -15,9 +15,10 @@
  * earlier inning or another game is dropped silently: no buzz, nothing shown. "End of game" or 6 hours wipes the key.
  *   K<id><16 bytes>  game key (only over an encrypted, passkey-bonded link)   <16-byte frame>  call / clear / heartbeat / end
  *   H (plain)        liveness only, and only while the watch holds no key (nothing can be shown without one)
- *   P                pairing-only mode (the fallback if AES is too slow on the watch; a setting in the coach's app):
- *                    then C<n>,<sign>,<loc>,<chg> / X<n> / E<n> in plain text, taken only over the bonded link, with
- *                    the same message-number rules (an older number is dropped, the same one is a repeat)
+ *   P                pairing-only mode (the coach's app's default since Nov 30: the Bangle.js 2's AES is too slow for
+ *                    full encryption): then C<n>,<sign>,<loc>,<chg>[,<type>] / X<n>[,1] / E<n> in plain text, taken
+ *                    only over the secure link (see the pairing setting below), with the same message-number rules (an
+ *                    older number is dropped, the same one is a repeat)
  * Back to the coach, by notification (only while the coach has "Delivery receipt" on): A<n> receipt, B<pct> battery,
  * K<id> key received. Message numbers count up through the game; an older number is dropped; the same number again only
  * gets its receipt again, no second buzz. No message for 6 s, or a disconnect: NO LINK, and the call is taken off the
@@ -163,12 +164,12 @@ var PQSec = (function () {
 
 // ------------------------------------------------------------------ core: no Bangle calls (watch/bangle/test.js runs it)
 // io: { draw(view), buzz("new" | "changed" | "again"), light(), notify(text), now(), secure() }   secure(): the link is encrypted
-// and bonded with the passkey (NRF.getSecurityStatus on the watch)
+// and bonded as the pairing setting asks (passkey: MITM-protected; justworks: bonded; none: always true; on the watch)
 function PQCore(io) {
   // held: the call taken off the screen by a quiet spell (NO LINK), with its message number, kept only so the same
   // message repeated can put it back; any other message, or a disconnect, forgets it.
-  // mode: null (no game), "full" (a game key: every message sealed), "pairing" (pairing-only, the fallback if AES is too
-  // slow on the watch: plain messages, accepted only over the passkey-bonded link; message numbers still guard replays)
+  // mode: null (no game), "full" (a game key: every message sealed), "pairing" (pairing-only, the default since Nov 30:
+  // plain messages, accepted only while secure() holds; message numbers still guard replays)
   // last: the last call this game showed (job H5: the button shows it again); replayUntil: while that replay is up
   var st = { lastN: 0, show: null, held: null, link: false, lastRx: 0, key: null, keyId: -1, keyAt: 0, inning: 0, keys: null, keysInning: 0, rejected: 0, mode: null,
     last: null, replayUntil: 0 };

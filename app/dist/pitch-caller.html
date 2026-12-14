@@ -5652,6 +5652,8 @@ else if (typeof self !== "undefined") self.PQSec = PQSec;
  *                     heartbeat or "end of game", encrypted and authenticated with that inning's key (app/watch_sec.js:
  *                     AES-CTR + CMAC, keys derived per inning)
  *   H                 plain heartbeat, only while no game key is out (the watch can show nothing without one)
+ * That is full encryption. Pairing-only, the default since Nov 30, sends no key: P starts the session, then
+ * C<n>,<sign>,<loc>,<chg>[,<type>] / X<n>[,1] (pitched) / X<n> (taken back) / E<n> in plain text over the paired link.
  * The heartbeat (every 3 s) re-sends the newest frame (a repeat: no second buzz), so a watch that missed or dropped it
  * gets it back. Message numbers count up through the game across every watch and connection (never per connection: a
  * number is part of the encryption's counter block and must not repeat under one key).

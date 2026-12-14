@@ -442,7 +442,7 @@ const memFull = () => mem({ "pitchiq.watch": JSON.stringify({ mode: "full" }) })
       `a laptop that reconnects before refreshing its list: the team's answer comes first, no new key, the watch forgotten (${c.writes.filter((t) => t[0] === "K").length - kBefore} keys after the drop)`);
   }
 
-  console.log("10. Pairing-only mode (the fallback if AES is too slow on the watch: plain over the bonded link)");
+  console.log("10. Pairing-only mode (the default since Nov 30: plain over the bonded link)");
   {
     const { T, advance } = clock();
     const a = fakeWatch(T, "Bangle.js a1"), b = fakeWatch(T, "Bangle.js b2");

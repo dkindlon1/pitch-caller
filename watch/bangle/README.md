@@ -32,7 +32,7 @@ Shows the call the coach accepts: the catcher's sign, big, with the pitch type a
 To leave the app, **hold the button 3 seconds**. A short press shows the last call again (job H5), with one short buzz:
 with the call on the watch it buzzes again; once the pitch was recorded it shows for about 5 s marked LAST. A call the
 coach took back (a shake-off, his own call, an undone pitch) is never shown again. With no link, or before the game's
-first pitch, a press does nothing.
+first call, a press does nothing.
 
 ## Pairing setting (`pitchiq.json` on the watch)
 Set it from the IDE console with Programmable on, then `load("pitchiq.app.js")`:

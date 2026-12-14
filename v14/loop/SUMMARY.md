@@ -1,5 +1,55 @@
 # V1.4 loop summary
 
+# V1.4 release prep (Dec 12-13, 2026, on Drew's go)
+
+Branch feat/v14-app. Jobs MERGE and DEVACCT. Nothing touched main, pitchiq-prod, Vercel or tags.
+
+## Drew's release prep answers
+
+Drew's go, Dec 12, 2026:
+1. Merge main into feat/v14-app as the release checklist's section 1 suggests: keep H5's way of sending the pitch name
+   and the replay (type in the sign byte, spot in words), keep main's pairing-only default and pairing setting, and
+   rewrite main's new watch tests (app/watch_e2e.js and watch/bangle/test.js from 3b795b94) for H5's format instead of
+   dropping them. Branch only; never push to main.
+2. Make the dev test account and team for Drew's iPad check (iPad checklist step 4), on the dev project (pitch-caller)
+   only. Use the email kindlondrew632+pitchiqdev@gmail.com. Create a high school team named "DEV test team" with two
+   pitchers, their pitches entered and their strike grades left unconfirmed. Don't print the password in the report:
+   put it in a local file outside the repo and tell Drew where it is.
+
+## Job MERGE
+
+Merge commit 7ccd9540 (main 3b795b94 into the branch). Kept from H5: the coach's sign on the watch, the pitch type in
+the sign byte, the spot in words, H5's button replay. Kept from main 41281566: pairing-only as the default message
+security (a mode already saved on a device stays), Setup lists Pairing only first, the watch's pairing setting
+(pitchiq.json: passkey / justworks / none) with its tests and README sections. Not taken from main 3b795b94: the fixed
+pitch codes (PITCH, PQ_PITCH) and main's own replay code. Main's new tests rewritten for H5's format:
+watch/bangle/test.js sections 9 and 10, app/watch_e2e.js section 8. H5's tests of sealed frames (app/watch_test.js 11,
+app/watch14_e2e.js) ask for full encryption, as main's own did. Reviews and checks: see the job's commits.
+
+- (Flagged) H5 and main differ on a button press during NO LINK: main showed the last call tagged LAST, H5 shows
+  nothing (the screen tells the pitcher the coach gives the sign by hand). Kept H5's, per Drew's answer; test 9 checks it.
+- (Flagged) In pairing "none" (desk and bullpen only) anyone listening on Bluetooth can read the sign, the pitch type
+  and the spot (README).
+- (Flagged, for Drew) A device that saved any watch setting under an older build has full encryption stored and
+  keeps it (main's rule: a saved mode stays). The desk-test laptop may be one: if calls come slowly, pick Pairing only
+  in Setup, Watches, Message security (review 1).
+- Review 1 (merge): no Critical; its one Important (app/watch_e2e.js never reaches the rewritten checks) didn't hold:
+  the check script runs it with the V1.3 test mode, where both rewritten checks pass. Minors fixed (comments that
+  still called pairing-only the fallback, section titles, a replay wait too close to NO LINK, README "first call");
+  left: the test harness's Storage and AES stubs can't be used together (no test does).
+
+## Job DEVACCT
+
+On pitch-caller (dev) only, by SQL through the Supabase connector, the way the H6 test coach was made: an account
+kindlondrew632+pitchiqdev@gmail.com (email confirmed, an email sign-in identity, Terms and Privacy 2026-11-12-draft
+accepted as at sign-up), an org "DEV test school" (billing active) and a high school team "DEV test team" (active,
+America/New_York) with the account as owner and head coach. Two pitchers pushed through pc_push as the head coach,
+made with the app's own PCDB.newPitcher / newPitch: Dev Pitcher A (R: Fastball, Curveball, Changeup) and Dev Pitcher B
+(L: Fastball, Slider, Changeup), strike grades 4 to 7 entered, none confirmed. A sign-in with the password against dev's
+auth returned a session, and pc_my_teams listed the team with role head. The password is only in
+C:/dev/pitch-caller-logs/DEV_TEST_ACCOUNT_pitch-caller.txt (outside the repo). After the iPad check: delete the team,
+the org and the account (teams first), as section F of the iPad checklist says, and that file.
+
 # V1.4 app hookup, round 2 (started 2026-12-12, on Drew's go)
 
 Branch feat/v14-app from 9f335312. Plan: docs/PLAN_v14_app_hookup_round2_2026-12-12.md. Jobs R1a, DEV, HP, H5, H6, H7, then
