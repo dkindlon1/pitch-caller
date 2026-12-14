@@ -152,9 +152,11 @@ H5 changed the message format. Upload the new `C:/dev/pc-release/watch/bangle/pi
 pitch type and the spot in words.
 - A watch from the Nov 30 desk test may still have `pitchiq.json` with `pairing: "none"` (anyone in range can send it a
   call). Re-uploading the app keeps that file. Before a game, in the IDE console with Programmable on, run
-  `require("Storage").read("pitchiq.json")`. If it says `"none"`, remove it with `require("Storage").erase("pitchiq.json")`
-  (or pick `"justworks"`), then `load("pitchiq.app.js")`. On your Windows laptop the secure pairings failed on Nov 30
-  (README, "Pairing setting"), so the watch may not be ready for a game yet: keep it to the bullpen until one pairs.
+  `require("Storage").read("pitchiq.json")`. If it says `"none"`, the watch is for the desk and bullpen only, never a
+  game. On your Windows laptop only `"none"` worked on Nov 30 (passkey and justworks both failed: README, "Pairing
+  setting"), so keep it for the bullpen; a game with the watch waits until a secure pairing works. For a game, remove
+  the file with `require("Storage").erase("pitchiq.json")` (or set `"justworks"`), run `load("pitchiq.app.js")`, then
+  turn Programmable off again.
 - Message security is pairing-only by default now. A laptop that saved a watch setting under an older build keeps full
   encryption, which is too slow on the Bangle.js 2: in Setup, Watches, Message security, pick **Pairing only**.
 

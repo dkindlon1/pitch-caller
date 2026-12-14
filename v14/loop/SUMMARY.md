@@ -24,7 +24,17 @@ security (a mode already saved on a device stays), Setup lists Pairing only firs
 (pitchiq.json: passkey / justworks / none) with its tests and README sections. Not taken from main 3b795b94: the fixed
 pitch codes (PITCH, PQ_PITCH) and main's own replay code. Main's new tests rewritten for H5's format:
 watch/bangle/test.js sections 9 and 10, app/watch_e2e.js section 8. H5's tests of sealed frames (app/watch_test.js 11,
-app/watch14_e2e.js) ask for full encryption, as main's own did. Reviews and checks: see the job's commits.
+app/watch14_e2e.js) ask for full encryption, as main's own did.
+
+Reviews: 1 (one Important that didn't hold, minors fixed), 2 CLEAN, 3 CLEAN (two in a row; minors fixed after).
+Full checks, fresh on 6bb8dd31 (later commit: docs only), logs in C:/dev/pitch-caller-logs/merge_full_6bb8dd31:
+web: tsc, npm test, next build, site_e2e, test-sql.sh all rc=0; portal e2es: shell 43, offline_game 22, portal 30,
+billing 52, player_admin 24, uploads 33, retention 10, gameplan 39 ok, 0 fail; scripts/test-app.sh rc=0, 80 suites, no
+error, only the 14 known-red suites red (tests.py tests_v11 tests_v12 tests_v12b tests_v121 tests_v122 tests_v123
+tests_v13_d2 tests_v13_sim tests_v13_core tests_v13_tables golden_v123 stage2_test d2_e2e); watch suites: watch_test
+135, watch_sec_test 32, watch_app 171, watch_e2e 49, watch14_e2e 23, watch_optin_e2e 17, v14_live_e2e 59, all ok;
+tests_guard_2026.py 0 failures; engine_v14_test.js ALL TESTS PASSED; hashes: engine db308edf..., bundle 09a3ab6a...,
+bundle file cbe488ab..., all same.
 
 - (Flagged) H5 and main differ on a button press during NO LINK: main showed the last call tagged LAST, H5 shows
   nothing (the screen tells the pitcher the coach gives the sign by hand). Kept H5's, per Drew's answer; test 9 checks it.
