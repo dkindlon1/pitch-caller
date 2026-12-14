@@ -16,8 +16,12 @@ const path = require("path");
   await page.getByRole("button", { name: "Log pitch" }).click(); await page.waitForTimeout(200);
   await page.keyboard.press("b"); await page.waitForTimeout(200);
   await page.keyboard.press("c"); await page.waitForTimeout(200);
-  // GS1: the pitch log is in the menu; the count is in the game strip
-  console.log("at-bat rows:", await page.locator(".ab li").count(), "| log rows:", await page.evaluate(() => G().log.length), "| count:", await page.locator(".gs-count").innerText());
+  // GS1: the pitch log is in the menu (opened to count its rows, then closed); the count is in the game strip
+  const abRows = await page.locator(".ab li").count(), countNow = await page.locator(".gs-count").innerText();
+  await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(150);
+  const logRows = await page.locator("tbody tr").count();
+  await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+  console.log("at-bat rows:", abRows, "| log rows:", logRows, "| count:", countNow);
   await page.screenshot({ path: path.join(__dirname, "v3_1180.png") });
   await page.screenshot({ path: path.join(__dirname, "v3_1180_full.png"), fullPage: true });
   // V1.4 app hookup H4: the shipped app calls high school games with V1.4: the reason sits behind "Why this call", and

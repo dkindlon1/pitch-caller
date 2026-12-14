@@ -263,9 +263,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await nextInning();   // off today lasts the game (Cole Ramsey is done for it)
     // the 5th: a pitching change after the first out (the innings split: 4.1 and 2.2)
     await inning([["c", "c", "s"], ["b", "1"], ["o"], ["f", "o"]], { 1: { 0: async () => {
-      await page.locator(".gs-coach").click(); await page.waitForTimeout(150);   // GS1: Pitching change, in the Coach tray, brings in the next pitcher
-      check(/Bring in Luis Vega/.test(await page.getByRole("button", { name: /^Pitching change/ }).innerText()), "the Coach tray's Pitching change names Luis Vega");
-      await page.getByRole("button", { name: /^Pitching change/ }).click(); await page.waitForTimeout(300);
+      await page.locator(".gs-coach").click(); await page.waitForTimeout(150);   // GS1: Pitching change is in the Coach tray (its name says who comes in)
+      await page.getByRole("button", { name: /Bring in Luis Vega/ }).click(); await page.waitForTimeout(300);
       check((await cur()).name === "Luis Vega", "Luis Vega comes in with one out in the 5th");
     } } });
     await nextInning();

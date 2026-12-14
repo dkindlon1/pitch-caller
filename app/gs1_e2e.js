@@ -28,7 +28,7 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
   const page = await ctx.newPage(); await page.addInitScript(FAKE_BT);
   page.on('pageerror', (e) => errs.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/Error: test/.test(m.text())) errs.push(m.text()); });   // step 10 breaks the engine on purpose
   await page.goto(`http://127.0.0.1:${server.address().port}/?watch=1`);
   await page.waitForFunction(() => typeof DB !== 'undefined' && DB.ready, null, { timeout: 15000 });
   await page.waitForTimeout(300);
@@ -157,6 +157,42 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   await page.evaluate(() => { S.theme = 'day'; render(); }); await page.waitForTimeout(150);
   check(await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'day') && await page.locator('main.gs').count() === 1, 'the day screen keeps the layout');
   await page.evaluate(() => { S.theme = 'night'; render(); });
+
+  console.log('10. Review 1: the pitch rule line, the dialogs and focus, an engine error, glove mode, an iPad mini');
+  await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(250);
+  await page.evaluate(() => { window.__cl = countLine; countLine = () => ({ text: '62 left of 105 (20 earlier today) · 14 more: 1 day of rest', warn: true }); render(); });
+  const strip = await page.evaluate(() => { const w = document.querySelector('.gs-who').getBoundingClientRect(), r = document.querySelector('#count-line'); return { who: w.width, whoText: document.querySelector('.gs-who').scrollWidth <= Math.ceil(w.width) + 1, ruleCut: r.scrollWidth > r.clientWidth + 1, ruleText: r.textContent }; });
+  check(strip.who > 80 && strip.whoText && !strip.ruleCut && /1 day of rest$/.test(strip.ruleText), 'a pitch rule line leaves the hitter whole and is shown whole: ' + JSON.stringify(strip));
+  f = await fits(820, 1180);
+  check(f.out.length === 0 && f.scroll[1] <= 1180, 'and the screen still fits');
+  await page.evaluate(() => { countLine = window.__cl; render(); });
+  await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
+  check(await page.evaluate(() => !!document.activeElement.closest('#gs-tray')), 'opening the tray puts focus in it');
+  for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
+  check(await page.evaluate(() => !!document.activeElement.closest('#gs-tray')), 'Tab stays in the tray');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  check(await page.locator('#gs-tray').count() === 0 && await page.evaluate(() => document.activeElement.classList.contains('gs-coach')), 'ESC closes it and focus goes back to Coach');
+  await page.evaluate(() => { const A = v14(); A.__c = A.call; A.call = () => { throw new Error('test'); }; G().call = null; engineDown = null; recall(); });
+  await page.waitForTimeout(300);
+  check(await page.locator('.v14-manual').count() === 1, 'an engine error opens the manual box');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  check(await page.locator('.v14-manual').count() === 1, 'and it stays after ESC, as the old error card kept it');
+  await page.getByRole('button', { name: 'My own pitch' }).click(); await page.waitForTimeout(150);
+  check(await page.locator('.v14-manual').count() === 1, 'and after a tap on My own pitch');
+  await page.evaluate(() => { const A = v14(); A.call = A.__c; G().v14err = null; G().call = null; engineDown = null; pickMode = false; recall(); });
+  await settle();
+  await page.evaluate(() => { S.setup.logGlove = true; gsZoneMode = 'glove'; render(); });
+  for (const [w, hh] of [[1180, 820], [820, 1180], [1180, 740]]) {
+    await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(200);
+    f = await fits(w, hh);
+    check(f.small.length === 0 && f.out.length === 0, `glove logging on, ${w} x ${hh}: every zone cell 44 px or more, nothing off screen: ` + JSON.stringify(f));
+  }
+  await page.locator('.gs-results .key', { hasText: 'Ball' }).click(); await settle();
+  check(await page.evaluate(() => gsZoneMode) === 'loc', 'after a pitch the zone is back on where it went');
+  await page.evaluate(() => { S.setup.logGlove = false; render(); });
+  await page.setViewportSize({ width: 744, height: 1133 }); await page.waitForTimeout(250);
+  f = await fits(744, 1133);
+  check(await page.locator('main.gs.port').count() === 1 && f.small.length === 0 && f.out.length === 0 && f.scroll[1] <= 1133, 'an iPad mini in portrait (744 x 1133) gets layout C, one screen: ' + JSON.stringify(f));
 
   check(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   await browser.close(); server.close();

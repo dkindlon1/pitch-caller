@@ -995,6 +995,7 @@ function render() {
   document.documentElement.classList.toggle("gs-on", gs);
   if (!gs) { coachOpen = false; menuOpen = false; }
   app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, dbNote, S.view === "setup" ? setupView() : S.view === "data" ? dataView() : S.view === "roster" ? rosterView() : S.view === "bullpen" ? bullpenView() : liveView()].filter(Boolean));
+  if (gsFocusNext) { const f = document.querySelector(gsFocusNext); gsFocusNext = ""; if (f) f.focus({ preventScroll: true }); }
   applyTheme();
   watchSync();
   if (S.view === "live") peakSoon();
@@ -1085,6 +1086,7 @@ function peakRefresh() {
   }
   PEAK.notes = notes;
   const old = document.getElementById("peak-btn"); if (old) old.replaceWith(peakBtn());
+  const mb = document.querySelector(".gs-strip .gs-menu-btn"); if (mb) mb.replaceWith(gsMenuBtn());   // GS1: the menu button's notes badge
   const panel = document.getElementById("peak-panel"); if (panel) panel.replaceWith(peakPanel());
 }
 function peakSoon() { clearTimeout(PEAK.timer); PEAK.timer = setTimeout(peakRefresh, 0); }   // after the call has painted
@@ -1650,7 +1652,9 @@ function logPanel() {
 // and the HS / travel guards are unchanged. Ordered by how often each is used: every pitch (the call, Send to watch,
 // the five results, the strip, where it went), a few times an inning (the rail), a few times a game (the Coach tray),
 // rare (the menu). No speed, strike or confidence readings.
-let coachOpen = false, menuOpen = false, gsEnter = "", gsZoneMode = "loc";
+let coachOpen = false, menuOpen = false, gsEnter = "", gsZoneMode = "loc", gsZonePitch = -1, gsOpener = "", gsFocusNext = "";
+// the tray and the menu are dialogs: focus goes in when one opens and back to its button when it closes
+function gsRefocus() { const b = document.querySelector(gsOpener === "menu" ? ".gs-menu-btn" : ".gs-coach"); gsOpener = ""; if (b) b.focus({ preventScroll: true }); }
 const gsOn = () => S.view === "live" && v14On() && !v14Blockers().length;
 const gsPortrait = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
 const GS_RESULTS = [["ball", "Ball", "B"], ["cstrike", "Called strike", "C"], ["whiff", "Swinging strike", "S"], ["foul", "Foul", "F"], ["play", "In play", "X"]];
@@ -1685,16 +1689,19 @@ const gsPitches = (n) => `${n} ${n === 1 ? "pitch" : "pitches"}`;
 function gameScreen() {
   const g = G(), port = gsPortrait();
   const enter = gsEnter; gsEnter = "";
+  if (enter) gsFocusNext = enter === "coach" ? "#gs-tray .gs-x" : "#gs-menu .gs-x";
   const call = g.inningOver ? gsInningDone() : gsCall();
-  const left = h("div", { class: "gs-hist-wrap" }, gsHistory(), port ? [gsSigns(), gsDue()] : null, gsOver());
   const why = v14InfoOpen && g.call && g.call.v14 && g.call.v14.info && g.call.v14.source !== "manual" && !g.inningOver ? gsWhy(g.call) : null;
+  const left = h("div", { class: "gs-hist-wrap" }, gsHistory(), port ? [gsSigns(), gsDue()] : null, why, gsOver());
+  if (g.pitchNo !== gsZonePitch) { gsZonePitch = g.pitchNo; gsZoneMode = "loc"; }   // each pitch starts on where it went
   const body = port
     ? h("div", { class: "gs-body" }, call, h("div", { class: "gs-cols" }, left,
-        h("div", { class: "gs-col" }, gsZone(), h("div", { class: "gs-acts" }, gsActs(true)), gsCoachBtn(true)), why))
+        h("div", { class: "gs-col" }, gsZone(), h("div", { class: "gs-acts" }, gsActs(true)), gsCoachBtn(true))))
     : h("div", { class: "gs-body" },
-        h("div", { class: "gs-main" }, call, h("div", { class: "gs-cols" }, left, gsZone(), why)),
+        h("div", { class: "gs-main" }, call, h("div", { class: "gs-cols" }, left, gsZone())),
         h("div", { class: "gs-rail" }, gsSigns(), gsActs(false), gsDue(), gsCoachBtn(false)));
   return h("main", { class: `gs ${port ? "port" : "land"}` },
+    h("h1", { class: "sr-only" }, "Game"),
     typeof prepNotice === "function" ? prepNotice() : null,
     gsStrip(port), body, gsResults(),
     coachOpen ? gsTray(enter === "coach") : null, menuOpen ? gsMenu(enter === "menu") : null);
@@ -1704,19 +1711,21 @@ function gsStrip(port) {
   const g = G(), b = gsHitter(slotIdx()), pc = g.pc[pKey()] || 0;
   const runners = g.bases.some(Boolean) ? "Runner" + (g.bases.filter(Boolean).length > 1 ? "s" : "") + " on " + ["first", "second", "third"].filter((_, i) => g.bases[i]).join(" and ") : "Bases empty";
   const cl = typeof countLine === "function" ? countLine() : null;
-  const notes = PEAK.notes.length;
-  return h("section", { class: "gs-strip", "aria-label": "Game state" },
+  return h("section", { class: `gs-strip${cl ? " has-rule" : ""}`, "aria-label": "Game state" },
     h("span", { class: "gs-inn" }, `${S.setup.home === false ? "Bottom" : "Top"} ${ord(g.inning)}`),
     h("span", { class: "gs-bases", role: "img", "aria-label": runners }, [1, 0, 2].map((i) => h("i", { class: `b${i + 1}${g.bases[i] ? " on" : ""}` }))),
     h("span", { class: "gs-count", "aria-label": `Count ${g.balls} and ${g.strikes}` }, `${g.balls}–${g.strikes}`),
     h("span", { class: "gs-outs" }, `${g.outs} out${g.outs === 1 ? "" : "s"}`),
     h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
     h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
-    h("span", { class: "gs-pc" }, port ? `${pc} p` : `${pitcherDef().name} · ${gsPitches(pc)}`,
-      cl ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, ` · ${cl.text}`) : null),
-    syncPill(),
-    h("button", { class: "gs-menu-btn", "aria-label": notes ? `Menu, ${notes} ${notes === 1 ? "note" : "notes"}` : "Menu", "aria-expanded": String(menuOpen), title: "Screens, the pitch log, corrections, settings, end game",
-      on: { click: () => { menuOpen = true; coachOpen = false; gsEnter = "menu"; render(); } } }, gsIcon(GS_ICON.menu), notes ? h("span", { class: "badge", "aria-hidden": "true" }, String(notes)) : null));
+    h("span", { class: "gs-pc" }, h("span", {}, port ? `${pc} p` : `${pitcherDef().name} · ${gsPitches(pc)}`),
+      cl ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null),
+    syncPill(), gsMenuBtn());
+}
+function gsMenuBtn() {
+  const notes = PEAK.notes.length;
+  return h("button", { class: "gs-menu-btn", "aria-label": notes ? `Menu, ${notes} ${notes === 1 ? "note" : "notes"}` : "Menu", "aria-expanded": String(menuOpen), "aria-controls": menuOpen ? "gs-menu" : null, "aria-haspopup": "dialog", title: "Screens, the pitch log, corrections, settings, end game",
+    on: { click: () => { menuOpen = true; coachOpen = false; gsEnter = "menu"; gsOpener = "menu"; render(); } } }, gsIcon(GS_ICON.menu), notes ? h("span", { class: "badge", "aria-hidden": "true" }, String(notes)) : null);
 }
 
 function gsCall() {
@@ -1765,7 +1774,8 @@ function gsWhy(c) {
 // what takes over the history panel for a moment: entering his own pitch, then a result's optional detail. The zone
 // stays in view, so it can be tapped before or after the result while the detail is open.
 function gsOver() {
-  const g = G(), manual = pickMode && !g.inningOver ? v14ManualBox() : null;
+  const g = G(), err = !g.call && g.v14err && engineDown === engineKey();   // an engine error: the box stays, as it always did
+  const manual = (pickMode || err) && !g.inningOver ? v14ManualBox() : null;
   const P = pending, detail = P ? pendingDetail() : null;
   if (!manual && !detail) return null;
   const name = P ? (GS_RESULTS.find(([r]) => r === P.result) || [, "Hit by pitch"])[1] : null;
@@ -1810,11 +1820,12 @@ function gsActs(port) {
   return [
     h("button", { class: "gs-act", disabled: undo.length ? null : true, title: "Undo (U)", on: { click: undoLast } }, gsIcon(GS_ICON.undo, 17), "Undo"),
     h("button", { class: "gs-act", disabled: live && !mine ? null : true, title: "Shake-off (K)", "aria-label": "He shook it off", on: { click: shakeOff } }, port ? "Shook it off" : "He shook it off"),
-    h("button", { class: "gs-act", disabled: g.inningOver ? true : null, "aria-expanded": String(pickMode), on: { click: () => { pickMode = !pickMode; v14Pick = { pitch: null, aim: "" }; render(); } } }, "My own pitch"),
+    h("button", { class: "gs-act", disabled: g.inningOver ? true : null, "aria-expanded": String(pickMode || (!c && !!g.v14err && engineDown === engineKey())),
+      on: { click: () => { if (!c && g.v14err && engineDown === engineKey()) { pickMode = true; render(); return; } pickMode = !pickMode; v14Pick = { pitch: null, aim: "" }; render(); } } }, "My own pitch"),
     h("button", { class: "gs-act key", disabled: live ? null : true, "aria-keyshortcuts": "H", on: { click: () => tapResult("hbp") } }, "Hit by pitch")];
 }
 function gsCoachBtn(port) {
-  return h("button", { class: "gs-coach", "aria-expanded": String(coachOpen), "aria-controls": "gs-tray", on: { click: () => { coachOpen = true; menuOpen = false; gsEnter = "coach"; render(); } } },
+  return h("button", { class: "gs-coach", "aria-expanded": String(coachOpen), "aria-controls": coachOpen ? "gs-tray" : null, "aria-haspopup": "dialog", on: { click: () => { coachOpen = true; menuOpen = false; gsEnter = "coach"; gsOpener = "coach"; render(); } } },
     port ? "Coach · spot, pitch around, reads" : [h("b", {}, "Coach"), h("small", {}, "Spot · pitch around · reads")]);
 }
 function gsResults() {
@@ -1843,11 +1854,13 @@ function gsZone() {
   const state = glove ? (pendingGlove ? "set" : "catcher's view, optional")
     : pendingLoc ? ({ heart: "middle", edge: "edge", off: "chase", noncomp: "way off" }[pendingLoc.z] + (wayName ? `, ${wayName}` : "") + " · logs with the result") : "before or after the result";
   return h("section", { class: "gs-panel gs-zone locpick", "aria-label": glove ? "Where the catcher set up" : "Where it went" },
-    gsLabel(glove ? "Where he set up" : "Where it went", h("span", { class: "gs-zstate" }, state)),
-    S.setup.logGlove ? h("div", { class: "seg gs-zmode", role: "group", "aria-label": "Which to tap" }, [["loc", "Where it went"], ["glove", "Where he set up"]].map(([v, t]) =>
-      h("button", { "aria-pressed": String(gsZoneMode === v), on: { click: () => { gsZoneMode = v; render(); } } }, t))) : null,
+    gsLabel(glove ? "Where he set up" : "Where it went", S.setup.logGlove
+      ? h("div", { class: "seg gs-zmode", role: "group", "aria-label": "Which to tap" }, [["loc", "Went"], ["glove", "Set up"]].map(([v, t]) =>
+          h("button", { "aria-pressed": String(gsZoneMode === v), "aria-label": v === "loc" ? "Where it went" : "Where the catcher set up", on: { click: () => { gsZoneMode = v; render(); } } }, t)))
+      : h("span", { class: "gs-zstate" }, state)),
+    S.setup.logGlove ? h("p", { class: "sr-only", "aria-live": "polite" }, state) : null,
     h("div", { class: "gs-zstage" }, h("div", { class: "gs-zbox lgrid", role: "group", "aria-label": glove ? "Where the catcher set up, catcher's view" : "Where it went, catcher's view" }, cells), ways),
-    h("p", { class: "gs-hint" }, glove ? "Where his glove was, when it isn't the called spot." : "Outside the box = chase. Logs with the result."));
+    glove ? null : h("p", { class: "gs-hint" }, "Outside the box = chase. Logs with the result."));
 }
 
 // the Coach tray: what a coach sets a few times a game. The same choices as before, lasting as long as they did: the
@@ -1855,12 +1868,12 @@ function gsZone() {
 function gsTray(enter) {
   const g = G(), st = v14State(), pk = pKey(), off = st.off[pk] || [], act = arsenal();
   const redo = () => { g.call = null; engineDown = null; save(); recall(); };
-  const close = () => { coachOpen = false; render(); };
+  const close = () => { coachOpen = false; render(); gsRefocus(); };
   const spotBtn = ([v, t], chase) => h("button", { class: `gs-tb${chase ? " chase" : ""}`, "data-spot": v, "aria-pressed": String(st.spot === v), title: (V14_SPOTS.find(([x]) => x === v) || [, t])[1],
     on: { click: () => { st.spot = st.spot === v ? null : v; redo(); } } }, t);
   const next = S.setup.staff.length > 1 ? S.setup.staff[(g.pitcher + 1) % S.setup.staff.length].name : null;
   return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
-    h("aside", { id: "gs-tray", class: `gs-tray${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "false", "aria-label": "Coach" },
+    h("aside", { id: "gs-tray", class: `gs-tray${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": "Coach" },
       h("div", { class: "gs-tray-head" }, h("h2", {}, "Coach"), h("button", { class: "gs-x", "aria-label": "Close the Coach tray", on: { click: close } }, gsIcon(GS_ICON.close))),
       h("div", { class: "gs-tsec v14-ctl", role: "group", "aria-label": "Your spot for this pitch (the engine picks the pitch)" }, h("h3", {}, "Spot · engine picks unless you choose"),
         h("div", { class: "gs-tgrid four" }, GS_SPOTS.map((s) => spotBtn(s, false))),
@@ -1875,8 +1888,8 @@ function gsTray(enter) {
         } } }, p.name)))),
       h("div", { class: "gs-tsec" }, h("h3", {}, "What you see in the hitter"), v14Taps()),
       h("div", { class: "gs-tray-foot" },
-        h("button", { class: "gs-tb big", on: { click: () => { coachOpen = false; changePitcher(); } } }, "Pitching change", next ? h("small", {}, `Bring in ${next}`) : null),
-        h("button", { class: "gs-tb big", on: { click: gsPinchHitter } }, "Pinch hitter", h("small", {}, `${gsHitter(slotIdx()).no} in the lineup`))))];
+        h("button", { class: "gs-tb big", "aria-label": next ? `Pitching change: bring in ${next}` : "Pitching change", title: next ? `Bring in ${next}` : null, on: { click: () => { coachOpen = false; changePitcher(); } } }, "Pitching change"),
+        h("button", { class: "gs-tb big", "aria-label": `Pinch hitter for ${gsHitter(slotIdx()).no}`, on: { click: gsPinchHitter } }, "Pinch hitter")))];
 }
 // a pinch hitter is a lineup change, made where lineups are edited: Setup, with this hitter's name box ready
 function gsPinchHitter() {
@@ -1889,11 +1902,11 @@ function gsPinchHitter() {
 // the menu: what a coach needs rarely. The screens, corrections and the runners' game inputs, the pitch log (fixes and
 // End game), notes, the day screen.
 function gsMenu(enter) {
-  const close = () => { menuOpen = false; render(); };
+  const close = () => { menuOpen = false; render(); gsRefocus(); };
   const go = (v) => { S.view = v; menuOpen = false; save(); render(); };
   const day = S.theme === "day", sit = sitControls();
   return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
-    h("aside", { id: "gs-menu", class: `gs-tray gs-menu${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "false", "aria-label": "Menu" },
+    h("aside", { id: "gs-menu", class: `gs-tray gs-menu${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": "Menu" },
       h("div", { class: "gs-tray-head" }, h("h2", {}, "Menu"), h("button", { class: "gs-x", "aria-label": "Close the menu", on: { click: close } }, gsIcon(GS_ICON.close))),
       h("nav", { class: "tabs", "aria-label": "Screens" },
         h("button", { "aria-current": "page", on: { click: close } }, "Game"),
@@ -2332,6 +2345,14 @@ function renamePitch(pi, oldName, newName) { const c = G().conf[String(pi)]; if 
 // keyboard: the result keys, undo and shake-off, when not typing in a field
 document.addEventListener("keydown", (e) => {
   if (S.view !== "live" || e.metaKey || e.ctrlKey || e.altKey) return;
+  const dlg = coachOpen || menuOpen ? document.getElementById(coachOpen ? "gs-tray" : "gs-menu") : null;
+  if (dlg && e.key === "Escape") { e.preventDefault(); coachOpen = false; menuOpen = false; render(); gsRefocus(); return; }   // GS1: ESC closes the tray or the menu
+  if (dlg && e.key === "Tab") {   // and Tab goes round inside it (the result keys still work, as they always have)
+    const f = [...dlg.querySelectorAll("button, input, select, textarea, [tabindex]")].filter((x) => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
+    const i = f.indexOf(document.activeElement);
+    if (f.length && (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1))) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    return;
+  }
   const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
   const k = e.key.toUpperCase();
   const hit = KEYS.find((x) => x[2] === k);
@@ -2340,7 +2361,6 @@ document.addEventListener("keydown", (e) => {
   else if (k === "K" && G().call) { e.preventDefault(); shakeOff(); }
   else if (k === "ENTER" && pending && (pending.result !== "play" || pending.out)) { e.preventDefault(); record(pending); }
   else if (k === "ENTER" && !pending && watchOn() && G().call && !G().inningOver && !watchIsAccepted() && watchEnterOk()) { e.preventDefault(); watchAccept(); }
-  else if (k === "ESCAPE" && (coachOpen || menuOpen)) { coachOpen = false; menuOpen = false; render(); }   // GS1: the Coach tray and the menu close first
   else if (k === "ESCAPE" && (pending || pickMode)) { pending = null; pickMode = false; render(); }
 });
 
