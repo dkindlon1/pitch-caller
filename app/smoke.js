@@ -10,27 +10,29 @@ const path = require("path");
   const call = async () => (await page.locator(".pitch").innerText()) + " / " + (await page.locator(".spot").innerText());
   console.log("first call:", await call());
   await page.keyboard.press("b"); await page.waitForTimeout(200);
-  await page.locator(".key", { hasText: "Swing and miss" }).click(); await page.locator(".detail .seg button", { hasText: "Late" }).click(); await page.getByRole("button", { name: "Log pitch" }).click(); await page.waitForTimeout(200);
+  await page.locator(".key", { hasText: "Swinging strike" }).click(); await page.locator(".detail .seg button", { hasText: "Late" }).click(); await page.getByRole("button", { name: "Log pitch" }).click(); await page.waitForTimeout(200);
   await page.keyboard.press("f"); await page.keyboard.press("Enter"); await page.waitForTimeout(200);
   await page.locator(".key", { hasText: "In play" }).click(); await page.locator(".detail .seg button", { hasText: "Double" }).click(); await page.locator(".detail .seg button", { hasText: "Hard" }).click();
   await page.getByRole("button", { name: "Log pitch" }).click(); await page.waitForTimeout(200);
   await page.keyboard.press("b"); await page.waitForTimeout(200);
   await page.keyboard.press("c"); await page.waitForTimeout(200);
-  console.log("at-bat rows:", await page.locator(".ab li").count(), "| log rows:", await page.locator("tbody tr").count(), "| count:", await page.locator(".cell .v").first().innerText());
+  // GS1: the pitch log is in the menu; the count is in the game strip
+  console.log("at-bat rows:", await page.locator(".ab li").count(), "| log rows:", await page.evaluate(() => G().log.length), "| count:", await page.locator(".gs-count").innerText());
   await page.screenshot({ path: path.join(__dirname, "v3_1180.png") });
   await page.screenshot({ path: path.join(__dirname, "v3_1180_full.png"), fullPage: true });
   // V1.4 app hookup H4: the shipped app calls high school games with V1.4: the reason sits behind "Why this call", and
   // the coach's own pitch is entered with "Enter my own pitch" (pitch and aim)
   await page.getByRole("button", { name: "Why this call" }).click(); await page.waitForTimeout(100);
   console.log("why this call:", await page.locator(".v14-line").innerText());
-  await page.getByRole("button", { name: "Enter my own pitch" }).click();
+  await page.getByRole("button", { name: "My own pitch" }).click();
   await page.locator(".v14-manual .seg button").nth(1).click();
   await page.locator(".v14-manual select").selectOption("chase_up");
   await page.getByRole("button", { name: "Use this pitch" }).click(); await page.waitForTimeout(150);
   console.log("coach call:", await call());
+  await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(100);   // GS1: Correct is in the menu
   await page.getByRole("button", { name: "Correct" }).click(); await page.waitForTimeout(100);
   await page.locator(".toggles button", { hasText: "3rd" }).click(); await page.waitForTimeout(250);
-  console.log("runners text:", await page.locator(".cell").nth(2).innerText());
+  console.log("runners text:", await page.locator(".gs-bases").getAttribute("aria-label"));
   await page.getByRole("button", { name: "Done" }).click();
   await page.locator(".tabs button", { hasText: "Setup" }).click(); await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(__dirname, "v3_setup.png"), fullPage: true });

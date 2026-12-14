@@ -88,7 +88,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const errs = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   const ready = () => page.waitForFunction(() => typeof DB !== "undefined" && DB.ready, null, { timeout: 20000 });
-  const tab = async (name) => { await page.locator(".tabs button", { hasText: name }).click(); await page.waitForTimeout(250); };
+  const tab = async (name) => { if (!(await page.locator(".tabs button").first().isVisible().catch(() => false))) { await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200); }   // GS1: on the game screen the screens are in the menu
+    await page.locator(".tabs button", { hasText: name }).click(); await page.waitForTimeout(250); };
+  // GS1: the coach's choices are in the Coach tray (opened for the choice, closed after it)
+  const inTray = async (fn) => { await page.locator(".gs-coach").click(); await page.waitForTimeout(150); await fn(); await page.waitForTimeout(200); await page.locator("#gs-tray .gs-x").click(); await page.waitForTimeout(150); };
   const live = async () => { await page.evaluate(() => { S.view = "live"; save(); render(); }); await page.waitForTimeout(150); };
 
   // ------------------------------------------------------------------------------------ the field, counted here
@@ -115,7 +118,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (b.call.source === "manual") ownMix[`${GI}:${b.n + 1}`] = lastOwnMix;
     calls.push(Object.assign({ inning: b.inning, pid: b.pid, n: b.n + 1 }, b.call, { pa: !!(b.call.controls && b.call.controls.pitch_around), off: (b.call.controls && b.call.controls.off_today) || [] }));
     if (o.loc !== undefined) await page.locator(".locpick .lc").nth(o.loc).click();
-    await page.locator(`.keys .key[aria-keyshortcuts="${KEY[step].toUpperCase()}"]`).click();   // the on-screen result buttons
+    await page.locator(`.key[aria-keyshortcuts="${KEY[step].toUpperCase()}"]`).click();   // the on-screen result buttons (GS1: Hit by pitch sits in the rail)
     if (step === "o" || step === "1") {
       await page.getByRole("group", { name: "Result" }).getByRole("button", { name: step === "o" ? "Out" : "Single" }).click();
       await page.getByRole("button", { name: "Log pitch" }).click();
@@ -215,7 +218,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // the 2nd: the coach's own pitch twice (one aimed, one "strike, anywhere"), then a spot from him, then his own pitch
     // entered over another of his own (the engine's mix from before both goes with it)
     const own = async (name, aim) => {
-      await page.getByRole("button", { name: "Enter my own pitch" }).click();
+      await page.getByRole("button", { name: "My own pitch" }).click();
       await page.getByRole("group", { name: "Pitch" }).getByRole("button", { name, exact: true }).click();
       if (aim) await page.getByLabel("Where he's aiming it").selectOption(aim);
       lastOwnMix = await page.evaluate(() => (G().call && G().call.mix) || []);   // the call he sets aside
@@ -223,7 +226,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     };
     await inning([["b", "c", "o"], ["c", "c", "b", "s"], ["o"]], {
       0: { 0: () => own("Changeup", "down_away"), 1: () => own("Curveball", "") },
-      1: { 0: async () => { await page.locator(".v14-ctl select").selectOption("up_in"); await page.waitForTimeout(200); } },
+      1: { 0: async () => { await inTray(() => page.locator('#gs-tray [data-spot="up_in"]').click()); } },
       2: { 0: async () => { await own("Fastball", ""); await own("Changeup", "down_away"); } },
     });
     await nextInning();
@@ -235,11 +238,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await live();
     // the 3rd: pitch around the cleanup hitter (first base open), walk him
     await inning([["c", "o"], ["b", "b", "c", "b", "b"], ["f", "s", "s"], ["o"]], {
-      1: { 0: async () => { await page.getByRole("button", { name: "Pitch around him" }).click(); await page.waitForTimeout(200); } },
+      1: { 0: async () => { await inTray(() => page.getByRole("button", { name: "Pitch around him" }).click()); } },
     });
     await nextInning();
     // the 4th: the curveball off today all inning; undo a pitch, and undo a shake-off
-    await page.getByRole("button", { name: "Curveball off today" }).click(); await page.waitForTimeout(200);
+    await inTray(() => page.getByRole("button", { name: "Curveball off today" }).click());
     const undone = [];
     await inning([["c", "b", "o"], ["s", "s", "f", "c"], ["1"], ["b", "o"]], {
       0: { 1: async () => {
@@ -260,7 +263,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await nextInning();   // off today lasts the game (Cole Ramsey is done for it)
     // the 5th: a pitching change after the first out (the innings split: 4.1 and 2.2)
     await inning([["c", "c", "s"], ["b", "1"], ["o"], ["f", "o"]], { 1: { 0: async () => {
-      await page.getByRole("button", { name: /^Bring in Luis Vega/ }).click(); await page.waitForTimeout(300);
+      await page.locator(".gs-coach").click(); await page.waitForTimeout(150);   // GS1: Pitching change, in the Coach tray, brings in the next pitcher
+      check(/Bring in Luis Vega/.test(await page.getByRole("button", { name: /^Pitching change/ }).innerText()), "the Coach tray's Pitching change names Luis Vega");
+      await page.getByRole("button", { name: /^Pitching change/ }).click(); await page.waitForTimeout(300);
       check((await cur()).name === "Luis Vega", "Luis Vega comes in with one out in the 5th");
     } } });
     await nextInning();
@@ -275,6 +280,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // End game: two taps (no dialog)
     await tab("Log").catch(() => {});
     await page.evaluate(() => { S.view = "live"; render(); });
+    await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200);   // GS1: End game is in the menu, under the pitch log
     const endBtn = page.getByRole("button", { name: "End game" });
     await endBtn.click(); await page.waitForTimeout(150); await endBtn.click().catch(() => {}); await page.waitForTimeout(800);
     check(await page.evaluate((gid) => G().dbId !== gid && G().pitchNo === 0, g1), "End game: the game is saved and a new one is up");
@@ -334,6 +340,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await nextInning();
     await inning([["c", "s", "c"], ["o"], ["b", "b", "c", "o"]]);
     await page.evaluate(() => { S.view = "live"; render(); });
+    await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200);   // GS1: End game is in the menu
     const end2 = page.getByRole("button", { name: "End game" });
     await end2.click(); await page.waitForTimeout(150); await end2.click().catch(() => {}); await page.waitForTimeout(800);
     // no tap: with a signal, the finished game goes up by itself once its learning is done

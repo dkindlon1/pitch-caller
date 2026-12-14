@@ -214,6 +214,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     console.log("10. The website and the iPad are the same team");
     const ipad = await fresh();
     await ipad.goto(SITE + "/app/game/"); await ipad.waitForFunction(() => typeof DB !== "undefined" && DB.ready, null, { timeout: 15000 });
+    if (!(await ipad.locator(".tabs button").first().isVisible().catch(() => false))) { await ipad.getByRole("button", { name: /^Menu/ }).click(); await ipad.waitForTimeout(200); }   // GS1: on the game screen the screens are in the menu
     await ipad.locator(".tabs button", { hasText: "Setup" }).click(); await ipad.waitForTimeout(300);
     await ipad.locator("#sync-email").fill("coach@test.local"); await ipad.locator("#sync-pass").fill(PASS);
     await ipad.getByRole("button", { name: "Sign in" }).click(); await ipad.waitForTimeout(1200);

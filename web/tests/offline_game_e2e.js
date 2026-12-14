@@ -56,7 +56,8 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
   const errs = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   const ready = () => page.waitForFunction(() => typeof DB !== "undefined" && DB.ready, null, { timeout: 15000 });
-  const tab = async (name) => { await page.locator(".tabs button", { hasText: name }).click(); await page.waitForTimeout(250); };
+  const tab = async (name) => { if (!(await page.locator(".tabs button").first().isVisible().catch(() => false))) { await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200); }   // GS1: on the game screen the screens are in the menu
+    await page.locator(".tabs button", { hasText: name }).click(); await page.waitForTimeout(250); };
   try {
     console.log("1. The game app installs from the site");
     const p2 = await ctx.newPage(); await p2.goto(SITE + "/app/game"); await p2.waitForURL(/\/app\/game\/$/, { timeout: 10000 }).catch(() => {});

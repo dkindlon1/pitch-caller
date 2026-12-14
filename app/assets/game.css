@@ -771,3 +771,256 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .v14-manual .v14-spot select { min-width: 260px; max-width: 360px; }
 .v14-manual .go .btn.primary[disabled] { opacity: 0.5; }
 .v14-note { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+
+/* ---------------------------------------------------------------- GS1: the game screen (Drew, Dec 13-14)
+   docs/design/game_screen_2026-12-14: layout A (landscape, 1180 x 820), layout C (portrait, 820 x 1180) and the Coach
+   tray, at the mockups' sizes and spacing. One screen tall, nothing scrolls but the tray, the menu and a long panel.
+   Small text, dense; the call, Send to watch, the zone and the five results take the space. Every control 44 px or more. */
+.gs-on .wrap { max-width: none; padding: 0; }
+.gs-on body { overflow: hidden; }
+.gs { --gs-pad: 16px; --gs-gap: 12px; --gs-line: rgb(var(--text-rgb) / 0.12); --gs-line-2: rgb(var(--text-rgb) / 0.16);
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: var(--gs-gap); font-size: 14px; line-height: 1.35;
+  padding: max(var(--gs-pad), env(safe-area-inset-top, 0px)) max(var(--gs-pad), env(safe-area-inset-right, 0px)) max(var(--gs-pad), env(safe-area-inset-bottom, 0px)) max(var(--gs-pad), env(safe-area-inset-left, 0px)); }
+.gs > .pstat { flex: none; }
+.gs .dim { color: var(--text-3); font-weight: 400; }
+.gs-lab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gs-lab h2, .gs-tsec h3 { margin: 0; font: 500 12px/1.2 var(--font); font-stretch: 100%; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.gs-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text-4); }
+.gs-ico { display: inline-flex; flex: none; }
+.gs-ico svg { display: block; }
+
+/* the game strip */
+.gs-strip { flex: none; display: flex; align-items: center; gap: 22px; height: 52px; padding: 0 6px 0 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--gs-line); white-space: nowrap; min-width: 0; }
+.port .gs-strip { gap: 14px; }
+.gs-inn { font: 700 20px/1 var(--head); font-stretch: 75%; }
+.gs-bases { position: relative; flex: none; width: 34px; height: 34px; }
+.gs-bases i { position: absolute; width: 10px; height: 10px; transform: rotate(45deg); border: 2px solid var(--text-4); }
+.gs-bases i.on { background: var(--land); border-color: var(--land); }
+.gs-bases .b2 { left: 12px; top: 2px; } .gs-bases .b3 { left: 2px; top: 12px; } .gs-bases .b1 { left: 22px; top: 12px; }
+.gs-count { font: 800 28px/1 var(--head); font-stretch: 75%; font-feature-settings: "tnum" 1; }
+.gs-outs, .gs-pc { color: var(--text-2); }
+.gs-who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gs-who b { font-size: 15px; font-weight: 600; }
+.gs-score { font-weight: 600; }
+.gs-pc { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.gs-pc .rule.warn { color: var(--alert); font-weight: 600; }
+.gs-strip .spill { flex: none; }
+.gs-menu-btn { position: relative; flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--gs-line); display: grid; place-items: center; }
+.gs-menu-btn .badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--alert); color: var(--on-alert); font: 700 11px/18px var(--font); }
+
+/* the body: A is a main column and the rail; C is the call over two columns */
+.gs-body { flex: 1; min-height: 0; display: flex; gap: var(--gs-gap); }
+.port .gs-body { flex-direction: column; }
+.gs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gs-gap); }
+.gs-cols { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gs-gap); }
+.gs-col, .gs-hist-wrap { position: relative; min-height: 0; display: flex; flex-direction: column; gap: var(--gs-gap); }
+.land .gs-hist-wrap > .gs-hist { flex: 1; }
+.port .gs-hist-wrap > .gs-hist { flex: 1; }
+.gs-rail { width: 232px; flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.gs-panel { min-height: 0; border-radius: 18px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--gs-line); display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.gs-rail .gs-panel, .port .gs-signs, .port .gs-due { border-radius: 16px; padding: 12px 14px; gap: 6px; flex: none; }
+
+/* the call card */
+.gs-call { flex: none; position: relative; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;
+  background: linear-gradient(170deg, rgb(var(--text-rgb) / 0.10) 0%, rgb(var(--text-rgb) / 0.03) 45%, rgb(var(--weigh-rgb) / 0.10) 100%), var(--panel);
+  border: 1px solid var(--gs-line-2); container-type: inline-size; }
+:root[data-theme="day"] .gs-call { background: var(--panel-2); border: 2px solid var(--land); }
+.gs-call-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -4px; }
+.gs-dot + .gs-tag, .gs-tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+.gs-call-head .gs-dot { width: 10px; height: 10px; }
+.gs-head-acts { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.gs-why { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid rgb(var(--text-rgb) / 0.18); background: rgb(var(--text-rgb) / 0.06); font-size: 13px; transition: border-color var(--t-fast); }
+.gs-why:hover, .gs-why[aria-expanded="true"] { border-color: var(--text); }
+.gs-call .coachmark { vertical-align: 0; margin: 0; }
+.gs-call-main { display: flex; align-items: flex-end; gap: 18px; min-width: 0; }
+.gs-call .pitch { margin: 0; padding: 0; min-width: 0; flex: 0 1 auto; color: var(--text); font: 800 min(88px, 11.5cqw)/0.85 var(--head); font-stretch: 70%; letter-spacing: 0; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.port .gs-call .pitch { font-size: min(110px, 14cqw); }
+.gs-call-side { flex: 1 0 140px; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px; }
+.gs-call .spot { margin: 0; font: 600 22px/1.1 var(--head); font-stretch: 85%; text-transform: none; color: var(--text); }
+.gs-sign { color: var(--text-3); }
+.gs-call .v14-note { margin: 2px 0 0; font-size: 13px; color: var(--weigh-text); }
+.gs-send { display: flex; align-items: center; gap: 10px; }
+.gs-call .btn.accept { flex: 1; min-height: 64px; border-radius: 16px; font: 700 20px/1 var(--head); font-stretch: 90%; background: var(--land); box-shadow: none; }
+.port .gs-call .btn.accept { min-height: 72px; }
+.gs-call .btn.accept.sent { background: none; }
+.gs-call .wpill { flex: none; font-size: 14px; padding: 10px 14px; align-self: center; }
+.gs-call .v14-err { padding: 4px 0 6px; } .gs-call .v14-err b { font-size: 20px; color: var(--alert); } .gs-call .v14-err p { margin-top: 4px; color: var(--text-2); }
+.gs-wait { color: var(--text-2); }
+.gs-call.done h2 { margin: 0; font: 800 44px/1 var(--head); font-stretch: 75%; }
+.gs-field { align-self: stretch; min-height: 64px; border-radius: 16px; font-size: 18px; }
+@media (prefers-reduced-motion: no-preference) { .gs-call.landed .pitch { animation: gs-land var(--t-call) var(--e-out); } }
+@keyframes gs-land { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* this at-bat, earlier today, this inning */
+.gs-hist { gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.gs-hist .ab ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gs-hist .ab li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--panel-2); }
+.gs-hist .ab .n { width: 14px; color: var(--text-4); font-feature-settings: "tnum" 1; }
+.gs-hist .ab .w { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-hist .ab .r { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.gs-hist .r.st { color: var(--weigh-text); } .gs-hist .r.bl { color: var(--text-2); } .gs-hist .r.ip { color: var(--text); }
+.gs-hist .ab .empty { margin-top: 8px; color: var(--text-3); }
+.gs-hist .gs-lab { margin-top: 6px; }
+.gs-hist .ab .gs-lab { margin-top: 0; }
+.gs-line { color: var(--text-2); line-height: 1.4; }
+.gs-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
+.gs-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gs-row span:first-child { flex: none; }
+
+/* signs, due up */
+.gs-sign-row { display: flex; align-items: center; gap: 8px; }
+.gs-sign-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-sign-row b { font-weight: 700; font-feature-settings: "tnum" 1; }
+.gs-sign-row.off .nm, .gs-sign-row.off b { color: var(--text-4); }
+.gs-sign-row small { font-size: 12px; color: var(--text-4); }
+.gs-due p { margin: 0; }
+
+/* where it went: the 3 x 3 inside the chase band (the 5 x 5 grid's edge ring) */
+.gs .gs-zone { margin: 0; gap: 10px; }
+.gs-zone .gs-lab h2 { flex: none; }
+.gs-zstate { font-size: 12px; color: var(--text-4); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gs-zmode { flex: none; } .gs-zmode button { min-height: 44px; font-size: 13px; padding: 0 12px; }
+.gs-zstage { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.gs .gs-zbox { --ring: 46px; --z: min(268px, 100cqh, 100cqw - 64px); width: var(--z); height: var(--z); flex: none; box-sizing: border-box;
+  display: grid; grid-template-columns: var(--ring) repeat(3, minmax(0, 1fr)) var(--ring); grid-template-rows: var(--ring) repeat(3, minmax(0, 1fr)) var(--ring); gap: 0;
+  border-radius: 14px; border: 1px dashed rgb(var(--alert-rgb) / 0.55); background: rgb(var(--alert-rgb) / 0.05); }
+.gs .gs-zbox .lc { border: 0; border-radius: 0; background: transparent; min-width: 0; min-height: 0; }
+.gs .gs-zbox .lc:is(.z-edge, .z-heart) { margin: 1.5px; border-radius: 6px; background: var(--panel-3); }
+.gs .gs-zbox .lc:hover { background: rgb(var(--alert-rgb) / 0.1); }
+.gs .gs-zbox .lc:is(.z-edge, .z-heart):hover { background: rgb(var(--text-rgb) / 0.16); }
+.gs .gs-zbox .lc.on { background: var(--on); border-radius: 6px; }
+.gs .gs-zbox .lc.z-off.on { border-radius: 10px; }
+.gs-ways { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.gs-ways .cap { font-size: 11px; color: var(--text-4); white-space: nowrap; }
+.gs .lwild { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--gs-line-2); background: var(--panel-2); display: grid; place-items: center; color: var(--text-2); }
+.gs .lwild:hover { border-color: var(--text); }
+.gs-hint { text-align: center; font-size: 12px; color: var(--text-4); }
+.port .gs-zone { flex: none; }
+.port .gs-zstage { flex: none; container-type: inline-size; flex-direction: column; }
+.port .gs-zbox { --ring: 58px; --z: min(348px, 100cqw); }
+.port .gs-ways { flex-direction: row; }
+
+/* the rail (A) and its 2 x 2 in C */
+.gs-act { flex: 1; min-height: 54px; border-radius: 14px; border: 1px solid var(--gs-line-2); background: var(--panel-2); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; transition: border-color var(--t-fast), transform var(--t-press) var(--e-press); }
+.gs-act:hover:not([disabled]) { border-color: var(--text); }
+.gs-act:active:not([disabled]) { transform: scale(0.97); }
+.gs-act[disabled] { color: var(--text-4); cursor: default; }
+.gs-act[aria-expanded="true"] { border-color: var(--weigh-hi); background: rgb(var(--weigh-rgb) / 0.22); }
+.gs-acts { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gs-acts .gs-act { min-height: 52px; justify-content: center; text-align: center; }
+.gs-coach { flex: none; height: 72px; border-radius: 16px; border: 1px solid rgb(var(--weigh-hi-rgb, 111 141 255) / 0.5); background: rgb(var(--weigh-rgb) / 0.16); text-align: left; padding: 0 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px; transition: border-color var(--t-fast); }
+.gs-coach b { font-size: 15px; font-weight: 600; } .gs-coach small { font-size: 12px; color: var(--weigh-text); }
+.gs-coach:hover, .gs-coach[aria-expanded="true"] { border-color: var(--weigh-hi); }
+.port .gs-coach { height: 56px; align-items: center; font-size: 15px; font-weight: 600; }
+
+/* the five results */
+.gs-results { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; height: 112px; }
+.port .gs-results { height: 120px; }
+.gs .gs-results .key { height: auto; padding: 0 8px; justify-content: center; text-align: center; border-radius: 18px; font: 700 24px/1.05 var(--head); font-stretch: 85%; border: 1px solid rgb(var(--text-rgb) / 0.18); background: var(--panel-2); }
+.gs .gs-results .r-cstrike, .gs .gs-results .r-whiff { background: var(--weigh); color: var(--on-weigh); border-color: transparent; }
+.gs .gs-results .r-foul { border-color: rgb(var(--weigh-rgb) / 0.6); background: rgb(var(--weigh-rgb) / 0.14); }
+.gs .gs-results .r-play { border: 2px solid var(--text); background: transparent; }
+.gs .gs-results .key:hover:not([disabled]) { filter: brightness(1.08); }
+.gs .gs-results .key[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--weigh-hi); }
+.gs .gs-results .key[disabled] { opacity: 0.4; cursor: default; transform: none; }
+
+/* laid over a panel: his own pitch, a result's detail (over the history); why this call (over both panels) */
+.gs-over { position: absolute; inset: 0; z-index: 3; border-radius: 18px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--gs-line-2); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; }
+.gs-over .pick, .gs-over .detail { margin: 0; padding: 0; background: none; border: 0; }
+.gs-over .seg button { min-height: 44px; }
+.gs-detail-t { color: var(--text-2); } .gs-detail-t b { color: var(--text); font-size: 15px; }
+.gs-why-view { z-index: 4; }
+.gs-why-view .v14-info { margin: 0; }
+.gs-x { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--gs-line-2); display: grid; place-items: center; }
+.gs-x:hover { border-color: var(--text); }
+
+/* the Coach tray and the menu: from the right, over the screen dimmed */
+.gs-scrim { position: fixed; inset: 0; z-index: 30; background: rgb(5 5 8 / 0.62); }
+:root[data-theme="day"] .gs-scrim { background: rgb(var(--text-rgb) / 0.35); }
+.gs-tray { position: fixed; top: 0; right: 0; bottom: 0; z-index: 31; width: min(440px, 100vw); overflow-y: auto; overscroll-behavior: contain;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) 24px;
+  display: flex; flex-direction: column; gap: 22px; background: var(--panel); border-left: 1px solid var(--gs-line-2); font-size: 15px; }
+.gs-tray-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.gs-tray-head h2 { margin: 0; font: 700 28px/1 var(--head); font-stretch: 80%; letter-spacing: 0; }
+.gs-tsec { display: flex; flex-direction: column; gap: 10px; }
+.gs-tsec h3 { font-size: 13px; }
+.gs-tgrid { display: grid; gap: 8px; } .gs-tgrid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .gs-tgrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gs-tb { min-height: 44px; padding: 0 6px; border-radius: 14px; border: 1px solid var(--gs-line-2); background: var(--panel-2); font-size: 15px; transition: border-color var(--t-fast), transform var(--t-press) var(--e-press); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-tgrid.four .gs-tb:nth-child(n + 5) { font-size: 14px; }
+.gs-tb:hover { border-color: var(--text); } .gs-tb:active { transform: scale(0.97); }
+.gs-tb.chase { border: 1px dashed rgb(var(--alert-rgb) / 0.7); background: transparent; color: var(--alert); font-size: 14px; }
+.gs-tb[aria-pressed="true"], .gs .gs-tray .chip-t.on { border: 2px solid var(--weigh-hi); background: rgb(var(--weigh-rgb) / 0.22); color: var(--text); font-weight: 600; }
+.gs-around { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--gs-line); font-size: 17px; font-weight: 600; text-align: left; }
+.gs-around .box { width: 24px; height: 24px; border-radius: 5px; background: var(--text); display: grid; place-items: center; }
+.gs-around.on .box { background: var(--weigh); }
+.gs-around.on .box::after { content: ""; width: 12px; height: 6px; margin-top: -3px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.gs-around:hover { border-color: var(--text); }
+.gs-tray .v14-taps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.gs-tray .chip-t { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--gs-line-2); background: var(--panel-2); font-size: 15px; }
+.gs-tray-foot { margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gs-tb.big { min-height: 56px; border-radius: 16px; border-color: rgb(var(--text-rgb) / 0.2); background: transparent; font-size: 16px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.gs-tb.big small { font-size: 12px; font-weight: 400; color: var(--text-3); }
+.gs-menu { width: min(760px, 100vw); gap: 16px; }
+.gs-menu .tabs { align-self: flex-start; }
+.gs-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px; }
+.gs-menu-row .stamp { flex: 1 1 100%; }
+.gs-menu .btn { min-height: 44px; }
+.gs-menu .fix, .gs-menu .peak-panel { margin: 0; }
+.gs-menu .gs-sit { display: block; padding: 10px 14px; border-radius: 16px; background: var(--panel-2); }
+.gs-menu .panel { padding: 0; background: none; border: 0; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gs-tray.enter { animation: gs-in var(--t-med) var(--e-out); }
+  .gs-scrim.enter { animation: gs-fade var(--t-med) var(--e-out); }
+}
+@keyframes gs-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gs-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* shorter landscape screens (Safari's 1180 x 740 with its bars): the same layout, the call a little smaller */
+@media (orientation: landscape) and (max-height: 780px) {
+  .gs { --gs-gap: 10px; }
+  .land .gs-call { padding: 14px 20px; gap: 8px; }
+  .land .gs-call .pitch { font-size: min(72px, 10cqw); }
+  .land .gs-call .btn.accept { min-height: 56px; }
+  .land .gs-results { height: 96px; }
+  .gs-rail .gs-act { min-height: 48px; }
+}
+/* a phone, or a narrow window: one column that scrolls, the results kept at the bottom of the screen */
+@media (max-width: 760px) {
+  .gs-on body { overflow: auto; }
+  .gs { height: auto; min-height: 100dvh; --gs-pad: 10px; }
+  .gs-strip { flex-wrap: wrap; height: auto; padding: 6px 6px 6px 12px; gap: 6px 14px; white-space: normal; }
+  .gs-who { flex-basis: 100%; order: 9; }
+  .gs-body, .port .gs-body { flex-direction: column; }
+  .gs-cols { grid-template-columns: minmax(0, 1fr); }
+  .gs-rail { width: auto; }
+  .gs-hist { min-height: 220px; }
+  .gs-call .pitch, .port .gs-call .pitch { font-size: min(72px, 18cqw); }
+  .gs-call-main { flex-wrap: wrap; }
+  .gs-results { position: sticky; bottom: 0; height: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; background: var(--bg); }
+  .gs .gs-results .key { min-height: 64px; font-size: 18px; }
+  .gs-tgrid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* GS1: what the older screen's rules would add here */
+.gs .call-panel[aria-label], .gs .call-panel.landed::before { box-shadow: none; animation: none; }
+.gs-hist .ab { margin: 0; padding: 0; border: 0; }
+.gs-hist .ab li { display: flex; padding: 0 10px; font-size: 14px; }
+.gs-hist .ab li .r { text-align: right; }
+.gs-tray .v14-ctl { margin: 0; padding: 0; border: 0; gap: 10px; }
+.gs-tray > *, .gs-menu > * { flex-shrink: 0; }
+.gs-tray .chip-t { color: var(--text); font-weight: 400; }
+.gs-tray .chip-t.on { font-weight: 600; box-shadow: none; border-width: 2px; }
+.gs-why-view .v14-info { margin: 0; font-size: 14px; }
+.gs-menu .btn.text { min-width: 44px; }
+.gs-over .seg { gap: 6px; }
+.gs-over .detail .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gs-over .detail .seg button { justify-content: center; padding: 0 8px; font-size: 14px; }
+.gs-over .detail { gap: 6px; }
+.gs-over .detail .t { margin-top: 2px; }
+.gs-over .detail .go { position: sticky; bottom: -14px; margin: 4px -16px -14px; padding: 8px 16px 14px; background: var(--panel); }
+.gs-over .detail .go .btn.primary { min-height: 52px; }
+.gs-over .v14-manual .seg button { padding: 0 14px; }
+.gs-menu .gs-sit .cell { border: 0; padding: 0; }
+.gs-menu .btn.pill { min-width: 52px; }
+.gs-hist-wrap > .gs-over { z-index: 5; }   /* his own pitch or a result's detail, opened while Why is open, comes on top */
+.gs-call .v14-err { padding: 10px 14px; }
+@media (max-width: 760px) { .gs-menu-btn { margin-left: auto; } .gs-strip .gs-pc { flex: 1 1 auto; } }

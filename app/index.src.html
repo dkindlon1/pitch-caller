@@ -906,8 +906,10 @@ function watchAccept() {
 function watchAcceptButton() {
   if (!watchOn() || pickMode) return null;   // the coach is making his own call: there's nothing to accept yet
   const done = watchIsAccepted();
-  return h("button", { class: `btn accept${done ? " sent" : " primary"}`, disabled: done ? true : null, on: { click: watchAccept }, title: done ? "Sent. A new call needs Accept again." : "Accept the call and send it to the watch: the sign, the pitch type and the spot (Enter)" },
-    done ? "Accepted" : "Accept");
+  // GS1: the game screen says what the tap does, Send to watch (the same accept-before-watch step)
+  const [go, sent] = gsOn() ? ["Send to watch", "Sent to watch"] : ["Accept", "Accepted"];
+  return h("button", { class: `btn accept${done ? " sent" : " primary"}`, disabled: done ? true : null, on: { click: watchAccept }, title: done ? `Sent. A new call needs ${go} again.` : "Accept the call and send it to the watch: the sign, the pitch type and the spot (Enter)" },
+    done ? sent : go);
 }
 function watchPill() {
   const l = WATCH && WATCH.line();
@@ -919,7 +921,7 @@ function watchRefresh() {
   const p = document.getElementById("watch-pill"), np = watchPill();
   if (p && np) p.replaceWith(np);
   else if (p) p.remove();
-  else if (np && S.view === "live") { const acts = document.querySelector(".call-acts"); if (acts) render(); }
+  else if (np && S.view === "live") { const acts = document.querySelector(".call-acts, .gs-call"); if (acts) render(); }
   const card = document.getElementById("watch-card");
   if (card) card.replaceWith(watchCard());
 }
@@ -987,7 +989,12 @@ function render() {
   // the database didn't open (another tab holds an older version, or it failed): said on every screen, not just once
   const dbNote = typeof DB !== "undefined" && DB.failed ? h("p", { class: "pstat change", role: "alert", style: { margin: "8px 16px" } },
     DB.failed.code === "blocked" || /another tab/.test(DB.failed.message || "") ? DB.failed.message : "The database didn't open, so this game is kept on this page only. Reload to try again.") : null;
-  app.replaceChildren(...[topBar(), S.view === "live" ? peakPanel() : null, dbNote, S.view === "setup" ? setupView() : S.view === "data" ? dataView() : S.view === "roster" ? rosterView() : S.view === "bullpen" ? bullpenView() : liveView()].filter(Boolean));
+  // GS1 (Drew, Dec 14): the high school and travel game screen is its own full-screen layout (A in landscape, C in
+  // portrait), with the screens and settings in its menu; the setup checklist, the other screens and V1.3 keep the bar
+  const gs = gsOn();
+  document.documentElement.classList.toggle("gs-on", gs);
+  if (!gs) { coachOpen = false; menuOpen = false; }
+  app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, dbNote, S.view === "setup" ? setupView() : S.view === "data" ? dataView() : S.view === "roster" ? rosterView() : S.view === "bullpen" ? bullpenView() : liveView()].filter(Boolean));
   applyTheme();
   watchSync();
   if (S.view === "live") peakSoon();
@@ -996,7 +1003,7 @@ function render() {
 const MARK = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="var(--chalk)" stroke="var(--stroke-2)" stroke-width=".6"/><path d="M6.2 4.6c2.3 2 3.4 4.4 3.4 7.4s-1.1 5.4-3.4 7.4M17.8 4.6c-2.3 2-3.4 4.4-3.4 7.4s1.1 5.4 3.4 7.4" fill="none" stroke="var(--glow)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
 function topBar() {
-  const go = (v) => { S.view = v; if (v === "live") { S.sample = false; if (!G().call && !G().inningOver) makeCall(); } save(); render(); };
+  const go = (v) => { S.view = v; menuOpen = false; coachOpen = false; if (v === "live") { S.sample = false; if (!G().call && !G().inningOver) makeCall(); } save(); render(); };
   const day = S.theme === "day";
   return h("header", { class: "bar glass" },
     h("div", { class: "brand" }, h("span", { html: MARK }), h("span", { class: "wordmark", translate: "no" }, "PitchIQ")),
@@ -1034,9 +1041,9 @@ function syncPill() {
 function syncRefresh() {
   if (typeof SYNC !== "undefined") { if (syncWasBusy && !SYNC.busy && !SYNC.error) syncDoneAt = Date.now(); syncWasBusy = !!SYNC.busy; }
   if (syncState() === syncShown) return;
-  const end = document.querySelector(".bar .end"); if (!end) return;
+  const end = document.querySelector(".bar .end"), menu = document.querySelector(".gs-strip .gs-menu-btn"); if (!end && !menu) return;
   const old = document.getElementById("sync-pill"), np = syncPill();
-  if (old && np) old.replaceWith(np); else if (old) old.remove(); else if (np) end.prepend(np);
+  if (old && np) old.replaceWith(np); else if (old) old.remove(); else if (np) { if (end) end.prepend(np); else menu.before(np); }   // GS1: beside the menu button
 }
 if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("online", syncRefresh); window.addEventListener("offline", syncRefresh);
@@ -1112,6 +1119,7 @@ function liveView() {
   // V1.4 (H4 review 12): at high school the engine counts as down only while this game holds its error (undo can restore
   // a game without one while engineDown still matches)
   if (!g.call && !g.inningOver && (engineDown !== engineKey() || (v14On() && !g.v14err))) makeCall();
+  if (v14On()) return gameScreen();   // GS1: layouts A (landscape) and C (portrait)
   const ars = arsenal();
   const pcReal = g.pc[pKey()] || 0, pcAdj = pcReal + fatigueShift(pitcherDef());
   const st = E.pitcherStatus(ars, S.setup.level, pcAdj, g.recent[pKey()] || []);
@@ -1462,8 +1470,17 @@ function pickBox() {
 const KEYS = [["ball", "Ball", "B"], ["cstrike", "Called strike", "C"], ["whiff", "Swing and miss", "S"], ["foul", "Foul", "F"], ["play", "In play", "X"], ["hbp", "Hit by pitch", "H"]];
 
 function entryPanel() {
-  const tier = S.setup.inputs, P = pending;
+  const P = pending;
   const keys = h("div", { class: "keys" }, KEYS.map(([r, l, k]) => h("button", { class: "key", "aria-pressed": String(!!(P && P.result === r)), "aria-keyshortcuts": k, on: { click: () => tapResult(r) } }, l, h("kbd", {}, k))));
+  const detail = pendingDetail();
+  return h("section", { class: "panel glass", "aria-label": "Log the pitch" },
+    h("div", { class: "panel-head" }, h("h2", {}, "What happened"), h("span", { class: "meta" }, `Pitch ${G().pitchNo + 1}`)),
+    S.setup.logGlove ? glovePicker() : null, S.setup.logLoc || v14On() ? locPicker() : null, keys, detail, atBatList());   // V1.4: the where-it-went tap is always there
+}
+// the optional detail of a result that waits for it (in play, a swing or a foul at logging level 3, the radar box), then
+// Log pitch; the same on the V1.3 screen and the GS1 game screen
+function pendingDetail() {
+  const tier = S.setup.inputs, P = pending;
   let detail = null;
   if (P) {
     const choose = (k, v) => { P[k] = P[k] === v ? undefined : v; render(); };
@@ -1490,9 +1507,7 @@ function entryPanel() {
       h("button", { class: "btn primary", disabled: !(P.result !== "play" || P.out), on: { click: () => record(P) } }, "Log pitch"),
       h("button", { class: "btn", on: { click: () => { pending = null; render(); } } }, "Cancel")));
   }
-  return h("section", { class: "panel glass", "aria-label": "Log the pitch" },
-    h("div", { class: "panel-head" }, h("h2", {}, "What happened"), h("span", { class: "meta" }, `Pitch ${G().pitchNo + 1}`)),
-    S.setup.logGlove ? glovePicker() : null, S.setup.logLoc || v14On() ? locPicker() : null, keys, detail, atBatList());   // V1.4: the where-it-went tap is always there
+  return detail;
 }
 
 // where the catcher caught it: the middle of the zone, its edges, just off, or way off (the engine's four landing zones)
@@ -1627,6 +1642,273 @@ function logPanel() {
     g.log.length > 14 ? h("div", { class: "row-acts" }, h("button", { class: "btn text", on: { click: () => { logAll = !logAll; render(); } } }, logAll ? "Show the last 14" : `Show all ${g.log.length} pitches`)) : null);
 }
 
+
+// ------------------------------------------------------------------ GS1: the game screen (Drew, Dec 13-14)
+// docs/design/game_screen_2026-12-14: layout A in landscape, layout C in portrait, the Coach tray. Layout only: every
+// tap below calls the same functions the H4 / R1a / H5 screen called (record, shakeOff, undoLast, watchAccept, the
+// coach's choices), so undo, seed reuse, accept-before-watch, how long each choice lasts, the engine-error manual entry
+// and the HS / travel guards are unchanged. Ordered by how often each is used: every pitch (the call, Send to watch,
+// the five results, the strip, where it went), a few times an inning (the rail), a few times a game (the Coach tray),
+// rare (the menu). No speed, strike or confidence readings.
+let coachOpen = false, menuOpen = false, gsEnter = "", gsZoneMode = "loc";
+const gsOn = () => S.view === "live" && v14On() && !v14Blockers().length;
+const gsPortrait = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
+const GS_RESULTS = [["ball", "Ball", "B"], ["cstrike", "Called strike", "C"], ["whiff", "Swinging strike", "S"], ["foul", "Foul", "F"], ["play", "In play", "X"]];
+const GS_SPOTS = [["up", "Up"], ["down", "Down"], ["in", "In"], ["away", "Away"], ["up_in", "Up-in"], ["up_away", "Up-away"], ["down_in", "Down-in"], ["down_away", "Down-away"]];
+const GS_CHASE = [["chase_up", "Chase up"], ["chase_down", "Chase down"], ["chase_away", "Chase away"]];
+const GS_AIM_SHORT = { chase_up: "chase up", chase_down: "chase down", chase_away: "chase away" };
+const gsIcon = (d, size = 18) => h("span", { class: "gs-ico", "aria-hidden": "true", html: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` });
+const GS_ICON = { menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', left: '<path d="M19 12H5M11 6l-6 6 6 6"/>', right: '<path d="M5 12h14M13 6l6 6-6 6"/>' };
+// the aim of a logged pitch in a few words: "down", "up and in", "strike" (anywhere), "chase down"; a V1.3 pitch, its spot
+function gsAim(l) {
+  const a = l.v14log && l.v14log.aim;
+  if (!a) return spotLower(l.quad);
+  if (a.intent && a.intent !== "strike") return GS_AIM_SHORT[a.intent] || "chase";
+  const w = V14_SPOTS.find(([v]) => v === a.spot);
+  return a.spot && w ? w[1].toLowerCase() : "strike";
+}
+const gsResText = (l) => l.text.replace(/ \(crossed up: [^)]*\)|, (wild pitch|passed ball)$/g, "");
+const gsHitter = (i) => { const b = S.setup.lineup[i] || {}; return { no: `#${i + 1}`, name: b.name || "", hand: b.hand === "S" ? "S" : b.hand === "L" ? "L" : "R" }; };
+// this game's plate appearances, oldest first: a new one at a new hitter or inning, or after the last one ended
+function gsPAs() {
+  const out = []; let cur = null;
+  for (const l of G().log.slice().reverse()) {
+    if (!cur || cur.done || cur.slot !== l.slot || cur.inning !== l.inning) { cur = { slot: l.slot, inning: l.inning, pitches: [], done: false }; out.push(cur); }
+    cur.pitches.push(l); if (l.end) cur.done = true;
+  }
+  return out;
+}
+const gsLabel = (t, extra) => h("div", { class: "gs-lab" }, h("h2", {}, t), extra || null);
+const gsPitches = (n) => `${n} ${n === 1 ? "pitch" : "pitches"}`;
+
+function gameScreen() {
+  const g = G(), port = gsPortrait();
+  const enter = gsEnter; gsEnter = "";
+  const call = g.inningOver ? gsInningDone() : gsCall();
+  const left = h("div", { class: "gs-hist-wrap" }, gsHistory(), port ? [gsSigns(), gsDue()] : null, gsOver());
+  const why = v14InfoOpen && g.call && g.call.v14 && g.call.v14.info && g.call.v14.source !== "manual" && !g.inningOver ? gsWhy(g.call) : null;
+  const body = port
+    ? h("div", { class: "gs-body" }, call, h("div", { class: "gs-cols" }, left,
+        h("div", { class: "gs-col" }, gsZone(), h("div", { class: "gs-acts" }, gsActs(true)), gsCoachBtn(true)), why))
+    : h("div", { class: "gs-body" },
+        h("div", { class: "gs-main" }, call, h("div", { class: "gs-cols" }, left, gsZone(), why)),
+        h("div", { class: "gs-rail" }, gsSigns(), gsActs(false), gsDue(), gsCoachBtn(false)));
+  return h("main", { class: `gs ${port ? "port" : "land"}` },
+    typeof prepNotice === "function" ? prepNotice() : null,
+    gsStrip(port), body, gsResults(),
+    coachOpen ? gsTray(enter === "coach") : null, menuOpen ? gsMenu(enter === "menu") : null);
+}
+
+function gsStrip(port) {
+  const g = G(), b = gsHitter(slotIdx()), pc = g.pc[pKey()] || 0;
+  const runners = g.bases.some(Boolean) ? "Runner" + (g.bases.filter(Boolean).length > 1 ? "s" : "") + " on " + ["first", "second", "third"].filter((_, i) => g.bases[i]).join(" and ") : "Bases empty";
+  const cl = typeof countLine === "function" ? countLine() : null;
+  const notes = PEAK.notes.length;
+  return h("section", { class: "gs-strip", "aria-label": "Game state" },
+    h("span", { class: "gs-inn" }, `${S.setup.home === false ? "Bottom" : "Top"} ${ord(g.inning)}`),
+    h("span", { class: "gs-bases", role: "img", "aria-label": runners }, [1, 0, 2].map((i) => h("i", { class: `b${i + 1}${g.bases[i] ? " on" : ""}` }))),
+    h("span", { class: "gs-count", "aria-label": `Count ${g.balls} and ${g.strikes}` }, `${g.balls}–${g.strikes}`),
+    h("span", { class: "gs-outs" }, `${g.outs} out${g.outs === 1 ? "" : "s"}`),
+    h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
+    h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
+    h("span", { class: "gs-pc" }, port ? `${pc} p` : `${pitcherDef().name} · ${gsPitches(pc)}`,
+      cl ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, ` · ${cl.text}`) : null),
+    syncPill(),
+    h("button", { class: "gs-menu-btn", "aria-label": notes ? `Menu, ${notes} ${notes === 1 ? "note" : "notes"}` : "Menu", "aria-expanded": String(menuOpen), title: "Screens, the pitch log, corrections, settings, end game",
+      on: { click: () => { menuOpen = true; coachOpen = false; gsEnter = "menu"; render(); } } }, gsIcon(GS_ICON.menu), notes ? h("span", { class: "badge", "aria-hidden": "true" }, String(notes)) : null));
+}
+
+function gsCall() {
+  const g = G(), c = g.call;
+  const card = (...kids) => h("section", { class: "gs-call call-panel v14", "aria-label": "The call" }, ...kids);
+  const head = (dot, ...right) => h("div", { class: "gs-call-head" }, h("span", { class: "gs-dot", style: dot ? { background: dot } : null, "aria-hidden": "true" }), h("span", { class: "gs-tag" }, "The call"), h("span", { class: "gs-head-acts" }, ...right));
+  if (!c && g.v14err && engineDown === engineKey())   // an engine error, or a chase spot the rules don't allow: say so, enter it by hand (the box opens beside)
+    return card(head(null), h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message)));
+  if (!c) return card(head(null), h("p", { class: "gs-wait" }, "Working out the call…"));
+  const kind = kindOf(c.pitch), mine = c.v14 && c.v14.source === "manual";
+  const ck = `${g.pitchNo}|${g.balls}${g.strikes}|${c.pitch}|${c.quad}|${!!c.coach}`, fresh = ck !== lastZoneKey; lastZoneKey = ck;
+  const words = c.v14 ? c.v14.words : SPOT[c.quad];
+  const ctl = c.v14 && c.v14.controls;
+  const send = watchAcceptButton();
+  return h("section", { class: `gs-call call-panel v14${fresh ? " landed" : ""}`, "aria-label": "The call" },
+    head(PCOLOR(kind),
+      mine ? h("span", { class: "coachmark" }, "Your pitch") : null,
+      mine ? h("button", { class: "gs-why", on: { click: () => { g.call = null; recall(); } } }, "Go back to the engine's call") : null,
+      !mine && c.v14 && c.v14.info ? h("button", { class: "gs-why info-btn", "aria-expanded": String(v14InfoOpen), "aria-controls": "v14-info", on: { click: () => { v14InfoOpen = !v14InfoOpen; render(); } } },
+        v14InfoOpen ? "Hide why" : "Why this call") : null),
+    h("div", { class: "gs-call-main" },
+      h("p", { class: "pitch", "aria-live": "polite" }, c.pitch),
+      h("div", { class: "gs-call-side" },
+        h("p", { class: "spot" }, words),
+        h("p", { class: "gs-sign", "aria-label": `Sign ${signFor(kind, c.pitch)}` }, `Sign ${signFor(kind, c.pitch)}`),
+        ctl && ctl.spot ? h("p", { class: "v14-note" }, `Your spot: ${(V14_SPOTS.find(([v]) => v === ctl.spot) || [, ""])[1].toLowerCase()}. The engine picked the pitch.`) : null,
+        ctl && ctl.pitch_around ? h("p", { class: "v14-note" }, "Pitching around him: a walk is fine.") : null)),
+    send ? h("div", { class: "gs-send" }, send, watchPill()) : watchPill());
+}
+function gsInningDone() {
+  const g = G();
+  return h("section", { class: "gs-call done", "aria-label": "End of the inning" },
+    h("div", { class: "gs-call-head" }, h("span", { class: "gs-tag" }, "Three outs")),
+    h("h2", {}, `End of the ${ord(g.inning)}.`),
+    h("p", { class: "gs-wait" }, "Add your runs with Correct in the menu while you hit, then take the field."),
+    h("button", { class: "btn primary gs-field", on: { click: startNextInning } }, `Take the field for the ${ord(g.inning + 1)}`));
+}
+// "Why this call": what it opened before (the reason line, the runner-up, the walk option, the close calls, the setup,
+// the notes), laid over the panels instead of pushing them down
+function gsWhy(c) {
+  return h("section", { class: "gs-over gs-why-view", "aria-label": "Why this call" },
+    h("div", { class: "gs-lab" }, h("h2", {}, "Why this call"),
+      h("button", { class: "gs-x", "aria-label": "Close why this call", on: { click: () => { v14InfoOpen = false; render(); } } }, gsIcon(GS_ICON.close))),
+    v14Info(c));
+}
+// what takes over the history panel for a moment: entering his own pitch, then a result's optional detail. The zone
+// stays in view, so it can be tapped before or after the result while the detail is open.
+function gsOver() {
+  const g = G(), manual = pickMode && !g.inningOver ? v14ManualBox() : null;
+  const P = pending, detail = P ? pendingDetail() : null;
+  if (!manual && !detail) return null;
+  const name = P ? (GS_RESULTS.find(([r]) => r === P.result) || [, "Hit by pitch"])[1] : null;
+  return h("section", { class: "gs-over", "aria-label": detail ? `${name}: the rest of it` : "Enter the pitch" },
+    manual, detail ? h("div", { class: "gs-detail" }, h("p", { class: "gs-detail-t" }, h("b", {}, name), pendingLoc ? null : " · tap where it went, if you saw it"), detail) : null);
+}
+
+function gsHistory() {
+  const g = G(), i = slotIdx(), pas = gsPAs(), last = pas[pas.length - 1];
+  const now = last && !last.done && last.slot === i && last.inning === g.inning && !g.inningOver ? last : null;
+  const earlier = pas.filter((p) => p.done && p.slot === i && p !== now);
+  const inning = pas.filter((p) => p.done && p.inning === g.inning);
+  const resCls = (l) => (l.res === "cstrike" || l.res === "whiff" || l.res === "foul" ? "st" : l.res === "ball" ? "bl" : "ip");
+  const endOf = (p) => p.pitches[p.pitches.length - 1];
+  return h("section", { class: "gs-panel gs-hist", "aria-label": "This at-bat, this inning and earlier today" },
+    h("div", { class: "ab" }, gsLabel("This at-bat"),
+      now ? h("ol", {}, now.pitches.map((l, k) => h("li", {}, h("span", { class: "n" }, String(k + 1)), h("span", { class: "gs-dot", style: { background: PCOLOR(l.kind) }, "aria-hidden": "true" }),
+        h("span", { class: "w" }, `${l.thrown || l.pitch} · ${gsAim(l)}`), h("span", { class: `r ${resCls(l)}` }, gsResText(l)))))
+        : h("p", { class: "empty" }, g.inningOver ? "Inning over." : "First pitch is up.")),
+    gsLabel("Earlier today"),
+    earlier.length ? earlier.map((p) => { const e = endOf(p), t = gsResText(e);
+      return h("p", { class: "gs-line" }, `${ord(p.inning)} inning: ${t[0].toLowerCase() + t.slice(1)} on a ${(e.thrown || e.pitch).toLowerCase()}, ${gsPitches(p.pitches.length)}`); })
+      : h("p", { class: "gs-line dim" }, "First time up today."),
+    gsLabel("This inning"),
+    inning.length ? inning.map((p) => { const b = gsHitter(p.slot), t = gsResText(endOf(p));
+      return h("div", { class: "gs-row" }, h("span", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { title: t }, `${t} · ${gsPitches(p.pitches.length)}`)); })
+      : h("p", { class: "gs-line dim" }, "First hitter of the inning."));
+}
+function gsSigns() {
+  const g = G(), off = (g.v14 && g.v14.off[pKey()]) || [];
+  return h("section", { class: "gs-panel gs-signs", "aria-label": `${pitcherDef().name}'s signs` }, gsLabel("Signs"),
+    arsenal().map((p) => h("div", { class: `gs-sign-row${off.includes(p.name) ? " off" : ""}` }, h("span", { class: "gs-dot", style: { background: PCOLOR(p.kind) }, "aria-hidden": "true" }),
+      h("span", { class: "nm" }, p.name, off.includes(p.name) ? h("small", {}, " off today") : null), h("b", {}, signOf(p.kind, p.sign)))));
+}
+function gsDue() {
+  const n = S.setup.lineup.length || 1, i = slotIdx();
+  return h("section", { class: "gs-panel gs-due", "aria-label": "Due up" }, gsLabel("Due up"),
+    [1, 2].map((k) => { const b = gsHitter((i + k) % n); return h("p", {}, b.no, b.name ? ` ${b.name}` : "", h("span", { class: "dim" }, ` bats ${b.hand}`)); }));
+}
+function gsActs(port) {
+  const g = G(), c = g.call, mine = c && c.v14 && c.v14.source === "manual", live = !!c && !g.inningOver;
+  return [
+    h("button", { class: "gs-act", disabled: undo.length ? null : true, title: "Undo (U)", on: { click: undoLast } }, gsIcon(GS_ICON.undo, 17), "Undo"),
+    h("button", { class: "gs-act", disabled: live && !mine ? null : true, title: "Shake-off (K)", "aria-label": "He shook it off", on: { click: shakeOff } }, port ? "Shook it off" : "He shook it off"),
+    h("button", { class: "gs-act", disabled: g.inningOver ? true : null, "aria-expanded": String(pickMode), on: { click: () => { pickMode = !pickMode; v14Pick = { pitch: null, aim: "" }; render(); } } }, "My own pitch"),
+    h("button", { class: "gs-act key", disabled: live ? null : true, "aria-keyshortcuts": "H", on: { click: () => tapResult("hbp") } }, "Hit by pitch")];
+}
+function gsCoachBtn(port) {
+  return h("button", { class: "gs-coach", "aria-expanded": String(coachOpen), "aria-controls": "gs-tray", on: { click: () => { coachOpen = true; menuOpen = false; gsEnter = "coach"; render(); } } },
+    port ? "Coach · spot, pitch around, reads" : [h("b", {}, "Coach"), h("small", {}, "Spot · pitch around · reads")]);
+}
+function gsResults() {
+  const g = G(), P = pending, off = g.inningOver || !g.call;
+  return h("div", { class: "gs-results keys", role: "group", "aria-label": "What happened" },
+    GS_RESULTS.map(([r, l, k]) => h("button", { class: `key r-${r}`, disabled: off ? true : null, "aria-pressed": String(!!(P && P.result === r)), "aria-keyshortcuts": k, on: { click: () => tapResult(r) } }, l)));
+}
+
+// where it went: the 3 x 3 zone inside a band (the edge ring of the 5 x 5 grid: just off, counted as a chase), and the
+// four way-off directions. Tapped before or after the result; it goes with the pitch when it's logged.
+function gsZone() {
+  const glove = !!S.setup.logGlove && gsZoneMode === "glove";
+  const cur = glove ? (pendingGlove ? { cell: pendingGlove } : null) : pendingLoc;
+  const cells = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const z = cellZone([r, c]), on = !!(cur && cur.cell && cur.cell[0] === r && cur.cell[1] === c);
+    const name = glove ? `Catcher set up at row ${r + 1}, column ${c + 1}` : `${{ heart: "Middle of the zone", edge: "Edge of the zone", off: "Chase, just off the plate" }[z]}, row ${r + 1}, column ${c + 1}`;
+    cells.push(h("button", { class: `lc z-${z}${on ? " on" : ""}`, "aria-pressed": String(on), "aria-label": name,
+      on: { click: () => { if (glove) pendingGlove = on ? null : [r, c]; else pendingLoc = on ? null : { z, cell: [r, c] }; render(); } } }));
+  }
+  const wayOn = (wc) => !glove && pendingLoc && pendingLoc.cell && pendingLoc.cell[0] === wc[0] && pendingLoc.cell[1] === wc[1];
+  const ways = glove ? null : h("div", { class: "gs-ways", role: "group", "aria-label": "Way off, which way (catcher's view)" }, h("span", { class: "cap", "aria-hidden": "true" }, "Way off"),
+    WAY_DIRS.map(([wc, , name]) => h("button", { class: `lwild${wayOn(wc) ? " on" : ""}`, "aria-pressed": String(!!wayOn(wc)), "aria-label": `Way off, ${name}`, title: `Way off, ${name}`,
+      on: { click: () => { pendingLoc = wayOn(wc) ? null : { z: "noncomp", cell: wc.slice() }; render(); } } }, gsIcon(GS_ICON[{ left: "left", high: "up", "in the dirt": "down", right: "right" }[name]], 18))));
+  const wayName = pendingLoc && pendingLoc.cell && !inGrid(pendingLoc.cell) ? (WAY_DIRS.find(([wc]) => wayOn(wc)) || [, , ""])[2] : "";
+  const state = glove ? (pendingGlove ? "set" : "catcher's view, optional")
+    : pendingLoc ? ({ heart: "middle", edge: "edge", off: "chase", noncomp: "way off" }[pendingLoc.z] + (wayName ? `, ${wayName}` : "") + " · logs with the result") : "before or after the result";
+  return h("section", { class: "gs-panel gs-zone locpick", "aria-label": glove ? "Where the catcher set up" : "Where it went" },
+    gsLabel(glove ? "Where he set up" : "Where it went", h("span", { class: "gs-zstate" }, state)),
+    S.setup.logGlove ? h("div", { class: "seg gs-zmode", role: "group", "aria-label": "Which to tap" }, [["loc", "Where it went"], ["glove", "Where he set up"]].map(([v, t]) =>
+      h("button", { "aria-pressed": String(gsZoneMode === v), on: { click: () => { gsZoneMode = v; render(); } } }, t))) : null,
+    h("div", { class: "gs-zstage" }, h("div", { class: "gs-zbox lgrid", role: "group", "aria-label": glove ? "Where the catcher set up, catcher's view" : "Where it went, catcher's view" }, cells), ways),
+    h("p", { class: "gs-hint" }, glove ? "Where his glove was, when it isn't the called spot." : "Outside the box = chase. Logs with the result."));
+}
+
+// the Coach tray: what a coach sets a few times a game. The same choices as before, lasting as long as they did: the
+// spot for one pitch, pitch around and the three reads for this hitter, off today for the game.
+function gsTray(enter) {
+  const g = G(), st = v14State(), pk = pKey(), off = st.off[pk] || [], act = arsenal();
+  const redo = () => { g.call = null; engineDown = null; save(); recall(); };
+  const close = () => { coachOpen = false; render(); };
+  const spotBtn = ([v, t], chase) => h("button", { class: `gs-tb${chase ? " chase" : ""}`, "data-spot": v, "aria-pressed": String(st.spot === v), title: (V14_SPOTS.find(([x]) => x === v) || [, t])[1],
+    on: { click: () => { st.spot = st.spot === v ? null : v; redo(); } } }, t);
+  const next = S.setup.staff.length > 1 ? S.setup.staff[(g.pitcher + 1) % S.setup.staff.length].name : null;
+  return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
+    h("aside", { id: "gs-tray", class: `gs-tray${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "false", "aria-label": "Coach" },
+      h("div", { class: "gs-tray-head" }, h("h2", {}, "Coach"), h("button", { class: "gs-x", "aria-label": "Close the Coach tray", on: { click: close } }, gsIcon(GS_ICON.close))),
+      h("div", { class: "gs-tsec v14-ctl", role: "group", "aria-label": "Your spot for this pitch (the engine picks the pitch)" }, h("h3", {}, "Spot · engine picks unless you choose"),
+        h("div", { class: "gs-tgrid four" }, GS_SPOTS.map((s) => spotBtn(s, false))),
+        h("div", { class: "gs-tgrid three" }, GS_CHASE.map((s) => spotBtn(s, true)))),
+      h("button", { class: `gs-around${st.pa.pitchAround ? " on" : ""}`, "aria-pressed": String(!!st.pa.pitchAround), title: "Nothing good to hit; a walk is fine",
+        on: { click: () => { st.pa.pitchAround = !st.pa.pitchAround; redo(); } } }, "Pitch around him", h("span", { class: "box", "aria-hidden": "true" })),
+      h("div", { class: "gs-tsec", role: "group", "aria-label": "Off today" }, h("h3", {}, "Off today"),
+        h("div", { class: "gs-tgrid three" }, act.map((p) => h("button", { class: "gs-tb", "aria-pressed": String(off.includes(p.name)), "aria-label": `${p.name} off today`, on: { click: () => {
+          const now = off.includes(p.name) ? off.filter((x) => x !== p.name) : off.concat(p.name);
+          if (act.every((x) => now.includes(x.name))) { toast("Leave him at least one pitch"); return; }   // counts only pitches he still has
+          st.off[pk] = now; redo();
+        } } }, p.name)))),
+      h("div", { class: "gs-tsec" }, h("h3", {}, "What you see in the hitter"), v14Taps()),
+      h("div", { class: "gs-tray-foot" },
+        h("button", { class: "gs-tb big", on: { click: () => { coachOpen = false; changePitcher(); } } }, "Pitching change", next ? h("small", {}, `Bring in ${next}`) : null),
+        h("button", { class: "gs-tb big", on: { click: gsPinchHitter } }, "Pinch hitter", h("small", {}, `${gsHitter(slotIdx()).no} in the lineup`))))];
+}
+// a pinch hitter is a lineup change, made where lineups are edited: Setup, with this hitter's name box ready
+function gsPinchHitter() {
+  const i = slotIdx();
+  coachOpen = false; S.view = "setup"; save(); render();
+  const el = document.getElementById(`ln${i}`);
+  if (el) { el.scrollIntoView({ block: "center" }); el.focus(); el.select(); }
+}
+
+// the menu: what a coach needs rarely. The screens, corrections and the runners' game inputs, the pitch log (fixes and
+// End game), notes, the day screen.
+function gsMenu(enter) {
+  const close = () => { menuOpen = false; render(); };
+  const go = (v) => { S.view = v; menuOpen = false; save(); render(); };
+  const day = S.theme === "day", sit = sitControls();
+  return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
+    h("aside", { id: "gs-menu", class: `gs-tray gs-menu${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "false", "aria-label": "Menu" },
+      h("div", { class: "gs-tray-head" }, h("h2", {}, "Menu"), h("button", { class: "gs-x", "aria-label": "Close the menu", on: { click: close } }, gsIcon(GS_ICON.close))),
+      h("nav", { class: "tabs", "aria-label": "Screens" },
+        h("button", { "aria-current": "page", on: { click: close } }, "Game"),
+        h("button", { on: { click: () => go("data") } }, "Data"), h("button", { on: { click: () => go("roster") } }, "Roster"),
+        h("button", { on: { click: () => go("bullpen") } }, "Bullpen"), h("button", { on: { click: () => go("setup") } }, "Setup")),
+      h("div", { class: "gs-menu-row" },
+        h("span", { class: "stamp" }, `${LEVELS[S.setup.level]}, logging ${TIERS[S.setup.inputs - 1].t.toLowerCase()}`),
+        peakBtn(),
+        h("button", { class: "btn pill", "aria-label": day ? "Switch to the night screen" : "Switch to the brighter day screen", on: { click: () => { S.theme = day ? "night" : "day"; save(); render(); } } }, day ? "Night" : "Day"),
+        h("button", { class: "btn pill", "aria-expanded": String(fixing), on: { click: () => { fixing = !fixing; render(); } } }, fixing ? "Done" : "Correct")),
+      peakPanel(),
+      fixing ? fixRow() : null,
+      sit ? h("div", { class: "gs-sit strip" }, sit) : null,
+      logPanel()) ];
+}
 
 // ------------------------------------------------------------------ data screen
 // Everything here is computed from the pitch log. Nothing is estimated.
@@ -2058,9 +2340,16 @@ document.addEventListener("keydown", (e) => {
   else if (k === "K" && G().call) { e.preventDefault(); shakeOff(); }
   else if (k === "ENTER" && pending && (pending.result !== "play" || pending.out)) { e.preventDefault(); record(pending); }
   else if (k === "ENTER" && !pending && watchOn() && G().call && !G().inningOver && !watchIsAccepted() && watchEnterOk()) { e.preventDefault(); watchAccept(); }
+  else if (k === "ESCAPE" && (coachOpen || menuOpen)) { coachOpen = false; menuOpen = false; render(); }   // GS1: the Coach tray and the menu close first
   else if (k === "ESCAPE" && (pending || pickMode)) { pending = null; pickMode = false; render(); }
 });
 
+// GS1: the iPad turned: the same game, pitch and taps, laid out as A (landscape) or C (portrait)
+if (typeof window !== "undefined" && window.matchMedia) {
+  const mq = window.matchMedia("(orientation: portrait)");
+  const turned = () => { if (gsOn()) render(); };
+  if (mq.addEventListener) mq.addEventListener("change", turned); else if (mq.addListener) mq.addListener(turned);
+}
 render();
 boot();
 if (WATCH) WATCH.restore().then((n) => { if (n) render(); }).catch(() => {});

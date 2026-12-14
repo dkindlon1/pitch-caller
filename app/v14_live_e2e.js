@@ -28,6 +28,10 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     const all = await DB.D.all('events'); const pitches = all.filter((e) => e.type === 'pitch').sort((a, b) => b.seq - a.seq);
     return pitches[0] || null;
   });
+  // GS1 (Dec 14): the coach's choices are in the Coach tray, the pitch log and the screens in the menu; the spot is a
+  // tray button (data-spot) where it was a select
+  const coach = async (open = true) => { if ((await page.locator('#gs-tray').count() > 0) !== open) { await page.locator(open ? '.gs-coach' : '#gs-tray .gs-x').click(); await page.waitForTimeout(150); } };
+  const spot = async (v) => { await coach(); await page.locator(`#gs-tray [data-spot="${v}"]`).click(); };
   const state = () => page.evaluate(() => { const c = G().call; return c ? { pitch: c.pitch, quad: c.quad, coach: !!c.coach, v14: c.v14 && { source: c.v14.source, seed: c.v14.seed, intent: c.v14.intent, spot: c.v14.spot, words: c.v14.words, best: c.v14.best, controls: c.v14.controls, info: c.v14.info } } : null; });
 
   console.log('1. A high school game with every grade confirmed: one big call');
@@ -60,6 +64,7 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   await page.getByRole('button', { name: 'Hide why' }).click();
 
   console.log('3. The three taps go into the call');
+  await coach();
   await page.getByRole('button', { name: 'Crowds the plate' }).click(); await page.waitForTimeout(200);
   check((await page.getByRole('button', { name: 'Crowds the plate' }).getAttribute('aria-pressed')) === 'true', 'Crowds the plate is on');
   check(await page.evaluate(() => v14AppState().hitter && G().v14taps.crowds_plate === true && !!G().call), 'the adapter gets it and a new call is made');
@@ -77,13 +82,14 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   await page.getByRole('button', { name: 'Fastball off today' }).click(); await page.waitForTimeout(150);
 
   console.log('5. A spot from the coach (the engine picks the pitch); it lasts one pitch');
-  await page.locator('.v14-ctl select').selectOption('down_away'); await page.waitForTimeout(200);
+  await spot('down_away'); await page.waitForTimeout(200);
   c = await state();
   check(c.v14.controls.spot === 'down_away' && c.v14.intent === 'strike' && c.v14.spot === 'down_away' && c.quad === 'down-away', 'the call is aimed down and away');
   check(/Your spot: down and away/.test(await page.locator('.call-panel.v14').innerText()), 'the call says it is his spot');
 
   console.log('6. Logging an engine pitch: the V1.4 fields go with it');
   const seed1 = c.v14.seed;
+  await coach(false);
   await page.locator('.locpick .lc').nth(18).click();
   await page.keyboard.press('b'); await page.waitForTimeout(250);
   let ev = await lastEvent();
@@ -147,26 +153,26 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     const fx = await page.evaluate(() => {
       const l = G().log.find((e) => e.v14log && !e.thrown); if (!l) return null;
       const other = arsenal().find((x) => x.name !== l.pitch);
-      fixingPitch = l.n; render();
+      fixingPitch = l.n; menuOpen = true; render();
       return { n: l.n, called: l.pitch, other: other.name };
     });
     await page.locator('tr.fix .fixrow', { hasText: 'Crossed up? He threw' }).locator('button', { hasText: fx.other }).click(); await page.waitForTimeout(250);
     const after = await page.evaluate((n) => { const l = G().log.find((e) => e.n === n); const gl = v14AppState().game_log; return { thrown: l.thrown, p: l.v14log.pitch, k: l.v14log.kind, inLog: gl.some((e) => e.pitch === l.thrown) }; }, fx.n);
     check(after.thrown === fx.other && after.p === fx.other && after.inLog, 'the fixed pitch is what the engine reads: ' + JSON.stringify({ called: fx.called, after }));
-    await page.evaluate(() => { fixingPitch = null; render(); });
+    await page.evaluate(() => { fixingPitch = null; menuOpen = false; render(); });
   }
 
   console.log('7d. Undo brings back everything as it was before that pitch: the call, the spot, the taps, off today (round 2)');
   {
     await page.evaluate(() => { G().v14.off[pKey()] = []; G().call = null; recall(); });   // every pitch on (step 4 left Changeup off)
     await page.waitForTimeout(200);
-    await page.locator('.v14-spot select').first().selectOption('down'); await page.waitForTimeout(200);
+    await spot('down'); await page.waitForTimeout(200);
     await page.getByRole('button', { name: 'Late on the fastball' }).click(); await page.waitForTimeout(200);
     await page.getByRole('button', { name: 'Changeup off today' }).click(); await page.waitForTimeout(200);
     const snap = () => page.evaluate(() => { const c = G().call, st = v14State();
       return { n: G().pitchNo, count: `${G().balls}-${G().strikes}`, spot: st.spot, late: !!G().v14taps.late_fastball, crowds: !!G().v14taps.crowds_plate,
         pa: !!st.pa.pitchAround, off: (st.off[pKey()] || []).slice(), call: c && { pitch: c.pitch, seed: c.v14.seed, words: c.v14.words, spot: c.v14.controls.spot, taps: c.v14.taps },
-        select: document.querySelector('.v14-spot select').value }; });
+        select: (document.querySelector('#gs-tray [data-spot][aria-pressed="true"]') || { dataset: { spot: '' } }).dataset.spot }; });
     const before = await snap();
     await page.keyboard.press('b'); await page.waitForTimeout(250);
     // after the pitch: the spot has lapsed; the coach changes the taps and off today, then undoes the pitch
@@ -219,14 +225,15 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   console.log('9. A chase spot at 2-0 without pitch around is not sent');
   await page.evaluate(() => { G().balls = 2; G().strikes = 0; G().call = null; save(); recall(); });
   await page.waitForTimeout(150);
-  await page.locator('.v14-ctl select').selectOption('chase_away'); await page.waitForTimeout(200);
+  await spot('chase_away'); await page.waitForTimeout(200);
   const err1 = await page.locator('.v14-err').innerText().catch(() => '');
   check(/Chase spots aren't allowed here: pick a zone spot or enter the pitch manually\./.test(err1), 'the plain message: ' + err1.replace(/\n+/g, ' / '));
   check(await page.evaluate(() => G().call === null) && await page.locator('.v14-manual').count() === 1, 'no call, and manual entry is open');
-  await page.locator('.v14-ctl select').selectOption('down'); await page.waitForTimeout(200);
+  await spot('down'); await page.waitForTimeout(200);
   check(await page.evaluate(() => !!G().call && G().call.v14.spot === 'down') && await page.locator('.v14-err').count() === 0, 'a zone spot gives a call again');
 
   console.log('10. An engine error: a clear message and manual entry, never a crash');
+  await coach(false);
   await page.evaluate(() => { const A = v14(); A.__call = A.call; A.call = () => { throw new Error('test: engine down'); }; G().call = null; G().v14.spot = null; engineDown = null; recall(); });
   await page.waitForTimeout(200);
   check(/No call for this pitch/.test(await page.locator('.v14-err').innerText().catch(() => '')), 'it says there is no call for this pitch');
@@ -244,7 +251,7 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   check(await page.evaluate(() => !!G().call && G().call.v14.source === 'engine' && !pickMode) && await page.locator('.v14-manual').count() === 0, 'the engine is back on the next pitch, and manual entry closes');
 
   console.log('11. The coach enters his own pitch when the engine is fine');
-  await page.getByRole('button', { name: 'Enter my own pitch' }).click();
+  await page.getByRole('button', { name: 'My own pitch' }).click();
   await page.locator('.v14-manual .seg button', { hasText: 'Fastball' }).click();
   await page.locator('.v14-manual select').selectOption('chase_up');
   await page.getByRole('button', { name: 'Use this pitch' }).click(); await page.waitForTimeout(150);
@@ -259,7 +266,7 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     const first = await eng();
     const backs = [];
     for (let k = 0; k < 2; k++) {
-      await page.getByRole('button', { name: 'Enter my own pitch' }).click();
+      await page.getByRole('button', { name: 'My own pitch' }).click();
       await page.locator('.v14-manual .seg button').first().click();
       await page.getByRole('button', { name: 'Use this pitch' }).click(); await page.waitForTimeout(150);
       await page.getByRole('button', { name: "Go back to the engine's call" }).click(); await page.waitForTimeout(200);
@@ -271,10 +278,12 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     check(next && next.source === 'engine' && next.seed !== first.seed, 'after a pitch is logged the next call is a new draw (it can differ): ' + JSON.stringify({ first, next }));
     // the same pitch but a control changed: also a new draw
     const s1 = (await eng()).seed;
+    await coach();
     await page.getByRole('button', { name: 'Crowds the plate' }).click(); await page.waitForTimeout(200);
     const s2 = (await eng()).seed;
     await page.getByRole('button', { name: 'Crowds the plate' }).click(); await page.waitForTimeout(200);
     check(s2 !== s1, 'a control changed: a new draw: ' + JSON.stringify({ s1, s2 }));
+    await coach(false);
   }
 
   console.log('12. Accept sends the V1.4 call to the watch (the stand-in Bluetooth from watch_e2e.js)');
@@ -290,13 +299,14 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     wp.on('pageerror', (e) => errs.push('watch page: ' + String(e)));
     await wp.goto(`http://127.0.0.1:${server.address().port}/?watch=1`);
     await wp.waitForFunction(() => typeof DB !== 'undefined' && DB.ready, null, { timeout: 15000 }); await wp.waitForTimeout(300);
+    await wp.getByRole('button', { name: /^Menu/ }).click(); await wp.waitForTimeout(200);
     await wp.getByRole('button', { name: 'Setup' }).first().click(); await wp.waitForTimeout(200);
     await wp.getByRole('button', { name: 'Connect a watch' }).click(); await wp.waitForTimeout(500);
     await wp.evaluate(() => { S.game = newGame(); S.view = 'live'; save(); render(); }); await wp.waitForTimeout(300);
     const scr = await wp.evaluate(() => { const c = G().call, k = c && kindOf(c.pitch); return c ? { v14: !!c.v14, sign: signFor(k, c.pitch), quad: c.quad, kind: k, pitch: c.pitch } : null; });
     const view0 = await wp.evaluate(() => window.__watches[0] && window.__watches[0].view);
     check(scr && scr.v14 && view0 && !view0.sign, 'a V1.4 call is on screen and nothing is on the watch before Accept');
-    await wp.getByRole('button', { name: 'Accept' }).click(); await wp.waitForTimeout(300);
+    await wp.getByRole('button', { name: 'Send to watch' }).click(); await wp.waitForTimeout(300);
     const view1 = await wp.evaluate(() => window.__watches[0].view);
     check(view1.sign === scr.sign && (view1.words || []).join(' ') === PCW.WORDS[PCW.locCode(scr.quad, scr.kind)].join(' '),
       `after Accept the watch shows the call: ${view1.sign} / ${(view1.words || []).join(' ') || '(sign alone)'} for ${scr.pitch}, ${scr.quad}`);

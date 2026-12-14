@@ -72,7 +72,8 @@ const FAKE_BT = `
   });
   const up = (t) => (t ? t.toUpperCase() : null);   // what the watch shows for a type (none: no type line)
   const words = (s) => PCW.WORDS[PCW.locCode14(s.v14.intent, s.v14.spot)].join(" ");
-  const accept = async () => { await page.getByRole("button", { name: "Accept" }).click(); await page.waitForTimeout(300); };
+  // GS1: Accept is labelled Send to watch on the game screen
+  const accept = async () => { await page.getByRole("button", { name: "Send to watch" }).click(); await page.waitForTimeout(300); };
 
   console.log("1. A high school game, a watch connected");
   await page.evaluate(async () => {
@@ -82,6 +83,7 @@ const FAKE_BT = `
     S.game = newGame(); G().inning = 3; G().outs = 1; G().balls = 1; G().strikes = 1;
     save(); render();
   });
+  await page.getByRole("button", { name: /^Menu/ }).click(); await page.waitForTimeout(200);   // GS1: the screens are in the game screen's menu
   await page.getByRole("button", { name: "Setup" }).first().click(); await page.waitForTimeout(200);
   await page.getByRole("button", { name: "Connect a watch" }).click(); await page.waitForTimeout(500);
   await page.getByRole("button", { name: "Game" }).first().click(); await page.waitForTimeout(300);

@@ -59,6 +59,7 @@ done
 $run watch_app node watch/bangle/test.js   # watch prototype: the Bangle app against stand-ins for its firmware
 node app/smoke.js
 $run v14_setup_e2e node app/v14_setup_e2e.js   # V1.4 app hookup H3: levels, grade boxes, the game-start checklist, 7 innings (browser)
+$run gs1_e2e node app/gs1_e2e.js   # GS1 (Drew, Dec 14): the game screen, layouts A / C and the turn between them, the zone either side of the result, three taps, 44 px, the Coach tray
 $run v14_live_e2e node app/v14_live_e2e.js   # V1.4 app hookup H4: the live call at high school (info view, coach controls, taps, chase-spot rule, engine error to manual entry, logged V1.4 fields, Accept to the watch)
 echo "smoke: passed"
 # V1.4 app hookup H3: the browser tests below drive the V1.3 app (college levels, no strike grades); -r ./v13_test_mode.js
