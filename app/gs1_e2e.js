@@ -282,7 +282,28 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   const inert = await page.evaluate(() => [...document.querySelectorAll('#gs-tray [data-spot]')].every((b) => b.closest('[inert]')) && document.querySelector('#gs-tray .gs-around').disabled);
   check(inert && await page.getByRole('button', { name: /pitching change/ }).isEnabled(), 'the spot, pitch around, off today and reads wait for the next pitch; Pitching change works');
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  check(await page.evaluate(() => document.querySelector('.gs-zone').hasAttribute('inert')), 'between innings the zone waits too (the old screen hid it)');
   await page.getByRole('button', { name: /Take the field/ }).click(); await settle();
+
+  console.log('14. Review 5: the zone says which pitch a tap goes with; spare room goes to the zone; Why in portrait');
+  await page.locator('.gs-zbox .lc').nth(12).click();
+  check(/goes with the next result/.test(await page.locator('.gs-zstate').innerText()), 'a tap with no result open says it goes with the next result');
+  await page.locator('.gs-results .key', { hasText: 'In play' }).click(); await page.waitForTimeout(100);
+  check(/logs with this result/.test(await page.locator('.gs-zstate').innerText()), 'with a result open it says it logs with this one');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+  await page.evaluate(() => { pendingLoc = null; WATCH.__s = WATCH.__s || WATCH.summary; WATCH.summary = () => Object.assign({}, WATCH.__s(), { devices: [] }); render(); });
+  for (const [w, hh, min] of [[1180, 820, 300], [820, 1180, 340], [1024, 1366, 420], [1366, 1024, 420]]) {
+    await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(200);
+    const z = await page.evaluate(() => Math.round(document.querySelector('.gs-zbox').getBoundingClientRect().width));
+    check(z >= min, `no watch (an iPad), ${w} x ${hh}: the zone takes the room Send leaves (${z} px, at least ${min})`);
+  }
+  await page.evaluate(() => { WATCH.summary = WATCH.__s; render(); });
+  await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(200); await settle();
+  await page.getByRole('button', { name: 'Why this call' }).click(); await page.waitForTimeout(150);
+  const optRows = await page.evaluate(() => [...document.querySelectorAll('.gs-why-view .opt')].map((o) => { const l = o.children[1].getBoundingClientRect(), t = o.querySelector('.track').getBoundingClientRect(); return t.top >= l.bottom - 1; }));
+  check(optRows.every(Boolean), 'portrait Why: each close call\'s bar sits under its words: ' + JSON.stringify(optRows));
+  check(await page.evaluate(() => { const w = document.querySelector('.gs-why-view').getBoundingClientRect(), s = document.querySelector('.gs-signs').getBoundingClientRect(); return w.bottom <= s.top; }), 'portrait: Why covers the history, not Signs and Due up');
+  await page.keyboard.press('Escape'); await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(150);
 
   check(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   await browser.close(); server.close();

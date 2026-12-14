@@ -832,7 +832,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-call-head .gs-dot { width: 10px; height: 10px; }
 .gs-head-acts { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .gs-why { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid rgb(var(--text-rgb) / 0.18); background: rgb(var(--text-rgb) / 0.06); font-size: 13px; transition: border-color var(--t-fast); }
-.gs-why:hover, .gs-why[aria-expanded="true"] { border-color: var(--text); }
+.gs-why[aria-expanded="true"] { border-color: var(--text); } @media (hover: hover) { .gs-why:hover { border-color: var(--text); } }
 .gs-call .coachmark { vertical-align: 0; margin: 0; }
 .gs-call-main { display: flex; align-items: flex-end; gap: 18px; min-width: 0; }
 .gs-call .pitch { margin: 0; padding: 0; min-width: 0; flex: 0 1 auto; color: var(--text); font: 800 min(88px, 11.5cqw)/0.85 var(--head); font-stretch: 70%; letter-spacing: 0; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
@@ -896,7 +896,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-ways { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .gs-ways .cap { font-size: 11px; color: var(--text-4); white-space: nowrap; }
 .gs .lwild { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--gs-line-2); background: var(--panel-2); display: grid; place-items: center; color: var(--text-2); }
-.gs .lwild:hover { border-color: var(--text); }
+@media (hover: hover) { .gs .lwild:hover { border-color: var(--text); } }
 .gs .lwild.on { background: var(--on); border-color: transparent; color: var(--on-weigh); }
 .gs-hint { text-align: center; font-size: 12px; color: var(--text-4); }
 .port .gs-zone { flex: none; }
@@ -906,7 +906,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* the rail (A) and its 2 x 2 in C */
 .gs-act { flex: 1; min-height: 54px; border-radius: 14px; border: 1px solid var(--gs-line-2); background: var(--panel-2); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; transition: border-color var(--t-fast), transform var(--t-press) var(--e-press); }
-.gs-act:hover:not([disabled]) { border-color: var(--text); }
+@media (hover: hover) { .gs-act:hover:not([disabled]) { border-color: var(--text); } }
 .gs-act:active:not([disabled]) { transform: scale(0.97); }
 .gs-act[disabled] { color: var(--text-4); cursor: default; }
 .gs-act[aria-expanded="true"] { border-color: var(--weigh-hi); background: rgb(var(--weigh-rgb) / 0.22); }
@@ -914,7 +914,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-acts .gs-act { min-height: 52px; justify-content: center; text-align: center; }
 .gs-coach { flex: none; height: 72px; border-radius: 16px; border: 1px solid rgb(var(--weigh-hi-rgb, 111 141 255) / 0.5); background: rgb(var(--weigh-rgb) / 0.16); text-align: left; padding: 0 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px; transition: border-color var(--t-fast); }
 .gs-coach b { font-size: 15px; font-weight: 600; } .gs-coach small { font-size: 12px; color: var(--weigh-text); }
-.gs-coach:hover, .gs-coach[aria-expanded="true"] { border-color: var(--weigh-hi); }
+.gs-coach[aria-expanded="true"] { border-color: var(--weigh-hi); } @media (hover: hover) { .gs-coach:hover { border-color: var(--weigh-hi); } }
 .port .gs-coach { height: 56px; align-items: center; font-size: 15px; font-weight: 600; }
 
 /* the five results */
@@ -924,7 +924,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs .gs-results .r-cstrike, .gs .gs-results .r-whiff { background: var(--weigh); color: var(--on-weigh); border-color: transparent; }
 .gs .gs-results .r-foul { border-color: rgb(var(--weigh-rgb) / 0.6); background: rgb(var(--weigh-rgb) / 0.14); }
 .gs .gs-results .r-play { border: 2px solid var(--text); background: transparent; }
-.gs .gs-results .key:hover:not([disabled]) { filter: brightness(1.08); }
+@media (hover: hover) { .gs .gs-results .key:hover:not([disabled]) { filter: brightness(1.08); } }
 .gs .gs-results .key[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--weigh-hi); }
 .gs .gs-results .key[disabled] { opacity: 0.4; cursor: default; transform: none; }
 
@@ -936,7 +936,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-why-view { z-index: 4; }
 .gs-why-view .v14-info { margin: 0; }
 .gs-x { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--gs-line-2); display: grid; place-items: center; }
-.gs-x:hover { border-color: var(--text); }
+@media (hover: hover) { .gs-x:hover { border-color: var(--text); } }
 
 /* the Coach tray and the menu: from the right, over the screen dimmed */
 .gs-scrim { position: fixed; inset: 0; z-index: 30; background: rgb(5 5 8 / 0.62); }
@@ -951,14 +951,14 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-tgrid { display: grid; gap: 8px; } .gs-tgrid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .gs-tgrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gs-tb { min-height: 44px; padding: 0 6px; border-radius: 14px; border: 1px solid var(--gs-line-2); background: var(--panel-2); font-size: 15px; transition: border-color var(--t-fast), transform var(--t-press) var(--e-press); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gs-tgrid.four .gs-tb:nth-child(n + 5) { font-size: 14px; }
-.gs-tb:hover { border-color: var(--text); } .gs-tb:active { transform: scale(0.97); }
+@media (hover: hover) { .gs-tb:hover { border-color: var(--text); } } .gs-tb:active { transform: scale(0.97); }
 .gs-tb.chase { border: 1px dashed rgb(var(--alert-rgb) / 0.7); background: transparent; color: var(--alert); font-size: 14px; }
 .gs-tb[aria-pressed="true"], .gs .gs-tray .chip-t.on { border: 2px solid var(--weigh-hi); background: rgb(var(--weigh-rgb) / 0.22); color: var(--text); font-weight: 600; }
 .gs-around { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--gs-line); font-size: 17px; font-weight: 600; text-align: left; }
 .gs-around .box { width: 24px; height: 24px; border-radius: 5px; background: var(--text); display: grid; place-items: center; }
 .gs-around.on .box { background: var(--weigh); }
 .gs-around.on .box::after { content: ""; width: 12px; height: 6px; margin-top: -3px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
-.gs-around:hover { border-color: var(--text); }
+@media (hover: hover) { .gs-around:hover { border-color: var(--text); } }
 .gs-tray .v14-taps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
 .gs-tray .chip-t { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--gs-line-2); background: var(--panel-2); font-size: 15px; }
 .gs-tray-foot { margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1045,7 +1045,6 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .port .gs-zbox { --ring: 58px; --z: min(348px, 100cqw); }
 .port .gs-ways { flex-direction: row; }
 .gs-lab h2, .gs-tsec h3 { font-weight: 400; }
-.gs-tray .chip-t { font-weight: 600; }
 
 /* review 3: portrait on shorter iPads (9th gen, Safari's bars, mini): the zone gives up height first, down to the
    44 px floor, and the four buttons keep two 52 px rows; on short portraits way off moves beside the box */
@@ -1123,3 +1122,24 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 @media (max-width: 800px) { .gs-strip, .port .gs-strip { gap: 10px; } }
 .gs-tray [inert], .gs-tray .gs-around[disabled] { opacity: 0.45; }
 .gs-tray-note { margin: 0; font-size: 13px; color: var(--text-2); }
+
+/* review 5: Why's close calls in a narrow column (the label over its bar); the zone takes the spare room (an iPad
+   has no Send to watch); long pitch names step down; portrait's call at C's 110 px */
+.gs-why-view .opt { height: auto; min-height: 38px; grid-template-columns: 22px minmax(0, 1fr) 44px; grid-template-rows: auto auto; row-gap: 4px; padding: 4px 0; font-size: 14px; }
+.gs-why-view .opt .track { grid-column: 2 / 3; grid-row: 2; }
+.gs-why-view .opt .p { grid-column: 3; grid-row: 1 / 3; }
+.gs .gs-zbox { --z: min(100cqh, 100cqw - 64px); }
+.port .gs-zbox { --z: min(100cqw, 100cqh - 54px); }
+@media (orientation: portrait) and (max-height: 1150px) { .port .gs-zbox { --z: min(100cqw - 56px, 100cqh); } }
+.port .gs-col > .gs-zone { flex: 1 1 0; }
+.port .gs-acts { flex: 0 1 164px; min-height: 112px; grid-template-rows: repeat(2, minmax(52px, 1fr)); }
+@media (orientation: portrait) and (max-height: 1000px) { .port .gs-acts { min-height: 96px; } }
+.gs-call .pitch.long { font-size: min(64px, 8.5cqw); }
+.port .gs-call .pitch { font-size: min(110px, 15cqw); }
+.port .gs-call .pitch.long { font-size: min(80px, 10.5cqw); }
+.gs-send-space { min-height: 64px; } .port .gs-send-space { min-height: 72px; }
+.gs-zone[inert] .gs-zstage, .gs-zone[inert] .gs-hint { opacity: 0.4; }
+.port .gs-left { display: flex; flex-direction: column; gap: var(--gs-gap); min-height: 0; }
+.port .gs-left > .gs-hist-wrap { flex: 1 1 auto; min-height: 220px; }
+.port .gs-left > .gs-signs, .port .gs-left > .gs-due { flex: none; }
+.gs-why-view .opt > :first-child { grid-row: 1 / 3; }

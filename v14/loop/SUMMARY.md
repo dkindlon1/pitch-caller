@@ -47,7 +47,7 @@ Earlier rules that still apply (same file, word for word):
   button calls the same function the old screen called. The blocked "Before the first pitch" view and V1.3 mode keep
   the old screen.
 - The menu (☰ in the strip) holds what was in the top bar and the side panels: Game / Data / Roster / Bullpen / Setup,
-  Day / Night, Correct (outs, runners, score, notes), the Pitch log with Fix, and End game.
+  Day / Night, Notes, Correct (balls, strikes, outs, runners, score, skip a hitter), the Pitch log with Fix, and End game.
 - Tests: selector changes only in app/smoke.js, app/v14_live_e2e.js, app/watch14_e2e.js, web/tests/offline_game_e2e.js,
   web/tests/portal_e2e.js and web/tests/v14_game_e2e.js. New app/gs1_e2e.js (in scripts/test-app.sh): both layouts, the
   turn mid-pitch, the zone before and after the result, chase, three taps and two, the tray's contents, 44 px, one
@@ -58,9 +58,14 @@ Earlier rules that still apply (same file, word for word):
 
 1. **Send to watch shows only when a watch is in use**, as Accept did. On the iPad (no Bluetooth in Safari) there is
    no Send button, so a pitch there is zone then result: two taps, or one.
-2. **"After the result"**: the zone can be tapped after the result when the result waits for more (In play; a swing or
-   foul at logging level 3). Ball and Called strike log at once, as they always have, so for those the zone goes
-   first; a missed one is fixed from the Pitch log's Fix.
+2. **"After the result" needs your call.** Your decision 4 (Claude's proposal) says the zone can be tapped before or
+   after the result. After a result that waits for more (In play; a swing or foul at logging level 3) a tap goes with
+   that pitch. But Ball and Called strike log the moment they're tapped, as they always have, and a tap right after
+   one can't be told apart from a tap before the next pitch, so it goes with the next pitch. The zone says so as you
+   tap ("goes with the next result" / "logs with this result"), and a wrong one is fixed from the Pitch log's Fix.
+   If you want "after" for every result, the choices are a short window after Ball / Called strike that attaches a tap
+   to that pitch (then "before the next pitch" needs a different first tap), or making those results wait a moment
+   (one more tap). Neither is a layout change, so GS1 left it.
 3. **Way off** (the app's existing "way off" spots) is kept as four arrow buttons beside the zone (under it in
    portrait on full-height screens; beside it on shorter portrait screens such as the 9th-gen iPad and the mini). The
    dashed band around the 3 x 3 is the existing "just off" spots, and counts as chase.

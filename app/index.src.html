@@ -1710,7 +1710,8 @@ function gameScreen() {
   if (enter) gsFocusNext = enter === "coach" ? "#gs-tray .gs-x" : "#gs-menu .gs-x";
   const call = g.inningOver ? gsInningDone() : gsCall();
   const why = v14InfoOpen && g.call && g.call.v14 && g.call.v14.info && g.call.v14.source !== "manual" && !g.inningOver ? gsWhy(g.call) : null;
-  const left = h("div", { class: "gs-hist-wrap" }, gsHistory(), port ? [gsSigns(), gsDue()] : null, why, gsOver());
+  const hist = h("div", { class: "gs-hist-wrap" }, gsHistory(), why, gsOver());
+  const left = port ? h("div", { class: "gs-left" }, hist, gsSigns(), gsDue()) : hist;
   if (g.pitchNo !== gsZonePitch) { gsZonePitch = g.pitchNo; gsZoneMode = "loc"; }   // each pitch starts on where it went
   const body = port
     ? h("div", { class: "gs-body" }, call, h("div", { class: "gs-cols" }, left,
@@ -1771,11 +1772,11 @@ function gsCall() {
       !mine && c.v14 && c.v14.info ? h("button", { class: "gs-why info-btn", "aria-expanded": String(v14InfoOpen), "aria-controls": "v14-info", on: { click: () => { v14InfoOpen = !v14InfoOpen; render(); } } },
         v14InfoOpen ? "Hide why" : "Why this call") : null),
     h("div", { class: "gs-call-main" },
-      h("p", { class: "pitch", "aria-live": "polite" }, c.pitch),
+      h("p", { class: `pitch${c.pitch.length > 10 ? " long" : ""}`, "aria-live": "polite" }, c.pitch),
       h("div", { class: "gs-call-side" },
         h("p", { class: "spot" }, words),
         h("p", { class: "gs-sign" }, `Sign ${signFor(kind, c.pitch)}`))),
-    send ? h("div", { class: "gs-send" }, send, watchPill()) : null);
+    send ? h("div", { class: "gs-send" }, send, watchPill()) : watchOn() && !g.inningOver ? h("div", { class: "gs-send-space", "aria-hidden": "true" }) : null);
 }
 function gsInningDone() {
   const g = G();
@@ -1874,8 +1875,8 @@ function gsZone() {
       on: { click: () => { pendingLoc = wayOn(wc) ? null : { z: "noncomp", cell: wc.slice() }; render(); } } }, gsIcon(GS_ICON[{ left: "left", high: "up", "in the dirt": "down", right: "right" }[name]], 18))));
   const wayName = pendingLoc && pendingLoc.cell && !inGrid(pendingLoc.cell) ? (WAY_DIRS.find(([wc]) => wayOn(wc)) || [, , ""])[2] : "";
   const state = glove ? (pendingGlove ? "set" : "catcher's view, optional")
-    : pendingLoc ? ({ heart: "middle", edge: "edge", off: "chase", noncomp: "way off" }[pendingLoc.z] + (wayName ? `, ${wayName}` : "") + " · logs with the result") : "tap first, or while a result is open";
-  return h("section", { class: "gs-panel gs-zone locpick", "aria-label": glove ? "Where the catcher set up" : "Where it went" },
+    : pendingLoc ? ({ heart: "middle", edge: "edge", off: "chase", noncomp: "way off" }[pendingLoc.z] + (wayName ? `, ${wayName}` : "") + (pending ? " · logs with this result" : " · goes with the next result")) : "tap first, or while a result is open";
+  return h("section", { class: "gs-panel gs-zone locpick", inert: G().inningOver ? "" : null, "aria-label": glove ? "Where the catcher set up" : "Where it went" },
     gsLabel(glove ? "Where he set up" : "Where it went", S.setup.logGlove
       ? h("div", { class: "seg gs-zmode", role: "group", "aria-label": "Which to tap" }, [["loc", "Went"], ["glove", "Set up"]].map(([v, t]) =>
           h("button", { "aria-pressed": String(gsZoneMode === v), "aria-label": v === "loc" ? "Where it went" : "Where the catcher set up", on: { click: () => { gsZoneMode = v; render(); } } }, t)))
