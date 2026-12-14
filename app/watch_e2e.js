@@ -64,9 +64,12 @@ const FAKE_BT = `
   const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
   const errs = [];
-  const open = async (fake, optIn = fake) => {
+  // seedFull: sections 2-12 test full encryption, the default until Nov 30 (pairing-only is the default now; section 13
+  // checks that on a fresh device), so this device asks for it, as a coach would in Setup
+  const open = async (fake, optIn = fake, seedFull = fake) => {
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 } });
     if (fake) await ctx.addInitScript(FAKE_BT);
+    if (seedFull) await ctx.addInitScript(() => { try { if (!localStorage.getItem("pitchiq.watch")) localStorage.setItem("pitchiq.watch", JSON.stringify({ mode: "full" })); } catch (e) {} });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errs.push(String(e)));
     await page.goto(url + (optIn ? "?watch=1" : "")); await page.waitForFunction(() => typeof DB !== "undefined" && DB.ready, null, { timeout: 8000 });
@@ -192,6 +195,19 @@ const FAKE_BT = `
   check(/share sign 1/.test(toastTxt) && (await watch()).writes.filter((t) => t[0] === "C").length === (await watch()).writes.slice(0, before).filter((t) => t[0] === "C").length, `Accept is blocked: "${toastTxt}"`);
   await page.evaluate(() => { const pd = pitcherDef(); pd.pitches[pd.pitches.length - 1].sign = 7; render(); });
   check(await page.evaluate(() => signConflicts(pitcherDef()).length === 0), "giving the second one sign 7 clears it");
+  {   // main's Nov 30 check, rewritten for job H5's format at the merge (Dec 12): the coach's own sign goes, and the pitch's
+      // type travels with it, so the watch shows 7 / TWO-SEAM (main's fixed pitch code, 1 / FASTBALL, is not used)
+    const sent = await page.evaluate(async () => {
+      const g = G(); if (!g.call) return { err: "no call on screen" };
+      pitcherDef().pitches[pitcherDef().pitches.length - 1].type = "Two-seam";
+      g.call = Object.assign({}, g.call, { pitch: "Two-seam test", id: undefined }); render();
+      watchAccept(); await new Promise((r) => setTimeout(r, 300));
+      return { kind: kindOf(g.call.pitch), own: signFor(kindOf(g.call.pitch), "Two-seam test") };
+    });
+    const v = (await watch()).view;
+    check(!sent.err && sent.kind === "FB" && sent.own === "7" && v.sign === "7" && v.type === "TWO-SEAM",
+      `a fastball with its own sign 7 and type Two-seam: the watch shows ${v.sign} / ${v.type} (the coach's sign, not a fixed code)`);
+  }
   await page.evaluate(() => { const pd = pitcherDef(); pd.pitches.pop(); G().call = null; render(); });
 
   console.log("9. Third out");
@@ -237,7 +253,15 @@ const FAKE_BT = `
   console.log("13. Pairing-only mode, switched in Setup");
   await page.getByRole("button", { name: "Setup" }).first().click(); await page.waitForTimeout(200);
   const group = page.getByRole("group", { name: "Message security" });
-  check(await group.getByRole("button", { name: /Full encryption/ }).getAttribute("aria-pressed") === "true", "Setup shows Full encryption chosen (the default)");
+  check(await group.getByRole("button", { name: /Full encryption/ }).getAttribute("aria-pressed") === "true", "Setup shows Full encryption chosen (this device asked for it)");
+  {
+    const fresh = await open(true, true, false);
+    await fresh.getByRole("button", { name: "Setup" }).first().click(); await fresh.waitForTimeout(200);
+    const g2 = fresh.getByRole("group", { name: "Message security" });
+    check(await g2.getByRole("button", { name: /Pairing only/ }).getAttribute("aria-pressed") === "true"
+      && await g2.getByRole("button", { name: /Full encryption/ }).getAttribute("aria-pressed") === "false", "a fresh device: Pairing only is the default (Nov 30)");
+    await fresh.context().close();
+  }
   await group.getByRole("button", { name: /Pairing only/ }).click(); await page.waitForTimeout(300);
   check(await page.getByRole("group", { name: "Message security" }).getByRole("button", { name: /Pairing only/ }).getAttribute("aria-pressed") === "true"
     && await page.evaluate(() => JSON.parse(localStorage.getItem("pitchiq.watch")).mode) === "pairing", "Pairing only chosen, kept on this device");

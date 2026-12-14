@@ -334,23 +334,33 @@ if (typeof Bangle !== "undefined") {
   // pairing: a 6-digit passkey the watch shows while it isn't bonded; writes need an encrypted, passkey-protected (MITM)
   // link (to verify on the watch)
   var PQ_PAIR = String(100000 + Math.floor(Math.random() * 900000));
+  // pairing kind, from pitchiq.json on the watch (Nov 30 desk test: Windows Chrome never offered the passkey box):
+  //   "passkey" (default): a 6-digit code shown on the watch, typed on the laptop; MITM-protected
+  //   "justworks": no code; LE Secure Connections still encrypts the link and defeats a passive listener, but nothing
+  //                stops an active attacker who is in range at the moment of pairing. Bond + whitelist as with a passkey.
+  //   "none": no pairing at all, anyone in range can connect and send a call. Desk and bullpen only, never a game: on
+  //           Drew's Windows laptop neither of the others completes (Nov 30), and this is the only way calls get through.
+  var PQ_CFG = {};
+  try { PQ_CFG = require("Storage").readJSON("pitchiq.json", 1) || {}; } catch (e) {}
+  var PQ_NONE = PQ_CFG.pairing === "none", PQ_JW = PQ_CFG.pairing === "justworks";
   // LE Secure Connections (lesc): the pairing can't be cracked from a recording of it (legacy passkey pairing can, offline)
-  try { NRF.setSecurity({ passkey: PQ_PAIR, mitm: 1, display: 1, lesc: 1 }); } catch (e) {}
-  var pqSecure = function () { try { var s = NRF.getSecurityStatus(); return !!(s && s.connected && s.encrypted && s.mitm_protected); } catch (e) { return false; } };
+  try { NRF.setSecurity(PQ_NONE ? {} : PQ_JW ? { mitm: 0, display: 0, keyboard: 0, lesc: 1 } : { passkey: PQ_PAIR, mitm: 1, display: 1, lesc: 1 }); } catch (e) {}
+  var pqSecure = function () { if (PQ_NONE) return true; try { var s = NRF.getSecurityStatus(); return !!(s && s.connected && s.encrypted && (PQ_JW ? s.bonded : s.mitm_protected)); } catch (e) { return false; } };
   var pqBonded = function () { try { var s = NRF.getSecurityStatus(); return !!(s && s.bonded); } catch (e) { return false; } };
-  var pqDrawV = function (v) { if (!pqBonded()) v.pair = PQ_PAIR; pqDraw(v); };
+  var pqDrawV = function (v) { if (!PQ_JW && !PQ_NONE && !pqBonded()) v.pair = PQ_PAIR; pqDraw(v); };
   var PQ = PQCore({ draw: pqDrawV, buzz: pqBuzz, light: function () { Bangle.setLCDPower(1); }, notify: pqNotify, now: function () { return Date.now(); }, secure: pqSecure });
   global.PQ_CORE = PQ;
   var svc = {};
   svc[PQ_SVC] = {};
   var pqNeedBattery = false;
-  svc[PQ_SVC][PQ_RX] = { value: "", maxLen: 20, writable: true, security: { write: { encrypted: true, mitm: true } }, onWrite: function (evt) {
+  svc[PQ_SVC][PQ_RX] = { value: "", maxLen: 20, writable: true, onWrite: function (evt) {
     PQ.onWrite(E.toString(evt.data));
     if (pqNeedBattery) { pqNeedBattery = false; pqNotify("B" + E.getBattery()); }   // the coach's app is subscribed by its first write
   } };
+  if (!PQ_NONE) svc[PQ_SVC][PQ_RX].security = { write: PQ_JW ? { encrypted: true } : { encrypted: true, mitm: true } };
   svc[PQ_SVC][PQ_TX] = { value: "", maxLen: 20, readable: true, notify: true };
   NRF.setServices(svc, {});
-  try { NRF.setWhitelist(true); } catch (e) {}   // once bonded, only bonded devices connect (to verify on the watch)
+  try { NRF.setWhitelist(!PQ_NONE); } catch (e) {}   // once bonded, only bonded devices connect (to verify on the watch)
   var pqBattery = null;
   NRF.on("connect", function () {
     PQ.onConnect();

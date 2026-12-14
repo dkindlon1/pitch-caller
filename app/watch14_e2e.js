@@ -55,6 +55,9 @@ const FAKE_BT = `
   const browser = await chromium.launch(); const errs = [];
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 } });
   await ctx.addInitScript(FAKE_BT);
+  // full encryption, asked for as a coach would in Setup: pairing-only is the default since main's Nov 30 commit (merged
+  // Dec 12), and this test checks what goes over the air sealed; pairing-only's plain form is in app/watch_test.js 11
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem("pitchiq.watch")) localStorage.setItem("pitchiq.watch", JSON.stringify({ mode: "full" })); } catch (e) {} });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errs.push(String(e)));
   await page.goto(`http://127.0.0.1:${server.address().port}/?watch=1`);

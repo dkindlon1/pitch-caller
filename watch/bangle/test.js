@@ -35,6 +35,7 @@ function firmware(o = {}) {
     NRF: { setServices: (s, o) => { fw.services = s; fw.serviceOpts = o; }, updateServices: (s) => { fw.updates.push(s); }, on: (ev, f) => { fw.handlers[ev] = f; },
       setConnectionInterval: (v) => { fw.interval = v; }, setSecurity: (s) => { fw.security = s; }, getSecurityStatus: () => fw.sec, setWhitelist: (v) => { fw.whitelist = v; } },
   };
+  if (o.storage) ctx.require = (m) => (m === "Storage" ? { readJSON: (f) => (f in o.storage ? JSON.parse(JSON.stringify(o.storage[f])) : undefined) } : undefined);
   if (o.firmwareAes) ctx.require = (m) => (m === "crypto" ? { AES: { encrypt: (block, key, opt) => { fw.aesCalls = (fw.aesCalls || 0) + 1; fw.aesMode = opt && opt.mode; const r = aes(block, key); if (o.firmwareAes === "bad") r[0] ^= 1; return r; } } } : undefined);
   ctx.global = ctx;
   vm.createContext(ctx);
@@ -86,6 +87,29 @@ function firmware(o = {}) {
     check(!fw.texts().some((t) => /^Pair /.test(t)), "bonded: the code is gone");
     const p2 = firmware().security.passkey;
     check(typeof p2 === "string" && p2.length === 6, "each start makes its own code");
+  }
+
+  console.log("2b. Pairing kind \"justworks\" (pitchiq.json on the watch; Nov 30: Windows Chrome never offered the passkey box)");
+  {
+    const fw = firmware({ storage: { "pitchiq.json": { pairing: "justworks" } } }), c = fw.ctx, rx = fw.services[c.PQ_SVC][c.PQ_RX];
+    check(fw.security && !fw.security.passkey && fw.security.mitm === 0 && fw.security.lesc === 1, "no passkey, no MITM, still LE Secure Connections");
+    check(rx.security && rx.security.write && rx.security.write.encrypted === true && !rx.security.write.mitm, "writes still need an encrypted link");
+    check(fw.whitelist === true, "the whitelist still goes on: once bonded, only that laptop connects");
+    fw.sec = { connected: true, encrypted: true, mitm_protected: false, bonded: false }; fw.handlers.connect();
+    check(!fw.texts().some((t) => /^Pair /.test(t)), "no pair code on the screen");
+    fw.write("P"); fw.write("C1,3,LO,0");
+    check(!fw.texts().includes("3"), "encrypted but not bonded: a call is refused");
+    fw.sec.bonded = true; fw.write("P"); fw.write("C1,3,LO,0");
+    check(fw.texts()[0] === "3", "encrypted and bonded (no MITM): a pairing-only call shows");
+    fw.sec.encrypted = false; fw.write("C2,4,HI,0");
+    check(fw.texts()[0] === "3", "the link not encrypted: refused");
+    const open = firmware({ storage: { "pitchiq.json": { pairing: "none" } } }), orx = open.services[open.ctx.PQ_SVC][open.ctx.PQ_RX];
+    open.sec = { connected: true, encrypted: false, mitm_protected: false, bonded: false }; open.handlers.connect();
+    check(open.security && !open.security.passkey && !orx.security && open.whitelist === false && !open.texts().some((t) => /^Pair /.test(t)), "\"none\" (desk and bullpen only): no passkey, no write security, no whitelist, no pair code");
+    open.write("P"); open.write("C1,7,HO,0");
+    check(open.texts()[0] === "7", "\"none\": a call over a plain, unbonded link shows");
+    const def = firmware({ storage: {} });
+    check(def.security && /^\d{6}$/.test(def.security.passkey) && def.security.mitm === 1, "no pitchiq.json: the passkey stays the default");
   }
 
   console.log("3. The game key");
@@ -298,6 +322,71 @@ function firmware(o = {}) {
     check(!fw.texts().includes("3"), "with a game key (full mode), plain calls are refused");
     fw.write("P"); fw.write("C1,4,LI,0");
     check(fw.texts()[0] === "4", "a new P (a new session) starts the count again");
+  }
+
+  // Sections 9 and 10 came from main (Nov 30, 41281566 and 3b795b94) and were rewritten for job H5's format at the merge
+  // (Drew, Dec 12): the sign stays, the pitch type travels in the sign byte, and a clear says whether the call was pitched.
+  console.log("9. The button replays the last call, in pairing-only mode (main's Nov 30 checks, in H5's format)");
+  {
+    const fw = firmware(), c = fw.ctx, T = c.PQSec.TYPES, SW = T.indexOf("Sweeper");
+    fw.handlers.connect(); fw.write("P");
+    const sent = () => fw.notifies().length;
+    let n0 = sent(); fw.ui.btn();
+    check(fw.buzz.length === 0 && fw.rects === 1 && !fw.texts().includes("LAST") && sent() === n0, "no call yet this game: a press does nothing (no buzz, still —)");
+    fw.write(`C1,5,LO,0,${SW}`); fw.buzz.length = 0; n0 = sent();
+    fw.ui.btn();
+    check(fw.texts().join(" / ") === "5 / SWEEPER / LOW AND / OUTSIDE" && fw.buzz.join() === "150" && !fw.texts().includes("LAST"), "a call on screen: a press gives one short buzz and keeps it up, no LAST tag");
+    check(sent() === n0, "a press never sends anything to the coach");
+    fw.write("X2,1"); fw.buzz.length = 0;
+    check(!fw.texts().length, "the call is cleared, pitched (X2,1): —");
+    fw.ui.btn();
+    check(fw.texts().join(" / ") === "LAST / 5 / SWEEPER / LOW AND / OUTSIDE" && fw.buzz.join() === "150", "after the pitch: a press brings the last call back, tagged LAST, one short buzz");
+    check(c.PQ_CORE.view().again === true && c.PQ_CORE.view().sign === "5" && c.PQ_CORE.view().type === "SWEEPER", "the view marks it as a replay");
+    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    check(!fw.texts().length && fw.rects === 1, `after ${c.PQ_REPLAY_MS / 1000} s it goes back to —`);
+    fw.ui.btn(); fw.write("C3,1,HI,0,1");
+    check(fw.texts()[0] === "1" && !fw.texts().includes("LAST") && fw.buzz.slice(-1)[0] === 450, "a new call during a replay replaces it at once: no LAST, one long buzz");
+    fw.write("X4,1"); fw.ui.btn(); fw.write("X5,1");
+    check(!fw.texts().length, "a clear during a replay takes it down too");
+    fw.ui.btn();
+    check(fw.texts().join(" / ") === "LAST / 1 / FOUR-SEAM / HIGH AND / INSIDE", "the last call is the newest one (1, four-seam, high and inside), not an older one");
+    await fw.advance(c.PQ_REPLAY_MS + 1100);
+    fw.write("C6,2,CH,0"); fw.write("X7"); fw.buzz.length = 0; fw.ui.btn();
+    check(!fw.texts().length && fw.buzz.length === 0, "a call taken back (a bare X7: shake-off, the coach's own call, undo): nothing to replay");
+    fw.write("C8,2,CH,0"); fw.write("X9,1"); fw.write("E10"); fw.buzz.length = 0; fw.ui.btn();
+    check(!fw.texts().includes("LAST") && !fw.texts().includes("2") && fw.buzz.length === 0, "after End game there's nothing to replay");
+  }
+  {
+    const fw = firmware(), c = fw.ctx;
+    fw.handlers.connect(); fw.write("P"); fw.write("C1,4,HO,0"); fw.write("X2,1");
+    await fw.advance(c.PQ_LINK_MS + 1100);
+    check(fw.texts().includes("NO LINK"), "a quiet link: NO LINK");
+    fw.buzz.length = 0; fw.ui.btn();
+    // H5 differs from main here on purpose: with no link the screen tells the pitcher the coach gives the sign by hand
+    check(fw.texts().includes("NO LINK") && !fw.texts().includes("LAST") && !fw.texts().includes("4") && fw.buzz.length === 0 && fw.circles[0] === "#f00",
+      "in NO LINK a press shows nothing (H5: the coach gives the sign by hand), no buzz, the link dot stays red");
+  }
+
+  console.log("10. The pitch type under the coach's sign, every type (main's Nov 30 name checks, in H5's format)");
+  {
+    const fw = firmware(), c = fw.ctx, W = 176, T = c.PQSec.TYPES;
+    fw.handlers.connect(); fw.write("P");
+    let n = 0;
+    for (let pt = 1; pt < T.length; pt++) {
+      fw.write(`C${++n},7,LO,0,${pt}`);
+      const r = fw.texts(), big = fw.strings[0], name = T[pt].toUpperCase();
+      check(r.join(" / ") === `7 / ${name} / LOW AND / OUTSIDE`, `type ${pt}: "${r.join(" / ")}" (the coach's own sign 7 stays)`);
+      check(fw.strings.every((x) => x.w <= W) && fw.strings.slice(1).every((x) => x.size < big.size) && big.y + big.size / 2 <= fw.strings[1].y - fw.strings[1].size / 2 + 1,
+        `  fits the screen, the sign bigger than the type and the location, above them (sign ${big.size}px, type ~${fw.strings[1].w} of ${W} wide)`);
+    }
+    fw.write(`C${++n},4,M,0,${T.indexOf("Changeup")}`);
+    check(fw.texts().join(" / ") === "4 / CHANGEUP" && fw.strings.every((x) => x.w <= W), "get it over with a type: the sign and the type, no location words");
+    fw.write(`C${++n},4,HI,0,0`);
+    check(fw.texts().join(" / ") === "4 / HIGH AND / INSIDE", "type 0 (none sent): the sign and the location only, no guess");
+    const before = fw.texts().join(" / ");
+    fw.write(`C${++n},4,LO,0,${T.length}`);
+    check(fw.texts().join(" / ") === before, `a type number past the table (${T.length}): refused, the screen doesn't change`);
+    check(c.PQ_PITCH === undefined && T.length === 14 && T[0] === "", "no fixed pitch codes (main's PQ_PITCH): the sign is the coach's, the type comes in the sign byte");
   }
 
   console.log(fails ? `\n${fails} FAILED` : "\nall passed");

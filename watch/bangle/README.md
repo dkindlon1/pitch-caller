@@ -6,14 +6,14 @@ Shows the call the coach accepts: the catcher's sign, big, with the pitch type a
 
 | On the watch | Means |
 |---|---|
-| sign + words, one long buzz | a new accepted call |
-| sign + words, two short buzzes | the call changed before the pitch (e.g. a shake-off, then a new call accepted) |
+| sign, type + words, one long buzz | a new accepted call |
+| sign, type + words, two short buzzes | the call changed before the pitch (e.g. a shake-off, then a new call accepted) |
 | a short bar ("—") | no call right now (between pitches, or waiting for the coach's Accept) |
 | **NO LINK** (red) | the link to the coach dropped, or nothing came for 6 s. The call is taken off; the coach gives the sign by hand |
 | green / red dot, top right | link up / down |
 | **LAST**, top left, over a call | a press of the button: the last call again, for about 5 s, after it was taken off |
 | "no key" under the bar | this game's key hasn't arrived (the coach's app sends it with the first call of the game); nothing can show until it does |
-| "Pair 123456" at the bottom | not paired yet: type this code on the laptop when Chrome asks |
+| "Pair 123456" at the bottom | not paired yet: type this code on the laptop when Chrome asks (passkey pairing only) |
 
 ## Install (Espruino Web IDE, Chrome)
 1. Charge the watch. Open https://www.espruino.com/ide in Chrome, click the connect icon (top left) and pick the
@@ -34,6 +34,24 @@ with the call on the watch it buzzes again; once the pitch was recorded it shows
 coach took back (a shake-off, his own call, an undone pitch) is never shown again. With no link, or before the game's
 first pitch, a press does nothing.
 
+## Pairing setting (`pitchiq.json` on the watch)
+Set it from the IDE console with Programmable on, then `load("pitchiq.app.js")`:
+`require("Storage").writeJSON("pitchiq.json", {pairing: "justworks"})`
+
+| `pairing` | What it does | Status (Nov 30 desk test, Drew's Windows laptop, Chrome) |
+|---|---|---|
+| `"passkey"` (default, no file) | 6-digit code on the watch, MITM-protected, LE Secure Connections | **Fails**: Chrome never shows a PIN box; every write returns "Connection already in progress" |
+| `"justworks"` | no code; LE Secure Connections encryption, bond + whitelist; no protection against an active attacker at the moment of pairing | **Fails** the same way in Chrome, and Windows Settings won't pair it either |
+| `"none"` | no pairing: anyone in range can connect and send a call | **Works** (calls in 89-219 ms). Desk and bullpen only, never a game. Anyone listening on Bluetooth can also read the call (sign, pitch type, spot) |
+
+Not tried yet: Chrome's `chrome://flags` "Web Bluetooth confirm pairing support" on Windows, another OS (Android, macOS),
+or the native iPad wrapper, where the OS handles pairing itself.
+
+## Message security
+**Pairing only is the default** (Nov 30). The Bangle.js 2's firmware (2v29) has no `crypto.AES`, so the app's own
+JavaScript AES runs: about 740 ms per block and 2.8 s per inning's keys on the watch, so full encryption can't put a
+call on the wrist in 300 ms. Full encryption stays in Setup for a watch with fast AES (the custom watch).
+
 ## Security (docs/PLAN_watch_security_2026-11-18.md)
 - **Pairing, once per watch:** the first connection asks Chrome (Windows / macOS / Android) for the 6-digit code the watch
   shows. The watch asks for LE Secure Connections, so a recording of the pairing can't be cracked later. After that the
@@ -50,9 +68,9 @@ first pitch, a press does nothing.
   manages the roster; only that deliberate pairing re-adds it.
 - **Reconnecting:** the laptop sends the same game key again; the watch keeps its message count, so nothing captured
   before the reconnect can be replayed.
-- Players see what they always saw: the sign and the spot. The encryption only protects the radio.
-- **Pairing-only mode** (Setup → Watches → Message security; full encryption is the default): the fallback if the
-  watch's AES is too slow. No game key; calls go in plain text over the bonded link only; message numbers still refuse
+- Players see the sign, the pitch type and the spot. The encryption only protects the radio.
+- **Pairing-only mode** (Setup → Watches → Message security; the default since Nov 30, see Message security above):
+  the watch's AES is too slow for full encryption. No game key; calls go in plain text over the bonded link only; message numbers still refuse
   replays; End game and the 6-hour limit end the session the same way.
 
 ## Connect from the game app
@@ -67,6 +85,12 @@ first pitch, a press does nothing.
 3. Test games: a local practice game, signed out or on the dev project, **never pitchiq-prod**.
 
 ## Desk test checklist (what Claude couldn't check)
+**Nov 30 results** (Bangle.js 4f4e, firmware 2v29, Drew's Windows laptop, Chrome): app installs and runs; `PQSec.isNative()`
+false (no firmware AES), JavaScript AES ~740 ms/block, 2.8 s per new inning, so full encryption is not game-ready and
+pairing-only is the default; passkey and just-works pairing both fail on Windows (table above); with `"none"`, Accept to
+receipt 89-219 ms over 7 calls, shake-off and recorded pitch both clear the watch, every spot sent as designed.
+Still open: range/NO LINK, button on the real watch, Programmable off, sun, 2 h battery soak, a secure pairing that works.
+
 Security (plan section 4, items 6-9; Build 4 tested everything else against fake watches and Node):
 - [ ] **Pairing:** the first Connect shows the watch's 6-digit code and Chrome asks for it; after typing it, Setup shows
       "game key ✓" once a game starts. (`NRF.setSecurity` with a display passkey, MITM and `lesc: 1`; not run on a real watch.)
