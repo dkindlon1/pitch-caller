@@ -1660,8 +1660,8 @@ let coachOpen = false, menuOpen = false, gsEnter = "", gsZoneMode = "loc", gsZon
 // the tray and the menu are dialogs: focus goes in when one opens and back to its button when it closes
 function gsFocusKey() {
   const a = document.activeElement;
-  if (!a || a === document.body || !a.closest || !a.closest("main.gs")) return null;
-  const box = a.closest("#gs-tray, #gs-menu, .gs-over, .gs-call, .gs-zone, .gs-rail, .gs-acts, .gs-results, .gs-strip, main.gs");
+  if (!a || a === document.body || !a.closest || !a.closest("#gs-tray, #gs-menu, .gs-over")) return null;   // inside the tray, the menu or an open panel
+  const box = a.closest("#gs-tray, #gs-menu, .gs-over");
   const sel = box.id ? `#${box.id}` : "." + [...box.classList].filter((c) => /^gs-|^gs$/.test(c)).join(".");
   const key = (el) => [el.tagName, el.getAttribute("data-spot") || "", el.getAttribute("aria-label") || "", (el.textContent || "").trim().slice(0, 40)].join("|");
   return { sel, key: key(a), key0: key, dlg: !!a.closest("#gs-tray, #gs-menu") };
