@@ -342,6 +342,9 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
     above: document.querySelector('.gs-results .gs-res-lab').getBoundingClientRect().bottom <= document.querySelector('.gs-results .key').getBoundingClientRect().top }));
   check(steps.zone === '1Where it went' && steps.res === '2Result' && steps.above, 'the zone is step 1 ("1 Where it went"), the results step 2 ("2 Result", above them): ' + JSON.stringify(steps));
   check(steps.hint === 'Tap where it went, then the result.' && /chase/.test(steps.state), 'the zone\'s hint says "Tap where it went, then the result."; outside the box is still a chase: ' + JSON.stringify(steps));
+  await page.evaluate(() => { S.setup.logGlove = true; render(); });
+  check(await page.locator('.gs-zone .gs-hint').textContent() === 'Tap where it went, then the result. Outside the box = chase.', 'with glove logging (the switch in the state\'s place) the hint keeps the chase rule: ' + await page.locator('.gs-zone .gs-hint').textContent());
+  await page.evaluate(() => { S.setup.logGlove = false; render(); });
   check(await page.getByRole('heading', { name: 'Where it went', exact: true }).count() === 1 && await page.getByRole('group', { name: 'What happened' }).count() === 1, 'read out, the zone\'s heading is still "Where it went" and the results still "What happened"');
   await page.evaluate(() => { window.__pn = S.setup.staff.map((p) => p.name); S.setup.staff[0].name = 'Luis Ramirez'; S.setup.staff[1].name = 'Ben Ortiz Jr.'; G().pitcher = 0; G().pc[pKey()] = 47; render(); });
   check(await page.locator('.gs-strip .gs-pc').textContent() === 'Luis Ramirez · 47 pitches', 'landscape keeps his whole name: ' + await page.locator('.gs-strip .gs-pc').textContent());

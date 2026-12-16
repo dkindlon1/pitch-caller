@@ -27,7 +27,9 @@ Word for word (Dec 16, 2026):
 ## For Drew (small calls GS2 made; each is easy to change)
 
 1. "Outside the box = chase" was in the old hint. It now sits at the top right of the zone until a spot is tapped
-   (then that space says "middle · goes with the next result" and so on, as before).
+   (then that space says "middle · goes with the next result" and so on, as before). With glove logging on, that
+   space holds the Went / Set up switch, so the hint keeps it: "Tap where it went, then the result. Outside the box =
+   chase."
 2. The "2 Result" label takes about 20 px from the result buttons (112 to about 92 px tall on a full-size iPad in
    landscape). They are still the biggest buttons on the screen.
 3. The last name is the last word of his name; a Jr., Sr., II, III, IV or V is left off ("Ben Ortiz Jr." shows

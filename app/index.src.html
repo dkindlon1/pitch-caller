@@ -1747,7 +1747,7 @@ function gsStrip(port) {
     h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
     h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
     h("span", { class: "gs-pc" }, port   // portrait: his last name beside his count, so a pitching change shows who's in (Drew, GS2)
-        ? h("span", { class: "gs-pcl", title: `${pitcherDef().name} · ${gsPitches(pc)}` }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
+        ? h("span", { class: "gs-pcl", title: [pitcherDef().name, gsPitches(pc)].filter(Boolean).join(" · ") }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
         : h("span", {}, `${pitcherDef().name} · ${gsPitches(pc)}`),
       cl && !port ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null),
     syncPill(), gsMenuBtn()), ruleLine];
@@ -1895,7 +1895,7 @@ function gsZone() {
       : h("span", { class: "gs-zstate", "aria-live": "polite" }, state), "1"),
     S.setup.logGlove ? h("p", { class: "sr-only", "aria-live": "polite" }, state) : null,
     h("div", { class: "gs-zstage" }, h("div", { class: "gs-zbox lgrid", role: "group", "aria-label": glove ? "Where the catcher set up, catcher's view" : "Where it went, catcher's view" }, cells), ways),
-    glove ? null : h("p", { class: "gs-hint" }, "Tap where it went, then the result."));
+    glove ? null : h("p", { class: "gs-hint" }, "Tap where it went, then the result.", S.setup.logGlove ? " Outside the box = chase." : null));   // with glove logging the Went / Set up switch takes the state's place, so the chase rule stays here
 }
 
 // the Coach tray: what a coach sets a few times a game. The same choices as before, lasting as long as they did: the
