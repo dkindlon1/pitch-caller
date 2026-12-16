@@ -245,28 +245,52 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
       LONG.forEach((n, i) => { S.setup.lineup[i].name = n; }); G().us = 12; G().them = 24; G().pc[pKey()] = 102; render(); }, LONG);
     const bad = [];
     for (const [w, hh] of SIZES) {
-      // Safari's own sizes never have a watch: Safari has no Bluetooth, so no Send to watch there
-      const safari = SAFARI.some(([a, b]) => a === w && b === hh);
-      await page.evaluate((sf) => { WATCH.__s = WATCH.__s || WATCH.summary; WATCH.summary = sf ? () => Object.assign({}, WATCH.__s(), { devices: [] }) : WATCH.__s; render(); }, safari);
+      // no browser on an iPad has Bluetooth: Safari's sizes and the worst case run with no watch (no Send to watch);
+      // plain at the home screen sizes keeps the stand-in watch (the mockups' layout)
+      const safari = SAFARI.some(([a, b]) => a === w && b === hh), nowatch = safari || variant === 'worst';
+      await page.evaluate((nw) => { WATCH.__s = WATCH.__s || WATCH.summary; WATCH.summary = nw ? () => Object.assign({}, WATCH.__s(), { devices: [] }) : WATCH.__s; render(); }, nowatch);
       await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(120);
       // what shows: each control clipped by any panel that scrolls; a column too short scrolls inside itself, nothing overlaps
-      const r = await page.evaluate(([vw, vh]) => {
+      const r = await page.evaluate(([vw, vh, SF]) => {
         const vis = (b) => b.offsetParent && b.getClientRects().length;
         const clip = (el) => { let r = el.getBoundingClientRect(), t = r.top, b = r.bottom, l = r.left, rt = r.right;
           for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX)) { const q = p.getBoundingClientRect(); t = Math.max(t, q.top); b = Math.min(b, q.bottom); l = Math.max(l, q.left); rt = Math.min(rt, q.right); } }
-          return { t, b, l, r: rt, shown: b - t > 1 && rt - l > 1 }; };
+          // scrolls: a panel between it and the page that can scroll (then a clipped control is reachable)
+          let scrolls = false; for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) scrolls = true; }
+          return { t, b, l, r: rt, shown: b - t > 1 && rt - l > 1, cut: (b - t) < r.height - 1 || (rt - l) < r.width - 1, scrolls }; };
         const ctl = [...document.querySelectorAll('main.gs button, .gs-strip > *, .gs-call .pitch')].filter(vis).map((el) => [el, clip(el)]).filter(([, c]) => c.shown);
-        const small = ctl.filter(([el]) => el.tagName === 'BUTTON').map(([el]) => [el, el.getBoundingClientRect()]).filter(([, q]) => q.width < 43.5 || q.height < 43.5).map(([el, q]) => `${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 20)} ${Math.round(q.width)}x${Math.round(q.height)}`);
+        // the 44 px floor on what shows; a control cut off by its panel fails unless that panel scrolls on a Safari size
+        const small = ctl.filter(([el]) => el.tagName === 'BUTTON').filter(([, c]) => c.b - c.t < 43.5 || c.r - c.l < 43.5).filter(([, c]) => !(c.cut && c.scrolls && SF)).map(([el, c]) => `${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 20)} ${Math.round(c.r - c.l)}x${Math.round(c.b - c.t)}`);
+        const cut = ctl.filter(([, c]) => c.cut && !(c.scrolls && SF)).map(([el]) => (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 20));
         const off = ctl.filter(([, c]) => c.b > vh + 0.5 || c.r > vw + 0.5 || c.t < -0.5 || c.l < -0.5).map(([el]) => (el.className || el.tagName) + ':' + el.textContent.trim().slice(0, 12));
         const ov = []; for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) { const [ea, a] = ctl[i], [eb, b] = ctl[j];
           if (ea.contains(eb) || eb.contains(ea)) continue;
           if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) ov.push((ea.getAttribute('aria-label') || ea.textContent).trim().slice(0, 14) + ' / ' + (eb.getAttribute('aria-label') || eb.textContent).trim().slice(0, 14)); }
         const res = document.querySelector('.gs-results').getBoundingClientRect(), menu = document.querySelector('.gs-menu-btn').getBoundingClientRect();
-        return { small, off, ov: ov.slice(0, 4), fixed: res.bottom <= vh + 0.5 && menu.right <= vw + 0.5, sh: document.documentElement.scrollHeight, lay: document.querySelector('main.gs').className };
-      }, [w, hh]);
-      if (r.small.length || r.off.length || r.ov.length || !r.fixed || r.sh > hh || !r.lay.startsWith(w > hh ? 'gs land' : 'gs port')) bad.push(`${w}x${hh} ${JSON.stringify(r).slice(0, 300)}`);
+        return { small: small.slice(0, 4), cut: cut.slice(0, 4), off, ov: ov.slice(0, 4), fixed: res.bottom <= vh + 0.5 && menu.right <= vw + 0.5, sh: document.documentElement.scrollHeight, lay: document.querySelector('main.gs').className };
+      }, [w, hh, safari]);
+      if (r.small.length || r.cut.length || r.off.length || r.ov.length || !r.fixed || r.sh > hh || !r.lay.startsWith(w > hh ? 'gs land' : 'gs port')) bad.push(`${w}x${hh} ${JSON.stringify(r).slice(0, 300)}`);
     }
     check(bad.length === 0, `${variant}: at all ${SIZES.length} iPad sizes the right layout, one screen, nothing overlapping, every button 44 px: ` + bad.join(' | '));
+  }
+  console.log('12b. A phone, or a window too small for A or C: one column that scrolls, the results kept at the bottom');
+  for (const [w, hh] of [[390, 844], [844, 390], [430, 932]]) {
+    await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(200);
+    const r = await page.evaluate(([vw, vh]) => {
+      const vis = (b) => b.offsetParent && b.getClientRects().length;
+      const btn = [...document.querySelectorAll('main.gs button')].filter(vis).map((b) => [b, b.getBoundingClientRect()]);
+      const small = btn.filter(([, q]) => q.width < 43.5 || q.height < 43.5).map(([b, q]) => `${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 16)} ${Math.round(q.width)}x${Math.round(q.height)}`);
+      // in page order nothing overlaps (the results bar floats over the page by design, so it is checked on its own)
+      const flow = btn.filter(([b]) => !b.closest('.gs-results')).map(([b]) => { const q = b.getBoundingClientRect(); return [b, { t: q.top + scrollY, b: q.bottom + scrollY, l: q.left, r: q.right }]; });
+      const ov = []; for (let i = 0; i < flow.length; i++) for (let j = i + 1; j < flow.length; j++) { const [ea, a] = flow[i], [eb, b] = flow[j]; if (ea.contains(eb) || eb.contains(ea)) continue; if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) ov.push(ea.textContent.trim().slice(0, 12) + ' / ' + eb.textContent.trim().slice(0, 12)); }
+      const res = document.querySelector('.gs-results').getBoundingClientRect(), zone = document.querySelector('.gs-zbox').getBoundingClientRect();
+      return { lay: document.querySelector('main.gs').className, small, ov: ov.slice(0, 3), sideways: document.documentElement.scrollWidth > vw, res: res.bottom <= vh + 0.5 && res.top >= 0, zone: Math.round(zone.width) };
+    }, [w, hh]);
+    check(r.lay.startsWith('gs phone') && !r.small.length && !r.ov.length && !r.sideways && r.res && r.zone >= 220, `${w} x ${hh}: the phone layout, nothing overlapping, every button 44 px, the results on screen: ` + JSON.stringify(r));
+    await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
+    f = await fits(w, hh);
+    check(f.small.length === 0, `${w} x ${hh}: the Coach tray's buttons are 44 px: ` + f.small.join(', '));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   }
   await page.evaluate(() => { countLine = window.__cl2; PORTAL.msg = null; syncPill = window.__sp; arsenal = window.__ars2; G().us = 0; G().them = 0; if (WATCH.__s) WATCH.summary = WATCH.__s; render(); });
 

@@ -76,9 +76,10 @@ Earlier rules that still apply (same file, word for word):
    hitter** opens Setup at that spot's name.
 6. The aim words are the engine's own ("Strike, down"), where the mockup shows "Strike · down".
 7. A small **Watch ready / Sent** pill sits beside Send to watch (it was beside Accept).
-8. **Inside Why this call** the engine's reason line can say "landing today, 7 of 9 for strikes". It is the same text
-   Why showed before, behind the button and never on the screen itself, so GS1 left it. The job said no strike-rate
-   readings anywhere; if that covers Why too, it is an engine wording change, not a layout one, so it waits for you.
+8. **Inside Why this call** the engine's reason line can say "landing today, 7 of 9 for strikes", and the close calls
+   show their shares as percentages. Both are what Why showed before, behind the button and never on the screen
+   itself, so GS1 left them. The job said no strike-rate or confidence readings anywhere; if that covers Why too, it
+   is an engine wording change, not a layout one, so it waits for you.
 9. Keyboard shortcuts (B, C, S, F, X, H, U, K) still work while the Coach tray is open, as they did before; the tests
    rely on it.
 10. **Runner inputs** (infield in, runner may go) were on the old strip; they are in the menu now, under Correct. V1.4
@@ -92,12 +93,14 @@ Earlier rules that still apply (same file, word for word):
     sit in the call card's heading row, beside "The call", so the card keeps its height.
 14. **Short screens**: when a notice shows above the strip (a message from the website, not ready for offline, an
     update), or on Safari's shorter sizes, the call card, the results and the zone's spacing tighten so every zone
-    cell stays 44 px. If a screen is still too short for everything (a six-pitch staff, long names and a notice on a
-    small iPad in Safari), the column that runs out of room scrolls inside itself; nothing overlaps and the strip and
-    results stay put. Long hitter names end in "…" in the strip. Checked at 20 iPad sizes (home screen and Safari),
-    plain and at their worst, in app/gs1_e2e.js.
+    cell stays 44 px. A staff of five or six pitches shows its signs in two columns. If a screen is still too short
+    for everything (Safari on a small iPad with a notice and a big staff), the column that runs out of room scrolls
+    inside itself; nothing overlaps and the strip and results stay put. Long hitter names end in "…". Checked at 20
+    iPad sizes (home screen and Safari), plain and at their worst with no watch, in app/gs1_e2e.js.
 15. **Between innings** the Coach tray offers Pitching change and Pinch hitter (the old screen had "Bring in" there
     too); the spot, pitch around, off today and the reads wait for the next pitch, as before.
+16. **A phone, or a window too small for A or C** (under 700 px wide or 500 px tall) gets one column that scrolls:
+    strip, call, zone, the four buttons, Coach, the panels, with the five results kept at the bottom of the screen.
 
 
 # V1.4 release prep (Dec 12-13, 2026, on Drew's go)

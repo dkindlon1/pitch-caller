@@ -1143,3 +1143,38 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .port .gs-left > .gs-hist-wrap { flex: 1 1 auto; min-height: 220px; }
 .port .gs-left > .gs-signs, .port .gs-left > .gs-due { flex: none; }
 .gs-why-view .opt > :first-child { grid-row: 1 / 3; }
+
+/* review 6: a big staff's signs in two columns, so the rail keeps Coach in view; Due up names on one line */
+.gs-signs.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 6px; }
+.gs-signs.many > .gs-lab { grid-column: 1 / -1; }
+.gs-due p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the zone's own floor counts (a panel that clips would let its box be squeezed under 44 px) */
+.gs .gs-zone { overflow: visible; }
+
+/* the phone layout (.phone, chosen in code below 700 px wide or 500 px tall): one column that scrolls, the results
+   kept at the bottom of the screen; none of A's or C's height rules apply */
+.gs-on body:has(.gs.phone) { overflow: auto; }
+.gs.phone { height: auto; min-height: 100dvh; --gs-pad: 10px; }
+.gs.phone .gs-body { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.gs.phone .gs-strip { flex-wrap: wrap; height: auto; padding: 6px 6px 6px 12px; gap: 6px 12px; white-space: normal; }
+.gs.phone .gs-strip .gs-who { flex: 1 1 100%; order: 9; }
+.gs.phone .gs-call .pitch { font-size: min(72px, 18cqw); }
+.gs.phone .gs-call-main { flex-wrap: wrap; }
+.gs.phone .gs-zone { flex: none; }
+.gs.phone .gs-zstage { flex: none; container-type: inline-size; flex-direction: row; min-height: 0; }
+.gs.phone .gs-zbox { --ring: 46px; --z: min(100cqw - 56px, 340px); }
+.gs.phone .gs-ways { flex-direction: column; }
+.gs.phone .gs-acts { flex: none; min-height: 0; grid-template-rows: none; grid-auto-rows: 56px; }
+.gs.phone .gs-coach { flex: none; height: 56px; align-items: center; }
+.gs.phone .gs-hist-wrap { flex: none; min-height: 220px; }
+.gs.phone .gs-hist { min-height: 220px; }
+.gs.phone .gs-signs, .gs.phone .gs-due { flex: none; border-radius: 16px; padding: 12px 14px; gap: 6px; }
+.gs.phone .gs-results { position: sticky; bottom: 0; z-index: 6; height: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 0; background: var(--bg); }
+.gs.phone .gs-results .key { min-height: 60px; font-size: 18px; }
+.gs.phone .gs-zone .gs-hint { display: block; }
+.port .gs-col > .gs-zone, .land .gs-cols > .gs-zone { min-height: auto; }
+.gs-call-head:not(:has(button)) { min-height: 20px; }   /* no Why button (an engine error, between innings): no empty row */
+.gs.phone .gs-strip .gs-who { flex: 1 1 0; order: 9; min-width: 0; align-self: center; }
+.gs.phone .gs-strip .gs-menu-btn { order: 10; margin-left: auto; }
+.gs.phone .gs-strip .spill { order: 8; }
+.gs.phone .gs-strip::after { content: ""; order: 7; flex-basis: 100%; height: 0; }   /* the hitter and the menu on the second line */

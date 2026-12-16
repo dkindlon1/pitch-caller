@@ -1675,6 +1675,8 @@ function gsFocusRestore(fk) {
 function gsRefocus() { const b = document.querySelector(gsOpener === "menu" ? ".gs-menu-btn" : ".gs-coach"); gsOpener = ""; if (b) b.focus({ preventScroll: true }); }
 const gsOn = () => S.view === "live" && v14On() && !v14Blockers().length;
 const gsPortrait = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
+const GS_PHONE = "(max-width: 700px), (max-height: 500px)";   // a phone or a small window: neither A nor C fits
+const gsPhone = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(GS_PHONE).matches;
 const GS_RESULTS = [["ball", "Ball", "B"], ["cstrike", "Called strike", "C"], ["whiff", "Swinging strike", "S"], ["foul", "Foul", "F"], ["play", "In play", "X"]];
 const GS_SPOTS = [["up", "Up"], ["down", "Down"], ["in", "In"], ["away", "Away"], ["up_in", "Up-in"], ["up_away", "Up-away"], ["down_in", "Down-in"], ["down_away", "Down-away"]];
 const GS_CHASE = [["chase_up", "Chase up"], ["chase_down", "Chase down"], ["chase_away", "Chase away"]];
@@ -1709,21 +1711,24 @@ function gameScreen() {
   const enter = gsEnter; gsEnter = "";
   if (enter) gsFocusNext = enter === "coach" ? "#gs-tray .gs-x" : "#gs-menu .gs-x";
   const call = g.inningOver ? gsInningDone() : gsCall();
-  const why = v14InfoOpen && g.call && g.call.v14 && g.call.v14.info && g.call.v14.source !== "manual" && !g.inningOver ? gsWhy(g.call) : null;
+  const why = v14InfoOpen && g.call && g.call.v14 && g.call.v14.info && g.call.v14.source !== "manual" && !g.inningOver && !pending && !pickMode ? gsWhy(g.call) : null;   // a result's detail or his own pitch takes the panel; Why comes back after
   const hist = h("div", { class: "gs-hist-wrap" }, gsHistory(), why, gsOver());
   const left = port ? h("div", { class: "gs-left" }, hist, gsSigns(), gsDue()) : hist;
   if (g.pitchNo !== gsZonePitch) { gsZonePitch = g.pitchNo; gsZoneMode = "loc"; }   // each pitch starts on where it went
-  const body = port
+  const phone = gsPhone();
+  const body = phone   // a phone, or a window too short for A or C: one column that scrolls, the results kept at the bottom
+    ? h("div", { class: "gs-body" }, call, gsZone(), h("div", { class: "gs-acts" }, gsActs(true)), gsCoachBtn(true), hist, gsSigns(), gsDue())
+    : port
     ? h("div", { class: "gs-body" }, call, h("div", { class: "gs-cols" }, left,
         h("div", { class: "gs-col" }, gsZone(), h("div", { class: "gs-acts" }, gsActs(true)), gsCoachBtn(true))))
     : h("div", { class: "gs-body" },
         h("div", { class: "gs-main" }, call, h("div", { class: "gs-cols" }, left, gsZone())),
         h("div", { class: "gs-rail" }, gsSigns(), gsActs(false), gsDue(), gsCoachBtn(false)));
   const notice = typeof prepNotice === "function" ? prepNotice() : null;
-  return h("main", { class: `gs ${port ? "port" : "land"}${notice || (typeof DB !== "undefined" && DB.failed) ? " has-notice" : ""}` },
+  return h("main", { class: `gs ${phone ? "phone" : port ? "port" : "land"}${notice || (typeof DB !== "undefined" && DB.failed) ? " has-notice" : ""}` },
     h("h1", { class: "sr-only" }, "Game"),
     notice,
-    gsStrip(port), body, gsResults(),
+    gsStrip(port || phone), body, gsResults(),
     coachOpen ? gsTray(enter === "coach") : null, menuOpen ? gsMenu(enter === "menu") : null);
 }
 
@@ -1829,8 +1834,9 @@ function gsHistory() {
 }
 function gsSigns() {
   const g = G(), off = (g.v14 && g.v14.off[pKey()]) || [];
-  return h("section", { class: "gs-panel gs-signs", "aria-label": `${pitcherDef().name}'s signs` }, gsLabel("Signs"),
-    arsenal().map((p) => h("div", { class: `gs-sign-row${off.includes(p.name) ? " off" : ""}` }, h("span", { class: "gs-dot", style: { background: PCOLOR(p.kind) }, "aria-hidden": "true" }),
+  const ars = arsenal();
+  return h("section", { class: `gs-panel gs-signs${ars.length > 4 ? " many" : ""}`, "aria-label": `${pitcherDef().name}'s signs` }, gsLabel("Signs"),
+    ars.map((p) => h("div", { class: `gs-sign-row${off.includes(p.name) ? " off" : ""}` }, h("span", { class: "gs-dot", style: { background: PCOLOR(p.kind) }, "aria-hidden": "true" }),
       h("span", { class: "nm" }, p.name, off.includes(p.name) ? h("small", {}, " off today") : null), h("b", {}, signOf(p.kind, p.sign)))));
 }
 function gsDue() {
@@ -2393,6 +2399,8 @@ document.addEventListener("keydown", (e) => {
 // GS1: the iPad turned: the same game, pitch and taps, laid out as A (landscape) or C (portrait)
 if (typeof window !== "undefined" && window.matchMedia) {
   const mq = window.matchMedia("(orientation: portrait)");
+  const mqp = window.matchMedia(GS_PHONE);
+  if (mqp.addEventListener) mqp.addEventListener("change", () => { if (gsOn()) render(); });
   const turned = () => { if (!gsOn()) return; if (coachOpen || menuOpen) gsFocusNext = coachOpen ? "#gs-tray .gs-x" : "#gs-menu .gs-x"; render(); };
   if (mq.addEventListener) mq.addEventListener("change", turned); else if (mq.addListener) mq.addListener(turned);
 }
