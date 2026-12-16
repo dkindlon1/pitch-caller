@@ -1,5 +1,6 @@
 // Job GS1 (Drew, Dec 14, 2026): the new game screen, layout only. In the browser on the shipped page
 // (app/dist/pitch-caller.html), a high school game with a stand-in watch:
+//   GS2 (Dec 16): the zone is step 1 and the results step 2; the pitcher's last name in the portrait strip.
 //   layout A in landscape (1180 x 820), layout C in portrait (820 x 1180), and the switch when the iPad turns, with the
 //   pitch in progress kept (the zone tapped, a result's detail open, the Coach tray open, Why open); the zone tapped
 //   before or after the result, saved with it, skipped without blocking, outside the 3 x 3 = chase; a normal pitch in
@@ -247,7 +248,7 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
     // worst: a pitch rule line, a notice, Offline, a six-pitch staff, long names, two-digit scores and pitch counts
     if (variant === 'worst') await page.evaluate((LONG) => { window.__cl2 = countLine; countLine = () => ({ text: '62 left of 105 (20 earlier today) · 14 more: 1 day of rest', warn: true }); PORTAL.msg = 'A message from the website for this team.'; window.__sp = syncPill; syncPill = () => h('span', { class: 'spill off' }, 'Offline');
       window.__ars2 = arsenal; const extra = [['Curveball', 'CB', 2], ['Cutter', 'CT', 5], ['Splitter', 'SP', 6]].map(([name, kind, sign]) => ({ name, kind, sign })); arsenal = () => window.__ars2().concat(extra).slice(0, 6);
-      LONG.forEach((n, i) => { S.setup.lineup[i].name = n; }); G().us = 12; G().them = 24; G().pc[pKey()] = 102; render(); }, LONG);
+      LONG.forEach((n, i) => { S.setup.lineup[i].name = n; }); window.__pn = S.setup.staff.map((p) => p.name); S.setup.staff[G().pitcher].name = 'Maximilian Abernathy-Stonewall'; G().us = 12; G().them = 24; G().pc[pKey()] = 102; render(); }, LONG);
     const bad = [];
     for (const [w, hh] of SIZES) {
       // no browser on an iPad has Bluetooth: Safari's sizes and the worst case run with no watch (no Send to watch);
@@ -297,7 +298,7 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
     check(f.small.length === 0, `${w} x ${hh}: the Coach tray's buttons are 44 px: ` + f.small.join(', '));
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   }
-  await page.evaluate(() => { countLine = window.__cl2; PORTAL.msg = null; syncPill = window.__sp; arsenal = window.__ars2; G().us = 0; G().them = 0; if (WATCH.__s) WATCH.summary = WATCH.__s; render(); });
+  await page.evaluate(() => { countLine = window.__cl2; PORTAL.msg = null; syncPill = window.__sp; arsenal = window.__ars2; window.__pn.forEach((n, i) => { S.setup.staff[i].name = n; }); G().us = 0; G().them = 0; if (WATCH.__s) WATCH.summary = WATCH.__s; render(); });
 
   console.log('13. Review 4: ESC closes Why; between innings the tray offers only pitching change and pinch hitter');
   await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(200); await settle();
@@ -333,6 +334,31 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   check(optRows.every(Boolean), 'portrait Why: each close call\'s bar sits under its words: ' + JSON.stringify(optRows));
   check(await page.evaluate(() => { const w = document.querySelector('.gs-why-view').getBoundingClientRect(), s = document.querySelector('.gs-signs').getBoundingClientRect(); return w.bottom <= s.top; }), 'portrait: Why covers the history, not Signs and Due up');
   await page.keyboard.press('Escape'); await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(150);
+
+  console.log('15. GS2 (Drew, Dec 16): zone first, then the result, numbered; the pitcher\'s last name in the portrait strip');
+  await settle();
+  const steps = await page.evaluate(() => ({ zone: document.querySelector('.gs-zone .gs-lab h2').textContent, res: (document.querySelector('.gs-results .gs-res-lab') || {}).textContent,
+    hint: document.querySelector('.gs-zone .gs-hint').textContent, state: document.querySelector('.gs-zstate').textContent,
+    above: document.querySelector('.gs-results .gs-res-lab').getBoundingClientRect().bottom <= document.querySelector('.gs-results .key').getBoundingClientRect().top }));
+  check(steps.zone === '1Where it went' && steps.res === '2Result' && steps.above, 'the zone is step 1 ("1 Where it went"), the results step 2 ("2 Result", above them): ' + JSON.stringify(steps));
+  check(steps.hint === 'Tap where it went, then the result.' && /chase/.test(steps.state), 'the zone\'s hint says "Tap where it went, then the result."; outside the box is still a chase: ' + JSON.stringify(steps));
+  check(await page.getByRole('heading', { name: 'Where it went', exact: true }).count() === 1 && await page.getByRole('group', { name: 'What happened' }).count() === 1, 'read out, the zone\'s heading is still "Where it went" and the results still "What happened"');
+  await page.evaluate(() => { window.__pn = S.setup.staff.map((p) => p.name); S.setup.staff[0].name = 'Luis Ramirez'; S.setup.staff[1].name = 'Ben Ortiz Jr.'; G().pitcher = 0; G().pc[pKey()] = 47; render(); });
+  check(await page.locator('.gs-strip .gs-pc').textContent() === 'Luis Ramirez · 47 pitches', 'landscape keeps his whole name: ' + await page.locator('.gs-strip .gs-pc').textContent());
+  await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(200);
+  check(await page.locator('.gs-strip .gs-pc').textContent() === 'Ramirez · 47 p', 'portrait: his last name beside his count: ' + await page.locator('.gs-strip .gs-pc').textContent());
+  await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
+  await page.getByRole('button', { name: /pitching change/ }).click(); await settle(); await page.waitForTimeout(200);
+  check(await page.locator('.gs-strip .gs-pc').textContent() === 'Ortiz · 0 p', 'after a pitching change it shows who\'s in (a Jr. left off), back at 0 p: ' + await page.locator('.gs-strip .gs-pc').textContent());
+  for (const [w, hh] of [[744, 1133], [768, 954]]) {
+    await page.evaluate(() => { S.setup.staff[G().pitcher].name = 'Maximilian Abernathy-Stonewall'; render(); });
+    await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(200);
+    const r = await page.evaluate(() => { const s = document.querySelector('.gs-strip'), n = document.querySelector('.gs-pn'), c = document.querySelector('.gs-pnum'), m = document.querySelector('.gs-menu-btn');
+      return { cut: n.scrollWidth > n.clientWidth, count: c.textContent, fits: s.scrollWidth <= s.clientWidth + 1 && m.getBoundingClientRect().right <= innerWidth, who: document.querySelector('.gs-who').getBoundingClientRect().width }; });
+    check(r.cut && r.count === ' · 0 p' && r.fits && r.who >= 72, `${w} x ${hh}: a very long pitcher name ends in …, his count and the menu stay: ` + JSON.stringify(r));
+  }
+  await page.evaluate(() => { window.__pn.forEach((n, i) => { S.setup.staff[i].name = n; }); render(); });
+  await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(150);
 
   check(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   await browser.close(); server.close();

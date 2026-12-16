@@ -1182,3 +1182,12 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-call-head .gs-tag, .gs-call-head .gs-why, .gs-head-acts { white-space: nowrap; flex: none; }
 .gs-tray-foot:has(> :only-child) { grid-template-columns: 1fr; }
 .gs-call-head .gs-notes { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; flex: 1 1 0; }   /* two lines fit the 44 px row, then "…" */
+/* GS2 (Drew, Dec 16): the steps numbered, zone first ("1 Where it went"), then the result ("2 Result") */
+.gs-step { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--text-3); font: 600 10px/1 var(--font); letter-spacing: 0; vertical-align: 1px; }
+.gs-results { grid-template-rows: auto minmax(0, 1fr); row-gap: 6px; }
+.gs-results > .gs-res-lab { grid-column: 1 / -1; padding-left: 4px; }
+.gs.phone .gs-results { grid-template-rows: auto; row-gap: 8px; }
+/* portrait: the pitcher's last name beside his count ("Ramirez · 47 p"); a long name ends in … */
+.gs-pcl { display: flex; min-width: 0; }
+.gs-pn { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-pnum { flex: none; white-space: pre; }

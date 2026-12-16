@@ -24,8 +24,10 @@ score, pitches) is example data.
 3. **Landscape uses layout A; portrait uses layout C; the app switches when the iPad rotates** (Dec 14). Layout B on the
    canvas is not used.
 4. **Where the pitch went is tapped on most pitches** (Dec 14), so the zone is part of the normal flow and big:
-   - It can be tapped before or after the result; it saves with the result; skipping it never blocks anything.
-     *(This either-order rule was Claude's proposal; Drew can change it.)*
+   - The order is zone first, then the result (Drew, Dec 16, GS2; it replaces "before or after the result"). The steps
+     are numbered on screen: "1 Where it went" on the zone, "2 Result" on the result buttons, and the zone's hint says
+     "Tap where it went, then the result." It saves with the result; skipping it never blocks anything. A zone tap
+     after Ball or Called strike goes with the next pitch, as built; a wrong one is fixed from the Pitch log's Fix.
    - Outside the 3 × 3 counts as chase.
    - A normal pitch: Send → zone → result. Three taps, or two if the zone is skipped.
 5. **Panels Drew approved ("they look good"):** This at-bat (each pitch: number, pitch, aim, result), This inning

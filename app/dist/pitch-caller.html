@@ -1309,6 +1309,15 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-call-head .gs-tag, .gs-call-head .gs-why, .gs-head-acts { white-space: nowrap; flex: none; }
 .gs-tray-foot:has(> :only-child) { grid-template-columns: 1fr; }
 .gs-call-head .gs-notes { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; flex: 1 1 0; }   /* two lines fit the 44 px row, then "…" */
+/* GS2 (Drew, Dec 16): the steps numbered, zone first ("1 Where it went"), then the result ("2 Result") */
+.gs-step { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--text-3); font: 600 10px/1 var(--font); letter-spacing: 0; vertical-align: 1px; }
+.gs-results { grid-template-rows: auto minmax(0, 1fr); row-gap: 6px; }
+.gs-results > .gs-res-lab { grid-column: 1 / -1; padding-left: 4px; }
+.gs.phone .gs-results { grid-template-rows: auto; row-gap: 8px; }
+/* portrait: the pitcher's last name beside his count ("Ramirez · 47 p"); a long name ends in … */
+.gs-pcl { display: flex; min-width: 0; }
+.gs-pn { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-pnum { flex: none; white-space: pre; }
 </style>
 
 <div class="stage" aria-hidden="true"><div class="glow" id="glow"></div></div>
@@ -13817,7 +13826,9 @@ function gsPAs() {
   }
   return out;
 }
-const gsLabel = (t, extra) => h("div", { class: "gs-lab" }, h("h2", {}, t), extra || null);
+const gsLabel = (t, extra, step) => h("div", { class: "gs-lab" }, h("h2", {}, step ? h("span", { class: "gs-step", "aria-hidden": "true" }, step) : null, t), extra || null);
+// the pitcher's last name for the portrait strip ("Ramirez · 47 p"): the last word of his name, a Jr. or III left off
+const gsLastName = (n) => { const w = String(n || "").trim().split(/\s+/).filter(Boolean); while (w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w.length ? w[w.length - 1] : ""; };
 const gsPitches = (n) => `${n} ${n === 1 ? "pitch" : "pitches"}`;
 
 function gameScreen() {
@@ -13858,7 +13869,9 @@ function gsStrip(port) {
     h("span", { class: "gs-outs" }, `${g.outs} out${g.outs === 1 ? "" : "s"}`),
     h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
     h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
-    h("span", { class: "gs-pc" }, h("span", {}, port ? `${pc} p` : `${pitcherDef().name} · ${gsPitches(pc)}`),
+    h("span", { class: "gs-pc" }, port   // portrait: his last name beside his count, so a pitching change shows who's in (Drew, GS2)
+        ? h("span", { class: "gs-pcl", title: `${pitcherDef().name} · ${gsPitches(pc)}` }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
+        : h("span", {}, `${pitcherDef().name} · ${gsPitches(pc)}`),
       cl && !port ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null),
     syncPill(), gsMenuBtn()), ruleLine];
 }
@@ -13974,11 +13987,13 @@ function gsCoachBtn(port) {
 function gsResults() {
   const g = G(), P = pending, off = g.inningOver || !g.call;
   return h("div", { class: "gs-results keys", role: "group", "aria-label": "What happened" },
+    h("div", { class: "gs-lab gs-res-lab", "aria-hidden": "true" }, h("h2", {}, h("span", { class: "gs-step" }, "2"), "Result")),   // step 2 (Drew, GS2)
     GS_RESULTS.map(([r, l, k]) => h("button", { class: `key r-${r}`, disabled: off ? true : null, "aria-pressed": String(!!(P && P.result === r)), "aria-keyshortcuts": k, on: { click: () => tapResult(r) } }, l)));
 }
 
 // where it went: the 3 x 3 zone inside a band (the edge ring of the 5 x 5 grid: just off, counted as a chase), and the
-// four way-off directions. Tapped before or after the result; it goes with the pitch when it's logged.
+// four way-off directions. Step 1, then the result (Drew, GS2): it goes with the pitch when that's logged. A tap after
+// Ball or Called strike (which log at once) goes with the next pitch; one while a result waits goes with that one.
 function gsZone() {
   const glove = !!S.setup.logGlove && gsZoneMode === "glove";
   const cur = glove ? (pendingGlove ? { cell: pendingGlove } : null) : pendingLoc;
@@ -13995,15 +14010,15 @@ function gsZone() {
       on: { click: () => { pendingLoc = wayOn(wc) ? null : { z: "noncomp", cell: wc.slice() }; render(); } } }, gsIcon(GS_ICON[{ left: "left", high: "up", "in the dirt": "down", right: "right" }[name]], 18))));
   const wayName = pendingLoc && pendingLoc.cell && !inGrid(pendingLoc.cell) ? (WAY_DIRS.find(([wc]) => wayOn(wc)) || [, , ""])[2] : "";
   const state = glove ? (pendingGlove ? "set" : "catcher's view, optional")
-    : pendingLoc ? ({ heart: "middle", edge: "edge", off: "chase", noncomp: "way off" }[pendingLoc.z] + (wayName ? `, ${wayName}` : "") + (pending ? " · logs with this result" : " · goes with the next result")) : "tap first, or while a result is open";
+    : pendingLoc ? ({ heart: "middle", edge: "edge", off: "chase", noncomp: "way off" }[pendingLoc.z] + (wayName ? `, ${wayName}` : "") + (pending ? " · logs with this result" : " · goes with the next result")) : "outside the box = chase";
   return h("section", { class: "gs-panel gs-zone locpick", inert: G().inningOver ? "" : null, "aria-label": glove ? "Where the catcher set up" : "Where it went" },
     gsLabel(glove ? "Where he set up" : "Where it went", S.setup.logGlove
       ? h("div", { class: "seg gs-zmode", role: "group", "aria-label": "Which to tap" }, [["loc", "Went"], ["glove", "Set up"]].map(([v, t]) =>
           h("button", { "aria-pressed": String(gsZoneMode === v), "aria-label": v === "loc" ? "Where it went" : "Where the catcher set up", on: { click: () => { gsZoneMode = v; render(); } } }, t)))
-      : h("span", { class: "gs-zstate", "aria-live": "polite" }, state)),
+      : h("span", { class: "gs-zstate", "aria-live": "polite" }, state), "1"),
     S.setup.logGlove ? h("p", { class: "sr-only", "aria-live": "polite" }, state) : null,
     h("div", { class: "gs-zstage" }, h("div", { class: "gs-zbox lgrid", role: "group", "aria-label": glove ? "Where the catcher set up, catcher's view" : "Where it went, catcher's view" }, cells), ways),
-    glove ? null : h("p", { class: "gs-hint" }, "Outside the box = chase. Saves with the next result logged."));
+    glove ? null : h("p", { class: "gs-hint" }, "Tap where it went, then the result."));
 }
 
 // the Coach tray: what a coach sets a few times a game. The same choices as before, lasting as long as they did: the

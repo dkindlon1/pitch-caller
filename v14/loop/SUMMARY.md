@@ -1,5 +1,40 @@
 # V1.4 loop summary
 
+# GS2: zone first, then the result; the pitcher in the portrait strip (Dec 16, 2026, on Drew's go)
+
+Branch feat/v14-app. A small layout job. Nothing touched main, pitchiq-prod, Vercel or tags.
+
+## Drew's answers to GS1's "For Drew" list
+
+Word for word (Dec 16, 2026):
+
+1. Item 2: the order is zone first, then the result. Replace decision 4's "before or after the result" with that. Number the steps on screen: "1 Where it went" on the zone, "2 Result" on the result buttons. A zone tap after Ball or Called strike keeps going with the next pitch, as built. The zone's hint says "Tap where it went, then the result." A wrong one is fixed from the Pitch log's Fix, as now.
+2. Item 5: in portrait, show the pitcher's last name in the strip next to his pitch count ("Ramirez · 47 p"), so a pitching change shows who's in.
+3. Every other item (1, 3, 4, 6–14) is accepted as built, including the keyboard shortcuts (item 9) and the Why text (item 8).
+
+## What GS2 built
+
+- The zone's heading reads "1 Where it went" and a small "2 Result" label sits just above the five result buttons
+  (the number in a small circle, in the panels' heading style). Read out, they are still "Where it went" and "What
+  happened". The zone's hint is now "Tap where it went, then the result." A tap after Ball or Called strike still goes
+  with the next pitch, and the zone still says which pitch a tap goes with.
+- Portrait strip: "Ramirez · 47 p". Landscape is unchanged (his whole name and "47 pitches").
+- docs/design/game_screen_2026-12-14/DECISIONS.md decision 4 and docs/IPAD_CHECKLIST_v14_2026-12-12.md steps 12 and
+  19 say the same.
+- app/gs1_e2e.js section 15 (8 new checks), and the every-iPad-size check now runs its worst case with a 30-letter
+  pitcher name too.
+
+## For Drew (small calls GS2 made; each is easy to change)
+
+1. "Outside the box = chase" was in the old hint. It now sits at the top right of the zone until a spot is tapped
+   (then that space says "middle · goes with the next result" and so on, as before).
+2. The "2 Result" label takes about 20 px from the result buttons (112 to about 92 px tall on a full-size iPad in
+   landscape). They are still the biggest buttons on the screen.
+3. The last name is the last word of his name; a Jr., Sr., II, III, IV or V is left off ("Ben Ortiz Jr." shows
+   "Ortiz"). A last name longer than about 120 px ends in "…"; his count always shows.
+   A one-word name ("Starter") shows as it is.
+4. Glove logging on: the zone's heading is "1 Where he set up" while Set up is picked, as it is the same first step.
+
 # GS1: the new game screen (Dec 14, 2026, on Drew's go)
 
 Branch feat/v14-app. Layout only. Nothing touched main, pitchiq-prod, Vercel or tags.
