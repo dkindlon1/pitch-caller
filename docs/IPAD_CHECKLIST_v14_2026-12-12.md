@@ -86,7 +86,7 @@ the result: two taps, or one if you skip where it went.
 17. In the tray, under **Spot**, tap a spot: the engine's pitch is aimed there, for that one pitch. Tap it again for no
     spot (the engine picks). Close the tray with ✕ or by tapping the dimmed screen.
 18. **Why this call** (on the call) opens the reason over the panels and **Hide why** (or ✕) closes it.
-19. In the tray, **Pitching change**: the next pitcher on today's staff comes in (the strip shows his name), and the
+19. In the tray, **Pitching change**: the next pitcher on today's staff comes in (in landscape the strip shows his name; in portrait its count starts again at 0 p and Signs shows his pitches), and the
     call is now for him. **Pinch hitter**
     opens Setup at this hitter's name: type the new name, then **Game** in the bar to go back.
 20. **No signal**: turn on Airplane mode mid-inning. Close the app completely (swipe it away) and open **PitchIQ dev**

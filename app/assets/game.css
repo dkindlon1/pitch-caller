@@ -1178,3 +1178,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs.phone .gs-strip .gs-menu-btn { order: 10; margin-left: auto; }
 .gs.phone .gs-strip .spill { order: 8; }
 .gs.phone .gs-strip::after { content: ""; order: 7; flex-basis: 100%; height: 0; }   /* the hitter and the menu on the second line */
+/* review 7: the heading row never wraps its label or the Why pill; the coach's notes give way ("…") */
+.gs-call-head .gs-tag, .gs-call-head .gs-why, .gs-head-acts { white-space: nowrap; flex: none; }
+.gs-tray-foot:has(> :only-child) { grid-template-columns: 1fr; }
+.gs-call-head .gs-notes { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; flex: 1 1 0; }   /* two lines fit the 44 px row, then "…" */

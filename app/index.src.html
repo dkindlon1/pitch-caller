@@ -1774,7 +1774,7 @@ function gsCall() {
     head(PCOLOR(kind),
       mine ? h("span", { class: "coachmark" }, "Your pitch") : null,
       mine ? h("button", { class: "gs-why", on: { click: () => { g.call = null; recall(); } } }, "Go back to the engine's call") : null,
-      !mine && c.v14 && c.v14.info ? h("button", { class: "gs-why info-btn", "aria-expanded": String(v14InfoOpen), "aria-controls": "v14-info", on: { click: () => { v14InfoOpen = !v14InfoOpen; render(); } } },
+      !mine && c.v14 && c.v14.info ? h("button", { class: "gs-why info-btn", "aria-expanded": String(v14InfoOpen && !pending && !pickMode), "aria-controls": "v14-info", disabled: pending || pickMode ? true : null, on: { click: () => { v14InfoOpen = !v14InfoOpen; render(); } } },
         v14InfoOpen ? "Hide why" : "Why this call") : null),
     h("div", { class: "gs-call-main" },
       h("p", { class: `pitch${c.pitch.length > 10 ? " long" : ""}`, "aria-live": "polite" }, c.pitch),
@@ -1918,7 +1918,7 @@ function gsTray(enter) {
         } } }, p.name)))),
       h("div", { class: "gs-tsec", inert: g.inningOver ? "" : null }, h("h3", {}, "What you see in the hitter"), v14Taps()),
       h("div", { class: "gs-tray-foot" },
-        h("button", { class: "gs-tb big", "aria-label": next ? `Bring in ${next} (pitching change)` : "Pitching change", title: next ? `Bring in ${next}` : null, on: { click: () => { coachOpen = false; gsOpener = "coach"; changePitcher(); gsRefocus(); setTimeout(() => { if (document.activeElement === document.body) { const b = document.querySelector(".gs-coach"); if (b) b.focus({ preventScroll: true }); } }, 400); } } }, "Pitching change"),
+        S.setup.staff.length < 2 ? null : h("button", { class: "gs-tb big", "aria-label": next ? `Bring in ${next} (pitching change)` : "Pitching change", title: next ? `Bring in ${next}` : null, on: { click: () => { coachOpen = false; gsOpener = "coach"; changePitcher(); gsRefocus(); setTimeout(() => { if (document.activeElement === document.body) { const b = document.querySelector(".gs-coach"); if (b) b.focus({ preventScroll: true }); } }, 400); } } }, "Pitching change"),
         h("button", { class: "gs-tb big", "aria-label": `Pinch hitter for ${gsHitter(slotIdx()).no}`, on: { click: gsPinchHitter } }, "Pinch hitter")))];
 }
 // a pinch hitter is a lineup change, made where lineups are edited: Setup, with this hitter's name box ready

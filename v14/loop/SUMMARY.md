@@ -72,7 +72,9 @@ Earlier rules that still apply (same file, word for word):
 4. **Earlier today** goes by lineup spot (the log doesn't keep who the hitter was), so after a pinch hitter it shows
    the earlier at-bats of that spot.
 5. **Pitching change** brings in the next pitcher on today's staff, as before. As in the tray mockup the button says
-   only "Pitching change" (who comes in is in its name read out and its tooltip, and shows in the strip after). **Pinch
+   only "Pitching change" (who comes in is in its name read out and its tooltip, and shows in the strip after in landscape; in portrait, as in mockup C, the strip shows only his
+   pitch count, which starts again at 0 p, and Signs shows his pitches; if you want his name in portrait too, say
+   where). With one pitcher on the staff the button isn't there, as before. **Pinch
    hitter** opens Setup at that spot's name.
 6. The aim words are the engine's own ("Strike, down"), where the mockup shows "Strike · down".
 7. A small **Watch ready / Sent** pill sits beside Send to watch (it was beside Accept).

@@ -117,11 +117,16 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   await page.locator('#gs-tray [data-spot="down"]').click(); await settle();
   check(await page.evaluate(() => G().call.v14.controls.spot === 'down'), 'a spot from the tray goes into the call');
 
+  // one pitcher on the staff: no Pitching change in the tray (as the old screen had no Bring in)
+  { const n = await page.evaluate(() => { const st = S.setup.staff; window.__st = st.slice(); S.setup.staff = st.slice(0, 1); coachOpen = true; render(); const c = document.querySelectorAll('#gs-tray button').length, pc = [...document.querySelectorAll('#gs-tray button')].some((b) => b.textContent === 'Pitching change'); S.setup.staff = window.__st; render(); return { c, pc }; });
+    check(!n.pc, 'with one pitcher there is no Pitching change button'); }
   console.log('7. The iPad turns mid-pitch: layout C, nothing lost');
   await page.locator('#gs-tray .gs-x').click(); await page.waitForTimeout(100);
+  await page.getByRole('button', { name: 'Why this call' }).click(); await page.waitForTimeout(100);
   await page.locator('.gs-zbox .lc').nth(12).click();
   await page.locator('.gs-results .key', { hasText: 'In play' }).click(); await page.waitForTimeout(100);
-  await page.getByRole('button', { name: 'Why this call' }).click(); await page.waitForTimeout(100);
+  // while a result's detail holds the panel, Why waits (it comes back after) and says so
+  check(await page.locator('.gs-call .info-btn').evaluate((b) => b.disabled && b.getAttribute('aria-expanded') === 'false'), 'Why waits while In play is open');
   await page.locator('.gs-coach').click(); await page.waitForTimeout(100);
   const keep = () => page.evaluate(() => ({ loc: pendingLoc && pendingLoc.cell.join(','), pending: pending && pending.result, why: v14InfoOpen, coach: coachOpen, spot: G().v14.spot, call: G().call && G().call.v14.seed, n: G().pitchNo }));
   const k0 = await keep();
