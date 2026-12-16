@@ -82,9 +82,9 @@ Earlier rules that still apply (same file, word for word):
    show their shares as percentages. Both are what Why showed before, behind the button and never on the screen
    itself, so GS1 left them. The job said no strike-rate or confidence readings anywhere; if that covers Why too, it
    is an engine wording change, not a layout one, so it waits for you.
-9. Keyboard shortcuts (B, C, S, F, X, H, U, K) still work while the Coach tray is open, as they did before; the tests
-   rely on it.
-10. **Runner inputs** (infield in, runner may go) were on the old strip; they are in the menu now, under Correct. V1.4
+9. Keyboard shortcuts (B, C, S, F, X, H, U, K) still work while the Coach tray or the menu is open, as they did before;
+   the tests rely on it. Say if you want them blocked while either is open.
+10. **Runner inputs** (infield in, runner may go) were on the old strip; they are in the menu now, below the Correct row. V1.4
     doesn't read them, so no call changes.
 11. **Glove logging** (the optional "where the catcher set up" setting): the old screen showed two grids; the new zone
     has a Went / Set up switch in its heading, and each pitch starts on Went. One more tap when it's on.
@@ -99,10 +99,16 @@ Earlier rules that still apply (same file, word for word):
     for everything (Safari on a small iPad with a notice and a big staff), the column that runs out of room scrolls
     inside itself; nothing overlaps and the strip and results stay put. Long hitter names end in "…". Checked at 20
     iPad sizes (home screen and Safari), plain and at their worst with no watch, in app/gs1_e2e.js.
+    A Split View or Stage Manager window that is nearly square (about 780 x 820) gets layout C and its right
+    column scrolls (Coach can sit below the fold); full-screen iPads don't. Very long names (26+ letters) cut the
+    line, "bats R" included.
 15. **Between innings** the Coach tray offers Pitching change and Pinch hitter (the old screen had "Bring in" there
     too); the spot, pitch around, off today and the reads wait for the next pitch, as before.
 16. **A phone, or a window too small for A or C** (under 700 px wide or 500 px tall) gets one column that scrolls:
     strip, call, zone, the four buttons, Coach, the panels, with the five results kept at the bottom of the screen.
+17. **Why this call waits while In play's detail or My own pitch is open** (they use the same place on screen); the
+    button is greyed and comes back when the pitch is logged or the panel closes. The old screen let Why open over
+    them. Say if you want Why to take the place instead.
 
 
 # V1.4 release prep (Dec 12-13, 2026, on Drew's go)
