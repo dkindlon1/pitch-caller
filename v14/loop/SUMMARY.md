@@ -29,7 +29,9 @@ Word for word (Dec 16, 2026):
 1. "Outside the box = chase" was in the old hint. It now sits at the top right of the zone until a spot is tapped
    (then that space says "middle · goes with the next result" and so on, as before). With glove logging on, that
    space holds the Went / Set up switch, so the hint keeps it: "Tap where it went, then the result. Outside the box =
-   chase."
+   chase." As in GS1, the hint line is left off on short landscape screens (720 px tall or less, such as Safari on
+   the 9th-gen iPad) and while a notice shows above the strip, to keep every zone cell 44 px; the "1" and "2" still
+   show the order there.
 2. The "2 Result" label takes about 20 px from the result buttons (112 to 90 px tall on a full-size iPad in
    landscape). They are still the biggest buttons on the screen.
 3. The last name is the last word of his name; a Jr., Sr., II, III, IV or V is left off ("Ben Ortiz Jr." shows

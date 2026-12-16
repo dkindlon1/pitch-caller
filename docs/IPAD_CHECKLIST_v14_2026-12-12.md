@@ -66,7 +66,7 @@ On the iPad there's no **Send to watch** (Safari has no Bluetooth, section E), s
 the result: two taps, or one if you skip where it went.
 
 12. Call a few pitches with the five result buttons along the bottom. The steps are numbered: **1 Where it went** on
-    the zone, **2 Result** on the result buttons, and the zone's hint says "Tap where it went, then the result." On
+    the zone, **2 Result** on the result buttons, and the zone's hint says "Tap where it went, then the result." (not on short landscape screens or with a notice). On
     most pitches tap where it went first (the 3 x 3 is the zone; the dashed band around it is a chase), then the
     result: it should save with the pitch (the Pitch log, in the menu, shows "edge", "just off" and so on beside it).
     A tap on the zone after Ball or Called strike goes with the next pitch (fix a wrong one from the Pitch log's
