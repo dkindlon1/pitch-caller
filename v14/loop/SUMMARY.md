@@ -30,11 +30,12 @@ Word for word (Dec 16, 2026):
    (then that space says "middle · goes with the next result" and so on, as before). With glove logging on, that
    space holds the Went / Set up switch, so the hint keeps it: "Tap where it went, then the result. Outside the box =
    chase."
-2. The "2 Result" label takes about 20 px from the result buttons (112 to about 92 px tall on a full-size iPad in
+2. The "2 Result" label takes about 20 px from the result buttons (112 to 90 px tall on a full-size iPad in
    landscape). They are still the biggest buttons on the screen.
 3. The last name is the last word of his name; a Jr., Sr., II, III, IV or V is left off ("Ben Ortiz Jr." shows
    "Ortiz"). A last name longer than about 120 px ends in "…"; his count always shows.
-   A one-word name ("Starter") shows as it is.
+   A one-word name ("Starter") shows as it is. A last name of more than one word shows only its last word ("José de la
+   Cruz" shows "Cruz"); write it with a hyphen ("de-la-Cruz") to keep it whole.
 4. Glove logging on: the zone's heading is "1 Where he set up" while Set up is picked, as it is the same first step.
 
 # GS1: the new game screen (Dec 14, 2026, on Drew's go)

@@ -1747,7 +1747,7 @@ function gsStrip(port) {
     h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
     h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
     h("span", { class: "gs-pc" }, port   // portrait: his last name beside his count, so a pitching change shows who's in (Drew, GS2)
-        ? h("span", { class: "gs-pcl", title: [pitcherDef().name, gsPitches(pc)].filter(Boolean).join(" · ") }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
+        ? h("span", { class: "gs-pcl", title: [String(pitcherDef().name || "").trim(), gsPitches(pc)].filter(Boolean).join(" · ") }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
         : h("span", {}, `${pitcherDef().name} · ${gsPitches(pc)}`),
       cl && !port ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null),
     syncPill(), gsMenuBtn()), ruleLine];
