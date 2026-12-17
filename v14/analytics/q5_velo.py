@@ -2,24 +2,26 @@
 
 Speed relative to his norm = pitch speed minus the pitcher's mean fastball speed that season (at least 10 readings), the
 definition of docs/RESEARCH_hs_data_analysis_2026-11-22.md and hitter_data/fit_count_hs.py.
-Fit seasons 2022-2024; held-out seasons 2025-2026. Ranges: bootstrap over pitcher-seasons (pitches of one pitcher-season
+Fit season 2022; held-out season 2023. Loop hard limit 2: HS 2022-2023 only (2024, 2025, 2026 stay closed); all reads
+go through hs_open.py, which refuses any other season and runs the repo's 2026 guard. Ranges: bootstrap over pitcher-seasons (pitches of one pitcher-season
 stay together). Run: python -I v14/analytics/q5_velo.py [n_boot]
 """
-import sqlite3, sys
+import os, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hs_open
 
-DB = 'file:C:/dev/pitchiq-data/hs/hs.sqlite3?mode=ro'
 NB = int(sys.argv[1]) if len(sys.argv) > 1 else 400
-FIT, HOLD = (2022, 2023, 2024), (2025, 2026)
+FIT, HOLD = (2022,), (2023,)
 rng = np.random.default_rng(20261217)
 
-con = sqlite3.connect(DB, uri=True)
-rows = con.execute("""
+con = hs_open.connect()
+rows = con.execute(f"""
   select g.season, p.pitcher_id, p.velo, p.letter, p.balls, p.strikes
   from hs_pitch p join hs_games g on g.game_id = p.game_id
-  where p.pitch_type = 'Fastball' and p.velo is not null and p.velo between 40 and 100 and p.pitcher_id is not null
+  where {hs_open.OPEN_SQL} and p.pitch_type = 'Fastball' and p.velo is not null and p.velo between 40 and 100 and p.pitcher_id is not null
 """).fetchall()
-season = np.array([r[0] for r in rows]); pid = np.array([r[1] for r in rows]); velo = np.array([r[2] for r in rows], float)
+season = hs_open.check([r[0] for r in rows], 'q5 fastballs'); pid = np.array([r[1] for r in rows]); velo = np.array([r[2] for r in rows], float)
 letter = np.array([r[3] for r in rows]); strikes = np.array([r[5] if r[5] is not None else 0 for r in rows])
 print(f'fastballs with a speed: {len(rows):,}')
 
@@ -78,7 +80,7 @@ def cluster_boot(sel, fn):
 
 fit = np.isin(S, FIT); hold = np.isin(S, HOLD)
 print('\nWhiffs per swing on fastballs, by speed vs his norm (bin edges in mph):')
-print(f"{'bin':<12}{'fit 2022-24':>14}{'n':>9}{'held 2025-26':>14}{'n':>9}{'model on held':>15}")
+print(f"{'bin':<12}{'fit 2022':>14}{'n':>9}{'held 2023':>14}{'n':>9}{'model on held':>15}")
 X = design(R, K2)
 bF = logit_fit(X[fit], W[fit])
 pred_hold = 1 / (1 + np.exp(-X @ bF))

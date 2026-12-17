@@ -1,10 +1,10 @@
 Field coverage, % of pitches (or of the rows named)
 field                                            LOCAL_V14  BACKUP_V10  HS_ARCHIVE    TRACKMAN
 (real game or fixture)                             fixture     fixture        REAL        REAL
-pitches                                                 86         287   4,596,666       3,344
-plate appearances (end flags)                           33          80   1,235,723         880
+pitches                                                 86         287   1,939,530       3,344
+plate appearances (end flags)                           33          80     523,156         880
 result logged                                        100.0       100.0       100.0       100.0
-count before the pitch                               100.0       100.0        82.4       100.0
+count before the pitch                               100.0       100.0        82.3       100.0
 at-bat-end flag filled                               100.0       100.0        99.8       100.0
 at-bat-end flag agrees with result+count             100.0       100.0         -           -  
 how the at-bat ended (paEnd) on end pitches          100.0       100.0        99.0       100.0
@@ -17,8 +17,8 @@ called spot, either kind                             100.0       100.0         0
 called spot AND landing cell (command)                47.7         0.0         0.0         0.0
 situation (outs + bases before the pitch)            100.0       100.0       100.0         0.0
 hitter side (bs or sit.same_side)                    100.0       100.0       100.0        98.0
-pitch kind                                           100.0       100.0        96.9       100.0
-notes: {"LOCAL_V14": {"_balls_in_play": 22, "_landing_in_grid": 41}, "BACKUP_V10": {"_balls_in_play": 53, "_landing_in_grid": 0}, "HS_ARCHIVE": {"_batted_ball_type_on_bip": 99.922627039574, "_balls_in_play": 747031}, "TRACKMAN": {"_outs_only": 100.0, "_balls_in_play": 549}}
+pitch kind                                           100.0       100.0        97.6       100.0
+notes: {"LOCAL_V14": {"_balls_in_play": 22, "_landing_in_grid": 41}, "BACKUP_V10": {"_balls_in_play": 53, "_landing_in_grid": 0}, "HS_ARCHIVE": {"_batted_ball_type_on_bip": 99.93571632397719, "_balls_in_play": 318899}, "TRACKMAN": {"_outs_only": 100.0, "_balls_in_play": 549}}
 
 Now stats: share of pitches carrying every field the stat needs (lowest field)
 stat                                               LOCAL_V14  BACKUP_V10  HS_ARCHIVE    TRACKMAN
@@ -27,11 +27,11 @@ Strike %, ball/strike ratio                            100.0       100.0       1
 Quality strike % (contact rule)                          0.0       100.0         0.0        92.0
 Quality strike % (fallback: out good, hit bad)         100.0       100.0       100.0       100.0
 Zone %                                                  47.7         0.0         0.0        99.9
-Damage counts                                          100.0       100.0        82.4       100.0
+Damage counts                                          100.0       100.0        82.3       100.0
 Put-away report                                        100.0       100.0         0.0         0.0
-Ahead/behind flow                                      100.0       100.0        82.4       100.0
+Ahead/behind flow                                      100.0       100.0        82.3       100.0
 Pressure splits                                        100.0       100.0       100.0         0.0
-Pitch scorecard                                        100.0       100.0        82.4       100.0
+Pitch scorecard                                        100.0       100.0        82.3       100.0
 Command (called vs landed)                              47.7         0.0         0.0         0.0
 
 (For HS_ARCHIVE "at-bat-end flag filled" = PAs with pitch rows / all PAs; the archive marks PAs by pa_idx.

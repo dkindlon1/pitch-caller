@@ -1,0 +1,12 @@
+hit chance on a ball in play, HS fit 2022: 0.3484 (55,324 hits of 158,778 balls in play)
+  Fastball   0.3526 of 126,524
+  Curveball  0.3366 of 17,737
+  Slider     0.3128 of 4,933
+  Change-Up  0.3242 of 4,929
+  None       0.3447 of 4,590
+hit chance on a ball in play, HS check 2023: 0.3674 (58,851 hits of 160,198 balls in play)
+  Fastball   0.3717 of 126,521
+  Curveball  0.3495 of 17,475
+  Slider     0.3459 of 6,106
+  Change-Up  0.3371 of 5,876
+  None       0.3848 of 4,171

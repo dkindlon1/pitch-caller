@@ -1,36 +1,36 @@
-fastballs with a speed: 3,140,537
-swings at fastballs with a norm (10+ readings that season): 1,291,257; pitcher-seasons: 59,020
-  fit (2022, 2023, 2024): swings 832,305, pitcher-seasons 36,815
-  held out (2025, 2026): swings 458,952, pitcher-seasons 22,205
+fastballs with a speed: 1,341,171
+swings at fastballs with a norm (10+ readings that season): 562,653; pitcher-seasons: 24,314
+  fit (2022,): swings 276,548, pitcher-seasons 11,808
+  held out (2023,): swings 286,105, pitcher-seasons 12,506
 
 Whiffs per swing on fastballs, by speed vs his norm (bin edges in mph):
-bin            fit 2022-24        n  held 2025-26        n  model on held
-3+ below             19.9%   48,290         20.9%   27,226          18.7%
-1-3 below            20.1%  165,992         21.0%   92,362          20.7%
-within 1             22.2%  374,395         22.9%  204,511          22.3%
-1-3 above            24.5%  202,741         25.1%  111,319          24.0%
-3+ above             26.0%   40,887         26.8%   23,534          26.1%
+bin               fit 2022        n     held 2023        n  model on held
+3+ below             20.4%   16,385         20.1%   15,596          19.2%
+1-3 below            20.7%   54,522         20.5%   57,172          21.3%
+within 1             22.9%  123,877         22.5%  130,921          23.0%
+1-3 above            25.4%   68,107         24.7%   69,276          24.9%
+3+ above             27.3%   13,657         26.2%   13,140          27.3%
 
 Slope sensitivity to how far from his norm a swing may be (log-odds per mph; fit / held out; share of swings kept):
-  within 99 mph: fit 0.0475, held out 0.0432 (100.00% of swings)
-  within 10 mph: fit 0.0489, held out 0.0448 (99.87% of swings)
-  within  8 mph: fit 0.0507, held out 0.0459 (99.65% of swings)
-  within  6 mph: fit 0.0542, held out 0.0509 (98.87% of swings)
-  within  4 mph: fit 0.0615, held out 0.0571 (95.32% of swings)
+  within 99 mph: fit 0.0509, held out 0.0489 (100.00% of swings)
+  within 10 mph: fit 0.0528, held out 0.0501 (99.87% of swings)
+  within  8 mph: fit 0.0544, held out 0.0521 (99.66% of swings)
+  within  6 mph: fit 0.0571, held out 0.0557 (98.92% of swings)
+  within  4 mph: fit 0.0672, held out 0.0589 (95.52% of swings)
 
-From here on: swings within 6 mph of his norm only (fit 822,947, held out 453,759).
+From here on: swings within 6 mph of his norm only (fit 273,309, held out 283,256).
 
-Within-pitcher slope (log-odds per mph, two-strike swings controlled): fit 0.0542, held out 0.0509
-  fit: 0.0542, 80% range 0.0523 to 0.0566, 95% range 0.0512 to 0.0579 (400 resamples by pitcher-season)
-  held out: 0.0509, 80% range 0.0482 to 0.0537, 95% range 0.0471 to 0.0548 (400 resamples by pitcher-season)
-  held-out log-likelihood gain from the speed term (fit-season coefficients): 333.0 over 453,759 swings
-  +2 mph over his norm (fit slope, held-out swings): 22.3% -> 24.2% whiffs per swing (+1.9 points; 80% range +1.9 to +2.0)
+Within-pitcher slope (log-odds per mph, two-strike swings controlled): fit 0.0571, held out 0.0557
+  fit: 0.0571, 80% range 0.0536 to 0.0608, 95% range 0.0511 to 0.0630 (400 resamples by pitcher-season)
+  held out: 0.0557, 80% range 0.0523 to 0.0593, 95% range 0.0505 to 0.0613 (400 resamples by pitcher-season)
+  held-out log-likelihood gain from the speed term (fit-season coefficients): 233.4 over 283,256 swings
+  +2 mph over his norm (fit slope, held-out swings): 23.0% -> 25.1% whiffs per swing (+2.1 points; 80% range +1.9 to +2.2)
 
 Between pitchers (season norm, not day-to-day): whiffs per swing by the pitcher-season mean fastball speed
-  norm 0-70 mph fit: 17.0% of 43,642 swings;  norm 0-70 mph held: 16.5% of 17,301 swings;
-  norm 70-74 mph fit: 18.6% of 111,485 swings;  norm 70-74 mph held: 18.6% of 51,466 swings;
-  norm 74-78 mph fit: 20.5% of 210,298 swings;  norm 74-78 mph held: 20.7% of 109,171 swings;
-  norm 78-82 mph fit: 22.8% of 241,283 swings;  norm 78-82 mph held: 23.1% of 136,926 swings;
-  norm 82-86 mph fit: 25.7% of 161,285 swings;  norm 82-86 mph held: 26.2% of 98,439 swings;
-  norm 86-120 mph fit: 28.8% of 64,312 swings;  norm 86-120 mph held: 30.3% of 45,649 swings;
-  between-pitcher slope (log-odds per mph of season norm): fit 0.0350, held out 0.0390
+  norm 0-70 mph fit: 17.2% of 17,108 swings;  norm 0-70 mph held: 17.4% of 12,904 swings;
+  norm 70-74 mph fit: 19.1% of 39,276 swings;  norm 70-74 mph held: 18.9% of 37,792 swings;
+  norm 74-78 mph fit: 21.3% of 72,043 swings;  norm 74-78 mph held: 20.6% of 70,682 swings;
+  norm 78-82 mph fit: 23.7% of 74,419 swings;  norm 78-82 mph held: 23.0% of 85,308 swings;
+  norm 82-86 mph fit: 26.9% of 51,479 swings;  norm 82-86 mph held: 25.9% of 57,540 swings;
+  norm 86-120 mph fit: 29.8% of 22,223 swings;  norm 86-120 mph held: 29.3% of 21,879 swings;
+  between-pitcher slope (log-odds per mph of season norm): fit 0.0365, held out 0.0348

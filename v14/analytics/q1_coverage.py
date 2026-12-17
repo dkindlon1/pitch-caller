@@ -5,13 +5,13 @@ Sources (each said plainly, real or not):
              scripted 7-inning HS game + 2 innings; results drawn by the test). FIXTURE, not a real game.
   BACKUP_V10 app/fixtures/v10_kinds_backup.json: a game-app backup made by app/sim_backup.js (simulated, college D3).
              FIXTURE.
-  HS_ARCHIVE C:/dev/pitchiq-data/hs/hs.sqlite3 (Perfect Game DiamondKast, 2022-2026). REAL games, not logged by PitchIQ:
+  HS_ARCHIVE PITCHIQ_DATA hs/hs.sqlite3 (Perfect Game DiamondKast), seasons 2022-2023 only (loop hard limit 2). REAL games, not logged by PitchIQ:
              it has no PitchIQ fields, only their equivalents.
   TRACKMAN   web/tests/data/Track_Combo.csv (32 college pitchers, public TrackMan data, CC BY 4.0). REAL games
              (scrimmages), the shape of a TrackMan game upload.
 Run: python -I v14/analytics/q1_coverage.py
 """
-import csv, json, sqlite3, subprocess, sys
+import csv, json, os, sqlite3, subprocess, sys
 from collections import Counter
 
 def pct(a, b):
@@ -73,12 +73,17 @@ def app_cov(ev):
 
 # ------------------------------------------------------------------ HS archive (real games)
 def hs_cov():
-    con = sqlite3.connect('file:C:/dev/pitchiq-data/hs/hs.sqlite3?mode=ro', uri=True)
+    """HS 2022-2023 only (loop hard limit 2); reads go through hs_open.py"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import hs_open
+    con = hs_open.connect()
     q = lambda s: con.execute(s).fetchone()
-    n, cnt_ok, side, sit, kind = q("select count(*), sum(count_ok = 1), sum(bat_side is not null), sum(outs_before is not null and bases_before is not null), sum(pitch_type is not null) from hs_pitch")
-    pa, pa_res = q("select count(*), sum(result is not null) from hs_pa")
-    bip, bip_res, bip_type = q("select count(*), sum(result is not null), sum(bip_type is not null and bip_type != 'unknown') from hs_pa where in_play = 1")
-    lastpitch = q("select count(*) from (select game_id, pa_idx from hs_pitch group by 1, 2)")[0]
+    W = hs_open.OPEN_SQL
+    hs_open.check([r[0] for r in con.execute(f"select distinct g.season from hs_pitch p join hs_games g on g.game_id = p.game_id where {W}")], 'q1 hs pitches')
+    n, cnt_ok, side, sit, kind = q(f"select count(*), sum(p.count_ok = 1), sum(p.bat_side is not null), sum(p.outs_before is not null and p.bases_before is not null), sum(p.pitch_type is not null) from hs_pitch p join hs_games g on g.game_id = p.game_id where {W}")
+    pa, pa_res = q(f"select count(*), sum(a.result is not null) from hs_pa a join hs_games g on g.game_id = a.game_id where {W}")
+    bip, bip_res, bip_type = q(f"select count(*), sum(a.result is not null), sum(a.bip_type is not null and a.bip_type != 'unknown') from hs_pa a join hs_games g on g.game_id = a.game_id where {W} and a.in_play = 1")
+    lastpitch = q(f"select count(*) from (select p.game_id, p.pa_idx from hs_pitch p join hs_games g on g.game_id = p.game_id where {W} group by 1, 2)")[0]
     return {
         'pitches': n, 'plate appearances (end flags)': pa,
         'result logged': 100.0, 'count before the pitch': pct(cnt_ok, n),

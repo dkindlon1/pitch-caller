@@ -1,0 +1,83 @@
+== 1. Public recap (signed out, /r/<token>)
+web/proxy.ts                                                             the only public route check (/r/<token>, /r/<token>/pdf)
+    27:  // a public recap link (/r/<token>, its PDF): asked first, so a revoked, unapproved or made-up link answers 404 56:// links (/r/...) are checked as above. 
+web/lib/public_recap.ts                                                  reads the public recap with the service key
+    4:// A public recap link, read for a signed-out visitor. pc_public_recap isn't callable signed out (no pc_ function is 11:  const res = await fetch(`${url.replace(/\/$/, 
+web/app/r/[token]/page.tsx                                               public recap page
+    4:import { buildRecap, type Recap } from "@/lib/report_data.ts"; 45:    : buildRecap(d.events || [], games, { id: "public", name, hand: d.pitcher.hand, pitches: d.pitcher
+web/app/r/[token]/pdf/route.ts                                           public recap PDF
+    3:import { recapPdf } from "@/lib/report_pdf"; 4:import { pdfResponse } from "@/app/app/_reports/load"; 
+web/app/app/_reports/recap.tsx                                           RecapView: shared by public, player and coach pages
+    4:import { SeasonOutcome } from "./outcome"; 5:import type { OutcomeSeason } from "@/lib/outcome"; 
+web/lib/report_jobs.ts                                                   FROZEN RECAPS ARE BUILT WITH THE PUBLIC VIEW and stored in recap_versions
+    192:        { name: s.name, start: s.start_date, end: s.end_date, final: true }, "public", t.level); 224:    { name: s.name, start: s.start_date, end: s.end_date, final: 
+web/lib/report_fetch.ts                                                  public recap type, used by scripts
+    89:export type PublicRecap = { pitcher: PitcherDoc; team: string; level: string | null; sections: { summary: boolean; heat: boolean; pitches: boolean; outings: boolean };
+supabase/migrations/20261118010000_reports.sql                           SQL: returns frozen recap keys meta, line, comparison, completeness, pitchMix, trends, heat, outings, pitchByPitch
+    12:--   * a signed-out visitor reads a public recap only through the website, which calls pc_public_recap(token) with the server key: only the sections the pitcher 407:cr
+
+== 2. PDFs
+web/lib/report_pdf.ts                                                    outing and recap PDFs
+    124:export async function outingPdf(r: Outing, c: { pitcher: string; opponent: string | null; level: string | null; team?: string; notes: { scope: string; at_bat: string 
+web/app/app/me/[team]/[pitcher]/outings/[game]/pdf/route.ts              player outing PDF
+    1:import { outingPdf } from "@/lib/report_pdf"; 2:import { loadMyOuting, pdfResponse } from "@/app/app/_reports/load"; 
+web/app/app/me/[team]/[pitcher]/recap/[season]/pdf/route.ts              player final recap PDF
+    1:import { recapPdf } from "@/lib/report_pdf"; 2:import { loadFinal, pdfResponse } from "@/app/app/_reports/load"; 
+web/app/app/t/[team]/reports/[game]/[pitcher]/pdf/route.ts               coach outing PDF
+    1:import { outingPdf } from "@/lib/report_pdf"; 2:import { loadStaffOuting, pdfResponse } from "@/app/app/_reports/load"; 
+web/app/app/t/[team]/roster/[pitcher]/recap/[season]/pdf/route.ts        coach recap PDF
+    1:import { recapPdf } from "@/lib/report_pdf"; 2:import { loadFinal, pdfResponse } from "@/app/app/_reports/load"; 
+web/app/app/_reports/load.ts                                             loaders: player view vs staff view
+    18:  if (!t || !t.role || t.role === "player") return null; 46:export async function loadMyOuting(team: string, game: string, pitcher: string): Promise<MyOuting | null> {
+web/lib/export_files.ts                                                  player summary.pdf inside the lapse export zip
+    82:export async function summaryPdf(d: ExportData, who: Who): Promise<Uint8Array> { 117:  if (who.kind === "player") files["summary.pdf"] = await summaryPdf(d, who); 
+web/lib/exports.ts                                                       lapse export: zip emailed as a 30-day signed link (opens signed out)
+    32:export async function signedUrl(path: string, seconds: number): Promise<string> { 57:export async function runLapse(a: Record<string, unknown>, site: string): Promise<
+
+== 3. Signed-out and token links
+web/app/app/_reports/share_actions.ts                                    makes /r/<token> links and their section switches
+    17:export async function createShare(form: FormData) { 29:export async function saveSections(form: FormData) { 
+web/app/app/_reports/share.tsx                                           the share panel
+    1:import { createShare, resumeShare, revokeShare, saveSections } from "./share_actions"; 3:import type { Sections } from "./recap"; 
+web/app/app/approve/page.tsx                                             parent approval page (under 18), links to /r/<token>
+    42:            {r.approved ? <a className="shell-btn text small" href={`/r/${r.token}`}>See the page</a> : null} 
+web/lib/email.ts                                                         emails: outingMail carries IP, pitches, K, BB, H
+    35:export function lapseMail(o: { to: string; kind: "player" | "coach"; team: string; org: string; pitcher?: string; link: string; expires: string; site: string }): Mail 
+
+== 4. Player (and parent signed in as the player) pages
+web/lib/team.ts                                                          roles: head, pitching, caller, viewer, player (no parent role)
+    14:export const ROLE: Record<string, string> = { head: "Head coach", pitching: "Pitching coach", caller: "Pitch caller", viewer: "Viewer", player: "Player" }; 20:  caller
+web/lib/player.ts                                                        playerTeam(): player role
+    23:  if (!t || t.role !== "player") notFound(); 
+web/lib/nav.ts                                                           player navigation
+    11:  const coach = !!t.role && t.role !== "player"; 27:  if (a.manage("manage_staff") || a.manage("manage_roster")) out.push({ key: "staff", href: `${base}/staff`, icon: 
+web/app/app/me/[team]/[pitcher]/page.tsx                                 player home
+    15:import { peakLabel } from "@/lib/outcome"; 39:  const peak = mine2 ? peakLabel(mine2.events, mine2.games.map((g) => ({ id: g.id, date: g.date })), mine2.pitcher.pitche
+web/app/app/me/[team]/[pitcher]/stats/page.tsx                           player stats (shares stats-panel with the coach page)
+    4:import { StatsPanel } from "../../../../_uploads/stats-panel"; 6:export const metadata: Metadata = { title: "Stats · PitchIQ", robots: { index: false } }; 
+web/app/app/_uploads/stats-panel.tsx                                     the stats panel (player and coach)
+    4:import { byCountAndPitch, byPitch, bySide, combine, fmt, fromEvents, fromUploads, line, movement, outingLog, sample, usage, veloTrend, type Line, type Rate, type StatRo
+web/app/app/me/[team]/[pitcher]/recap/page.tsx                           player season recap
+    7:import { buildRecap } from "@/lib/report_data.ts"; 30:  const r = buildRecap(d.events, d.games, { id: pitcher, name: d.pitcher.name, hand: d.pitcher.hand, pitches: d.pi
+web/app/app/me/[team]/[pitcher]/recap/[season]/page.tsx                  player final recap
+    6:import type { Recap } from "@/lib/report_data.ts"; 8:import { RecapView } from "@/app/app/_reports/recap"; 
+web/app/app/me/[team]/[pitcher]/outings/[game]/page.tsx                  player outing report
+    5:import { OutingReport } from "@/app/app/_reports/outing"; 8:import { loadMyOuting } from "@/app/app/_reports/load"; 
+web/app/app/me/[team]/[pitcher]/arsenal/page.tsx                         player arsenal and grades
+    4:import { gradeHistory, myPitchers, playerTeam } from "@/lib/player"; 8:import { box14, cleanGrade10, confirmed14, idOk, shown14, suggest14, v14Level } from "@/lib/grade
+web/app/app/me/[team]/[pitcher]/uploads/page.tsx                         player uploads
+    3:import { uploadAccess } from "../../../../_uploads/access"; 4:import { UploadsPanel } from "../../../../_uploads/panels"; 
+web/lib/report_data.ts                                                   report views: staff | pitcher | public
+    15:export type View = "staff" | "pitcher" | "public"; 
+web/lib/outcome.ts                                                       outcome audience switch
+    13:/** who it's for: a player or parent never gets "Effectively wild" (Drew, Nov 19); staff get the whole label */ 14:export type Audience = "staff" | "player"; 
+
+== Database grants a player can read
+supabase/migrations/20261109000000_players_admin.sql                     player outings, learned, grade history
+    4:--   * grade_history: every change to a pitch's stuff or command, whoever made it (a trigger on pitchers, so the iPad's 12:create table public.grade_history ( 
+supabase/migrations/20261110000000_uploads.sql                           uploads readable by the linked player
+    3:--   * uploads + upload_pitches: one row per TrackMan/Rapsodo/mapped file and one per pitch in it, already normalized by 30:create table public.upload_pitches ( 
+supabase/migrations/20261118010000_reports.sql                           player report, recap versions
+    9:--   * a pitcher (or the parent account linked to a young player) reads his own outings through pc_my_report: his 114:create table public.recap_versions ( 
+
+listed: 36 files; missing or pattern not found: 0

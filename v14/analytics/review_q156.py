@@ -6,8 +6,10 @@
   Q6 fills: Python csv on the raw TrackMan columns (not the site's parser); uploads per pitcher: pandas.
 Run: python -I v14/analytics/review_q156.py
 """
-import csv, json, re, sqlite3, subprocess
+import csv, json, os, re, sqlite3, subprocess, sys
 import numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hs_open   # HS 2022-2023 only (loop hard limit 2)
 
 ok = bad = 0
 def cmp(label, mine, theirs, tol=0.05):
@@ -54,13 +56,15 @@ cmp('Q1 backup contact on balls in play', bk[2], q1val('contact quality on balls
 cmp('Q1 backup landing cell', bk[3], q1val('landing cell (where it went)', 1))
 cmp('Q1 backup called spot (quad)', bk[4], q1val('called spot, V1.3 words (quad)', 1))
 
-# ---- Q1, HS archive, SQL group-bys
-con = sqlite3.connect('file:C:/dev/pitchiq-data/hs/hs.sqlite3?mode=ro', uri=True)
-g = dict(con.execute('select coalesce(count_ok, -1), count(*) from hs_pitch group by 1').fetchall())
+# ---- Q1, HS archive (2022-2023), SQL group-bys
+con = hs_open.connect()
+W = hs_open.OPEN_SQL
+hs_open.check([r[0] for r in con.execute('select distinct season from hs_games g where ' + W)], 'review hs')
+g = dict(con.execute(f'select coalesce(p.count_ok, -1), count(*) from hs_pitch p join hs_games g on g.game_id = p.game_id where {W} group by 1').fetchall())
 tot = sum(g.values())
 cmp('Q1 HS pitches', tot, q1val('pitches', 2), 0)
 cmp('Q1 HS count before the pitch', 100 * g.get(1, 0) / tot, q1val('count before the pitch', 2))
-rr = dict(con.execute("select result is null, count(*) from hs_pa group by 1").fetchall())
+rr = dict(con.execute(f"select a.result is null, count(*) from hs_pa a join hs_games g on g.game_id = a.game_id where {W} group by 1").fetchall())
 cmp('Q1 HS how the PA ended', 100 * rr.get(0, 0) / (rr.get(0, 0) + rr.get(1, 0)), q1val('how the at-bat ended (paEnd) on end pitches', 2))
 
 # ---- Q1 + Q6, TrackMan through the site's parser (Node) vs raw csv (Python)
@@ -86,14 +90,15 @@ cmp('Q6 pitchers', df['PitcherId'].nunique(), float(re.search(r'pitchers: (\d+)'
 
 # ---- Q5, pandas
 q5 = open('v14/analytics/out/q5_velo.txt', encoding='utf8').read()
-d = pd.read_sql_query("""select g.season, p.pitcher_id, p.velo, p.letter, p.strikes from hs_pitch p join hs_games g on g.game_id = p.game_id
-  where p.pitch_type = 'Fastball' and p.velo is not null and p.velo between 40 and 100 and p.pitcher_id is not null""", con)
+d = pd.read_sql_query(f"""select g.season, p.pitcher_id, p.velo, p.letter, p.strikes from hs_pitch p join hs_games g on g.game_id = p.game_id
+  where {hs_open.OPEN_SQL} and p.pitch_type = 'Fastball' and p.velo is not null and p.velo between 40 and 100 and p.pitcher_id is not null""", con)
+hs_open.check(d['season'].values, 'review q5')
 grp = d.groupby(['season', 'pitcher_id'])['velo']
 d['n'] = grp.transform('size'); d['rel'] = d['velo'] - grp.transform('mean')
 s = d[(d['n'] >= 10) & d['letter'].isin(['S', 'F', 'X'])].copy()
 s['whiff'] = (s['letter'] == 'S').astype(float)
 s['bin'] = pd.cut(s['rel'], [-np.inf, -3, -1, 1, 3, np.inf], right=True, labels=['3+ below', '1-3 below', 'within 1', '1-3 above', '3+ above'])
-s['part'] = np.where(s['season'] <= 2024, 'fit', 'held')
+s['part'] = np.where(s['season'] == 2022, 'fit', 'held')
 br = s.groupby(['bin', 'part'], observed=True)['whiff'].mean().unstack()
 for b in br.index:
     m = re.search(re.escape(b) + r'\s+([\d.]+)%\s+[\d,]+\s+([\d.]+)%', q5)
