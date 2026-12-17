@@ -22,7 +22,9 @@ Measures: velo, ivb, hb: one decimal; spin: whole; relH, relS: two decimals.
 
 ## Game rows
 
-His game rows = A1 rows for source "all" (A1 DEFINITIONS "Rows" and "Sources"), where a TrackMan upload row's name
+His game rows = A1 rows for source "all" (A1 DEFINITIONS "Rows" and "Sources"; a TrackMan game pitch marked
+developing still counts in results, as it does everywhere else on the dashboard: only the shape leaves it out; decided
+by the loop and flagged for Drew), where a TrackMan upload row's name
 (`pitch_name`) is the `name` of the arsenal pitch whose `type` equals the row's `pitch_type` (none: no name, so the A1
 rule falls back to `pitch_type`).
 
@@ -46,8 +48,10 @@ Per pitch P: `{ id, name, kind, points, versions, marks, suggestions, compare, u
 ### Shape
 
 A **shape** of a set of upload rows S: `{ n: |S|, velo, ivb, hb, spin, relH, relS }`, where each measure is
-`{ n, avg }` over the rows whose field is a number (velo_mph, ivb_in, hb_in, spin_rpm, rel_height_ft, rel_side_ft),
-avg rounded as above; `null` when no row has it.
+`{ n, avg }` over the rows whose field is a number (velo_mph, ivb_in, hb_in, spin_rpm, rel_height_ft, rel_side_ft);
+`null` when no row has it. avg is computed exactly, so a mean exactly on a half always rounds up: each value is taken
+in hundredths (`Math.round(v * 100)`), summed as whole numbers (T over n values), and with u = 10 (velo, ivb, hb),
+1 (spin) or 100 (relH, relS): avg = floor((2 T u + 100 n) / (200 n)) / u.
 
 - P's rows = non-excluded upload rows that belong to P and are not marked `developing` (a grip being tried: the
   upload summary leaves them out too). `developing` (in the output) = the number of non-excluded rows that belong to
@@ -75,7 +79,7 @@ avg rounded as above; `null` when no row has it.
 - quality: n = rows that are not "unknown" (A1: in play, no play result, contact not weak or hard); k = those that are
   quality strikes (A1).
 - Each is a **range rate** `{ k, n, pct, lo, hi }`: when n < 10, pct, lo, hi are null. Otherwise with z =
-  1.2815515655446004, p = k/n: pct = one decimal of 100p; d = 1 + z^2/n; c = (p + z^2/(2n)) / d;
+  1.2815515655446004, p = k/n: pct = `Math.round(k / n * 1000) / 10` (the same as the dashboard's other rates, lib/stats.ts); d = 1 + z^2/n; c = (p + z^2/(2n)) / d;
   h = z * sqrt(p(1-p)/n + z^2/(4n^2)) / d; lo = one decimal of 100 * max(0, c - h); hi = one decimal of
   100 * min(1, c + h).
 
@@ -116,8 +120,8 @@ Over `points` (sorted by date) and `starts`:
   2. b = mean(base); s = max(sample standard deviation of base (divide by count - 1), floor[m]); d1 = j's avg - b;
   d2 = next's avg - b. Fire when |d1| >= jump[m], |d1|/s >= 3, sign(d2) = sign(d1), |d2| >= jump[m], |d2|/s >= 3.
   jump: ivb 5, hb 5, spin 400, velo 3. floor: ivb 1.3, hb 1.3, spin 73, velo 0.8.
-  A fired m adds `{ measure: m, before: b rounded as m, after: j's avg, change: d1 rounded as m, z: one decimal of
-  |d1|/s }`.
+  A fired m adds `{ measure: m, before: b rounded as m, after: j's avg, change: (j's avg - before) rounded as m (so it
+  reads as after minus before as shown), z: one decimal of |d1|/s }`.
 - If any m fired: add `{ date: day j's date, confirmedBy: next's date, measures }` and set start = j.
 
 ## Comparing

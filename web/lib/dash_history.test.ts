@@ -161,6 +161,14 @@ test("empty: no pitches, no uploads, no marks, no games", () => {
   // a mark on a pitch that isn't his is not counted
   assert.equal(history(PITCHES, [], [mark(1, "p_gone", "2026-03-01")], []).marks, 0);
 });
+test("a mean exactly on a half rounds up, with no float drift (whole-number sums in hundredths)", () => {
+  // hb 9.5 and 9.6 -> 9.55 -> 9.6 (float: (9.5 + 9.6) / 2 = 9.549999... -> 9.5); relS 1.82 and 1.83 -> 1.825 -> 1.83; ivb 0 and -0.1 -> -0.05 -> -0 (half up)
+  const h = history(PITCHES, [up("2026-03-01", "Four-seam", { hb_in: 9.5, rel_side_ft: 1.82, ivb_in: 0 }), up("2026-03-01", "Four-seam", { hb_in: 9.6, rel_side_ft: 1.83, ivb_in: -0.1 })], [], []);
+  const pt0 = h.pitches[0].points[0];
+  assert.deepEqual([pt0.hb!.avg, pt0.relS!.avg, pt0.ivb!.avg + 0], [9.6, 1.83, 0]);
+  // a rate on a half: 23 of 80 = 28.75% -> 28.8, as the dashboard's other rates (lib/stats.ts rate) show it
+  assert.equal(rateR(23, 80).pct, 28.8);
+});
 test("mixGap: hand counts", () => {
   // a: 0-0, 0-1 (ahead); b: 0-0, 0-0 -> shares a {0-0: .5, ahead: .5}, b {0-0: 1}: (0.5 + 0.5)/2 = 0.5
   assert.equal(mixGap([row("d", "k", "ball", "R", "0-0"), row("d", "k", "ball", "R", "0-1")], [row("d", "k", "ball", "R", "0-0"), row("d", "k", "ball", "R", "0-0")]), 0.5);
@@ -201,10 +209,10 @@ test("suggest: a mark cuts the days; days after it start fresh; after a jump the
   assert.deepEqual(suggest([pt(D[0], 7, -10), pt(D[1], 7, -10.4), pt(D[2], 7, -4), pt(D[3], 7, -4.5)], [D[2]]), []);
   // a mark between day 3 and day 4 (Mar 20): day 3's confirming day would be across it
   assert.deepEqual(suggest([pt(D[0], 7, -10), pt(D[1], 7, -10.4), pt(D[2], 7, -4), pt(D[3], 7, -4.5)], ["2026-03-20"]), []);
-  // two jumps: -10, -10.4, -4 (jump), -4.5, +2 (jump against -4 and -4.5: mean -4.25, shown -4.2 (a half rounds up),
-  // change +6.25 -> 6.3), +2.5
+  // two jumps: -10, -10.4, -4 (jump), -4.5, +2 (jump against -4 and -4.5: mean -4.25, shown -4.2 (a half rounds up);
+  // the change shown is after minus before as shown: 2 - (-4.2) = 6.2), +2.5
   const s = suggest([pt(D[0], 7, -10), pt(D[1], 7, -10.4), pt(D[2], 7, -4), pt(D[3], 7, -4.5), pt(D[4], 7, 2), pt(D[5], 7, 2.5)], []);
-  assert.deepEqual(s.map((x) => [x.date, x.measures[0].before, x.measures[0].change]), [[D[2], -10.2, 6.2], [D[4], -4.2, 6.3]]);
+  assert.deepEqual(s.map((x) => [x.date, x.measures[0].before, x.measures[0].change]), [[D[2], -10.2, 6.2], [D[4], -4.2, 6.2]]);
 });
 test("suggest: spin and speed have their own sizes; several measures at once", () => {
   // spin 2300, 2320 -> mean 2310, sd 14.1 -> floor 73; day 3 2750: +440 (>= 400, 6.0x); day 4 2760. velo 72, 72.4 -> 72.2; day 3 75.5: +3.3 (>= 3, 4.1x); day 4 75.4

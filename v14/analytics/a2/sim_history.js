@@ -72,9 +72,9 @@ const every = (start, k, step, session, per) => Array.from({ length: k }, (_, i)
 function historySet(extra = 0) {
   const out = [];
   // h50: right-hander, slider is a sweeper (about 14 in glove side) until Apr 1, then a gyro (about 8 in less): +6 in toward the arm side
-  // Seed 54 was picked by hand: seeds 52, 53 and 54 are the first three (from 50) where the automatic check fires on the
-  // change day (Apr 2), and 54's jump reads 6.1 in (52: 9.2, 53: 8.5). Over seeds 50 to 89 it fires on that day for 12
-  // of 40, about the measured rate for a 6-inch change: this seed shows a suggestion; most 6-inch changes don't get one.
+  // Seed 54 was picked by hand so the seed shows a suggestion: with it the automatic check fires on the change day
+  // (Apr 2; the jump reads 5.5 in). Over seeds 50 to 89 it fires on that day for 21 of 40 (this pitcher throws about 12
+  // sliders a day, more than the detector simulation's 3 to 12, so it's caught more often than the 35.5% measured there).
   out.push(historyPitcher({ id: 'pit_sim50', idNum: 50, name: 'Sim Pitcher 50 (slider change)', hand: 'R', seed: 54, mix: { FB: [0.55, 0.6], SL: [0.3, 0.5], CH: [0.15, 0.45] },
     outings: outs('2026-03-02', 10, [24, 21, 26], H), days: every('2026-02-26', 9, 7, (i) => (i % 3 === 2 ? 'live_bp' : 'bullpen'), 12),
     own: { SL: [76, 0, -14, 2500] }, plant: { kind: 'SL', from: '2026-04-01', hb: 6, spin: -150 }, marks: [] }));

@@ -69,7 +69,7 @@ const num = (v: unknown) => (v === null || v === undefined || v === "" ? null : 
 export function rateR(k: number, n: number): RateR {
   if (n < MIN_SAMPLE) return { k, n, pct: null, lo: null, hi: null };
   const p = k / n, z2 = Z80 * Z80, d = 1 + z2 / n, c = (p + z2 / (2 * n)) / d, h = (Z80 * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / d;
-  return { k, n, pct: r1(p * 100), lo: r1(Math.max(0, c - h) * 100), hi: r1(Math.min(1, c + h) * 100) };
+  return { k, n, pct: Math.round((k / n) * 1000) / 10, lo: r1(Math.max(0, c - h) * 100), hi: r1(Math.min(1, c + h) * 100) };
 }
 
 // ---------------------------------------------------------------- shape
@@ -77,7 +77,9 @@ function shapeOf(xs: UpShape[]): Shape {
   const s = { n: xs.length } as Shape;
   for (const m of MEASURES) {
     const vs = xs.map((x) => num(x[FIELD[m]])).filter((v): v is number => v !== null);
-    s[m] = vs.length ? { n: vs.length, avg: round(m, vs.reduce((a, b) => a + b, 0) / vs.length) } : null;
+    // exact: values in hundredths, summed as whole numbers, then rounded half up (no float drift on an exact half)
+    const S = vs.reduce((a, v) => a + Math.round(v * 100), 0), u = m === "spin" ? 1 : m === "relH" || m === "relS" ? 100 : 10, n = vs.length;
+    s[m] = n ? { n, avg: Math.floor((2 * S * u + 100 * n) / (200 * n)) / u } : null;
   }
   return s;
 }
@@ -115,7 +117,8 @@ export function suggest(points: ShapePoint[], markDates: string[]): Suggestion[]
       const b = mean(base), s = Math.max(sd(base), D.floor[m]);
       const d1 = (points[j][m as Measure] as { avg: number }).avg - b, d2 = (next[m as Measure] as { avg: number }).avg - b;
       if (Math.abs(d1) >= D.jump[m] && Math.abs(d1) / s >= D.z && Math.sign(d2) === Math.sign(d1) && Math.abs(d2) >= D.jump[m] && Math.abs(d2) / s >= D.z)
-        fired.push({ measure: m as Measure, before: round(m as Measure, b), after: (points[j][m as Measure] as { avg: number }).avg, change: round(m as Measure, d1), z: r1(Math.abs(d1) / s) });
+        fired.push({ measure: m as Measure, before: round(m as Measure, b), after: (points[j][m as Measure] as { avg: number }).avg,
+          change: round(m as Measure, (points[j][m as Measure] as { avg: number }).avg - round(m as Measure, b)), z: r1(Math.abs(d1) / s) });
     }
     if (fired.length) { out.push({ date: points[j].date, confirmedBy: next.date, measures: fired }); start = j; }
   }

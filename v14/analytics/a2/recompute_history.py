@@ -92,10 +92,11 @@ def shape(rows):
     for m in MEASURES:
         vals = [u[FIELD[m]] for u in rows if is_num(u.get(FIELD[m]))]
         if vals:
-            tot = 0
-            for v in vals:
-                tot += v
-            out[m] = {'n': len(vals), 'avg': ROUND[m](tot / len(vals))}
+            # DEFINITIONS: hundredths summed as whole numbers, rounded half up exactly
+            S = sum(js_round(v * 100) for v in vals)
+            u = 1 if m == 'spin' else 100 if m in ('relH', 'relS') else 10
+            n = len(vals)
+            out[m] = {'n': n, 'avg': ((2 * S * u + 100 * n) // (200 * n)) / u}
         else:
             out[m] = None
     return out
@@ -111,7 +112,7 @@ def range_rate(k, n):
     d = 1 + z2 / n
     c = (p + z2 / (2 * n)) / d
     h = Z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / d
-    return {'k': k, 'n': n, 'pct': r1(100 * p), 'lo': r1(100 * max(0, c - h)), 'hi': r1(100 * min(1, c + h))}
+    return {'k': k, 'n': n, 'pct': js_round(k / n * 1000) / 10, 'lo': r1(100 * max(0, c - h)), 'hi': r1(100 * min(1, c + h))}
 
 
 def is_swing(r):
@@ -216,7 +217,7 @@ def suggestions(points, starts):
             d2 = nxt[m]['avg'] - b
             if (abs(d1) >= JUMP[m] and abs(d1) / s >= 3 and sign(d2) == sign(d1) and abs(d2) >= JUMP[m]
                     and abs(d2) / s >= 3):
-                fired.append({'measure': m, 'before': ROUND[m](b), 'after': pt[m]['avg'], 'change': ROUND[m](d1),
+                fired.append({'measure': m, 'before': ROUND[m](b), 'after': pt[m]['avg'], 'change': ROUND[m](pt[m]['avg'] - ROUND[m](b)),
                               'z': r1(abs(d1) / s)})
         if fired:
             out.append({'date': pt['date'], 'confirmedBy': nxt['date'], 'measures': fired})
