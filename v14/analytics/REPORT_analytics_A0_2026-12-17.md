@@ -157,10 +157,10 @@ planted, a **"clear" gain** may show for at most 5%. Scores below are runs per 7
 | 50 | 75.2% / 74.0% / 77.0% | 0.39 | 49.6% / 51.2% | 3.4% / 3.2% / 4.4% |
 | 100 | 80.2% / 78.2% / 80.6% | 0.43–0.44 | 47.2% / 45.0% | 3.2% / 3.2% / 3.6% |
 | 200 | 79.6% / 76.2% / 77.6% | 0.46–0.47 | 47.8% / 45.4% | 2.6% / 3.8% / 5.0% |
-| 400 | 79.4% / 77.4% / 82.0% | 0.46 | 43.4% / 43.4% | 2.8% / 3.8% / 4.2% |
+| 400 | 79.4% / 77.4% / 82.0% | 0.46–0.47 | 43.4% / 43.4% | 2.8% / 3.8% / 4.2% |
 
 - **Nothing planted passes:** a "clear" gain shows for 2.6–5.0% of pitchers (the limit is 5%; 25 pitches sits exactly
-  on it). With nothing planted the ranges are honest (76–82%); with a planted change, 69–83%.
+  on it). With nothing planted the ranges are honest (76–82%); with a planted change, 69–80%.
 - **A real one-grade change is invisible.** The range is 7 to 9 times the change, the sign is a coin flip, and a planted change
   is labeled "clear" about as often as nothing planted (from 0.2 points less to 2.4 points more). The width grows with more pitches because, with few pitches,
   the engine's estimate stays near his recorded grades. So before/after on runs per 7 can honestly say only "no clear
@@ -339,8 +339,8 @@ $ git diff feat/v14-app -- app web supabase | wc -l
 - **Fresh reruns:** every script in `v14/analytics/` was run again at the end, and every committed output came back
   byte-identical (questions 1, 2, 5, 6 and 7, the chain checks and the lever table). For questions 3 and 4, the first 22
   pitchers of both planted runs were simulated again from scratch and matched the stored rows byte for byte (`q34_rerun_check.sh` → `out/q34_rerun_check.txt`). The full
-  runs took about 39 minutes (method 1, from file times: its 10.5-minute log line was written at 10:05 and its last row
-  at 10:33; no output file records it) and 23.6 minutes (method 2, its log), each under the one-hour limit. The first run's
+  runs took at least about 46 minutes (method 1, from git and file times: commit `b5ab59f6` at 09:58 already holds its
+  10.5-minute log line, so it started by about 09:47, and its last row was written at 10:33; no output file records it) and 23.6 minutes (method 2, its log), each under the one-hour limit. The first run's
   progress log stops at 100 pitchers, but its rows kept coming until it finished (a logging slip only).
 - **Reviews:** an independent recompute of the Now and data numbers (`review_q156.py`: SQL, pandas and the raw csv,
   39 of 39 match) and of the planted tests (`review_q34.py`: numpy straight from the raw rows, 90 of 90 and 30 of 30
