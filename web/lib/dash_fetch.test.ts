@@ -19,7 +19,8 @@ function surfaces(): string[] {
 }
 // files Next renders around or instead of a page with no import: layouts, templates, loading/error/not-found states,
 // slot defaults, and the metadata images and icons (review fix: only layout and template were scanned)
-const SPECIAL = /^(layout|template|loading|error|global-error|not-found|forbidden|unauthorized|default|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots|manifest)\.[mc]?[jt]sx?$/;
+// (the metadata images take a one-digit suffix: opengraph-image1.tsx, as next/dist/lib/metadata/is-metadata-route.js allows)
+const SPECIAL = /^(layout|template|loading|error|global-error|not-found|global-not-found|forbidden|unauthorized|default|(opengraph-image|twitter-image|icon|apple-icon)\d?|sitemap|robots|manifest)\.[mc]?[jt]sx?$/;
 function walk(d: string): string[] {
   return readdirSync(d).flatMap((w) => { const f = join(d, w); return statSync(f).isDirectory() ? walk(f) : /\.[mc]?[jt]sx?$/.test(w) ? [f] : []; });
 }
@@ -70,7 +71,7 @@ function reach(start: string): Set<string> {
       if (DASH.test(spec)) { seen.add(spec); continue; }
       const r = resolveAll(f, spec);
       if (r && r.length) todo.push(...r);
-      else if (spec.startsWith(".") || spec.startsWith("@/")) unresolved.push(`${f}: ${spec}`);
+      else if (spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("#")) unresolved.push(`${f}: ${spec}`);   // "#x" is a package.json subpath import: in the repo, never skipped
     }
   }
   return seen;
@@ -126,8 +127,8 @@ test("the dashboard modules exist and are what the check looks for (so the check
   writeFileSync(tmp, `const m = "@/lib/dash_now.ts";\nexport const load = () => import(m);\n`);
   try { const before = named.length; reach(tmp); assert.equal(named.length, before + 1); assert.equal(named.pop(), tmp); } finally { rmSync(tmp); }
   assert.ok(DASH.test("@/lib/Dash_Now.ts") && NAMES.test(`import "@/lib/Dash_Fetch"`));
-  for (const w of ["loading.tsx", "not-found.tsx", "error.tsx", "global-error.tsx", "opengraph-image.tsx", "default.tsx", "layout.js", "template.jsx"]) assert.ok(SPECIAL.test(w), w);
-  assert.ok(!SPECIAL.test("page.tsx") && !SPECIAL.test("panels.tsx"));
+  for (const w of ["loading.tsx", "not-found.tsx", "global-not-found.tsx", "error.tsx", "global-error.tsx", "opengraph-image.tsx", "opengraph-image1.tsx", "icon2.tsx", "apple-icon.tsx", "twitter-image3.ts", "default.tsx", "layout.js", "template.jsx"]) assert.ok(SPECIAL.test(w), w);
+  assert.ok(!SPECIAL.test("page.tsx") && !SPECIAL.test("panels.tsx") && !SPECIAL.test("opengraph-image12.tsx"));
   // a file that does import the dashboard is caught
   assert.ok([...reach(join(WEB, "lib/dash_fetch.ts"))].some((x) => DASH.test(x) && x.endsWith("dash_now.ts")));
 });
