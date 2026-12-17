@@ -695,3 +695,6 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 4. (A1 reviews) A crossed-up pitch no longer in the arsenal resolves to its snapshot's kind for a coach and to "?" for the player (pc_report_event drops the snapshot). Shared with the reports.
 5. (A1 reviews) dash_access_e2e: only Sim Pitcher 14 has TrackMan uploads, so "no TrackMan rows of pitcher 22/40" can't fail; the denials on pitcher 14 (another player, another team's coach) do cover uploads. Any thrown error counts as "nothing" in the denial checks.
 6. (A1 reviews) TrackMan rows from two files on one date, and PitchIQ games on one date, are ordered by database id, not time.
+7. (A1 reviews) combine(): a TrackMan row that takes a PitchIQ key keeps its own kind; if a TrackMan date is the earliest row for that pitch, the card's chip follows TrackMan's kind (uploads know only FB/SL/CB/CH).
+8. (A1 reviews) On the player path, V1.4 called spots fall back to the V1.3 quad (lossy); harmless while command isn't on screen.
+9. (A1c reviews) Source chip counts are the whole record, not the chosen window; pitch kinds outside the six use the fastball colour; trend date labels can sit close together at 6 (phone) or 14 (laptop) outings; the phone's trend end label sits near the last point.
