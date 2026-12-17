@@ -57,8 +57,15 @@ function modelFor(P, side, grades, plant, hist, mix, termCache) {
     calls: P.calls.map((c) => {
       const pp = P.pitches[c.p];
       const g = Object.assign({}, pp[grades]);
-      if (plant && plant.p === c.p) g[plant.field] = g[plant.field] + plant.by;   // the grade term is used as written past 10
-      return { pitch: { kind: pp.kind, shape: pp.shape, strike_grade: g.strike_grade, confidence_grade: g.confidence_grade }, intent: c.intent };
+      const pitch = { kind: pp.kind, shape: pp.shape, strike_grade: g.strike_grade, confidence_grade: g.confidence_grade };
+      if (plant && plant.p === c.p) {
+        if (plant.ratio) {   // the engine's one-grade step as a ratio on his pulled chance (A0 ratio method)
+          const t = T.HS_KIND[pp.kind], B = plant.B;
+          if (plant.field === 'strike_grade') pitch.ball_mult = Math.exp(-B.grades.g_ball[t] * plant.by);
+          else pitch.whiff_mult = Math.exp(B.grades.g_miss[t] * plant.by);
+        } else pitch[plant.field] = g[plant.field] + plant.by;   // the grade term is used as written past 10
+      }
+      return { pitch, intent: c.intent };
     }),
   };
 }

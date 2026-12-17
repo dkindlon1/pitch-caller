@@ -50,6 +50,10 @@ function preIntent(B, pitch, ctx) {
   const t = HS_KIND[pitch.kind];
   const A = B.base[ctx.cnt][t];
   const rp = pull(gradeStart(pitch, t, B), ctx.pitcherHist && ctx.pitcherHist.by_kind ? ctx.pitcherHist.by_kind[t] : null, B.k);
+  // A0 projection levers (not engine inputs): a ratio on his pulled ball / whiff chance, applied after the pull toward
+  // his history. Absent = 1, so the engine's chances are unchanged (check_q2_tables.js).
+  if (pitch.ball_mult != null) rp[0] *= pitch.ball_mult;
+  if (pitch.whiff_mult != null) rp[3] *= pitch.whiff_mult;
   const g = ctx.groups || { contact: 'any', eye: 'any' };
   const qc = B.groups.ratio[g.contact], qe = B.groups.ratio[g.eye];
   const rh = pull([qe[0], qe[1], qc[2], qc[3], qc[4], qc[5]], ctx.hitterHist || null, B.k);
@@ -268,7 +272,11 @@ function runsPer7(B, pa, group) {
 function summary(B, model, opt) {
   const pa = chainPA(B, model, opt);
   const tot = pa.K + pa.BB + pa.HBP + pa.IP;
+  // quality strike % (chained): strikes minus balls in play that become hits; one HS hit chance on a ball in play
+  // (q2_quality.py: 0.3484, HS 2022 fit; 0.3674 in 2023), since the bundle has no hit / out split
+  const hit = opt && opt.hitOnBip != null ? opt.hitOnBip : 0.3484;
   return { K_pct: pa.K / tot, BB_pct: pa.BB / tot, strike_pct: pa.strikes / pa.pitches, pitches_per_pa: pa.pitches / tot,
+    quality_strike_pct: (pa.strikes - pa.IP * hit) / pa.pitches,
     inplay_per_pitch: pa.IP / pa.pitches, runs_per_7: runsPer7(B, pa), mass: tot, raw: pa };
 }
 

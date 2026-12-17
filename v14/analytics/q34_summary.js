@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const L = fs.readFileSync(path.join(__dirname, 'out', 'q34_raw.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const L = fs.readFileSync(path.join(__dirname, 'out', process.argv[2] || 'q34_raw.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const NS = [...new Set(L.map((x) => x.N))].sort((a, b) => a - b);
 const M = ['runs_per_7', 'K_pct', 'BB_pct'];
 const pctS = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '-');
@@ -34,13 +34,14 @@ function table(caseKey, truthKey, title) {
 }
 table('f_strike', 'strike', 'FORECAST from his pitches: strike grade +1 on one pitch (true change = what +1 really does for him)');
 table('f_conf', 'conf', 'FORECAST from his pitches: confidence grade +1 on one pitch');
-table('c_strike', 'strike', 'MEASURED CHANGE, before vs after, strike grade +1 really planted');
-table('c_conf', 'conf', 'MEASURED CHANGE, before vs after, confidence grade +1 really planted');
-table('c_none', null, 'MEASURED CHANGE, nothing planted (true change 0)');
+const HAS_CHANGE = 'c_none' in L[0].point;
+if (HAS_CHANGE) table('c_strike', 'strike', 'MEASURED CHANGE, before vs after, strike grade +1 really planted');
+if (HAS_CHANGE) table('c_conf', 'conf', 'MEASURED CHANGE, before vs after, confidence grade +1 really planted');
+if (HAS_CHANGE) table('c_none', null, 'MEASURED CHANGE, nothing planted (true change 0)');
 
-console.log('\nLABELS on a measured change (runs per 7; a gain = fewer runs): share of pitchers labeled');
-console.log('    pitches | case             | "clear" gain | "early sign" gain or better | "clear" loss');
-for (const N of NS) for (const [c, nm] of [['c_none', 'nothing planted'], ['c_strike', 'strike +1'], ['c_conf', 'confidence +1']]) {
+if (HAS_CHANGE) console.log('\nLABELS on a measured change (runs per 7; a gain = fewer runs): share of pitchers labeled');
+if (HAS_CHANGE) console.log('    pitches | case             | "clear" gain | "early sign" gain or better | "clear" loss');
+if (HAS_CHANGE) for (const N of NS) for (const [c, nm] of [['c_none', 'nothing planted'], ['c_strike', 'strike +1'], ['c_conf', 'confidence +1']]) {
   const R = L.filter((x) => x.N === N);
   const clearGain = R.filter((x) => x.ranges[c].runs_per_7[3] < 0).length;
   const earlyGain = R.filter((x) => x.ranges[c].runs_per_7[2] < 0).length;

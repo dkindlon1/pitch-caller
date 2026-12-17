@@ -21,7 +21,7 @@ const { Worker, isMainThread, parentPort, workerData } = require('worker_threads
 
 const NS = [25, 50, 100, 200, 400];
 const METRICS = ['K_pct', 'BB_pct', 'strike_pct', 'runs_per_7'];
-const OUT = path.join(__dirname, 'out', 'q34_raw.jsonl');
+const OUT = path.join(__dirname, 'out', process.argv[4] === 'ratio' ? 'q34_ratio_raw.jsonl' : 'q34_raw.jsonl');
 
 if (isMainThread) {
   const NP = +(process.argv[2] || 500), NB = +(process.argv[3] || 200);
@@ -36,7 +36,7 @@ if (isMainThread) {
       if (os.totalmem() - os.freemem() > GUARD) { console.log('memory guard: waiting'); setTimeout(start, 5000); return; }
       const i = next++;
       running++;
-      const w = new Worker(__filename, { workerData: { i, NB } });
+      const w = new Worker(__filename, { workerData: { i, NB, ratio: process.argv[4] === 'ratio' } });
       w.on('message', (lines) => fs.appendFileSync(OUT, lines.map((l) => JSON.stringify(l)).join('\n') + '\n'));
       w.on('error', (e) => { console.error('worker', i, e); process.exitCode = 1; });
       w.on('exit', () => {
@@ -51,7 +51,9 @@ if (isMainThread) {
   const T = require('./tables.js');
   const S = require('./sim.js');
   const B = T.loadBundle();
-  const { i, NB } = workerData;
+  const { i, NB, ratio } = workerData;
+  // ratio method (A0, after the first run): the lever is the engine's one-grade step as a ratio on his pulled chance
+  const lever = (field) => (ratio ? { p: null, field, by: 1, ratio: true, B } : { p: null, field, by: 1 });
   const mixes = Object.keys(S.MIXES);
   const P = S.makePitcher(B, 50000 + i, mixes[i % mixes.length]);
   const rX = S.mulberry(90000 + i);
@@ -69,7 +71,7 @@ if (isMainThread) {
   for (const N of NS) {
     const r = S.mulberry(1e6 + i * 1000 + N);
     const before = S.simulate(B, P, N, r, null, { cache: simCache.base });
-    const after = {
+    const after = ratio ? { strike: [], conf: [], none: [] } : {
       strike: S.simulate(B, P, N, r, { p: X, field: 'strike_grade', by: 1 }, { cache: simCache.strike }),
       conf: S.simulate(B, P, N, r, { p: X, field: 'confidence_grade', by: 1 }, { cache: simCache.conf }),
       none: S.simulate(B, P, N, r, null, { cache: simCache.base }),
@@ -78,10 +80,10 @@ if (isMainThread) {
       const eb = S.estimateOf(B, P, pb);
       const base = pick(S.summaryBoth(B, P, 'rec', null, eb, caches));
       const out = {
-        f_strike: diff(S.summaryBoth(B, P, 'rec', { p: X, field: 'strike_grade', by: 1 }, eb, caches), base),
-        f_conf: diff(S.summaryBoth(B, P, 'rec', { p: X, field: 'confidence_grade', by: 1 }, eb, caches), base),
+        f_strike: diff(S.summaryBoth(B, P, 'rec', Object.assign(lever('strike_grade'), { p: X }), eb, caches), base),
+        f_conf: diff(S.summaryBoth(B, P, 'rec', Object.assign(lever('confidence_grade'), { p: X }), eb, caches), base),
       };
-      for (const k of ['strike', 'conf', 'none']) out['c_' + k] = diff(pick(S.summaryBoth(B, P, 'rec', null, S.estimateOf(B, P, pa[k]), caches)), base);
+      if (!ratio) for (const k of ['strike', 'conf', 'none']) out['c_' + k] = diff(pick(S.summaryBoth(B, P, 'rec', null, S.estimateOf(B, P, pa[k]), caches)), base);
       return out;
     };
     const point = evalSet(before, after);

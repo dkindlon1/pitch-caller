@@ -18,3 +18,13 @@ All on runs per 7 innings (the plan's default score for the biggest lever), with
    for at most **5%** of pitchers with nothing planted, at every pitch count. "Early sign" rates are reported, not judged.
 5. **Planted change, measured before/after.** Reported, not judged: how often the range holds the true change, and how
    often the change is labeled "early sign" or "clear".
+
+## Added after the first run was read: a second lever method, judged by the same rules (unchanged)
+
+First run (`out/q34_raw.jsonl`, `out/q34_summary.txt`): the projection changed the **grade** the engine starts from.
+Because the engine then pulls toward his own pitches, a grade change counts for less the more pitches he has, and the
+forecast shrank as data grew. Second method, written here before it is run: the lever is the engine's one-grade step,
+`exp(-g_ball[kind])` on his ball chance or `exp(g_miss[kind])` on his whiff chance, applied **after** the pull toward
+his pitches (`ball_mult` / `whiff_mult` in `tables.js`). Same simulated pitchers, the same "before" pitches, the same
+truth, 200 resamples; forecasts only (`q34_planted.js ... ratio` → `out/q34_ratio_raw.jsonl`). Rules 1 to 3 above apply
+to it as written.
