@@ -11,7 +11,7 @@ import { buildRecap } from "./report_data.ts";
 
 const WEB = join(import.meta.dirname, ".."), ROOT = join(WEB, "..");
 // a dashboard module by path or by specifier, with or without its extension ("@/lib/dash_now" is this app's usual form)
-const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
+const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server|dash_history)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
 
 function surfaces(): string[] {
   const txt = readFileSync(join(ROOT, "v14/analytics/out/q7_surfaces.txt"), "utf8");
@@ -56,7 +56,7 @@ function specifiers(src: string, file = "x.ts"): string[] {
   return [...new Set(out)];
 }
 // a second, dumb guard: no reached file's text may name a dashboard module at all
-const NAMES = /\b(dash_now|dash_fetch|dash_server)\b|[\\/]_dash[\\/"'`]/i;
+const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history)\b|[\\/]_dash[\\/"'`]/i;
 // Files whose text names a dashboard module (e.g. import(m) with m a variable, which no parser can follow); must stay empty.
 // Limits, said plainly: a name split on purpose ("da" + "sh_now") and a fetch over HTTP are not import checks' business.
 const named: string[] = [];
@@ -144,9 +144,9 @@ test("the import scanner sees the forms a regex misses", () => {
 });
 
 test("the dashboard modules exist and are what the check looks for (so the check above can fail)", () => {
-  for (const f of ["lib/dash_now.ts", "lib/dash_fetch.ts", "app/app/_dash/dashboard.tsx", "app/app/me/[team]/[pitcher]/dashboard/page.tsx", "app/app/t/[team]/roster/[pitcher]/dashboard/page.tsx"]) assert.ok(DASH.test(join(WEB, f)) && existsSync(join(WEB, f)), f);
+  for (const f of ["lib/dash_now.ts", "lib/dash_fetch.ts", "lib/dash_history.ts", "app/app/_dash/dashboard.tsx", "app/app/me/[team]/[pitcher]/dashboard/page.tsx", "app/app/t/[team]/roster/[pitcher]/dashboard/page.tsx"]) assert.ok(DASH.test(join(WEB, f)) && existsSync(join(WEB, f)), f);
   // every way of naming a dashboard module is caught, resolved or not (review fix: "@/lib/dash_now" slipped through)
-  for (const spec of ["@/lib/dash_now", "@/lib/dash_fetch.ts", "./dash_now.js", "../_dash/dashboard", "@/app/app/_dash/dashboard.tsx", "./dashboard/page"]) assert.ok(DASH.test(spec), spec);
+  for (const spec of ["@/lib/dash_now", "@/lib/dash_fetch.ts", "@/lib/dash_history", "./dash_history.ts", "./dash_now.js", "../_dash/dashboard", "@/app/app/_dash/dashboard.tsx", "./dashboard/page"]) assert.ok(DASH.test(spec), spec);
   for (const spec of ["@/lib/stats", "./report_data.ts", "@/lib/dashes"]) assert.ok(!DASH.test(spec), spec);
   // a file whose text names a dashboard module without a followable import lands in `named` (so that guard can fail)
   const tmp = join(tmpdir(), `dash_probe_${process.pid}_${Date.now()}.ts`);   // outside the repo (review fix)

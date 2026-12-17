@@ -2,8 +2,9 @@
 //   1. read the seeded public link through pc_public_recap, as the public page does (lib/public_recap.ts);
 //   2. build the public recap from it twice, the way app/r/[token]/page.tsx does: once with web/lib as it was on
 //      feat/analytics-a0 (before A1), once with the working tree; the two outputs must be byte-identical;
-//   3. read the link again after the player and the coach have loaded the dashboard: the database output must be
-//      byte-identical too (the dashboard writes nothing).
+//   3. read the link again after the player and the coach have loaded the dashboard (A2: History too) and a pitch
+//      version has been marked and unmarked: the database output must be byte-identical too (the dashboard writes
+//      nothing the recap reads).
 //   node web/tests/dash_recap_diff.mjs
 import fs from "node:fs";
 import os from "node:os";
@@ -12,7 +13,7 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-import { dashRows, aimLookup } from "../lib/dash_fetch.ts";
+import { dashRows, aimLookup, historyUploads, versionMarks } from "../lib/dash_fetch.ts";
 const require = createRequire(import.meta.url);
 const { createClient } = require("@supabase/supabase-js");
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "../..");
@@ -52,7 +53,16 @@ console.log(sameBuild ? "  byte-identical" : "  DIFFERENT");
 const sign = async (who) => { const c = createClient(S.API_URL, S.PUBLISHABLE_KEY, { auth: { persistSession: false } }); await c.auth.signInWithPassword({ email: `${who}@test.local`, password: seed.pass }); return c; };
 const P = { id: seed.full, hand: "R", pitches: [] };
 await dashRows(await sign("player"), seed.team, P, "player", aimLookup(S.API_URL, S.SECRET_KEY, seed.team, seed.full));
-await dashRows(await sign("coach"), seed.team, P, "staff");
+const coachC = await sign("coach"), playerC = await sign("player");
+await dashRows(coachC, seed.team, P, "staff");
+// A2: History, read by both, and a mark made and taken back (the only thing A2 writes)
+for (const c of [playerC, coachC]) { await historyUploads(c, seed.team, seed.full); await versionMarks(c, seed.team, seed.full); }
+const pitch = (await coachC.from("pitchers").select("doc").eq("program_id", seed.team).eq("id", seed.full).single()).data.doc.pitches[0].id;
+const { data: mk, error: mkErr } = await playerC.rpc("pc_pitch_version_mark", { p: seed.team, pitcher: seed.full, pitch, starts: "2026-04-01", note: "recap check" });
+if (mkErr) throw mkErr;
+const { error: unErr } = await playerC.rpc("pc_pitch_version_unmark", { mark: mk });
+if (unErr) throw unErr;
+console.log(`History read by the player and the coach; mark ${mk} made and taken back`);
 const raw2 = JSON.stringify(await readLink());
 console.log(`database output of the link before the dashboard reads: sha256 ${sha(raw1)}`);
 console.log(`database output of the link after the dashboard reads:  sha256 ${sha(raw2)}`);

@@ -18,6 +18,7 @@
 import { gameEvents, myReport, seasonSoFarStart, teamGames, teamSeasons, type SB } from "./report_fetch.ts";
 import { fromEvents, fromUploads, type DashRow, type MoveDot, type UpPitch } from "./dash_now.ts";
 import type { Ev, PitchInfo } from "./report_data.ts";
+import type { Mark, UpShape } from "./dash_history.ts";
 
 export type DashPitch = PitchInfo & { type?: string | null };
 export type AimLookup = (ids: string[]) => Promise<Map<string, unknown>>;
@@ -94,6 +95,35 @@ export async function movementDots(sb: SB, team: string, pitcher: string): Promi
     if (rows.length < PAGE) break;
   }
   return out;
+}
+
+// ---------------------------------------------------------------- History (A2)
+/** His upload pitches with the shape fields and their session's type and date (row level security decides). */
+export async function historyUploads(sb: SB, team: string, pitcher: string): Promise<UpShape[]> {
+  const out: UpShape[] = [];
+  const num = (v: unknown) => (v === null || v === undefined ? null : +v);
+  for (let from = 0; from < 50000; from += PAGE) {
+    const { data, error } = await sb.from("upload_pitches").select("upload_id, idx, pitch_type, kind, excluded, velo_mph, ivb_in, hb_in, spin_rpm, rel_height_ft, rel_side_ft, uploads!inner(session_type, session_date)")
+      .eq("program_id", team).eq("pitcher_id", pitcher).order("upload_id").order("idx").range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    const rows = (data || []) as (Omit<UpShape, "session_type" | "session_date"> & { uploads: { session_type: string; session_date: string } })[];
+    for (const { uploads, ...r } of rows) out.push({ ...r, velo_mph: num(r.velo_mph), ivb_in: num(r.ivb_in), hb_in: num(r.hb_in), spin_rpm: num(r.spin_rpm),
+      rel_height_ft: num(r.rel_height_ft), rel_side_ft: num(r.rel_side_ft), session_type: uploads.session_type, session_date: uploads.session_date });
+    if (rows.length < PAGE) break;
+  }
+  return out;
+}
+/** His pitch-version marks (table pitch_versions, migration 20261217000000: local only until Drew decides). Row level
+ * security: the team's coaches and the accounts linked to him. Where the table doesn't exist yet, no marks and
+ * `ready: false`, so the screen can say marking isn't switched on. */
+export async function versionMarks(sb: SB, team: string, pitcher: string): Promise<{ ready: boolean; marks: Mark[] }> {
+  const { data, error } = await sb.from("pitch_versions").select("id, pitch_id, starts_on, note, source, marked_as, created_at")
+    .eq("program_id", team).eq("pitcher_id", pitcher).order("starts_on").order("id").limit(1000);
+  if (error) {
+    if (/pitch_versions/.test(error.message) && /(does not exist|could not find|schema cache)/i.test(error.message)) return { ready: false, marks: [] };
+    throw new Error(error.message);
+  }
+  return { ready: true, marks: ((data || []) as Mark[]).map((m) => ({ ...m, id: Number(m.id) })) };
 }
 
 /** The server-key lookup for `aim`, given the URL and key (the website passes its own; a test passes the local ones).

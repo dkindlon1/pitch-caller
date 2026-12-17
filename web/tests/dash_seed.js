@@ -7,13 +7,17 @@
  *   player@test.local  Sim Pitcher 14 (the full pitcher)
  *   newbie@test.local  Sim Pitcher 40 (one outing of 7 pitches: the empty state)
  *   other@test.local   head coach of a different team (sees nothing of this one)
- * and a public recap link made by player@test.local. Writes web/tests/screens/dash_seed.json (ignored by git).
+ * and a public recap link made by player@test.local. A2 adds four History pitchers (v14/analytics/a2/sim_history.js, TEST
+ * DATA): Sim Pitcher 50 (a planted 6-inch sweeper-to-gyro slider change on Apr 1, no mark), 51 (a changeup marked by the
+ * coach on Mar 25, no uploads), 52 (a single bullpen upload) and 53 (nothing). Writes web/tests/screens/dash_seed.json
+ * (ignored by git).
  * Refuses to run unless the Supabase API and database are on 127.0.0.1 or localhost. Never shared, never production.
  *   node web/tests/dash_seed.js
  */
 const { Client } = require("pg");
 const path = require("path"), fs = require("fs"), { execFileSync } = require("child_process");
 const { standardSet } = require("../../v14/analytics/a1/sim_games.js");
+const { historySet } = require("../../v14/analytics/a2/sim_history.js");
 
 const ROOT = path.join(__dirname, "../.."), CLI = ["-y", "supabase@2.122.1"], PASS = "test-pass-1234";
 const npx = (args, o = {}) => execFileSync("npx", [...CLI, ...args], { cwd: ROOT, shell: process.platform === "win32", ...o });
@@ -67,8 +71,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   };
   const OURS = "tea_sim_ours_0000000000000001", OPP = "tea_sim_opp_00000000000000001";
   await push("coach", team, "teams", [{ id: OURS, name: "Sim Varsity (TEST DATA)", isOurs: true, level: "hs" }, { id: OPP, name: "Sim Opponents (TEST DATA)", isOurs: false, level: "hs", notes: "" }]);
-  const set = standardSet(0);
-  const NUM = { pit_sim14: "14", pit_sim22: "22", pit_sim31: "31", pit_sim40: "40" };
+  const hist = historySet(0);
+  const set = [...standardSet(0), ...hist];
+  const NUM = { pit_sim14: "14", pit_sim22: "22", pit_sim31: "31", pit_sim40: "40", pit_sim50: "50", pit_sim51: "51", pit_sim52: "52", pit_sim53: "53" };
   const TYPE = { FB: "Four-seam", SL: "Slider", CB: "Curveball", CH: "Changeup", SI: "Sinker" };
   const SHAPE = { FB: "rides", SL: "gyro", CB: "12-6", CH: "fade", SI: "run" };
   await push("coach", team, "pitchers", set.map((p) => ({ id: p.id, teamId: OURS, name: p.name, number: NUM[p.id], hand: p.hand, role: p.id === "pit_sim31" ? "RP" : "SP",
@@ -83,6 +88,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ---------------------------------------------------------------- TrackMan uploads (straight into the tables; the site's upload path is not under test here)
   let upN = 0;
+  // A2's History pitchers carry their uploads flat (files + rows); put them in A1's shape
+  for (const h of hist) h.uploads = h.files.map((f) => ({ upload: f, pitches: h.uploads.filter((x) => x.upload_id === f.id) }));
   for (const p of set) for (const u of p.uploads) {
     await db.query("insert into public.uploads (id, program_id, pitcher_id, uploaded_by, source, session_type, session_date, file_name, n_pitches) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [u.upload.id, team, p.id, U.coach, u.upload.source, u.upload.session_type, u.upload.session_date, u.upload.file_name, u.upload.n_pitches]);
@@ -103,7 +110,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await rpc("player", "pc_share_sections", { tok: share, secs: { summary: true, heat: true, pitches: true, outings: true } });
   await db.query("update public.recap_shares set approved_at = now() where token = $1", [share]).catch(() => {});
 
-  const out = { pass: PASS, testData: "simulated, local only", users: Object.fromEntries(Object.keys(U).map((k) => [k, { id: U[k], email: `${k}@test.local` }])),
+  // ---------------------------------------------------------------- A2: version marks, through the real marking function as the coach
+  for (const h of hist) for (const m of h.marks) await rpc("coach", "pc_pitch_version_mark", { p: team, pitcher: h.id, pitch: m.pitch_id, starts: m.starts_on, note: m.note, src: m.source });
+  const pitchOf = (id, kind) => hist.find((h) => h.id === id).pitches.find((x) => x.kind === kind).id;
+  const history = { planted: "pit_sim50", plantedPitch: pitchOf("pit_sim50", "SL"), manual: "pit_sim51", manualPitch: pitchOf("pit_sim51", "CH"), single: "pit_sim52", none: "pit_sim53",
+    marks: hist.reduce((t, h) => t + h.marks.length, 0) };
+
+  const out = { pass: PASS, history, testData: "simulated, local only", users: Object.fromEntries(Object.keys(U).map((k) => [k, { id: U[k], email: `${k}@test.local` }])),
     org, team, otherOrg: orgO, otherTeam: teamO, pitchers: Object.fromEntries(set.map((p) => [p.id, { name: p.name, games: p.games.length, pitches: p.events.length }])),
     full: "pit_sim14", newbie: "pit_sim40", shareToken: share, events: events.length, uploadPitches: upN };
   fs.mkdirSync(path.join(__dirname, "screens"), { recursive: true });
