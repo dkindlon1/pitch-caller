@@ -64,7 +64,7 @@ function simPitcher(opts) {
           pitcherId: opts.id, pitchId: p.id, pitchName: p.name, kind: p.kind, ph: hand, bs, quad: quadOf(aim), aim, source: 'engine',
           inning, count, res, sit: { balls, strikes, outs: sitOuts, bases: sitBases, same_side: bs === hand } };
         if (r() < o.loc) { ev.locCell = landed; ev.loc = inZone ? 'zone' : 'noncomp'; }
-        if (r() < o.radar) ev.radar = Math.round((TYPICAL[p.kind] || TYPICAL.FB)[0] + (opts.veloBump || 0) + (r() - 0.5) * 4);
+        if (r() < o.radar) ev.v08 = { radar: Math.round((TYPICAL[p.kind] || TYPICAL.FB)[0] + (opts.veloBump || 0) + (r() - 0.5) * 4) };   // where the app's record() keeps it
         let paEnd = null, runs = 0;
         const walk = () => { if (bases[0] && bases[1] && bases[2]) runs++; bases = [true, bases[0] || bases[1], bases[2] || (bases[0] && bases[1])]; };
         if (res === 'ball') { balls++; if (balls === 4) { walk(); paEnd = 'walk'; } }

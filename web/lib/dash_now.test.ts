@@ -53,7 +53,7 @@ const A: AB[] = [
   /* 8 */ { p: ["whiff", "play:2B:hard"], sit: FIRST },
   /* 9 */ { p: ["cstrike", "ball", "whiff", "foul", "whiff"], names: ["Fastball", "Slider", "Fastball", "Slider", "Slider"], side: "L", quad: "down-away",
             cells: [[3, 1], [3, 1], [3, 1], [3, 1], [3, 1]], sit: SECOND },
-  /* 10 */ { p: ["play:OUT:weak"], aim: { intent: "strike", spot: null }, cells: [[2, 2]], sit: SECOND },
+  /* 10 */ { p: ["play:OUT:weak"], aim: { intent: "strike", spot: null }, quad: "middle", cells: [[2, 2]], sit: SECOND },
   /* 11 */ { p: ["ball", "play:1B:weak"], sit: SECOND },
   /* 12 */ { p: ["cstrike", "play:OUT:hard"], sit: SECOND },
 ];
@@ -95,6 +95,11 @@ test("command grid map: every V1.4 spot, both hitter sides, chase spots, any spo
   assert.equal(aimCell("middle", "R"), null);
   // at-bat 10 has a V1.4 "any spot" aim: its quad would say "middle", but the aim wins and leaves it out of command
   assert.equal(rowsA.find((x) => x.n === 29)!.called, null);
+  assert.equal(rowsA.find((x) => x.n === 29)!.calledFrom, null);
+  // an aim and a quad that disagree: the aim's cell, marked as from the aim (review fix: this was untested)
+  const both = fromEvents([{ gameId: "gQ", n: 1, count: "0-0", res: "cstrike", pitchName: "Fastball", kind: "FB", bs: "R", aim: { intent: "strike", spot: "up_in" }, quad: "middle" } as Ev],
+    [{ id: "gQ", date: "2026-04-22" }], PITCHES, "R")[0];
+  assert.deepEqual([both.called, both.calledFrom], [[1, 1], "aim"]);
   // at-bat 9 is a V1.3 pitch (quad "down-away", left-handed hitter): report_outcomes.calledCell -> [3,1]
   assert.deepEqual(rowsA.find((x) => x.n === 24)!.called, [3, 1]);
   assert.equal(rowsA.find((x) => x.n === 24)!.calledFrom, "quad");
@@ -175,7 +180,8 @@ test("quality strike %: contact decides where logged, out/hit fallback where not
   assert.deepEqual([q.n, q.quality, q.otherStrikes, q.balls], [33, 18, 3, 12]);
   assert.deepEqual(q.rate, { k: 18, n: 33, pct: 54.5 });   // 54.55
   // balls in play by rule: contact logged on 8, 10, 11, 12; fallback on 3, 4
-  assert.deepEqual(q.rules, { contact: 4, fallback: 2 });
+  assert.deepEqual(q.rules, { contact: 4, fallback: 2, unknown: 0 });
+  assert.equal(q.unknown, 0);
   assert.deepEqual(quality(rows, OUTING).rate, { k: 6, n: 8, pct: null });   // B: 3 + 3 quality strikes, 8 pitches
 });
 
@@ -217,6 +223,17 @@ test("bands: above, near and below his own quality strike %", () => {
   assert.equal(c.overall.pct, 50);   // 15 / 30
   assert.deepEqual([at("0-0").band, at("1-0").band, at("0-1").band], ["above", "below", "near"]);
   assert.equal(c.lowest, "1-0");
+});
+
+test("bands at exactly 5 points: 33.3 against 28.3 is above (compared in tenths, not by float subtraction)", () => {
+  const ev: Ev[] = [];
+  let n = 0;
+  const put = (count: string, res: string) => ev.push({ gameId: "gE", n: ++n, count, res, pitchName: "Fastball", kind: "FB" });
+  for (let i = 0; i < 12; i++) put("0-0", i < 4 ? "cstrike" : "ball");   // 4 / 12 = 33.3
+  for (let i = 0; i < 48; i++) put("1-0", i < 13 ? "cstrike" : "ball");  // 13 / 48
+  const c = byCount(fromEvents(ev, [{ id: "gE", date: "2026-04-23" }], PITCHES, "R"), SEASON);
+  assert.equal(c.overall.pct, 28.3);   // 17 / 60 = 28.33
+  assert.equal(c.cells.find((x) => x.count === "0-0")!.band, "above");   // 33.3 - 28.3 = 5.0 (as floats: 4.9999...)
 });
 
 // ---------------------------------------------------------------- put-away
@@ -325,4 +342,20 @@ test("TrackMan game files: at-bat ends read from count and result; bullpens and 
   assert.deepEqual([s.k, s.bb, s.bf, s.outings], [5, 2, 15, 3]);
   assert.deepEqual(summary(all, OUTING).kPct, { k: 1, n: 1, pct: null });
   assert.equal(pressure(all, SEASON).known, 33, "TrackMan files carry no runners or outs");
+});
+
+test("TrackMan balls in play: weak and hard decide; solid or no contact has no result, so quality is unknown", () => {
+  const bip = (idx: number, contact: string | null, count = [0, 0]) => ({ upload_id: "u9", idx, session_type: "game", session_date: "2026-05-02", pitch_type: "Four-seam", kind: "FB",
+    balls: count[0], strikes: count[1], res: "play", contact, batter_side: "R", excluded: false });
+  const tm = fromUploads([bip(0, "weak"), bip(1, "hard"), bip(2, "solid"), bip(3, null),
+    ...Array.from({ length: 8 }, (_, i) => ({ ...bip(4 + i, null), res: "cstrike", balls: 0, strikes: i % 2 }))]);
+  const q = quality(tm, SEASON);
+  // 12 pitches: 8 called strikes + the weak one = 9 quality; the hard one is another strike; solid and none: unknown
+  assert.deepEqual([q.n, q.quality, q.otherStrikes, q.balls, q.unknown], [12, 9, 1, 0, 2]);
+  assert.deepEqual(q.rules, { contact: 2, fallback: 0, unknown: 2 });
+  assert.deepEqual(q.rate, { k: 9, n: 10, pct: 90 });   // 9 / (12 - 2)
+  // the same rule in every quality strike %: the scorecard, by count, the trend
+  assert.deepEqual(scorecard(tm, SEASON, null)[0].quality, { k: 9, n: 10, pct: 90 });
+  assert.equal(byCount(tm, SEASON).cells.find((c) => c.count === "0-0")!.quality.n, 6);   // 8 at 0-0 (4 in play + 4 called strikes), two unknown
+  assert.deepEqual(trend(tm, SEASON)[0].quality, { k: 9, n: 10, pct: 90 });
 });

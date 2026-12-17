@@ -303,8 +303,24 @@ def is_negative(r):
     return False
 
 
+def is_unknown(r):
+    # DEFINITIONS: in play, `out` missing (null), and contact neither weak nor hard.
+    return r['res'] == 'play' and r['out'] is None and r['contact'] not in ('weak', 'hard')
+
+
 def is_quality(r):
-    return is_strike(r) and not is_negative(r)
+    # DEFINITIONS: a strike that is not negative and not unknown.
+    return is_strike(r) and not is_negative(r) and not is_unknown(r)
+
+
+def is_lost(r):
+    # DEFINITIONS: Negative (for `lost` and `otherStrikes`): never an unknown row.
+    return is_negative(r) and not is_unknown(r)
+
+
+def qrate(rs):
+    # DEFINITIONS: every quality strike % is rate(quality strikes, pitches that are not unknown) over the rows named.
+    return rate(sum(1 for r in rs if is_quality(r)), sum(1 for r in rs if not is_unknown(r)))
 
 
 # ---------- the dashboard ----------
@@ -350,11 +366,16 @@ def compute(rows, w, level):
     }
 
     # quality
+    unknown = sum(1 for r in rows if is_unknown(r))
     qsec = {
-        'n': N, 'quality': quality, 'otherStrikes': sum(1 for r in rows if is_strike(r) and is_negative(r)),
-        'balls': balls, 'rate': rate(quality, N),
-        'rules': {'contact': sum(1 for r in rows if r['res'] == 'play' and r['contact'] is not None),
-                  'fallback': sum(1 for r in rows if r['res'] == 'play' and r['contact'] is None)},
+        'n': N, 'quality': quality, 'otherStrikes': sum(1 for r in rows if is_strike(r) and is_lost(r)),
+        'balls': sum(1 for r in rows if not is_strike(r) and not is_unknown(r)), 'unknown': unknown,
+        'rate': rate(quality, N - unknown),
+        'rules': {'contact': sum(1 for r in rows if r['res'] == 'play' and not is_unknown(r)
+                                 and r['contact'] is not None),
+                  'fallback': sum(1 for r in rows if r['res'] == 'play' and not is_unknown(r)
+                                  and r['contact'] is None),
+                  'unknown': unknown},
     }
 
     # zone
@@ -364,23 +385,21 @@ def compute(rows, w, level):
             'coveragePct': r1(located / N * 100) if N > 0 else None}
 
     # byCount
-    overall = rate(quality, N)
+    overall = qsec['rate']
     cells = []
     for c in COUNT_ORDER:
         b, s = int(c[0]), int(c[2])
         cr = [r for r in rows if r['balls'] == b and r['strikes'] == s]
-        q = rate(sum(1 for r in cr if is_quality(r)), len(cr))
+        q = qrate(cr)
         st = rate(sum(1 for r in cr if is_strike(r)), len(cr))
         if q['pct'] is None or overall['pct'] is None:
             band = None
-        elif q['pct'] - overall['pct'] >= 5:
-            band = 'above'
-        elif overall['pct'] - q['pct'] >= 5:
-            band = 'below'
         else:
-            band = 'near'
+            # DEFINITIONS: d = round(cell pct x 10) - round(overall pct x 10), whole tenths.
+            dt = js_round(q['pct'] * 10) - js_round(overall['pct'] * 10)
+            band = 'above' if dt >= 50 else ('below' if dt <= -50 else 'near')
         cells.append({'count': c, 'n': len(cr), 'quality': q, 'strike': st,
-                      'lost': sum(1 for r in cr if is_negative(r)), 'band': band})
+                      'lost': sum(1 for r in cr if is_lost(r)), 'band': band})
     lowest = None
     lowv = None
     for cell in cells:
@@ -428,7 +447,7 @@ def compute(rows, w, level):
     known = [r for r in rows if r['sit'] is not None]
 
     def pblock(rs):
-        return {'n': len(rs), 'quality': rate(sum(1 for r in rs if is_quality(r)), len(rs)),
+        return {'n': len(rs), 'quality': qrate(rs),
                 'strike': rate(sum(1 for r in rs if is_strike(r)), len(rs))}
     pressure = {
         'known': len(known), 'total': N,
@@ -461,7 +480,7 @@ def compute(rows, w, level):
         Lw = lt.get('whiff') if isinstance(lt, dict) else None
         sc.append({
             'key': key, 'pitch': g[0]['name'], 'kind': kind, 'n': n, 'usage': rate(n, N), 'strike': rate(st, n),
-            'whiff': rate(wh, sw), 'swings': sw, 'quality': rate(sum(1 for r in g if is_quality(r)), n),
+            'whiff': rate(wh, sw), 'swings': sw, 'quality': qrate(g),
             'k': sum(1 for r in g if r['pa'] == 'k'), 'velo': velo,
             'level': {'strike': Ls, 'whiff': Lw},
             'shrunk': {
@@ -523,7 +542,7 @@ def compute(rows, w, level):
     for (d, gm) in outings:
         g = [r for r in rows if r['date'] == d and r['game'] == gm]
         trend.append({'key': d + '|' + gm, 'date': d, 'source': g[0]['src'], 'n': len(g),
-                      'quality': rate(sum(1 for r in g if is_quality(r)), len(g)),
+                      'quality': qrate(g),
                       'strike': rate(sum(1 for r in g if is_strike(r)), len(g))})
 
     return {'window': w, 'summary': summary, 'quality': qsec, 'zone': zone, 'byCount': bycount, 'putAway': putaway,

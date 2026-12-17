@@ -12,7 +12,9 @@
 // - Quality strike: a strike (called, swinging, foul, in play) that isn't a negative outcome. For a ball in play that is
 //   report_outcomes' rule: when contact quality was logged it decides (weak = quality even if it fell in, hard = not
 //   quality even if caught, solid = the result decides); when it wasn't logged, the fallback: an out = quality, a hit =
-//   not. quality() returns how many balls in play went by each rule.
+//   not. quality() returns how many balls in play went by each rule. A ball in play with no result and no weak or hard
+//   contact (every TrackMan file: it carries no play result) can't be told: "unknown", counted apart and left out of
+//   every quality strike % (review fix, Dec 17).
 // - Zone % and command return their coverage (pitches with a landing tap or a plate location, out of all pitches).
 // - Pressure splits read the situation before the pitch (sit.outs, sit.bases), never the event's top-level outs.
 // - Every function takes the window (this outing / last 5 / season) as an argument.
@@ -193,7 +195,12 @@ export function atBatsOf(rows: DashRow[]): DashRow[][] {
 }
 
 const isStrike = (r: DashRow) => (outcome(r) as NonNullable<ReturnType<typeof outcome>>).strike;
-const isQuality = (r: DashRow) => { const o = outcome(r)!; return o.strike && !o.negative; };
+/** A ball in play whose quality can't be told: no play result (TrackMan files have none) and no contact that decides it
+ * (weak or hard). Counted in neither quality nor other strikes, and left out of every quality strike % (review fix). */
+export const undecided = (r: DashRow) => r.res === "play" && r.out === null && r.contact !== "weak" && r.contact !== "hard";
+const isQuality = (r: DashRow) => { if (undecided(r)) return false; const o = outcome(r)!; return o.strike && !o.negative; };
+/** quality strike % over the pitches whose quality is known */
+const qRate = (xs: DashRow[]) => rate(xs.filter(isQuality).length, xs.filter((r) => !undecided(r)).length);
 const isSwing = (r: DashRow) => r.res === "whiff" || r.res === "foul" || r.res === "play";
 
 // ---------------------------------------------------------------- K, BB, batters faced, hits, strikes
@@ -220,18 +227,20 @@ export function summary(all: DashRow[], w: Window): Summary {
 }
 
 // ---------------------------------------------------------------- quality strike %
-export type Quality = { n: number; quality: number; otherStrikes: number; balls: number; rate: Rate; rules: { contact: number; fallback: number } };
-/** Where his pitches went: quality strikes, other strikes (a hit or hard contact), balls. rules: balls in play judged by
- * logged contact, and by the fallback (out = quality, hit = not). */
+export type Quality = { n: number; quality: number; otherStrikes: number; balls: number; unknown: number; rate: Rate; rules: { contact: number; fallback: number; unknown: number } };
+/** Where his pitches went: quality strikes, other strikes (a hit or hard contact), balls, and balls in play that can't be
+ * told (unknown: no result and no weak or hard contact). rate = quality / (pitches - unknown). rules: balls in play
+ * judged by logged contact, by the fallback (out = quality, hit = not), and neither (unknown). */
 export function quality(all: DashRow[], w: Window): Quality { return qualityOf(inWindow(all, w)); }
 function qualityOf(rows: DashRow[]): Quality {
-  let q = 0, other = 0, balls = 0, contact = 0, fallback = 0;
+  let q = 0, other = 0, balls = 0, unknown = 0, contact = 0, fallback = 0;
   for (const r of rows) {
+    if (undecided(r)) { unknown++; continue; }
     const o = outcome(r)!;
     if (!o.strike) balls++; else if (o.negative) other++; else q++;
     if (r.res === "play") { if (r.contact) contact++; else fallback++; }
   }
-  return { n: rows.length, quality: q, otherStrikes: other, balls, rate: rate(q, rows.length), rules: { contact, fallback } };
+  return { n: rows.length, quality: q, otherStrikes: other, balls, unknown, rate: rate(q, rows.length - unknown), rules: { contact, fallback, unknown } };
 }
 
 // ---------------------------------------------------------------- zone %
@@ -249,10 +258,11 @@ export type ByCount = { overall: Rate; cells: CountCell[]; lowest: string | null
 export function byCount(all: DashRow[], w: Window): ByCount {
   const rows = inWindow(all, w), overall = qualityOf(rows).rate;
   const cells = COUNTS.map((c): CountCell => {
-    const here = rows.filter((r) => r.count === c), q = here.filter(isQuality).length;
-    const qr = rate(q, here.length);
-    const band = qr.pct === null || overall.pct === null ? null : qr.pct - overall.pct >= BAND_POINTS ? "above" : overall.pct - qr.pct >= BAND_POINTS ? "below" : "near";
-    return { count: c, n: here.length, quality: qr, strike: rate(here.filter(isStrike).length, here.length), lost: here.filter((r) => outcome(r)!.negative).length, band };
+    const here = rows.filter((r) => r.count === c), qr = qRate(here);
+    // compared in tenths of a point, so 33.3 against 28.3 is exactly 5 (a float subtraction gives 4.999...; review fix)
+    const d = qr.pct === null || overall.pct === null ? null : Math.round(qr.pct * 10) - Math.round(overall.pct * 10);
+    const band = d === null ? null : d >= BAND_POINTS * 10 ? "above" : -d >= BAND_POINTS * 10 ? "below" : "near";
+    return { count: c, n: here.length, quality: qr, strike: rate(here.filter(isStrike).length, here.length), lost: here.filter((r) => !undecided(r) && outcome(r)!.negative).length, band };
   });
   const shown = cells.filter((c) => c.quality.pct !== null);
   const low = shown.length ? shown.reduce((a, b) => ((b.quality.pct as number) < (a.quality.pct as number) ? b : a)) : null;
@@ -298,7 +308,7 @@ export type Pressure = { known: number; total: number; normal: Split; runnersOn:
  * pitch with a known situation). Situation = before the pitch; TrackMan files have none. */
 export function pressure(all: DashRow[], w: Window): Pressure {
   const rows = inWindow(all, w), known = rows.filter((r) => r.bases !== null && r.outs !== null);
-  const split = (xs: DashRow[]): Split => ({ n: xs.length, quality: rate(xs.filter(isQuality).length, xs.length), strike: rate(xs.filter(isStrike).length, xs.length) });
+  const split = (xs: DashRow[]): Split => ({ n: xs.length, quality: qRate(xs), strike: rate(xs.filter(isStrike).length, xs.length) });
   return { known: known.length, total: rows.length, normal: split(known),
     runnersOn: split(known.filter((r) => r.bases!.some(Boolean))), risp: split(known.filter((r) => r.bases![1] || r.bases![2])),
     twoOuts: split(known.filter((r) => r.outs === 2)) };
@@ -321,7 +331,7 @@ export function scorecard(all: DashRow[], w: Window, level: LevelRates | null = 
     const f = xs[0], strikes = xs.filter(isStrike).length, swings = xs.filter(isSwing), whiffs = swings.filter((r) => r.res === "whiff").length;
     const vs = xs.map((r) => r.velo).filter((v): v is number => v !== null), lv = level?.[f.kind];
     return { key: f.key, pitch: f.pitch, kind: f.kind, n: xs.length, usage: rate(xs.length, rows.length), strike: rate(strikes, xs.length),
-      whiff: rate(whiffs, swings.length), swings: swings.length, quality: rate(xs.filter(isQuality).length, xs.length), k: xs.filter((r) => r.paEnd === "k").length,
+      whiff: rate(whiffs, swings.length), swings: swings.length, quality: qRate(xs), k: xs.filter((r) => r.paEnd === "k").length,
       velo: vs.length ? { n: vs.length, avg: r1(vs.reduce((a, b) => a + b, 0) / vs.length) } : null,
       level: { strike: lv?.strike ?? null, whiff: lv?.whiff ?? null },
       shrunk: { strike: pull(strikes, xs.length, lv?.strike), whiff: pull(whiffs, swings.length, lv?.whiff) } };
@@ -360,7 +370,7 @@ export function trend(all: DashRow[], w: Window): TrendRow[] {
   const rows = inWindow(all, w);
   return outingsOf(rows).map((o) => {
     const xs = rows.filter((r) => okey(r) === o.key);
-    return { key: o.key, date: o.date, source: o.source, n: xs.length, quality: rate(xs.filter(isQuality).length, xs.length), strike: rate(xs.filter(isStrike).length, xs.length) };
+    return { key: o.key, date: o.date, source: o.source, n: xs.length, quality: qRate(xs), strike: rate(xs.filter(isStrike).length, xs.length) };
   });
 }
 

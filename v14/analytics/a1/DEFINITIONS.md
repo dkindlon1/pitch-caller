@@ -64,7 +64,10 @@ previous row ended an at-bat, or when this row's count is 0-0.
 - Strike: res is cstrike, whiff, foul or play. Ball: otherwise.
 - Negative: hbp; a ball at 3 balls (ball four); in play with contact hard; in play with contact weak -> not negative;
   in play with contact solid or none -> negative when `out` is 1B, 2B, 3B or HR.
-- Quality strike: a strike that is not negative.
+- Unknown: in play, `out` missing (null), and contact neither weak nor hard. Its quality can't be told.
+- Quality strike: a strike that is not negative and not unknown. Every quality strike % below is
+  rate(quality strikes, pitches that are not unknown) over the rows it names.
+- Negative (for `lost` and `otherStrikes`): never an unknown row.
 
 ## Rates
 
@@ -81,14 +84,15 @@ r2(x) = Math.round(x * 100) / 100.
   bbPct = rate(bb, bf); kbb = { k, bb, ratio: r2(k/bb) when bf >= 10 and bb > 0 else null, noWalks: bf >= 10 and
   bb == 0 }; strikes; balls; strikePct = rate(strikes, pitches); strikesPerBall = r2(strikes/balls) when pitches >= 10
   and balls > 0 else null.
-- `quality`: n (pitches), quality, otherStrikes (strikes that are negative), balls, rate = rate(quality, n),
-  rules = { contact: balls in play with contact, fallback: balls in play without }.
+- `quality`: n (pitches), quality, otherStrikes (strikes that are negative), balls (not unknown), unknown,
+  rate = rate(quality, n - unknown), rules = { contact: balls in play, not unknown, with contact; fallback: balls in
+  play, not unknown, without; unknown }.
 - `zone`: total, located (in-the-zone known), inZone, rate = rate(inZone, located), coveragePct = r1(located/total*100)
   when total > 0 else null.
-- `byCount`: overall = rate(quality, pitches); cells for counts in this order: 0-0, 1-0, 2-0, 3-0, 0-1, 1-1, 2-1, 3-1,
-  0-2, 1-2, 2-2, 3-2, each { count, n, quality: rate(quality strikes there, n), strike: rate(strikes there, n), lost:
-  negatives there, band }. band: null when the cell's or overall pct is null; "above" when cell - overall >= 5; "below"
-  when overall - cell >= 5; else "near" (on the pct values). lowest = the count with the smallest non-null quality pct
+- `byCount`: overall = the quality rate above; cells for counts in this order: 0-0, 1-0, 2-0, 3-0, 0-1, 1-1, 2-1, 3-1,
+  0-2, 1-2, 2-2, 3-2, each { count, n, quality: quality strike % there (pitches not unknown), strike: rate(strikes there, n), lost:
+  negatives there, band }. band: null when the cell's or overall pct is null; d = round(cell pct x 10) - round(overall pct x 10)
+  (whole tenths, so no floating-point error); "above" when d >= 50; "below" when d <= -50; else "near". lowest = the count with the smallest non-null quality pct
   (first in the order above on a tie), or null.
 - `putAway`: k (rows ending in k); byPitch = one entry per key among those rows { key, pitch, kind, k, share:
   rate(k, total k) } sorted by k descending then name; bySide { L, R, unknown } counts of those rows; where { zone, outside,
@@ -98,9 +102,9 @@ r2(x) = Math.round(x * 100) / 100.
   aheadAfterTwo = among at-bats with 3+ rows whose first row is at 0-0, rate(third row's count is 0-2, those);
   threeBall = { reached: at-bats with any row at 3-0 or 3-1, walked: of those, last row ends in walk, rate }.
 - `pressure`: known (rows with a known situation), total (rows), and for normal (all known), runnersOn (any base),
-  risp (second or third), twoOuts (outs 2): { n, quality: rate(quality, n), strike: rate(strikes, n) }.
+  risp (second or third), twoOuts (outs 2): { n, quality: quality strike % (as above), strike: rate(strikes, n) }.
 - `scorecard`: one row per key (order: n descending, then name): { key, pitch, kind, n, usage: rate(n, window pitches),
-  strike: rate(strikes, n), whiff: rate(whiffs, swings), swings (whiff, foul, play), quality: rate(quality, n), k (rows
+  strike: rate(strikes, n), whiff: rate(whiffs, swings), swings (whiff, foul, play), quality: quality strike % (as above), k (rows
   ending in k), velo: { n, avg: r1(mean) } of known velocities or null, level: { strike, whiff } from the level table for
   this kind (null when absent), shrunk: { strike: r1((strikes + 20*L)/(n + 20)*100) when L known and n >= 10 else null,
   whiff: the same with whiffs and swings } }. Name and kind are the first row's.
@@ -110,7 +114,7 @@ r2(x) = Math.round(x * 100) / 100.
   "in" when (left-handed hitter and gap > 0) or (otherwise and gap < 0), else "away"; byPitch per key { key, pitch,
   kind, n, onSpot, within1 } sorted by n descending then name.
 - `trend`: per outing in the window (outing order) { key: date + "|" + game, date, source (the outing's first row's),
-  n, quality: rate, strike: rate }.
+  n, quality: quality strike % (as above), strike: rate(strikes, n) }.
 - `window`: the window as given.
 
 Ties in sorts by name use plain string comparison (JavaScript `localeCompare` on these ASCII names).
