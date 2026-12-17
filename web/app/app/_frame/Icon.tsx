@@ -1,7 +1,7 @@
 // PitchIQ's own icons, drawn for the portal on a 24-unit grid: line, 1.8 stroke (to sit beside Archivo), round ends. Baseball things where a
 // screen has one (a plate, a jersey, a bat, a zone), plain shapes where it doesn't.
 export type IconName = "gameday" | "roster" | "opponents" | "staff" | "settings" | "billing" | "org" | "uploads" | "stats" | "learned" | "arsenal"
-  | "profile" | "home" | "tablet" | "teams" | "exports" | "chevron" | "plus" | "eye" | "dashboard";
+  | "profile" | "home" | "tablet" | "teams" | "exports" | "chevron" | "plus" | "eye" | "dashboard" | "more";
 
 const P: Record<IconName, React.ReactNode> = {
   // home plate, with the ball about to cross it
@@ -30,6 +30,8 @@ const P: Record<IconName, React.ReactNode> = {
   exports: <><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 19.5h16" /></>,
   chevron: <path d="m7 10 5 5 5-5" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  // three dots: the phone dock's "More"
+  more: <><circle cx="5.5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="18.5" cy="12" r="1.4" /></>,
   dashboard: <><rect x="3.5" y="4" width="10" height="9" rx="2" /><rect x="15.5" y="4" width="5" height="9" rx="1.6" /><rect x="3.5" y="15" width="6" height="5" rx="1.6" /><rect x="11.5" y="15" width="9" height="5" rx="1.6" /></>,
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>,
 };

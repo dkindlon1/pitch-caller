@@ -5,7 +5,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import type { SB } from "@/lib/report_fetch";
 import { LEVEL_AVG } from "@/lib/report_data";
 import { dashRows, movementDots, type DashPitch } from "@/lib/dash_fetch";
-import { now, pickSource, scorecard, inWindow, type Now, type Window } from "@/lib/dash_now";
+import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
 import type { Rate } from "@/lib/stats";
 import type { UploadAccess } from "../_uploads/access";
 
@@ -46,8 +46,8 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
     const s = q.toString();
     return `${a.base}/dashboard${s ? "?" + s : ""}`;
   };
-  const outingDate = w === "outing" && N.trend.length ? day(N.trend[N.trend.length - 1].date) : null;
-  const title = w === "season" ? "Season so far" : w === "last5" ? "Last 5 outings" : outingDate ? `This outing, ${outingDate}` : "This outing";
+  const lastO = w === "outing" && N.trend.length ? N.trend[N.trend.length - 1] : null;
+  const title = w === "season" ? "Season so far" : w === "last5" ? "Last 5 outings" : lastO ? `This outing, ${day(lastO.date)}${lastO.ofDay > 1 ? `, Game ${lastO.gameNo}` : ""}` : "This outing";
   const outs = { piq: new Set(shown.filter((r) => r.source === "pitchiq").map((r) => r.game)).size, tm: new Set(shown.filter((r) => r.source === "trackman").map((r) => r.game)).size };
   const counts = { all: pickSource(d.piq, d.tm, "all").length, pitchiq: d.piq.length, trackman: d.tm.length };
   const grade = (name: string) => (a.pitcher.pitches || []).find((p) => p.name === name)?.grade;
@@ -69,12 +69,12 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
       </ul>
 
       <div className="pd-grid">
-        <Hero N={N} title={title} outs={outs} lvl={lvl} />
+        <Hero N={N} title={title} outs={outs} lvl={lvl} dh={lastO && lastO.ofDay > 1 ? lastO : null} />
         <div className="pd-stack">
           <Pressure N={N} />
           <PutAway N={N} />
         </div>
-        <Arsenal dots={dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type }))} cards={cards} grade={grade} />
+        <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} />
         <Counts N={N} />
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
@@ -106,7 +106,16 @@ function LevelMark({ his, level, max }: { his: number | null; level: number; max
   );
 }
 
-function Hero({ N, title, outs, lvl }: { N: Now; title: string; outs: { piq: number; tm: number }; lvl?: { K: number; BB: number; label: string } }) {
+/** Drew's ruling 4: on a doubleheader day "this outing" says which game it is and how the order was decided. */
+function DhNote({ o }: { o: TrendRow }) {
+  const how = o.orderedBy === "logged" ? "in the order their first pitches were logged" : o.orderedBy === "planned" ? "by the game plans’ first-pitch times"
+    : "in the order the games were entered: no start time was logged for them";
+  const others = Array.from({ length: o.ofDay }, (_, i) => i + 1).filter((n) => n !== o.gameNo).map((n) => `Game ${n}`).join(" and ");
+  return <p className="sub dh-note">He pitched in {o.ofDay} games on {day(o.date)}, numbered {how}. This is Game {o.gameNo}; {others} {o.ofDay > 2 ? "are" : "is"} under Last 5.</p>;
+}
+const gameTag = (p: TrendRow) => (p.ofDay > 1 ? `Game ${p.gameNo}` : "");
+
+function Hero({ N, title, outs, lvl, dh }: { N: Now; title: string; outs: { piq: number; tm: number }; lvl?: { K: number; BB: number; label: string }; dh: TrendRow | null }) {
   const s = N.summary, q = N.quality, z = N.zone;
   const kbb = s.kbb.noWalks ? "no BB" : s.kbb.ratio === null ? null : s.kbb.ratio.toFixed(1);
   const lk = lvl ? Math.round(lvl.K * 100) : null, lb = lvl ? Math.round(lvl.BB * 100) : null;
@@ -116,6 +125,7 @@ function Hero({ N, title, outs, lvl }: { N: Now; title: string; outs: { piq: num
         <h2 id="h-hero">{title}</h2>
         <p>{plural(s.pitches, "pitch", "pitches")} · {plural(s.bf, "batter")}{outs.piq ? ` · PitchIQ-called ${plural(outs.piq, "outing")}` : ""}{outs.tm ? ` · TrackMan ${plural(outs.tm, "game day")}` : ""}</p>
       </header>
+      {dh ? <DhNote o={dh} /> : null}
       <div className="figs">
         <div className="fig-cell">
           <h3 className="lab">K/BB</h3>
@@ -130,6 +140,7 @@ function Hero({ N, title, outs, lvl }: { N: Now; title: string; outs: { piq: num
         <Fig label="Quality strike %" r={pct(q.rate)} accent sub={q.rate.pct === null ? <Few n={q.rate.n} /> : <>{q.quality} of {q.rate.n}{q.unknown ? <><br />{q.unknown} in play, result not logged</> : null}</>} />
         <Fig label="Zone %" r={pct(z.rate)} sub={z.rate.pct === null ? <Few n={z.located} of="located pitches" /> : <>{z.inZone} of {z.located} located<br />({z.coveragePct === null ? "" : `${Math.round(z.coveragePct)}% of pitches`})</>} />
       </div>
+      <p className="sub q-def">Quality strike %: {QUALITY_WORDS.short}.</p>
       <Went q={q} />
       <Trend N={N} W={840} cls="wide" />
       <Trend N={N} W={360} cls="narrow" />
@@ -147,7 +158,7 @@ function Went({ q }: { q: Now["quality"] }) {
       <div className="went-bar" role="img" aria-label={`Of ${q.n} pitches: ${parts.map((p) => `${p.n} ${p.label.toLowerCase()}`).join("; ")}`}>
         {parts.map((p) => <span key={p.k} className={`p-${p.k}`} style={{ flexGrow: p.n }}>{share(p.n) >= 8 + 2.5 * String(p.n).length ? <b>{p.n}</b> : null}</span>)}
       </div>
-      <p className="sub"><i className="swatch p-q" aria-hidden="true" />Quality strike {q.quality}: a strike that wasn&rsquo;t a hit or hard contact · <i className="swatch p-o" aria-hidden="true" />Other strike {q.otherStrikes}: a hit or hard contact · <i className="swatch p-b" aria-hidden="true" />Ball {q.balls}: includes hit batters{q.unknown ? <> · <i className="swatch p-u" aria-hidden="true" />In play, result not logged {q.unknown}: TrackMan files</> : null}</p>
+      <p className="sub"><i className="swatch p-q" aria-hidden="true" />Quality strike {q.quality}: {QUALITY_WORDS.quality} · <i className="swatch p-o" aria-hidden="true" />Other strike {q.otherStrikes}: {QUALITY_WORDS.other} · <i className="swatch p-b" aria-hidden="true" />Ball {q.balls}: {QUALITY_WORDS.ball}{q.unknown ? <> · <i className="swatch p-u" aria-hidden="true" />In play, result not logged {q.unknown}: TrackMan files</> : null}</p>
     </div>
   );
 }
@@ -156,7 +167,7 @@ function Trend({ N, W, cls }: { N: Now; W: number; cls: string }) {
   const pts = N.trend;
   if (!pts.length) return null;
   if (pts.every((p) => p.quality.pct === null)) return cls === "wide" ? <div className="went-few"><h3 className="lab">Quality strike % by outing</h3><span className="few">{plural(pts.length, "outing")}, none with 10 pitches yet</span></div> : null;
-  const H = W < 500 ? 200 : 170, L = 52, R = 24, T = 30, B = 30;
+  const dhs = pts.some((p) => p.ofDay > 1), H = (W < 500 ? 200 : 170) + (dhs ? 14 : 0), L = 52, R = 24, T = 30, B = dhs ? 44 : 30;
   const vals = pts.map((p) => p.quality.pct).filter((v): v is number => v !== null);
   const lo = vals.length ? Math.max(0, Math.floor((Math.min(...vals) - 5) / 10) * 10) : 30, hi = vals.length ? Math.min(100, Math.ceil((Math.max(...vals) + 5) / 10) * 10) : 70;
   const X = (i: number) => (pts.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (pts.length - 1)), Y = (v: number) => T + ((hi - v) * (H - T - B)) / (hi - lo || 1);
@@ -165,7 +176,7 @@ function Trend({ N, W, cls }: { N: Now; W: number; cls: string }) {
   const segs: string[][] = [[]];
   for (const pt of line) { if (pt) segs[segs.length - 1].push(pt); else if (segs[segs.length - 1].length) segs.push([]); }
   const last = [...pts].reverse().find((p) => p.quality.pct !== null);
-  const desc = pts.map((p) => `${day(p.date)}: ${p.quality.pct === null ? `${p.quality.n} pitches, not enough yet` : `${Math.round(p.quality.pct)} percent of ${p.quality.n}`}`).join("; ");
+  const desc = pts.map((p) => `${day(p.date)}${p.ofDay > 1 ? `, ${gameTag(p)}` : ""}: ${p.quality.pct === null ? `${p.quality.n} pitches, not enough yet` : `${Math.round(p.quality.pct)} percent of ${p.quality.n}`}`).join("; ");
   return (
     <figure className={`trend ${cls}`}>
       <figcaption className="lab">Quality strike % by outing</figcaption>
@@ -176,8 +187,8 @@ function Trend({ N, W, cls }: { N: Now; W: number; cls: string }) {
           ? <rect key={p.key} x={X(i) - 6} y={H - B - 12} width={12} height={12} rx={3} className="few" />
           : <circle key={p.key} cx={X(i)} cy={Y(p.quality.pct)} r={5} className={p === last ? "tpt last" : "tpt"} />)}
         {last ? <text x={X(pts.indexOf(last))} y={Y(last.quality.pct as number) - 14} textAnchor={pts.length > 1 && pts.indexOf(last) === pts.length - 1 ? "end" : "middle"} className="tval">{Math.round(last.quality.pct as number)}%</text> : null}
-        {pts.map((p, i) => { const most = W < 500 ? 4 : 12; return (pts.length <= most || i % Math.ceil(pts.length / most) === 0 || i === pts.length - 1)
-          ? <text key={p.key} x={X(i)} y={H - 8} textAnchor={pts.length > 1 && i === 0 ? "start" : pts.length > 1 && i === pts.length - 1 ? "end" : "middle"} className="tick">{day(p.date)}</text> : null; })}
+        {pts.map((p, i) => { const most = W < 500 ? 5 : 12; return (pts.length <= most || i % Math.ceil(pts.length / most) === 0 || i === pts.length - 1 || p.ofDay > 1)
+          ? <text key={p.key} x={X(i)} y={H - (dhs ? 22 : 8)} textAnchor={pts.length > 1 && i === 0 ? "start" : pts.length > 1 && i === pts.length - 1 ? "end" : "middle"} className="tick">{day(p.date)}{p.ofDay > 1 ? <tspan x={X(i)} dy={15}>{gameTag(p)}</tspan> : null}</text> : null; })}
       </svg>
     </figure>
   );
@@ -249,7 +260,18 @@ function PutAway({ N }: { N: Now }) {
   );
 }
 
-function Arsenal({ dots, cards, grade }: { dots: { type: string; kind: string; ivb: number; hb: number; developing: boolean }[]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown }) {
+const SESSION: Record<string, string> = { game: "game", live_bp: "live BP", bullpen: "bullpen" };
+/** What the map is showing, in words (A2a: the map follows the window over his upload days). */
+function mapWords(mw: MoveWindow, w: Window["kind"]) {
+  const n = mw.dots.length, kinds = Object.keys(mw.sessions).sort().map((k) => SESSION[k] || k).join(" and ");
+  if (!mw.allDays) return "Break shows once a TrackMan or Rapsodo file is uploaded";
+  if (!n) return `Break in inches: no upload day in this season yet (${plural(mw.allDays, "upload day")} before it).`;
+  const span = mw.days.length === 1 ? day(mw.days[0]) : `${day(mw.days[0])} to ${day(mw.days[mw.days.length - 1])}`;
+  const which = w === "outing" ? "his latest upload day" : w === "last5" ? `his latest ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
+  return `Break in inches: ${which}, ${span} (${kinds}), ${plural(n, "pitch", "pitches")}. Uploads only; the source buttons change the cards, not the map.`;
+}
+function Arsenal({ mw, w, cards, grade }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown }) {
+  const dots = mw.dots;
   const M = 25, geo = (S: number) => { const H = 300; return { H, cx: S / 2, cy: H / 2, kx: (S / 2 - 30) / M, ky: (H / 2 - 22) / M }; };
   const order = cards.map((c) => c.pitch);
   const types = [...new Set(dots.map((d) => d.type))].sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)) || a.localeCompare(b));
@@ -257,7 +279,7 @@ function Arsenal({ dots, cards, grade }: { dots: { type: string; kind: string; i
   const kindOf = (t: string) => dots.find((d) => d.type === t)?.kind || "FB";
   return (
     <section className="pd-card w7" aria-labelledby="h-ars">
-      <header className="card-head"><h2 id="h-ars">Arsenal</h2><p>{dots.length ? `Break in inches: all ${plural(dots.length, "uploaded pitch", "uploaded pitches")}, every session (bullpens too). The window and source change the cards, not the map.` : "Break shows once a TrackMan or Rapsodo file is uploaded"}</p></header>
+      <header className="card-head"><h2 id="h-ars">Arsenal</h2><p>{mapWords(mw, w)}</p></header>
       {dots.length ? [600, 340].map((S) => (
         <figure key={S} className={`move ${S < 500 ? "narrow" : "wide"}`}>
           {(() => { const { H, cx, cy, kx, ky } = geo(S); return (<>

@@ -38,8 +38,10 @@ function simPitcher(opts) {
   const games = [], events = [];
   let evN = 0;
   for (const [gi, o] of opts.outings.entries()) {
-    const gid = `gam_${opts.id}_${String(gi + 1).padStart(2, '0')}`;
-    games.push({ id: gid, date: o.date });
+    // A2a: an outing may carry its own game id (o.gid), a game-plan time (o.time) and a logged start (o.startMs: the
+    // pitch ids then take the game app's form, "eve_" + the time in base 36, so the doubleheader order can be read)
+    const gid = o.gid || `gam_${opts.id}_${String(gi + 1).padStart(2, '0')}`;
+    games.push(o.time ? { id: gid, date: o.date, time: o.time } : { id: gid, date: o.date });
     let n = 0, inning = 1, outs = 0, bases = [false, false, false];
     for (let b = 0; b < o.batters; b++) {
       const bs = r() < 0.4 ? (hand === 'R' ? 'L' : 'R') : hand;
@@ -60,7 +62,7 @@ function simPitcher(opts) {
         const res = wpick(r, ['ball', 'cstrike', 'whiff', 'foul', 'play', 'hbp'], w);
         const count = `${balls}-${strikes}`, sitBases = bases.slice(), sitOuts = outs;
         n++; evN++;
-        const ev = { id: `ev_${opts.id}_${String(evN).padStart(5, '0')}`, type: 'pitch', sim: true, gameId: gid, n, ts: Date.UTC(2026, 2, 1) + evN * 20000,
+        const ev = { id: o.startMs ? `eve_${(o.startMs + n * 20000).toString(36)}${String(evN).padStart(12, '0')}` : `ev_${opts.id}_${String(evN).padStart(5, '0')}`, type: 'pitch', sim: true, gameId: gid, n, ts: Date.UTC(2026, 2, 1) + evN * 20000,
           pitcherId: opts.id, pitchId: p.id, pitchName: p.name, kind: p.kind, ph: hand, bs, quad: quadOf(aim), aim, source: 'engine',
           inning, count, res, sit: { balls, strikes, outs: sitOuts, bases: sitBases, same_side: bs === hand } };
         if (r() < o.loc) { ev.locCell = landed; ev.loc = inZone ? 'zone' : 'noncomp'; }
@@ -140,8 +142,13 @@ function standardSet(extra = 0) {
   const out = [];
   const outs = (start, k, batters, habits) => Array.from({ length: k }, (_, i) => ({ date: dayAfter(start, i * 6), batters: batters[i % batters.length], ...habits[i % habits.length] }));
   const H = [{ loc: 0.8, contact: 0.6, radar: 0.5 }, { loc: 0.55, contact: 0.3, radar: 0 }, { loc: 0.9, contact: 0.8, radar: 0.9 }, { loc: 0, contact: 0, radar: 0 }];
+  // A2a: his last date is a doubleheader. Both games carry logged pitch times (the game app's ids); the game played
+  // second (19:30 UTC) has the game id that sorts first, so "this outing" must still be it.
+  const o14 = outs('2026-03-02', 8, [22, 25, 19, 27], H), d14 = o14[o14.length - 1].date;
+  o14[o14.length - 1] = { ...o14[o14.length - 1], startMs: Date.parse(d14 + 'T16:00:00Z') };
+  o14.push({ date: d14, batters: 9, ...H[0], gid: 'gam_pit_sim14_00', startMs: Date.parse(d14 + 'T19:30:00Z') });
   out.push(simPitcher({ id: 'pit_sim14', idNum: 14, name: 'Sim Pitcher 14', hand: 'R', seed: 14, veloBump: 0, mix: { FB: [0.52, 0.62], SL: [0.24, 0.5], CH: [0.16, 0.45], CB: [0.08, 0.35] },
-    outings: outs('2026-03-02', 8, [22, 25, 19, 27], H), tmGame: '2026-04-24', tmBatters: 18, bullpen: '2026-04-27' }));
+    outings: o14, tmGame: '2026-04-24', tmBatters: 18, bullpen: '2026-04-27' }));
   out.push(simPitcher({ id: 'pit_sim22', idNum: 22, name: 'Sim Pitcher 22', hand: 'L', seed: 22, veloBump: -3, mix: { FB: [0.55, 0.5], CB: [0.25, 0.4], CH: [0.2, 0.5] },
     outings: outs('2026-03-04', 6, [18, 21, 15], [H[1], H[0], H[2]]) }));
   out.push(simPitcher({ id: 'pit_sim31', idNum: 31, name: 'Sim Pitcher 31', hand: 'R', seed: 31, mix: { FB: [0.6, 0.55], SL: [0.4, 0.45] },
@@ -153,8 +160,17 @@ function standardSet(extra = 0) {
     const kinds = ['FB', ...['SL', 'CB', 'CH', 'SI'].filter(() => r() < 0.6)];
     const mix = Object.fromEntries(kinds.map((k) => [k, [k === 'FB' ? 0.5 : 0.5 / (kinds.length - 1 || 1), 0.3 + r() * 0.5]]));
     const habits = [{ loc: r(), contact: r(), radar: r() < 0.5 ? 0 : r() }, { loc: r() < 0.3 ? 0 : r(), contact: r(), radar: 0 }];
+    const os = outs(dayAfter('2026-03-01', i % 5), 3 + Math.floor(r() * 8), [3 + Math.floor(r() * 25), 3 + Math.floor(r() * 25)], habits);
+    // A2a: doubleheaders. Every extra pitcher whose number leaves 1, 2 or 3 over 4 pitches a second game on his last
+    // outing's date, and the game played second gets the game id that sorts first. 1: both games carry logged pitch
+    // times (Game 2 = played second); 3: game-plan times only (13:00 and 17:30); 2: neither (the order entered).
+    if (i % 4 && os.length >= 2) {
+      const last = os[os.length - 1], d = last.date, t0 = Date.parse(d + 'T16:00:00Z'), kind = i % 4;
+      os[os.length - 1] = { ...last, gid: `gam_pit_simx${i}_dh2`, ...(kind === 1 ? { startMs: t0 } : kind === 3 ? { time: '13:00' } : {}) };
+      os.push({ ...os[os.length - 2], date: d, gid: `gam_pit_simx${i}_dh1`, ...(kind === 1 ? { startMs: t0 + 4 * 3600000 } : kind === 3 ? { time: '17:30' } : {}) });
+    }
     out.push(simPitcher({ id: `pit_simx${i}`, idNum: 100 + i, name: `Sim Extra ${i}`, hand, seed: 5000 + i, mix,
-      outings: outs(dayAfter('2026-03-01', i % 5), 3 + Math.floor(r() * 8), [3 + Math.floor(r() * 25), 3 + Math.floor(r() * 25)], habits),
+      outings: os,
       tmGame: r() < 0.3 ? '2026-05-20' : null, tmBatters: 6 + Math.floor(r() * 12), bullpen: null }));
   }
   return out;

@@ -3,7 +3,7 @@ import type { IconName } from "@/app/app/_frame/Icon";
 // The portal's screens and who may open them: the launcher's tiles and the dock are both built from this list, so they
 // can't disagree. Hiding a tile is never the security: every page and action checks again on the server, and the
 // database's own rules decide what each account can read or write.
-export type NavItem = { key: string; href: string; icon: IconName; label: string; short: string; sub: string; main?: boolean; badge?: number; external?: boolean };
+export type NavItem = { key: string; href: string; icon: IconName; label: string; short: string; sub: string; main?: boolean; badge?: number; external?: boolean; phoneMore?: boolean };
 
 type Row = { team_id: string; org_id: string; role: string | null; perms: Record<string, boolean>; is_owner: boolean; active: boolean; status: string };
 
@@ -31,16 +31,19 @@ export function coachNav(t: Row, badges: { reviews?: number } = {}): NavItem[] {
   return out;
 }
 
+// Drew's ruling 5 (Dec 17): on a phone the player's dock keeps Home, Dashboard, Stats and Recap and puts the rest under
+// "More" (phoneMore). Decided by the loop, flagged: the dashboard now carries his arsenal cards, uploads are occasional,
+// and what it learned and his profile are rarely opened. iPad and laptop still show all eight.
 export function playerNav(team: string, pitcher: string): NavItem[] {
   const base = `/app/me/${team}/${pitcher}`;
   return [
     { key: "home", href: base, icon: "home", label: "My page", short: "Home", sub: "Your last outing and when you can pitch again", main: true },
     { key: "dashboard", href: `${base}/dashboard`, icon: "dashboard", label: "Dashboard", short: "Dashboard", sub: "Your numbers this outing, last 5 and this season" },
-    { key: "arsenal", href: `${base}/arsenal`, icon: "arsenal", label: "Arsenal", short: "Arsenal", sub: "Your pitches and grades" },
-    { key: "uploads", href: `${base}/uploads`, icon: "uploads", label: "Uploads", short: "Uploads", sub: "TrackMan and Rapsodo sessions" },
+    { key: "arsenal", href: `${base}/arsenal`, icon: "arsenal", label: "Arsenal", short: "Arsenal", sub: "Your pitches and grades", phoneMore: true },
+    { key: "uploads", href: `${base}/uploads`, icon: "uploads", label: "Uploads", short: "Uploads", sub: "TrackMan and Rapsodo sessions", phoneMore: true },
     { key: "stats", href: `${base}/stats`, icon: "stats", label: "Stats", short: "Stats", sub: "By pitch, count and hitter side" },
     { key: "recap", href: `${base}/recap`, icon: "eye", label: "Season recap", short: "Recap", sub: "Your season so far, final recaps and sharing" },
-    { key: "learned", href: `${base}/learned`, icon: "learned", label: "What it learned", short: "Learned", sub: "What the engine knows about your pitches" },
-    { key: "profile", href: `${base}/profile`, icon: "profile", label: "Profile", short: "Profile", sub: "Your details" },
+    { key: "learned", href: `${base}/learned`, icon: "learned", label: "What it learned", short: "Learned", sub: "What the engine knows about your pitches", phoneMore: true },
+    { key: "profile", href: `${base}/profile`, icon: "profile", label: "Profile", short: "Profile", sub: "Your details", phoneMore: true },
   ];
 }

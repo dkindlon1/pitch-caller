@@ -6,6 +6,7 @@ out/a1_module.json field by field with exact equality. Standard library only. Wr
 
 Run: python v14/analytics/a1/recompute.py
 """
+import calendar
 import json
 import math
 import os
@@ -120,8 +121,39 @@ def pa_end_piq(p):
     return None
 
 
+ID_TIME = re.compile(r'^[a-z]{3}_([0-9a-z]{8})[0-9a-z]{4,}$')
+HHMM = re.compile(r'^([01][0-9]|2[0-3]):[0-5][0-9]$')
+DAY_MS = 86400000
+
+
+def day_ms(d):
+    y, m, dd = (int(x) for x in d.split('-'))
+    return int(calendar.timegm((y, m, dd, 0, 0, 0))) * 1000
+
+
+def game_starts(p, game_date):
+    # A2a: logged start per game = smallest id time among all its events in the input, inside the date window
+    start = {}
+    for e in p['events']:
+        g = e.get('gameId')
+        if g not in game_date:
+            continue
+        m = ID_TIME.match(str(e.get('id') if e.get('id') is not None else ''))
+        if not m:
+            continue
+        t = int(m.group(1), 36)
+        d0 = day_ms(game_date[g])
+        if not (d0 - DAY_MS <= t < d0 + 3 * DAY_MS):
+            continue
+        if g not in start or t < start[g]:
+            start[g] = t
+    return start
+
+
 def pitchiq_rows(p):
     game_date = {g['id']: g['date'] for g in p['games']}
+    planned = {g['id']: (g.get('time') if isinstance(g.get('time'), str) and HHMM.match(g.get('time')) else None) for g in p['games']}
+    starts = game_starts(p, game_date)
     by_id = {x['id']: x for x in p['pitches']}
     by_name = {}
     for x in p['pitches']:
@@ -194,6 +226,7 @@ def pitchiq_rows(p):
             'key': key, 'name': name, 'kind': kind, 'side': side, 'balls': balls, 'strikes': strikes, 'res': res,
             'pa': pa_end_piq(e.get('paEnd')), 'out': out, 'contact': contact, 'sit': situation,
             'called': called_cell(e, side), 'landed': landed, 'inzone': inzone, 'velo': velo,
+            'start': starts.get(e['gameId']), 'planned': planned.get(e['gameId']),
         })
     return rows
 
@@ -240,7 +273,7 @@ def trackman_rows(p):
             'src': 'trackman', 'date': d, 'game': 'tm:' + d, 'n': num[d], 'key': 'tm:' + str(nm), 'name': nm,
             'kind': u.get('kind'), 'side': u.get('batter_side') if u.get('batter_side') in ('L', 'R') else None,
             'balls': balls, 'strikes': strikes, 'res': res, 'pa': pa, 'out': None, 'contact': contact, 'sit': None,
-            'called': None, 'landed': None, 'inzone': inzone, 'velo': velo,
+            'called': None, 'landed': None, 'inzone': inzone, 'velo': velo, 'start': None, 'planned': None,
         })
     return rows
 
@@ -266,12 +299,45 @@ def source_rows(piq, tm, source):
                 r = dict(r, key=first_key[r['name']])
             kept_tm.append(r)
         rows = list(piq) + kept_tm
-    rows.sort(key=lambda r: (r['date'], r['game'], r['n']))
+    idx = {(o['date'], o['game']): i for i, o in enumerate(outing_order(rows))}
+    rows.sort(key=lambda r: (idx[(r['date'], r['game'])], r['n']))
     return rows
 
 
+def outing_order(rows):
+    # A2a: DEFINITIONS.md "Outing order"
+    info = {}
+    for r in rows:
+        k = (r['date'], r['game'])
+        if k not in info:
+            info[k] = {'date': r['date'], 'game': r['game'], 'start': r['start'], 'planned': r['planned']}
+        else:
+            if info[k]['start'] is None:
+                info[k]['start'] = r['start']
+            if info[k]['planned'] is None:
+                info[k]['planned'] = r['planned']
+    out = []
+    for d in sorted(set(k[0] for k in info)):
+        xs = [v for k, v in info.items() if k[0] == d]
+        if len(xs) < 2:
+            by = None
+            xs.sort(key=lambda x: x['game'])
+        elif all(x['start'] is not None for x in xs):
+            by = 'logged'
+            xs.sort(key=lambda x: (x['start'], x['game']))
+        elif all(x['planned'] is not None for x in xs):
+            by = 'planned'
+            xs.sort(key=lambda x: (x['planned'], x['game']))
+        else:
+            by = 'entered'
+            xs.sort(key=lambda x: x['game'])
+        for i, x in enumerate(xs):
+            out.append({'date': d, 'game': x['game'], 'gameNo': i + 1, 'ofDay': len(xs), 'by': by})
+    return out
+
+
 def window_rows(rows, w):
-    outs = sorted(set((r['date'], r['game']) for r in rows))
+    outs = [(o['date'], o['game']) for o in outing_order(rows)]
     if w['kind'] == 'outing':
         keep = set(outs[-1:])
         return [r for r in rows if (r['date'], r['game']) in keep]
@@ -354,9 +420,11 @@ def sort_n_then_name(items, nfield):
     return sorted(items, key=lambda x: (-x[nfield], x['pitch']))
 
 
-def compute(rows, w, level):
+def compute(rows, w, level, order):
     N = len(rows)
-    outings = sorted(set((r['date'], r['game']) for r in rows))
+    present = set((r['date'], r['game']) for r in rows)
+    outings = [(o['date'], o['game']) for o in order if (o['date'], o['game']) in present]
+    onum = {(o['date'], o['game']): o for o in order}
     strikes = sum(1 for r in rows if is_strike(r))
     balls = N - strikes
     quality = sum(1 for r in rows if is_quality(r))
@@ -556,7 +624,8 @@ def compute(rows, w, level):
         g = [r for r in rows if r['date'] == d and r['game'] == gm]
         trend.append({'key': d + '|' + gm, 'date': d, 'source': g[0]['src'], 'n': len(g),
                       'quality': qrate(g),
-                      'strike': rate(sum(1 for r in g if is_strike(r)), len(g))})
+                      'strike': rate(sum(1 for r in g if is_strike(r)), len(g)),
+                      'gameNo': onum[(d, gm)]['gameNo'], 'ofDay': onum[(d, gm)]['ofDay'], 'orderedBy': onum[(d, gm)]['by']})
 
     return {'window': w, 'summary': summary, 'quality': qsec, 'zone': zone, 'byCount': bycount, 'putAway': putaway,
             'flow': flow, 'pressure': pressure, 'scorecard': sc, 'command': command, 'trend': trend}
@@ -616,9 +685,10 @@ def main():
             p = pitchers[pid]
             cache[pid] = (pitchiq_rows(p), trackman_rows(p))
         piq, tm = cache[pid]
-        rows = window_rows(source_rows(piq, tm, d['source']), d['window'])
+        src_rows = source_rows(piq, tm, d['source'])
+        rows = window_rows(src_rows, d['window'])
         level = raw['checkLevel'] if d['level'] == 'check' else None
-        mine = compute(rows, d['window'], level)
+        mine = compute(rows, d['window'], level, outing_order(src_rows))
         tag = '%s|%s|%s|%s' % (pid, d['source'], json.dumps(d['window'], separators=(',', ':')), d['level'])
         dmis = []
         theirs = d['now']

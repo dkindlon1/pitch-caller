@@ -16,7 +16,7 @@
 // Nothing here is ever read by buildRecap, the report jobs, public_recap, the PDFs, the exports or the emails (a test
 // in dash_fetch.test.ts checks the 36 files the A0 report lists import none of the dashboard's modules).
 import { gameEvents, myReport, seasonSoFarStart, teamGames, teamSeasons, type SB } from "./report_fetch.ts";
-import { fromEvents, fromUploads, type DashRow, type UpPitch } from "./dash_now.ts";
+import { fromEvents, fromUploads, type DashRow, type MoveDot, type UpPitch } from "./dash_now.ts";
 import type { Ev, PitchInfo } from "./report_data.ts";
 
 export type DashPitch = PitchInfo & { type?: string | null };
@@ -54,7 +54,7 @@ export async function dashRows(sb: SB, team: string, pitcher: { id: string; hand
   aimsFor?: AimLookup): Promise<DashSource> {
   const pitches = pitcher.pitches || [];
   const typeName = (type: string) => pitches.find((x) => x.type === type)?.name || undefined;
-  let events: Ev[] = [], games: { id: string; date: string }[] = [], seasonStart: string | null = null, asked = 0, added = 0;
+  let events: Ev[] = [], games: { id: string; date: string; time?: string | null }[] = [], seasonStart: string | null = null, asked = 0, added = 0;
   if (who === "player") {
     const rep = await myReport(sb, team, pitcher.id);
     if (rep) {
@@ -70,7 +70,9 @@ export async function dashRows(sb: SB, team: string, pitcher: { id: string; hand
     }
   } else {
     const list = await teamGames(sb, team);
-    games = list.map((g) => ({ id: g.id, date: String(g.date) }));
+    // pc_game_list also returns the game plan's first-pitch time ("starts"): a doubleheader's order when no pitch of a
+    // game carries its logged time (dash_now outingsOf). pc_my_report has no time, so the player's read goes without it.
+    games = list.map((g) => ({ id: g.id, date: String(g.date), time: (g as { starts?: string | null }).starts ?? null }));
     events = games.length ? await gameEvents(sb, team, games.map((g) => g.id), pitcher.id) : [];
     seasonStart = seasonSoFarStart(await teamSeasons(sb, team));
   }
@@ -78,15 +80,17 @@ export async function dashRows(sb: SB, team: string, pitcher: { id: string; hand
   return { piq: fromEvents(events, games, pitches, pitcher.hand), tm: fromUploads(ups), seasonStart, games: games.length, aims: { asked, added } };
 }
 
-/** The movement map's dots: every upload pitch with measured break (bullpens too), excluded pitches out. */
-export async function movementDots(sb: SB, team: string, pitcher: string): Promise<{ type: string; kind: string; ivb: number; hb: number; developing: boolean }[]> {
-  const out: { type: string; kind: string; ivb: number; hb: number; developing: boolean }[] = [];
+/** The movement map's dots: every upload pitch with measured break (bullpens too), excluded pitches out, with its
+ * session's date and type so the map can follow the window (dash_now moveWindow). */
+export async function movementDots(sb: SB, team: string, pitcher: string): Promise<MoveDot[]> {
+  const out: MoveDot[] = [];
   for (let from = 0; from < 50000; from += PAGE) {
-    const { data, error } = await sb.from("upload_pitches").select("pitch_type, kind, ivb_in, hb_in, excluded, developing")
+    const { data, error } = await sb.from("upload_pitches").select("pitch_type, kind, ivb_in, hb_in, excluded, developing, uploads!inner(session_type, session_date)")
       .eq("program_id", team).eq("pitcher_id", pitcher).order("upload_id").order("idx").range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);
-    const rows = (data || []) as { pitch_type: string; kind: string; ivb_in: unknown; hb_in: unknown; excluded: boolean; developing: boolean }[];
-    for (const r of rows) if (!r.excluded && r.ivb_in !== null && r.hb_in !== null) out.push({ type: r.pitch_type, kind: r.kind, ivb: +(r.ivb_in as number), hb: +(r.hb_in as number), developing: !!r.developing });
+    const rows = (data || []) as { pitch_type: string; kind: string; ivb_in: unknown; hb_in: unknown; excluded: boolean; developing: boolean; uploads: { session_type: string; session_date: string } }[];
+    for (const r of rows) if (!r.excluded && r.ivb_in !== null && r.hb_in !== null) out.push({ type: r.pitch_type, kind: r.kind, ivb: +(r.ivb_in as number), hb: +(r.hb_in as number),
+      developing: !!r.developing, date: r.uploads.session_date, session: r.uploads.session_type });
     if (rows.length < PAGE) break;
   }
   return out;

@@ -53,10 +53,23 @@ else unknown. Velocity: `velo_mph` when above 40. Side: `batter_side` if L or R.
 **Sources.** pitchiq = PitchIQ rows; trackman = TrackMan rows; all = PitchIQ rows plus TrackMan rows whose date is not a
 date of any PitchIQ row. In all, a kept TrackMan row whose name equals the name of a PitchIQ row takes the key of the
 first PitchIQ row (in input order) with that name (so one pitch is one scorecard and put-away row, not one per source).
-Then sort all rows by date, game, n.
+Then sort all rows in outing order, then n.
 
-**Windows.** Outings = distinct (date, game), sorted by date then game. outing = rows of the last outing; last5 = rows
-of the last five outings; season = rows with date >= seasonStart (all rows when seasonStart is null).
+**Outing order (A2a, Drew's ruling 4).** Outings = distinct (date, game). Each PitchIQ game has a logged start and a
+planned time:
+- logged start: the smallest "id time" among all of the game's events in the input (before any row is dropped), where
+  an event id of the form three lowercase letters, "_", then 8 characters of 0-9a-z, then 4 or more characters of
+  0-9a-z, has id time = those 8 characters read as a base-36 number (milliseconds). Only id times t with
+  day - 86,400,000 <= t < day + 3 x 86,400,000 count, where day = the game's date at 00:00 UTC in milliseconds.
+- planned time: the game's `time` when it is "HH:MM" (00:00 to 23:59), else none.
+TrackMan outings have neither. Sort the dates; within one date: if there is one outing, it is game 1 of 1 and its
+"orderedBy" is null; if there are two or more and every one has a logged start, sort by logged start, then game id
+("logged"); else if every one has a planned time, sort by planned time (string), then game id ("planned"); else by game
+id ("entered"). Number them gameNo 1, 2, ... with ofDay = how many that date has. Rows are sorted by outing order, then n.
+
+**Windows.** outing = rows of the last outing in that order; last5 = rows of the last five; season = rows with date >=
+seasonStart (all rows when seasonStart is null). The order is decided on the rows given (the source's rows), before the
+window is cut.
 
 **At-bats.** Walk the window's rows in order; start a new at-bat at the first row, when the game changes, when the
 previous row ended an at-bat, or when this row's count is 0-0.
@@ -116,7 +129,8 @@ r2(x) = Math.round(x * 100) / 100.
   "in" when (left-handed hitter and gap > 0) or (otherwise and gap < 0), else "away"; byPitch per key { key, pitch,
   kind, n, onSpot, within1 } sorted by n descending then name.
 - `trend`: per outing in the window (outing order) { key: date + "|" + game, date, source (the outing's first row's),
-  n, quality: quality strike % (as above), strike: rate(strikes, n) }.
+  n, quality: quality strike % (as above), strike: rate(strikes, n), gameNo, ofDay, orderedBy }, where gameNo, ofDay and
+  orderedBy are those of the outing order over all the source's rows (not only the window's).
 - `window`: the window as given.
 
 Ties in sorts by name use plain string comparison (JavaScript `localeCompare` on these ASCII names).

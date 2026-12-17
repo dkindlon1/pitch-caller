@@ -1,18 +1,18 @@
 A1 independent recompute (from DEFINITIONS.md + out/a1_raw.json) vs out/a1_module.json
 dashboards compared: 384 (all fields equal: 384)
-leaf values compared: 133906
-matching: 133906
+leaf values compared: 138522
+matching: 138522
 mismatching: 0
 per section (compared / matching):
   summary       9600 /    9600
   quality       4224 /    4224
   zone          2688 /    2688
   byCount      47616 /   47616
-  putAway       8942 /    8942
+  putAway       9362 /    9362
   flow          4224 /    4224
   pressure     11520 /   11520
-  scorecard    22116 /   22116
-  command      12560 /   12560
-  trend         9840 /    9840
+  scorecard    22106 /   22106
+  command      12800 /   12800
+  trend        13806 /   13806
   window         576 /     576
 RESULT: ALL MATCH

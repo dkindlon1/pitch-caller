@@ -65,11 +65,26 @@ export type DashRow = {
   landed: Cell | null;                                 // landing tap (PitchIQ only)
   zone: boolean | null;                                // in the zone: landing tap or plate location; null = not located
   velo: number | null;
+  start: number | null;                                // when the game's first pitch was logged (ms; PitchIQ only)
+  planned: string | null;                              // the game plan's first-pitch time, "HH:MM" (coach's read only)
 };
 export type Window = { kind: "outing" | "last5" | "season"; seasonStart?: string | null };
 export const WINDOWS: Window["kind"][] = ["outing", "last5", "season"];
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
+
+// ---------------------------------------------------------------- quality strike, in words (Drew's ruling 3, Dec 17)
+// The words the screen uses, written from outcome() in report_outcomes.ts (the one definition; it does not change here).
+// A quality strike is a strike that isn't a negative outcome: a called strike, a swinging strike, a foul, or a ball in
+// play that was weak contact (a weak-contact hit counts), or an out or an error without hard contact. Not quality: a
+// ball in play that was hard contact (even when caught), or a hit that wasn't weak contact. dash_now.test.ts runs
+// outcome() on every case named here, so the words can't drift from the code.
+export const QUALITY_WORDS = {
+  short: "a strike that wasn’t a hit or hard contact; a weak-contact hit still counts",
+  quality: "a called or swinging strike, a foul, or a ball in play that was an out or weak contact. A weak-contact hit counts; an error counts as an out",
+  other: "a ball in play that was hard contact (even when caught) or a hit that wasn’t weak contact",
+  ball: "includes hit batters",
+};
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
 // ---------------------------------------------------------------- the grid
@@ -106,8 +121,10 @@ export function plateInZone(x: unknown, z: unknown): boolean | null {
 const PA_END: Record<string, DashRow["paEnd"]> = { k: "k", walk: "walk", hbp: "hbp", out: "bip", hit: "bip", hard: "bip" };
 /** PitchIQ pitches: one pitcher's events (pitches and plays) and the games they belong to (deleted and duplicate games
  * already left out by the read). Rows with no count are left out, as stats.ts leaves them out. */
-export function fromEvents(evs: Ev[], games: { id: string; date: string }[], pitches: PitchInfo[] = [], hand?: string | null): DashRow[] {
+export function fromEvents(evs: Ev[], games: { id: string; date: string; time?: string | null }[], pitches: PitchInfo[] = [], hand?: string | null): DashRow[] {
   const dateOf = new Map(games.map((g) => [g.id, g.date]));
+  const plannedOf = new Map(games.map((g) => [g.id, typeof g.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(g.time) ? g.time : null]));
+  const startOf = firstLogged(evs, dateOf);
   const res = pitchResolver(pitches), out: DashRow[] = [];
   for (const e of pitchesOf(evs)) {
     const date = dateOf.get(String(e.gameId ?? "")), c = countOf(e);
@@ -125,7 +142,27 @@ export function fromEvents(evs: Ev[], games: { id: string; date: string }[], pit
       paEnd: e.paEnd ? PA_END[String(e.paEnd)] ?? null : null, side,
       bases: Array.isArray(b) && b.length === 3 ? [!!b[0], !!b[1], !!b[2]] : null, outs: typeof o === "number" && o >= 0 && o <= 2 ? o : null,
       called, calledFrom: called ? (fromAim ? "aim" : "quad") : null, landed, zone: landed ? cellInZone(landed) : null,
-      velo: radar > 40 ? radar : null });
+      velo: radar > 40 ? radar : null, start: startOf.get(String(e.gameId)) ?? null, planned: plannedOf.get(String(e.gameId)) ?? null });
+  }
+  return out;
+}
+
+/** When a record was made, read from its id: the game app's ids are "<3 letters>_" + the time in milliseconds in base 36
+ * (8 characters) + random characters (app/db.js uid). Null when the id isn't one of those. */
+export function loggedAt(id: unknown): number | null {
+  const m = /^[a-z]{3}_([0-9a-z]{8})[0-9a-z]{4,}$/.exec(String(id ?? ""));
+  return m ? parseInt(m[1], 36) : null;
+}
+/** Each game's first logged pitch time: the earliest loggedAt of its events, kept only when it falls between the day
+ * before the game's date and two days after it (a time zone either way, or an id that only looks like a time). */
+function firstLogged(evs: Ev[], dateOf: Map<string, string>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const e of evs) {
+    const g = String(e.gameId ?? ""), d = dateOf.get(g), t = loggedAt(e.id);
+    if (!d || t === null) continue;
+    const day = Date.parse(d + "T00:00:00Z");
+    if (!(t >= day - 86400000 && t < day + 3 * 86400000)) continue;
+    if (!out.has(g) || t < (out.get(g) as number)) out.set(g, t);
   }
   return out;
 }
@@ -151,7 +188,7 @@ export function fromUploads(rows: UpPitch[]): DashRow[] {
       count: `${b}-${s}`, balls: b, strikes: s, res, out: null,
       contact: res === "play" && (r.contact === "weak" || r.contact === "solid" || r.contact === "hard") ? r.contact : null,
       paEnd, side: r.batter_side === "L" || r.batter_side === "R" ? r.batter_side : null, bases: null, outs: null,
-      called: null, calledFrom: null, landed: null, zone, velo: v !== null && Number.isFinite(v) && v > 40 ? v : null });
+      called: null, calledFrom: null, landed: null, zone, velo: v !== null && Number.isFinite(v) && v > 40 ? v : null, start: null, planned: null });
   }
   return out;
 }
@@ -166,17 +203,39 @@ export function combine(piq: DashRow[], tm: DashRow[]): DashRow[] {
 export function pickSource(piq: DashRow[], tm: DashRow[], src: "all" | Src): DashRow[] {
   return src === "pitchiq" ? order(piq) : src === "trackman" ? order(tm) : combine(piq, tm);
 }
-const order = (rows: DashRow[]) => rows.slice().sort((a, b) => a.date.localeCompare(b.date) || a.game.localeCompare(b.game) || a.n - b.n);
 
 // ---------------------------------------------------------------- the window
-export type OutingKey = { key: string; game: string; date: string; source: Src };
+// Outing order (Drew's ruling 4, Dec 17): by date, then the game's own time, then game number. Two or more games on one
+// date are numbered Game 1, Game 2 in that order. The game's own time is when its first pitch was logged (the same on
+// the coach's read and the player's: it comes from the pitch ids). If any game that day has no logged time, the game
+// plan's first-pitch time decides, when every game that day has one (the coach's read only); else the game id, and
+// `orderedBy` says so, so the screen can say the order is only the order the games were entered (decided by the loop).
+export type OutingKey = { key: string; game: string; date: string; source: Src; gameNo: number; ofDay: number; orderedBy: "logged" | "planned" | "entered" | null };
 const okey = (r: DashRow) => `${r.date}|${r.game}`;
-/** His outings, oldest first (date, then game id: two games on one day keep the order of their ids). */
+/** His outings, oldest first. */
 export function outingsOf(rows: DashRow[]): OutingKey[] {
-  const m = new Map<string, OutingKey>();
-  for (const r of rows) if (!m.has(okey(r))) m.set(okey(r), { key: okey(r), game: r.game, date: r.date, source: r.source });
-  return [...m.values()].sort((a, b) => a.date.localeCompare(b.date) || a.game.localeCompare(b.game));
+  const m = new Map<string, OutingKey & { start: number | null; planned: string | null }>();
+  for (const r of rows) {
+    const x = m.get(okey(r));
+    if (!x) m.set(okey(r), { key: okey(r), game: r.game, date: r.date, source: r.source, gameNo: 1, ofDay: 1, orderedBy: null, start: r.start, planned: r.planned });
+    else { if (x.start === null) x.start = r.start; if (x.planned === null) x.planned = r.planned; }
+  }
+  const byDay = new Map<string, (OutingKey & { start: number | null; planned: string | null })[]>();
+  for (const o of m.values()) { const xs = byDay.get(o.date) || []; xs.push(o); byDay.set(o.date, xs); }
+  const out: OutingKey[] = [];
+  for (const d of [...byDay.keys()].sort()) {
+    const xs = byDay.get(d)!;
+    const by: OutingKey["orderedBy"] = xs.length < 2 ? null : xs.every((x) => x.start !== null) ? "logged" : xs.every((x) => x.planned !== null) ? "planned" : "entered";
+    xs.sort((a, b) => (by === "logged" ? (a.start as number) - (b.start as number) : 0) || (by === "planned" ? (a.planned as string).localeCompare(b.planned as string) : 0) || a.game.localeCompare(b.game));
+    xs.forEach((x, i) => { const { start: _s, planned: _p, ...k } = x; out.push({ ...k, gameNo: i + 1, ofDay: xs.length, orderedBy: by }); });
+  }
+  return out;
 }
+/** Rows in outing order, then pitch order. */
+const order = (rows: DashRow[]) => {
+  const idx = new Map(outingsOf(rows).map((o, i) => [o.key, i]));
+  return rows.slice().sort((a, b) => (idx.get(okey(a)) as number) - (idx.get(okey(b)) as number) || a.n - b.n);
+};
 /** This outing = his latest outing; last 5 = his latest five; season = from the season's first day (all when unknown). */
 export function inWindow(rows: DashRow[], w: Window): DashRow[] {
   const sorted = order(rows);
@@ -369,12 +428,14 @@ export function command(all: DashRow[], w: Window): Command {
 }
 
 // ---------------------------------------------------------------- by outing
-export type TrendRow = { key: string; date: string; source: Src; n: number; quality: Rate; strike: Rate };
+export type TrendRow = { key: string; date: string; source: Src; n: number; quality: Rate; strike: Rate; gameNo: number; ofDay: number; orderedBy: OutingKey["orderedBy"] };
+/** By outing, in the window. Game numbers come from all his outings, so "this outing" on a doubleheader day still says
+ * Game 2 of 2. */
 export function trend(all: DashRow[], w: Window): TrendRow[] {
-  const rows = inWindow(all, w);
-  return outingsOf(rows).map((o) => {
+  const rows = inWindow(all, w), keep = new Set(rows.map(okey));
+  return outingsOf(all).filter((o) => keep.has(o.key)).map((o) => {
     const xs = rows.filter((r) => okey(r) === o.key);
-    return { key: o.key, date: o.date, source: o.source, n: xs.length, quality: qRate(xs), strike: rate(xs.filter(isStrike).length, xs.length) };
+    return { key: o.key, date: o.date, source: o.source, n: xs.length, quality: qRate(xs), strike: rate(xs.filter(isStrike).length, xs.length), gameNo: o.gameNo, ofDay: o.ofDay, orderedBy: o.orderedBy };
   });
 }
 
@@ -384,4 +445,18 @@ export type Now = { window: Window; summary: Summary; quality: Quality; zone: Zo
 export function now(rows: DashRow[], w: Window, level: LevelRates | null = null): Now {
   return { window: w, summary: summary(rows, w), quality: quality(rows, w), zone: zone(rows, w), byCount: byCount(rows, w), putAway: putAway(rows, w),
     flow: flow(rows, w), pressure: pressure(rows, w), scorecard: scorecard(rows, w, level), command: command(rows, w), trend: trend(rows, w) };
+}
+
+// ---------------------------------------------------------------- the movement map's window (A2a, decided by the loop)
+// The map's dots are upload pitches (bullpens too, as in A1), so its time axis is his upload days, not his game outings:
+// this outing = his latest upload day; last 5 = his latest five upload days; season = upload days from the season's first
+// day (all when unknown). The screen says which days it is showing.
+export type MoveDot = { type: string; kind: string; ivb: number; hb: number; developing: boolean; date: string; session: string };
+export type MoveWindow = { dots: MoveDot[]; days: string[]; sessions: Record<string, number>; allDays: number };
+export function moveWindow(dots: MoveDot[], w: Window): MoveWindow {
+  const all = [...new Set(dots.map((d) => d.date))].sort();
+  const days = w.kind === "season" ? all.filter((d) => !w.seasonStart || d >= w.seasonStart) : all.slice(w.kind === "outing" ? -1 : -5);
+  const keep = new Set(days), shown = dots.filter((d) => keep.has(d.date)), sessions: Record<string, number> = {};
+  for (const d of shown) sessions[d.session] = (sessions[d.session] || 0) + 1;
+  return { dots: shown, days, sessions, allDays: all.length };
 }

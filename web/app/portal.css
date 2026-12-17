@@ -817,3 +817,27 @@ html:has(.pq) body { background: #0c0b0e; }
 .pq .watch-remove form { display: grid; gap: 8px; max-width: 420px; }
 .pq .shell-form.rows.watches > .shell-note { margin-left: 0; max-width: 64ch; }
 .pq .shell-form.rows.watches > .watch-list { padding-bottom: 4px; }
+
+/* the phone dock's "More" (Drew's ruling 5, Dec 17): on a phone the lower-use items leave the bar for this menu; wider
+   screens show every item and never the button or the menu */
+.pq-dock .dock-more-btn { display: none; }
+.pq .dock-more-menu { position: fixed; top: auto; left: auto; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); min-width: 228px; z-index: 26; }
+.pq .dock-more-menu[hidden] { display: none; }
+.pq .dock-more-menu a { min-height: 48px; align-content: center; }
+.pq .dock-more-menu .dm-row { display: flex; align-items: center; gap: 12px; }
+.pq .dock-more-menu svg { width: 22px; height: 22px; flex: none; }
+.pq .dock-more-menu a[aria-current="page"] { background: var(--wash-2); color: var(--text); font-weight: 650; }
+.pq .dock-more-menu a:focus-visible { outline: 2px solid var(--glow-hi); outline-offset: -2px; }
+@media (min-width: 641px) { .pq .dock-more-menu { display: none; } }
+@media (max-width: 640px) {
+  .pq-dock .dock-more-item { display: none; }
+  .pq-dock .dock-more-btn { display: grid; justify-items: center; gap: 5px; min-width: 60px; min-height: 52px; padding: 8px 6px 7px; border-radius: 999px; border: 0; background: none; color: var(--text-2);
+    font: inherit; font-size: 0.6875rem; font-weight: 500; line-height: 1.15; text-align: center; cursor: pointer; position: relative; touch-action: manipulation;
+    transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-press) var(--e-press); }
+  .pq-dock .dock-more-btn svg { width: 24px; height: 24px; }
+  .pq-dock .dock-more-btn:active { transform: scale(0.95); }
+  .pq-dock .dock-more-btn[aria-expanded="true"] { color: var(--text); background: var(--wash-2); }
+  .pq-dock .dock-more-btn[data-current] { color: var(--on-weigh); background: linear-gradient(180deg, #5c7fff, var(--weigh)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 22px -4px rgb(var(--weigh-rgb) / 0.85); }
+  .pq-dock .dock-more-btn:focus-visible { outline: 2px solid var(--glow-hi); outline-offset: -2px; }
+  .pq-dock .dock-more-btn .dot { right: 16px; }
+}

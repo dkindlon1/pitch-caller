@@ -131,3 +131,4 @@
   .pq .pd :is(.trend, .move).narrow { display: block; }
 }
 .pq .pd svg text { font-variant-numeric: tabular-nums; }
+.pq .pd .q-def { margin-top: 14px; }
