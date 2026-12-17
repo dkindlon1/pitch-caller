@@ -690,3 +690,8 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 1. (Open) A0 report section 7 and `out/q7_surfaces.txt` say "36 files": they are 36 entries naming 35 different files
    (`supabase/migrations/20261118010000_reports.sql` is listed twice, for the public recap and for the frozen recap keys).
    A1's isolation test (`web/lib/dash_fetch.test.ts`) checks both numbers. Wording only.
+2. (A1 reviews, not blocking) Average velocity on a pitch card shows from one reading, with its count beside it (a mean, not a rate).
+3. (A1 reviews) The coach's games come through pc_game_list (limit 400, newest first); a team with more than 400 dated games and no season ever closed would show the coach fewer old outings than the player sees. Shared with the reports.
+4. (A1 reviews) A crossed-up pitch no longer in the arsenal resolves to its snapshot's kind for a coach and to "?" for the player (pc_report_event drops the snapshot). Shared with the reports.
+5. (A1 reviews) dash_access_e2e: only Sim Pitcher 14 has TrackMan uploads, so "no TrackMan rows of pitcher 22/40" can't fail; the denials on pitcher 14 (another player, another team's coach) do cover uploads. Any thrown error counts as "nothing" in the denial checks.
+6. (A1 reviews) TrackMan rows from two files on one date, and PitchIQ games on one date, are ordered by database id, not time.

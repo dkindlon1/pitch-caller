@@ -8,7 +8,7 @@ type P = Pick<Pitcher, "id" | "name" | "number" | "hand" | "role" | "pitches">;
 
 // The top of every coach screen about one pitcher: his number in the big condensed figures, his name, how he throws,
 // and his arsenal as chips (sign number on the pitch's colour, with its name), then the tabs.
-export function PitcherHead({ team, p, at }: { team: string; p: P; at: "profile" | "uploads" | "stats" }) {
+export function PitcherHead({ team, p, at }: { team: string; p: P; at: "profile" | "dashboard" | "uploads" | "stats" }) {
   const live = (p.pitches || []).filter((d) => d.active !== false);
   return (
     <>

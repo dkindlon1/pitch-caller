@@ -35,6 +35,7 @@ export function playerNav(team: string, pitcher: string): NavItem[] {
   const base = `/app/me/${team}/${pitcher}`;
   return [
     { key: "home", href: base, icon: "home", label: "My page", short: "Home", sub: "Your last outing and when you can pitch again", main: true },
+    { key: "dashboard", href: `${base}/dashboard`, icon: "dashboard", label: "Dashboard", short: "Dashboard", sub: "Your numbers this outing, last 5 and this season" },
     { key: "arsenal", href: `${base}/arsenal`, icon: "arsenal", label: "Arsenal", short: "Arsenal", sub: "Your pitches and grades" },
     { key: "uploads", href: `${base}/uploads`, icon: "uploads", label: "Uploads", short: "Uploads", sub: "TrackMan and Rapsodo sessions" },
     { key: "stats", href: `${base}/stats`, icon: "stats", label: "Stats", short: "Stats", sub: "By pitch, count and hitter side" },

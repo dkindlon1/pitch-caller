@@ -51,7 +51,9 @@ no situation, no called or landed cell. In the zone: plate_x and plate_z both nu
 else unknown. Velocity: `velo_mph` when above 40. Side: `batter_side` if L or R.
 
 **Sources.** pitchiq = PitchIQ rows; trackman = TrackMan rows; all = PitchIQ rows plus TrackMan rows whose date is not a
-date of any PitchIQ row. Then sort all rows by date, game, n.
+date of any PitchIQ row. In all, a kept TrackMan row whose name equals the name of a PitchIQ row takes the key of the
+first PitchIQ row (in input order) with that name (so one pitch is one scorecard and put-away row, not one per source).
+Then sort all rows by date, game, n.
 
 **Windows.** Outings = distinct (date, game), sorted by date then game. outing = rows of the last outing; last5 = rows
 of the last five outings; season = rows with date >= seasonStart (all rows when seasonStart is null).
@@ -88,7 +90,7 @@ r2(x) = Math.round(x * 100) / 100.
   rate = rate(quality, n - unknown), rules = { contact: balls in play, not unknown, with contact; fallback: balls in
   play, not unknown, without; unknown }.
 - `zone`: total, located (in-the-zone known), inZone, rate = rate(inZone, located), coveragePct = r1(located/total*100)
-  when total > 0 else null.
+  when total >= 10 else null.
 - `byCount`: overall = the quality rate above; cells for counts in this order: 0-0, 1-0, 2-0, 3-0, 0-1, 1-1, 2-1, 3-1,
   0-2, 1-2, 2-2, 3-2, each { count, n, quality: quality strike % there (pitches not unknown), strike: rate(strikes there, n), lost:
   negatives there, band }. band: null when the cell's or overall pct is null; d = round(cell pct x 10) - round(overall pct x 10)
@@ -108,7 +110,7 @@ r2(x) = Math.round(x * 100) / 100.
   ending in k), velo: { n, avg: r1(mean) } of known velocities or null, level: { strike, whiff } from the level table for
   this kind (null when absent), shrunk: { strike: r1((strikes + 20*L)/(n + 20)*100) when L known and n >= 10 else null,
   whiff: the same with whiffs and swings } }. Name and kind are the first row's.
-- `command`: total; called (rows with a called cell); both (called and landed); coveragePct = r1(both/total*100) or null;
+- `command`: total; called (rows with a called cell); both (called and landed); coveragePct = r1(both/total*100) when total >= 10, else null;
   dist = max(|row gap|, |column gap|); onSpot = rate(dist 0, both); within1 = rate(dist <= 1, both); avgMiss = r2(mean
   dist) when both >= 10 else null; missDir { up: row gap < 0, down: row gap > 0, in, away }: for a non-zero column gap,
   "in" when (left-handed hitter and gap > 0) or (otherwise and gap < 0), else "away"; byPitch per key { key, pitch,

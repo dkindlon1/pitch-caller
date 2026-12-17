@@ -194,7 +194,7 @@ test("zone %: inner 3x3 of located pitches, with coverage", () => {
   assert.deepEqual(z.rate, { k: 13, n: 19, pct: 68.4 });   // 68.42
   assert.equal(z.coveragePct, 57.6);                        // 19 / 33 = 57.58
   const b = zone(rows, OUTING);
-  assert.deepEqual([b.total, b.located, b.coveragePct], [8, 0, 0]);
+  assert.deepEqual([b.total, b.located, b.coveragePct], [8, 0, null]);   // under 10 pitches: the counts, no percentage
   assert.deepEqual(b.rate, { k: 0, n: 0, pct: null });
 });
 
@@ -342,6 +342,17 @@ test("TrackMan game files: at-bat ends read from count and result; bullpens and 
   assert.deepEqual([s.k, s.bb, s.bf, s.outings], [5, 2, 15, 3]);
   assert.deepEqual(summary(all, OUTING).kPct, { k: 1, n: 1, pct: null });
   assert.equal(pressure(all, SEASON).known, 33, "TrackMan files carry no runners or outs");
+});
+
+test("both sources: a TrackMan pitch with one of his PitchIQ pitch names is the same pitch (one scorecard row)", () => {
+  const tm = fromUploads([0, 1, 2].map((i) => ({ upload_id: "u7", idx: i, session_type: "game", session_date: "2026-05-09", pitch_type: "Four-seam", pitch_name: i === 2 ? "Knuckler" : "Fastball",
+    kind: "FB", balls: 0, strikes: i, res: i === 1 ? "whiff" : "cstrike", contact: null, batter_side: "R", excluded: false })));
+  const all = combine(rowsA, tm);
+  // game A: 28 Fastballs (key p_fb); TrackMan May 9: 2 Fastballs (now p_fb) and 1 Knuckler (no PitchIQ pitch: tm:Knuckler)
+  assert.deepEqual(scorecard(all, SEASON).map((r) => [r.key, r.pitch, r.n]), [["p_fb", "Fastball", 30], ["p_sl", "Slider", 4], ["p_ch", "Changeup", 1], ["tm:Knuckler", "Knuckler", 1]]);
+  // strikeouts: game A 2 sliders and 1 changeup; May 9 idx 2 is a called strike at 0-2 on the Knuckler
+  assert.deepEqual(putAway(all, SEASON).byPitch.map((x) => [x.key, x.k]).sort(), [["p_ch", 1], ["p_sl", 2], ["tm:Knuckler", 1]]);
+  assert.deepEqual(scorecard(fromUploads([]).concat(tm), SEASON).map((r) => r.key), ["tm:Fastball", "tm:Knuckler"], "TrackMan alone keeps its own keys");
 });
 
 test("TrackMan balls in play: weak and hard decide; solid or no contact has no result, so quality is unknown", () => {

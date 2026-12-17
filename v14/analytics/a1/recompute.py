@@ -252,7 +252,20 @@ def source_rows(piq, tm, source):
         rows = list(tm)
     else:
         dates = set(r['date'] for r in piq)
-        rows = list(piq) + [r for r in tm if r['date'] not in dates]
+        # DEFINITIONS (Sources, all): a kept TrackMan row whose name equals the name of a PitchIQ row takes the key of
+        # the first PitchIQ row (in input order) with that name. "Input order" read as the order of the PitchIQ rows
+        # list (sorted by game id, n, seq), i.e. the input to the all-sources merge. Only the key changes.
+        first_key = {}
+        for r in piq:
+            first_key.setdefault(r['name'], r['key'])
+        kept_tm = []
+        for r in tm:
+            if r['date'] in dates:
+                continue
+            if r['name'] in first_key:
+                r = dict(r, key=first_key[r['name']])
+            kept_tm.append(r)
+        rows = list(piq) + kept_tm
     rows.sort(key=lambda r: (r['date'], r['game'], r['n']))
     return rows
 
@@ -382,7 +395,7 @@ def compute(rows, w, level):
     located = sum(1 for r in rows if r['inzone'] is not None)
     inz = sum(1 for r in rows if r['inzone'] is True)
     zone = {'total': N, 'located': located, 'inZone': inz, 'rate': rate(inz, located),
-            'coveragePct': r1(located / N * 100) if N > 0 else None}
+            'coveragePct': r1(located / N * 100) if N >= 10 else None}
 
     # byCount
     overall = qsec['rate']
@@ -531,7 +544,7 @@ def compute(rows, w, level):
         avgmiss = None
     command = {
         'total': N, 'called': len(called), 'both': len(both),
-        'coveragePct': r1(len(both) / N * 100) if N > 0 else None,
+        'coveragePct': r1(len(both) / N * 100) if N >= 10 else None,
         'onSpot': rate(sum(1 for d in dists if d == 0), len(both)),
         'within1': rate(sum(1 for d in dists if d <= 1), len(both)),
         'avgMiss': avgmiss, 'missDir': md, 'byPitch': cbp,

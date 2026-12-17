@@ -156,9 +156,12 @@ export function fromUploads(rows: UpPitch[]): DashRow[] {
   return out;
 }
 /** Both sources: a game charted in PitchIQ and also uploaded from TrackMan counts once (PitchIQ's, which has the calls). */
+/** A TrackMan pitch whose name is one of his PitchIQ pitches takes that pitch's key, so the scorecard and the put-away
+ * report show one row per pitch, not one per source (review fix, Dec 17). */
 export function combine(piq: DashRow[], tm: DashRow[]): DashRow[] {
-  const charted = new Set(piq.map((r) => r.date));
-  return order(piq.concat(tm.filter((r) => !charted.has(r.date))));
+  const charted = new Set(piq.map((r) => r.date)), keyOf = new Map<string, string>();
+  for (const r of piq) if (!keyOf.has(r.pitch)) keyOf.set(r.pitch, r.key);
+  return order(piq.concat(tm.filter((r) => !charted.has(r.date)).map((r) => (keyOf.has(r.pitch) ? { ...r, key: keyOf.get(r.pitch) as string } : r))));
 }
 export function pickSource(piq: DashRow[], tm: DashRow[], src: "all" | Src): DashRow[] {
   return src === "pitchiq" ? order(piq) : src === "trackman" ? order(tm) : combine(piq, tm);
@@ -245,10 +248,11 @@ function qualityOf(rows: DashRow[]): Quality {
 
 // ---------------------------------------------------------------- zone %
 export type Zone = { total: number; located: number; inZone: number; rate: Rate; coveragePct: number | null };
-/** In the zone, of the pitches with a location (10 needed); coverage = located of all pitches. */
+/** In the zone, of the pitches with a location (10 needed); coverage = located of all pitches, shown from 10 pitches
+ * (under 10 the counts carry it; review fix, Dec 17). */
 export function zone(all: DashRow[], w: Window): Zone {
   const rows = inWindow(all, w), loc = rows.filter((r) => r.zone !== null), inZ = loc.filter((r) => r.zone).length;
-  return { total: rows.length, located: loc.length, inZone: inZ, rate: rate(inZ, loc.length), coveragePct: rows.length ? r1((loc.length / rows.length) * 100) : null };
+  return { total: rows.length, located: loc.length, inZone: inZ, rate: rate(inZ, loc.length), coveragePct: rows.length >= MIN_SAMPLE ? r1((loc.length / rows.length) * 100) : null };
 }
 
 // ---------------------------------------------------------------- where he loses at-bats: quality strike % by count
@@ -356,7 +360,7 @@ export function command(all: DashRow[], w: Window): Command {
   const m = new Map<string, DashRow[]>();
   for (const r of both) { const xs = m.get(r.key) || []; xs.push(r); m.set(r.key, xs); }
   return { total: rows.length, called: rows.filter((r) => r.called).length, both: both.length,
-    coveragePct: rows.length ? r1((both.length / rows.length) * 100) : null,
+    coveragePct: rows.length >= MIN_SAMPLE ? r1((both.length / rows.length) * 100) : null,
     onSpot: rate(both.filter((r) => dist(r) === 0).length, both.length), within1: rate(both.filter((r) => dist(r) <= 1).length, both.length),
     avgMiss: both.length >= MIN_SAMPLE ? r2(both.reduce((a, r) => a + dist(r), 0) / both.length) : null, missDir: dir,
     byPitch: [...m.values()].map((xs) => ({ key: xs[0].key, pitch: xs[0].pitch, kind: xs[0].kind, n: xs.length,

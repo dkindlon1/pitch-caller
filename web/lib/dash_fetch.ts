@@ -5,10 +5,12 @@
 //   - a coach: the team's games (pc_game_list) and their events for this pitcher (row level security on events: the
 //     team's coaches), as the outing reports read them;
 //   - the pitcher: pc_my_report (his own pitches only, coach-only fields left out), as his own reports read them;
-//   - both: his TrackMan pitches (row level security on upload_pitches: him, his parent, the team's coaches).
+//   - both: his TrackMan pitches (row level security on upload_pitches: the team's coaches, and the account linked
+//     to him, which is how a parent of an under-13 signs in).
 // pc_my_report leaves out the V1.4 called spot (`aim`; its report_event builder predates V1.4). For his own pitches
-// only, the website's server adds it back (`aimsFor`, with the server key): it asks only for the event ids the database
-// already returned to him, and takes only that one field. (Decided by the loop, flagged: a migration adding `aim` to
+// only, a server can add it back (`aimsFor`, with the server key): it asks only for the event ids the database already
+// returned to him, and takes only the aim's intent and spot. The A1 screen doesn't use it (command, the one number that
+// needs the called spot, isn't on the screen yet), so the page never holds the server key for this. (Decided by the loop, flagged: a migration adding `aim` to
 // his own view would be cleaner, and would have to keep it out of the public recap, which shares that builder.)
 //
 // Nothing here is ever read by buildRecap, the report jobs, public_recap, the PDFs, the exports or the emails (a test
@@ -98,10 +100,10 @@ export function aimLookup(url: string, key: string, team: string, pitcher: strin
     const clean = [...new Set(ids.filter((id) => EV_ID.test(id)))];
     for (let i = 0; i < clean.length; i += 100) {
       const list = clean.slice(i, i + 100).map((id) => `"${id}"`).join(",");
-      const q = `select=id,aim:doc->aim&program_id=eq.${encodeURIComponent(team)}&pitcher_id=eq.${encodeURIComponent(pitcher)}&id=in.(${encodeURIComponent(list)})`;
+      const q = `select=id,intent:doc->aim->>intent,spot:doc->aim->>spot&program_id=eq.${encodeURIComponent(team)}&pitcher_id=eq.${encodeURIComponent(pitcher)}&id=in.(${encodeURIComponent(list)})`;
       const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/events?${q}`, { headers: { apikey: key, authorization: `Bearer ${key}` }, cache: "no-store" });
       if (!res.ok) throw new Error(`aim lookup failed (${res.status})`);
-      for (const r of (await res.json()) as { id: string; aim: unknown }[]) if (r.aim && typeof r.aim === "object") out.set(r.id, r.aim);
+      for (const r of (await res.json()) as { id: string; intent: string | null; spot: string | null }[]) if (r.intent) out.set(r.id, { intent: r.intent, spot: r.spot ?? null });
     }
     return out;
   };
