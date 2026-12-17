@@ -684,3 +684,9 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 1. (Open) Report "First" section: says the closed-season numbers of three scripts are in pushed commits c1090182 and
    b5ab59f6. Only Q1's and Q5's are; the closed-season in-play hit rate was read but never committed (q2_quality first
    appears in 3c0d0067, 2022-2023 only). Overstates, hides nothing.
+
+## Analytics A1 (found on the way)
+
+1. (Open) A0 report section 7 and `out/q7_surfaces.txt` say "36 files": they are 36 entries naming 35 different files
+   (`supabase/migrations/20261118010000_reports.sql` is listed twice, for the public recap and for the frozen recap keys).
+   A1's isolation test (`web/lib/dash_fetch.test.ts`) checks both numbers. Wording only.
