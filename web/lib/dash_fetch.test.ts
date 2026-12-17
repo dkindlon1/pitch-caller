@@ -40,12 +40,15 @@ function resolveImport(from: string, spec: string): string | null { const r = re
 function specifiers(src: string, file = "x.ts"): string[] {
   const kind = /\.[jt]sx$/.test(file) ? ts.ScriptKind.TSX : /\.[mc]?js$/.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, kind), out: string[] = [];
-  const lit = (n: ts.Node | undefined) => { if (n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))) out.push(n.text); };
+  // a module path the parser can't read (a variable, `./x/${key}`, require.context) can't be followed: it is recorded and
+  // the test fails on it, closed rather than open (review fix: a template with a variable was silently skipped)
+  const lit = (n: ts.Node | undefined) => { if (n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))) out.push(n.text); else dynamic.push(`${file}: ${n ? n.getText(sf) : "(no argument)"}`); };
   const visit = (n: ts.Node): void => {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) lit(n.moduleSpecifier);
     else if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference)) lit(n.moduleReference.expression);
     else if (ts.isCallExpression(n) && (n.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(n.expression) && n.expression.text === "require"))) lit(n.arguments[0]);
     else if (ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument)) lit(n.argument.literal);
+    else if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "context" && ts.isIdentifier(n.expression.expression) && n.expression.expression.text === "require") dynamic.push(`${file}: require.context`);
     ts.forEachChild(n, visit);
   };
   visit(sf);
@@ -56,6 +59,7 @@ const NAMES = /\b(dash_now|dash_fetch|dash_server)\b|[\\/]_dash[\\/"'`]/i;
 // Files whose text names a dashboard module (e.g. import(m) with m a variable, which no parser can follow); must stay empty.
 // Limits, said plainly: a name split on purpose ("da" + "sh_now") and a fetch over HTTP are not import checks' business.
 const named: string[] = [];
+const dynamic: string[] = [];   // imports whose path isn't a plain string: must stay empty
 const unresolved: string[] = [];
 function reach(start: string): Set<string> {
   const seen = new Set<string>(), todo = [start];
@@ -83,6 +87,9 @@ test("the 36 places (35 files) Projected and the dashboard must never reach impo
   assert.equal(entries.length, 36, "q7_surfaces.txt has 36 entries");
   assert.equal(files.length, 35, "of 35 different files");
   let followed = 0;
+  const intercepting = (function find(d: string): string[] {
+    return readdirSync(d).flatMap((w) => { const f = join(d, w); if (!statSync(f).isDirectory()) return []; return /^\(\.{1,3}\)/.test(w) || /^\(\.\.\)\(\.\.\)/.test(w) ? walk(f) : find(f); });
+  })(join(WEB, "app"));
   for (const rel of files) {
     const f = join(ROOT, rel);
     assert.ok(existsSync(f), `${rel} exists`);
@@ -96,6 +103,8 @@ test("the 36 places (35 files) Projected and the dashboard must never reach impo
         if (w.startsWith("@") && statSync(full).isDirectory()) for (const g of walk(full)) for (const x of reach(g)) all.add(x);
       }
     }
+    // intercepting routes ((.)x, (..)x, (...)x, anywhere under app/) can show in place of a surface's page: scan them all
+    if (rel.startsWith("web/app/")) for (const g of intercepting) for (const x of reach(g)) all.add(x);
     // and the files that run on every request, beside app/
     if (rel.startsWith("web/app/")) for (const w of readdirSync(WEB)) if (/^(proxy|middleware|instrumentation(-client)?)\.[mc]?[jt]sx?$/.test(w)) for (const x of reach(join(WEB, w))) all.add(x);
     followed += all.size;
@@ -105,6 +114,7 @@ test("the 36 places (35 files) Projected and the dashboard must never reach impo
   assert.ok(followed > 100, `followed ${followed} files`);
   assert.deepEqual(unresolved, [], "every in-repo import resolves");
   assert.deepEqual(named, [], "no reached file names a dashboard module");
+  assert.deepEqual(dynamic, [], "every import in a reached file names its module plainly");
 });
 
 test("the import scanner sees the forms a regex misses", () => {
@@ -115,6 +125,11 @@ test("the import scanner sees the forms a regex misses", () => {
   assert.deepEqual(specifiers("const re = /`/;\nimport b from \"@/lib/dash_fetch.ts\";\nconst q = ``;"), ["@/lib/dash_fetch.ts"]);
   assert.deepEqual(specifiers(`const re = /"/; const m = import("@/lib/dash_now.ts");`), ["@/lib/dash_now.ts"]);
   assert.ok(NAMES.test(`const x = "@/lib/dash_now";`) && !NAMES.test(`import { dashes } from "./stats";`));
+  // a path the parser can't read is recorded, so the main test fails on it
+  const before = dynamic.length;
+  specifiers("export const load = (key: string) => import(`./sections/${key}.tsx`);\nconst ctx = require.context(\"../lib\", true, /x/);", "d.ts");
+  assert.equal(dynamic.length, before + 2);
+  dynamic.splice(before);
 });
 
 test("the dashboard modules exist and are what the check looks for (so the check above can fail)", () => {
