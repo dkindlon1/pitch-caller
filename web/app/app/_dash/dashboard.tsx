@@ -263,11 +263,11 @@ function PutAway({ N }: { N: Now }) {
 const SESSION: Record<string, string> = { game: "game", live_bp: "live BP", bullpen: "bullpen" };
 /** What the map is showing, in words (A2a: the map follows the window over his upload days). */
 function mapWords(mw: MoveWindow, w: Window["kind"]) {
-  const n = mw.dots.length, kinds = Object.keys(mw.sessions).sort().map((k) => SESSION[k] || k).join(" and ");
+  const n = mw.dots.length, ks = Object.keys(mw.sessions).sort().map((k) => SESSION[k] || k), kinds = ks.length > 1 ? `${ks.slice(0, -1).join(", ")} and ${ks[ks.length - 1]}` : ks.join("");
   if (!mw.allDays) return "Break shows once a TrackMan or Rapsodo file is uploaded";
   if (!n) return `Break in inches: no upload day in this season yet (${plural(mw.allDays, "upload day")} before it).`;
   const span = mw.days.length === 1 ? day(mw.days[0]) : `${day(mw.days[0])} to ${day(mw.days[mw.days.length - 1])}`;
-  const which = w === "outing" ? "his latest upload day" : w === "last5" ? `his latest ${plural(mw.days.length, "upload day")}` : mw.days.length === mw.allDays ? `all ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
+  const which = w === "outing" ? "his latest upload day" : w === "last5" ? (mw.days.length === 1 ? "his only upload day" : `his latest ${plural(mw.days.length, "upload day")}`) : mw.days.length === mw.allDays ? `all ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
   return `Break in inches: ${which}, ${span} (${kinds}), ${plural(n, "pitch", "pitches")}. Uploads only; the source buttons change the cards, not the map.`;
 }
 function Arsenal({ mw, w, cards, grade }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown }) {

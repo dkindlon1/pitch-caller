@@ -33,7 +33,7 @@ test("quality strike: every case the words name matches report_outcomes", () => 
   ];
   for (const [what, e, want] of cases) assert.equal(isQ(e), want, what);
   // and the words name each of those
-  for (const w of ["called or swinging strike", "a foul", "an out or weak contact", "weak-contact hit counts", "an error counts as an out"]) assert.ok(QUALITY_WORDS.quality.includes(w), w);
+  for (const w of ["called or swinging strike", "a foul", "weak contact (a weak-contact hit counts)", "an out without hard contact", "an error counts as an out"]) assert.ok(QUALITY_WORDS.quality.includes(w), w);
   for (const w of ["hard contact (even when caught)", "a hit that wasn’t weak contact"]) assert.ok(QUALITY_WORDS.other.includes(w), w);
   assert.ok(QUALITY_WORDS.short.includes("weak-contact hit still counts"));
   assert.ok(QUALITY_WORDS.ball.includes("hit batters"));

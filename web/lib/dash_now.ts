@@ -77,11 +77,11 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 // The words the screen uses, written from outcome() in report_outcomes.ts (the one definition; it does not change here).
 // A quality strike is a strike that isn't a negative outcome: a called strike, a swinging strike, a foul, or a ball in
 // play that was weak contact (a weak-contact hit counts), or an out or an error without hard contact. Not quality: a
-// ball in play that was hard contact (even when caught), or a hit that wasn't weak contact. dash_now.test.ts runs
+// ball in play that was hard contact (even when caught), or a hit that wasn't weak contact. dash_a2a.test.ts runs
 // outcome() on every case named here, so the words can't drift from the code.
 export const QUALITY_WORDS = {
   short: "a strike that wasn’t a hit or hard contact; a weak-contact hit still counts",
-  quality: "a called or swinging strike, a foul, or a ball in play that was an out or weak contact. A weak-contact hit counts; an error counts as an out",
+  quality: "a called or swinging strike, a foul, or a ball in play that was weak contact (a weak-contact hit counts) or an out without hard contact (an error counts as an out)",
   other: "a ball in play that was hard contact (even when caught) or a hit that wasn’t weak contact",
   ball: "includes hit batters",
 };
