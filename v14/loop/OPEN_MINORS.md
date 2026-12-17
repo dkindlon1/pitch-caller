@@ -678,3 +678,9 @@ For Drew: the pitch type is now readable on both wrists (a batter or a runner co
 
 1. (Fixed) 3.7: Vercel's build of the merge commit must say Ready before section 4; a stop in section 5 leaves auto-assign off.
 2. (Fixed) 3.1: `set +o history` before the docker commands and `set -o history` after, so the production password isn't kept in Git Bash's history.
+
+## Analytics A0 report, reviews 7 and 8 on 15c0e6e8 (CLEAN)
+
+1. (Open) Report "First" section: says the closed-season numbers of three scripts are in pushed commits c1090182 and
+   b5ab59f6. Only Q1's and Q5's are; the closed-season in-play hit rate was read but never committed (q2_quality first
+   appears in 3c0d0067, 2022-2023 only). Overstates, hides nothing.

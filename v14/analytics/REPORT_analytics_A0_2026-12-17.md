@@ -350,4 +350,15 @@ $ git diff feat/v14-app -- app web supabase | wc -l
   with no source (+2 mph range, now `out/q5_plus2.txt`). Both are fixed; the later passes are recorded below.
 - **Not run:** a real PitchIQ-logged game (none exists); the H6 test's database rows are the only V1.4 rows.
 
-[REVIEWS34]
+Report reviews (each one an independent agent checking every number against its source and recomputing the planted
+tests from the raw rows on its own):
+
+| Review | On | Result | Fixed |
+|---|---|---|---|
+| 2 | first full draft | 1 diff + 1 unsourced | planted "clear" wording; +2 mph range sourced (`q5_plus2.txt`) |
+| 3, 4 | same text | 1 and 2 diffs | "70–75% from 50 pitches" (missing bats is 66.6% at 50); "no false clear gains" |
+| 5, 6 | `62b255f1` | 3 and 2 diffs | 400-pitch width; planted range on runs per 7 (69–80%); method 1 run time from git |
+| **7, 8** | **`15c0e6e8`** | **REVIEW CLEAN, REVIEW CLEAN** | – |
+
+One wording slip noted by reviews 7 and 8 is logged in `v14/loop/OPEN_MINORS.md` (rule B): the closed-season hit rate
+was read but never committed; only the Q1 and Q5 closed-season outputs are in `c1090182` and `b5ab59f6`.
