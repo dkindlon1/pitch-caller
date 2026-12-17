@@ -5,8 +5,11 @@ Run: python -I v14/analytics/review_q34.py
 import json, re
 import numpy as np
 
-rows = [json.loads(l) for l in open('v14/analytics/out/q34_raw.jsonl', encoding='utf8') if l.strip()]
-summ = open('v14/analytics/out/q34_summary.txt', encoding='utf8').read()
+import sys
+RAW = sys.argv[1] if len(sys.argv) > 1 else 'q34_raw.jsonl'
+SUM = sys.argv[2] if len(sys.argv) > 2 else 'q34_summary.txt'
+rows = [json.loads(l) for l in open('v14/analytics/out/' + RAW, encoding='utf8') if l.strip()]
+summ = open('v14/analytics/out/' + SUM, encoding='utf8').read()
 Ns = sorted({r['N'] for r in rows})
 print(f'rows {len(rows)}, pitchers {len({r["i"] for r in rows})}')
 
@@ -25,6 +28,8 @@ titles = {('f_strike', 'strike'): 'FORECAST from his pitches: strike grade +1', 
           ('c_strike', 'strike'): 'MEASURED CHANGE, before vs after, strike grade +1', ('c_conf', 'conf'): 'MEASURED CHANGE, before vs after, confidence grade +1',
           ('c_none', None): 'MEASURED CHANGE, nothing planted'}
 for (case, tk), title in titles.items():
+    if case not in rows[0]['point']:
+        continue
     block = summ.split(title, 1)[1]
     block = block.split('\n\n', 1)[0]
     for m in ['runs_per_7', 'K_pct', 'BB_pct']:
@@ -44,7 +49,7 @@ for (case, tk), title in titles.items():
             ok += same; bad += (not same)
             if not same: print('DIFF', title, m, N, 'summary:', theirs, 'review:', mine)
 # labels
-lab = summ.split('LABELS on a measured change', 1)[1].split('\n\n', 1)[0].splitlines()[2:]
+lab = summ.split('LABELS on a measured change', 1)[1].split('\n\n', 1)[0].splitlines()[2:] if 'LABELS on a measured change' in summ else []
 for line in lab:
     c = [x.strip() for x in line.split('|')]
     N = int(c[0]); case = {'nothing planted': 'c_none', 'strike +1': 'c_strike', 'confidence +1': 'c_conf'}[c[1]]

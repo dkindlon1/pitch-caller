@@ -1,0 +1,3 @@
+rows 2500, pitchers 500
+numbers checked: 90; MATCH 90; DIFF 0
+REVIEW CLEAN
