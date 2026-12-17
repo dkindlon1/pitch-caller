@@ -114,7 +114,7 @@ function Hero({ N, title, outs, lvl }: { N: Now; title: string; outs: { piq: num
     <section className="pd-card w8 pd-hero" aria-labelledby="h-hero">
       <header className="card-head">
         <h2 id="h-hero">{title}</h2>
-        <p>{plural(s.pitches, "pitch", "pitches")} · {plural(s.bf, "batter")}{outs.piq ? ` · PitchIQ-called ${plural(outs.piq, "outing")}` : ""}{outs.tm ? ` · TrackMan ${plural(outs.tm, "file")}` : ""}</p>
+        <p>{plural(s.pitches, "pitch", "pitches")} · {plural(s.bf, "batter")}{outs.piq ? ` · PitchIQ-called ${plural(outs.piq, "outing")}` : ""}{outs.tm ? ` · TrackMan ${plural(outs.tm, "game day")}` : ""}</p>
       </header>
       <div className="figs">
         <div className="fig-cell">
@@ -145,7 +145,7 @@ function Went({ q }: { q: Now["quality"] }) {
     <div className="went">
       <h3 className="lab">Where his {q.n} pitches went</h3>
       <div className="went-bar" role="img" aria-label={`Of ${q.n} pitches: ${parts.map((p) => `${p.n} ${p.label.toLowerCase()}`).join("; ")}`}>
-        {parts.map((p) => <span key={p.k} className={`p-${p.k}`} style={{ width: `${(p.n / q.n) * 100}%` }}>{share(p.n) >= 12 ? <b>{`${p.k === "q" || p.k === "b" ? p.label + " " : ""}${p.n}`}</b> : null}</span>)}
+        {parts.map((p) => <span key={p.k} className={`p-${p.k}`} style={{ flexGrow: p.n }}>{share(p.n) >= 12 ? <b>{`${p.k === "q" || p.k === "b" ? p.label + " " : ""}${p.n}`}</b> : null}</span>)}
       </div>
       <p className="sub">Quality strike {q.quality}: a strike that wasn&rsquo;t a hit or hard contact · Other strike {q.otherStrikes}: a hit or hard contact · Ball {q.balls}: includes hit batters{q.unknown ? ` · In play, result not logged ${q.unknown}: TrackMan files` : ""}</p>
     </div>
@@ -165,7 +165,7 @@ function Trend({ N, W, cls }: { N: Now; W: number; cls: string }) {
   const segs: string[][] = [[]];
   for (const pt of line) { if (pt) segs[segs.length - 1].push(pt); else if (segs[segs.length - 1].length) segs.push([]); }
   const last = [...pts].reverse().find((p) => p.quality.pct !== null);
-  const desc = pts.map((p) => `${day(p.date)}: ${p.quality.pct === null ? `${p.n} pitches, not enough yet` : `${Math.round(p.quality.pct)} percent of ${p.quality.n}`}`).join("; ");
+  const desc = pts.map((p) => `${day(p.date)}: ${p.quality.pct === null ? `${p.quality.n} pitches, not enough yet` : `${Math.round(p.quality.pct)} percent of ${p.quality.n}`}`).join("; ");
   return (
     <figure className={`trend ${cls}`}>
       <figcaption className="lab">Quality strike % by outing</figcaption>
@@ -313,7 +313,7 @@ function Counts({ N }: { N: Now }) {
                 <td key={b} className={x.band ? `b-${x.band}${x.count === c.lowest ? " lowest" : ""}` : "few-box"}>
                   <span className="cc">{x.count}</span>
                   <span className="cv">{x.quality.pct === null ? "–" : `${Math.round(x.quality.pct)}%`}</span>
-                  <span className="cn">{x.quality.n} {x.quality.n === 1 ? "pitch" : "pitches"}</span>
+                  <span className="cn">{x.quality.n}<span className="cu"> {x.quality.n === 1 ? "pitch" : "pitches"}</span></span>
                 </td>); })}
             </tr>
           ))}

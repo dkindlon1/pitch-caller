@@ -3,18 +3,21 @@
 // repo; none may reach a dashboard module. And buildRecap's output keeps exactly the keys it had before A1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
 import { buildRecap } from "./report_data.ts";
 
 const WEB = join(import.meta.dirname, ".."), ROOT = join(WEB, "..");
 // a dashboard module by path or by specifier, with or without its extension ("@/lib/dash_now" is this app's usual form)
-const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)/;
+const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
 
 function surfaces(): string[] {
   const txt = readFileSync(join(ROOT, "v14/analytics/out/q7_surfaces.txt"), "utf8");
   return txt.split(/\r?\n/).filter((l) => /^(web|supabase|app)\//.test(l)).map((l) => l.split(/\s{2,}/)[0].trim());
+}
+function walk(d: string): string[] {
+  return readdirSync(d).flatMap((w) => { const f = join(d, w); return statSync(f).isDirectory() ? walk(f) : /\.[mc]?[jt]sx?$/.test(w) ? [f] : []; });
 }
 function resolveImport(from: string, spec: string): string | null {
   const base = spec.startsWith("@/") ? join(WEB, spec.slice(2)) : spec.startsWith(".") ? resolve(dirname(from), spec) : null;
@@ -41,7 +44,10 @@ function specifiers(src: string, file = "x.ts"): string[] {
   return [...new Set(out)];
 }
 // a second, dumb guard: no reached file's text may name a dashboard module at all
-const NAMES = /\b(dash_now|dash_fetch|dash_server)\b|[\\/]_dash[\\/"'`]/;
+const NAMES = /\b(dash_now|dash_fetch|dash_server)\b|[\\/]_dash[\\/"'`]/i;
+// Files whose text names a dashboard module (e.g. import(m) with m a variable, which no parser can follow); must stay empty.
+// Limits, said plainly: a name split on purpose ("da" + "sh_now") and a fetch over HTTP are not import checks' business.
+const named: string[] = [];
 const unresolved: string[] = [];
 function reach(start: string): Set<string> {
   const seen = new Set<string>(), todo = [start];
@@ -51,7 +57,7 @@ function reach(start: string): Set<string> {
     seen.add(f);
     if (!/\.([mc]?[jt]sx?)$/.test(f)) continue;
     const src = readFileSync(f, "utf8");
-    if (NAMES.test(src) && !DASH.test(f)) seen.add(`${f} (names a dashboard module)`);
+    if (NAMES.test(src) && !DASH.test(f)) named.push(f);   // review fix: this used to be a marker nothing ever failed on
     for (const spec of specifiers(src, f)) {
       // a dashboard module is caught even when it can't be resolved; any other in-repo path must resolve (no silent drop)
       if (DASH.test(spec)) { seen.add(spec); continue; }
@@ -74,14 +80,21 @@ test("the 36 places (35 files) Projected and the dashboard must never reach impo
     assert.ok(existsSync(f), `${rel} exists`);
     const all = reach(f);
     // Next.js wraps a page in every layout/template above it without an import: scan those too (review fix)
-    if (rel.startsWith("web/app/")) for (let d = dirname(f); d.startsWith(join(WEB, "app")); d = dirname(d))
-      for (const w of ["layout.tsx", "template.tsx", "layout.ts"]) if (existsSync(join(d, w))) for (const x of reach(join(d, w))) all.add(x);
+    // and renders parallel-route slots (@name folders) beside it: every file in those is scanned as well
+    if (rel.startsWith("web/app/")) for (let d = dirname(f); d.startsWith(join(WEB, "app")); d = dirname(d)) {
+      for (const w of readdirSync(d)) {
+        const full = join(d, w);
+        if (/^(layout|template)\.[mc]?[jt]sx?$/.test(w)) for (const x of reach(full)) all.add(x);
+        if (w.startsWith("@") && statSync(full).isDirectory()) for (const g of walk(full)) for (const x of reach(g)) all.add(x);
+      }
+    }
     followed += all.size;
     const bad = [...all].filter((x) => DASH.test(x));
     assert.deepEqual(bad, [], `${rel} reaches ${bad.join(", ")}`);
   }
   assert.ok(followed > 100, `followed ${followed} files`);
   assert.deepEqual(unresolved, [], "every in-repo import resolves");
+  assert.deepEqual(named, [], "no reached file names a dashboard module");
 });
 
 test("the import scanner sees the forms a regex misses", () => {
@@ -99,6 +112,11 @@ test("the dashboard modules exist and are what the check looks for (so the check
   // every way of naming a dashboard module is caught, resolved or not (review fix: "@/lib/dash_now" slipped through)
   for (const spec of ["@/lib/dash_now", "@/lib/dash_fetch.ts", "./dash_now.js", "../_dash/dashboard", "@/app/app/_dash/dashboard.tsx", "./dashboard/page"]) assert.ok(DASH.test(spec), spec);
   for (const spec of ["@/lib/stats", "./report_data.ts", "@/lib/dashes"]) assert.ok(!DASH.test(spec), spec);
+  // a file whose text names a dashboard module without a followable import lands in `named` (so that guard can fail)
+  const tmp = join(WEB, "lib", ".dash_probe_tmp.ts");
+  writeFileSync(tmp, `const m = "@/lib/dash_now.ts";\nexport const load = () => import(m);\n`);
+  try { const before = named.length; reach(tmp); assert.equal(named.length, before + 1); assert.ok(named.pop()!.endsWith(".dash_probe_tmp.ts")); } finally { rmSync(tmp); }
+  assert.ok(DASH.test("@/lib/Dash_Now.ts") && NAMES.test(`import "@/lib/Dash_Fetch"`));
   // a file that does import the dashboard is caught
   assert.ok([...reach(join(WEB, "lib/dash_fetch.ts"))].some((x) => DASH.test(x) && x.endsWith("dash_now.ts")));
 });

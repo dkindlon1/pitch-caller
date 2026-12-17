@@ -36,7 +36,8 @@
 .pq .pd .meter b { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed rgb(var(--text-rgb) / 0.8); }
 .pq .pd .went, .pq .pd .went-few { margin-top: 22px; }
 .pq .pd .went-bar { display: flex; gap: 2px; height: 36px; margin-top: 8px; border-radius: 10px; overflow: hidden; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
-.pq .pd .went-bar span { flex: none; min-width: 3px; display: flex; align-items: center; padding: 0; overflow: hidden; }
+/* flex-grow on a zero basis: the space after the 2 px gaps is shared exactly by count, so the smallest segment stays */
+.pq .pd .went-bar span { flex-basis: 0; flex-shrink: 1; min-width: 3px; display: flex; align-items: center; padding: 0; overflow: hidden; }
 .pq .pd .went-bar span b { padding: 0 10px; font-weight: 600; white-space: nowrap; }
 .pq .pd .went-bar .p-q { background: var(--glow); color: #fff; }
 .pq .pd .went-bar .p-o { background: rgb(var(--glow-rgb) / 0.38); color: var(--text); }
@@ -111,6 +112,7 @@
   .pq .pd .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
 }
 @media (max-width: 699px) {
+  .pq .pd .cgrid .cu { display: block; }   /* "204" over "pitches": fits a 390 px tile */
   .pq .pd-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pq .pd-stack { display: contents; }
   .pq .pd-grid > .pd-hero { order: 1; } .pq .pd-grid > .w5 { order: 2; } .pq .pd-stack > :first-child { order: 3; }
@@ -127,3 +129,4 @@
   .pq .pd :is(.trend, .move).wide { display: none; }
   .pq .pd :is(.trend, .move).narrow { display: block; }
 }
+.pq .pd svg text { font-variant-numeric: tabular-nums; }
