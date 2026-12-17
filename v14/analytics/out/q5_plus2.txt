@@ -1,0 +1,5 @@
+swings within 99 mph: slope 0.0509: 23.0% -> 24.9% (+1.85 points)
+swings within 10 mph: slope 0.0528: 23.0% -> 24.9% (+1.92 points)
+swings within  8 mph: slope 0.0544: 23.0% -> 25.0% (+1.98 points)
+swings within  6 mph: slope 0.0571: 23.0% -> 25.1% (+2.08 points)
+swings within  4 mph: slope 0.0672: 23.0% -> 25.5% (+2.47 points)

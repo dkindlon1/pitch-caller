@@ -1,0 +1,61 @@
+rows 2500; pitchers 500; sizes 25, 50, 100, 200, 400; pitch mixes {"FB-SL":125,"FB-CB-CH":125,"FB-SL-CH":125,"FB-SI-SL-CH":125}
+
+FORECAST from his pitches: strike grade +1 on one pitch (true change = what +1 really does for him)
+  runs_per_7 (runs)
+    pitches | true change (median) | estimate (median) | 80% range width (median) | range holds the truth | 95% holds | sign wrong
+         25 |               -0.049 |            -0.051 |                    0.030 |                 66.6% |     82.4% | 0.0%
+         50 |               -0.049 |            -0.049 |                    0.027 |                 70.0% |     87.0% | 0.0%
+        100 |               -0.049 |            -0.050 |                    0.024 |                 72.2% |     91.0% | 0.0%
+        200 |               -0.049 |            -0.048 |                    0.021 |                 70.4% |     87.2% | 0.0%
+        400 |               -0.049 |            -0.048 |                    0.019 |                 69.8% |     88.6% | 0.0%
+  K_pct (points)
+    pitches | true change (median) | estimate (median) | 80% range width (median) | range holds the truth | 95% holds | sign wrong
+         25 |                 0.32 |              0.30 |                     0.18 |                 66.4% |     80.8% | 0.0%
+         50 |                 0.32 |              0.29 |                     0.17 |                 70.4% |     87.0% | 0.0%
+        100 |                 0.32 |              0.30 |                     0.15 |                 72.0% |     89.2% | 0.0%
+        200 |                 0.32 |              0.30 |                     0.14 |                 74.2% |     91.8% | 0.0%
+        400 |                 0.32 |              0.31 |                     0.12 |                 70.4% |     91.2% | 0.0%
+  BB_pct (points)
+    pitches | true change (median) | estimate (median) | 80% range width (median) | range holds the truth | 95% holds | sign wrong
+         25 |                -0.63 |             -0.68 |                     0.37 |                 69.0% |     84.0% | 0.0%
+         50 |                -0.63 |             -0.66 |                     0.31 |                 73.4% |     86.8% | 0.0%
+        100 |                -0.63 |             -0.65 |                     0.26 |                 75.8% |     90.0% | 0.0%
+        200 |                -0.63 |             -0.63 |                     0.21 |                 72.4% |     88.6% | 0.0%
+        400 |                -0.63 |             -0.63 |                     0.18 |                 74.0% |     89.8% | 0.0%
+
+FORECAST from his pitches: confidence grade +1 on one pitch
+  runs_per_7 (runs)
+    pitches | true change (median) | estimate (median) | 80% range width (median) | range holds the truth | 95% holds | sign wrong
+         25 |               -0.052 |            -0.050 |                    0.030 |                 60.2% |     76.4% | 0.0%
+         50 |               -0.052 |            -0.051 |                    0.029 |                 66.6% |     82.4% | 0.0%
+        100 |               -0.052 |            -0.051 |                    0.028 |                 70.0% |     85.8% | 0.0%
+        200 |               -0.052 |            -0.051 |                    0.025 |                 75.6% |     90.4% | 0.0%
+        400 |               -0.052 |            -0.053 |                    0.023 |                 73.6% |     88.6% | 0.0%
+  K_pct (points)
+    pitches | true change (median) | estimate (median) | 80% range width (median) | range holds the truth | 95% holds | sign wrong
+         25 |                 0.77 |              0.72 |                     0.42 |                 58.6% |     74.8% | 0.0%
+         50 |                 0.77 |              0.70 |                     0.39 |                 64.6% |     79.4% | 0.0%
+        100 |                 0.77 |              0.74 |                     0.36 |                 68.6% |     84.6% | 0.0%
+        200 |                 0.77 |              0.74 |                     0.31 |                 71.6% |     88.8% | 0.0%
+        400 |                 0.77 |              0.75 |                     0.27 |                 68.2% |     89.6% | 0.0%
+  BB_pct (points)
+    pitches | true change (median) | estimate (median) | 80% range width (median) | range holds the truth | 95% holds | sign wrong
+         25 |                -0.29 |             -0.28 |                     0.17 |                 62.2% |     77.2% | 0.0%
+         50 |                -0.29 |             -0.28 |                     0.17 |                 67.6% |     82.0% | 0.0%
+        100 |                -0.29 |             -0.28 |                     0.16 |                 70.2% |     86.6% | 0.0%
+        200 |                -0.29 |             -0.27 |                     0.14 |                 73.6% |     89.4% | 0.0%
+        400 |                -0.29 |             -0.28 |                     0.13 |                 71.0% |     88.8% | 0.0%
+
+FORECAST size vs its range (runs per 7): median |estimate| / 80% range width
+  25 f_strike: 1.54     25 f_conf: 1.47   
+  50 f_strike: 1.76     50 f_conf: 1.69   
+  100 f_strike: 2.04     100 f_conf: 1.83   
+  200 f_strike: 2.26     200 f_conf: 2.00   
+  400 f_strike: 2.51     400 f_conf: 2.28   
+
+FORECAST error (runs per 7): median |estimate - truth|, and as a share of the median |truth|
+  25: strike: 0.010 (20%); conf: 0.012 (23%)
+  50: strike: 0.008 (17%); conf: 0.010 (18%)
+  100: strike: 0.007 (15%); conf: 0.009 (17%)
+  200: strike: 0.007 (14%); conf: 0.008 (15%)
+  400: strike: 0.006 (13%); conf: 0.007 (13%)

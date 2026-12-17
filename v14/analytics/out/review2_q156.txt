@@ -1,0 +1,42 @@
+MATCH Q1 local pitches: review 86.0, primary 86.0
+MATCH Q1 local plate appearances: review 33.0, primary 33.0
+MATCH Q1 local end flag filled: review 100.0, primary 100.0
+MATCH Q1 local contact on balls in play: review 0.0, primary 0.0
+MATCH Q1 local landing cell: review 47.7, primary 47.7
+MATCH Q1 local aim: review 100.0, primary 100.0
+MATCH Q1 local situation: review 100.0, primary 100.0
+MATCH Q1 backup pitches: review 287.0, primary 287.0
+MATCH Q1 backup plate appearances: review 80.0, primary 80.0
+MATCH Q1 backup contact on balls in play: review 100.0, primary 100.0
+MATCH Q1 backup landing cell: review 0.0, primary 0.0
+MATCH Q1 backup called spot (quad): review 100.0, primary 100.0
+MATCH Q1 HS pitches: review 1939530.0, primary 1939530.0
+MATCH Q1 HS count before the pitch: review 82.3, primary 82.3
+MATCH Q1 HS how the PA ended: review 99.0, primary 99.0
+MATCH Q1 TrackMan contact (exit speed) on balls in play: review 92.0, primary 92.0
+MATCH Q1 TrackMan landing (plate location) via the parser: review 99.9, primary 99.9
+MATCH Q6 velocity filled (raw csv, rows with a known pitch type: 3344): review 99.9, primary 99.9
+MATCH Q6 up-down break (induced) filled (raw csv, rows with a known pitch type: 3344): review 99.8, primary 99.8
+MATCH Q6 side break filled (raw csv, rows with a known pitch type: 3344): review 99.8, primary 99.8
+MATCH Q6 spin filled (raw csv, rows with a known pitch type: 3344): review 99.7, primary 99.7
+MATCH Q6 release height filled (raw csv, rows with a known pitch type: 3344): review 99.9, primary 99.9
+MATCH Q6 release side filled (raw csv, rows with a known pitch type: 3344): review 99.9, primary 99.9
+MATCH Q6 plate location side filled (raw csv, rows with a known pitch type: 3344): review 99.9, primary 99.9
+MATCH Q6 uploads (pitcher-dates): review 127.0, primary 127.0
+MATCH Q6 pitchers: review 32.0, primary 32.0
+MATCH Q5 3+ below fit-season whiffs per swing: review 20.4, primary 20.4
+MATCH Q5 3+ below held-out whiffs per swing: review 20.1, primary 20.1
+MATCH Q5 1-3 below fit-season whiffs per swing: review 20.7, primary 20.7
+MATCH Q5 1-3 below held-out whiffs per swing: review 20.5, primary 20.5
+MATCH Q5 within 1 fit-season whiffs per swing: review 22.9, primary 22.9
+MATCH Q5 within 1 held-out whiffs per swing: review 22.5, primary 22.5
+MATCH Q5 1-3 above fit-season whiffs per swing: review 25.4, primary 25.4
+MATCH Q5 1-3 above held-out whiffs per swing: review 24.7, primary 24.7
+MATCH Q5 3+ above fit-season whiffs per swing: review 27.3, primary 27.3
+MATCH Q5 3+ above held-out whiffs per swing: review 26.2, primary 26.2
+MATCH Q5 swings (all seasons): review 562653.0, primary 562653.0
+MATCH Q5 slope fit (other estimator: binned least squares, two-strike term, within 0.006): review 0.0572, primary 0.0571
+MATCH Q5 slope held out (other estimator: binned least squares, two-strike term, within 0.006): review 0.0554, primary 0.0557
+
+numbers checked: 39; MATCH 39; DIFF 0
+REVIEW CLEAN

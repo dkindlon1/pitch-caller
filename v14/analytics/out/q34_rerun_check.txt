@@ -1,0 +1,6 @@
+before: 2c6cb436daeba3f402a6171ac46ae79c7b72b68b7dfc7706ca5818ff673d2ebb *v14/analytics/out/q34_raw.jsonl
+before: d7bba9668ec3fb2a086d17bf4f80480554b084be80489b676c062cef559bc72b *v14/analytics/out/q34_ratio_raw.jsonl
+q34_raw: rerun rows 110, stored rows for pitchers 0-21 110, byte-identical: True
+q34_ratio_raw: rerun rows 110, stored rows for pitchers 0-21 110, byte-identical: True
+after:  2c6cb436daeba3f402a6171ac46ae79c7b72b68b7dfc7706ca5818ff673d2ebb *v14/analytics/out/q34_raw.jsonl
+after:  d7bba9668ec3fb2a086d17bf4f80480554b084be80489b676c062cef559bc72b *v14/analytics/out/q34_ratio_raw.jsonl
