@@ -1459,3 +1459,20 @@ Recorded word for word, as given in the A1 prompt (the rulings Drew was asked to
 - (Flagged) Quality strike follows report_outcomes (a weak-contact hit counts as quality), not the design's caption "not a hit or hard contact"; the screen's caption says "a strike that wasn't a hit or hard contact" for the common case. A ball in play with no result and no weak or hard contact (every TrackMan file) is "in play, result not logged": out of every quality strike %, shown on its own.
 - (Flagged) Numbers: count bands at 5 points (compared in whole tenths); the scorecard's pull toward a level counts the level as 20 pitches; "ahead after two pitches" (third pitch at 0-2) stands in for "staying ahead"; strikes per ball is shown beside strike %; coverage percentages show from 10 pitches. TrackMan at-bat ends are read from count and result; a day charted in PitchIQ and uploaded from TrackMan counts once; in "all", a TrackMan pitch with one of his PitchIQ pitch names is the same pitch. Outings on one day are ordered by game id (a doubleheader can show the earlier game as "this outing").
 - (Flagged) Big figures are whole percents; the counts beside them carry the exact numbers.
+
+# Analytics expansion, job A2 (started Dec 17, 2026)
+
+Branch feat/analytics-a2, from feat/analytics-a1 (ae1d64bb). Drew's go, Dec 17.
+
+## Drew's analytics decisions, Dec 17 (second set)
+
+Recorded word for word, as given in the A2 prompt:
+
+1. Command stays off the screen. No migration for called spots. It comes back once real logged games exist. (The A3 command lever uses the strike grade, so nothing is blocked.)
+2. Level averages for quality strike % and per-pitch stats will come later as a small separate job, from HS 2022 to 2023 only, labeled "HS level average, 2022 to 23". Until then no dashed level line on those charts. Not part of A2.
+3. Quality strike wording follows the code. report_outcomes.ts is the one definition, so the dashboard label must say exactly what it counts, including that a weak-contact hit counts as quality. The definition itself does not change.
+4. Doubleheaders: order games by the game's own date and time, then by game number; two games on one date are labeled "Game 1" and "Game 2". "This outing" must never silently show the earlier game of a doubleheader.
+5. Phone menu: the player's bar has 8 items and scrolls with no cue. Move the lower-use items into a "More" item on phones.
+6. A results difference between pitch versions never shows a "clear" label in A2. The shape change is the headline (measured). Results are "early sign" at most. The automatic version check only suggests; the manual mark is the main path.
+
+## A2: decided by the loop (flagged for Drew)
