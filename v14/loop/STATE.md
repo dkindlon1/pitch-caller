@@ -116,3 +116,15 @@ Branch feat/v14-app. Plans: docs/PLAN_v14_app_hookup_round2_2026-12-12.md, docs/
 | 6 | H5 | Watch: pitch name and spot in words; the button replays | DONE | pitch type and the V1.4 spot in words after Accept; the button shows the last pitched call again (never one taken back); reviews 3 and 4 CLEAN; full checks green on fb18f536 (only the 14 known-red suites; watch_test 135, watch_sec_test 32, watch_app 117, watch_e2e 47, watch14_e2e 23; hashes same); later commits docs and one comment only | da19ce9a, 1a29253b, fb18f536, bec087bc, c798a64b |
 | 7 | H6 | End to end, 7-inning HS game | DONE | web/tests/v14_game_e2e.js: 54 checks pass locally and against the dev project at 4406ee4f (67 + 19 pitches synced; dev rows checked by SQL; throwaway account removed); iPad checklist in docs/IPAD_CHECKLIST_v14_2026-12-12.md; 10 reviews (9 and 10 CLEAN in a row); full checks green on ba3e5b8e (later commits: test and docs only) | 0bc02e46 (app), 4406ee4f, 869fd465 |
 | 8 | H7 | Release prep | DONE (6f405e0a; reviews 11 and 12 CLEAN in a row; full checks green on db87d0a7, later commits docs only) | app 1.6.0, version line names engine 1.4.0 on V1.4 teams; changelog, delete list, release checklist; main's Nov 30 watch commits conflict (release step 1, for Drew) | c9cb1273 |
+
+# Analytics expansion A1 (Dec 17, 2026): DONE, stopped for Drew
+
+Branch feat/analytics-a1 (from feat/analytics-a0). Report docs/REPORT_analytics_A1_2026-12-17.md.
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| A1a | Now stat functions, hand-counted tests, independent recompute | DONE | clean in a row on 82708ddc (recompute a second way + code) | 30a154b5, 9e2ca192, 82708ddc |
+| A1b | private read, access test, recap byte-identity, isolation test | DONE | clean in a row on e68331dd (isolation + whole step) | 9e2ca192 .. e68331dd |
+| A1c | dashboard screen, coach tab + player menu, Lighthouse | DONE | clean in a row on 453c0cea (screens + code); later commits touch only the A1b test | 82708ddc .. 453c0cea |
+
+Not started: A2 (waits for Drew). Screenshots sent to Drew, not committed.
