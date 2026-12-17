@@ -17,7 +17,7 @@ const normal = (r) => { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 
  *   plant: { kind, from, hb, ivb, spin, velo } | [several] | null   shape changes from those dates on (they add up)
  *   marks: [{ kind, date, source, as, note }]
  *   extraType: a pitch type not in his arsenal, thrown on some days (counted apart)
- *   nulls: share of measures left empty; excluded: share of pitches marked excluded
+ *   nulls: share of measures left empty; excluded: share of pitches marked excluded; developing: share marked developing
  *   own: { kind: [velo, ivb, hb, spin] } his average shape for a pitch (else drawn around a typical one)
  */
 function historyPitcher(opts) {
@@ -26,7 +26,11 @@ function historyPitcher(opts) {
   const hand = p.hand, own = {};
   for (const x of pitches) { const b = BASE[x.kind]; own[x.kind] = [b[0] + 2 * normal(r), b[1] + 2 * normal(r), b[2] + 2 * normal(r), b[3] + 100 * normal(r)]; }
   Object.assign(own, opts.own || {});   // a pitch's own average shape, when the caller sets it
-  const uploads = p.uploads.flatMap((u) => u.pitches.map((x) => ({ ...x, session_type: u.upload.session_type, session_date: u.upload.session_date })));
+  // A1's simulated TrackMan rows store a lefty's side numbers as the catcher sees them; the real importer stores arm side
+  // positive (lib/pc_import.js), so mirror them here (review 1 of A2b)
+  const flip = (v) => (v === null || v === undefined ? v : Math.round(-v * 100) / 100);
+  const uploads = p.uploads.flatMap((u) => u.pitches.map((x) => ({ ...x, ...(hand === 'L' ? { hb_in: flip(x.hb_in), rel_side_ft: flip(x.rel_side_ft) } : {}),
+    session_type: u.upload.session_type, session_date: u.upload.session_date })));
   const files = p.uploads.map((u) => u.upload);
   let fileN = 10;
   for (const d of opts.days || []) {
@@ -42,12 +46,12 @@ function historyPitcher(opts) {
         const add = (f) => pl.reduce((t, x) => t + (x[f] || 0), 0);
         const v = [mu[0] + add('velo') + 1.0 * normal(r), mu[1] + add('ivb') + 2.6 * normal(r), mu[2] + add('hb') + 2.7 * normal(r), mu[3] + add('spin') + 85 * normal(r)];
         const empty = () => r() < (opts.nulls || 0);
-        const ex = r() < (opts.excluded || 0);
+        const ex = r() < (opts.excluded || 0), dev = !ex && r() < (opts.developing || 0);
         rows.push({ upload_id: uid, idx: idx++, pitcher_id: p.id, pitch_type: type, kind: k === 'XX' ? 'CH' : k === 'SI' ? 'FB' : k,
           velo_mph: empty() ? null : r1(v[0]), ivb_in: empty() ? null : r1(v[1]), hb_in: empty() ? null : r1(v[2]), spin_rpm: empty() ? null : Math.round(v[3]),
           rel_height_ft: empty() ? null : Math.round((5.6 + 0.1 * normal(r)) * 100) / 100, rel_side_ft: empty() ? null : Math.round((1.8 + 0.1 * normal(r)) * 100) / 100,
           extension_ft: 5.9, plate_x_ft: null, plate_z_ft: null, balls: null, strikes: null, res: null, contact: null, batter_side: null,
-          excluded: ex, reason: ex ? 'other' : null, developing: false, session_type: d.session, session_date: d.date });
+          excluded: ex, reason: ex ? 'other' : null, developing: dev, session_type: d.session, session_date: d.date });
       }
     }
     files.push({ id: uid, pitcher_id: p.id, source: 'trackman', session_type: d.session, session_date: d.date, file_name: `SIM_TEST_trackman_${d.session}_${d.date}.csv`, n_pitches: rows.length });
@@ -99,7 +103,7 @@ function historySet(extra = 0) {
     out.push(historyPitcher({ id: `pit_simh${i}`, idNum: 200 + i, name: `Sim History ${i}`, hand, seed: 7000 + i, mix,
       outings: outs(dayAfter('2026-03-01', i % 6), 3 + Math.floor(r() * 9), [6 + Math.floor(r() * 22), 6 + Math.floor(r() * 22)], { loc: r(), contact: r(), radar: r() < 0.5 ? 0 : r() }),
       tmGame: r() < 0.4 ? dayAfter('2026-04-15', Math.floor(r() * 20)) : null, tmBatters: 8 + Math.floor(r() * 12),
-      days, plant, marks, extraType: r() < 0.3 ? 'Splitter' : null, nulls: r() < 0.3 ? 0.05 : 0, excluded: r() < 0.4 ? 0.05 : 0 }));
+      days, plant, marks, extraType: r() < 0.3 ? 'Splitter' : null, nulls: r() < 0.3 ? 0.05 : 0, excluded: r() < 0.4 ? 0.05 : 0, developing: i % 3 === 0 ? 0.15 : 0 }));
   }
   // then `extra` more with long runs of upload days and one or two large changes, so the automatic check fires often
   // (up to the same count again; the independent recompute needs suggestions to compare, including a second jump)

@@ -59,6 +59,17 @@ test("shape: per pitch and upload day, means of each measure, excluded out, bull
   // the single version's shape: all 3 kept slider pitches: hb (-10 - 12 - 11)/3 = -11, ivb (1+2)/2 = 1.5 from 2
   assert.deepEqual([sl.versions[0].shape.n, sl.versions[0].shape.hb, sl.versions[0].shape.ivb], [3, { n: 3, avg: -11 }, { n: 2, avg: 1.5 }]);
 });
+test("developing pitches stay out of the shape and the check, and are counted apart", () => {
+  // Apr 1: 2 sliders at -14 and 2 developing at -6: the day reads -14 from 2 pitches, 2 developing left out
+  const ups = [up("2026-04-01", "Slider", { hb_in: -14 }), up("2026-04-01", "Slider", { hb_in: -14 }), up("2026-04-01", "Slider", { hb_in: -6, developing: true }),
+    up("2026-04-01", "Slider", { hb_in: -6, developing: true }), up("2026-04-08", "Slider", { hb_in: -5, developing: true })];
+  const h = history(PITCHES, ups, [], []), sl = h.pitches[1];
+  assert.deepEqual([sl.points.length, sl.points[0].n, sl.points[0].hb, sl.developing, sl.uploads, h.uploadDays], [1, 2, { n: 2, avg: -14 }, 3, 1, 2]);
+  // a "jump" made only of developing pitches is not suggested: base days -10, -10.4, then 6 developing at -4 on two days
+  const days = [D[0], D[1]].flatMap((d, i) => Array.from({ length: 6 }, () => up(d, "Slider", { hb_in: [-10, -10.4][i] })))
+    .concat([D[2], D[3]].flatMap((d) => Array.from({ length: 6 }, () => up(d, "Slider", { hb_in: -4, developing: true }))));
+  assert.deepEqual(history(PITCHES, days, [], []).pitches[1].suggestions, []);
+});
 test("a lefty's numbers are used as stored: arm side positive, so a glove-side slider stays negative (the importer mirrors)", () => {
   const h = history(PITCHES, [up("2026-03-01", "Slider", { hb_in: -9, rel_side_ft: 2.1 })], [], []);
   assert.deepEqual([h.pitches[1].points[0].hb, h.pitches[1].points[0].relS], [{ n: 1, avg: -9 }, { n: 1, avg: 2.1 }]);
@@ -106,7 +117,7 @@ test("versions: from each mark's date; game results split by date and hitter sid
   // left-handed: nothing before, 4 after: mix gap null, not comparable, labels "not enough yet"
   const L = sl.compare!.sides.L;
   assert.deepEqual([L.before, L.after, L.mix, L.comparable, L.strike.label, L.whiff.label, L.quality.label], [0, 4, null, false, "not enough yet", "not enough yet", "not enough yet"]);
-  assert.equal(sl.compare!.headline, "R");
+  assert.equal(sl.compare!.mainSide, "R");
   // the fastball (no marks) has one version and no comparison
   assert.deepEqual([h.pitches[0].versions.length, h.pitches[0].compare], [1, null]);
   // never "clear", anywhere
@@ -124,8 +135,8 @@ test("before / after: count mixes too far apart are 'not comparable', with no di
   assert.equal(c.shapeMeasured, false);
 });
 test("before / after: early sign with ranges that do not overlap, and the 0.25 mix limit is inclusive", () => {
-  // before: 10 at 0-0 and 10 at 1-0 (behind), all whiffs; after: 15 at 0-0 and 5 at 1-0, all called strikes (no swings).
-  // gap = (|0.5-0.75| + |0.5-0.25|)/2 = 0.25 -> comparable. strike 20/20 vs 20/20: early sign, diff 0, overlap.
+  // before: 10 at 0-0 and 10 at 1-0 (behind), all whiffs; after: 15 at 0-0 and 5 at 1-0, all balls (no swings).
+  // gap = (|0.5-0.75| + |0.5-0.25|)/2 = 0.25 -> comparable.
   const rows = [...many(10, () => row("2026-03-05", "p_sl", "whiff", "R", "0-0")), ...many(10, () => row("2026-03-05", "p_sl", "whiff", "R", "1-0")),
     ...many(15, () => row("2026-03-25", "p_sl", "ball", "R", "0-0")), ...many(5, () => row("2026-03-25", "p_sl", "ball", "R", "1-0"))];
   const c = history(PITCHES, [], [mark(1, "p_sl", "2026-03-15")], rows).pitches[1].compare!;
@@ -144,8 +155,8 @@ test("several marks: the comparison is the latest version against the one before
 test("empty: no pitches, no uploads, no marks, no games", () => {
   assert.deepEqual(history([], [], [], []), { pitches: [], uploadDays: 0, marks: 0, unmatched: [] });
   const h = history(PITCHES, [], [], []);
-  assert.deepEqual(h.pitches.map((p) => [p.points.length, p.versions.length, p.compare, p.suggestions.length, p.uploads, p.versions[0].results.all.pitches, p.versions[0].shape.n]),
-    [[0, 1, null, 0, 0, 0, 0], [0, 1, null, 0, 0, 0, 0]]);
+  assert.deepEqual(h.pitches.map((p) => [p.points.length, p.versions.length, p.compare, p.suggestions.length, p.uploads, p.versions[0].results.all.pitches, p.versions[0].shape.n, p.developing]),
+    [[0, 1, null, 0, 0, 0, 0, 0], [0, 1, null, 0, 0, 0, 0, 0]]);
   assert.deepEqual(h.pitches[0].versions[0].results.all.strike, { k: 0, n: 0, pct: null, lo: null, hi: null });
   // a mark on a pitch that isn't his is not counted
   assert.equal(history(PITCHES, [], [mark(1, "p_gone", "2026-03-01")], []).marks, 0);

@@ -263,7 +263,7 @@ def comparison(versions, grows):
             cands.append((early, tot, 1 if s == 'R' else 0, s))
     headline = max(cands)[3] if cands else None
     return {'before': A['no'], 'after': B['no'], 'shape': sh, 'shapeMeasured': any(v is not None for v in sh.values()),
-            'sides': sides, 'headline': headline}
+            'sides': sides, 'mainSide': headline}
 
 
 def pitch_history(P, prow, grows_all, pmarks):
@@ -301,9 +301,12 @@ def history(p):
     grows = game_rows(p)
     pitches = []
     for P in arsenal:
-        prow = [u for u, o in zip(live, owner) if o is P]
+        prow_all = [u for u, o in zip(live, owner) if o is P]
+        prow = [u for u in prow_all if not u.get('developing')]   # DEFINITIONS: developing rows stay out of the shape
         pmarks = [mk for mk in p['marks'] if mk['pitch_id'] == P['id']]
-        pitches.append(pitch_history(P, prow, grows, pmarks))
+        ph = pitch_history(P, prow, grows, pmarks)
+        ph['developing'] = len(prow_all) - len(prow)
+        pitches.append(ph)
     um = {}
     for u, o in zip(live, owner):
         if o is None:

@@ -103,7 +103,7 @@ export async function historyUploads(sb: SB, team: string, pitcher: string): Pro
   const out: UpShape[] = [];
   const num = (v: unknown) => (v === null || v === undefined ? null : +v);
   for (let from = 0; from < 50000; from += PAGE) {
-    const { data, error } = await sb.from("upload_pitches").select("upload_id, idx, pitch_type, kind, excluded, velo_mph, ivb_in, hb_in, spin_rpm, rel_height_ft, rel_side_ft, uploads!inner(session_type, session_date)")
+    const { data, error } = await sb.from("upload_pitches").select("upload_id, idx, pitch_type, kind, excluded, developing, velo_mph, ivb_in, hb_in, spin_rpm, rel_height_ft, rel_side_ft, uploads!inner(session_type, session_date)")
       .eq("program_id", team).eq("pitcher_id", pitcher).order("upload_id").order("idx").range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);
     const rows = (data || []) as (Omit<UpShape, "session_type" | "session_date"> & { uploads: { session_type: string; session_date: string } })[];
@@ -120,7 +120,9 @@ export async function versionMarks(sb: SB, team: string, pitcher: string): Promi
   const { data, error } = await sb.from("pitch_versions").select("id, pitch_id, starts_on, note, source, marked_as, created_at")
     .eq("program_id", team).eq("pitcher_id", pitcher).order("starts_on").order("id").limit(1000);
   if (error) {
-    if (/pitch_versions/.test(error.message) && /(does not exist|could not find|schema cache)/i.test(error.message)) return { ready: false, marks: [] };
+    // only "no such table" (PostgREST PGRST205, Postgres 42P01): a missing column or a permission error still throws
+    const code = (error as { code?: string }).code;
+    if (code === "PGRST205" || code === "42P01") return { ready: false, marks: [] };
     throw new Error(error.message);
   }
   return { ready: true, marks: ((data || []) as Mark[]).map((m) => ({ ...m, id: Number(m.id) })) };

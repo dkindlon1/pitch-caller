@@ -41,7 +41,7 @@ rule falls back to `pitch_type`).
 - `unmatched`: for non-excluded upload rows with no pitch: `[{ type, n }]` per `pitch_type`, sorted by n descending,
   then type (plain string order: by character code, not by locale).
 
-Per pitch P: `{ id, name, kind, points, versions, marks, suggestions, compare, uploads }`.
+Per pitch P: `{ id, name, kind, points, versions, marks, suggestions, compare, uploads, developing }`.
 
 ### Shape
 
@@ -49,7 +49,9 @@ A **shape** of a set of upload rows S: `{ n: |S|, velo, ivb, hb, spin, relH, rel
 `{ n, avg }` over the rows whose field is a number (velo_mph, ivb_in, hb_in, spin_rpm, rel_height_ft, rel_side_ft),
 avg rounded as above; `null` when no row has it.
 
-- P's rows = non-excluded upload rows that belong to P.
+- P's rows = non-excluded upload rows that belong to P and are not marked `developing` (a grip being tried: the
+  upload summary leaves them out too). `developing` (in the output) = the number of non-excluded rows that belong to
+  P and are marked developing. Upload days (`uploadDays`) and `unmatched` still count developing rows.
 - `points`: one per distinct `session_date` of P's rows, sorted by date: `{ date, sessions, ...shape of that day's
   rows }`, where `sessions` = the distinct session types that day, sorted (string order).
 - `uploads` = the number of points.
@@ -80,7 +82,7 @@ avg rounded as above; `null` when no row has it.
 ### Comparison (`compare`)
 
 null when there is only one version. Otherwise A = the second-to-last version, B = the last:
-`{ before: A.no, after: B.no, shape, shapeMeasured, sides: { R, L }, headline }`.
+`{ before: A.no, after: B.no, shape, shapeMeasured, sides: { R, L }, mainSide }`.
 - `shape`: per measure m (velo, ivb, hb, spin, relH, relS): when both A.shape[m] and B.shape[m] exist,
   `{ before: A avg, after: B avg, change: (B avg - A avg) rounded as m }`; else null. `shapeMeasured` = any not null.
 - For side s in R, L: a = P's game rows with side s dated in A; b = the same in B.
@@ -91,13 +93,14 @@ null when there is only one version. Otherwise A = the second-to-last version, B
     rounded half up to three decimals, computed exactly in whole numbers (a value can sit exactly on a half, e.g.
     0.1875, where adding fractions in a different order would round differently): with na = |a|, nb = |b|, ca/cb the
     group counts, S = sum |ca * nb - cb * na|, D = 2 na nb: mix = floor((2000 S + D) / (2 D)) / 1000.
-  - `comparable` = mix is not null and mix <= 0.25.
+  - `comparable` = mix is not null and mix <= 0.25. The mix is over all pitches on that side, also for whiff % (which
+    is over swings): one check per side, decided by the loop and flagged for Drew.
   - For each of strike, whiff, quality: before = A.results[s] rate, after = B.results[s] rate:
     - if either pct is null: `{ before, after, diff: null, label: "not enough yet", overlap: null }`;
     - else if not comparable: `{ ..., diff: null, label: "not comparable", overlap: null }`;
     - else `{ ..., diff: one decimal of (after.pct - before.pct), label: "early sign", overlap: before.lo <= after.hi
       and after.lo <= before.hi }`.
-- `headline`: among R and L with before + after > 0, the one with more "early sign" labels; then more before + after;
+- `mainSide` (the hitter side the widget shows first; the shape change is the headline): among R and L with before + after > 0, the one with more "early sign" labels; then more before + after;
   then R. null when neither has any.
 
 ### Suggestions (the automatic check)

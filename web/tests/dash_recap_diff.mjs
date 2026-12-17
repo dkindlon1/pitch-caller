@@ -60,10 +60,10 @@ for (const c of [playerC, coachC]) { await historyUploads(c, seed.team, seed.ful
 const pitch = (await coachC.from("pitchers").select("doc").eq("program_id", seed.team).eq("id", seed.full).single()).data.doc.pitches[0].id;
 const { data: mk, error: mkErr } = await playerC.rpc("pc_pitch_version_mark", { p: seed.team, pitcher: seed.full, pitch, starts: "2026-04-01", note: "recap check" });
 if (mkErr) throw mkErr;
+console.log(`History read by the player and the coach; mark ${mk} made (the link is read again while it exists, then it's taken back)`);
+const raw2 = JSON.stringify(await readLink());
 const { error: unErr } = await playerC.rpc("pc_pitch_version_unmark", { mark: mk });
 if (unErr) throw unErr;
-console.log(`History read by the player and the coach; mark ${mk} made and taken back`);
-const raw2 = JSON.stringify(await readLink());
 console.log(`database output of the link before the dashboard reads: sha256 ${sha(raw1)}`);
 console.log(`database output of the link after the dashboard reads:  sha256 ${sha(raw2)}`);
 const sameRaw = raw1 === raw2;

@@ -112,6 +112,7 @@ const unmark = (c, id) => c.rpc("pc_pitch_version_unmark", { mark: id });
 const mine14 = await mark(player, "pit_sim14", p14, "2026-04-02", "access check");
 check(!mine14.error && mine14.data > 0, `player marks his own pitch (${mine14.error ? mine14.error.message : "mark " + mine14.data}); he is recorded as the player`);
 const asRow = (await coach.from("pitch_versions").select("marked_as, created_by, source").eq("id", mine14.data).single()).data;
+check((await versionMarks(player, seed.team, "pit_sim14")).marks.some((m) => m.id === mine14.data), "the player reads his own mark");
 check(asRow && asRow.marked_as === "player" && asRow.created_by === seed.users.player.id && asRow.source === "manual", `the mark says who marked it: ${JSON.stringify(asRow)}`);
 const dup = await mark(coach, "pit_sim14", p14, "2026-04-02");
 check(!!dup.error, `a second mark on the same pitch and date is refused (${dup.error && dup.error.code})`);

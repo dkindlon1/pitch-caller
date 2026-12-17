@@ -39,7 +39,7 @@ export const DETECT = {
 };
 
 export type HistPitch = { id: string; name: string; kind: string; type?: string | null };
-export type UpShape = { upload_id: string; idx: number; session_type: string; session_date: string; pitch_type: string; kind: string; excluded: boolean;
+export type UpShape = { upload_id: string; idx: number; session_type: string; session_date: string; pitch_type: string; kind: string; excluded: boolean; developing?: boolean;
   velo_mph: number | null; ivb_in: number | null; hb_in: number | null; spin_rpm: number | null; rel_height_ft: number | null; rel_side_ft: number | null };
 export type Mark = { id: number; pitch_id: string; starts_on: string; note: string | null; source: "manual" | "suggested"; marked_as: "player" | "coach"; created_at?: string };
 
@@ -49,13 +49,13 @@ export type ShapePoint = Shape & { date: string; sessions: string[] };
 export type RateR = { k: number; n: number; pct: number | null; lo: number | null; hi: number | null };
 export type Results = { pitches: number; swings: number; strike: RateR; whiff: RateR; quality: RateR };
 export type Version = { no: number; from: string | null; to: string | null; mark: Mark | null; shape: Shape; results: { all: Results; R: Results; L: Results } };
-export type Suggestion = { date: string; confirmedBy: string; measures: { measure: string; before: number; after: number; change: number; z: number }[] };
+export type Suggestion = { date: string; confirmedBy: string; measures: { measure: Measure; before: number; after: number; change: number; z: number }[] };
 export type Label = "early sign" | "not enough yet" | "not comparable";
 export type Cmp = { before: RateR; after: RateR; diff: number | null; label: Label; overlap: boolean | null };
 export type SideCmp = { before: number; after: number; mix: number | null; comparable: boolean; strike: Cmp; whiff: Cmp; quality: Cmp };
 export type ShapeCmp = Record<Measure, { before: number; after: number; change: number } | null>;
-export type Compare = { before: number; after: number; shape: ShapeCmp; shapeMeasured: boolean; sides: { R: SideCmp; L: SideCmp }; headline: "R" | "L" | null };
-export type PitchHistory = { id: string; name: string; kind: string; points: ShapePoint[]; versions: Version[]; marks: Mark[]; suggestions: Suggestion[]; compare: Compare | null; uploads: number };
+export type Compare = { before: number; after: number; shape: ShapeCmp; shapeMeasured: boolean; sides: { R: SideCmp; L: SideCmp }; mainSide: "R" | "L" | null };
+export type PitchHistory = { id: string; name: string; kind: string; points: ShapePoint[]; versions: Version[]; marks: Mark[]; suggestions: Suggestion[]; compare: Compare | null; uploads: number; developing: number };
 export type History = { pitches: PitchHistory[]; uploadDays: number; marks: number; unmatched: { type: string; n: number }[] };
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -115,7 +115,7 @@ export function suggest(points: ShapePoint[], markDates: string[]): Suggestion[]
       const b = mean(base), s = Math.max(sd(base), D.floor[m]);
       const d1 = (points[j][m as Measure] as { avg: number }).avg - b, d2 = (next[m as Measure] as { avg: number }).avg - b;
       if (Math.abs(d1) >= D.jump[m] && Math.abs(d1) / s >= D.z && Math.sign(d2) === Math.sign(d1) && Math.abs(d2) >= D.jump[m] && Math.abs(d2) / s >= D.z)
-        fired.push({ measure: m, before: round(m as Measure, b), after: (points[j][m as Measure] as { avg: number }).avg, change: round(m as Measure, d1), z: r1(Math.abs(d1) / s) });
+        fired.push({ measure: m as Measure, before: round(m as Measure, b), after: (points[j][m as Measure] as { avg: number }).avg, change: round(m as Measure, d1), z: r1(Math.abs(d1) / s) });
     }
     if (fired.length) { out.push({ date: points[j].date, confirmedBy: next.date, measures: fired }); start = j; }
   }
@@ -153,7 +153,9 @@ export function history(pitches: HistPitch[], ups: UpShape[], marks: Mark[], row
   const unmatched = new Map<string, number>();
   for (const u of live) if (!pitchOfUpload(pitches, u)) unmatched.set(u.pitch_type, (unmatched.get(u.pitch_type) || 0) + 1);
   const out: PitchHistory[] = pitches.map((p) => {
-    const mine = live.filter((u) => pitchOfUpload(pitches, u)?.id === p.id);
+    // pitches marked developing (a grip being tried) stay out of the shape, as they stay out of the upload summary
+    // (lib/uploads.ts) and apart on the speed chart; they're counted so the sheet can say how many were left out
+    const all = live.filter((u) => pitchOfUpload(pitches, u)?.id === p.id), mine = all.filter((u) => !u.developing);
     const days = [...new Set(mine.map((u) => u.session_date))].sort();
     const points: ShapePoint[] = days.map((d) => { const xs = mine.filter((u) => u.session_date === d); return { date: d, sessions: [...new Set(xs.map((u) => u.session_type))].sort(), ...shapeOf(xs) }; });
     const pm = marks.filter((m) => m.pitch_id === p.id).sort((a, b) => a.starts_on.localeCompare(b.starts_on) || a.id - b.id);
@@ -180,9 +182,9 @@ export function history(pitches: HistPitch[], ups: UpShape[], marks: Mark[], row
       const signs = (s: SideCmp) => [s.strike, s.whiff, s.quality].filter((c) => c.label === "early sign").length;
       const head = (["R", "L"] as const).filter((s) => sides[s].before + sides[s].after > 0)
         .sort((x, y) => signs(sides[y]) - signs(sides[x]) || sides[y].before + sides[y].after - (sides[x].before + sides[x].after) || (x === "R" ? -1 : 1));
-      compare = { before: A.no, after: B.no, shape, shapeMeasured: MEASURES.some((m) => shape[m] !== null), sides, headline: head[0] ?? null };
+      compare = { before: A.no, after: B.no, shape, shapeMeasured: MEASURES.some((m) => shape[m] !== null), sides, mainSide: head[0] ?? null };
     }
-    return { id: p.id, name: p.name, kind: p.kind, points, versions, marks: pm, suggestions: suggest(points, starts), compare, uploads: days.length };
+    return { id: p.id, name: p.name, kind: p.kind, points, versions, marks: pm, suggestions: suggest(points, starts), compare, uploads: days.length, developing: all.length - mine.length };
   });
   return { pitches: out, uploadDays: new Set(live.map((u) => u.session_date)).size, marks: marks.filter((m) => pitches.some((p) => p.id === m.pitch_id)).length,
     unmatched: [...unmatched.entries()].map(([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0)) };

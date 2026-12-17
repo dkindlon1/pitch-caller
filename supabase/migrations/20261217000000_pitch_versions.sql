@@ -42,8 +42,8 @@ declare new_id bigint; who text; n text := nullif(btrim(coalesce(note, '')), '')
 begin
   if not private.pc_upload_ok(p, pitcher) then raise exception 'you can''t mark versions for this pitcher' using errcode = '42501'; end if;
   if src is null or src not in ('manual', 'suggested') then raise exception 'unknown source' using errcode = '22023'; end if;
-  if starts is null or starts < date '2000-01-01' or starts > current_date + 1 then raise exception 'pick a date up to today' using errcode = '22023'; end if;
-  if n is not null and length(n) > 200 then raise exception 'keep the note under 200 characters' using errcode = '22023'; end if;
+  if starts is null or starts < date '2000-01-01' or starts > current_date + 1 then raise exception 'pick a date from 2000 up to today (one day ahead is allowed for time zones)' using errcode = '22023'; end if;
+  if n is not null and length(n) > 200 then raise exception 'keep the note to 200 characters' using errcode = '22023'; end if;
   if not exists (select 1 from public.pitchers x, jsonb_array_elements(case when jsonb_typeof(x.doc -> 'pitches') = 'array' then x.doc -> 'pitches' else '[]'::jsonb end) q
                  where x.program_id = p and x.id = pitcher and q ->> 'id' = pitch) then
     raise exception 'not one of his pitches' using errcode = 'P0002';
