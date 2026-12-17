@@ -44,7 +44,8 @@ function specifiers(src: string, file = "x.ts"): string[] {
   // the test fails on it, closed rather than open (review fix: a template with a variable was silently skipped)
   const lit = (n: ts.Node | undefined) => { if (n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))) out.push(n.text); else dynamic.push(`${file}: ${n ? n.getText(sf) : "(no argument)"}`); };
   const visit = (n: ts.Node): void => {
-    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) lit(n.moduleSpecifier);
+    if (ts.isImportDeclaration(n)) lit(n.moduleSpecifier);
+    else if (ts.isExportDeclaration(n)) { if (n.moduleSpecifier) lit(n.moduleSpecifier); }   // "export { x };" names no module (review fix)
     else if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference)) lit(n.moduleReference.expression);
     else if (ts.isCallExpression(n) && (n.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(n.expression) && n.expression.text === "require"))) lit(n.arguments[0]);
     else if (ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument)) lit(n.argument.literal);
@@ -87,24 +88,32 @@ test("the 36 places (35 files) Projected and the dashboard must never reach impo
   assert.equal(entries.length, 36, "q7_surfaces.txt has 36 entries");
   assert.equal(files.length, 35, "of 35 different files");
   let followed = 0;
+  // every intercepting-route folder under app/ ((.)x, (..)x, (..)(..)x, (...)x)
   const intercepting = (function find(d: string): string[] {
-    return readdirSync(d).flatMap((w) => { const f = join(d, w); if (!statSync(f).isDirectory()) return []; return /^\(\.{1,3}\)/.test(w) || /^\(\.\.\)\(\.\.\)/.test(w) ? walk(f) : find(f); });
+    return readdirSync(d).flatMap((w) => { const f = join(d, w); if (!statSync(f).isDirectory()) return []; return /^\(\.{1,3}\)/.test(w) ? [f] : find(f); });
   })(join(WEB, "app"));
+  // what Next renders around a folder without an import: the special files and @slot folders of it and every folder above
+  function around(dir: string): Set<string> {
+    const out = new Set<string>();
+    for (let d = dir; d.startsWith(join(WEB, "app")); d = dirname(d)) {
+      for (const w of readdirSync(d)) {
+        const full = join(d, w);
+        if (SPECIAL.test(w)) for (const x of reach(full)) out.add(x);
+        if (w.startsWith("@") && statSync(full).isDirectory()) for (const g of walk(full)) for (const x of reach(g)) out.add(x);
+      }
+    }
+    return out;
+  }
   for (const rel of files) {
     const f = join(ROOT, rel);
     assert.ok(existsSync(f), `${rel} exists`);
     const all = reach(f);
     // Next.js wraps a page in every layout/template above it without an import: scan those too (review fix)
     // and renders parallel-route slots (@name folders) beside it: every file in those is scanned as well
-    if (rel.startsWith("web/app/")) for (let d = dirname(f); d.startsWith(join(WEB, "app")); d = dirname(d)) {
-      for (const w of readdirSync(d)) {
-        const full = join(d, w);
-        if (SPECIAL.test(w)) for (const x of reach(full)) all.add(x);
-        if (w.startsWith("@") && statSync(full).isDirectory()) for (const g of walk(full)) for (const x of reach(g)) all.add(x);
-      }
-    }
+    if (rel.startsWith("web/app/")) for (const x of around(dirname(f))) all.add(x);
     // intercepting routes ((.)x, (..)x, (...)x, anywhere under app/) can show in place of a surface's page: scan them all
-    if (rel.startsWith("web/app/")) for (const g of intercepting) for (const x of reach(g)) all.add(x);
+    // (with whatever wraps them: the special files and slots on their own path, review fix)
+    if (rel.startsWith("web/app/")) for (const dir of intercepting) { for (const g of walk(dir)) for (const x of reach(g)) all.add(x); for (const x of around(dirname(dir))) all.add(x); }
     // and the files that run on every request, beside app/
     if (rel.startsWith("web/app/")) for (const w of readdirSync(WEB)) if (/^(proxy|middleware|instrumentation(-client)?)\.[mc]?[jt]sx?$/.test(w)) for (const x of reach(join(WEB, w))) all.add(x);
     followed += all.size;
@@ -127,6 +136,8 @@ test("the import scanner sees the forms a regex misses", () => {
   assert.ok(NAMES.test(`const x = "@/lib/dash_now";`) && !NAMES.test(`import { dashes } from "./stats";`));
   // a path the parser can't read is recorded, so the main test fails on it
   const before = dynamic.length;
+  assert.deepEqual(specifiers("const zz = 1;\nexport { zz };\nexport {};\nexport * from \"./y\";"), ["./y"]);   // local export lists name no module
+  assert.equal(dynamic.length, before);
   specifiers("export const load = (key: string) => import(`./sections/${key}.tsx`);\nconst ctx = require.context(\"../lib\", true, /x/);", "d.ts");
   assert.equal(dynamic.length, before + 2);
   dynamic.splice(before);
@@ -140,7 +151,8 @@ test("the dashboard modules exist and are what the check looks for (so the check
   // a file whose text names a dashboard module without a followable import lands in `named` (so that guard can fail)
   const tmp = join(tmpdir(), `dash_probe_${process.pid}_${Date.now()}.ts`);   // outside the repo (review fix)
   writeFileSync(tmp, `const m = "@/lib/dash_now.ts";\nexport const load = () => import(m);\n`);
-  try { const before = named.length; reach(tmp); assert.equal(named.length, before + 1); assert.equal(named.pop(), tmp); } finally { rmSync(tmp); }
+  const dynBefore = dynamic.length;
+  try { const before = named.length; reach(tmp); assert.equal(named.length, before + 1); assert.equal(named.pop(), tmp); } finally { rmSync(tmp); dynamic.splice(dynBefore); }
   assert.ok(DASH.test("@/lib/Dash_Now.ts") && NAMES.test(`import "@/lib/Dash_Fetch"`));
   for (const w of ["loading.tsx", "not-found.tsx", "global-not-found.tsx", "error.tsx", "global-error.tsx", "opengraph-image.tsx", "opengraph-image1.tsx", "icon2.tsx", "apple-icon.tsx", "twitter-image3.ts", "default.tsx", "layout.js", "template.jsx"]) assert.ok(SPECIAL.test(w), w);
   assert.ok(!SPECIAL.test("page.tsx") && !SPECIAL.test("panels.tsx") && !SPECIAL.test("opengraph-image12.tsx"));
