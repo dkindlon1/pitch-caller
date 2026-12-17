@@ -1,0 +1,100 @@
+(resetting the local database: migrations applied fresh)
+Resetting local database...
+Recreating database...
+Initialising schema...
+Seeding globals from roles.sql...
+Applying migration 20261103000000_pitch_caller.sql...
+Applying migration 20261105180000_waitlist.sql...
+Applying migration 20261106000000_pitchiq_teams.sql...
+Applying migration 20261107000000_portal.sql...
+Applying migration 20261108000000_billing.sql...
+Applying migration 20261109000000_players_admin.sql...
+Applying migration 20261110000000_uploads.sql...
+Applying migration 20261111000000_lapse.sql...
+Applying migration 20261112000000_terms.sql...
+Applying migration 20261112120000_v08_inputs.sql...
+Applying migration 20261112120100_v09_intent.sql...
+Applying migration 20261113000000_retention.sql...
+Applying migration 20261114000000_game_plans.sql...
+Applying migration 20261115000000_v11_kinds.sql...
+Applying migration 20261118000000_build1_logging.sql...
+Applying migration 20261118010000_reports.sql...
+Applying migration 20261118020000_report_backfill.sql...
+Applying migration 20261119000000_opponent_db.sql...
+Applying migration 20261119003000_owner_opponents.sql...
+Applying migration 20261119010000_outcome_tracking.sql...
+Applying migration 20261119020000_watch_security.sql...
+Applying migration 20261211000000_v14_app.sql...
+Applying migration 20261212000000_v14_strike_confirm.sql...
+no files matched pattern: supabase/seed.sql
+Restarting containers...
+Finished supabase db reset on branch feat/analytics-a0.
+A new version of Supabase CLI is available: v3.7.0 (currently installed v2.122.1)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+(node:31052) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+1. A high school team on the iPad
+  ok   signed in on a high school team: the V1.4 app is on
+  ok   before the grades are confirmed the game can't start: grades, grades
+  ok   the coach confirms each strike grade on the Roster screen: nothing blocks the game
+  ok   prep for offline: ok Synced with the team | ok The app opens with no signal | NO The iPad may clear this app's data when space runs low: add it to the home screen | NO No pitch-count rule (Setup, Pitch counts) | ok 2 pitchers on today's staff | NO No opponent picked: every hitter starts as average | ok Level, home or away, and every strike grade on today's staff are set | ok Pitch history for the V1.4 calls: 2 pitchers, 0 hitters
+  ok   on the server, all 6 pitches are confirmed: the coach's confirmations stand (HP2) (6/6)
+2. Game 1, dated yesterday: seven innings
+  ok   the first pitch: Fastball shaken off, Curveball thrown
+3. No signal from the 3rd inning: the page reloads from the service worker mid-game
+  ok   with no signal the app reloads and the game is still there
+  ok   undo takes the ball back: pitch 32 again, 0-1, the same call (Changeup)
+  ok   undo of a shake-off takes it back (shaken this at-bat: 0, 1, then 0) and brings back the call he shook (Fastball middle -> Fastball middle)
+  ok   Luis Vega comes in with one out in the 5th
+  ok   seven innings, 67 pitches; the iPad has 67
+  ok   End game: the game is saved and a new one is up
+  ok   Sync now with no signal says so on the screen
+4. Game 2 starts with no signal; the signal comes back mid-game; Sync now
+  ok   with a game under way the app doesn't sync by itself when the signal comes back: game 1 isn't on the server yet (0)
+  ok   Sync now with the signal back: no error
+  ok   all 67 pitches are on the server (67)
+  ok   the undone pitch is there, marked deleted (no report counts it)
+  ok   every pitch says where its call came from, with engine 1.4.0 and the bundle's hash
+  ok   engine calls carry their seed; the coach's own pitches none
+  ok   the coach's three pitches as entered: Changeup strike/down_away, Curveball strike/null, Changeup strike/down_away
+  ok   each of his own pitches logs exactly the engine's mix from the call he set aside, one entry per pitch and spot (true, true, true)
+  ok   every logged pitch has the count and outs before it, as counted here (67/67)
+  ok   the coach's spot (up and in) went with the engine's pitch (the 2nd: manual strike/down_away, manual strike/null, engine strike/null, engine strike/up_in, engine chase_down/chase_down, engine chase_down/chase_down, engine strike/null, manual strike/down_away)
+  ok   the shake-offs are on the pitches thrown after them (1: Fastball; 6: Slider+Changeup); the undone one isn't
+  ok   with the curveball off today, none of the 4th's 10 engine calls is a curveball
+  ok   pitch around: the call knew it for all five pitches of the walk (Curveball chase_away chase_away, Changeup chase_down chase_down, Curveball chase_down chase_down, Changeup chase_up chase_up, Curveball chase_down chase_down)
+  ok   and most of them are aimed off the plate
+  ok   innings 1 to 7, Cole Ramsey to one out in the 5th, Luis Vega from there
+  ok   the server's V1.4 columns (source, seed, bundle) match each pitch
+  ok   each engine pitch logs its mix in the reports' spot words: one entry per pitch and spot, highest share first, adding up to 1
+  ok   each pitch keeps the V1.3 fields the reports read (spot code, result, count)
+5. Game 2, today: two innings for Cole Ramsey
+  ok   End game with a signal: game 2's pitches go up by themselves, no tap (19)
+  ok   game 2's 19 pitches are on the server (19)
+6. The portal, as the coach
+  ok   game 1's summary lists both pitchers
+  ok   game 1, Cole Ramsey's report: the line matches the field: pitches 43, strikes 34, k 5, bb 1, h 2, ip 4.1
+  ok   game 1, Cole Ramsey: the coach's calls and shake-offs table has exactly his 3 own pitch(es) and 1 shake-off(s)
+  ok   and for his own pitches, what the engine had, highest share first: Curveball middle 57% · Fastball middle 43% | Curveball middle 60% · Fastball middle 40% | Curveball middle 53% · Fastball middle 47%
+  ok   and each shake-off row names the pitches he shook: Fastball middle
+  ok   game 1, Luis Vega's report: the line matches the field: pitches 24, strikes 16, k 2, bb 1, h 1, ip 2.2
+  ok   game 1, Luis Vega: the coach's calls and shake-offs table has exactly his 0 own pitch(es) and 1 shake-off(s)
+  ok   and for his own pitches, what the engine had, highest share first: (none)
+  ok   and each shake-off row names the pitches he shook: Slider chase, Changeup chase
+  ok   game 1, Cole Ramsey: outcome tracking (no earlier outing) matches the shared code on the raw events: 3 finding(s), 13 situations checked, 0 drift note(s)
+  ok   game 1, Luis Vega: outcome tracking (no earlier outing) matches the shared code on the raw events: 0 finding(s), 4 situations checked, 0 drift note(s)
+  ok   game 1 is the day before game 2 (2026-12-16, 2026-12-17)
+  ok   game 2, Cole Ramsey's report: the line matches the field: pitches 19, strikes 15, k 2, bb 0, h 1, ip 2.0
+  ok   game 2's outcome tracking compares with game 1 and matches the shared code on the raw events: 1 finding(s), 4 situations checked
+  ok   the page says the same number of situations checked (4)
+  ok   the drift notes match too (0)
+  ok   his recap lists both outings with the right pitches (and game 1's strikeouts) (43, 19)
+  ok   the recap's outcome findings match the shared code on the season's raw events (0 shown)
+  ok   and the recap says 20 situations checked, as the shared code does
+  ok   no page errors
+  ok   no server errors
+
+(game 1: gam_mxrnzne30z0k0n2v2m0c1w710w1n, game 2: gam_mxro0vm6256q271u1i2s473n4l58, team 1cabe07b-5e22-4d1b-8db0-7e213a18f18c)
+
+all 54 V1.4 game checks passed
+EXIT 0

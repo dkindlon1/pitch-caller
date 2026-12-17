@@ -1,0 +1,27 @@
+fastballs with a speed: 3,140,537
+swings at fastballs with a norm (10+ readings that season): 1,291,257; pitcher-seasons: 59,020
+  fit (2022, 2023, 2024): swings 832,305, pitcher-seasons 36,815
+  held out (2025, 2026): swings 458,952, pitcher-seasons 22,205
+
+Whiffs per swing on fastballs, by speed vs his norm (bin edges in mph):
+bin            fit 2022-24        n  held 2025-26        n  model on held
+3+ below             19.9%   48,290         20.9%   27,226          18.7%
+1-3 below            20.1%  165,992         21.0%   92,362          20.7%
+within 1             22.2%  374,395         22.9%  204,511          22.3%
+1-3 above            24.5%  202,741         25.1%  111,319          24.0%
+3+ above             26.0%   40,887         26.8%   23,534          26.1%
+
+Within-pitcher slope (log-odds per mph, two-strike swings controlled): fit 0.0475, held out 0.0432
+  fit: 0.0475, 80% range 0.0454 to 0.0494, 95% range 0.0442 to 0.0505 (400 resamples by pitcher-season)
+  held out: 0.0432, 80% range 0.0406 to 0.0459, 95% range 0.0395 to 0.0471 (400 resamples by pitcher-season)
+  held-out log-likelihood gain from the speed term (fit-season coefficients): 287.4 over 458,952 swings
+  +2 mph over his norm (fit slope, held-out swings): 22.3% -> 24.0% whiffs per swing (+1.7 points; 80% range +1.6 to +1.8)
+
+Between pitchers (season norm, not day-to-day): whiffs per swing by the pitcher-season mean fastball speed
+  norm 0-70 mph fit: 17.0% of 43,642 swings;  norm 0-70 mph held: 16.5% of 17,301 swings;
+  norm 70-74 mph fit: 18.6% of 111,485 swings;  norm 70-74 mph held: 18.6% of 51,466 swings;
+  norm 74-78 mph fit: 20.5% of 210,298 swings;  norm 74-78 mph held: 20.7% of 109,171 swings;
+  norm 78-82 mph fit: 22.8% of 241,283 swings;  norm 78-82 mph held: 23.1% of 136,926 swings;
+  norm 82-86 mph fit: 25.7% of 161,285 swings;  norm 82-86 mph held: 26.2% of 98,439 swings;
+  norm 86-120 mph fit: 28.8% of 64,312 swings;  norm 86-120 mph held: 30.3% of 45,649 swings;
+  between-pitcher slope (log-odds per mph of season norm): fit 0.0349, held out 0.0390

@@ -170,15 +170,19 @@ function chanceTable(B, model, opt) {
   return { tab, prevKeys, useSetups };
 }
 
-function callP(B, model, T, cnt, i, prev) {
+// The setup and profile terms depend only on the arsenal's kinds and shapes, the side, the count and the previous call,
+// never on grades or history, so they are cached on model.termCache (shared by clones of one pitcher-side).
+function callP(B, model, T, cnt, i, prev, key) {
   const c = model.calls[i];
   const P = T.tab[cnt].base[i];
-  if (!T.useSetups) {
-    // profile terms still apply (they need no previous pitch)
-    const tm = terms(B, c.pitch, c.intent, { cnt, side: model.side, prev: null, prev2: null });
-    return tm.ids.length ? rescale(P.map((p, o) => p * tm.ratio[o])) : P;
+  const tc = model.termCache || (model.termCache = new Map());
+  const k = (T.useSetups ? 'S' : 'N') + cnt + '#' + i + '#' + key;
+  let tm = tc.get(k);
+  if (!tm) {
+    tm = T.useSetups ? terms(B, c.pitch, c.intent, { cnt, side: model.side, prev, prev2: null, replay_ok: true })
+      : terms(B, c.pitch, c.intent, { cnt, side: model.side, prev: null, prev2: null });   // profile terms need no previous pitch
+    tc.set(k, tm);
   }
-  const tm = terms(B, c.pitch, c.intent, { cnt, side: model.side, prev, prev2: null, replay_ok: true });
   return tm.ids.length ? rescale(P.map((p, o) => p * tm.ratio[o])) : P;
 }
 
@@ -189,7 +193,7 @@ function chainPA(B, model, opt) {
   const getP = (cnt, i, prevObj, key) => {
     const k = cnt + '#' + i + '#' + key;
     let v = cache.get(k);
-    if (!v) { v = callP(B, model, T, cnt, i, prevObj); cache.set(k, v); }
+    if (!v) { v = callP(B, model, T, cnt, i, prevObj, key); cache.set(k, v); }
     return v;
   };
   // state: cnt -> Map(prevKey -> {w, prev})
