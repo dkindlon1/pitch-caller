@@ -1,0 +1,102 @@
+/*
+ * A2d: the History screens, driven like a person would, on the local TEST DATA seed (web/tests/dash_seed.js) against
+ * the production build served by web/tests/start_local.sh. Read only (no marks are made here).
+ *   node web/tests/dash_a2_interact.js --url http://localhost:3120
+ * Checks: the arsenal cards are links of 44 px or more with an arrow; Enter on a card opens the sheet with focus inside
+ * it; Tab stays inside; Escape closes it and focus goes back to the card; the sheet filters nothing (the dashboard's
+ * numbers are the same with it open); on a phone the sheet fills the screen and Close is 44 px; the empty state shows
+ * its counts.
+ */
+const { chromium, webkit, devices } = require("playwright");
+const fs = require("fs"), path = require("path");
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1]; };
+const URL_ = arg("--url", "http://localhost:3120");
+if (!/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(URL_)) { console.error("local servers only"); process.exit(2); }
+const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "screens/dash_seed.json"), "utf8"));
+const T = seed.team, H = seed.history, dash = (pid, q = "") => `/app/t/${T}/roster/${pid}/dashboard${q}`;
+let pass = 0, fail = 0;
+const check = (ok, what) => { if (ok) { pass++; console.log(`  ok   ${what}`); } else { fail++; console.log(`  FAIL ${what}`); } };
+const signIn = async (page) => {
+  await page.goto(URL_ + "/login");
+  await page.getByLabel("Email").first().fill("coach@test.local"); await page.getByLabel("Password").first().fill(seed.pass);
+  await page.getByRole("button", { name: "Sign in" }).click(); await page.waitForURL(/\/app/, { timeout: 30000 });
+};
+const numbers = (page) => page.locator(".pd-grid .big, .pd-grid .mid, .pd-grid .cv").allInnerTexts();
+
+(async () => {
+  console.log("1. Laptop, keyboard (chromium)");
+  let b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" }), page = await ctx.newPage();
+  await signIn(page);
+  await page.goto(URL_ + dash(H.planted), { waitUntil: "networkidle" });
+  const cards = page.locator(".cards .card-link");
+  check(await cards.count() === 3, `3 arsenal cards are links (${await cards.count()})`);
+  const sizes = await cards.evaluateAll((xs) => xs.map((x) => { const r = x.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!x.querySelector(".card-arrow")]; }));
+  check(sizes.every(([w, h, a]) => w >= 44 && h >= 44 && a), `each card is 44 px or more with an arrow (${JSON.stringify(sizes)})`);
+  const before = await numbers(page);
+  const sl = page.locator(`#card-${H.plantedPitch}`);
+  await sl.focus();
+  const ring = await sl.evaluate((x) => getComputedStyle(x).outlineStyle + " " + getComputedStyle(x).outlineWidth);
+  check(/solid 2px/.test(ring), `the focused card shows a focus ring (${ring})`);
+  await page.keyboard.press("Enter");
+  await page.locator(".pv-sheet").waitFor();
+  await page.waitForFunction(() => document.querySelector(".pv-sheet")?.contains(document.activeElement));
+  check(await page.evaluate(() => document.activeElement?.id) === "pv-title", "focus moves to the sheet's title");
+  check(new URL(page.url()).searchParams.get("pitch") === H.plantedPitch, "the URL carries the open pitch (Back closes it)");
+  check(JSON.stringify(await numbers(page)) === JSON.stringify(before), `the dashboard behind is unchanged (${before.length} numbers)`);
+  let inside = true;
+  for (let i = 0; i < 40; i++) { await page.keyboard.press("Tab"); inside = inside && await page.evaluate(() => !!document.querySelector(".pv-sheet")?.contains(document.activeElement)); }
+  check(inside, "40 presses of Tab stay inside the sheet");
+  await page.keyboard.press("Shift+Tab");
+  check(await page.evaluate(() => !!document.querySelector(".pv-sheet")?.contains(document.activeElement)), "Shift+Tab stays inside too");
+  check(await page.locator(".pd-main[inert]").count() === 1, "the dashboard behind is inert while the sheet is open");
+  await page.keyboard.press("Escape");
+  await page.locator(".pv-sheet").waitFor({ state: "detached" });
+  await page.waitForFunction((id) => document.activeElement?.id === id, `card-${H.plantedPitch}`, { timeout: 10000 }).catch(() => {});
+  check(await page.evaluate(() => document.activeElement?.id) === `card-${H.plantedPitch}`, "Escape closes it and focus goes back to the Slider card");
+  check(!new URL(page.url()).searchParams.has("pitch"), "the URL no longer carries the pitch");
+  check(await page.locator(".pd-main[inert]").count() === 0, "the dashboard is usable again");
+  // the window and source stay as they were
+  await page.goto(URL_ + dash(H.planted, "?w=last5&src=pitchiq"), { waitUntil: "networkidle" });
+  const href = await page.locator(`#card-${H.plantedPitch}`).getAttribute("href");
+  check(/w=last5/.test(href) && /src=pitchiq/.test(href) && /pitch=/.test(href), `a card keeps the window and source (${href.replace(T, "<team>")})`);
+  await page.goto(URL_ + dash(H.planted, `?w=last5&src=pitchiq&pitch=${H.plantedPitch}`), { waitUntil: "networkidle" });
+  const close = await page.locator(".pv-close").getAttribute("href");
+  check(/w=last5/.test(close) && /src=pitchiq/.test(close) && !/pitch=/.test(close), "Close keeps the window and source");
+  // a sheet with a version: labels never say "clear"; ranges and counts shown
+  await page.goto(URL_ + dash(H.manual, `?pitch=${H.manualPitch}`), { waitUntil: "networkidle" });
+  const txt = await page.locator(".pv-sheet").innerText();
+  check(!/\bclear\b/i.test(txt), "no 'clear' anywhere in the sheet");
+  check(/Early sign · ranges (overlap|don’t overlap)|Not enough yet|Not comparable/.test(txt), "results carry an evidence label");
+  check(/\d+ swings/.test(txt) && /\d+ pitches/.test(txt) && /\d+–\d+/.test(txt), "each rate shows its range and the swings or pitches behind it");
+  await b.close();
+
+  console.log("2. Phone (webkit, iPhone 13)");
+  b = await webkit.launch(); ctx = await b.newContext({ ...devices["iPhone 13"], colorScheme: "dark" }); page = await ctx.newPage();
+  await signIn(page);
+  await page.goto(URL_ + dash(H.planted, `?pitch=${H.plantedPitch}`), { waitUntil: "networkidle" });
+  await page.locator(".pv-sheet").waitFor();
+  const box = await page.locator(".pv-sheet").boundingBox(), vp = page.viewportSize();
+  check(box.x === 0 && Math.round(box.width) === vp.width && Math.round(box.height) >= vp.height - 1, `the sheet fills the screen (${Math.round(box.width)}x${Math.round(box.height)} on ${vp.width}x${vp.height})`);
+  const cb = await page.locator(".pv-close").boundingBox();
+  check(cb.height >= 44 && cb.width >= 44 && cb.y < 80, `Close is at the top and 44 px or more (${Math.round(cb.width)}x${Math.round(cb.height)} at y ${Math.round(cb.y)})`);
+  const small = await page.locator(".pv-sheet :is(a, button, summary)").evaluateAll((xs) => xs.filter((x) => x.getBoundingClientRect().height > 0 && x.getBoundingClientRect().height < 44).map((x) => x.textContent.trim().slice(0, 30)));
+  check(small.length === 0, `every control in the sheet is 44 px tall or more${small.length ? ": " + small.join(", ") : ""}`);
+  const wide = await page.evaluate(() => document.querySelector(".pv-sheet").scrollWidth <= document.querySelector(".pv-sheet").clientWidth + 1);
+  check(wide, "nothing in the sheet scrolls sideways");
+  await page.locator(".pv-close").click();
+  await page.locator(".pv-sheet").waitFor({ state: "detached" });
+  check(true, "Close closes it");
+  await b.close();
+
+  // (no check without script: the dashboard page streams inside a Suspense boundary, so it needs script to show, as in A1)
+  b = await chromium.launch(); ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p2 = await ctx.newPage();
+  await signIn(p2);
+  console.log("3. Empty state");
+  await p2.goto(URL_ + dash(H.none), { waitUntil: "networkidle" });
+  const e = await p2.locator(".pv-card").innerText();
+  check(/0 upload days · 0 marks/.test(e) && /An upload/.test(e) && /A mark/.test(e), "the empty widget shows the counts and what an upload or a mark would add");
+  check(!/If he improved|typical/i.test(await p2.locator(".pd").innerText()), "no 'If he improved' card and no typical-shape bands");
+  await b.close();
+  console.log(`${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

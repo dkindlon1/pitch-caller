@@ -4,7 +4,10 @@ import "./dash.css";
 import { getServerSupabase } from "@/lib/supabase/server";
 import type { SB } from "@/lib/report_fetch";
 import { LEVEL_AVG } from "@/lib/report_data";
-import { dashRows, movementDots, type DashPitch } from "@/lib/dash_fetch";
+import { dashRows, movementDots, historyUploads, versionMarks, type DashPitch } from "@/lib/dash_fetch";
+import { history } from "@/lib/dash_history";
+import { Versions, PitchSheet, type Ctx } from "./history_view";
+import { ReturnFocus } from "./Sheet";
 import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
 import type { Rate } from "@/lib/stats";
 import type { UploadAccess } from "../_uploads/access";
@@ -30,7 +33,8 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const src = SRC.find((s) => s === sp.src) || "all";
   const sb = (await getServerSupabase()) as unknown as SB;   // the signed-in person's own session, never the server key
   const pitches = (a.pitcher.pitches || []) as unknown as DashPitch[];
-  const [d, dots] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid)]);
+  const [d, dots, ups, mk] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
+    historyUploads(sb, t, pid), versionMarks(sb, t, pid)]);
   const win: Window = { kind: w, seasonStart: d.seasonStart };
   const rows = pickSource(d.piq, d.tm, src);
   const N = now(rows, win);
@@ -51,9 +55,20 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const outs = { piq: new Set(shown.filter((r) => r.source === "pitchiq").map((r) => r.game)).size, tm: new Set(shown.filter((r) => r.source === "trackman").map((r) => r.game)).size };
   const counts = { all: pickSource(d.piq, d.tm, "all").length, pitchiq: d.piq.length, trackman: d.tm.length };
   const grade = (name: string) => (a.pitcher.pitches || []).find((p) => p.name === name)?.grade;
+  // History (A2): versions and shape over time, from every game row (any window, any source: a version is its own span)
+  const H = history(pitches.filter((p) => p.id && p.name).map((p) => ({ id: String(p.id), name: String(p.name), kind: String(p.kind || "FB"), type: (p as { type?: string | null }).type ?? null })), ups, mk.marks, pickSource(d.piq, d.tm, "all"));
+  const one = (k: string) => { const v = sp[k]; return typeof v === "string" ? v : undefined; };
+  const keep = () => { const q = new URLSearchParams(); if (w !== "season") q.set("w", w); if (src !== "all") q.set("src", src); return q; };
+  const closeQ = keep().toString();
+  const ctx: Ctx = { base: a.base, team: t, pitcher: pid, edit: a.edit, ready: mk.ready, w, src,
+    hrefPitch: (id) => { const q = keep(); q.set("pitch", id); return `${a.base}/dashboard?${q.toString()}`; }, closeHref: `${a.base}/dashboard${closeQ ? "?" + closeQ : ""}` };
+  const sheet = H.pitches.find((p) => p.id === one("pitch")) || null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.team.timezone || "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const idOf = (name: string) => pitches.find((p) => p.name === name)?.id || undefined;
 
   return (
     <div className="pd">
+      <div className="pd-main">
       <div className="pd-bar glass">
         <nav className="sub-tabs" aria-label="Window">{WIN.map((x) => <Link key={x.k} href={href("w", x.k)} aria-current={w === x.k ? "page" : undefined}>{x.label}</Link>)}</nav>
         <nav className="sub-tabs small" aria-label="Source">
@@ -74,10 +89,13 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
           <Pressure N={N} />
           <PutAway N={N} />
         </div>
-        <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} />
+        <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} open={(name) => { const id = idOf(name); return id ? ctx.hrefPitch(id) : null; }} idOf={idOf} />
         <Counts N={N} />
+        <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
+      </div>
+      {sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today} /> : <ReturnFocus />}
     </div>
   );
 }
@@ -270,7 +288,7 @@ function mapWords(mw: MoveWindow, w: Window["kind"]) {
   const which = w === "outing" ? "his latest upload day" : w === "last5" ? (mw.days.length === 1 ? "his only upload day" : `his latest ${plural(mw.days.length, "upload day")}`) : mw.days.length === mw.allDays ? `all ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
   return `Break in inches: ${which}, ${span} (${kinds}), ${plural(n, "pitch", "pitches")}. Uploads only; the source buttons change the cards, not the map.`;
 }
-function Arsenal({ mw, w, cards, grade }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown }) {
+function Arsenal({ mw, w, cards, grade, open, idOf }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown; open: (name: string) => string | null; idOf: (name: string) => string | undefined }) {
   const dots = mw.dots;
   const M = 25, geo = (S: number) => { const H = 300; return { H, cx: S / 2, cy: H / 2, kx: (S / 2 - 30) / M, ky: (H / 2 - 22) / M }; };
   const order = cards.map((c) => c.pitch);
@@ -299,9 +317,8 @@ function Arsenal({ mw, w, cards, grade }: { mw: MoveWindow; w: Window["kind"]; c
       {cards.length ? (
         <ul className="cards" aria-label="By pitch">
           {cards.map((c) => {
-            const g = grade(c.pitch), few = c.n < 10;
-            return (
-              <li key={c.key} className={few ? "few-card" : undefined} style={{ ["--c" as string]: kindVar(c.kind) }}>
+            const g = grade(c.pitch), few = c.n < 10, href = open(c.pitch);
+            const body = (<>
                 <h3><i className={`chip ${kindCls(c.kind)}`} aria-hidden="true">{c.kind}</i>{c.pitch}</h3>
                 {few ? <p className="sub"><Few n={c.n} /></p> : (<>
                   <p className="sub">{c.usage.pct === null ? "" : `${Math.round(c.usage.pct)}% of pitches`}</p>
@@ -309,11 +326,17 @@ function Arsenal({ mw, w, cards, grade }: { mw: MoveWindow; w: Window["kind"]; c
                   <p className="sub">{c.whiff.pct === null ? <>Whiff: <Few n={c.swings} of="swings" /></> : `Whiff ${Math.round(c.whiff.pct)}% of ${c.swings} swings`}</p>
                 </>)}
                 <p className="sub">{typeof g === "number" ? `Grade ${g}` : "No grade set"}{c.velo ? ` · about ${Math.round(c.velo.avg)} mph (${plural(c.velo.n, "reading")})` : ""}</p>
+            </>);
+            // A2: a card opens the pitch's history sheet (versions, shape over time, before and after)
+            return (
+              <li key={c.key} className={`${few ? "few-card" : ""}${href ? " has-link" : ""}`} style={{ ["--c" as string]: kindVar(c.kind) }}>
+                {href ? <Link href={href} scroll={false} className="card-link" id={`card-${idOf(c.pitch)}`} aria-label={`${c.pitch}: open its history`}>{body}<svg className="card-arrow" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></Link> : body}
               </li>
             );
           })}
         </ul>
       ) : <p className="sub"><Few n={0} /></p>}
+      {cards.length ? <p className="sub">Open a pitch for its versions, its shape over time and before and after.</p> : null}
     </section>
   );
 }

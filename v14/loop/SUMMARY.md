@@ -1476,3 +1476,35 @@ Recorded word for word, as given in the A2 prompt:
 6. A results difference between pitch versions never shows a "clear" label in A2. The shape change is the headline (measured). Results are "early sign" at most. The automatic version check only suggests; the manual mark is the main path.
 
 ## A2: decided by the loop (flagged for Drew)
+Each of these was the loop's choice where the sources were silent. Drew can overturn any of them.
+
+1. **The phone "More" menu.** The bar keeps Home, Dashboard, Stats and Recap. Arsenal, Uploads, What PitchIQ learned and Profile move into More, on phones only (640 px and under). The coach's bar is unchanged.
+2. **Doubleheader order.**
+   - Games on the same date are ordered by when his first pitch in each was logged (the game app's ids carry the time). Where a time is missing, the game plan's start time decides (coach only; the player's read has no plan time). Where both are missing, the order the games were entered decides. The on-screen note says which rule was used.
+   - Game numbers count his games that day, not the team's.
+3. **The arsenal movement map** follows the window over upload days: This outing = his latest upload day, Last 5 = his latest five upload days, Season = this season's upload days. It says so in words above the map.
+4. **The pitch_versions table** (migration 20261217000000, local Docker only): pitch, pitcher, starts-on date, note (up to 200 characters), source (manual or confirmed from a suggestion) and who marked it (coach or the pitcher's own account).
+   - Marking goes through one function, with the same permission as uploads.
+   - A date may be up to one day ahead, for time zones.
+   - Marks leave with the rest of a child's data (the same three triggers as uploads).
+5. **No "dismiss" for a suggestion.** A suggestion keeps showing until someone marks that day. There is no place yet to record "not a change".
+6. **Developing pitches** stay out of the shape and the upload check, and are counted apart. A developing pitch in a TrackMan game file still counts in results, as it does everywhere else on the dashboard.
+7. **Shape numbers have no minimum.** Every upload day's average is shown, with its pitch count. Version results use the dashboard's minimum of 10.
+8. **Ranges are 80% Wilson ranges.**
+9. **Like with like.**
+   - Results are compared per hitter side.
+   - "Not comparable" when the count mix differs by more than 0.25: half the summed difference over six count groups (0-0, three balls, two strikes, ahead, behind, even).
+   - The same check covers whiff % (over swings) and the other rates (over pitches).
+10. **Which hitter side the widget shows first:** the side with more "early sign" labels, then more pitches, then right-handed.
+11. **The automatic check's rule** comes from the A0 report: a jump of 5 in of break, 400 rpm or 3 mph, and 3 times his own day-to-day spread, confirmed by the next upload day.
+   - It was measured on 1,000 simulated pitchers per case, with 6 to 10 upload days each and 3 to 12 pitches of the pitch a day.
+   - The false-alarm rate rises with more upload days.
+12. **"Early sign"** shows whenever both versions have 10. The tag also says whether the ranges overlap. The design's sentence "results get a verdict once the ranges stop overlapping" is left out (ruling 6).
+13. **Versions exist only for pitches in his arsenal.** Uploaded types that match none are listed by name and count. Two arsenal pitches with the same type: uploads go to the first.
+14. **The sheet.**
+    - On a laptop it is a panel on the right; on phones it fills the screen, with Close at the top.
+    - It keeps the window and source.
+    - Removing a mark asks first.
+    - The "Pitch versions" widget is full width under Arsenal and the count grid. On phones it comes last.
+    - Every arsenal pitch can be opened from the widget, even one with no games in the window.
+15. **Test data.** Four simulated History pitchers were added to the local seed (Sim Pitcher 50 to 53). Sim Pitcher 50's seed was picked so that the check suggests the planted change (it does for 21 of 40 seeds).

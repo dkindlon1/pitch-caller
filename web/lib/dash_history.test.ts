@@ -162,10 +162,11 @@ test("empty: no pitches, no uploads, no marks, no games", () => {
   assert.equal(history(PITCHES, [], [mark(1, "p_gone", "2026-03-01")], []).marks, 0);
 });
 test("a mean exactly on a half rounds up, with no float drift (whole-number sums in hundredths)", () => {
-  // hb 9.5 and 9.6 -> 9.55 -> 9.6 (float: (9.5 + 9.6) / 2 = 9.549999... -> 9.5); relS 1.82 and 1.83 -> 1.825 -> 1.83; ivb 0 and -0.1 -> -0.05 -> -0 (half up)
-  const h = history(PITCHES, [up("2026-03-01", "Four-seam", { hb_in: 9.5, rel_side_ft: 1.82, ivb_in: 0 }), up("2026-03-01", "Four-seam", { hb_in: 9.6, rel_side_ft: 1.83, ivb_in: -0.1 })], [], []);
+  // hb -19.8 and -19.1 -> -19.45 exactly -> -19.4 (half up); in floats (-19.8 + -19.1) / 2 = -19.450000000000003, which
+  // the old code showed as -19.5. relS 1.82 and 1.83 -> 1.825 -> 1.83; ivb 0 and -0.1 -> -0.05 -> 0 (half up; not -0)
+  const h = history(PITCHES, [up("2026-03-01", "Four-seam", { hb_in: -19.8, rel_side_ft: 1.82, ivb_in: 0 }), up("2026-03-01", "Four-seam", { hb_in: -19.1, rel_side_ft: 1.83, ivb_in: -0.1 })], [], []);
   const pt0 = h.pitches[0].points[0];
-  assert.deepEqual([pt0.hb!.avg, pt0.relS!.avg, pt0.ivb!.avg + 0], [9.6, 1.83, 0]);
+  assert.deepEqual([pt0.hb!.avg, pt0.relS!.avg, Object.is(pt0.ivb!.avg, -0)], [-19.4, 1.83, false]);
   // a rate on a half: 23 of 80 = 28.75% -> 28.8, as the dashboard's other rates (lib/stats.ts rate) show it
   assert.equal(rateR(23, 80).pct, 28.8);
 });

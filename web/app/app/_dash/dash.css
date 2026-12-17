@@ -132,3 +132,114 @@
 }
 .pq .pd svg text { font-variant-numeric: tabular-nums; }
 .pq .pd .q-def { margin-top: 14px; }
+
+/* ---------------------------------------------------------------- A2: History (the arsenal cards open a pitch's sheet) */
+.pq .pd-grid .w12 { grid-column: 1 / -1; }
+.pq .pd .cards li.has-link { padding: 0; }
+.pq .pd .cards .card-link { position: relative; display: block; min-height: 44px; padding: 12px 34px 12px 14px; border-radius: 13px; color: inherit; text-decoration: none; touch-action: manipulation; }
+.pq .pd .cards li.has-link:hover { border-color: rgb(var(--text-rgb) / 0.32); }
+.pq .pd .cards .card-link:focus-visible { outline: 2px solid var(--weigh-hi); outline-offset: 2px; }
+.pq .pd .cards .card-arrow { position: absolute; top: 12px; right: 10px; color: var(--text-3); transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms; }
+.pq .pd .cards .card-link:is(:hover, :focus-visible) .card-arrow { color: var(--text); transform: translateX(2px); }
+
+/* the "Pitch versions" widget */
+.pq .pd .pv-lead { margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text); max-width: 70ch; }
+.pq .pd .pv-would { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 1.1rem; font-size: 0.875rem; line-height: 1.45; color: var(--text-2); max-width: 75ch; }
+.pq .pd .pv-would strong { color: var(--text); }
+.pq .pd .pv-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.pq .pd .pv-item { height: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+.pq .pd .pv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.pq .pd .pv-head h3, .pq .pv-sheet h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 1rem/1.3 var(--body); color: var(--text); }
+.pq .pv-tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; line-height: 1.4; white-space: nowrap; }
+.pq .pv-tag.on { border: 1px solid var(--weigh-hi); color: var(--weigh-text); }
+.pq .pv-tag.off { border: 1.5px dashed rgb(var(--text-rgb) / 0.4); color: var(--text-2); }
+.pq :is(.pd, .pv-sheet) .pv-shape, .pq .pv-sheet .pv-res-t { width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) th, .pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) td { padding: 6px 8px 6px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) thead th { font-weight: 600; font-size: 0.75rem; color: var(--text-3); }
+.pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) tbody th { font-weight: 500; color: var(--text-2); }
+.pq .pd .pv-res { margin-top: 12px; }
+.pq :is(.pd, .pv-sheet) .pv-ranges { display: block; max-width: 520px; margin-top: 4px; }
+.pq :is(.pd, .pv-sheet) svg .pv-overlap { fill: rgb(var(--weigh-rgb) / 0.12); }
+.pq :is(.pd, .pv-sheet) svg .pv-range { stroke: var(--weigh-hi); stroke-width: 3; stroke-linecap: round; stroke-opacity: 0.75; }
+.pq :is(.pd, .pv-sheet) svg .pv-dot { fill: var(--weigh-hi); stroke: var(--panel); stroke-width: 2; }
+.pq :is(.pd, .pv-sheet) svg .pv-lab { fill: var(--text); font: 500 13px var(--body); }
+.pq .pd .pv-open { margin-top: 16px; }
+.pq .pd .pv-open ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.pq .pd .pv-open a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); text-decoration: none; font-size: 0.875rem; touch-action: manipulation; }
+.pq .pd .pv-open a:hover { border-color: rgb(var(--text-rgb) / 0.32); }
+.pq .pd .pv-open a:focus-visible { outline: 2px solid var(--weigh-hi); outline-offset: 2px; }
+.pq .pd .pv-arrow { color: var(--text-3); }
+.pq :is(.pd, .pv-sheet) .few-line { color: var(--text-3); }
+.pq .pd .pv-foot { margin-top: 14px; }
+.pq :is(.pd, .pv-sheet) .pv-link { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(var(--text-rgb) / 0.4); }
+.pq :is(.pd, .pv-sheet) .pv-link:hover { text-decoration-color: currentColor; }
+
+/* the sheet: a panel at the right; full screen on phones */
+.pq .pv-layer { position: fixed; inset: 0; z-index: 70; }   /* above the dock (40) and the skip link (60) */
+.pq .pv-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); }
+.pq .pv-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: min(680px, 100%); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 24px calc(28px + env(safe-area-inset-bottom)); background: var(--panel); border-left: 1px solid var(--line); color: var(--text); }
+.pq .pv-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -24px; padding: calc(14px + env(safe-area-inset-top)) 24px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.pq .pv-top h2 { margin: 0; font: 600 1.25rem/1.2 var(--head); text-wrap: balance; }
+.pq .pv-top h2:focus { outline: none; }
+.pq .pv-top h2:focus-visible { outline: none; }   /* focused by script on open, so screen readers start at the title; it isn't a control */
+.pq .pv-close { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid rgb(var(--text-rgb) / 0.3); color: var(--text); text-decoration: none; font-weight: 600; touch-action: manipulation; }
+.pq .pv-close:hover { background: rgb(var(--text-rgb) / 0.06); }
+.pq .pv-sheet section { margin-top: 24px; }
+.pq .pv-sheet :is(section, h3, h4) { scroll-margin-top: 84px; }
+.pq .pv-sheet .pv-nw { white-space: nowrap; }
+.pq .pv-sheet h4 { margin: 16px 0 0; font: 600 0.875rem/1.3 var(--body); color: var(--text); }
+.pq .pv-sheet .sub { margin: 6px 0 0; font-size: 0.8125rem; line-height: 1.45; color: var(--text-2); }
+.pq .pv-sheet .lab { margin: 14px 0 0; font: 600 0.75rem/1.3 var(--body); color: var(--text-3); }
+.pq .pv-sheet .pv-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.pq .pv-sheet .pv-msg:empty { display: none; }
+.pq .pv-sheet .pv-msg { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); font-size: 0.875rem; }
+.pq .pv-sheet .pv-vers { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pq .pv-sheet .pv-vers li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); font-size: 0.875rem; }
+.pq .pv-sheet .pv-vers li > :is(a, form) { grid-column: 2; justify-self: start; }
+.pq .pv-sheet .pv-vno { font: 700 0.9375rem var(--head); color: var(--weigh-text); }
+.pq .pv-sheet .pv-vn { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--text-3); }
+.pq .pv-sheet .pv-link.small { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.8125rem; }
+.pq .pv-sheet .pv-confirm p { margin: 6px 0; }
+.pq .pv-sheet .pv-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pq .pv-sheet .pv-confirm p { flex-basis: 100%; }
+.pq .pv-sheet .pv-suggest { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px dashed rgb(var(--text-rgb) / 0.4); font-size: 0.875rem; line-height: 1.45; }
+.pq .pv-sheet .pv-suggest p { margin: 0 0 10px; }
+.pq .pv-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--text); color: var(--bg); font: 600 0.9375rem var(--body); cursor: pointer; touch-action: manipulation; }
+.pq .pv-btn:hover { background: rgb(var(--text-rgb) / 0.85); }
+.pq .pv-btn.danger { background: var(--alert); color: var(--bg); }
+.pq .pv-btn:focus-visible { outline: 2px solid var(--weigh-hi); outline-offset: 2px; }
+.pq .pv-sheet .pv-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.pq .pv-sheet .pv-chart { margin: 0; padding: 10px 12px 6px; border-radius: 12px; background: var(--panel-2); }
+.pq .pv-sheet .pv-chart figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8125rem; color: var(--text-2); }
+.pq .pv-sheet .pv-last { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pq .pv-sheet .pv-chart svg { display: block; margin-top: 4px; }
+.pq .pv-sheet svg .grid { stroke: var(--text); stroke-opacity: 0.1; }
+.pq .pv-sheet svg .axis { stroke: var(--text); stroke-opacity: 0.3; }
+.pq .pv-sheet svg .tick { fill: var(--text-3); font: 500 11px var(--body); font-variant-numeric: tabular-nums; }
+.pq .pv-sheet svg .pv-line { fill: none; stroke: var(--glow-hi); stroke-width: 2.5; stroke-linejoin: round; }
+.pq .pv-sheet svg .pv-pt { fill: var(--glow-hi); stroke: var(--panel-2); stroke-width: 1.5; }
+.pq .pv-sheet svg .pv-cut { stroke: var(--weigh-hi); stroke-width: 1.5; }
+.pq .pv-sheet .pv-days { margin-top: 12px; font-size: 0.8125rem; }
+.pq .pv-sheet .pv-days summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text); }
+.pq .pv-sheet .pv-scroll { overflow-x: auto; }
+.pq .pv-sheet .pv-days table { border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pq .pv-sheet .pv-days :is(th, td) { padding: 5px 12px 5px 0; text-align: right; border-bottom: 1px solid var(--line); }
+.pq .pv-sheet .pv-days :is(thead th, tbody th) { text-align: left; color: var(--text-2); font-weight: 500; }
+.pq .pv-sheet .pv-side { margin-top: 10px; }
+.pq .pv-sheet .pv-rng { color: var(--text-3); font-size: 0.75rem; }
+.pq .pv-sheet .pv-res-t .pv-vn { display: block; }
+.pq .pv-sheet .pv-form { display: grid; gap: 6px; max-width: 420px; margin-top: 10px; }
+.pq .pv-sheet .pv-form label { font-size: 0.8125rem; color: var(--text-2); margin-top: 6px; }
+.pq .pv-sheet .pv-form .pv-opt { color: var(--text-3); }
+.pq .pv-sheet .pv-form .pv-btn { justify-self: start; margin-top: 10px; }
+.pq .pv-sheet .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 699px) {
+  .pq .pd-grid > .pv-card { order: 6; }
+  .pq .pv-sheet { width: 100%; border-left: 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+  .pq .pv-top { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .pq .pv-sheet .pv-charts { grid-template-columns: minmax(0, 1fr); }
+  .pq .pv-sheet .pv-res-t { font-size: 0.75rem; }
+  .pq .pv-sheet .pv-res-t .pv-tag { white-space: normal; margin-top: 4px; border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .pq .pd .cards .card-arrow { transition: none; } }

@@ -30,15 +30,33 @@ const shots = [
   ...(P.planted ? [
     ["a2-laptop-full", chromium, LAPTOP, "coach", coach(P.planted), { full: true }],
     ["a2-ipad-full", webkit, IPAD, "coach", coach(P.planted), { full: true }],
-    ["a2-iphone-full", webkit, IPHONE, "player", me(P.planted), { full: true }],
-    ["a2-laptop-sheet-planted", chromium, LAPTOP, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { full: true, sheet: true }],
-    ["a2-ipad-sheet-planted", webkit, IPAD, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { full: false, sheet: true }],
-    ["a2-iphone-sheet-planted", webkit, IPHONE, "player", me(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { full: true, sheet: true }],
-    ["a2-laptop-sheet-manual", chromium, LAPTOP, "coach", coach(P.manual, `?pitch=${encodeURIComponent(P.manualPitch)}`), { full: true, sheet: true }],
+    ["a2-iphone-full", webkit, IPHONE, "coach", coach(P.planted), { full: true }],
+    ["a2-laptop-sheet-planted", chromium, LAPTOP, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: true }],
+    ["a2-laptop-sheet-planted-after", chromium, LAPTOP, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: "#pv-h-ba" }],
+    ["a2-ipad-sheet-planted", webkit, IPAD, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: true }],
+    ["a2-iphone-sheet-planted", webkit, IPHONE, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: true }],
+    ["a2-iphone-sheet-planted-shape", webkit, IPHONE, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: "#pv-h-shape" }],
+    ["a2-iphone-sheet-planted-after", webkit, IPHONE, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: "#pv-h-ba" }],
+    ["a2-laptop-sheet-manual", chromium, LAPTOP, "coach", coach(P.manual, `?pitch=${encodeURIComponent(P.manualPitch)}`), { sheet: true }],
+    ["a2-laptop-sheet-manual-after", chromium, LAPTOP, "coach", coach(P.manual, `?pitch=${encodeURIComponent(P.manualPitch)}`), { sheet: "#pv-h-ba" }],
     ["a2-laptop-manual", chromium, LAPTOP, "coach", coach(P.manual), { full: true }],
+    ["a2-iphone-manual", webkit, IPHONE, "coach", coach(P.manual), { full: true }],
     ["a2-laptop-single", chromium, LAPTOP, "coach", coach(P.single), { full: true }],
     ["a2-laptop-empty", chromium, LAPTOP, "coach", coach(P.none), { full: true }],
+    ["a2-ipad-empty", webkit, IPAD, "coach", coach(P.none), { full: true }],
     ["a2-iphone-empty", webkit, IPHONE, "coach", coach(P.none), { full: true }],
+    // last: the coach confirms the suggestion through the sheet's button (the real form), the dashboard and the sheet
+    // show the new version, then the mark is removed again through the Remove… confirm step, so the seed is as it was
+    ["a2-laptop-sheet-planted-marked", chromium, LAPTOP, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: true, before: async (p) => {
+      await p.getByRole("button", { name: /Mark a new version from/ }).click(); await p.getByText("Marked. The new version starts that day.").waitFor(); } }],
+    ["a2-laptop-sheet-planted-marked-after", chromium, LAPTOP, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: "#pv-h-ba" }],
+    ["a2-iphone-sheet-planted-marked-after", webkit, IPHONE, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: "#pv-h-ba" }],
+    ["a2-laptop-full-marked", chromium, LAPTOP, "coach", coach(P.planted), { full: true }],
+    ["a2-iphone-full-marked", webkit, IPHONE, "coach", coach(P.planted), { full: true }],
+    ["a2-laptop-sheet-planted-unmark", chromium, LAPTOP, "coach", coach(P.planted, `?pitch=${encodeURIComponent(P.plantedPitch)}`), { sheet: true, before: async (p) => {
+      await p.getByRole("link", { name: "Remove…" }).click(); await p.getByRole("button", { name: "Remove the mark" }).waitFor();
+      await p.screenshot({ path: path.join(OUT, "a2-laptop-sheet-planted-unmark-confirm.png") });
+      await p.getByRole("button", { name: "Remove the mark" }).click(); await p.getByText("Mark removed.").waitFor(); } }],
   ] : []),
 ];
 
@@ -53,6 +71,7 @@ const shots = [
     if (!page.url().includes(route.split("?")[0])) throw new Error(`${file}: landed on ${page.url()}`);
     await page.locator(".pd-grid").waitFor({ timeout: 30000 });
     if (o.sheet) await page.locator(".pv-sheet").waitFor({ timeout: 30000 });
+    if (typeof o.sheet === "string") await page.locator(o.sheet).evaluate((el) => el.scrollIntoView({ block: "start" }));
     if (o.before) await o.before(page);
     await page.screenshot({ path: path.join(OUT, `${file}.png`), fullPage: !!o.full });
     const vp = page.viewportSize();
