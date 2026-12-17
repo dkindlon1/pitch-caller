@@ -108,8 +108,8 @@ function LevelMark({ his, level, max }: { his: number | null; level: number; max
 
 /** Drew's ruling 4: on a doubleheader day "this outing" says which game it is and how the order was decided. */
 function DhNote({ o }: { o: TrendRow }) {
-  const how = o.orderedBy === "logged" ? "in the order their first pitches were logged" : o.orderedBy === "planned" ? "by the game plans’ first-pitch times"
-    : "in the order the games were entered: no start time was logged for them";
+  const how = o.orderedBy === "logged" ? "by when his first pitch in each was logged" : o.orderedBy === "planned" ? "by the game plans’ first-pitch times"
+    : "in the order the games were entered (not every game that day has a logged pitch time or a game plan time)";
   const others = Array.from({ length: o.ofDay }, (_, i) => i + 1).filter((n) => n !== o.gameNo).map((n) => `Game ${n}`).join(" and ");
   return <p className="sub dh-note">He pitched in {o.ofDay} games on {day(o.date)}, numbered {how}. This is Game {o.gameNo}; {others} {o.ofDay > 2 ? "are" : "is"} under Last 5.</p>;
 }
@@ -267,7 +267,7 @@ function mapWords(mw: MoveWindow, w: Window["kind"]) {
   if (!mw.allDays) return "Break shows once a TrackMan or Rapsodo file is uploaded";
   if (!n) return `Break in inches: no upload day in this season yet (${plural(mw.allDays, "upload day")} before it).`;
   const span = mw.days.length === 1 ? day(mw.days[0]) : `${day(mw.days[0])} to ${day(mw.days[mw.days.length - 1])}`;
-  const which = w === "outing" ? "his latest upload day" : w === "last5" ? `his latest ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
+  const which = w === "outing" ? "his latest upload day" : w === "last5" ? `his latest ${plural(mw.days.length, "upload day")}` : mw.days.length === mw.allDays ? `all ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
   return `Break in inches: ${which}, ${span} (${kinds}), ${plural(n, "pitch", "pitches")}. Uploads only; the source buttons change the cards, not the map.`;
 }
 function Arsenal({ mw, w, cards, grade }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown }) {

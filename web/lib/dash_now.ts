@@ -65,7 +65,7 @@ export type DashRow = {
   landed: Cell | null;                                 // landing tap (PitchIQ only)
   zone: boolean | null;                                // in the zone: landing tap or plate location; null = not located
   velo: number | null;
-  start: number | null;                                // when the game's first pitch was logged (ms; PitchIQ only)
+  start: number | null;                                // when his first record in that game was logged (ms; PitchIQ only)
   planned: string | null;                              // the game plan's first-pitch time, "HH:MM" (coach's read only)
 };
 export type Window = { kind: "outing" | "last5" | "season"; seasonStart?: string | null };
@@ -206,7 +206,8 @@ export function pickSource(piq: DashRow[], tm: DashRow[], src: "all" | Src): Das
 
 // ---------------------------------------------------------------- the window
 // Outing order (Drew's ruling 4, Dec 17): by date, then the game's own time, then game number. Two or more games on one
-// date are numbered Game 1, Game 2 in that order. The game's own time is when its first pitch was logged (the same on
+// date are numbered Game 1, Game 2 in that order. The game's own time is when his first pitch in it was logged, by the
+// iPad's clock (the same on
 // the coach's read and the player's: it comes from the pitch ids). If any game that day has no logged time, the game
 // plan's first-pitch time decides, when every game that day has one (the coach's read only); else the game id, and
 // `orderedBy` says so, so the screen can say the order is only the order the games were entered (decided by the loop).

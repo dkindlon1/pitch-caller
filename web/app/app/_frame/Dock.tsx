@@ -15,7 +15,7 @@ export function Dock({ items, home }: { items: Item[]; home: string }) {
   const at = (href: string) => { const h = href.split("?")[0]; return h === home ? path === home : path === h || path.startsWith(h + "/"); };
   const more = items.filter((x) => x.phoneMore);
   const [open, setOpen] = useState(false);
-  const menuId = useId(), btn = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
+  const menuId = useId(), btn = useRef<HTMLButtonElement>(null), menu = useRef<HTMLElement>(null);
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;
@@ -45,11 +45,12 @@ export function Dock({ items, home }: { items: Item[]; home: string }) {
         ) : null}
       </nav>
       {more.length ? (
-        <div ref={menu} id={menuId} className="pq-menu glass dock-more-menu" hidden={!open}>
+        <nav ref={menu} id={menuId} aria-label="More screens" className="pq-menu glass dock-more-menu" hidden={!open}
+          onBlur={(e) => { const t = e.relatedTarget as Node | null; if (t && !menu.current?.contains(t) && !btn.current?.contains(t)) setOpen(false); }}>
           {more.map((x) => x.external
-            ? <a key={x.key} href={x.href}><span className="dm-row"><Icon name={x.icon} />{x.label}</span></a>
+            ? <a key={x.key} href={x.href} onClick={() => setOpen(false)}><span className="dm-row"><Icon name={x.icon} />{x.label}</span></a>
             : <Link key={x.key} href={x.href} aria-current={at(x.href) ? "page" : undefined} onClick={() => setOpen(false)}><span className="dm-row"><Icon name={x.icon} />{x.label}</span></Link>)}
-        </div>
+        </nav>
       ) : null}
     </>
   );
