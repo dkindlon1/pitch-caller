@@ -1,0 +1,9 @@
+A2b: the automatic pitch-version check on simulated upload days
+rule: jump >= {"ivb":5,"hb":5,"spin":400,"velo":3}, >= 3x the spread (floor {"ivb":1.3,"hb":1.3,"spin":73,"velo":0.8}), 2+ earlier days with 5+ of the pitch, confirmed by the next such day
+pitchers per case: 1000; seeds 20261217 .. 20262216 (the same pitchers in every case; only the planted size differs)
+
+planted side break | caught (first usable day at or after it) | 95% range | missed | false alarm (another day) | 95% range
+nothing | - | - | - | 2 of 1000 = 0.2% | 0.1-0.7%
+3 in | 18 of 1000 = 1.8% | 1.1-2.8% | 982 (14 with no usable day after the change) | 6 of 1000 = 0.6% | 0.3-1.3%
+6 in | 355 of 1000 = 35.5% | 32.6-38.5% | 645 (14 with no usable day after the change) | 10 of 1000 = 1.0% | 0.5-1.8%
+9 in | 700 of 1000 = 70.0% | 67.1-72.8% | 300 (14 with no usable day after the change) | 4 of 1000 = 0.4% | 0.2-1.0%
