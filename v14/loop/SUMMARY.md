@@ -1434,3 +1434,17 @@ All in `v14/loop/OPEN_MINORS.md`: job 10e 9 items, job 10d 5, job 10c part 2 6, 
 - (Flagged, for Drew) Found on the way: the portal's learned page reads `p:<pitcher>` while the app saves learned models as `v2:<pitcher>`, so it probably never shows the app's learning (delete list E1).
 - (Flagged) The production database goes through the repo's Promote workflow, as in builds 1-4. It can't apply v09_intent as it was (the file is dated before production's last migration, and the CLI then needs `--include-all`), so a change to .github/workflows/promote.yml adds two inputs, both off by default: include_all, and dry_run_only (lists what would be applied, applies nothing). GitHub refused Claude's push of a workflow file (its access lacks the workflow permission), so the change is scripts/release/promote_include_all_dry_run.patch with the whole new file in scripts/release/promote.yml. Drew pastes the file in GitHub's web editor on main (git on his PC can't push workflow files either), then checks main's whole file against it with diff. Every change to main goes through GitHub's web pages: that edit, the merge as a pull request, a Revert if needed, the tag as a release. The checklist first checks production's migration history (v09_intent may already be there: then two are pending and include_all stays off), runs the workflow once as a dry run (must list exactly those), then for real; only v09_intent rewrites the events table (stored columns), so with no game syncing.
 - (Flagged) The changelog has an "Also in this release" part: production is on 1.4.0, so the never-released V1.3 work (1.5.0 to 1.5.5) ships with 1.6.0. The release checklist has a rollback section; the old 1.4.0 app reading records 1.6.0 wrote is marked not checked.
+
+# Analytics expansion, job A1 (started Dec 17, 2026)
+
+Branch feat/analytics-a1, from feat/analytics-a0 (de1cfeb2). Drew's go, Dec 17.
+
+## Drew's analytics decisions, Dec 17
+
+Recorded word for word, as given in the A1 prompt (the rulings Drew was asked to make on A0's open questions):
+
+1. HS seasons 2024 to 2026 stay closed. They count as seen only for two things the loop read: the ball-in-play hit rate and the velocity-vs-whiff slope. They stay unseen for every other engine check. hs_open.py keeps allowing 2022 to 2023 only.
+2. Projections (A3, not this job) use the second method: apply the engine's one-grade step after its pull toward the pitcher's own record.
+3. Projected shows from 50 pitches (command) and 100 (missing bats), tagged "early" until double that. (A3. Noted here so A1's layout leaves the right empty-state wording.)
+4. A range labeled 80% must actually cover about 80%; widen it or relabel it. (A3.)
+5. A results difference between versions never shows a "clear" label for a small change; the shape change is the headline, results are "early sign". The automatic version check only suggests; the manual mark is the main path. (A2.)
