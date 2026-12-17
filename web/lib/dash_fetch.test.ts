@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import ts from "typescript";
 import { buildRecap } from "./report_data.ts";
 
@@ -16,16 +17,22 @@ function surfaces(): string[] {
   const txt = readFileSync(join(ROOT, "v14/analytics/out/q7_surfaces.txt"), "utf8");
   return txt.split(/\r?\n/).filter((l) => /^(web|supabase|app)\//.test(l)).map((l) => l.split(/\s{2,}/)[0].trim());
 }
+// files Next renders around or instead of a page with no import: layouts, templates, loading/error/not-found states,
+// slot defaults, and the metadata images and icons (review fix: only layout and template were scanned)
+const SPECIAL = /^(layout|template|loading|error|global-error|not-found|forbidden|unauthorized|default|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots|manifest)\.[mc]?[jt]sx?$/;
 function walk(d: string): string[] {
   return readdirSync(d).flatMap((w) => { const f = join(d, w); return statSync(f).isDirectory() ? walk(f) : /\.[mc]?[jt]sx?$/.test(w) ? [f] : []; });
 }
-function resolveImport(from: string, spec: string): string | null {
+// every file the specifier could mean (review fix: a bundler may pick x.tsx where the test picked x.ts, so follow all)
+function resolveAll(from: string, spec: string): string[] | null {
   const base = spec.startsWith("@/") ? join(WEB, spec.slice(2)) : spec.startsWith(".") ? resolve(dirname(from), spec) : null;
   if (!base) return null;   // a package
-  const noJs = base.replace(/\.(m?js)$/, "");   // "./x.js" written for "./x.ts"
-  for (const c of [base, base + ".ts", base + ".tsx", base + ".js", base + ".mjs", noJs + ".ts", noJs + ".tsx", join(base, "index.ts"), join(base, "index.tsx")]) if (existsSync(c) && statSync(c).isFile()) return c;
-  return null;
+  const noJs = base.replace(/\.([mc]?jsx?)$/, "");   // "./x.js" written for "./x.ts"
+  const exts = [".tsx", ".ts", ".jsx", ".js", ".mjs", ".cjs", ".mts", ".cts"];
+  const cands = [base, ...exts.map((e) => base + e), ...exts.map((e) => noJs + e), ...exts.map((e) => join(base, "index" + e))];
+  return [...new Set(cands.filter((c) => existsSync(c) && statSync(c).isFile()))];
 }
+function resolveImport(from: string, spec: string): string | null { const r = resolveAll(from, spec); return r && r.length ? r[0] : null; }
 // every module a file names, from TypeScript's full parse (JSX-aware for .tsx/.jsx, so an apostrophe in JSX text or a
 // quote in a regex literal can't hide an import): import / export from / import x = require / import() / require(),
 // with a string or a plain template literal (review fix: preProcessFile's quick scanner missed both of those cases)
@@ -61,8 +68,8 @@ function reach(start: string): Set<string> {
     for (const spec of specifiers(src, f)) {
       // a dashboard module is caught even when it can't be resolved; any other in-repo path must resolve (no silent drop)
       if (DASH.test(spec)) { seen.add(spec); continue; }
-      const r = resolveImport(f, spec);
-      if (r) todo.push(r);
+      const r = resolveAll(f, spec);
+      if (r && r.length) todo.push(...r);
       else if (spec.startsWith(".") || spec.startsWith("@/")) unresolved.push(`${f}: ${spec}`);
     }
   }
@@ -84,10 +91,12 @@ test("the 36 places (35 files) Projected and the dashboard must never reach impo
     if (rel.startsWith("web/app/")) for (let d = dirname(f); d.startsWith(join(WEB, "app")); d = dirname(d)) {
       for (const w of readdirSync(d)) {
         const full = join(d, w);
-        if (/^(layout|template)\.[mc]?[jt]sx?$/.test(w)) for (const x of reach(full)) all.add(x);
+        if (SPECIAL.test(w)) for (const x of reach(full)) all.add(x);
         if (w.startsWith("@") && statSync(full).isDirectory()) for (const g of walk(full)) for (const x of reach(g)) all.add(x);
       }
     }
+    // and the files that run on every request, beside app/
+    if (rel.startsWith("web/app/")) for (const w of readdirSync(WEB)) if (/^(proxy|middleware|instrumentation(-client)?)\.[mc]?[jt]sx?$/.test(w)) for (const x of reach(join(WEB, w))) all.add(x);
     followed += all.size;
     const bad = [...all].filter((x) => DASH.test(x));
     assert.deepEqual(bad, [], `${rel} reaches ${bad.join(", ")}`);
@@ -113,10 +122,12 @@ test("the dashboard modules exist and are what the check looks for (so the check
   for (const spec of ["@/lib/dash_now", "@/lib/dash_fetch.ts", "./dash_now.js", "../_dash/dashboard", "@/app/app/_dash/dashboard.tsx", "./dashboard/page"]) assert.ok(DASH.test(spec), spec);
   for (const spec of ["@/lib/stats", "./report_data.ts", "@/lib/dashes"]) assert.ok(!DASH.test(spec), spec);
   // a file whose text names a dashboard module without a followable import lands in `named` (so that guard can fail)
-  const tmp = join(WEB, "lib", ".dash_probe_tmp.ts");
+  const tmp = join(tmpdir(), `dash_probe_${process.pid}_${Date.now()}.ts`);   // outside the repo (review fix)
   writeFileSync(tmp, `const m = "@/lib/dash_now.ts";\nexport const load = () => import(m);\n`);
-  try { const before = named.length; reach(tmp); assert.equal(named.length, before + 1); assert.ok(named.pop()!.endsWith(".dash_probe_tmp.ts")); } finally { rmSync(tmp); }
+  try { const before = named.length; reach(tmp); assert.equal(named.length, before + 1); assert.equal(named.pop(), tmp); } finally { rmSync(tmp); }
   assert.ok(DASH.test("@/lib/Dash_Now.ts") && NAMES.test(`import "@/lib/Dash_Fetch"`));
+  for (const w of ["loading.tsx", "not-found.tsx", "error.tsx", "global-error.tsx", "opengraph-image.tsx", "default.tsx", "layout.js", "template.jsx"]) assert.ok(SPECIAL.test(w), w);
+  assert.ok(!SPECIAL.test("page.tsx") && !SPECIAL.test("panels.tsx"));
   // a file that does import the dashboard is caught
   assert.ok([...reach(join(WEB, "lib/dash_fetch.ts"))].some((x) => DASH.test(x) && x.endsWith("dash_now.ts")));
 });

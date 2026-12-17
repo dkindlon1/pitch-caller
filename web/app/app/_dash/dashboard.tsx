@@ -145,9 +145,9 @@ function Went({ q }: { q: Now["quality"] }) {
     <div className="went">
       <h3 className="lab">Where his {q.n} pitches went</h3>
       <div className="went-bar" role="img" aria-label={`Of ${q.n} pitches: ${parts.map((p) => `${p.n} ${p.label.toLowerCase()}`).join("; ")}`}>
-        {parts.map((p) => <span key={p.k} className={`p-${p.k}`} style={{ flexGrow: p.n }}>{share(p.n) >= 12 ? <b>{`${p.k === "q" || p.k === "b" ? p.label + " " : ""}${p.n}`}</b> : null}</span>)}
+        {parts.map((p) => <span key={p.k} className={`p-${p.k}`} style={{ flexGrow: p.n }}>{share(p.n) >= 8 + 2.5 * String(p.n).length ? <b>{p.n}</b> : null}</span>)}
       </div>
-      <p className="sub">Quality strike {q.quality}: a strike that wasn&rsquo;t a hit or hard contact · Other strike {q.otherStrikes}: a hit or hard contact · Ball {q.balls}: includes hit batters{q.unknown ? ` · In play, result not logged ${q.unknown}: TrackMan files` : ""}</p>
+      <p className="sub"><i className="swatch p-q" aria-hidden="true" />Quality strike {q.quality}: a strike that wasn&rsquo;t a hit or hard contact · <i className="swatch p-o" aria-hidden="true" />Other strike {q.otherStrikes}: a hit or hard contact · <i className="swatch p-b" aria-hidden="true" />Ball {q.balls}: includes hit batters{q.unknown ? <> · <i className="swatch p-u" aria-hidden="true" />In play, result not logged {q.unknown}: TrackMan files</> : null}</p>
     </div>
   );
 }
@@ -312,7 +312,7 @@ function Counts({ N }: { N: Now }) {
               {[0, 1, 2, 3].map((b) => { const x = cell(`${b}-${s}`); return (
                 <td key={b} className={x.band ? `b-${x.band}${x.count === c.lowest ? " lowest" : ""}` : "few-box"}>
                   <span className="cc">{x.count}</span>
-                  <span className="cv">{x.quality.pct === null ? "–" : `${Math.round(x.quality.pct)}%`}</span>
+                  <span className="cv">{x.quality.pct === null ? <><span aria-hidden="true">–</span><span className="sr">not enough yet,</span></> : `${Math.round(x.quality.pct)}%`}</span>
                   <span className="cn">{x.quality.n}<span className="cu"> {x.quality.n === 1 ? "pitch" : "pitches"}</span></span>
                 </td>); })}
             </tr>

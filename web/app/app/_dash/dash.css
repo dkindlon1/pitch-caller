@@ -38,11 +38,12 @@
 .pq .pd .went-bar { display: flex; gap: 2px; height: 36px; margin-top: 8px; border-radius: 10px; overflow: hidden; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 /* flex-grow on a zero basis: the space after the 2 px gaps is shared exactly by count, so the smallest segment stays */
 .pq .pd .went-bar span { flex-basis: 0; flex-shrink: 1; min-width: 3px; display: flex; align-items: center; padding: 0; overflow: hidden; }
-.pq .pd .went-bar span b { padding: 0 10px; font-weight: 600; white-space: nowrap; }
-.pq .pd .went-bar .p-q { background: var(--glow); color: #fff; }
-.pq .pd .went-bar .p-o { background: rgb(var(--glow-rgb) / 0.38); color: var(--text); }
-.pq .pd .went-bar .p-b { background: rgb(var(--text-rgb) / 0.14); color: var(--text-2); }
-.pq .pd .went-bar .p-u { background: rgb(var(--text-rgb) / 0.06); color: var(--text-2); }
+/* a segment carries only its count, and only when the count fits (8% + 2.5% a digit, sized for a 326 px phone bar); the key below names them */
+.pq .pd .went-bar span b { padding: 0 8px; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pq .pd .went-bar .p-q, .pq .pd .swatch.p-q { background: var(--glow); color: #fff; }
+.pq .pd .went-bar .p-o, .pq .pd .swatch.p-o { background: rgb(var(--glow-rgb) / 0.38); color: var(--text); }
+.pq .pd .went-bar .p-b, .pq .pd .swatch.p-b { background: rgb(var(--text-rgb) / 0.14); color: var(--text-2); }
+.pq .pd .went-bar .p-u, .pq .pd .swatch.p-u { background: rgb(var(--text-rgb) / 0.06); color: var(--text-2); outline: 1px solid rgb(var(--text-rgb) / 0.25); outline-offset: -1px; }
 .pq .pd .trend { margin: 22px 0 0; }
 .pq .pd :is(.trend, .move).narrow { display: none; }
 .pq .pd .trend svg { display: block; margin-top: 6px; }
@@ -90,7 +91,7 @@
 .pq .pd .cgrid thead th { font: 600 0.75rem var(--body); color: var(--text-3); text-align: center; }
 .pq .pd .cgrid tbody th { width: 4.6rem; font: 600 0.75rem var(--body); color: var(--text-3); text-align: left; }
 .pq .pd .cgrid td { padding: 10px 4px; border-radius: 10px; text-align: center; background: rgb(var(--text-rgb) / 0.07); }
-.pq .pd .cgrid td span { display: block; }
+.pq .pd .cgrid td > span { display: block; }
 .pq .pd .cgrid .cc { font-size: 0.75rem; color: var(--text-3); }
 .pq .pd .cgrid .cv { font: 700 1.25rem/1.2 var(--head); font-variant-numeric: tabular-nums; }
 .pq .pd .cgrid .cn { font-size: 0.75rem; color: var(--text-3); white-space: nowrap; }
@@ -112,7 +113,7 @@
   .pq .pd .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
 }
 @media (max-width: 699px) {
-  .pq .pd .cgrid .cu { display: block; }   /* "204" over "pitches": fits a 390 px tile */
+  .pq .pd .cgrid .cu { display: block; }   /* phones: "204" over "pitches" to fit a 390 px tile; wider screens keep one line */
   .pq .pd-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pq .pd-stack { display: contents; }
   .pq .pd-grid > .pd-hero { order: 1; } .pq .pd-grid > .w5 { order: 2; } .pq .pd-stack > :first-child { order: 3; }
