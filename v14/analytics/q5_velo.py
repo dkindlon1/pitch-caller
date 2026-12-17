@@ -86,7 +86,18 @@ for lab, (lo, hi), a, b in zip(LAB, BINS, bin_rates(fit), bin_rates(hold)):
     s = hold & ((R <= hi) if lo == -99 else (R > lo) if hi == 99 else ((R > lo) & (R <= hi)))
     print(f'{lab:<12}{a[0]*100:>13.1f}%{a[1]:>9,}{b[0]*100:>13.1f}%{b[1]:>9,}{pred_hold[s].mean()*100:>14.1f}%')
 
-# within-pitcher slope (log-odds of a whiff per swing, per mph over his norm), two-strike indicator as a control
+# within-pitcher slope (log-odds of a whiff per swing, per mph over his norm), two-strike indicator as a control.
+# Decided by the loop: the slope is fit on swings within 6 mph of his norm (98.9% of them); speeds further off are most
+# likely mislabeled pitches or radar misreads, and the relationship is not a straight line out there (table below).
+TRIM = 6.0
+print('\nSlope sensitivity to how far from his norm a swing may be (log-odds per mph; fit / held out; share of swings kept):')
+for lim in (99, 10, 8, 6, 4):
+    t = np.abs(R) <= lim
+    print(f'  within {lim:>2} mph: fit {logit_fit(X[fit & t], W[fit & t])[1]:.4f}, held out {logit_fit(X[hold & t], W[hold & t])[1]:.4f} ({t.mean()*100:.2f}% of swings)')
+tr = np.abs(R) <= TRIM
+fit = fit & tr; hold = hold & tr
+print(f'\nFrom here on: swings within {TRIM:.0f} mph of his norm only (fit {fit.sum():,}, held out {hold.sum():,}).')
+bF = logit_fit(X[fit], W[fit])   # refit on the kept swings (the bin table above used every swing)
 def slope(sel):
     def f(w):
         return logit_fit(X[sel], W[sel], w[sel])[1]
