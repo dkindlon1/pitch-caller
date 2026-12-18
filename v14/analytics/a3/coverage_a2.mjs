@@ -2,8 +2,8 @@
 // simulated pitchers as PASS_RULES_a3a.md says (written and committed before this ran). TEST DATA only.
 //   node v14/analytics/a3/coverage_a2.mjs [pitchers=600] [seedBase=3170000] [z=default] [out=coverage_a2]
 // Each pitcher: A1's game simulator (v14/analytics/a1/sim_games.js), 2 to 30 outings, one mark in the middle, so two
-// versions; History computed by the module itself. The truth for a pitch and hitter side: the same simulated pitcher's
-// long-run rate (same settings, 1,500 outings, another seed). Runs in parallel (cores minus 2); every pitcher is fixed by
+// versions; History computed by the module itself. The truth for a version, pitch and hitter side: the same simulated
+// pitcher's long-run rate with that version's own outings cycled to 1,500 (another seed). Runs in parallel (cores minus 2); every pitcher is fixed by
 // its own seed, so the output does not depend on how the work is split.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -43,20 +43,30 @@ async function work(ids) {
     };
     const s = one(BASE * 10 + i, outings);
     const h = H.history(s.pitches, [], [{ id: 1, pitch_id: s.pitches[0].id, starts_on: cut, note: null, source: 'manual', marked_as: 'coach' }], s.rows);
-    // the truth: 1,500 outings of the same pitcher, another seed (a mark on day 0 changes nothing: one version)
-    const bigOuts = Array.from({ length: 1500 }, (_, j) => ({ date: dayAfter('2025-01-01', j), batters: 25, loc: 0, contact: outings[0].contact, radar: 0 }));
-    const t = one(BASE * 10 + 5000000 + i, bigOuts);
-    const th = H.history(t.pitches, [], [], t.rows);
+    // the truth for a version: the same pitcher with that version's own outings (their batters and contact-logging
+    // rates) cycled to 1,500 outings, another seed (A3a review 1: logged contact changes quality strike, so the truth
+    // must log contact as those outings did). A pitch with one version uses all his outings.
+    const truthMemo = new Map();
+    const truthFor = (v) => {
+      const key = `${v.from}|${v.to}`;
+      if (truthMemo.has(key)) return truthMemo.get(key);
+      const mine = outings.filter((o) => (v.from === null || o.date >= v.from) && (v.to === null || o.date < v.to));
+      const bigOuts = Array.from({ length: 1500 }, (_, j) => ({ ...mine[j % mine.length], date: dayAfter('2025-01-01', j), loc: 0, radar: 0 }));
+      const t = one(BASE * 10 + 5000000 + i * 3 + truthMemo.size, bigOuts);
+      const th = H.history(t.pitches, [], [], t.rows);
+      truthMemo.set(key, th);
+      return th;
+    };
     for (const [pi, ph] of h.pitches.entries()) {
       // every pitch has its own versions only when marked; the mark is on pitch 0, so other pitches have one version
-      const tp = th.pitches[pi].versions[0].results;
       for (const v of ph.versions) for (const side of ['R', 'L']) for (const m of METRICS) {
+        const tp = truthFor(v).pitches[pi].versions[0].results;
         const got = v.results[side][m];
         if (got.pct === null) continue;
         const tr = tp[side][m], truth = tr.n ? (100 * tr.k) / tr.n : null;
         if (truth === null) continue;
         const [lo, hi] = ZARG === null ? [got.lo, got.hi] : wilson(got.k, got.n);
-        rows.push({ i, pitch: ph.kind, v: v.no, side, m, k: got.k, n: got.n, lo, hi, truth: Math.round(truth * 1000) / 1000, tn: tr.n, cover: lo <= truth && truth <= hi });
+        rows.push({ i, pitch: ph.kind, v: v.no, side, m, k: got.k, n: got.n, lo, hi, truth, tn: tr.n, cover: lo <= truth && truth <= hi });
       }
     }
   }
@@ -78,7 +88,7 @@ if (!isMainThread) {
   const rows = parts.flat().sort((a, b) => a.i - b.i || a.pitch.localeCompare(b.pitch) || a.v - b.v || a.side.localeCompare(b.side) || a.m.localeCompare(b.m));
   fs.writeFileSync(path.join(here, 'out', `${OUT}_rows.jsonl`), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   const lines = [`A3a: real coverage of A2's ranges (labeled 80%, Wilson z = ${ZARG ?? 'module Z80 1.2816'}); ${N} simulated pitchers, seeds ${BASE} + i; ${rows.length} ranges`,
-    `(truth: the same simulated pitcher's long-run rate over 1,500 outings; covers when lo <= truth <= hi)`, ''];
+    `(truth: the same simulated pitcher's long-run rate, that version's own outings cycled to 1,500; covers when lo <= truth <= hi)`, ''];
   lines.push(['metric', ...BINS.map(([a, b]) => (b === Infinity ? `${a}+` : `${a}-${b}`)), 'all'].map((x) => x.padEnd(16)).join(''));
   for (const m of METRICS) {
     const cell = (xs) => (xs.length ? `${((100 * xs.filter((r) => r.cover).length) / xs.length).toFixed(1)}% (${xs.length})` : '-');

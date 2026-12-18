@@ -54,7 +54,7 @@ export async function dismissSuggestion(f: FormData) {
   const a = await uploadAccess(str(f, "team"), str(f, "pitcher"));
   if (!a.edit) back(a.base, f, { error: "not_allowed" });
   const day = str(f, "day");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "2000-01-01") back(a.base, f, { error: "date" });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "2000-01-01" || day > teamToday(a.team.timezone || "America/New_York")) back(a.base, f, { error: "date" });
   const sb = await getServerSupabase();
   const { error } = await sb.rpc("pc_pitch_version_dismiss", { p: a.team.team_id, pitcher: a.pitcher.id, pitch: str(f, "pitch"), day });
   if (error) back(a.base, f, { error: error.code === "23505" ? "dup_day" : why(error.message) });
