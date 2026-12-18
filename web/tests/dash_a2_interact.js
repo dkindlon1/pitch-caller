@@ -149,7 +149,7 @@ const numbers = (page) => page.locator(".pd-grid .big, .pd-grid .mid, .pd-grid .
   await p3.goto(sheetUrl, { waitUntil: "networkidle" });
   const undo = p3.locator(".pv-dismissed").getByRole("button", { name: "Undo" });
   const ub = await undo.boundingBox();
-  check(!!ub && ub.height >= 44, `Undo is 44 px tall (${ub && Math.round(ub.height)})`);
+  check(!!ub && ub.height >= 44 && ub.width >= 44, `Undo is at least 44 by 44 px (${ub && Math.round(ub.width)}x${ub && Math.round(ub.height)})`);
   await undo.click();
   await p3.waitForURL(/ok=undone/, { timeout: 30000 });
   await p3.locator(".pv-sheet").waitFor();
