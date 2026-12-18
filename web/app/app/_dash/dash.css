@@ -282,12 +282,12 @@
 .pq .pd .pj-meta { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.45; color: var(--text-2); }
 .pq .pd .pj-range { margin: 10px 0 0; font: 600 1.0625rem/1.35 var(--head); font-variant-numeric: tabular-nums; }
 .pq .pd .pj-rl { margin-right: 6px; padding: 1px 8px; border-radius: 6px; border: 1.5px dashed rgb(var(--text-rgb) / 0.45); font: 600 0.75rem/1.4 var(--body); color: var(--text-2); vertical-align: 2px; }
-.pq .pd .pj-bar, .pq .pd .pj-scale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 42%); align-items: center; gap: 12px; margin-top: 8px; }
+.pq .pd .pj-bar, .pq .pd .pj-scale { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 12px; margin-top: 8px; }   /* one track width in every row */
 .pq .pd .pj-bl { font-size: 0.8125rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .pq .pd .pj-track { position: relative; height: 12px; border-radius: 6px; background: rgb(var(--text-rgb) / 0.07); }
 .pq .pd .pj-track i { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; border: 1.5px dashed var(--glow-hi); background: rgb(var(--glow-rgb) / 0.22); box-sizing: border-box; min-width: 4px; }
 .pq .pd .pj-track b { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--text); background: var(--panel); }
-.pq .pd .pj-scale { margin-top: 16px; }
+.pq .pd .pj-scale { margin-top: 2px; }
 .pq .pd .pj-ticks { position: relative; height: 16px; border-top: 1px solid rgb(var(--text-rgb) / 0.3); }
 .pq .pd .pj-ticks i { position: absolute; top: 2px; transform: translateX(-50%); font: 500 0.6875rem var(--body); font-style: normal; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .pq .pd .pj-ticks i:first-child { transform: none; } .pq .pd .pj-ticks i:last-child { transform: translateX(-100%); }

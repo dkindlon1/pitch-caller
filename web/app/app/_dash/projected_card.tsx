@@ -67,16 +67,18 @@ function Row({ l, biggest }: { l: LeverResult; biggest?: boolean }) {
       <p className="pj-range"><span className="pj-rl">Range</span> {runsWords(r.runs_per_7.lo, r.runs_per_7.hi)}</p>
       <Bar label="Strikeouts" lo={r.K_pct.lo} mid={r.K_pct.mid} hi={r.K_pct.hi} better={1} />
       <Bar label="Walks" lo={r.BB_pct.lo} mid={r.BB_pct.mid} hi={r.BB_pct.hi} better={-1} />
+      <Scale />
       {l.lever === "command" && l.top && l.top.length ? <p className="pj-meta">Most of the balls it could save come at {list(l.top)}.</p> : null}
     </li>
   );
 }
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
+/** the shared 0-10 point axis, under each row's bars at the same width, so every bar reads against it (review 2) */
 function Scale() {
   return (
     <div className="pj-scale" aria-hidden="true">
-      <span className="pj-bl">Strikeouts and walks, in points of batters faced (better to the right)</span>
+      <span className="pj-bl" />
       <span className="pj-ticks">{[0, 2, 4, 6, 8, 10].map((t) => <i key={t} style={{ left: `${t * 10}%` }}>{t}</i>)}</span>
     </div>
   );
@@ -97,7 +99,7 @@ export function ProjectedCard({ s, howHref }: { s: Extract<ProjectedState, { sho
         {s.state === "result" ? <> {s.stale ? `From ${day(s.built_at)}: the latest update didn't finish, so this is the last good one.` : `Updated ${day(s.built_at)}.`}</> : null}</p>
       {s.state === "error" ? <p className="pj-none" role="status">Projected couldn&apos;t be read just now. Try again in a moment.</p> : first ? (
         <>
-          <Scale />
+          <p className="pj-meta">Strikeouts and walks are in points of batters faced, all on one 0 to 10 scale, better to the right.</p>
           <h3 className="pj-h3">Biggest lever</h3>
           <ul className="pj-rows"><Row l={first} biggest /></ul>
           {rest.length ? <><h3 className="pj-h3">Also in range</h3><ul className="pj-rows">{rest.map((l) => <Row key={`${l.lever}:${l.pitch_id}`} l={l} />)}</ul></> : null}

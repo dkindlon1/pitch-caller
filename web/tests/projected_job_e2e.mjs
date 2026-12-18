@@ -35,8 +35,9 @@ const T = seed.team;
 const rows = async (team = T) => (await db.query("select pitcher_id, cache_key, data, built_at, failed_at, fail_reason from public.projections where program_id = $1 order by pitcher_id", [team])).rows;
 const switchOf = async () => (await db.query("select projected_players from public.programs where id = $1", [T])).rows[0].projected_players;
 
-await db.query("delete from public.events where program_id = $1 and id like 'ev_a3c_%'", [T]);
-const seedPitches14 = (await db.query("select doc->'pitches' p from public.pitchers where program_id = $1 and id = 'pit_sim14'", [T])).rows[0].p;   // a failed earlier run's leftovers
+const seedPitches14 = (await db.query("select doc->'pitches' p from public.pitchers where program_id = $1 and id = 'pit_sim14'", [T])).rows[0].p;
+if (!Array.isArray(seedPitches14) || !seedPitches14.length) throw new Error("pit_sim14's pitches aren't the seed's (an earlier run died mid-test): run web/tests/dash_seed.js again");
+await db.query("delete from public.events where program_id = $1 and id like 'ev_a3c_%'", [T]);   // a failed earlier run's leftovers
 await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim31'", [T]);
 await db.query("update public.pitchers set doc = doc - 'deletedAt' where program_id = $1 and id = 'pit_sim53'", [T]);
 const coach = await signIn("coach"), player = await signIn("player"), other = await signIn("other");
