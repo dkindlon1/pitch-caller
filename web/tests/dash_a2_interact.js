@@ -55,6 +55,25 @@ const numbers = (page) => page.locator(".pd-grid .big, .pd-grid .mid, .pd-grid .
   check(await page.evaluate(() => document.activeElement?.id) === `card-${H.plantedPitch}`, "Escape closes it and focus goes back to the Slider card");
   check(!new URL(page.url()).searchParams.has("pitch"), "the URL no longer carries the pitch");
   check(await page.locator(".pd-main[inert]").count() === 0, "the dashboard is usable again");
+  await page.goBack(); await page.waitForTimeout(800);
+  check(await page.locator(".pv-sheet").count() === 0, "Back after closing doesn't reopen the sheet");
+  await page.goto(URL_ + dash(H.planted), { waitUntil: "networkidle" });
+  // opened from the widget's link, focus goes back to that link
+  const ver = page.locator(`#ver-${H.plantedPitch}`);
+  await ver.focus(); await page.keyboard.press("Enter"); await page.locator(".pv-sheet").waitFor();
+  await page.waitForFunction(() => document.querySelector(".pv-sheet")?.contains(document.activeElement));
+  await page.keyboard.press("Escape"); await page.locator(".pv-sheet").waitFor({ state: "detached" });
+  await page.waitForFunction((id) => document.activeElement?.id === id, `ver-${H.plantedPitch}`, { timeout: 10000 }).catch(() => {});
+  check(await page.evaluate(() => document.activeElement?.id) === `ver-${H.plantedPitch}`, "opened from the widget, focus goes back to the widget's link");
+  // Escape in the note field leaves the field first; the sheet stays open
+  await page.goto(URL_ + dash(H.manual, `?pitch=${H.manualPitch}`), { waitUntil: "networkidle" });
+  await page.locator(".pv-sheet").waitFor();
+  await page.locator('.pv-form input[name="note"]').fill("typed"); await page.keyboard.press("Escape");
+  check(await page.locator(".pv-sheet").count() === 1 && await page.locator('.pv-form input[name="note"]').inputValue() === "typed", "Escape in the note field keeps the sheet and the typed note");
+  // Remove… moves focus to the question
+  await page.locator(".pv-sheet a", { hasText: "Remove…" }).first().click();
+  await page.waitForFunction(() => document.activeElement?.id === "pv-confirm", null, { timeout: 10000 }).catch(() => {});
+  check(await page.evaluate(() => document.activeElement?.id) === "pv-confirm", "Remove… moves focus to the question");
   // the window and source stay as they were
   await page.goto(URL_ + dash(H.planted, "?w=last5&src=pitchiq"), { waitUntil: "networkidle" });
   const href = await page.locator(`#card-${H.plantedPitch}`).getAttribute("href");

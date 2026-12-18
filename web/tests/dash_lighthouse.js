@@ -12,7 +12,11 @@ const URL_ = arg("--url", "http://localhost:3120"), RUNS = +arg("--runs", 3);
 if (!/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(URL_)) { console.error("local servers only"); process.exit(2); }
 const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "screens/dash_seed.json"), "utf8"));
 const team = seed.team, full = seed.full, newbie = seed.newbie;
-const PAGES = [["dashboard-full", `/app/t/${team}/roster/${full}/dashboard`], ["dashboard-outing", `/app/t/${team}/roster/${full}/dashboard?w=outing`], ["dashboard-new", `/app/t/${team}/roster/${newbie}/dashboard`]];
+const H = seed.history || {};
+const PAGES = [["dashboard-full", `/app/t/${team}/roster/${full}/dashboard`], ["dashboard-outing", `/app/t/${team}/roster/${full}/dashboard?w=outing`], ["dashboard-new", `/app/t/${team}/roster/${newbie}/dashboard`],
+  // A2: the History widget filled, a pitch's sheet open, and the empty state
+  ...(H.planted ? [["history-widget", `/app/t/${team}/roster/${H.planted}/dashboard`], ["history-sheet", `/app/t/${team}/roster/${H.planted}/dashboard?pitch=${encodeURIComponent(H.plantedPitch)}`],
+    ["history-manual", `/app/t/${team}/roster/${H.manual}/dashboard?pitch=${encodeURIComponent(H.manualPitch)}`], ["history-empty", `/app/t/${team}/roster/${H.none}/dashboard`]] : [])];
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 (async () => {

@@ -153,16 +153,17 @@
 .pq .pv-tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; line-height: 1.4; white-space: nowrap; }
 .pq .pv-tag.on { border: 1px solid var(--weigh-hi); color: var(--weigh-text); }
 .pq .pv-tag.off { border: 1.5px dashed rgb(var(--text-rgb) / 0.4); color: var(--text-2); }
+.pq .pv-tag.nc { border: 1px solid rgb(var(--text-rgb) / 0.35); color: var(--text-2); }   /* not comparable / no difference: measured, so not dashed */
 .pq :is(.pd, .pv-sheet) .pv-shape, .pq .pv-sheet .pv-res-t { width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) th, .pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) td { padding: 6px 8px 6px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) thead th { font-weight: 600; font-size: 0.75rem; color: var(--text-3); }
 .pq :is(.pd, .pv-sheet) :is(.pv-shape, .pv-res-t) tbody th { font-weight: 500; color: var(--text-2); }
 .pq .pd .pv-res { margin-top: 12px; }
-.pq :is(.pd, .pv-sheet) .pv-ranges { display: block; max-width: 520px; margin-top: 4px; }
+.pq :is(.pd, .pv-sheet) .pv-ranges { display: block; max-width: 360px; margin-top: 4px; }
 .pq :is(.pd, .pv-sheet) svg .pv-overlap { fill: rgb(var(--weigh-rgb) / 0.12); }
 .pq :is(.pd, .pv-sheet) svg .pv-range { stroke: var(--weigh-hi); stroke-width: 3; stroke-linecap: round; stroke-opacity: 0.75; }
 .pq :is(.pd, .pv-sheet) svg .pv-dot { fill: var(--weigh-hi); stroke: var(--panel); stroke-width: 2; }
-.pq :is(.pd, .pv-sheet) svg .pv-lab { fill: var(--text); font: 500 13px var(--body); }
+.pq :is(.pd, .pv-sheet) svg .pv-lab { fill: var(--text); font: 500 12px var(--body); }
 .pq .pd .pv-open { margin-top: 16px; }
 .pq .pd .pv-open ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .pq .pd .pv-open a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); text-decoration: none; font-size: 0.875rem; touch-action: manipulation; }
@@ -173,6 +174,11 @@
 .pq .pd .pv-foot { margin-top: 14px; }
 .pq :is(.pd, .pv-sheet) .pv-link { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(var(--text-rgb) / 0.4); }
 .pq :is(.pd, .pv-sheet) .pv-link:hover { text-decoration-color: currentColor; }
+.pq :is(.pd, .pv-sheet) .pv-tap { display: inline-flex; align-items: center; min-height: 44px; }
+.pq .pv-sheet .pv-res-t { table-layout: fixed; }
+.pq .pv-sheet .pv-res-t :is(th, td):first-child { width: 28%; }
+.pq .pv-sheet .pv-res-t :is(th, td):nth-child(2), .pq .pv-sheet .pv-res-t :is(th, td):nth-child(3) { width: 22%; }
+.pq .pv-sheet :is(#pv-msg, #pv-confirm):focus { outline: none; }
 
 /* the sheet: a panel at the right; full screen on phones */
 .pq .pv-layer { position: fixed; inset: 0; z-index: 70; }   /* above the dock (40) and the skip link (60) */
@@ -221,7 +227,7 @@
 .pq .pv-sheet svg .pv-pt { fill: var(--glow-hi); stroke: var(--panel-2); stroke-width: 1.5; }
 .pq .pv-sheet svg .pv-cut { stroke: var(--weigh-hi); stroke-width: 1.5; }
 .pq .pv-sheet .pv-days { margin-top: 12px; font-size: 0.8125rem; }
-.pq .pv-sheet .pv-days summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text); }
+.pq .pv-sheet .pv-days summary { display: list-item; padding: 12px 0; min-height: 44px; box-sizing: border-box; line-height: 20px; cursor: pointer; color: var(--text); }   /* list-item keeps the open/closed marker */
 .pq .pv-sheet .pv-scroll { overflow-x: auto; }
 .pq .pv-sheet .pv-days table { border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pq .pv-sheet .pv-days :is(th, td) { padding: 5px 12px 5px 0; text-align: right; border-bottom: 1px solid var(--line); }

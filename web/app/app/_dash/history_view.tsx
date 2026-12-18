@@ -1,7 +1,6 @@
 import "server-only";
 import Link from "next/link";
 import type { Cmp, History, Mark, Measure, PitchHistory, RateR, ShapePoint, SideCmp, Suggestion } from "@/lib/dash_history";
-import { MIX_LIMIT } from "@/lib/dash_history";
 import { markVersion, unmarkVersion } from "./history_actions";
 import { Sheet } from "./Sheet";
 
@@ -45,6 +44,7 @@ const METRIC: Record<"strike" | "whiff" | "quality", { label: string; of: (r: Ra
   quality: { label: "Quality strike %", of: (r) => `${plural(r.n, "pitch", "pitches")}` },
 };
 const pc = (r: RateR) => (r.pct === null ? null : `${Math.round(r.pct)}%`);
+const tagCls = (c: Cmp) => (c.label === "early sign" ? "on" : c.label === "not comparable" ? "nc" : "off");
 const tagOf = (c: Cmp) => (c.label === "early sign" ? `Early sign · ranges ${c.overlap ? "overlap" : "don’t overlap"}` : c.label === "not comparable" ? "Not comparable" : "Not enough yet");
 const who = (m: Mark) => `${m.source === "suggested" ? "confirmed from a suggestion" : "marked"} by ${m.marked_as === "player" ? "the pitcher" : "a coach"}`;
 const verSpan = (v: PitchHistory["versions"][number]) => (v.from && v.to ? `${day(v.from)} to ${day(dayBefore(v.to))}` : v.from ? `from ${day(v.from)}` : v.to ? `up to ${day(dayBefore(v.to))}` : "all so far");
@@ -55,31 +55,37 @@ export type Ctx = { base: string; team: string; pitcher: string; edit: boolean; 
 function Ranges({ c, metric, a, b }: { c: Cmp; metric: keyof typeof METRIC; a: number; b: number }) {
   const A = c.before, B = c.after;
   if (A.pct === null || B.pct === null) return null;
-  const top = Math.max(20, Math.ceil(Math.max(A.hi as number, B.hi as number) / 20) * 20), W = 400, x = (v: number) => 20 + (v / top) * (W - 40);
+  const top = Math.max(20, Math.ceil(Math.max(A.hi as number, B.hi as number) / 20) * 20), W = 320, x = (v: number) => 18 + (v / top) * (W - 36);
   const ticks = Array.from({ length: top / 20 + 1 }, (_, i) => i * 20);
   const lo = Math.max(A.lo as number, B.lo as number), hi = Math.min(A.hi as number, B.hi as number);
   const words = `v${a} ${pc(A)}, range ${Math.round(A.lo as number)} to ${Math.round(A.hi as number)}, ${METRIC[metric].of(A)}. v${b} ${pc(B)}, range ${Math.round(B.lo as number)} to ${Math.round(B.hi as number)}, ${METRIC[metric].of(B)}. ${c.overlap ? "The ranges overlap." : "The ranges don’t overlap."}`;
   return (
-    <svg viewBox={`0 0 ${W} 120`} width="100%" role="img" aria-label={`${METRIC[metric].label}: ${words}`} className="pv-ranges">
-      {ticks.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={90} className="grid" /><text x={x(t)} y={108} textAnchor="middle" className="tick">{t}%</text></g>)}
-      {c.overlap ? <><rect x={x(lo)} y={14} width={Math.max(2, x(hi) - x(lo))} height={70} rx={6} className="pv-overlap" /><text x={(x(lo) + x(hi)) / 2} y={82} textAnchor="middle" className="tick">ranges overlap here</text></> : null}
-      {[[A, 32, a], [B, 68, b]].map(([r, y, n]) => { const R = r as RateR, Y = y as number; return (
+    <svg viewBox={`0 0 ${W} 132`} width="100%" role="img" aria-label={`${METRIC[metric].label}: ${words}`} className="pv-ranges">
+      {ticks.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={96} className="grid" /><text x={x(t)} y={124} textAnchor="middle" className="tick">{t}%</text></g>)}
+      {c.overlap ? <><rect x={x(lo)} y={12} width={Math.max(2, x(hi) - x(lo))} height={84} rx={6} className="pv-overlap" /><text x={Math.min(Math.max((x(lo) + x(hi)) / 2, 70), W - 70)} y={110} textAnchor="middle" className="tick">ranges overlap here</text></> : null}
+      {[[A, 36, a], [B, 80, b]].map(([r, y, n]) => { const R = r as RateR, Y = y as number; return (
         <g key={Y}>
           <line x1={x(R.lo as number)} x2={x(R.hi as number)} y1={Y} y2={Y} className="pv-range" />
           <circle cx={x(R.pct as number)} cy={Y} r={7} className="pv-dot" />
-          <text x={Math.min(x(R.lo as number), W - 190)} y={Y - 12} className="pv-lab">{`v${n} · ${pc(R)} · ${METRIC[metric].of(R)}`}</text>
+          <text x={Math.max(4, Math.min(x(R.lo as number), W - 170))} y={Y - 12} className="pv-lab">{`v${n} · ${pc(R)} · ${METRIC[metric].of(R)}`}</text>
         </g>); })}
     </svg>
   );
 }
 
 // ---------------------------------------------------------------- the widget
-type Latest = { p: PitchHistory; date: string; kind: "version"; } | { p: PitchHistory; date: string; kind: "suggestion"; s: Suggestion };
+// the manual mark is the main path: a marked version always shows; a suggestion after it is mentioned under it
+type Latest = { p: PitchHistory; date: string; kind: "version"; later: Suggestion | null } | { p: PitchHistory; date: string; kind: "suggestion"; s: Suggestion };
 function latestChange(p: PitchHistory): Latest | null {
   const v = p.versions.length > 1 ? p.versions[p.versions.length - 1] : null, s = p.suggestions.length ? p.suggestions[p.suggestions.length - 1] : null;
-  if (s && (!v || s.date > (v.from as string))) return { p, date: s.date, kind: "suggestion", s };
-  return v ? { p, date: v.from as string, kind: "version" } : null;
+  if (v) return { p, date: v.from as string, kind: "version", later: s && s.date > (v.from as string) ? s : null };
+  return s ? { p, date: s.date, kind: "suggestion", s } : null;
 }
+// the widget's shape rows: the three biggest changes against the check's own jump sizes, leaving out changes too small
+// to tell apart from day-to-day wobble (under a tenth of the jump size: 0.5 in, 40 rpm, 0.3 mph, 0.05 ft)
+const SIZE: Record<Measure, number> = { hb: 5, ivb: 5, spin: 400, velo: 3, relH: 0.5, relS: 0.5 };
+const biggest = (rows: { m: Measure; before: number; after: number; change: number }[]) =>
+  rows.filter((r) => Math.abs(r.change) >= SIZE[r.m] / 10).sort((x, y) => Math.abs(y.change) / SIZE[y.m] - Math.abs(x.change) / SIZE[x.m]).slice(0, 3);
 function pick(side: SideCmp) {
   const order = ["whiff", "strike", "quality"] as const;
   return order.find((k) => side[k].label === "early sign") || order.find((k) => side[k].label === "not comparable") || "whiff";
@@ -102,7 +108,7 @@ export function Versions({ H, ctx, hand }: { H: History; ctx: Ctx; hand: string 
           <li><strong>An upload</strong> (a TrackMan or Rapsodo file: bullpen, live BP or game) adds each pitch’s shape by day, and the upload check suggests a change when a shape jumps.</li>
           <li><strong>A mark</strong> starts a new version of a pitch from a date you pick, such as the day a new grip started. Then each version’s results show side by side.</li>
         </ul>
-        {ctx.edit ? <p className="sub"><Link href={`${ctx.base}/uploads`} className="pv-link">Upload a file</Link> or open a pitch below to mark a change.</p> : null}
+        {ctx.edit ? <p className="sub"><Link href={`${ctx.base}/uploads`} className="pv-link pv-tap">Upload a file</Link> or open a pitch below to mark a change.</p> : null}
         {H.pitches.length ? open : null}
       </section>
     );
@@ -112,7 +118,7 @@ export function Versions({ H, ctx, hand }: { H: History; ctx: Ctx; hand: string 
       <header className="card-head"><h2 id="h-ver">Pitch versions</h2><p>{plural(H.uploadDays, "upload day")} · {plural(H.marks, "mark")}</p></header>
       {changes.length ? (
         <ul className="pv-list">
-          {changes.map((c) => <li key={c.p.id}>{c.kind === "version" ? <VersionChange p={c.p} /> : <SuggestedChange p={c.p} s={c.s} />}</li>)}
+          {changes.map((c) => <li key={c.p.id}>{c.kind === "version" ? <VersionChange p={c.p} later={c.later} /> : <SuggestedChange p={c.p} s={c.s} />}</li>)}
         </ul>
       ) : <p className="pv-lead">No change marked or suggested yet. Open a pitch for its shape by day, or to mark the day a change started.</p>}
       {open}
@@ -132,26 +138,27 @@ function ShapeRows({ rows }: { rows: { m: Measure; before: number; after: number
     </table>
   );
 }
-function VersionChange({ p }: { p: PitchHistory }) {
+function VersionChange({ p, later }: { p: PitchHistory; later: Suggestion | null }) {
   const B = p.versions[p.versions.length - 1], c = p.compare!;
-  const rows = ORDER.map((m) => (c.shape[m] ? { m, ...c.shape[m]! } : null)).filter((x): x is NonNullable<typeof x> => !!x && x.change !== 0).slice(0, 3);
+  const rows = biggest(ORDER.map((m) => (c.shape[m] ? { m, ...c.shape[m]! } : null)).filter((x): x is NonNullable<typeof x> => !!x));
   const side = c.mainSide ? c.sides[c.mainSide] : null, k = side ? pick(side) : "whiff", cm = side ? side[k] : null;
   return (
     <article className="pv-item" aria-labelledby={`pv-${p.id}`}>
       <header className="pv-head">
         <h3 id={`pv-${p.id}`}><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i>{p.name}: v{c.after} from {day(B.from as string)}</h3>
-        {cm ? <span className={`pv-tag ${cm.label === "early sign" ? "on" : "off"}`}>{tagOf(cm)}</span> : <span className="pv-tag off">No games against either side yet</span>}
+        {cm ? <span className={`pv-tag ${tagCls(cm)}`}>{tagOf(cm)}</span> : <span className="pv-tag off">No games against either side yet</span>}
       </header>
       <p className="sub">{B.mark ? `${who(B.mark)[0].toUpperCase()}${who(B.mark).slice(1)}` : ""}{B.mark?.note ? `: “${B.mark.note}”` : ""}. v{c.before} was {verSpan(p.versions[p.versions.length - 2])}.</p>
-      <ShapeRows rows={rows} />
+      {rows.length || !c.shapeMeasured ? <ShapeRows rows={rows} /> : <p className="sub">The upload shape barely changed (under a tenth of the check’s jump size on every measure).</p>}
       {side && cm ? (
         <div className="pv-res">
           <p className="lab">{METRIC[k].label} against {SIDE[c.mainSide!]}, with its range</p>
           {cm.label === "early sign" ? <Ranges c={cm} metric={k} a={c.before} b={c.after} />
-            : cm.label === "not comparable" ? <p className="sub">Not comparable: the count mix changed too much between versions (gap {side.mix}; the limit is {MIX_LIMIT}), so no difference is shown.</p>
+            : cm.label === "not comparable" ? <p className="sub">Not comparable: he threw it in very different counts in the two versions, so no difference is shown.</p>
             : <p className="sub few-line">Not enough yet: v{c.before} has {METRIC[k].of(cm.before)}, v{c.after} has {METRIC[k].of(cm.after)}; each needs 10.</p>}
         </div>
       ) : null}
+      {later ? <p className="sub">The upload check also suggests a later change, on {day(later.date)}. Open the pitch to see it.</p> : null}
     </article>
   );
 }
@@ -162,7 +169,7 @@ function SuggestedChange({ p, s }: { p: PitchHistory; s: Suggestion }) {
         <h3 id={`pv-${p.id}`}><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i>{p.name}: a change on {day(s.date)}?</h3>
         <span className="pv-tag off">Suggested, not marked</span>
       </header>
-      <p className="sub">The upload check saw a jump on {day(s.date)}, and {day(s.confirmedBy)} confirmed it. It only suggests: nothing changes until someone marks it.</p>
+      <p className="sub">The upload check saw a jump on {day(s.date)}, and the next upload day ({day(s.confirmedBy)}) showed the same jump. It only suggests: nothing changes until someone marks it.</p>
       <ShapeRows rows={s.measures.map((m) => ({ m: m.measure, before: m.before, after: m.after, change: m.change }))} />
     </article>
   );
@@ -176,9 +183,9 @@ export function PitchSheet({ p, ctx, hand, sp, today }: { p: PitchHistory; ctx: 
   const remove = Number(sp.remove), hidden = (<><input type="hidden" name="team" value={ctx.team} /><input type="hidden" name="pitcher" value={ctx.pitcher} /><input type="hidden" name="pitch" value={p.id} /><input type="hidden" name="w" value={ctx.w} /><input type="hidden" name="src" value={ctx.src} /></>);
   const cuts = p.versions.slice(1).map((v) => ({ date: v.from as string, no: v.no }));
   return (
-    <Sheet label={`${p.name}: history`} closeHref={ctx.closeHref} back={`card-${p.id}`}>
-      <p className="sub pv-sum"><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i>{plural(p.uploads, "upload day")} · {plural(p.versions.length, "version")} · {plural(p.marks.length, "mark")}. The dashboard behind this stays as it was.</p>
-      <div role="status" className="pv-msg">{sp.ok === "marked" ? "Marked. The new version starts that day." : sp.ok === "removed" ? "Mark removed." : sp.error ? ERR[sp.error] || ERR.mark : ""}</div>
+    <Sheet label={`${p.name}: history`} closeHref={ctx.closeHref} back={`card-${p.id}`} alt={`ver-${p.id}`} focus={remove ? "pv-confirm" : sp.ok || sp.error ? "pv-msg" : null}>
+      <p className="sub pv-sum"><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i><span>{plural(p.uploads, "upload day")} · {plural(p.versions.length, "version")} · {plural(p.marks.length, "mark")}{p.developing ? ` · ${plural(p.developing, "developing pitch", "developing pitches")} left out of the shape` : ""}. The dashboard behind this stays as it was.</span></p>
+      <div role="status" className="pv-msg" id="pv-msg" tabIndex={-1}>{sp.ok === "marked" ? "Marked. The new version starts that day." : sp.ok === "removed" ? "Mark removed." : sp.error ? ERR[sp.error] || ERR.mark : ""}</div>
 
       <section aria-labelledby="pv-h-ver"><h3 id="pv-h-ver">Versions</h3>
         <ol className="pv-vers">
@@ -189,15 +196,15 @@ export function PitchSheet({ p, ctx, hand, sp, today }: { p: PitchHistory; ctx: 
                 <span className="pv-vn">{plural(v.results.all.pitches, "game pitch", "game pitches")} · {plural(v.shape.n, "upload pitch", "upload pitches")}</span></span>
               {v.mark && ctx.edit ? (remove === v.mark.id ? (
                 <form action={unmarkVersion} className="pv-confirm">{hidden}<input type="hidden" name="mark" value={v.mark.id} />
-                  <p>Remove the {day(v.from as string)} mark? v{v.no - 1} and v{v.no} join back into one version.</p>
-                  <button type="submit" className="pv-btn danger">Remove the mark</button> <Link href={`${ctx.hrefPitch(p.id)}`} scroll={false} className="pv-link">Keep it</Link>
-                </form>) : <Link href={`${ctx.hrefPitch(p.id)}&remove=${v.mark.id}`} scroll={false} className="pv-link small">Remove…</Link>) : null}
+                  <p id="pv-confirm" tabIndex={-1}>Remove the {day(v.from as string)} mark? v{v.no - 1} and v{v.no} join back into one version.</p>
+                  <button type="submit" className="pv-btn danger">Remove the mark</button> <Link href={`${ctx.hrefPitch(p.id)}`} replace scroll={false} className="pv-link pv-tap">Keep it</Link>
+                </form>) : <Link href={`${ctx.hrefPitch(p.id)}&remove=${v.mark.id}`} replace scroll={false} className="pv-link small">Remove…</Link>) : null}
             </li>
           ))}
         </ol>
         {p.suggestions.filter((s) => !p.versions.some((v) => v.from === s.date)).map((s) => (
           <div key={s.date} className="pv-suggest">
-            <p><strong>Suggested by the upload check: a change on {day(s.date)}.</strong> {s.measures.map((m) => `${MEASURE_LABEL[m.measure]} ${change(m.measure, m.change)} (from ${val(m.measure, m.before)}), ${m.z} times his day-to-day spread`).join("; ")}. {day(s.confirmedBy)} confirmed it. It only suggests: nothing changes until someone marks it.</p>
+            <p><strong>Suggested by the upload check: a change on {day(s.date)}.</strong> {s.measures.map((m) => `${MEASURE_LABEL[m.measure]} ${change(m.measure, m.change)} (from ${val(m.measure, m.before)}), ${m.z} times his day-to-day spread`).join("; ")}. The next upload day ({day(s.confirmedBy)}) showed the same jump. It only suggests: nothing changes until someone marks it.</p>
             {ctx.edit && ctx.ready ? <form action={markVersion}>{hidden}<input type="hidden" name="starts" value={s.date} /><input type="hidden" name="source" value="suggested" /><button type="submit" className="pv-btn">Mark a new version from {day(s.date)}</button></form> : null}
           </div>
         ))}
@@ -246,14 +253,14 @@ function BeforeAfter({ p }: { p: PitchHistory }) {
     <h4>Results: an early sign at most</h4>
     {sides.length ? sides.map((s) => { const S = c.sides[s]; return (
       <div key={s} className="pv-side">
-        <p className="lab">Against {SIDE[s]}: {S.before} pitches before, {S.after} after{S.mix !== null ? ` · count mix gap ${S.mix} (limit ${MIX_LIMIT})` : ""}</p>
-        {!S.comparable && S.mix !== null ? <p className="sub">Not comparable: the count mix changed too much, so no difference is shown.</p> : null}
+        <p className="lab">Against {SIDE[s]}: {S.before} pitches before, {S.after} after{S.comparable ? " · thrown in similar counts" : ""}</p>
+        {!S.comparable && S.mix !== null ? <p className="sub">Not comparable: he threw it in very different counts in the two versions (ahead, behind, two strikes, three balls), so neither version’s rates are shown side by side.</p> : (
         <table className="pv-res-t">
           <thead><tr><th scope="col">Result</th><th scope="col">v{c.before}</th><th scope="col">v{c.after}</th><th scope="col">Difference</th></tr></thead>
           <tbody>{(["whiff", "strike", "quality"] as const).map((k) => { const m = S[k]; return (
             <tr key={k}><th scope="row">{METRIC[k].label}</th><td>{cell(m.before, METRIC[k].of)}</td><td>{cell(m.after, METRIC[k].of)}</td>
-              <td>{m.diff !== null ? <>{Math.round(m.diff) > 0 ? "+" : Math.round(m.diff) < 0 ? "−" : ""}{num(Math.round(m.diff), 0)} {Math.abs(Math.round(m.diff)) === 1 ? "point" : "points"} <span className={`pv-tag ${m.label === "early sign" ? "on" : "off"}`}>{tagOf(m)}</span></> : <span className="pv-tag off">{tagOf(m)}</span>}</td></tr>); })}</tbody>
-        </table>
+              <td>{m.diff !== null && Math.round(m.diff) === 0 ? <span className="pv-tag nc">No difference</span> : m.diff !== null ? <>{Math.round(m.diff) > 0 ? "+" : Math.round(m.diff) < 0 ? "−" : ""}{num(Math.round(m.diff), 0)} {Math.abs(Math.round(m.diff)) === 1 ? "point" : "points"} <span className={`pv-tag ${tagCls(m)}`}>{tagOf(m)}</span></> : <span className={`pv-tag ${tagCls(m)}`}>{tagOf(m)}</span>}</td></tr>); })}</tbody>
+        </table>)}
       </div>); }) : <p className="sub">No game pitches of this pitch in either version yet.</p>}
     <p className="sub">Ranges are 80% ranges: the true rate is likely inside them. Results come only from game files and PitchIQ-called games; a rate needs 10 in each version. Quality strike % counts a strike that wasn’t a hit or hard contact; a weak-contact hit still counts.</p>
   </>);

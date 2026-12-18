@@ -26,7 +26,9 @@ export async function markVersion(f: FormData) {
   const a = await uploadAccess(str(f, "team"), str(f, "pitcher"));
   if (!a.edit) back(a.base, f, { error: "not_allowed" });
   const starts = str(f, "starts"), note = str(f, "note"), src = str(f, "source") === "suggested" ? "suggested" : "manual";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(starts)) back(a.base, f, { error: "date" });
+  // up to today on the team's own calendar (the database allows a day more, for time zones)
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.team.timezone || "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(starts) || starts > today || starts < "2000-01-01") back(a.base, f, { error: "date" });
   if (note.length > 200) back(a.base, f, { error: "note" });
   const sb = await getServerSupabase();
   const { error } = await sb.rpc("pc_pitch_version_mark", { p: a.team.team_id, pitcher: a.pitcher.id, pitch: str(f, "pitch"), starts, note: note || null, src });
