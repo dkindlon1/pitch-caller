@@ -1,0 +1,6 @@
+A3b rule 1(b): independent recompute of the per-pitch chances (bundle + DEFINITIONS_a3b.md) vs the module
+situations: 3000; chance sets compared: 10528 (none, command, missing bats, velocity on fastballs)
+situations with a setup term: 2170; with a profile term: 2284
+term lists that differ: 0
+largest difference: 3.33e-16 (command 2.22e-16, missing_bats 2.22e-16, none 2.22e-16, velocity 3.33e-16)
+RESULT: MATCH (largest difference at most 1e-12)

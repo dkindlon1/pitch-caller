@@ -1,0 +1,2 @@
+1200 chains compared (200 pitchers x 2 sides x 3 lever settings); largest difference: chain 1.95e-14, runs per 7 7.99e-15, summary 7.99e-15; chain time tables.js 10906 ms, module 9116 ms
+PASS: the same chain (differences are floating-point summation order only)

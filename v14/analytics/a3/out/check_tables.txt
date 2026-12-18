@@ -1,0 +1,12 @@
+{
+ "situations": 3000,
+ "calls_compared": 35832,
+ "max_abs_difference": 0,
+ "calls_with_any_term": 32100,
+ "calls_with_setup_term": 20636,
+ "calls_with_profile_term": 26868,
+ "distinct_terms_seen": 539,
+ "calls_with_pitcher_history": 17572,
+ "calls_with_today_record": 34736
+}
+PASS: the module gives the engine's chances exactly (largest difference 0)
