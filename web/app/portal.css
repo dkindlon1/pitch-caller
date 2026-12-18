@@ -693,6 +693,13 @@ html:has(.pq) body { background: #0c0b0e; }
 .pq .shell-form.rows > :is(button, .shell-btn) { margin-top: 16px; justify-self: end; min-width: 132px; }
 @media (max-width: 700px) { .pq .shell-form.rows { padding: 2px 16px 16px; } .pq .shell-form.rows > label { grid-template-columns: minmax(0, 1fr); } .pq .shell-form.rows > .shell-note { margin-left: 0; } .pq .shell-form.rows > :is(button, .shell-btn) { justify-self: stretch; } }
 
+/* A3e: settings, who sees Projected: its notes and choices run the full width (no label column) */
+.pq .shell-form.rows.proj-switch > .shell-note { margin-left: 0; max-width: 68ch; }
+.pq .proj-switch .pq-fieldset { display: grid; gap: 4px; margin: 4px 0 6px; }
+.pq .proj-switch label.check { align-items: flex-start; padding: 8px 0; }
+.pq .proj-switch label.check input { margin-top: 3px; flex: none; }
+.pq .proj-switch label.check small { display: block; margin-top: 2px; color: var(--text-3); font-size: 0.875rem; }
+
 /* opponents: a card per club, how many hitters we know in the big figures */
 .pq .opp-cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .pq .opp-cards .team-card { min-height: 148px; align-content: space-between; gap: 10px; padding: 18px 20px; border-radius: 24px; }

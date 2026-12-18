@@ -8,6 +8,8 @@ const OK: Record<string, string> = {
   season: "Season marked over. Each pitcher's final recap is built, frozen and emailed to him and the coaches.", minor18: "Saved. A public recap link for him now needs that parent's approval.",
   minor18_off: "Saved: he's no longer marked under 18.", accepted: "Accepted: his scouting is updated.", dismissed: "Dismissed. It stays quiet until his at-bats show more.",
   merged: "Merged: one hitter now, with both records' at-bats.",
+  projected_on: "Saved. Each player, and a parent signed in as him, now sees his own Projected card. Coaches still see every pitcher's.",
+  projected_off: "Saved. Only the team's coaches see Projected now.",
 };
 const ERROR: Record<string, string> = {
   not_allowed: "Your role on this team can't do that.", empty: "Nothing to add: type at least one name.", missing: "That's no longer on this team.",
@@ -18,7 +20,7 @@ const ERROR: Record<string, string> = {
   approve: "That invite isn't waiting for approval any more.", tz: "Pick a time zone from the list.", name: "A team needs a name.", settings: "Those settings couldn't be saved.", watch: "That watch couldn't be removed. Try again in a moment.",
   changed_again: "That grade has been changed again since, so it wasn't put back.", revert: "That change couldn't be put back.",
   season_name: "Give the season a name, like \"Spring 2026\".", season_today: "A season already ended today.", season: "The season couldn't be marked over. Try again.",
-  parent: "Type the parent's email address.", merge_same: "Pick two different hitters to merge.", field_label: "Give the field a name.",
+  projected: "That couldn't be saved. Try again in a moment.", parent: "Type the parent's email address.", merge_same: "Pick two different hitters to merge.", field_label: "Give the field a name.",
   field_options: "A dropdown needs at least two choices, separated by commas.", field_owner: "Only the organization's owner sets up custom fields.", field: "That field couldn't be saved.",
 };
 

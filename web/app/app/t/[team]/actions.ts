@@ -227,6 +227,18 @@ export async function saveSettings(f: FormData) {
   back(c.team, "/settings", "ok=saved");
 }
 
+// Projected (A3e): the team switch. Off (the default): only the team's coaches see Projected. On: each player, or the
+// parent signed in as him, also sees his own. The database checks the coach may (manage_roster, or the owner).
+export async function setProjectedPlayers(f: FormData) {
+  const c = await ctx(f);
+  if (!c.manage("manage_roster")) back(c.team, "/settings", "error=not_allowed");
+  const on = str(f, "players_see") === "on";
+  const sb = await getServerSupabase();
+  const { error } = await sb.rpc("pc_set_projected_players", { p: c.team, players_see: on });
+  if (error) back(c.team, "/settings", "error=projected");
+  back(c.team, "/settings", on ? "ok=projected_on" : "ok=projected_off");
+}
+
 // ---------------------------------------------------------------- Build 1: seasons and the under-18 parent
 // Mark season over: the database checks the coach may (manage_roster) and writes the season (the day after the last
 // one to today); then this team's report run builds each pitcher's final recap, freezes it and emails it.

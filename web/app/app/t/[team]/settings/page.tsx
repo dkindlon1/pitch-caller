@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ensureOurTeam, teamFor, teamRule } from "@/lib/team";
 import PCRules from "@/lib/pitch_rules";
-import { markSeasonOver, removeWatch, saveSettings } from "../actions";
+import { markSeasonOver, removeWatch, saveSettings, setProjectedPlayers } from "../actions";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { ConfirmSubmit } from "../../../_frame/ConfirmSubmit";
 import { Notice, type Search } from "../ui";
@@ -45,6 +45,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
         <button type="submit" className="shell-btn primary">Save</button>
       </form>
       {t.active ? null : <p className="shell-note">This team isn&apos;t switched on yet: the name and time zone save now, the pitch-count rule once billing is done.</p>}
+      {t.level === "hs" || t.level === "travel" ? <ProjectedSwitch team={team} /> : null}
       <Seasons team={team} active={t.active} />
       <section className="shell-form rows watches" aria-labelledby="h-watches">
         <h2 id="h-watches">Watches</h2>
@@ -70,6 +71,26 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
         ) : <p className="shell-note">No watches yet. Pair one from the game app on a laptop (Chrome): Setup, Watches.</p>}
       </section>
     </>
+  );
+}
+
+// Projected (A3e): who sees the estimates. HS and travel teams only (other levels have no Projected, so no switch).
+async function ProjectedSwitch({ team }: { team: string }) {
+  const { data } = await (await getServerSupabase()).from("programs").select("projected_players").eq("id", team).limit(1);
+  const on = (data as { projected_players?: boolean }[] | null)?.[0]?.projected_players === true;
+  return (
+    <form action={setProjectedPlayers} className="shell-form rows proj-switch" aria-labelledby="h-projected" style={{ marginTop: 28 }}>
+      <input type="hidden" name="team" value={team} />
+      <h2 id="h-projected">Projected</h2>
+      <p className="shell-note small">Each pitcher&apos;s dashboard can show Projected: estimates of what one better thing on one pitch could change (command, missing bats, 2 mph on the fastball), as a range. They&apos;re estimates, not promises.</p>
+      <fieldset className="pq-fieldset">
+        <legend>Who sees it</legend>
+        <label className="check"><input type="radio" name="players_see" value="off" defaultChecked={!on} /> <span><b>Coaches only</b> <small>Every coach on the team sees each pitcher&apos;s Projected. Players and parents see nothing of it, not even an empty box.</small></span></label>
+        <label className="check"><input type="radio" name="players_see" value="on" defaultChecked={on} /> <span><b>Coaches, and each player sees his own</b> <small>A player, or a parent signed in as him, sees only his own card, never a teammate&apos;s.</small></span></label>
+      </fieldset>
+      <p className="shell-note small">Never on a public recap link, a PDF or an email. Another team&apos;s coaches never see it.</p>
+      <div><button type="submit" className="shell-btn primary">Save who sees Projected</button></div>
+    </form>
   );
 }
 

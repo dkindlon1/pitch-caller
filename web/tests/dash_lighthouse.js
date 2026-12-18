@@ -17,6 +17,10 @@ const PAGES = [["dashboard-full", `/app/t/${team}/roster/${full}/dashboard`], ["
   // A2: the History widget filled, a pitch's sheet open, and the empty state
   ...(H.planted ? [["history-widget", `/app/t/${team}/roster/${H.planted}/dashboard`], ["history-sheet", `/app/t/${team}/roster/${H.planted}/dashboard?pitch=${encodeURIComponent(H.plantedPitch)}`],
     ["history-manual", `/app/t/${team}/roster/${H.manual}/dashboard?pitch=${encodeURIComponent(H.manualPitch)}`], ["history-empty", `/app/t/${team}/roster/${H.none}/dashboard`]] : [])];
+// A3e: Projected (web/tests/projected_seed.mjs): its sheet, an early and an under-the-minimum card, the team switch
+const PJ = fs.existsSync(path.join(__dirname, "screens/projected_seed.json")) ? JSON.parse(fs.readFileSync(path.join(__dirname, "screens/projected_seed.json"), "utf8")) : null;
+if (PJ) PAGES.push(["projected-how", `/app/t/${team}/roster/${full}/dashboard?how=1`], ["projected-early", `/app/t/${PJ.demo}/roster/${PJ.early}/dashboard`],
+  ["projected-few", `/app/t/${PJ.demo}/roster/${PJ.few}/dashboard`], ["projected-settings", `/app/t/${team}/settings`]);
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 (async () => {

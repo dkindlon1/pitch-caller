@@ -9,6 +9,8 @@ import { dashRows, movementDots, historyUploads, versionMarks, type DashPitch } 
 import { history } from "@/lib/dash_history";
 import { Versions, PitchSheet, type Ctx } from "./history_view";
 import { ReturnFocus } from "./Sheet";
+import { loadProjected } from "@/lib/projected_view";
+import { ProjectedCard, ProjectedHow } from "./projected_card";
 import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
 import type { Rate } from "@/lib/stats";
 import type { UploadAccess } from "../_uploads/access";
@@ -34,8 +36,10 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const src = SRC.find((s) => s === sp.src) || "all";
   const sb = (await getServerSupabase()) as unknown as SB;   // the signed-in person's own session, never the server key
   const pitches = (a.pitcher.pitches || []) as unknown as DashPitch[];
-  const [d, dots, ups, mk] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
-    historyUploads(sb, t, pid), versionMarks(sb, t, pid)]);
+  const [d, dots, ups, mk, proj] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
+    historyUploads(sb, t, pid), versionMarks(sb, t, pid),
+    // A3e: Projected, read from the job's cache only (HS/travel; a player sees it only when the team switch is on)
+    loadProjected(sb, t, a.team.level, pid, a.asPlayer)]);
   const win: Window = { kind: w, seasonStart: d.seasonStart };
   const rows = pickSource(d.piq, d.tm, src);
   const N = now(rows, win);
@@ -92,11 +96,12 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         </div>
         <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} open={(name) => { const id = idOf(name); return id ? ctx.hrefPitch(id) : null; }} idOf={idOf} />
         <Counts N={N} />
+        {proj.show ? <ProjectedCard s={proj} howHref={(() => { const q = keep(); q.set("how", "1"); return `${a.base}/dashboard?${q.toString()}`; })()} /> : null}
         <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
       </div>
-      {sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today} /> : <ReturnFocus />}
+      {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today} /> : <ReturnFocus />}
     </div>
   );
 }
