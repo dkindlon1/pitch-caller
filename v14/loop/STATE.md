@@ -128,3 +128,16 @@ Branch feat/analytics-a1 (from feat/analytics-a0). Report docs/REPORT_analytics_
 | A1c | dashboard screen, coach tab + player menu, Lighthouse | DONE | clean in a row on 453c0cea (screens + code); later commits touch only the A1b test | 82708ddc .. 453c0cea |
 
 Not started: A2 (waits for Drew). Screenshots sent to Drew, not committed.
+
+# Analytics expansion A2 (Dec 17, 2026): stopped for Drew
+
+Branch feat/analytics-a2 (from feat/analytics-a1). Report docs/REPORT_analytics_A2_2026-12-17.md. **Migration 20261217000000_pitch_versions.sql is on local Docker only; Drew decides.**
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| A2a | A1 fixes (quality strike words, Game 1 / Game 2, phone More menu, map window) | DONE | 1 and 2 clean in a row | d6103cd5, 5a9b79d7, 2a0cd360 |
+| A2b | pitch versions: table (local only), History functions, check measured, recompute 258,359 of 258,359 | DONE | 1 not clean (fixed), 2 and 3 clean in a row (both recomputed a second way) | 23cefde0, 3f7b2e0e, daf38136 |
+| A2c | History in the private read; access 51/51; recap byte-identical; fence catches a planted import | DONE | 1 and 2 clean in a row | 608dfaa0, 3f7b2e0e |
+| A2d | arsenal cards to a pitch sheet, Pitch versions widget, empty state; interaction 28/28; Lighthouse 7/7 | DONE | 1, 2 and 3 clean in a row (1 and 2 went through every screen; 3 checked the minor fixes) | 97bd8ccc, 0a162823, ced27194 |
+
+Not started: A3 and A4 (wait for Drew). Screenshots sent to Drew, not committed.
