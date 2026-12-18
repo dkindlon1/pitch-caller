@@ -1,7 +1,12 @@
-// A3b proof (PASS_RULES_a3b.md rules 2 to 5): the built module (web/lib/projected.ts) on simulated HS pitchers.
-//   node v14/analytics/a3/proof_a3b.mjs calib  [pitchers=500]   seeds 61000 + i, sizes 50/100/200/400, widening 1
-//   node v14/analytics/a3/proof_a3b.mjs verify [pitchers=500]   seeds 71000 + i, sizes 25..400, the module's WIDEN,
-//                                                               plus the measured before/after change (rule 4)
+// A3b proof: the built module (web/lib/projected.ts) on simulated HS pitchers.
+//   A3b (PASS_RULES_a3b.md; done, stopped):
+//     node v14/analytics/a3/proof_a3b.mjs calib  [500]    seeds 61000 + i, sizes 50/100/200/400, widening 1
+//     node v14/analytics/a3/proof_a3b.mjs verify [500]    seeds 71000 + i, sizes 25..400, the module's widening
+//   A3b recalibration (PASS_RULES_a3b_recal.md):
+//     node v14/analytics/a3/proof_a3b.mjs fit     [700]   seeds 400000 + i, sizes 50/100/200/400, widening 1
+//     node v14/analytics/a3/proof_a3b.mjs reverify [1100] seeds 500000 + i, sizes 25/50/75/100/150/200/300/400, the
+//                                                         module's widening
+// Every mode but calib also records the measured before/after change (nothing planted, +1 command, +1 missing bats).
 // Simulated pitchers, their pitch-by-pitch data and the truth come from A0's code (v14/analytics/sim.js and tables.js,
 // a separate implementation of the bundle's tables); the projection comes from the module. A size is the number of
 // logged pitches of the lever's pitch (ruling 6). Pitcher i: X = his fastball when i is even, else one of his other
@@ -17,8 +22,10 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), require = createRequire(import.meta.url);
 const MODE = process.argv[2] || 'verify', NP = Number(process.argv[3] || 500);
-const SIZES = MODE === 'calib' ? [50, 100, 200, 400] : [25, 50, 100, 200, 400];
-const SEED = MODE === 'calib' ? 61000 : 71000;
+const CFG = { calib: { seed: 61000, sizes: [50, 100, 200, 400], raw: true, measured: false }, verify: { seed: 71000, sizes: [25, 50, 100, 200, 400], raw: false, measured: true },
+  fit: { seed: 400000, sizes: [50, 100, 200, 400], raw: true, measured: true }, reverify: { seed: 500000, sizes: [25, 50, 75, 100, 150, 200, 300, 400], raw: false, measured: true } }[MODE];
+if (!CFG) throw new Error('mode: calib, verify, fit or reverify');
+const SIZES = CFG.sizes, SEED = CFG.seed;
 const OUT = path.join(here, 'out', `a3b_${MODE}_rows.jsonl`);
 
 async function work(i) {
@@ -65,7 +72,7 @@ async function work(i) {
     const r = S.mulberry(SEED * 1000 + i * 1000 + N);
     const before = simUntil(N, r, null, simCache.base);
     const rows = toRows(before, 'b');
-    const widen = MODE === 'calib' ? Object.fromEntries(['command', 'missing_bats', 'velocity'].map((l) => [l, Object.fromEntries(M.map((k) => [k, 1]))])) : undefined;
+    const widen = CFG.raw ? () => 1 : undefined;
     const pr = P_.project(B, arsenal, rows, { resamples: 200, seed: SEED * 7 + i * 1000 + N, raw: true, widen });
     const out = {};
     for (const l of levers) {
@@ -79,7 +86,7 @@ async function work(i) {
       }
     }
     const line = { i, mix: P.mixName, X, X_kind: P.pitches[X].kind, N, pas: before.length, pitches: rows.length, truth, levers: out };
-    if (MODE === 'verify') {
+    if (CFG.measured) {
       // rule 4: measured change of the projection's own baseline numbers, after minus before (same size)
       const base = (rs) => { const ps = arsenal; const usable = P_.usable(ps, rs), pas = P_.pasOf(usable), calls = P_.callsOf(ps, usable);
         return { pas, calls, val: P_.both(B, ps, calls, P_.recordOf(B, ps, calls, pas), ps.map((p) => ({ strike_grade: p.strike_grade, confidence_grade: p.confidence_grade })), null, P_.VELO.points, caches) }; };

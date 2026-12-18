@@ -2,3 +2,5 @@ a3b_chances_in.json
 a3b_chances_module.json
 a3b_calib_rows.jsonl
 a3b_verify_rows.jsonl
+a3b_fit_rows.jsonl
+a3b_reverify_rows.jsonl

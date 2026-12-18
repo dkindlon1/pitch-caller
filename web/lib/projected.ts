@@ -11,8 +11,9 @@
 //   3. re-compute each call's chances with the engine's own tables (projected_tables.ts, read only) and chain them through
 //      counts and plate appearances with his own mix: strikeouts, walks, strike %, quality strike % and runs per 7;
 //   4. a range for each change: 200 resamples of his plate appearances, each with his recorded grades moved by the coach's
-//      grade-entry error and, for +2 mph, the association's own spread; the 10th to 90th percentile widened by a factor
-//      measured on simulated pitchers so an "80%" range covers about 80% (ruling 7; v14/analytics/a3/proof_a3b.mjs).
+//      grade-entry error and, for +2 mph, the association's own spread; the 10th to 90th percentile widened (or narrowed)
+//      by a smooth function of his pitch count, fitted on simulated pitchers so the range holds the true change about 80%
+//      of the time (third set ruling 7, fourth set rulings 1 and 4; v14/analytics/a3/PASS_RULES_a3b_recal.md).
 // Minimums (ruling 6): command from 50 pitches of that pitch, missing bats from 100, "early" until double that. Under its
 // minimum a lever carries its count and nothing else: no number is computed for it at all.
 // Every result carries its range, its sample and an evidence label ("measured" or "HS data"), nothing else. There is no
@@ -41,15 +42,22 @@ export const EARLY_UNTIL = (l: LeverKey) => 2 * MIN[l];
 /** A0 q5_plus2.txt: whiffs per swing on the fastball 23.0% at his norm, +2.1 points at +2 mph; +1.85 to +2.47 by fit choice */
 export const VELO = { base: 23.0, points: 2.1, lo: 1.85, hi: 2.47 };
 const Z80 = 1.2815515655446004;
-/** the range label the card prints; WIDEN is measured in A3b (proof_a3b.mjs) so that label holds */
-export const RANGE_LABEL = 80;
-/** widening of the 10th-90th percentile, per lever and measure, fitted on 500 simulated pitchers (A3b calibration, seeds
- * 61000 + i; v14/analytics/a3/out/a3b_calib_summary.txt and a3b_widen.json): the smallest W >= 1 with pooled coverage 80% */
-export const WIDEN: Record<LeverKey, Record<MetricKey, number>> = {
-  command: { runs_per_7: 1.21, K_pct: 1.1, BB_pct: 1.2, strike_pct: 1.1, quality_strike_pct: 1.11 },
-  missing_bats: { runs_per_7: 1.1, K_pct: 1.11, BB_pct: 1.18, strike_pct: 1.17, quality_strike_pct: 1.15 },
-  velocity: { runs_per_7: 1, K_pct: 1, BB_pct: 1, strike_pct: 1, quality_strike_pct: 1 },
+/** the widening of the 10th-90th percentile, a smooth function of n (the pitches of that pitch; Drew's fourth set, ruling
+ * 1): W(n) = exp(a + b ln(n / 100)), n held between the lever's minimum and 400 (the curve isn't extended past what was
+ * fitted). One (a, b) per lever and measure, fitted on simulated pitchers (PASS_RULES_a3b_recal.md; fit seeds 400000 to
+ * 400699, v14/analytics/a3/out/a3b_fit_summary.txt). Velocity is never narrowed: W = 1 (ruling 4). */
+export type Curve = { a: number; b: number };
+export const WIDEN_CURVE: Record<"command" | "missing_bats", Record<MetricKey, Curve>> = {
+  command: { runs_per_7: { a: 0, b: 0 }, K_pct: { a: 0, b: 0 }, BB_pct: { a: 0, b: 0 }, strike_pct: { a: 0, b: 0 }, quality_strike_pct: { a: 0, b: 0 } },
+  missing_bats: { runs_per_7: { a: 0, b: 0 }, K_pct: { a: 0, b: 0 }, BB_pct: { a: 0, b: 0 }, strike_pct: { a: 0, b: 0 }, quality_strike_pct: { a: 0, b: 0 } },
 };
+export const N_MAX = 400;
+export const curveAt = (c: Curve, n: number, min: number) => Math.exp(c.a + c.b * Math.log(Math.min(N_MAX, Math.max(min, n)) / 100));
+export type WidenFn = (lever: LeverKey, k: MetricKey, n: number) => number;
+export const widenAt: WidenFn = (lever, k, n) => lever === "velocity" ? 1 : curveAt(WIDEN_CURVE[lever][k], n, MIN[lever]);
+/** how often each lever's range held the true change on the verify seeds (rounded down to a whole 5), for the "How we
+ * estimate this" sheet only; the card prints no percentage (ruling 5). Null until the verify set is read. */
+export const MEASURED_COVERAGE: Record<LeverKey, number | null> = { command: null, missing_bats: null, velocity: null };
 
 // ---------------------------------------------------------------- random numbers (fixed seed: the same input gives the same output)
 export function mulberry(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -142,13 +150,13 @@ export function pasOf(rows: ProjRow[]): ProjRow[][] {
   return [...m.values()];
 }
 
-export type ProjectOpts = { resamples?: number; seed?: number; widen?: typeof WIDEN; raw?: boolean };
+export type ProjectOpts = { resamples?: number; seed?: number; widen?: WidenFn; raw?: boolean };
 /** Raw output for the proof scripts: per lever the point change and every resample's change (opts.raw). */
 export type RawLever = { lever: LeverKey; pitch: number; point: Record<MetricKey, number>; boot: Record<MetricKey, number>[] };
 
 /** The projection for one pitcher. `arsenal`: his pitches with recorded grades; `rows`: his logged game pitches. */
 export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], opts: ProjectOpts = {}): Projection & { raw?: RawLever[] } {
-  const R = opts.resamples ?? 200, W = opts.widen ?? WIDEN;
+  const R = opts.resamples ?? 200, W = opts.widen ?? widenAt;
   const pitches = arsenal.filter((p) => HS_KIND[p.kind]);
   const rows = usable(pitches, rowsIn), pas = pasOf(rows);
   const nOf = (id: string) => rows.filter((r) => r.pitch_id === id).length;
@@ -180,10 +188,10 @@ export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], o
       shown.forEach((c, j) => { const x = both(B, pitches, calls, rb, g, c, vp, caches); boot[j].push(Object.fromEntries(METRICS.map((k) => [k, x[k] - b0[k]])) as Record<MetricKey, number>); });
     }
     shown.forEach((c, j) => {
-      const p = pitches[c.pitch], pt = Object.fromEntries(METRICS.map((k) => [k, point[j][k] - base[k]])) as Record<MetricKey, number>;
+      const p = pitches[c.pitch], n = nOf(p.id), pt = Object.fromEntries(METRICS.map((k) => [k, point[j][k] - base[k]])) as Record<MetricKey, number>;
       if (opts.raw) raws.push({ lever: c.lever, pitch: c.pitch, point: pt, boot: boot[j] });
       const ranges = Object.fromEntries(METRICS.map((k) => {
-        const v = boot[j].map((x) => x[k]), q10 = quantile(v, 0.1), q90 = quantile(v, 0.9), w = W[c.lever][k];
+        const v = boot[j].map((x) => x[k]), q10 = quantile(v, 0.1), q90 = quantile(v, 0.9), w = W(c.lever, k, n);
         return [k, { mid: pt[k], lo: Math.min(pt[k], pt[k] - w * (pt[k] - q10)), hi: Math.max(pt[k], pt[k] + w * (q90 - pt[k])) }];
       })) as Record<MetricKey, Range>;
       // a command gain doesn't stay in one count: where the fewer balls come, by count, as shares of the whole drop
@@ -195,9 +203,8 @@ export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], o
         top = []; let acc = 0;
         for (const x of sorted) { if (acc >= 0.5) break; top.push(x.cnt); acc += x.share; }
       }
-      const n = nOf(p.id);
       results.push({ lever: c.lever, pitch_id: p.id, pitch: p.name, kind: p.kind, n, min: MIN[c.lever], status: n < EARLY_UNTIL(c.lever) ? "early" : "shown",
-        evidence: c.lever === "velocity" ? "HS data" : "measured", ranges, coverage: RANGE_LABEL, counts, top });
+        evidence: c.lever === "velocity" ? "HS data" : "measured", ranges, coverage: MEASURED_COVERAGE[c.lever], counts, top });
     });
   }
   // the levers under their minimum: the count and nothing else

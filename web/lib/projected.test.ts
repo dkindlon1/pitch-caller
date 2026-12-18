@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { project, usable, MIN, EARLY_UNTIL, RANGE_LABEL, METRICS, type ArsenalPitch, type ProjRow } from "./projected.ts";
+import { project, usable, MIN, EARLY_UNTIL, MEASURED_COVERAGE, METRICS, widenAt, curveAt, type ArsenalPitch, type ProjRow } from "./projected.ts";
 
 const bundleText = readFileSync(new URL("./engine_v14_bundle.json", import.meta.url), "utf8");
 const B = JSON.parse(bundleText);
@@ -73,7 +73,7 @@ test("every shown result: a range for each measure (low <= middle <= high), its 
   for (const x of p.levers.filter((y) => y.ranges)) {
     for (const m of METRICS) { const r = x.ranges![m]; assert.ok(r.lo <= r.mid && r.mid <= r.hi, `${x.lever} ${m}`); }
     assert.equal(x.evidence, x.lever === "velocity" ? "HS data" : "measured");
-    assert.equal(x.coverage, RANGE_LABEL);
+    assert.equal(x.coverage, MEASURED_COVERAGE[x.lever]);
     assert.deepEqual(Object.keys(x).sort(), ["counts", "coverage", "evidence", "kind", "lever", "min", "n", "pitch", "pitch_id", "ranges", "status", "top"]);
   }
   assert.ok(!/clear/i.test(JSON.stringify(p)), "no 'clear' anywhere");
@@ -109,4 +109,13 @@ test("the biggest lever is the largest drop in runs per 7 among those shown, lis
 test("the same input gives the same output (fixed seed)", () => {
   const a = project(B, ARS, rows(80, 40), { resamples: 15 }), b = project(B, ARS, rows(80, 40), { resamples: 15 });
   assert.equal(JSON.stringify(a), JSON.stringify(b));
+});
+
+test("the widening is a smooth function of his pitch count, held between the minimum and 400; velocity is never narrowed", () => {
+  const c = { a: 0.1, b: -0.2 };
+  assert.equal(curveAt(c, 100, 50), Math.exp(0.1));
+  assert.equal(curveAt(c, 30, 50), curveAt(c, 50, 50), "under the minimum it uses the minimum");
+  assert.equal(curveAt(c, 1000, 50), curveAt(c, 400, 50), "past 400 it uses 400");
+  assert.ok(curveAt(c, 200, 50) < curveAt(c, 100, 50) && curveAt(c, 100, 50) < curveAt(c, 50, 50), "smooth and monotone in n");
+  for (const n of [100, 250, 400, 2000]) assert.equal(widenAt("velocity", "runs_per_7", n), 1);
 });
