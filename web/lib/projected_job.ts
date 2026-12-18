@@ -1,5 +1,5 @@
 // Projected v1 (A3c): what the background job computes for one pitcher, and when. Pure (the database reads and writes are
-// in report_jobs.ts storeProjections, the outcome job's pattern). Never run on a page load: the dashboard reads the cache.
+// in projected_store.ts, run only by app/api/projections/run/route.ts). Never run on a page load: the dashboard reads the cache.
 //
 // Cache key = the engine bundle's own hash + his data version. The data version is a hash of exactly what the projection
 // reads (his usable rows, his pitches' kinds, shapes and grades, and the model version), so a run with nothing new does

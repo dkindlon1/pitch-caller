@@ -50,3 +50,42 @@ test("a failed run keeps the last good result and its date; the dashboard shows 
 test("HS and travel only (ruling 8)", () => {
   assert.deepEqual(["hs", "travel", "college", "other", null, ""].map(projectedLevel), [true, true, false, false, false, false]);
 });
+
+// ---------------------------------------------------------------- the job's input (projected_input.ts)
+import { arsenalOf, grade, projRowsOf } from "./projected_input.ts";
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+test("input: only PitchIQ-called pitches (source engine, a V1.4 aim) are used; results map to the engine's words; at-bats split", () => {
+  const P = [{ id: "fb", name: "Fastball", kind: "FB" }, { id: "sl", name: "Slider", kind: "SL" }];
+  const ev = (n: number, o: Record<string, unknown>) => ({ id: "e" + n, type: "pitch", gameId: "g1", n, pitchId: "fb", pitchName: "Fastball", ph: "R", bs: "R", source: "engine", aim: { intent: "strike", spot: "low_away" }, ...o });
+  const evs = [
+    ev(1, { count: "0-0", res: "ball" }), ev(2, { count: "1-0", res: "cstrike" }), ev(3, { count: "1-1", res: "play", paEnd: "out" }),
+    ev(4, { count: "0-0", res: "whiff", bs: "L", pitchId: "sl", pitchName: "Slider", aim: { intent: "chase_down", spot: null } }),
+    ev(5, { count: "0-1", res: "foul", source: "manual" }),                       // the coach's own call: left out
+    ev(6, { count: "0-2", res: "hbp", aim: null }),                               // no call: left out
+    ev(7, { count: "0-0", res: "ball", gameId: "g2" }),                           // another game: a new at-bat
+  ];
+  const { rows, left } = projRowsOf(evs as never, P, "R");
+  assert.deepEqual(rows.map((r) => [r.pa, r.pitch_id, r.cnt, r.side, r.intent, r.res]), [
+    ["g1#e1", "fb", "0-0", "same", "strike", "ball"], ["g1#e1", "fb", "1-0", "same", "strike", "called"], ["g1#e1", "fb", "1-1", "same", "strike", "inplay"],
+    ["g1#e4", "sl", "0-0", "opp", "chase_down", "whiff"], ["g2#e7", "fb", "0-0", "same", "strike", "ball"]]);
+  // a pitch added before others (here a hand-called one starting an at-bat) renames no later at-bat
+  const more = projRowsOf([ev(0, { count: "0-0", res: "ball", source: "manual", gameId: "g0" }), ...evs] as never, P, "R");
+  assert.deepEqual(more.rows, rows);
+  assert.deepEqual(left, { not_pitchiq: 1, no_call: 1, no_count: 0, no_side: 0 });
+});
+
+test("input: grades read as the game app's adapter reads them; pitches without an id are not in the arsenal", () => {
+  assert.deepEqual([grade(6), grade("7"), grade(""), grade(null), grade(0), grade(-1), grade("x")], [6, 7, null, null, null, null, null]);
+  assert.deepEqual(arsenalOf([{ id: "fb", name: "Fastball", kind: "FB", strike_grade: "6" }, { name: "No id" }]),
+    [{ id: "fb", name: "Fastball", kind: "FB", shape: null, strike_grade: 6, confidence_grade: null }]);
+});
+
+test("never computed on a page: no file under app/ but the job's route imports the projection, the job or the store", () => {
+  const APP = join(import.meta.dirname, "../app");
+  const walk = (d: string): string[] => readdirSync(d).flatMap((w) => { const f = join(d, w); return statSync(f).isDirectory() ? walk(f) : /\.[mc]?[jt]sx?$/.test(w) ? [f] : []; });
+  const VALUE = /import\s+(?!type\b)[^;]*from\s+["'](@\/lib\/|\.\.?\/[^"']*)(projected|projected_job|projected_store|projected_tables|projected_input)(\.ts)?["']/;
+  const users = walk(APP).filter((f) => VALUE.test(readFileSync(f, "utf8"))).map((f) => f.slice(APP.length + 1).replace(/\\/g, "/"));
+  assert.deepEqual(users, ["api/projections/run/route.ts"]);
+});

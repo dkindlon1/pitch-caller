@@ -1,0 +1,28 @@
+A3c import-test plants (2026-12-18): web/lib/dash_fetch.test.ts after each plant, files restored between
+
+as expected  nothing planted
+   exit 0; ℹ pass 7; ℹ fail 0
+
+as expected  direct: a fenced file imports the projection
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: fenced -> third -> projected_job
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a trigger file: the upload actions import the job (fenced uploads page -> panels.tsx -> actions.ts -> store)
+   exit 1; ℹ pass 5; ℹ fail 2
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+   ✖ A3c: the trigger files call the job over HTTP and reach no Projected module; only the job's route reaches its store
+
+as expected  trigger -> third -> job route
+   exit 1; ℹ pass 5; ℹ fail 2
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+   ✖ A3c: the trigger files call the job over HTTP and reach no Projected module; only the job's route reaches its store
+
+as expected  new path between a fenced file and a trigger file: fenced -> third -> reports route (no Projected import at all)
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ A3c: the import paths between the trigger files and the fenced files, through any third file, are the known ones
+
+RESULT: the test fails on every plant and passes with nothing planted; every file restored byte for byte

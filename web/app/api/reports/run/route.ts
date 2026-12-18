@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { runReports } from "@/lib/report_jobs";
 
 // Builds and emails the outing reports and final recaps that are due (lib/report_jobs.ts).
@@ -7,9 +8,23 @@ import { runReports } from "@/lib/report_jobs";
 // - GET from Vercel's daily cron with "Authorization: Bearer $CRON_SECRET": every team, so a report the app's call
 //   missed (a closed tab, a dropped connection) still goes out.
 // Running twice is safe: each email is claimed in report_mail before it's sent.
+// Projected v1 (A3c): both also start the projection job, by calling /api/projections/run over HTTP after this answer
+// (never by importing it: Drew's rulings 6 and fifth-set 4; projected_fence.test.ts). It runs whether or not the reports
+// run succeeds, and its own failure never touches this one.
 export const maxDuration = 300;
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 const site = (request: Request) => process.env.SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
+
+// the projection job's trigger: an HTTP call to its own route, after this response (next/server after()); never throws
+function kickProjections(base: string, auth: string, body?: Record<string, unknown>) {
+  after(async () => {
+    try {
+      const res = await fetch(`${base}/api/projections/run`, { method: body ? "POST" : "GET", cache: "no-store",
+        headers: { authorization: auth, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      if (!res.ok) console.error("projections trigger refused", res.status);
+    } catch (e) { console.error("projections trigger failed", (e as Error).message); }
+  });
+}
 
 function cronAuthorized(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -21,6 +36,7 @@ function cronAuthorized(request: Request) {
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET) return reply({ error: "not_configured" }, 503);
   if (!cronAuthorized(request)) return reply({ error: "unauthorized" }, 401);
+  kickProjections(site(request), `Bearer ${process.env.CRON_SECRET}`);
   try { return reply(await runReports(site(request))); }
   catch (e) { console.error("reports run failed", (e as Error).message); return reply({ error: "failed" }, 500); }
 }
@@ -38,6 +54,7 @@ export async function POST(request: Request) {
   if (!res.ok) return reply({ error: "unauthorized" }, 401);
   const teams = (await res.json().catch(() => [])) as { team_id: string; role: string | null; active: boolean }[];
   if (!teams.some((t) => t.team_id === team && t.role && t.active)) return reply({ error: "forbidden" }, 403);
+  kickProjections(site(request), `Bearer ${token}`, { team });
   try { return reply(await runReports(site(request), team)); }
   catch (e) { console.error("reports run failed", (e as Error).message); return reply({ error: "failed" }, 500); }
 }

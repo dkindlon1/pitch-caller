@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { refreshProposals, teamToday } from "@/lib/upload_data";
 import type { UploadPitch } from "@/lib/uploads";
@@ -12,6 +14,25 @@ const go = (base: string, path: string, q: string): never => redirect(`${base}${
 const SESSION = new Set(["game", "live_bp", "bullpen"]);
 const SOURCE = new Set(["trackman", "rapsodo", "mapped"]);
 const REASON = new Set(["warmup", "grip", "mistag", "other"]);
+
+// Projected v1 (A3c): after an upload changes (added, reviewed, deleted) or a proposal is decided, start the projection job
+// for this pitcher by calling /api/projections/run over HTTP with the person's own token, after the response. This file is
+// reached by a fenced page (the player's uploads page, through panels.tsx), so it never imports a Projected module (Drew's
+// ruling 6; projected_fence.test.ts). The job skips him when nothing it reads changed; a failure here is only logged.
+async function kickProjections(team: string, pitcher: string) {
+  const sb = await getServerSupabase();
+  const token = (await sb.auth.getSession()).data.session?.access_token;
+  if (!token) return;
+  const h = await headers();
+  const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  after(async () => {
+    try {
+      const res = await fetch(`${site}/api/projections/run`, { method: "POST", cache: "no-store",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ team, pitcher }) });
+      if (!res.ok) console.error("projections trigger refused", res.status);
+    } catch (e) { console.error("projections trigger failed", (e as Error).message); }
+  });
+}
 
 async function ctx(f: FormData) {
   const a = await uploadAccess(str(f, "team"), str(f, "pitcher"));
@@ -40,6 +61,7 @@ export async function addUpload(f: FormData) {
   const { data: id, error } = await sb.rpc("pc_upload_add", { p: a.team.team_id, pitcher: a.pitcher.id, meta, pitches: rows });
   if (error || !id) go(a.base, "/uploads", `error=${/50 uploads/.test(error?.message || "") ? "daily" : /date/.test(error?.message || "") ? "date" : /locked|can't upload/.test(error?.message || "") ? "not_allowed" : "upload"}`);
   await refreshProposals(a.team.team_id, a.pitcher, await teamToday(a.team.timezone), a.team.level);
+  await kickProjections(a.team.team_id, a.pitcher.id);
   go(a.base, `/uploads/${id}`, "ok=uploaded");
 }
 
@@ -59,6 +81,7 @@ export async function reviewUpload(f: FormData) {
   const { error } = await sb.rpc("pc_upload_review", { upload, changes });
   if (error) go(a.base, `/uploads/${upload}`, "error=review");
   await refreshProposals(a.team.team_id, a.pitcher, await teamToday(a.team.timezone), a.team.level);
+  await kickProjections(a.team.team_id, a.pitcher.id);
   go(a.base, `/uploads/${upload}`, "ok=reviewed");
 }
 
@@ -69,6 +92,7 @@ export async function deleteUpload(f: FormData) {
   const { error } = await sb.rpc("pc_upload_delete", { upload: str(f, "upload") });
   if (error) go(a.base, "/uploads", "error=delete");
   await refreshProposals(a.team.team_id, a.pitcher, await teamToday(a.team.timezone), a.team.level);
+  await kickProjections(a.team.team_id, a.pitcher.id);
   go(a.base, "/uploads", "ok=deleted");
 }
 
@@ -78,5 +102,6 @@ export async function decideProposal(f: FormData) {
   if (!Number.isSafeInteger(id)) go(a.base, "/uploads", "error=missing");
   const sb = await getServerSupabase();
   const { error } = await sb.rpc("pc_proposal_decide", { proposal: id, accept });
+  if (!error && accept) await kickProjections(a.team.team_id, a.pitcher.id);   // an accepted proposal changes his pitch record
   go(a.base, "/uploads", error ? `error=${/already/.test(error.message) ? "decided" : /arsenal/.test(error.message) ? "pitch_gone" : "decide"}` : accept ? "ok=accepted" : "ok=rejected");
 }

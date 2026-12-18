@@ -3,7 +3,7 @@
 // repo; none may reach a dashboard module. And buildRecap's output keeps exactly the keys it had before A1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import ts from "typescript";
@@ -11,7 +11,9 @@ import { buildRecap } from "./report_data.ts";
 
 const WEB = join(import.meta.dirname, ".."), ROOT = join(WEB, "..");
 // a dashboard module by path or by specifier, with or without its extension ("@/lib/dash_now" is this app's usual form)
-const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server|dash_history)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
+// A3c: and every Projected module (the projection, its tables, its input, its job and store, the bundle copy it reads, and
+// the one route that runs the job), so the same follow-every-import check covers Projected (Drew's ruling 6)
+const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server|dash_history|projected|projected_[a-z_]+)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)|(^|[\\/])engine_v14_bundle\.json$|[\\/]api[\\/]projections([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
 
 function surfaces(): string[] {
   const txt = readFileSync(join(ROOT, "v14/analytics/out/q7_surfaces.txt"), "utf8");
@@ -56,12 +58,13 @@ function specifiers(src: string, file = "x.ts"): string[] {
   return [...new Set(out)];
 }
 // a second, dumb guard: no reached file's text may name a dashboard module at all
-const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history)\b|[\\/]_dash[\\/"'`]/i;
+const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history|projected_tables|projected_input|projected_job|projected_store|engine_v14_bundle)\b|[\\/]_dash[\\/"'`]|lib[\\/]projected\b/i;
 // Files whose text names a dashboard module (e.g. import(m) with m a variable, which no parser can follow); must stay empty.
 // Limits, said plainly: a name split on purpose ("da" + "sh_now") and a fetch over HTTP are not import checks' business.
 const named: string[] = [];
 const dynamic: string[] = [];   // imports whose path isn't a plain string: must stay empty
 const unresolved: string[] = [];
+const parsed = new Map<string, { names: boolean; specs: string[] }>();   // A3c: each repo file parsed once per run
 function reach(start: string): Set<string> {
   const seen = new Set<string>(), todo = [start];
   while (todo.length) {
@@ -69,9 +72,10 @@ function reach(start: string): Set<string> {
     if (seen.has(f)) continue;
     seen.add(f);
     if (!/\.([mc]?[jt]sx?)$/.test(f)) continue;
-    const src = readFileSync(f, "utf8");
-    if (NAMES.test(src) && !DASH.test(f)) named.push(f);   // review fix: this used to be a marker nothing ever failed on
-    for (const spec of specifiers(src, f)) {
+    let p = parsed.get(f);
+    if (!p) { const src = readFileSync(f, "utf8"); p = { names: NAMES.test(src), specs: specifiers(src, f) }; if (!f.startsWith(tmpdir())) parsed.set(f, p); }
+    if (p.names && !DASH.test(f) && !named.includes(f)) named.push(f);   // review fix: this used to be a marker nothing ever failed on
+    for (const spec of p.specs) {
       // a dashboard module is caught even when it can't be resolved; any other in-repo path must resolve (no silent drop)
       if (DASH.test(spec)) { seen.add(spec); continue; }
       const r = resolveAll(f, spec);
@@ -163,4 +167,61 @@ test("the dashboard modules exist and are what the check looks for (so the check
 test("buildRecap's output has exactly the keys it had before A1", () => {
   const r = buildRecap([], [], { id: "x", name: "X" }, { name: "Season so far", final: false }, "public", "hs");
   assert.deepEqual(Object.keys(r), ["meta", "line", "pitchMix", "heat", "trends", "outings", "comparison", "completeness", "pitchByPitch"]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------- A3c
+// The projection job (Drew's ruling 6 and fifth set, ruling 4). The two approved trigger files call the job's route over
+// HTTP; neither, nor anything either reaches, imports a Projected module. The only file under app/ that reaches the job's
+// store is the job's own route. And the import paths between the trigger files and A0's fenced files, in either direction
+// and through any third file, are exactly the ones that exist today (listed below): a new one, such as a fenced file
+// reaching a trigger file through a helper, fails.
+const TRIGGERS = ["app/api/reports/run/route.ts", "app/app/_uploads/actions.ts"];
+const JOB_ROUTE = "app/api/projections/run/route.ts";
+const rel = (f: string) => f.slice(ROOT.length + 1).replace(/\\/g, "/");
+function connections(): string[] {
+  const fenced = [...new Set(surfaces())], out: string[] = [];
+  for (const t of TRIGGERS) {
+    const tf = join(WEB, t), fromT = reach(tf);
+    for (const r of fenced) {
+      const f = join(ROOT, r);
+      if (fromT.has(f)) out.push(`web/${t} -> ${r}`);
+      if (reach(f).has(tf)) out.push(`${r} -> web/${t}`);
+    }
+  }
+  return out.sort();
+}
+// as of A3c (Dec 18): the reports route builds reports with report_jobs.ts, which reaches the report modules; the
+// player's uploads page reaches the upload actions through _uploads/panels.tsx. Neither path carries a Projected module.
+const KNOWN_CONNECTIONS: string[] = JSON.parse(readFileSync(join(import.meta.dirname, "projected_fence_known.json"), "utf8"));
+
+test("A3c: the trigger files call the job over HTTP and reach no Projected module; only the job's route reaches its store", () => {
+  for (const t of TRIGGERS) {
+    const f = join(WEB, t);
+    assert.ok(readFileSync(f, "utf8").includes("/api/projections/run"), `${t} calls the job's route`);
+    const bad = [...reach(f)].filter((x) => DASH.test(x));
+    assert.deepEqual(bad, [], `${t} reaches ${bad.join(", ")}`);
+  }
+  // (reach() stops at a Projected module and records it by the specifier that names it)
+  const reachesStore = (f: string) => [...reach(f)].some((x) => /(^|[\\/])projected_store(\.ts)?$/.test(x));
+  const reachers = walk(join(WEB, "app")).filter(reachesStore).map(rel);
+  assert.deepEqual(reachers, ["web/" + JOB_ROUTE], "only the job's route reaches the job");
+  assert.deepEqual(unresolved, [], "every in-repo import resolves");
+  assert.deepEqual(dynamic, [], "every import names its module plainly");
+});
+
+test("A3c: the import paths between the trigger files and the fenced files, through any third file, are the known ones", () => {
+  assert.deepEqual(connections(), KNOWN_CONNECTIONS);
+});
+
+test("A3c: a planted Projected import is caught directly and through a third file (probes outside the repo)", () => {
+  const dir = join(tmpdir(), `proj_probe_${process.pid}_${Date.now()}`);
+  mkdirSync(dir);
+  try {
+    writeFileSync(join(dir, "direct.ts"), `import { project } from "@/lib/projected";\nexport const x = project;\n`);
+    writeFileSync(join(dir, "third.ts"), `export * from "@/lib/projected_store";\n`);
+    writeFileSync(join(dir, "via_third.ts"), `import "./third";\n`);
+    writeFileSync(join(dir, "via_route.ts"), `export { POST } from "@/app/api/projections/run/route";\n`);
+    for (const w of ["direct.ts", "via_third.ts", "via_route.ts"]) assert.ok([...reach(join(dir, w))].some((x) => DASH.test(x)), w);
+    // and the trigger files themselves are no probe: they reach nothing of Projected (above)
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
