@@ -40,7 +40,7 @@ if (MODE === 'fit') {
   const sizes = [...new Set(rows.map((x) => x.N))].sort((a, b) => a - b);
   const MINS = { command: 50, missing_bats: 100, velocity: 100 };
   const out = ['A3b verification (seeds 71000 + i), the module as built (its WIDEN, out/a3b_widen.json)', ''];
-  let fail = [];
+  let fail = [], relabel = [], veloOk = [];
   out.push('Rule 2 (coverage of the true change by the range printed as 80%) and rule 3 (minimums): by lever and size of his pitches of that pitch');
   out.push('lever          size  pitchers  runs/7   K%       BB%      strike%  quality%  width/change  wrong sign  rule 2+3');
   for (const l of L) for (const N of sizes) {
@@ -55,7 +55,10 @@ if (MODE === 'fit') {
     const r3 = (100 * c('runs_per_7') / xs.length >= 77 && 100 * c('runs_per_7') / xs.length <= 83) && ratio <= 2 && wrong / xs.length <= 0.10;
     const verdict = `${covOk ? 'coverage ok' : 'COVERAGE OUT'}; ${r3 ? 'minimum holds' : 'MINIMUM FAILS'}`;
     if (N >= MINS[l] && l !== 'velocity' && !r3) fail.push(`${l} at ${N}: minimum fails`);
-    if (N >= MINS[l] && !covOk) fail.push(`${l} at ${N}: printed coverage outside 77-83`);
+    // rule 2: a printed measure (K%, BB%) outside 77-83 at a shown size is relabeled with its measured coverage rounded
+    // down to a whole 5; runs per 7 outside it fails rule 3 (stop) for command and missing bats
+    if (N >= MINS[l]) for (const m of PRINTED) { const v = 100 * c(m) / xs.length; if (v < 77 || v > 83) relabel.push(`${l} ${m} at ${N}: ${v.toFixed(1)}% -> label ${Math.floor(v / 5) * 5}%`); }
+    if (l === 'velocity' && r3) veloOk.push(N);
     out.push(`${l.padEnd(14)} ${String(N).padStart(4)}  ${String(xs.length).padStart(8)}  ${M.map((m) => pct(c(m), xs.length).padStart(7)).join('  ')}  ${ratio.toFixed(2).padStart(12)}  ${pct(wrong, xs.length).padStart(10)}  ${verdict}`);
   }
   out.push('', 'Rule 4 (measured change of the projection\'s own numbers, after minus before, runs per 7; 80% range from resampling both)');
@@ -75,6 +78,9 @@ if (MODE === 'fit') {
   out.push('', `The module's printed ranges equal the ranges judged here: ${seen - off} of ${seen}`);
   if (off) fail.push(`${off} printed ranges differ from the judged ones (WIDEN in projected.ts is not out/a3b_widen.json)`);
   out.push('', 'Rule 5: velocity\'s truth is the same HS association, so its coverage is sampling only, not whether the association holds for him.');
+  out.push('', relabel.length ? 'Relabeled (rule 2): ' + relabel.join('; ') : 'Relabeled (rule 2): none, every printed measure covers 77-83% at every shown size');
+  const vmin = [100, 200, 400].find((n) => veloOk.includes(n) && veloOk.filter((x) => x >= n).length === [100, 200, 400].filter((x) => x >= n).length);
+  out.push(`Velocity minimum proposed (rule 5, the loop's choice, flagged; Drew decides): ${vmin ? vmin + ' fastballs' : 'none of 100/200/400 holds rule 3'}`);
   out.push('', fail.length ? 'RESULT: STOP. ' + fail.join('; ') : 'RESULT: every rule holds');
   fs.writeFileSync(path.join(here, 'out', 'a3b_verify_summary.txt'), out.join('\n') + '\n');
   console.log(out.join('\n'));

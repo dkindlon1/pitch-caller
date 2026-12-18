@@ -1,0 +1,23 @@
+{
+ "command": {
+  "runs_per_7": 1.21,
+  "K_pct": 1.1,
+  "BB_pct": 1.2,
+  "strike_pct": 1.1,
+  "quality_strike_pct": 1.11
+ },
+ "missing_bats": {
+  "runs_per_7": 1.1,
+  "K_pct": 1.11,
+  "BB_pct": 1.18,
+  "strike_pct": 1.17,
+  "quality_strike_pct": 1.15
+ },
+ "velocity": {
+  "runs_per_7": 1,
+  "K_pct": 1,
+  "BB_pct": 1,
+  "strike_pct": 1,
+  "quality_strike_pct": 1
+ }
+}

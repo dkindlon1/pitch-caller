@@ -1,0 +1,18 @@
+A3b calibration (seeds 61000 + i): widening W per lever and measure, fitted so pooled coverage over the shown sizes is at least 80%
+
+lever          measure              ranges  coverage at W=1  W      coverage at W
+command        runs_per_7             2000            72.5%  1.21  80.0%
+command        K_pct                  2000            75.6%  1.10  80.2%
+command        BB_pct                 2000            71.4%  1.20  80.3%
+command        strike_pct             2000            75.5%  1.10  80.4%
+command        quality_strike_pct     2000            75.9%  1.11  80.0%
+missing_bats   runs_per_7             1500            75.5%  1.10  80.1%
+missing_bats   K_pct                  1500            74.6%  1.11  80.1%
+missing_bats   BB_pct                 1500            73.3%  1.18  80.3%
+missing_bats   strike_pct             1500            73.8%  1.17  80.1%
+missing_bats   quality_strike_pct     1500            74.7%  1.15  80.0%
+velocity       runs_per_7              891            84.3%  1.00  84.3%
+velocity       K_pct                   891            85.1%  1.00  85.1%
+velocity       BB_pct                  891            80.4%  1.00  80.4%
+velocity       strike_pct              891            84.3%  1.00  84.3%
+velocity       quality_strike_pct      891            85.3%  1.00  85.3%

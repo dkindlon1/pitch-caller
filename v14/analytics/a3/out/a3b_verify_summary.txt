@@ -1,0 +1,36 @@
+A3b verification (seeds 71000 + i), the module as built (its WIDEN, out/a3b_widen.json)
+
+Rule 2 (coverage of the true change by the range printed as 80%) and rule 3 (minimums): by lever and size of his pitches of that pitch
+lever          size  pitchers  runs/7   K%       BB%      strike%  quality%  width/change  wrong sign  rule 2+3
+command          25       500  not enough yet (under the minimum: no number)
+command          50       500    83.2%    79.8%    83.4%    81.0%    80.8%          0.58        0.0%  COVERAGE OUT; MINIMUM FAILS
+command         100       500    85.0%    81.4%    84.2%    80.2%    80.4%          0.51        0.0%  COVERAGE OUT; MINIMUM FAILS
+command         200       500    79.2%    81.0%    78.8%    81.6%    81.0%          0.45        0.0%  coverage ok; minimum holds
+command         400       500    75.6%    79.0%    75.2%    79.8%    80.6%          0.35        0.0%  COVERAGE OUT; MINIMUM FAILS
+missing_bats     25       500  not enough yet (under the minimum: no number)
+missing_bats     50       500  not enough yet (under the minimum: no number)
+missing_bats    100       500    81.4%    80.2%    84.0%    86.0%    83.6%          0.53        0.0%  COVERAGE OUT; minimum holds
+missing_bats    200       500    80.2%    82.4%    80.2%    83.4%    83.4%          0.45        0.0%  coverage ok; minimum holds
+missing_bats    400       500    79.0%    79.4%    78.6%    74.8%    74.0%          0.36        0.0%  coverage ok; minimum holds
+velocity         25       288  not enough yet (under the minimum: no number)
+velocity         50       288  not enough yet (under the minimum: no number)
+velocity        100       288    85.4%    84.0%    82.6%    85.1%    87.5%          0.61        0.0%  COVERAGE OUT; MINIMUM FAILS
+velocity        200       288    86.1%    89.2%    79.9%    84.4%    86.1%          0.54        0.0%  COVERAGE OUT; MINIMUM FAILS
+velocity        400       288    86.5%    90.3%    78.5%    85.8%    86.8%          0.46        0.0%  COVERAGE OUT; MINIMUM FAILS
+
+Rule 4 (measured change of the projection's own numbers, after minus before, runs per 7; 80% range from resampling both)
+size  nothing planted: range holds 0 / false gain   command +1: range holds truth / gain shown   missing bats +1: range holds truth / gain shown
+  25                 81.0% /   9.6%                  75.0% /  13.0%                    75.4% /  11.6%
+  50                 78.2% /  12.2%                  79.2% /  13.8%                    78.6% /  14.4%
+ 100                 75.6% /  12.2%                  78.0% /  12.2%                    80.2% /  11.0%
+ 200                 81.8% /  11.2%                  77.6% /  11.6%                    74.0% /  16.0%
+ 400                 77.2% /  13.0%                  77.4% /  15.4%                    76.6% /  20.0%
+
+The module's printed ranges equal the ranges judged here: 21820 of 21820
+
+Rule 5: velocity's truth is the same HS association, so its coverage is sampling only, not whether the association holds for him.
+
+Relabeled (rule 2): command runs_per_7 at 50: 83.2% -> label 80%; command BB_pct at 50: 83.4% -> label 80%; command runs_per_7 at 100: 85.0% -> label 85%; command BB_pct at 100: 84.2% -> label 80%; command runs_per_7 at 400: 75.6% -> label 75%; command BB_pct at 400: 75.2% -> label 75%; missing_bats BB_pct at 100: 84.0% -> label 80%; velocity runs_per_7 at 100: 85.4% -> label 85%; velocity K_pct at 100: 84.0% -> label 80%; velocity runs_per_7 at 200: 86.1% -> label 85%; velocity K_pct at 200: 89.2% -> label 85%; velocity runs_per_7 at 400: 86.5% -> label 85%; velocity K_pct at 400: 90.3% -> label 90%
+Velocity minimum proposed (rule 5, the loop's choice, flagged; Drew decides): none of 100/200/400 holds rule 3
+
+RESULT: STOP. command at 50: minimum fails; command at 100: minimum fails; command at 400: minimum fails; false gain at 50: 12.2%; false gain at 100: 12.2%; false gain at 400: 13.0%

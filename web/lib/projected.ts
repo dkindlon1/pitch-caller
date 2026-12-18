@@ -43,10 +43,11 @@ export const VELO = { base: 23.0, points: 2.1, lo: 1.85, hi: 2.47 };
 const Z80 = 1.2815515655446004;
 /** the range label the card prints; WIDEN is measured in A3b (proof_a3b.mjs) so that label holds */
 export const RANGE_LABEL = 80;
-/** widening of the 10th-90th percentile, per lever and measure, measured on simulated pitchers (A3b calibration) */
+/** widening of the 10th-90th percentile, per lever and measure, fitted on 500 simulated pitchers (A3b calibration, seeds
+ * 61000 + i; v14/analytics/a3/out/a3b_calib_summary.txt and a3b_widen.json): the smallest W >= 1 with pooled coverage 80% */
 export const WIDEN: Record<LeverKey, Record<MetricKey, number>> = {
-  command: { runs_per_7: 1, K_pct: 1, BB_pct: 1, strike_pct: 1, quality_strike_pct: 1 },
-  missing_bats: { runs_per_7: 1, K_pct: 1, BB_pct: 1, strike_pct: 1, quality_strike_pct: 1 },
+  command: { runs_per_7: 1.21, K_pct: 1.1, BB_pct: 1.2, strike_pct: 1.1, quality_strike_pct: 1.11 },
+  missing_bats: { runs_per_7: 1.1, K_pct: 1.11, BB_pct: 1.18, strike_pct: 1.17, quality_strike_pct: 1.15 },
   velocity: { runs_per_7: 1, K_pct: 1, BB_pct: 1, strike_pct: 1, quality_strike_pct: 1 },
 };
 
