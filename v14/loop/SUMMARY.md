@@ -1583,3 +1583,14 @@ Not started: A3c, A3d, A3e, screenshots, Lighthouse.
 - A3d: coach sees all; switch off, a player sees nothing and no box; on, only his own; another team's coach, signed out and college see nothing; public link data, page text, signed-out PDF and the player's outing PDF identical with the switch off, on and after a job run; recap byte-identical vs feat/analytics-a0 and e993a377. Access e2e 24/24. Reviews 1 and 2 clean.
 - A3e: card, sheet, switch, phones, seed pitchers (web/tests/projected_seed.mjs). Screens 28/28 (web/tests/projected_screens.js); Lighthouse accessibility 100, performance 86-89 on all 11 pages. Reviews: 1 not clean (fixed), 2 and 3 clean in a row.
 - Decided by the loop (flagged for Drew): trigger over HTTP (the fenced uploads page reaches _uploads/actions.ts); only source "engine" pitches; an at-bat named by its first pitch's id; every paged read ordered; cron time budget 240 s with teams not reached logged; the projection's constants in the cache key; viewers and callers count as coaches (as on every coach-only table); the seeded command pitcher's biggest lever stays missing bats (grades alone can't flip it); card sits last on phones; each row has its own 0-10 axis.
+
+## Drew's rulings, Dec 18 (sixth set)
+(Recorded word for word.)
+Drew's rulings, Dec 18 (sixth set). Record word for word in SUMMARY.md. Branch feat/analytics-a3, local only, no push, no merge, no A4.
+1. Viewers and callers stay counted as coaches for Projected. Add one line to the switch's help text saying who sees it.
+2. Leave the seeded command pitcher alone. Don't change his game events. Add a screen test that renders the card with command leading, using a made-up card input, and note in the report that missing bats usually leads.
+3. Replace the fixed 0-10 axis with one auto-fitted scale per card: shared by all rows, 0 up to the next round number above the largest range, labelled. If any range goes below zero, extend the axis left so it shows. Give each range bar a small minimum width. The words keep carrying every number. Re-take the phone and laptop screenshots of the card.
+4. Billing-locked teams: no "Not enough yet". Use the locked state the rest of the dashboard uses; if there isn't one, hide the card. Add a test.
+5. Prove that an anonymous or signed-out call to web/app/api/projections/run/route.ts is refused, and that the route can't be used to run projections for another team's pitchers. Say in the report what the trigger test covered.
+6. Stop the local server on port 3120 when finished.
+Re-run the fresh checks: engine and bundle hashes, web tests, access and trigger tests, import fence, public recap byte-identical. Two clean reviews. Then stop and report.
