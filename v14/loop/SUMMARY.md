@@ -1555,3 +1555,16 @@ Not started: A3c, A3d, A3e, screenshots, Lighthouse. A3c drafts parked unrun in 
 4. Velocity stays in v1 and its ranges are not narrowed. The simulation's truth comes from the same HS association being fitted, so it cannot see model error; wider is the safer side. Pass rule for velocity: coverage at least 77% at every size from 100 fastballs up, no upper limit. The minimum is 100 fastballs unless coverage at 100 fails that rule. Report its measured coverage.
 5. The card face shows no percentage on the range, only "Range". The "How we estimate this" sheet states the measured coverage for each lever in plain words ("about 80% of the time in our tests") and states the modeling assumptions: only PitchIQ-called V1.4 pitches are used; coach grade-entry error is modeled as plus or minus one grade point; velocity is an HS association, not a promise.
 6. The projection job must not be triggered by any of A0's 36 fenced files. Name every file that calls it. If a fenced file would have to import the projection module to trigger it, use a different trigger (a separate route or job queue called after sync and after upload) so the import test stays unchanged. Show the import test failing when a Projected import is planted in a fenced file, and passing otherwise.
+
+## A3b recalibration: STOPPED (Dec 18): the verify set failed rule 2 (rule A; no refit)
+Pass rules: v14/analytics/a3/PASS_RULES_a3b_recal.md (13ef6da6, before any new seed). Fit committed (7b751c0f) before the verify seeds were generated. Results: out/a3b_fit_summary.txt, out/a3b_reverify_summary.txt, out/a3b_reverify_python.txt.
+- Fit (700 pitchers, seeds 400000-400699): smooth curves W(n) = exp(a + b ln(n/100)); fit-set coverage 78.1-81.9% at every fit size.
+- Verify (1,100 fresh pitchers, seeds 500000-501099; 43 min):
+  - Rule 1 (exact match, re-run): PASS (engine difference 0; Python 10,528 of 10,528 within 3.3e-16; chain within 2e-14).
+  - Rule 2 (coverage 77-83% for runs per 7, K%, BB%): FAILS in five places, all slightly too wide: command at 100 (82.8/83.1/82.1) and 150 (82.7/83.7/83.1); missing bats at 100 (82.7/82.5/84.5), 150 (83.3/84.3/83.7) and 200 (84.0/84.0/83.4). Every other judged cell is 78.2-82.8%.
+  - Rule 3 (width at most twice the change, wrong sign at most 10%): PASS everywhere (width 0.40-0.56 of the change, wrong sign 0%).
+  - Rule 4 (false gain at most 12%, calibrated ranges, 50 and up): PASS, 8.0-10.8%. Planted +1 held 78.4-81.5% from 50 up.
+  - Rule 5 (velocity at least 77% from 100 up): PASS, 79.4-88.4%; minimum stays 100 fastballs.
+  - Rules 6 and 7: PASS (82,125 of 82,125 printed ranges are the judged ones; the independent Python read gives the same counts).
+- Reading: the fit set said 79.7-80.7% for missing bats at 100-200; the fresh set says 82.5-84.5%. The difference between two independent sets (about 3 points) is larger than the coverage noise of either alone, so the fit itself carries enough noise to push a cell past 83.
+Not started: A3c, A3d, A3e, screenshots, Lighthouse.

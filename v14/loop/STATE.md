@@ -142,7 +142,7 @@ Branch feat/analytics-a2 (from feat/analytics-a1). Report docs/REPORT_analytics_
 
 Not started: A3 and A4 (wait for Drew). Screenshots sent to Drew, not committed.
 
-# Analytics expansion A3 (Dec 17, 2026, on Drew's go): STOPPED at A3b for Drew (two pass rules failed)
+# Analytics expansion A3 (Dec 17, 2026, on Drew's go): STOPPED at A3b-recal for Drew (verify failed rule 2)
 
 Branch feat/analytics-a3 (from feat/analytics-a2). **Migrations local Docker only, Drew decides: 20261217000000_pitch_versions.sql amended in A3a (dismissed status); A3c will add the projection cache and the team switch.**
 
@@ -150,6 +150,7 @@ Branch feat/analytics-a3 (from feat/analytics-a2). **Migrations local Docker onl
 |---|---|---|---|---|
 | A3a | "Not a change" (dismissed status, local migration), A2 range coverage measured on 600 pitchers (78.5-81.9%, label kept), coach phone bar, Safari/padding/date checked | DONE | 1 not clean (fixed), 2 and 3 clean in a row | 1d87a002 .. 4f5c2331, this commit |
 | A3b | projection functions; rule 1 exact matches pass; calibration fitted; verification FAILS rule 3 (command coverage by size) and rule 4 (false gain 12.2-13.0% at 50/100/400) | STOPPED | not reviewed (stopped on a failed check) | 4a900ab1, e3e8cbbc, 9fd98609 |
+| A3b-recal | smooth calibration (fit 700, verify 1,100 fresh): verify FAILS rule 2 (five cells 82.8-84.5%, over 83); rules 1, 3-7 pass | STOPPED | not reviewed (stopped on a failed check) | 13ef6da6, c2aa2630, 7b751c0f, 3d2b26f3 |
 | A3c | background job, cache, team switch | NOT STARTED (drafts parked unrun in v14/analytics/a3/parked_a3c) | | |
 | A3d | permissions | NOT STARTED | | |
 | A3e | screens | NOT STARTED | | |
