@@ -155,6 +155,22 @@ const numbers = (page) => page.locator(".pd-grid .big, .pd-grid .mid, .pd-grid .
   await p3.locator(".pv-sheet").waitFor();
   check(/Undone/.test(await p3.locator("#pv-msg").innerText()) && await p3.locator(".pv-suggest").count() === nSug && await p3.locator(".pv-dismissed").count() === 0, "Undo brings the suggestion back");
   await b.close();
+
+  console.log("5. The coach's phone bar (A3a): nothing cut off; the rest under More");
+  b = await webkit.launch(); ctx = await b.newContext({ ...devices["iPhone 13"] }); const p4 = await ctx.newPage();
+  await signIn(p4);
+  await p4.goto(URL_ + dash(H.planted), { waitUntil: "networkidle" });
+  const bar = await p4.evaluate(() => { const d = document.querySelector(".pq-dock"); return { sw: d.scrollWidth, cw: d.clientWidth,
+    shown: [...d.children].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.textContent.trim()) }; });
+  check(bar.sw <= bar.cw + 1, `the bar doesn't overflow (${bar.sw} in ${bar.cw})`);
+  check(JSON.stringify(bar.shown) === JSON.stringify(["Home", "Game Day", "Roster", "Opponents", "More"]), `the bar shows ${bar.shown.join(", ")}`);
+  await p4.locator(".dock-more-btn").click();
+  const menu = await p4.locator(".dock-more-menu").innerText();
+  check(/Staff/.test(menu) && /Settings/.test(menu) && /Billing/.test(menu) && /Game app/.test(menu), "More holds Staff, Settings, Billing and Game app");
+  await p4.locator(".dock-more-menu").getByRole("link", { name: "Settings" }).click();
+  await p4.waitForURL(/\/settings/, { timeout: 30000 });
+  check(true, "Settings opens from More");
+  await b.close();
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

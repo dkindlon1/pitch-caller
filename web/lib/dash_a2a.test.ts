@@ -96,13 +96,18 @@ test("one game a day: no game numbers", () => {
 });
 
 // ---------------------------------------------------------------- ruling 5: the phone dock
-test("player dock: Home, Dashboard, Stats, Recap stay on the phone bar; the other four go under More; coaches unchanged", () => {
+test("player dock: Home, Dashboard, Stats, Recap stay on the phone bar; the other four go under More", () => {
   const nav = playerNav("t", "p");
   assert.equal(nav.length, 8);
   assert.deepEqual(nav.filter((x) => !x.phoneMore).map((x) => x.key), ["home", "dashboard", "stats", "recap"]);
   assert.deepEqual(nav.filter((x) => x.phoneMore).map((x) => x.key), ["arsenal", "uploads", "learned", "profile"]);
   const coach = coachNav({ team_id: "t", org_id: "o", role: "head", perms: { call_games: true, review_uploads: true, manage_roster: true, manage_staff: true, manage_opponents: true }, is_owner: true, active: true, status: "active" });
-  assert.ok(coach.length >= 5 && coach.every((x) => !x.phoneMore));
+  // A3a: the coach's phone bar cut off "Settings"; with more than four items, the first three stay and the rest go under More
+  assert.deepEqual(coach.filter((x) => !x.phoneMore).map((x) => x.key), ["games", "roster", "opponents"]);
+  assert.deepEqual(coach.filter((x) => x.phoneMore).map((x) => x.key), ["staff", "settings", "billing", "app"]);
+  // four or fewer: nothing moves (Home plus four fit)
+  const asst = coachNav({ team_id: "t", org_id: "o", role: "assistant", perms: { call_games: true }, is_owner: false, active: true, status: "active" });
+  assert.ok(asst.length <= 4 && asst.every((x) => !x.phoneMore));
 });
 
 // ---------------------------------------------------------------- the movement map follows the window
