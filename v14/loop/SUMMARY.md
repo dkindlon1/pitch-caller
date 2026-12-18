@@ -1568,3 +1568,11 @@ Pass rules: v14/analytics/a3/PASS_RULES_a3b_recal.md (13ef6da6, before any new s
   - Rules 6 and 7: PASS (82,125 of 82,125 printed ranges are the judged ones; the independent Python read gives the same counts).
 - Reading: the fit set said 79.7-80.7% for missing bats at 100-200; the fresh set says 82.5-84.5%. The difference between two independent sets (about 3 points) is larger than the coverage noise of either alone, so the fit itself carries enough noise to push a cell past 83.
 Not started: A3c, A3d, A3e, screenshots, Lighthouse.
+
+## Drew's analytics decisions, Dec 18 (fifth set)
+(Recorded word for word.)
+1. Accept the recalibration curves as they are. No refit, no new seeds, no second cycle.
+2. Amend the pass band for command and missing bats from 77-83% to 77-85% coverage. The 77% floor is unchanged. Record that this amendment was made after the verify results were read, and why: all five misses were on the wide side, and the 83% ceiling was set without a noise calculation. Commit the amended rules file first, with that note.
+3. The "How we estimate this" sheet states measured coverage per lever as ranges across sizes (command and missing bats about 78-85%, velocity about 79-88%, taken from your verify table), says "tested up to 400 pitches", and keeps the modeling assumptions from ruling 5.
+4. Your A3c trigger plan is approved (web/app/api/reports/run/route.ts and web/app/app/_uploads/actions.ts). The import test must also catch indirect imports between those trigger files and A0's fenced files through any third file; plant one to prove it.
+5. Continue with A3c, A3d and A3e exactly as in PROMPT_analytics_A3_continue_2026-12-17 (migrations local only and named first, two clean reviews per step, fresh checks, stop after A3 with screenshots and Lighthouse). Don't start A4.

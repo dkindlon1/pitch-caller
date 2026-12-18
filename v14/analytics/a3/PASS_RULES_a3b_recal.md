@@ -36,7 +36,8 @@ Module: web/lib/projected.ts (estimates unchanged; only the range widening chang
 1. Exact match, re-run: module = engine explain() on 3,000 situations (seed 20261217), largest difference exactly 0; the
    independent Python recompute (seed 20261218) at most 1e-12 with identical terms; the module's chain = A0's chain at
    most 1e-12. (The calibration must not touch the estimates.)
-2. Coverage (command and missing bats): the true change lies inside the printed range between 77.0% and 83.0% of the
+2. Coverage (command and missing bats): the true change lies inside the printed range between 77.0% and 85.0% (amended
+   Dec 18; was 83.0%, see the note at the end) of the
    time at every size at or above the lever's minimum (command 50, 75, 100, 150, 200, 300, 400; missing bats 100, 150,
    200, 300, 400), for runs per 7, K% and BB% (A3b's printed measures). Strike % and quality strike % are reported.
 3. Minimums (ruling 6, A3b rule 3) at those sizes: median range width at most twice the median size of the true change,
@@ -54,6 +55,18 @@ Module: web/lib/projected.ts (estimates unchanged; only the range widening chang
    false-gain counts at every size.
 Any failure: stop and report.
 
-## Labels (ruling 5)
+## Labels (ruling 5; amended by the fifth set, ruling 3)
 The card shows no percentage. The "How we estimate this" sheet states each lever's measured coverage on the verify set
-in plain words, rounded down to a whole 5 ("about 80% of the time in our tests").
+as a range across sizes: command and missing bats about 78-85%, velocity about 79-88% (Drew's figures, from the verify
+table), and says "tested up to 400 pitches". (Was: rounded down to a whole 5.)
+
+## Amendment, Dec 18 (Drew's rulings, fifth set, 1 to 3), made AFTER the verify results were read
+- Rule 2's ceiling for command and missing bats is amended from 83.0% to 85.0%. The 77.0% floor is unchanged. No other
+  rule, seed, curve or number is changed; there is no refit, no new seed and no second cycle (fifth set, ruling 1).
+- This amendment was made after the verify results (out/a3b_reverify_summary.txt, commit 3d2b26f3) were read. It is
+  Drew's ruling, not the loop's.
+- Why (Drew): all five misses were on the wide side (82.8-84.5%, the range held the truth more often than labeled, the
+  cautious direction), and the 83% ceiling was set without a noise calculation.
+- Under the amended rule 2 every judged cell of the existing verify run passes (highest 84.5%, missing bats BB% at 100;
+  lowest 78.2%). Re-read from the same committed results by summary_a3b_recal.mjs and read_a3b_recal.py; no new run.
+
