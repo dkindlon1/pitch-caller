@@ -1508,3 +1508,23 @@ Each of these was the loop's choice where the sources were silent. Drew can over
     - The "Pitch versions" widget is full width under Arsenal and the count grid. On phones it comes last.
     - Every arsenal pitch can be opened from the widget, even one with no games in the window.
 15. **Test data.** Four simulated History pitchers were added to the local seed (Sim Pitcher 50 to 53). Sim Pitcher 50's seed was picked so that the check suggests the planted change (it does for 21 of 40 seeds).
+
+# Analytics expansion, job A3 (started Dec 17, 2026)
+
+Branch feat/analytics-a3, from feat/analytics-a2 (e993a377). Drew's go, Dec 17.
+
+## Drew's analytics decisions, Dec 17 (third set)
+
+Recorded word for word, as given in the A3 prompt:
+
+1. Projected is shown to coaches first, behind a per-team switch that is off by default. When a coach turns it on, the team's players and parents can see their own. With the switch off, a player or parent sees nothing and no empty box.
+2. Projected shows the range as the headline: no single big number. A small midpoint marker is fine, as in the design.
+3. Shape and arsenal-fit numbers are not built. A4 is words only; shape numbers stay on hold until HS uploads exist.
+4. The biggest-lever score is runs per 7 innings, with K% and BB% shown beside it.
+5. Use the second projection method from A0: apply the engine's one-grade step after its pull toward the pitcher's own record. Do not use the plan's first method.
+6. Minimums: command from 50 pitches of that pitch, missing bats from 100; tagged "early" until double that. Below the minimum a lever shows its count and "not enough yet", never a number.
+7. A range labeled 80% must actually cover about 80% of the time; widen it until it does, or label it with its measured coverage. Never print 80% on a range that covers 70%.
+8. Projected is HS/travel only. College levels show nothing. Now and History are unchanged at every level.
+9. The dismissed status for pitch-version suggestions goes in the pitch_versions migration now (it is still local only), with a "not a change" button. The screen must never say "no change detected".
+
+## A3: decided by the loop (flagged for Drew)
