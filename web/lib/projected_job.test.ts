@@ -95,3 +95,18 @@ test("the card's labels (projected_view.ts) equal the projection's own minimums 
   assert.deepEqual({ ...V.MIN_VIEW }, P.MIN);
   assert.deepEqual(JSON.parse(JSON.stringify(V.MEASURED_COVERAGE_VIEW)), P.MEASURED_COVERAGE);
 });
+
+test("loadProjected on a failed read: a coach is told it couldn't be read; a player gets nothing (never an empty box)", async () => {
+  const { loadProjected } = await import("./projected_view.ts");
+  // a stand-in client: programs reads answer `prog`, projections reads answer `proj`
+  const stub = (prog: unknown, proj: unknown) => ({ from: (t: string) => { const q = { select: () => q, eq: () => q, limit: async () => (t === "programs" ? prog : proj) }; return q; } });
+  const fail = { data: null, error: { message: "boom", code: "XX000" } }, on = { data: [{ projected_players: true }], error: null };
+  const ok = { data: [{ cache_key: "k", data: null, built_at: "2026-12-18T00:00:00Z", failed_at: null, fail_reason: null }], error: null };
+  const L = (sb: unknown, asPlayer: boolean, level = "hs") => loadProjected(sb as any, "t", level, "p", asPlayer);
+  assert.deepEqual(await L(stub(on, fail), false), { show: true, state: "error" });
+  assert.deepEqual(await L(stub(on, fail), true), { show: false });
+  assert.deepEqual(await L(stub(fail, ok), true), { show: false });
+  assert.deepEqual(await L(stub({ data: [{ projected_players: false }], error: null }, ok), true), { show: false });
+  assert.deepEqual(await L(stub(on, ok), false, "college"), { show: false });
+  assert.equal((await L(stub(on, ok), true) as { show: boolean }).show, true);
+});

@@ -26,17 +26,19 @@ const day = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short", 
 
 /** the runs-per-7 range in words: fewer runs is better (a range below zero) */
 function runsWords(lo: number, hi: number) {
-  const span = (x: number, y: number) => (runs(x) === runs(y) ? `about ${runs(x)}` : `${runs(x)} to ${runs(y)}`);
+  const span = (x: number, y: number) => (runs(x) === runs(y) ? `about ${runs(x)}` : runs(x) === "0.00" ? `up to ${runs(y)}` : `${runs(x)} to ${runs(y)}`);
   if (hi <= 0) return `could allow ${span(hi, lo)} fewer runs per 7 innings`;
   if (lo >= 0) return `could allow ${span(lo, hi)} more runs per 7 innings`;
   return `could change runs per 7 innings by anything from ${runs(lo)} fewer to ${runs(hi)} more`;
 }
 
-/** one range on the shared 0-10 point scale, better to the right: K% up, BB% down */
+/** one range on the shared 0-10 point scale, better to the right: K% up, BB% down. The scale starts at 0, so the part of
+ *  a range that is worse (below 0) isn't drawn; the words above the bar always give the whole range. */
 function Bar({ label, lo, mid, hi, better }: { label: string; lo: number; mid: number; hi: number; better: 1 | -1 }) {
   const a = Math.min(better * lo, better * hi) * 100, b = Math.max(better * lo, better * hi) * 100, m = better * mid * 100;   // points better
   const up = better === 1 ? "rise" : "fall", down = better === 1 ? "fall" : "rise";
-  const span = (x: number, y: number) => (x.toFixed(1) === y.toFixed(1) ? `about ${x.toFixed(1)}` : `${x.toFixed(1)} to ${y.toFixed(1)}`);   // never "0.1 to 0.1"
+  // never "0.1 to 0.1" or "0.0 to 0.1"
+  const span = (x: number, y: number) => (x.toFixed(1) === y.toFixed(1) ? `about ${x.toFixed(1)}` : x.toFixed(1) === "0.0" ? `up to ${y.toFixed(1)}` : `${x.toFixed(1)} to ${y.toFixed(1)}`);
   const text = a >= 0 ? `${label} could ${up} ${span(a, b)} points`
     : b <= 0 ? `${label} could ${down} ${span(-b, -a)} points`
     : `${label} could ${down} up to ${(-a).toFixed(1)} or ${up} up to ${b.toFixed(1)} points`;
@@ -56,7 +58,7 @@ function Row({ l, biggest }: { l: LeverResult; biggest?: boolean }) {
   const r = l.ranges!;
   const sample = l.evidence === "HS data" ? `HS data, an association, not a promise · ${l.n} PitchIQ-called ${l.pitch} pitches` : `Measured · ${l.n} PitchIQ-called ${l.pitch} pitches`;
   return (
-    <li className={`pj-row${biggest ? " big" : ""}`}>
+    <li className={`pj-row${biggest ? " pj-big" : ""}`}>
       <div className="pj-rh">
         <h4>{LEVER_TITLE[l.lever](l.pitch)}</h4>
         {l.status === "early" ? <span className="pj-early">early (shows from {l.min})</span> : null}
@@ -91,7 +93,7 @@ export function ProjectedCard({ s, howHref }: { s: Extract<ProjectedState, { sho
         <div className="pj-title"><h2 id="h-proj">Projected</h2><span className="pj-tag">Estimate</span></div>
         <Link href={howHref} scroll={false} className="pj-how" id="pj-how">How we estimate this</Link>
       </div>
-      <p className="sub">What one better thing on one pitch could change, worked out from his own at-bats. Estimates, not promises.
+      <p className="sub">What one better thing on one pitch could change, worked out from his own at-bats. Estimates, not promises (dashed and hatched here means estimated, not measured).
         {s.state === "result" ? <> {s.stale ? `From ${day(s.built_at)}: the latest update didn't finish, so this is the last good one.` : `Updated ${day(s.built_at)}.`}</> : null}</p>
       {s.state === "error" ? <p className="pj-none" role="status">Projected couldn&apos;t be read just now. Try again in a moment.</p> : first ? (
         <>
@@ -105,7 +107,7 @@ export function ProjectedCard({ s, howHref }: { s: Extract<ProjectedState, { sho
       )}
       {few.length ? (
         <>
-          <h3 className="pj-h3">Not enough yet</h3>
+          {first ? <h3 className="pj-h3">Not enough yet</h3> : null}
           <ul className="pj-few">{few.map((l) => (
             <li key={`${l.lever}:${l.pitch_id}`}><span>{LEVER_TITLE[l.lever](l.pitch)}</span> <span className="pj-meta">{l.n} of {l.min} PitchIQ-called {l.pitch} pitches, not enough yet · {l.evidence === "HS data" ? "HS data" : "Measured"}</span></li>
           ))}</ul>

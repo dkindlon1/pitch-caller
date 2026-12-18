@@ -89,7 +89,7 @@ async function ProjectedSwitch({ team }: { team: string }) {
         <label className="check"><input type="radio" name="players_see" value="on" defaultChecked={on} /> <span><b>Coaches, and each player sees his own</b> <small>A player, or a parent signed in as him, sees only his own card, never a teammate&apos;s.</small></span></label>
       </fieldset>
       <p className="shell-note small">Never on a public recap link, a PDF or an email. Another team&apos;s coaches never see it.</p>
-      <div><button type="submit" className="shell-btn primary">Save who sees Projected</button></div>
+      <button type="submit" className="shell-btn primary">Save who sees Projected</button>
     </form>
   );
 }

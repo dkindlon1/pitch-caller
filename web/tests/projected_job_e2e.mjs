@@ -35,7 +35,8 @@ const T = seed.team;
 const rows = async (team = T) => (await db.query("select pitcher_id, cache_key, data, built_at, failed_at, fail_reason from public.projections where program_id = $1 order by pitcher_id", [team])).rows;
 const switchOf = async () => (await db.query("select projected_players from public.programs where id = $1", [T])).rows[0].projected_players;
 
-await db.query("delete from public.events where program_id = $1 and id like 'ev_a3c_%'", [T]);   // a failed earlier run's leftovers
+await db.query("delete from public.events where program_id = $1 and id like 'ev_a3c_%'", [T]);
+const seedPitches14 = (await db.query("select doc->'pitches' p from public.pitchers where program_id = $1 and id = 'pit_sim14'", [T])).rows[0].p;   // a failed earlier run's leftovers
 await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim31'", [T]);
 await db.query("update public.pitchers set doc = doc - 'deletedAt' where program_id = $1 and id = 'pit_sim53'", [T]);
 const coach = await signIn("coach"), player = await signIn("player"), other = await signIn("other");
@@ -136,6 +137,16 @@ check(((await coach.from("projections").select("pitcher_id").eq("program_id", T)
 const rp = await storeProjections(T, "pit_sim14");
 check(rp.removed === 1 && !(await rows()).some((x) => x.pitcher_id === "pit_sim52"), "and the next run, even one for another pitcher, deletes it and doesn't compute him");
 await db.query("delete from public.purged where program_id = $1 and pitcher_id = 'pit_sim52'", [T]);
+// review 4: a malformed pitcher record (his pitches not a list) fails him alone; the rest of the team still runs
+const before22 = (await rows()).find((x) => x.pitcher_id === "pit_sim22");
+await db.query("update public.pitchers set doc = doc || jsonb_build_object('pitches', '{}'::jsonb) where program_id = $1 and id = 'pit_sim14'", [T]);
+await db.query("update public.projections set cache_key = 'stale-for-test' where program_id = $1 and pitcher_id = 'pit_sim22'", [T]);
+const rb = await storeProjections(T);
+const after = await rows(), r14b = after.find((x) => x.pitcher_id === "pit_sim14"), r22b = after.find((x) => x.pitcher_id === "pit_sim22");
+check(rb.failed === 1 && r14b.failed_at && r14b.fail_reason === "bad pitcher record" && r14b.data, "a bad pitcher record: he alone fails, his last good result kept and the failure recorded");
+check(r22b.cache_key === before22.cache_key && !r22b.failed_at, "and a pitcher after him in the run is still recomputed");
+await db.query("update public.pitchers set doc = doc || jsonb_build_object('pitches', $2::jsonb) where program_id = $1 and id = 'pit_sim14'", [T, JSON.stringify(seedPitches14)]);
+check(!(await storeProjections(T, "pit_sim14")).failed && !(await rows()).find((x) => x.pitcher_id === "pit_sim14").failed_at, "put right, his next run clears the failure");
 // a pitcher taken off the roster: no longer computed, and his row goes
 await db.query(`update public.pitchers set doc = doc || jsonb_build_object($$deletedAt$$, 1) where program_id = $1 and id = $$pit_sim53$$`, [T]);
 const rd = await storeProjections(T);

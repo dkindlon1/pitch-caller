@@ -78,17 +78,26 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
   const live = new Set(roster.map((p) => p.id)), gone = new Set(purged.map((p) => p.pitcher_id));
   for (const s of stored) {
     if ((held.has(s.pitcher_id) && !ok.has(s.pitcher_id)) || gone.has(s.pitcher_id) || !live.has(s.pitcher_id)) {
-      await rest(`projections?program_id=eq.${teamId}&pitcher_id=eq.${encodeURIComponent(s.pitcher_id)}`, { method: "DELETE", headers: { prefer: "return=minimal" } });
-      out.removed++;
+      try {   // one failed delete never stops the run; the next run tries again, and the read rule hides the row meanwhile
+        await rest(`projections?program_id=eq.${teamId}&pitcher_id=eq.${encodeURIComponent(s.pitcher_id)}`, { method: "DELETE", headers: { prefer: "return=minimal" } });
+        out.removed++;
+      } catch (e) { console.error("projection delete failed", s.pitcher_id, (e as Error).message); }
     }
   }
   for (const p of pitchers) {
     if ((held.has(p.id) && !ok.has(p.id)) || gone.has(p.id)) continue;
     out.pitchers++;
-    const arsenal = arsenalOf(p.doc?.pitches || []);
-    const { rows } = projRowsOf(byPitcher.get(p.id) || [], p.doc?.pitches || [], p.doc?.hand);
     const prev = have.get(p.id) || null;
-    const step = stepFor(B(), arsenal, rows, prev, run);
+    let step: ReturnType<typeof stepFor>;
+    try {   // a malformed pitcher record (his pitches not a list, say) fails him alone, recorded on his row (review 4)
+      const raw = p.doc?.pitches ?? [];
+      if (!Array.isArray(raw)) throw new Error("his pitches are not a list");   // never computed as if he had none
+      const list = raw;
+      step = stepFor(B(), arsenalOf(list), projRowsOf(byPitcher.get(p.id) || [], list, p.doc?.hand).rows, prev, run);
+    } catch (e) {
+      console.error("projection input failed", p.id, (e as Error).message);
+      step = { kind: "fail", cache_key: prev?.cache_key || "unknown", reason: "bad pitcher record" };
+    }
     if (step.kind === "skip") { out.unchanged++; continue; }
     const row = step.kind === "write"
       ? { program_id: teamId, pitcher_id: p.id, cache_key: step.cache_key, data: step.data, built_at: new Date().toISOString(), failed_at: null, fail_reason: null }

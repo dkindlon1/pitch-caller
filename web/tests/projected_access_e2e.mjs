@@ -62,7 +62,7 @@ check(JSON.stringify(await rowsSeen(player)) === '["pit_sim14"]', "the pitcher r
 const p14 = await loadProjected(player, T, "hs", "pit_sim14", true);
 check(p14.show && p14.state === "result" && JSON.stringify(p14.data) === JSON.stringify(c14.data), "his card shows the same result his coach sees");
 const p22 = await player.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim22");
-check((p22.data || []).length === 0, "asking for another pitcher's row by id returns nothing");
+check(!p22.error && (p22.data || []).length === 0, "asking for another pitcher's row by id returns nothing");
 check(JSON.stringify(await rowsSeen(newbie)) === '["pit_sim40"]', "another linked player sees only his own");
 
 console.log("4. Another team's coach, signed out");
@@ -76,9 +76,10 @@ const orgC = (await db.query("select org_id from public.programs where id = $1",
 await db.query("update public.programs set level = 'college' where id = $1", [T]);
 try {
 check((await rowsSeen(coach)).length === 0 && (await rowsSeen(player)).length === 0, "the same team set to college: its coach and pitcher read nothing (rows stored, switch on)");
-check(JSON.stringify(await loadProjected(coach, T, "college", "pit_sim14", false)) === '{"show":false}', "and the card is not drawn");
+const lvl = (await db.query("select level from public.programs where id = $1", [T])).rows[0].level;
+check(lvl === "college" && JSON.stringify(await loadProjected(coach, T, lvl, "pit_sim14", false)) === '{"show":false}', "and the card is not drawn (level read back from the database)");
 } finally { await db.query("update public.programs set level = 'hs' where id = $1", [T]); }
-void orgC;
+void orgC;   // (kept: the org the team belongs to, for reading this test)
 // travel is the other level the rule allows
 await db.query("update public.programs set level = 'travel' where id = $1", [T]);
 try { check((await rowsSeen(coach)).length === PIDS.length && (await rowsSeen(player)).join() === "pit_sim14", "set to travel: the coach reads every pitcher, the pitcher only his own (switch on)"); }

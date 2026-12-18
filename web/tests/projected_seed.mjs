@@ -3,7 +3,9 @@
 // coach's TEST DATA organization it makes:
 //   "Projected demo (TEST DATA)", an HS team the coach heads, with
 //     pit_cmd60  Sim Pitcher 60 (command): Sim Pitcher 14's 608 simulated pitches with a planted fastball whose strike
-//                grade is low (3) and confidence grade high (8), so command is his biggest lever, with plenty of pitches;
+//                grade is low (3) and confidence grade high (8): his command rows show with plenty of pitches (280 fastballs).
+//                The model still ranks missing bats first for him (as for every full simulated pitcher; tried 3/8, 2/6,
+//                1/5 and 3/10), so command sits under "Also in range" (flagged to Drew);
 //     pit_early61 Sim Pitcher 61 (early): Sim Pitcher 31's 99 pitches, so his rows show "early (shows from 50)";
 //     pit_few62  Sim Pitcher 62 (under the minimum): Sim Pitcher 40's 7 pitches, every row "not enough yet";
 //   "Sim College (TEST DATA)", a college team the coach heads, with pit_col63 (Sim Pitcher 14's pitches): no Projected.
