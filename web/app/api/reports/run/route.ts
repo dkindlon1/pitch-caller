@@ -9,7 +9,7 @@ import { runReports } from "@/lib/report_jobs";
 //   missed (a closed tab, a dropped connection) still goes out.
 // Running twice is safe: each email is claimed in report_mail before it's sent.
 // Projected v1 (A3c): both also start the projection job, by calling /api/projections/run over HTTP after this answer
-// (never by importing it: Drew's rulings 6 and fifth-set 4; projected_fence.test.ts). It runs whether or not the reports
+// (never by importing it: Drew's rulings 6 and fifth-set 4; dash_fetch.test.ts). It runs whether or not the reports
 // run succeeds, and its own failure never touches this one.
 export const maxDuration = 300;
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });

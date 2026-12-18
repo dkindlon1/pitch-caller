@@ -18,13 +18,16 @@ const REASON = new Set(["warmup", "grip", "mistag", "other"]);
 // Projected v1 (A3c): after an upload changes (added, reviewed, deleted) or a proposal is decided, start the projection job
 // for this pitcher by calling /api/projections/run over HTTP with the person's own token, after the response. This file is
 // reached by a fenced page (the player's uploads page, through panels.tsx), so it never imports a Projected module (Drew's
-// ruling 6; projected_fence.test.ts). The job skips him when nothing it reads changed; a failure here is only logged.
+// ruling 6; the dashboard import test in lib/). The job skips him when nothing it reads changed; a failure here is only logged.
 async function kickProjections(team: string, pitcher: string) {
-  const sb = await getServerSupabase();
-  const token = (await sb.auth.getSession()).data.session?.access_token;
+  let token: string | undefined, site: string;
+  try {
+    const sb = await getServerSupabase();
+    token = (await sb.auth.getSession()).data.session?.access_token;
+    const h = await headers();
+    site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  } catch (e) { console.error("projections trigger failed", (e as Error).message); return; }
   if (!token) return;
-  const h = await headers();
-  const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
   after(async () => {
     try {
       const res = await fetch(`${site}/api/projections/run`, { method: "POST", cache: "no-store",

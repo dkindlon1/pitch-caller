@@ -35,6 +35,9 @@ const T = seed.team;
 const rows = async (team = T) => (await db.query("select pitcher_id, cache_key, data, built_at, failed_at, fail_reason from public.projections where program_id = $1 order by pitcher_id", [team])).rows;
 const switchOf = async () => (await db.query("select projected_players from public.programs where id = $1", [T])).rows[0].projected_players;
 
+await db.query("delete from public.events where program_id = $1 and id like 'ev_a3c_%'", [T]);   // a failed earlier run's leftovers
+await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim31'", [T]);
+await db.query("update public.pitchers set doc = doc - 'deletedAt' where program_id = $1 and id = 'pit_sim53'", [T]);
 const coach = await signIn("coach"), player = await signIn("player"), other = await signIn("other");
 
 console.log("1. The team switch");
@@ -103,15 +106,31 @@ await db.query("insert into public.events (program_id, id, doc) select $2, id, d
 const rc = await storeProjections(college);
 check(rc.skipped_level && (await rows(college)).length === 0, "a college team: skipped, nothing stored");
 await db.query("insert into public.projections (program_id, pitcher_id, cache_key, data, built_at) values ($1, 'pit_sim14', 'x', '{}'::jsonb, now())", [college]);
-check((await coach.from("projections").select("pitcher_id").eq("program_id", college)).data?.length === 0, "and a row stored there anyway is never readable (the read rule checks the level)");
+await db.query("insert into public.members (program_id, user_id, role) values ($1, $2, 'head')", [college, seed.users.coach.id]);
+const seenC = async () => (await coach.from("projections").select("pitcher_id").eq("program_id", college)).data?.length ?? -1;
+check((await seenC()) === 0, "and a row stored there anyway is never readable, by a head coach of that team (the read rule checks the level)");
+await db.query("update public.programs set level = 'hs' where id = $1", [college]);
+check((await seenC()) === 1, "(control: the same team at HS level, the same coach reads it, so the check above can fail)");
 await db.query("delete from public.events where program_id = $1", [college]); await db.query("delete from public.games where program_id = $1", [college]);
 await db.query("delete from public.pitchers where program_id = $1", [college]); await db.query("delete from public.projections where program_id = $1", [college]);
+await db.query("delete from public.members where program_id = $1", [college]);
 await db.query("delete from public.programs where id = $1", [college]);
 await db.query("insert into public.minors (program_id, pitcher_id) values ($1, 'pit_sim31')", [T]);
 check(!(await rows()).some((x) => x.pitcher_id === "pit_sim31"), "a player marked as a minor without consent: his row is dropped at once");
 const rm = await storeProjections(T);
 check(rm.pitchers === 7 && !(await rows()).some((x) => x.pitcher_id === "pit_sim31"), "and the job skips him");
+// review 1: a run that was going while he was held writes his row back after the trigger deleted it
+const r31 = (await db.query("select cache_key, data from public.projections where program_id = $1 and pitcher_id = 'pit_sim22'", [T])).rows[0];
+await db.query("insert into public.projections (program_id, pitcher_id, cache_key, data, built_at) values ($1, 'pit_sim31', $2, $3, now())", [T, r31.cache_key, r31.data]);
+check(((await coach.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim31")).data || []).length === 0, "a row written back for him by a run already going: his coach can't read it");
+const rm2 = await storeProjections(T);
+check(rm2.removed === 1 && !(await rows()).some((x) => x.pitcher_id === "pit_sim31"), "and the next run deletes it");
 await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim31'", [T]);
+// a pitcher taken off the roster: no longer computed, and his row goes
+await db.query(`update public.pitchers set doc = doc || jsonb_build_object($$deletedAt$$, 1) where program_id = $1 and id = $$pit_sim53$$`, [T]);
+const rd = await storeProjections(T);
+check(rd.removed === 1 && !(await rows()).some((x) => x.pitcher_id === "pit_sim53"), "a pitcher off the roster: his row is deleted, he is not computed");
+await db.query("update public.pitchers set doc = doc - 'deletedAt' where program_id = $1 and id = 'pit_sim53'", [T]);
 
 console.log("7. Only the job writes the cache");
 const w1 = await coach.from("projections").update({ cache_key: "hacked" }).eq("program_id", T).select();

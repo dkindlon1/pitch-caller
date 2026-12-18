@@ -7,7 +7,7 @@ import { project } from "./projected.ts";
 import type { Bundle } from "./projected_tables.ts";
 
 // Projected v1 (A3c): the background job. Run ONLY by app/api/projections/run/route.ts (checked by
-// projected_fence.test.ts). That route is called over HTTP, never imported, by the two trigger files Drew approved
+// dash_fetch.test.ts). That route is called over HTTP, never imported, by the two trigger files Drew approved
 // (fifth set, ruling 4): app/api/reports/run/route.ts (after End game sync, from the game app, and the daily cron) and
 // app/app/_uploads/actions.ts (after an upload is added, reviewed or deleted, or a proposal decided). The upload actions
 // are reached by a fenced page (the player's uploads page, through _uploads/panels.tsx), so no trigger file imports any
@@ -48,16 +48,16 @@ async function restAll<T>(path: string): Promise<T[]> {
   }
 }
 
-export type ProjRun = { team: string; skipped_level: boolean; pitchers: number; written: number; unchanged: number; failed: number };
+export type ProjRun = { team: string; skipped_level: boolean; pitchers: number; written: number; unchanged: number; failed: number; removed: number };
 
 /** one team (optionally one pitcher). Never throws for one pitcher's failure: that pitcher's row records it. */
 export async function storeProjections(teamId: string, onlyPitcher?: string, run: typeof project = project): Promise<ProjRun> {   // run: tests only
-  const out: ProjRun = { team: teamId, skipped_level: false, pitchers: 0, written: 0, unchanged: 0, failed: 0 };
+  const out: ProjRun = { team: teamId, skipped_level: false, pitchers: 0, written: 0, unchanged: 0, failed: 0, removed: 0 };
   const [team] = await rest<{ id: string; level: string | null }[]>(`programs?id=eq.${teamId}&select=id,level`);
   if (!team || !projectedLevel(team.level)) { out.skipped_level = true; return out; }
   const pf = onlyPitcher ? `&id=eq.${encodeURIComponent(onlyPitcher)}` : "";
   const [pitchers, minors, consents, stored] = await Promise.all([
-    restAll<{ id: string; doc: { hand?: string; pitches?: PitcherPitch[] } }>(`pitchers?program_id=eq.${teamId}${pf}&select=id,doc&order=id`),
+    restAll<{ id: string; doc: { hand?: string; pitches?: PitcherPitch[] } }>(`pitchers?program_id=eq.${teamId}${pf}&deleted_at=is.null&select=id,doc&order=id`),
     restAll<{ pitcher_id: string }>(`minors?program_id=eq.${teamId}&select=pitcher_id&order=pitcher_id`),
     restAll<{ pitcher_id: string }>(`guardian_consents?program_id=eq.${teamId}&select=pitcher_id&order=pitcher_id`),
     restAll<NonNullable<Stored> & { pitcher_id: string }>(`projections?program_id=eq.${teamId}&select=pitcher_id,cache_key,data,built_at,failed_at,fail_reason&order=pitcher_id`)]);
@@ -70,6 +70,15 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
     .filter((e) => final.has(String(e.gameId ?? "")));
   const byPitcher = new Map<string, Ev[]>();
   for (const e of evs) if (e.pitcherId) (byPitcher.get(e.pitcherId) || byPitcher.set(e.pitcherId, []).get(e.pitcherId)!).push(e);
+  // rows that must not be there: an unconsented minor (a run that was going while consent was withdrawn may have written
+  // his row back after the purge trigger deleted it; the read rule hides it meanwhile) and a pitcher off the roster
+  const live = new Set(pitchers.map((p) => p.id));
+  for (const s of stored) {
+    if ((held.has(s.pitcher_id) && !ok.has(s.pitcher_id)) || (!onlyPitcher && !live.has(s.pitcher_id)) || (onlyPitcher === s.pitcher_id && !live.has(s.pitcher_id))) {
+      await rest(`projections?program_id=eq.${teamId}&pitcher_id=eq.${encodeURIComponent(s.pitcher_id)}`, { method: "DELETE", headers: { prefer: "return=minimal" } });
+      out.removed++;
+    }
+  }
   for (const p of pitchers) {
     if (held.has(p.id) && !ok.has(p.id)) continue;
     out.pitchers++;
@@ -81,8 +90,15 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
     const row = step.kind === "write"
       ? { program_id: teamId, pitcher_id: p.id, cache_key: step.cache_key, data: step.data, built_at: new Date().toISOString(), failed_at: null, fail_reason: null }
       : { program_id: teamId, pitcher_id: p.id, cache_key: prev?.cache_key || step.cache_key, data: prev?.data ?? null, built_at: prev?.built_at ?? null, failed_at: new Date().toISOString(), fail_reason: step.reason };
-    if (step.kind === "fail") out.failed++; else out.written++;
-    await rest("projections?on_conflict=program_id,pitcher_id", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([row]) });
+    try {
+      await rest("projections?on_conflict=program_id,pitcher_id", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([row]) });
+      if (step.kind === "fail") out.failed++; else out.written++;
+    } catch (e) {   // one pitcher's write failing (too big, a dropped connection) never stops the rest of the team
+      out.failed++;
+      console.error("projection write failed", p.id, (e as Error).message);
+      if (prev) await rest(`projections?program_id=eq.${teamId}&pitcher_id=eq.${encodeURIComponent(p.id)}`, { method: "PATCH", headers: { prefer: "return=minimal" },
+        body: JSON.stringify({ failed_at: new Date().toISOString(), fail_reason: "write failed" }) }).catch(() => undefined);
+    }
   }
   return out;
 }

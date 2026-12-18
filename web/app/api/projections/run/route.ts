@@ -4,7 +4,7 @@ import { storeAllProjections, storeProjectionsSafely } from "@/lib/projected_sto
 
 // Projected v1 (A3c): the only place the projection job runs (lib/projected_store.ts). It is called over HTTP, never
 // imported, by the two trigger files (Drew's fifth set, ruling 4), so none of A0's 36 fenced files reaches a Projected
-// module (ruling 6; projected_fence.test.ts):
+// module (ruling 6; dash_fetch.test.ts):
 // - POST from app/api/reports/run/route.ts right after the game app's End game sync calls it, and from
 //   app/app/_uploads/actions.ts after an upload changes, each with the signed-in person's own access token: only an active
 //   member of that team can start it, and it runs for that team (an upload: that pitcher) only.

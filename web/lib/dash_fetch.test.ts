@@ -176,6 +176,36 @@ test("buildRecap's output has exactly the keys it had before A1", () => {
 // and through any third file, are exactly the ones that exist today (listed below): a new one, such as a fenced file
 // reaching a trigger file through a helper, fails.
 const TRIGGERS = ["app/api/reports/run/route.ts", "app/app/_uploads/actions.ts"];
+const COMPUTE = /[\\/](projected|projected_tables|projected_input|projected_job|projected_store)\.ts$/;
+// value imports only (an `import type` or `export type` carries no code), followed through every in-repo file
+function valueSpecs(src: string, file: string): string[] {
+  const kind = /\.[jt]sx$/.test(file) ? ts.ScriptKind.TSX : /\.[mc]?js$/.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, kind), out: string[] = [];
+  const allTypes = (n: ts.ImportDeclaration) => !!n.importClause && (n.importClause.isTypeOnly ||
+    (!n.importClause.name && !!n.importClause.namedBindings && ts.isNamedImports(n.importClause.namedBindings) && n.importClause.namedBindings.elements.length > 0 && n.importClause.namedBindings.elements.every((e) => e.isTypeOnly)));
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n)) { if (!allTypes(n) && ts.isStringLiteral(n.moduleSpecifier)) out.push(n.moduleSpecifier.text); }
+    else if (ts.isExportDeclaration(n)) { if (!n.isTypeOnly && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) out.push(n.moduleSpecifier.text); }
+    else if (ts.isCallExpression(n) && (n.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(n.expression) && n.expression.text === "require")) && n.arguments[0] && ts.isStringLiteralLike(n.arguments[0])) out.push(n.arguments[0].text);
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+const vparsed = new Map<string, string[]>();
+function valueReach(start: string): Set<string> {
+  const seen = new Set<string>(), todo = [start];
+  while (todo.length) {
+    const f = todo.pop()!;
+    if (seen.has(f)) continue;
+    seen.add(f);
+    if (!/\.([mc]?[jt]sx?)$/.test(f)) continue;
+    let specs = vparsed.get(f);
+    if (!specs) { specs = valueSpecs(readFileSync(f, "utf8"), f); if (!f.startsWith(tmpdir())) vparsed.set(f, specs); }
+    for (const spec of specs) { const r = resolveAll(f, spec); if (r) todo.push(...r); }
+  }
+  return seen;
+}
 const JOB_ROUTE = "app/api/projections/run/route.ts";
 const rel = (f: string) => f.slice(ROOT.length + 1).replace(/\\/g, "/");
 function connections(): string[] {
@@ -201,10 +231,11 @@ test("A3c: the trigger files call the job over HTTP and reach no Projected modul
     const bad = [...reach(f)].filter((x) => DASH.test(x));
     assert.deepEqual(bad, [], `${t} reaches ${bad.join(", ")}`);
   }
-  // (reach() stops at a Projected module and records it by the specifier that names it)
-  const reachesStore = (f: string) => [...reach(f)].some((x) => /(^|[\\/])projected_store(\.ts)?$/.test(x));
-  const reachers = walk(join(WEB, "app")).filter(reachesStore).map(rel);
-  assert.deepEqual(reachers, ["web/" + JOB_ROUTE], "only the job's route reaches the job");
+  // every file under app/, followed through Projected modules too (review 1: reach() stops at the first one), by value
+  // imports only: nothing but the job's route may reach the computation (the projection, its tables, its input, the job,
+  // the store). A page may reach projected_view.ts, which only reads the cache.
+  const computing = walk(join(WEB, "app")).filter((f) => [...valueReach(f)].some((x) => COMPUTE.test(x))).map(rel);
+  assert.deepEqual(computing, ["web/" + JOB_ROUTE], "only the job's route reaches the computation");
   assert.deepEqual(unresolved, [], "every in-repo import resolves");
   assert.deepEqual(dynamic, [], "every import names its module plainly");
 });
@@ -222,6 +253,12 @@ test("A3c: a planted Projected import is caught directly and through a third fil
     writeFileSync(join(dir, "via_third.ts"), `import "./third";\n`);
     writeFileSync(join(dir, "via_route.ts"), `export { POST } from "@/app/api/projections/run/route";\n`);
     for (const w of ["direct.ts", "via_third.ts", "via_route.ts"]) assert.ok([...reach(join(dir, w))].some((x) => DASH.test(x)), w);
+    // review 1: a page reaching the computation through another Projected module is caught by the value walk
+    writeFileSync(join(dir, "page_via_helper.tsx"), `import { stepFor } from "./helper";\nexport default function P() { return String(stepFor); }\n`);
+    writeFileSync(join(dir, "helper.ts"), `export { readCache } from "@/lib/projected_view";\nexport { stepFor } from "@/lib/projected_job";\n`);
+    assert.ok([...valueReach(join(dir, "page_via_helper.tsx"))].some((x) => COMPUTE.test(x)), "page -> helper -> job");
+    writeFileSync(join(dir, "page_types.tsx"), `import type { Projection } from "@/lib/projected";\nimport { readCache } from "@/lib/projected_view";\nexport const x = readCache;\nexport type Y = Projection;\n`);
+    assert.ok(![...valueReach(join(dir, "page_types.tsx"))].some((x) => COMPUTE.test(x)), "a type import and the cache reader carry no computation");
     // and the trigger files themselves are no probe: they reach nothing of Projected (above)
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

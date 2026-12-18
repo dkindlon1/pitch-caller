@@ -29,6 +29,9 @@ grant select, insert, update, delete on public.projections to service_role;
 -- young player's parent signs in as him) only while the team's switch is on
 create policy pc_read on public.projections for select to authenticated
   using (exists (select 1 from public.programs t where t.id = program_id and t.level in ('hs', 'travel'))
+         -- a minor without a parent's consent: never readable, even if a job running while consent was withdrawn wrote
+         -- his row back (A3c review 1); the next run deletes it
+         and not private.pc_minor_unconsented(program_id, pitcher_id)
          and (program_id in (select private.pc_coach_teams())
               or ((program_id, pitcher_id) in (select l.program_id, l.pitcher_id from private.pc_my_links() l)
                   and exists (select 1 from public.programs t where t.id = program_id and t.projected_players))));

@@ -2,21 +2,20 @@
 // in projected_store.ts, run only by app/api/projections/run/route.ts). Never run on a page load: the dashboard reads the cache.
 //
 // Cache key = the engine bundle's own hash + his data version. The data version is a hash of exactly what the projection
-// reads (his usable rows, his pitches' kinds, shapes and grades, and the model version), so a run with nothing new does
+// reads or stores (his usable rows, his pitches' names, kinds, shapes and grades, and the model version), so a run with nothing new does
 // nothing, and any change to his called pitches or grades recomputes him.
 import { createHash } from "node:crypto";
 import { MODEL_VERSION, project, usable, type ArsenalPitch, type ProjRow, type Projection } from "./projected.ts";
 import type { Bundle } from "./projected_tables.ts";
 
-/** HS/travel only (Drew's ruling 8) */
-export const LEVELS = new Set(["hs", "travel"]);
-export const projectedLevel = (level: string | null | undefined) => LEVELS.has(String(level ?? ""));
+// the level rule and the cache reader live with the dashboard's reader (projected_view.ts, which imports no computation)
+export { LEVELS, projectedLevel, readCache } from "./projected_view.ts";
 
 export function dataVersion(arsenal: ArsenalPitch[], rows: ProjRow[]): string {
   const use = usable(arsenal, rows);
   const h = createHash("sha256");
   h.update(MODEL_VERSION + "\n");
-  for (const p of arsenal) h.update(JSON.stringify([p.id, p.kind, p.shape ?? null, p.strike_grade ?? null, p.confidence_grade ?? null]) + "\n");
+  for (const p of arsenal) h.update(JSON.stringify([p.id, p.name, p.kind, p.shape ?? null, p.strike_grade ?? null, p.confidence_grade ?? null]) + "\n");
   for (const r of use) h.update(JSON.stringify([r.pa, r.pitch_id, r.cnt, r.side, r.intent, r.res]) + "\n");
   return h.digest("hex").slice(0, 32);
 }
@@ -39,8 +38,3 @@ export function stepFor(B: Bundle & { hash?: string }, arsenal: ArsenalPitch[], 
 }
 const short = (e: unknown) => String((e as Error)?.message || e).slice(0, 200);
 
-/** what the dashboard shows from the cache row: the result and its date, or nothing yet (never computed on the page) */
-export function readCache(row: Stored): { state: "none" } | { state: "result"; data: Projection; built_at: string; stale: boolean } {
-  if (!row || !row.data || !row.built_at) return { state: "none" };
-  return { state: "result", data: row.data, built_at: row.built_at, stale: !!row.failed_at };
-}
