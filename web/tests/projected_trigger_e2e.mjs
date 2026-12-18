@@ -53,6 +53,8 @@ if (CRON) {
 console.log("1b. Refused and cross-team calls run nothing (sixth set, ruling 5)");
 // one of this team's pitchers, his row removed: any call below that ran the job for this team would put it back
 check(await has("pit_sim51"), "Sim Pitcher 51 has a cache row to remove (TEST DATA)");
+// his row as it is, so the seed comes back exactly even if the job's rebuild below fails (review 2)
+const [kept51] = (await db.query("select * from public.projections where program_id = $1 and pitcher_id = 'pit_sim51'", [T])).rows;
 await drop("pit_sim51");
 try {
 const before = await snap();
@@ -79,7 +81,8 @@ check((await db.query("select count(*)::int as n from public.projections where p
 } finally {
   // the seed back, whatever happened above; and the proof that 12 s was long enough to see a run
   await post("/api/projections/run", coach, { team: T, pitcher: "pit_sim51" });
-  const wr = await waitFor("pit_sim51");
+  const wr = await waitFor("pit_sim51", 30000);
+  if (wr < 0) { const cols = Object.keys(kept51); await db.query(`insert into public.projections (${cols.join(", ")}) values (${cols.map((_, i) => `$${i + 1}`).join(", ")}) on conflict do nothing`, cols.map((c) => kept51[c])); }
   check(wr >= 0 && wr < 12000, `(seed restored: the coach's own call rebuilds the row in ${(wr / 1000).toFixed(1)} s, under the 12 s waited above, so that wait could see a run)`);
 }
 await drop("pit_sim22");

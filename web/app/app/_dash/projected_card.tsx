@@ -51,7 +51,8 @@ function Bar({ label, lo, mid, hi, better, ax }: { label: string; lo: number; mi
   // never narrower than 8 px, centred on the range, but kept inside the track and on its own side of 0 (a range that
   // only improves never looks as if it crosses 0)
   const width = `max(8px, ${w.toFixed(3)}%)`;
-  const min = a >= 0 ? `${z.toFixed(3)}%` : "0px", max = b <= 0 ? `calc(${z.toFixed(3)}% - ${width})` : `calc(100% - ${width})`;
+  // (a range of exactly 0 to 0 has no side: it is only kept inside the track, review 2)
+  const min = a >= 0 && b > 0 ? `${z.toFixed(3)}%` : "0px", max = b <= 0 && a < 0 ? `calc(${z.toFixed(3)}% - ${width})` : `calc(100% - ${width})`;
   return (
     <div className="pj-bar">
       <span className="pj-bl">{text}</span>
