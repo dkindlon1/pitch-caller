@@ -46,15 +46,21 @@ function Bar({ label, lo, mid, hi, better, ax }: { label: string; lo: number; mi
     : b <= 0 ? `${label} could ${down} ${span(-b, -a)} points`
     : `${label} could ${down} up to ${(-a).toFixed(1)} or ${up} up to ${b.toFixed(1)} points`;
   const x = (v: number) => ((Math.min(ax.hi, Math.max(ax.lo, v)) - ax.lo) / (ax.hi - ax.lo)) * 100;
-  const c = (x(a) + x(b)) / 2, w = x(b) - x(a);
+  const c = (x(a) + x(b)) / 2, w = x(b) - x(a), z = x(0);
+  const drawn = [a, b, m].every(Number.isFinite);
+  // never narrower than 8 px, centred on the range, but kept inside the track and on its own side of 0 (a range that
+  // only improves never looks as if it crosses 0)
+  const width = `max(8px, ${w.toFixed(3)}%)`;
+  const min = a >= 0 ? `${z.toFixed(3)}%` : "0px", max = b <= 0 ? `calc(${z.toFixed(3)}% - ${width})` : `calc(100% - ${width})`;
   return (
     <div className="pj-bar">
       <span className="pj-bl">{text}</span>
       <span className="pj-track" aria-hidden="true">
-        {ax.lo < 0 ? <u style={{ left: `${x(0)}%` }} /> : null}
-        {/* never narrower than 8 px, kept centred on the range */}
-        <i style={{ left: `calc(${c.toFixed(3)}% - max(4px, ${(w / 2).toFixed(3)}%))`, width: `max(8px, ${w.toFixed(3)}%)` }} />
-        <b style={{ left: `${x(m).toFixed(3)}%` }} />
+        {ax.lo < 0 ? <u style={{ left: `${z.toFixed(3)}%` }} /> : null}
+        {drawn ? <>
+          <i style={{ left: `clamp(${min}, calc(${c.toFixed(3)}% - max(4px, ${(w / 2).toFixed(3)}%)), ${max})`, width }} />
+          <b style={{ left: `${x(m).toFixed(3)}%` }} />
+        </> : null}
       </span>
     </div>
   );

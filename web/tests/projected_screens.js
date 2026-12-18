@@ -61,9 +61,12 @@ const putMadeUp = async () => {
   await sql("update projections set data = $3, failed_at = null, fail_reason = null where program_id = $1 and pitcher_id = $2", [D, pj.few, JSON.stringify(await madeUp())]);
 };
 const putBackFew = async () => { if (savedFew) await sql("update projections set data = $3, built_at = $4, failed_at = $5, fail_reason = $6 where program_id = $1 and pitcher_id = $2", [D, pj.few, JSON.stringify(savedFew.data), savedFew.built_at, savedFew.failed_at, savedFew.fail_reason]); savedFew = null; };
-let lockedOrg = null;
-const lock = async (team = D) => { [{ org_id: lockedOrg }] = await sql("select org_id from programs where id = $1", [team]); await sql("update organizations set billing_status = 'locked' where id = $1", [lockedOrg]); };
-const unlock = async () => { if (lockedOrg) await sql("update organizations set billing_status = 'active' where id = $1", [lockedOrg]); lockedOrg = null; };
+// each puts back exactly what was there before (review 1)
+let lockedOrg = null, wasBilling = null, wasSwitch = null;
+const lock = async (team = D) => { [{ org_id: lockedOrg, billing_status: wasBilling }] = await sql("select p.org_id, o.billing_status from programs p join organizations o on o.id = p.org_id where p.id = $1", [team]); await sql("update organizations set billing_status = 'locked' where id = $1", [lockedOrg]); };
+const unlock = async () => { if (lockedOrg) await sql("update organizations set billing_status = $2 where id = $1", [lockedOrg, wasBilling]); lockedOrg = null; };
+const switchOn = async () => { [{ projected_players: wasSwitch }] = await sql("select projected_players from programs where id = $1", [T]); await sql("update programs set projected_players = true where id = $1", [T]); };
+const switchBack = async () => { if (wasSwitch !== null) await sql("update programs set projected_players = $2 where id = $1", [T, wasSwitch]); wasSwitch = null; };
 const tall = async (loc) => Math.min(...(await loc.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))));
 // [file, browser, context, who, route, { card: true|false, el, full, sheet, before(page), after(page) }]
 const shots = [
@@ -92,14 +95,14 @@ const shots = [
   ["a3-laptop-madeup-command-card", chromium, LAPTOP, "coach", coach(D, pj.few), { card: true, el: ".pj", lead: /command/i, below0: true, setup: putMadeUp, teardown: putBackFew }],
   ["a3-iphone-madeup-command-card", webkit, IPHONE, "coach", coach(D, pj.few), { card: true, el: ".pj", phone: true, lead: /command/i, below0: true, setup: putMadeUp, teardown: putBackFew }],
   ["a3-laptop-locked", chromium, LAPTOP, "coach", coach(D, pj.command), { card: false, full: true, locked: true, setup: () => lock(D), teardown: unlock }],
-  ["a3-iphone-player-locked", webkit, IPHONE, "player", me(seed.full), { card: false, full: true, locked: true, setup: async () => { await lock(T); await sql("update programs set projected_players = true where id = $1", [T]); }, teardown: async () => { await unlock(); await sql("update programs set projected_players = false where id = $1", [T]); } }],
+  ["a3-iphone-player-locked", webkit, IPHONE, "player", me(seed.full), { card: false, full: true, locked: true, setup: async () => { await lock(T); await switchOn(); }, teardown: async () => { try { await switchBack(); } finally { await unlock(); } } }],
 ];
 
 (async () => {
   for (const [file, engine, opts, who, route, o] of shots) {
     if (ONLY && !ONLY.split(",").includes(file)) continue;
-    if (o.setup) await o.setup();
     try {
+    if (o.setup) await o.setup();
     const browser = await engine.launch();
     const ctx = await browser.newContext({ ...opts, colorScheme: "dark" });
     const page = await ctx.newPage();
@@ -123,8 +126,11 @@ const shots = [
       const scales = await page.locator(".pj .pj-ticks").evaluateAll((els) => els.map((e) => [...e.querySelectorAll("i")].map((i) => i.textContent).join(" ")));
       check(scales.length > 0 && scales.every((x) => x === scales[0]), `${file}: every row on one axis (${scales.length} rows: ${scales[0]})`);
       const ticks = (scales[0] || "").split(" ").map((t) => Number(t.replace("\u2212", "-")));
-      const top = ticks[ticks.length - 1], mant = top / 10 ** Math.floor(Math.log10(top) + 1e-9);
-      check(ticks[0] <= 0 && ticks.includes(0) && [1, 2, 5].some((m) => Math.abs(mant - m) < 1e-9), `${file}: the axis runs from ${ticks[0]} through 0 to a round number (${top})`);
+      const top = ticks[ticks.length - 1], step = ticks[1] - ticks[0];
+      const r125 = (v) => { const mm = v / 10 ** Math.floor(Math.log10(v) + 1e-9); return [1, 2, 5, 10].some((k) => Math.abs(mm - k) < 1e-6); };
+      // nothing below 0: the top is a 1-2-5 round number; below 0: the top is a whole tick on 1-2-5 ticks; never over 5 spaces
+      const round = ticks[0] === 0 ? r125(top) : r125(step) && Math.abs(top / step - Math.round(top / step)) < 1e-6;
+      check(ticks[0] <= 0 && ticks.includes(0) && round && ticks.length <= 6, `${file}: the axis runs from ${ticks[0]} through 0 to a round number (${top}), ${ticks.length - 1} spaces`);
       const w = await page.locator(".pj .pj-track i").evaluateAll((els) => Math.min(...els.map((e) => e.getBoundingClientRect().width)));
       check(w >= 8 - 0.01, `${file}: every range bar is at least 8 px wide (narrowest ${w.toFixed(1)})`);
       check(/points better/.test(await page.locator(".pj .pj-scale").first().innerText()), `${file}: the axis is labelled (points better)`);

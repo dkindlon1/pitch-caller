@@ -54,6 +54,7 @@ console.log("1b. Refused and cross-team calls run nothing (sixth set, ruling 5)"
 // one of this team's pitchers, his row removed: any call below that ran the job for this team would put it back
 check(await has("pit_sim51"), "Sim Pitcher 51 has a cache row to remove (TEST DATA)");
 await drop("pit_sim51");
+try {
 const before = await snap();
 const anonKey = S.PUBLISHABLE_KEY;   // what a signed-out browser holds: the public key, no user
 const refused = [
@@ -75,8 +76,12 @@ await new Promise((res) => setTimeout(res, 12000));
 check(!(await has("pit_sim51")), "12 s later this team's removed row is still absent: none of those calls ran the job for this team");
 check((await snap()) === before, "every cached row on every team is exactly as before (cache key, built and failed times)");
 check((await db.query("select count(*)::int as n from public.projections where program_id = $1", [otherTeam])).rows[0].n === 0, "and nothing was written under the other coach's team (it has no such pitcher)");
-await post("/api/projections/run", coach, { team: T, pitcher: "pit_sim51" });
-check((await waitFor("pit_sim51")) >= 0, "(seed restored: the coach's own call rebuilds the row, so the check above could see a run)");
+} finally {
+  // the seed back, whatever happened above; and the proof that 12 s was long enough to see a run
+  await post("/api/projections/run", coach, { team: T, pitcher: "pit_sim51" });
+  const wr = await waitFor("pit_sim51");
+  check(wr >= 0 && wr < 12000, `(seed restored: the coach's own call rebuilds the row in ${(wr / 1000).toFixed(1)} s, under the 12 s waited above, so that wait could see a run)`);
+}
 await drop("pit_sim22");
 const r = await post("/api/projections/run", coach, { team: T, pitcher: "pit_sim22" });
 check(r.status === 202, `the coach starts it for one pitcher: answered at once (${r.status})`);

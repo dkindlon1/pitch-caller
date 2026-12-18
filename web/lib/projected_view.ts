@@ -57,26 +57,31 @@ export async function loadProjected(sb: SB, team: string, level: string | null |
 }
 
 /** The card's one axis (Drew's sixth set, ruling 3), in points better (strikeouts up, walks down), shared by every bar
- *  on the card: from 0 up to the next round number (1, 2 or 5 times a power of ten) above the largest range end, and,
- *  if any range goes below zero, extended left by whole ticks so that part shows. `ends` are the ranges' ends, points. */
+ *  on the card. Ticks fall on 1, 2 or 5 times a power of ten, at most 5 spaces between them, so labels never crowd:
+ *  - nothing below 0: from 0 up to the next round number (1, 2 or 5 times a power of ten) above the largest range end;
+ *  - a range below 0: the axis reaches left by whole ticks so it shows, and the top is the next whole tick above the
+ *    largest range end (a round number on the same ticks). `ends` are the ranges' ends, points. */
 export type Axis = { lo: number; hi: number; ticks: number[] };
 export function cardAxis(ends: number[]): Axis {
   const fin = ends.filter((x) => Number.isFinite(x));
   const M = Math.max(0, ...fin), N = Math.max(0, ...fin.map((x) => -x));
-  const niceCeil = (x: number) => {
-    if (!(x > 0)) return 1;
-    const p = 10 ** Math.floor(Math.log10(x)), m = x / p;
-    const k = [1, 2, 5, 10].find((c) => m <= c + 1e-9)!;
-    return +(k * p).toPrecision(12);
-  };
-  const top = niceCeil(Math.max(M, N));
-  const mant = Math.round(top / 10 ** Math.floor(Math.log10(top) + 1e-9));
-  const step = top / (mant === 2 ? 4 : 5);   // 1: fifths (0, 0.2 ... 1); 2: quarters (0, 0.5 ... 2); 5: fifths (0, 1 ... 5)
   const r = (x: number) => +x.toPrecision(12);
-  const hi = M > 0 ? (M >= N ? top : r(Math.ceil(M / step - 1e-9) * step)) : 0;
-  const lo = N > 0 ? r(-Math.ceil(N / step - 1e-9) * step) : 0;
+  const up = (x: number, st: number) => r(Math.ceil(x / st - 1e-9) * st);
+  const nice = (x: number) => { const p = 10 ** Math.floor(Math.log10(x)); return [1, 2, 5, 10].map((k) => r(k * p)).find((c) => x <= c * (1 + 1e-9))!; };
+  let lo = 0, hi: number, step: number;
+  if (!(M > 0) && !(N > 0)) return { lo: 0, hi: 1, ticks: [0, 1] };
+  if (!(N > 0)) {
+    hi = nice(M);
+    const mant = Math.round(hi / 10 ** Math.floor(Math.log10(hi) + 1e-9));
+    step = r(hi / (mant === 2 ? 4 : 5));   // 1: fifths (0, 0.2 ... 1); 2: quarters (0, 0.5 ... 2); 5: fifths (0, 1 ... 5)
+  } else {
+    // the smallest 1-2-5 step that spans both sides in at most 5 spaces
+    step = nice((M + N) / 5);
+    for (;;) { if (Math.round(up(M, step) / step) + Math.round(up(N, step) / step) <= 5) break; step = nice(step * 1.0001); }
+    hi = M > 0 ? up(M, step) : 0;
+    lo = -up(N, step);
+  }
   const ticks: number[] = [];
   for (let i = Math.round(lo / step); i <= Math.round(hi / step); i++) ticks.push(r(i * step));
-  if (hi === lo) return { lo: 0, hi: top, ticks: [0, top] };
   return { lo, hi, ticks };
 }

@@ -135,14 +135,16 @@ test("cardAxis: one axis per card, 0 up to the next round number above the large
   assert.deepEqual(A([4.2, 6.1]), { lo: 0, hi: 10, ticks: [0, 2, 4, 6, 8, 10] });
   assert.deepEqual(A([0.05, 0.3]), { lo: 0, hi: 0.5, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5] });
   // a range below 0: the axis reaches left by whole ticks so it shows; the top is still a round number
-  assert.deepEqual(A([-0.4, 1.3]), { lo: -0.5, hi: 2, ticks: [-0.5, 0, 0.5, 1, 1.5, 2] });
-  assert.deepEqual(A([-0.3, 2.2, 0.4, 1.6]), { lo: -1, hi: 5, ticks: [-1, 0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(A([-0.4, 1.3]), { lo: -0.5, hi: 1.5, ticks: [-0.5, 0, 0.5, 1, 1.5] });
+  assert.deepEqual(A([-0.3, 2.2, 0.4, 1.6]), { lo: -1, hi: 3, ticks: [-1, 0, 1, 2, 3] });
+  assert.deepEqual(A([-0.8, 0.9]), { lo: -1, hi: 1, ticks: [-1, -0.5, 0, 0.5, 1] });   // never crowded (review 1)
+  assert.deepEqual(A([-4.2, 3.4]), { lo: -6, hi: 4, ticks: [-6, -4, -2, 0, 2, 4] });   // the top on the same ticks
   assert.deepEqual(A([-2.6, 0.5]), { lo: -3, hi: 1, ticks: [-3, -2, -1, 0, 1] });
   assert.deepEqual(A([-0.3, -0.1]), { lo: -0.3, hi: 0, ticks: [-0.3, -0.2, -0.1, 0] });
-  // every range end inside the axis, for any input
-  for (let i = 0; i < 500; i++) {
+  // every range end inside the axis, at most 5 spaces between labelled ticks, for any input
+  for (let i = 0; i < 5000; i++) {
     const e = Array.from({ length: 1 + (i % 7) }, (_, k) => Math.sin(i * 7.3 + k * 1.9) * 10 ** ((i % 5) - 2));
     const a = A(e);
-    assert.ok(e.every((x) => x >= a.lo - 1e-9 && x <= a.hi + 1e-9) && a.ticks[0] === a.lo && a.ticks[a.ticks.length - 1] === a.hi && a.ticks.includes(0), JSON.stringify([e, a]));
+    assert.ok(e.every((x) => x >= a.lo - 1e-9 && x <= a.hi + 1e-9) && a.ticks[0] === a.lo && a.ticks[a.ticks.length - 1] === a.hi && a.ticks.includes(0) && a.ticks.length <= 6, JSON.stringify([e, a]));
   }
 });
