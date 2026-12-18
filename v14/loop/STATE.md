@@ -141,3 +141,15 @@ Branch feat/analytics-a2 (from feat/analytics-a1). Report docs/REPORT_analytics_
 | A2d | arsenal cards to a pitch sheet, Pitch versions widget, empty state; interaction 28/28; Lighthouse 7/7 | DONE | 1, 2 and 3 clean in a row (1 and 2 went through every screen; 3 checked the minor fixes) | 97bd8ccc, 0a162823, ced27194 |
 
 Not started: A3 and A4 (wait for Drew). Screenshots sent to Drew, not committed.
+
+# Analytics expansion A3 (Dec 17, 2026, on Drew's go): in progress
+
+Branch feat/analytics-a3 (from feat/analytics-a2). **Migrations local Docker only, Drew decides: 20261217000000_pitch_versions.sql amended in A3a (dismissed status); A3c will add the projection cache and the team switch.**
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| A3a | "Not a change" (dismissed status, local migration), A2 range coverage measured on 600 pitchers (78.5-81.9%, label kept), coach phone bar, Safari/padding/date checked | DONE | 1 not clean (fixed), 2 and 3 clean in a row | 1d87a002 .. 4f5c2331, this commit |
+| A3b | projection functions; rule 1 exact matches pass; calibration W fitted; verification running | IN PROGRESS | - | 4a900ab1, e3e8cbbc |
+| A3c | background job, cache, team switch | NOT STARTED | | |
+| A3d | permissions | NOT STARTED | | |
+| A3e | screens | NOT STARTED | | |
