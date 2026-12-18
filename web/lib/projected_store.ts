@@ -9,7 +9,7 @@ import type { Bundle } from "./projected_tables.ts";
 // Projected v1 (A3c): the background job. Run ONLY by app/api/projections/run/route.ts (checked by
 // dash_fetch.test.ts). That route is called over HTTP, never imported, by the two trigger files Drew approved
 // (fifth set, ruling 4): app/api/reports/run/route.ts (after End game sync, from the game app, and the daily cron) and
-// app/app/_uploads/actions.ts (after an upload is added, reviewed or deleted, or a proposal decided). The upload actions
+// app/app/_uploads/actions.ts (after an upload is added, reviewed or deleted, or a proposal accepted). The upload actions
 // are reached by a fenced page (the player's uploads page, through _uploads/panels.tsx), so no trigger file imports any
 // Projected module (ruling 6: "use a different trigger").
 // It reuses the report jobs' pattern (server-key REST writes with an on_conflict merge) in its own module: report_jobs.ts
@@ -107,7 +107,7 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
 }
 
 /** the daily cron: every active HS/travel team, one after another (each pitcher still skips when his key is unchanged) */
-// It stops starting new teams after BUDGET_MS so the function (300 s) is never cut off mid-write; the teams it didn't
+// It stops starting new teams after BUDGET_MS so a slow day leaves time for the team it is on (a team started late can still be cut off at 300 s: each pitcher is one write, and the next run redoes any it didn't reach); the teams it didn't
 // reach are logged by id and get their run from their next End game sync or upload, or the next day's cron (review 2).
 const BUDGET_MS = 240_000;
 export async function storeAllProjections(): Promise<ProjRun[]> {

@@ -85,7 +85,13 @@ test("input: grades read as the game app's adapter reads them; pitches without a
 test("never computed on a page: no file under app/ but the job's route imports the projection, the job or the store", () => {
   const APP = join(import.meta.dirname, "../app");
   const walk = (d: string): string[] => readdirSync(d).flatMap((w) => { const f = join(d, w); return statSync(f).isDirectory() ? walk(f) : /\.[mc]?[jt]sx?$/.test(w) ? [f] : []; });
-  const VALUE = /import\s+(?!type\b)[^;]*from\s+["'](@\/lib\/|\.\.?\/[^"']*)(projected(?!_view)[a-z_]*)(\.ts)?["']/;   // any Projected module but the cache reader (dash_fetch.test.ts follows imports through)
+  const VALUE = /import\s+(?!type\b)[^;]*from\s+["'](@\/lib\/|\.\.?\/[^"']*)(projected|projected_job|projected_store|projected_tables|projected_input)(\.ts)?["']/;   // the computation (dash_fetch.test.ts also follows imports through every file)
   const users = walk(APP).filter((f) => VALUE.test(readFileSync(f, "utf8"))).map((f) => f.slice(APP.length + 1).replace(/\\/g, "/"));
   assert.deepEqual(users, ["api/projections/run/route.ts"]);
+});
+
+test("the card's labels (projected_view.ts) equal the projection's own minimums and measured coverage", async () => {
+  const P = await import("./projected.ts"), V = await import("./projected_view.ts");
+  assert.deepEqual({ ...V.MIN_VIEW }, P.MIN);
+  assert.deepEqual(JSON.parse(JSON.stringify(V.MEASURED_COVERAGE_VIEW)), P.MEASURED_COVERAGE);
 });

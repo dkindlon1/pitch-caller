@@ -4,7 +4,7 @@
 //   1. the team's coach sees every pitcher's Projected;
 //   2. switch off: the pitcher (and the parent signed in as him) sees nothing, and the card is not drawn at all;
 //   3. switch on: he sees only his own, never another pitcher's;
-//   4. another team's coach and a signed-out visitor see nothing (and the dashboard page is not found for them);
+//   4. another team's coach and a signed-out visitor see nothing (and, signed out, the coach's dashboard URL shows no Projected);
 //   5. a college team shows nothing, even with rows stored and the switch on;
 //   6. the public recap (its database output and its page), the signed-out link's PDF and the player's own PDFs are
 //      byte-identical with the switch off, on, and after the job runs; none of them says Projected.
@@ -38,7 +38,7 @@ const db = new Client({ connectionString: S.DB_URL }); await db.connect();
 const T = seed.team, TO = seed.otherTeam;
 const signIn = async (who) => { const c = createClient(S.API_URL, S.PUBLISHABLE_KEY, { auth: { persistSession: false } }); if (!who) return c; const { error } = await c.auth.signInWithPassword({ email: `${who}@test.local`, password: seed.pass }); if (error) throw error; return c; };
 const coach = await signIn("coach"), player = await signIn("player"), newbie = await signIn("newbie"), other = await signIn("other"), anon = await signIn(null);
-const rowsSeen = async (c, team = T) => { const r = await c.from("projections").select("pitcher_id").eq("program_id", team); return r.error ? [] : (r.data || []).map((x) => x.pitcher_id).sort(); };
+const rowsSeen = async (c, team = T) => { const r = await c.from("projections").select("pitcher_id").eq("program_id", team); if (r.error && r.error.code === "42501") return [];   /* refused outright (signed out: no grant) */ if (r.error) throw new Error(`projections read failed: ${r.error.message}`); return (r.data || []).map((x) => x.pitcher_id).sort(); };
 const setSwitch = (v) => db.query("update public.programs set projected_players = $2 where id = $1", [T, v]);
 const PIDS = Object.keys(seed.pitchers).sort();
 if ((await db.query("select count(*)::int n from public.projections where program_id = $1", [T])).rows[0].n !== PIDS.length) await storeProjections(T);
@@ -74,10 +74,15 @@ check(!!sw.error || (sw.data || []).length === 0, `and can't read the switch (${
 console.log("5. A college team shows nothing");
 const orgC = (await db.query("select org_id from public.programs where id = $1", [T])).rows[0].org_id;
 await db.query("update public.programs set level = 'college' where id = $1", [T]);
+try {
 check((await rowsSeen(coach)).length === 0 && (await rowsSeen(player)).length === 0, "the same team set to college: its coach and pitcher read nothing (rows stored, switch on)");
 check(JSON.stringify(await loadProjected(coach, T, "college", "pit_sim14", false)) === '{"show":false}', "and the card is not drawn");
-await db.query("update public.programs set level = 'hs' where id = $1", [T]);
+} finally { await db.query("update public.programs set level = 'hs' where id = $1", [T]); }
 void orgC;
+// travel is the other level the rule allows
+await db.query("update public.programs set level = 'travel' where id = $1", [T]);
+try { check((await rowsSeen(coach)).length === PIDS.length && (await rowsSeen(player)).join() === "pit_sim14", "set to travel: the coach reads every pitcher, the pitcher only his own (switch on)"); }
+finally { await db.query("update public.programs set level = 'hs' where id = $1", [T]); }
 
 console.log("6. Public recap, links and PDFs");
 const readLink = async () => { const { data, error } = await createClient(S.API_URL, S.SECRET_KEY, { auth: { persistSession: false } }).rpc("pc_public_recap", { tok: seed.shareToken }); if (error) throw error; return JSON.stringify(data); };

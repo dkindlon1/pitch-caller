@@ -11,6 +11,12 @@
 import type { SB } from "./report_fetch.ts";
 import type { Projection } from "./projected.ts";
 
+// The card's labels: the minimums and the measured coverage, copied from projected.ts so a page never loads the
+// computation (projected_job.test.ts checks they stay equal).
+export const MIN_VIEW = { command: 50, missing_bats: 100, velocity: 100 } as const;
+export const MEASURED_COVERAGE_VIEW = {
+  command: { lo: 78, hi: 85, tested_to: 400 }, missing_bats: { lo: 78, hi: 85, tested_to: 400 }, velocity: { lo: 79, hi: 88, tested_to: 400 } } as const;
+
 /** HS/travel only (Drew's ruling 8) */
 export const LEVELS = new Set(["hs", "travel"]);
 export const projectedLevel = (level: string | null | undefined) => LEVELS.has(String(level ?? ""));
@@ -23,7 +29,7 @@ export function readCache(row: CacheRow): CacheView {
   return { state: "result", data: row.data, built_at: row.built_at, stale: !!row.failed_at };
 }
 
-export type ProjectedState = { show: false } | ({ show: true } & CacheView);
+export type ProjectedState = { show: false } | ({ show: true } & (CacheView | { state: "error" }));
 /** the card's state for this viewer: { show: false } means render nothing at all */
 export function visibleTo(level: string | null | undefined, asPlayer: boolean, playersSee: boolean, row: CacheRow): ProjectedState {
   if (!projectedLevel(level)) return { show: false };
@@ -41,7 +47,8 @@ export async function loadProjected(sb: SB, team: string, level: string | null |
     if (!playersSee) return { show: false };
   }
   const r = await sb.from("projections").select("cache_key,data,built_at,failed_at,fail_reason").eq("program_id", team).eq("pitcher_id", pitcher).limit(1);
-  if (r.error) return asPlayer ? { show: false } : { show: true, state: "none" };
+  // a read that fails: nothing for a player (never an empty box); a coach is told it couldn't be read, never "not enough yet"
+  if (r.error) return asPlayer ? { show: false } : { show: true, state: "error" };
   const row = ((r.data as CacheRow[] | null) || [])[0] ?? null;
   return visibleTo(level, asPlayer, asPlayer ? playersSee : true, row);
 }
