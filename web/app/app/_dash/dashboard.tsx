@@ -38,8 +38,9 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const pitches = (a.pitcher.pitches || []) as unknown as DashPitch[];
   const [d, dots, ups, mk, proj] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
     historyUploads(sb, t, pid), versionMarks(sb, t, pid),
-    // A3e: Projected, read from the job's cache only (HS/travel; a player sees it only when the team switch is on)
-    loadProjected(sb, t, a.team.level, pid, a.asPlayer)]);
+    // A3e: Projected, read from the job's cache only (HS/travel, a team that is switched on; a player sees it only when
+    // the team switch is on)
+    loadProjected(sb, t, a.team.level, pid, a.asPlayer, a.team.active)]);
   const win: Window = { kind: w, seasonStart: d.seasonStart };
   const rows = pickSource(d.piq, d.tm, src);
   const N = now(rows, win);

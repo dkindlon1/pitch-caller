@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LeverResult, Projection } from "@/lib/projected";
-import { MEASURED_COVERAGE_VIEW, MIN_VIEW, type ProjectedState } from "@/lib/projected_view";
+import { MEASURED_COVERAGE_VIEW, MIN_VIEW, cardAxis, type Axis, type ProjectedState } from "@/lib/projected_view";
 import { Sheet } from "./Sheet";
 
 // Projected v1 (analytics A3e). It only shows what the background job cached (lib/projected_view.ts reads it with the
@@ -9,8 +9,8 @@ import { Sheet } from "./Sheet";
 // midpoint marker, the sample and evidence on every row, and "could", never "would". The biggest lever (runs per 7, with
 // K% and BB% beside it, ruling 4) comes first, then "Also in range", then the levers still under their minimum (their
 // count and "not enough yet", never a number, ruling 6). It never tells anyone how to change a grip or an arm slot.
-// The K% and BB% bars share one scale, 0 to 10 points, so rows compare at a glance.
-const SCALE = 10;   // points
+// The K% and BB% bars share one axis per card (Drew's sixth set, ruling 3): from 0 to the next round number above the
+// largest range, extended left when a range goes below 0, labelled under every row; each bar keeps a small minimum width.
 const LEVER_TITLE: Record<LeverResult["lever"], (p: string) => string> = {
   command: (p) => `${p} command, one grade better`,
   missing_bats: (p) => `${p} missing bats, one grade better`,
@@ -32,9 +32,12 @@ function runsWords(lo: number, hi: number) {
   return `could change runs per 7 innings by anything from ${runs(lo)} fewer to ${runs(hi)} more`;
 }
 
-/** one range on the shared 0-10 point scale, better to the right: K% up, BB% down. The scale starts at 0, so the part of
- *  a range that is worse (below 0) isn't drawn; the words above the bar always give the whole range. */
-function Bar({ label, lo, mid, hi, better }: { label: string; lo: number; mid: number; hi: number; better: 1 | -1 }) {
+/** a range in points better (strikeouts up, walks down): its two ends, low first */
+const better = (lo: number, hi: number, dir: 1 | -1): [number, number] => [Math.min(dir * lo, dir * hi) * 100, Math.max(dir * lo, dir * hi) * 100];
+
+/** one range on the card's shared axis, better to the right: K% up, BB% down. The axis reaches below 0 whenever a range
+ *  does, so the whole range is drawn; the words above the bar give it too. */
+function Bar({ label, lo, mid, hi, better, ax }: { label: string; lo: number; mid: number; hi: number; better: 1 | -1; ax: Axis }) {
   const a = Math.min(better * lo, better * hi) * 100, b = Math.max(better * lo, better * hi) * 100, m = better * mid * 100;   // points better
   const up = better === 1 ? "rise" : "fall", down = better === 1 ? "fall" : "rise";
   // never "0.1 to 0.1" or "0.0 to 0.1"
@@ -42,19 +45,22 @@ function Bar({ label, lo, mid, hi, better }: { label: string; lo: number; mid: n
   const text = a >= 0 ? `${label} could ${up} ${span(a, b)} points`
     : b <= 0 ? `${label} could ${down} ${span(-b, -a)} points`
     : `${label} could ${down} up to ${(-a).toFixed(1)} or ${up} up to ${b.toFixed(1)} points`;
-  const x = (v: number) => (Math.min(SCALE, Math.max(0, v)) / SCALE) * 100;
+  const x = (v: number) => ((Math.min(ax.hi, Math.max(ax.lo, v)) - ax.lo) / (ax.hi - ax.lo)) * 100;
+  const c = (x(a) + x(b)) / 2, w = x(b) - x(a);
   return (
     <div className="pj-bar">
       <span className="pj-bl">{text}</span>
       <span className="pj-track" aria-hidden="true">
-        <i style={{ left: `${x(a)}%`, width: `${Math.max(0.6, x(b) - x(a))}%` }} />
-        <b style={{ left: `${x(m)}%` }} />
+        {ax.lo < 0 ? <u style={{ left: `${x(0)}%` }} /> : null}
+        {/* never narrower than 8 px, kept centred on the range */}
+        <i style={{ left: `calc(${c.toFixed(3)}% - max(4px, ${(w / 2).toFixed(3)}%))`, width: `max(8px, ${w.toFixed(3)}%)` }} />
+        <b style={{ left: `${x(m).toFixed(3)}%` }} />
       </span>
     </div>
   );
 }
 
-function Row({ l, biggest }: { l: LeverResult; biggest?: boolean }) {
+function Row({ l, biggest, ax }: { l: LeverResult; biggest?: boolean; ax: Axis }) {
   const r = l.ranges!;
   const sample = l.evidence === "HS data" ? `HS data, an association, not a promise · ${l.n} PitchIQ-called ${l.pitch} pitches` : `Measured · ${l.n} PitchIQ-called ${l.pitch} pitches`;
   return (
@@ -65,23 +71,30 @@ function Row({ l, biggest }: { l: LeverResult; biggest?: boolean }) {
       </div>
       <p className="pj-meta">{sample}. {LEVER_WHAT[l.lever][0].toUpperCase() + LEVER_WHAT[l.lever].slice(1)}.</p>
       <p className="pj-range"><span className="pj-rl">Range</span> {runsWords(r.runs_per_7.lo, r.runs_per_7.hi)}</p>
-      <Bar label="Strikeouts" lo={r.K_pct.lo} mid={r.K_pct.mid} hi={r.K_pct.hi} better={1} />
-      <Bar label="Walks" lo={r.BB_pct.lo} mid={r.BB_pct.mid} hi={r.BB_pct.hi} better={-1} />
-      <Scale />
+      <Bar label="Strikeouts" lo={r.K_pct.lo} mid={r.K_pct.mid} hi={r.K_pct.hi} better={1} ax={ax} />
+      <Bar label="Walks" lo={r.BB_pct.lo} mid={r.BB_pct.mid} hi={r.BB_pct.hi} better={-1} ax={ax} />
+      <Scale ax={ax} />
       {l.lever === "command" && l.top && l.top.length ? <p className="pj-meta">Most of the balls it could save come at {list(l.top)}.</p> : null}
     </li>
   );
 }
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-/** the shared 0-10 point axis, under each row's bars at the same width, so every bar reads against it (review 2) */
-function Scale() {
+/** the card's axis, under each row's bars at the same width, so every bar reads against it; labelled in points */
+const tick = (t: number) => `${t < 0 ? "\u2212" : ""}${String(+Math.abs(t).toPrecision(6))}`;
+function Scale({ ax }: { ax: Axis }) {
   return (
     <div className="pj-scale" aria-hidden="true">
-      <span className="pj-bl" />
-      <span className="pj-ticks">{[0, 2, 4, 6, 8, 10].map((t) => <i key={t} style={{ left: `${t * 10}%` }}>{t}</i>)}</span>
+      <span className="pj-bl pj-unit">points better</span>
+      <span className="pj-ticks">{ax.ticks.map((t) => <i key={t} className={t === 0 ? "z" : undefined} style={{ left: `${(((t - ax.lo) / (ax.hi - ax.lo)) * 100).toFixed(3)}%` }}>{tick(t)}</i>)}</span>
     </div>
   );
+}
+/** every range end on the card, in points better, for its one axis */
+export function axisFor(levers: LeverResult[]): Axis {
+  const ends: number[] = [];
+  for (const l of levers) if (l.ranges) ends.push(...better(l.ranges.K_pct.lo, l.ranges.K_pct.hi, 1), ...better(l.ranges.BB_pct.lo, l.ranges.BB_pct.hi, -1));
+  return cardAxis(ends);
 }
 
 export function ProjectedCard({ s, howHref }: { s: Extract<ProjectedState, { show: true }>; howHref: string }) {
@@ -89,6 +102,8 @@ export function ProjectedCard({ s, howHref }: { s: Extract<ProjectedState, { sho
   const shown = P ? P.levers.filter((l) => l.ranges) : [];
   const few = P ? P.levers.filter((l) => !l.ranges) : [];
   const [first, ...rest] = shown;
+  const ax = axisFor(shown);
+  const span = (t: number) => tick(t).replace("\u2212", "minus ");
   return (
     <section className="pd-card w12 pj" aria-labelledby="h-proj">
       <div className="pj-head">
@@ -99,10 +114,10 @@ export function ProjectedCard({ s, howHref }: { s: Extract<ProjectedState, { sho
         {s.state === "result" ? <> {s.stale ? `From ${day(s.built_at)}: the latest update didn't finish, so this is the last good one.` : `Updated ${day(s.built_at)}.`}</> : null}</p>
       {s.state === "error" ? <p className="pj-none" role="status">Projected couldn&apos;t be read just now. Try again in a moment.</p> : first ? (
         <>
-          <p className="pj-meta">Strikeouts and walks are in points of batters faced, all on one 0 to 10 scale, better to the right.</p>
+          <p className="pj-meta">Strikeouts and walks are in points of batters faced, every row on one scale from {span(ax.lo)} to {span(ax.hi)} points, better to the right.</p>
           <h3 className="pj-h3">Biggest lever</h3>
-          <ul className="pj-rows"><Row l={first} biggest /></ul>
-          {rest.length ? <><h3 className="pj-h3">Also in range</h3><ul className="pj-rows">{rest.map((l) => <Row key={`${l.lever}:${l.pitch_id}`} l={l} />)}</ul></> : null}
+          <ul className="pj-rows"><Row l={first} biggest ax={ax} /></ul>
+          {rest.length ? <><h3 className="pj-h3">Also in range</h3><ul className="pj-rows">{rest.map((l) => <Row key={`${l.lever}:${l.pitch_id}`} l={l} ax={ax} />)}</ul></> : null}
         </>
       ) : (
         <p className="pj-none">Not enough yet. Projected starts from PitchIQ-called game pitches: command from {MIN_VIEW.command} of one pitch, missing bats and 2 mph from {MIN_VIEW.missing_bats}.</p>

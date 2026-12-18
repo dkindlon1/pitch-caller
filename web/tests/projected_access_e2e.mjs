@@ -39,6 +39,8 @@ const T = seed.team, TO = seed.otherTeam;
 const signIn = async (who) => { const c = createClient(S.API_URL, S.PUBLISHABLE_KEY, { auth: { persistSession: false } }); if (!who) return c; const { error } = await c.auth.signInWithPassword({ email: `${who}@test.local`, password: seed.pass }); if (error) throw error; return c; };
 const coach = await signIn("coach"), player = await signIn("player"), newbie = await signIn("newbie"), other = await signIn("other"), anon = await signIn(null);
 const rowsSeen = async (c, team = T) => { const r = await c.from("projections").select("pitcher_id").eq("program_id", team); if (r.error && r.error.code === "42501") return [];   /* refused outright (signed out: no grant) */ if (r.error) throw new Error(`projections read failed: ${r.error.message}`); return (r.data || []).map((x) => x.pitcher_id).sort(); };
+// whether the team is switched on, as the dashboard gets it: the signed-in person's own pc_my_teams row (TeamRow.active)
+const activeFor = async (c, team = T) => { const r = await c.rpc("pc_my_teams"); if (r.error) throw new Error(`pc_my_teams failed: ${r.error.message}`); return !!(r.data || []).find((t) => t.team_id === team)?.active; };
 const setSwitch = (v) => db.query("update public.programs set projected_players = $2 where id = $1", [T, v]);
 const PIDS = Object.keys(seed.pitchers).sort();
 if ((await db.query("select count(*)::int n from public.projections where program_id = $1", [T])).rows[0].n !== PIDS.length) await storeProjections(T);
@@ -46,20 +48,20 @@ await setSwitch(false);
 
 console.log("1. The team's coach");
 check(JSON.stringify(await rowsSeen(coach)) === JSON.stringify(PIDS), `sees every pitcher's Projected (${PIDS.length})`);
-const c14 = await loadProjected(coach, T, "hs", "pit_sim14", false);
+const c14 = await loadProjected(coach, T, "hs", "pit_sim14", false, await activeFor(coach));
 check(c14.show && c14.state === "result" && c14.data.levers.length > 0, "the card shows his result");
-const c53 = await loadProjected(coach, T, "hs", "pit_sim53", false);
+const c53 = await loadProjected(coach, T, "hs", "pit_sim53", false, await activeFor(coach));
 check(c53.show && c53.state === "result" && c53.data.levers.every((l) => l.status === "not enough yet"), "a pitcher with nothing yet: the card with not enough yet");
 
 console.log("2. Switch off: the pitcher and his parent");
 check((await rowsSeen(player)).length === 0, "the pitcher reads no row at all");
-check(JSON.stringify(await loadProjected(player, T, "hs", "pit_sim14", true)) === '{"show":false}', "the card is not drawn (show: false, no empty box)");
+check(JSON.stringify(await loadProjected(player, T, "hs", "pit_sim14", true, await activeFor(player))) === '{"show":false}', "the card is not drawn (show: false, no empty box)");
 check((await rowsSeen(newbie)).length === 0, "nor another linked player");
 
 console.log("3. Switch on: only his own");
 await setSwitch(true);
 check(JSON.stringify(await rowsSeen(player)) === '["pit_sim14"]', "the pitcher reads his own row only");
-const p14 = await loadProjected(player, T, "hs", "pit_sim14", true);
+const p14 = await loadProjected(player, T, "hs", "pit_sim14", true, await activeFor(player));
 check(p14.show && p14.state === "result" && JSON.stringify(p14.data) === JSON.stringify(c14.data), "his card shows the same result his coach sees");
 const p22 = await player.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim22");
 check(!p22.error && (p22.data || []).length === 0, "asking for another pitcher's row by id returns nothing");
@@ -77,13 +79,22 @@ await db.query("update public.programs set level = 'college' where id = $1", [T]
 try {
 check((await rowsSeen(coach)).length === 0 && (await rowsSeen(player)).length === 0, "the same team set to college: its coach and pitcher read nothing (rows stored, switch on)");
 const lvl = (await db.query("select level from public.programs where id = $1", [T])).rows[0].level;
-check(lvl === "college" && JSON.stringify(await loadProjected(coach, T, lvl, "pit_sim14", false)) === '{"show":false}', "and the card is not drawn (level read back from the database)");
+check(lvl === "college" && JSON.stringify(await loadProjected(coach, T, lvl, "pit_sim14", false, await activeFor(coach))) === '{"show":false}', "and the card is not drawn (level read back from the database)");
 } finally { await db.query("update public.programs set level = 'hs' where id = $1", [T]); }
-void orgC;   // (kept: the org the team belongs to, for reading this test)
 // travel is the other level the rule allows
 await db.query("update public.programs set level = 'travel' where id = $1", [T]);
 try { check((await rowsSeen(coach)).length === PIDS.length && (await rowsSeen(player)).join() === "pit_sim14", "set to travel: the coach reads every pitcher, the pitcher only his own (switch on)"); }
 finally { await db.query("update public.programs set level = 'hs' where id = $1", [T]); }
+
+console.log("5b. A billing-locked team shows no card (sixth set, ruling 4)");
+await db.query("update public.organizations set billing_status = 'locked' where id = $1", [orgC]);
+try {
+  const ca = await activeFor(coach), pa = await activeFor(player);
+  check(ca === false && pa === false, "the organization's billing locked: the team reads as switched off for its coach and its pitcher");
+  check(JSON.stringify(await loadProjected(coach, T, "hs", "pit_sim14", false, ca)) === '{"show":false}', "the coach's card is not drawn for a pitcher with a full result (never \"not enough yet\")");
+  check(JSON.stringify(await loadProjected(player, T, "hs", "pit_sim14", true, pa)) === '{"show":false}', "nor the pitcher's (switch on)");
+} finally { await db.query("update public.organizations set billing_status = 'active' where id = $1", [orgC]); }
+check((await activeFor(coach)) === true && (await loadProjected(coach, T, "hs", "pit_sim14", false, true)).show === true, "billing back on: the coach's card is back");
 
 console.log("6. Public recap, links and PDFs");
 const readLink = async () => { const { data, error } = await createClient(S.API_URL, S.SECRET_KEY, { auth: { persistSession: false } }).rpc("pc_public_recap", { tok: seed.shareToken }); if (error) throw error; return JSON.stringify(data); };

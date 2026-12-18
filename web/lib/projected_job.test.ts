@@ -102,11 +102,47 @@ test("loadProjected on a failed read: a coach is told it couldn't be read; a pla
   const stub = (prog: unknown, proj: unknown) => ({ from: (t: string) => { const q = { select: () => q, eq: () => q, limit: async () => (t === "programs" ? prog : proj) }; return q; } });
   const fail = { data: null, error: { message: "boom", code: "XX000" } }, on = { data: [{ projected_players: true }], error: null };
   const ok = { data: [{ cache_key: "k", data: null, built_at: "2026-12-18T00:00:00Z", failed_at: null, fail_reason: null }], error: null };
-  const L = (sb: unknown, asPlayer: boolean, level = "hs") => loadProjected(sb as any, "t", level, "p", asPlayer);
+  const L = (sb: unknown, asPlayer: boolean, level = "hs", active = true) => loadProjected(sb as any, "t", level, "p", asPlayer, active);
   assert.deepEqual(await L(stub(on, fail), false), { show: true, state: "error" });
   assert.deepEqual(await L(stub(on, fail), true), { show: false });
   assert.deepEqual(await L(stub(fail, ok), true), { show: false });
   assert.deepEqual(await L(stub({ data: [{ projected_players: false }], error: null }, ok), true), { show: false });
   assert.deepEqual(await L(stub(on, ok), false, "college"), { show: false });
   assert.equal((await L(stub(on, ok), true) as { show: boolean }).show, true);
+});
+
+test("loadProjected on a team that isn't switched on (billing locked): no card for anyone, never 'not enough yet' (sixth set, ruling 4)", async () => {
+  const { loadProjected } = await import("./projected_view.ts");
+  let reads = 0;
+  const stub = (rows: unknown[]) => ({ from: () => { const q = { select: () => q, eq: () => q, limit: async () => { reads++; return { data: rows, error: null }; } }; return q; } });
+  const none: unknown[] = [];   // what the read rule returns on a locked team
+  const row = [{ cache_key: "k", data: { levers: [] }, built_at: "2026-12-18T00:00:00Z", failed_at: null, fail_reason: null, projected_players: true }];
+  for (const asPlayer of [false, true]) for (const rows of [none, row]) {
+    assert.deepEqual(await loadProjected(stub(rows) as any, "t", "hs", "p", asPlayer, false), { show: false });
+    assert.deepEqual(await loadProjected(stub(rows) as any, "t", "travel", "p", asPlayer, false), { show: false });
+  }
+  assert.equal(reads, 0, "a locked team reads nothing");
+  // the same coach on a switched-on team with no cached result does get "not enough yet" (the state the locked team no longer shows)
+  assert.deepEqual(await loadProjected(stub(none) as any, "t", "hs", "p", false, true), { show: true, state: "none" });
+});
+
+test("cardAxis: one axis per card, 0 up to the next round number above the largest range, extended left below 0 (sixth set, ruling 3)", async () => {
+  const { cardAxis } = await import("./projected_view.ts");
+  const A = (e: number[]) => cardAxis(e);
+  assert.deepEqual(A([0.3, 1.3]), { lo: 0, hi: 2, ticks: [0, 0.5, 1, 1.5, 2] });
+  assert.deepEqual(A([0.2, 0.7]), { lo: 0, hi: 1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+  assert.deepEqual(A([1, 3.4]), { lo: 0, hi: 5, ticks: [0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(A([4.2, 6.1]), { lo: 0, hi: 10, ticks: [0, 2, 4, 6, 8, 10] });
+  assert.deepEqual(A([0.05, 0.3]), { lo: 0, hi: 0.5, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5] });
+  // a range below 0: the axis reaches left by whole ticks so it shows; the top is still a round number
+  assert.deepEqual(A([-0.4, 1.3]), { lo: -0.5, hi: 2, ticks: [-0.5, 0, 0.5, 1, 1.5, 2] });
+  assert.deepEqual(A([-0.3, 2.2, 0.4, 1.6]), { lo: -1, hi: 5, ticks: [-1, 0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(A([-2.6, 0.5]), { lo: -3, hi: 1, ticks: [-3, -2, -1, 0, 1] });
+  assert.deepEqual(A([-0.3, -0.1]), { lo: -0.3, hi: 0, ticks: [-0.3, -0.2, -0.1, 0] });
+  // every range end inside the axis, for any input
+  for (let i = 0; i < 500; i++) {
+    const e = Array.from({ length: 1 + (i % 7) }, (_, k) => Math.sin(i * 7.3 + k * 1.9) * 10 ** ((i % 5) - 2));
+    const a = A(e);
+    assert.ok(e.every((x) => x >= a.lo - 1e-9 && x <= a.hi + 1e-9) && a.ticks[0] === a.lo && a.ticks[a.ticks.length - 1] === a.hi && a.ticks.includes(0), JSON.stringify([e, a]));
+  }
 });
