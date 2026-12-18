@@ -1,0 +1,16 @@
+A3b proof, fit: 700 pitchers, seeds 400000 + i, sizes 50,100,200,400, 22 workers
+50/700, 1.1 min
+100/700, 2.1 min
+150/700, 3.1 min
+200/700, 4.2 min
+250/700, 5.2 min
+300/700, 6.2 min
+350/700, 7.2 min
+400/700, 8.1 min
+450/700, 9.1 min
+500/700, 10.1 min
+550/700, 11.1 min
+600/700, 12.1 min
+650/700, 13.1 min
+700/700, 14.2 min
+wrote C:\dev\pc-v14\v14\analytics\a3\out\a3b_fit_rows.jsonl; 14.2 min

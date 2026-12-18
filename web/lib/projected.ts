@@ -48,8 +48,8 @@ const Z80 = 1.2815515655446004;
  * 400699, v14/analytics/a3/out/a3b_fit_summary.txt). Velocity is never narrowed: W = 1 (ruling 4). */
 export type Curve = { a: number; b: number };
 export const WIDEN_CURVE: Record<"command" | "missing_bats", Record<MetricKey, Curve>> = {
-  command: { runs_per_7: { a: 0, b: 0 }, K_pct: { a: 0, b: 0 }, BB_pct: { a: 0, b: 0 }, strike_pct: { a: 0, b: 0 }, quality_strike_pct: { a: 0, b: 0 } },
-  missing_bats: { runs_per_7: { a: 0, b: 0 }, K_pct: { a: 0, b: 0 }, BB_pct: { a: 0, b: 0 }, strike_pct: { a: 0, b: 0 }, quality_strike_pct: { a: 0, b: 0 } },
+  command: { runs_per_7: { a: 0.134, b: 0.102 }, K_pct: { a: 0.12, b: 0.018 }, BB_pct: { a: 0.13, b: 0.098 }, strike_pct: { a: 0.06, b: 0.052 }, quality_strike_pct: { a: 0.054, b: 0.046 } },
+  missing_bats: { runs_per_7: { a: 0.128, b: 0.022 }, K_pct: { a: 0.15, b: -0.02 }, BB_pct: { a: 0.16, b: 0.008 }, strike_pct: { a: 0.122, b: 0.054 }, quality_strike_pct: { a: 0.112, b: 0.05 } },
 };
 export const N_MAX = 400;
 export const curveAt = (c: Curve, n: number, min: number) => Math.exp(c.a + c.b * Math.log(Math.min(N_MAX, Math.max(min, n)) / 100));
