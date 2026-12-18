@@ -1,4 +1,5 @@
 import "server-only";
+import { teamToday } from "@/lib/team";
 import Link from "next/link";
 import "./dash.css";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -63,7 +64,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const ctx: Ctx = { base: a.base, team: t, pitcher: pid, edit: a.edit, ready: mk.ready, w, src,
     hrefPitch: (id) => { const q = keep(); q.set("pitch", id); return `${a.base}/dashboard?${q.toString()}`; }, closeHref: `${a.base}/dashboard${closeQ ? "?" + closeQ : ""}` };
   const sheet = H.pitches.find((p) => p.id === one("pitch")) || null;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.team.timezone || "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const today = teamToday(a.team.timezone || "America/New_York");
   const idOf = (name: string) => pitches.find((p) => p.name === name)?.id || undefined;
 
   return (
@@ -330,7 +331,7 @@ function Arsenal({ mw, w, cards, grade, open, idOf }: { mw: MoveWindow; w: Windo
             // A2: a card opens the pitch's history sheet (versions, shape over time, before and after)
             return (
               <li key={c.key} className={`${few ? "few-card" : ""}${href ? " has-link" : ""}`} style={{ ["--c" as string]: kindVar(c.kind) }}>
-                {href ? <Link href={href} scroll={false} className="card-link" id={`card-${idOf(c.pitch)}`} aria-label={`${c.pitch}: open its history`}>{body}<svg className="card-arrow" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></Link> : body}
+                {href ? <Link href={href} scroll={false} className="card-link" id={`card-${idOf(c.pitch)}`}>{body}<span className="pv-sr">Open its history</span><svg className="card-arrow" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></Link> : body}
               </li>
             );
           })}

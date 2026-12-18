@@ -44,6 +44,8 @@ const METRIC: Record<"strike" | "whiff" | "quality", { label: string; of: (r: Ra
   quality: { label: "Quality strike %", of: (r) => `${plural(r.n, "pitch", "pitches")}` },
 };
 const pc = (r: RateR) => (r.pct === null ? null : `${Math.round(r.pct)}%`);
+// a difference in points reads the shown after minus the shown before, so it always agrees with the two numbers beside it
+const shownDiff = (m: Cmp) => (m.diff === null || m.before.pct === null || m.after.pct === null ? null : Math.round(m.after.pct) - Math.round(m.before.pct));
 const tagCls = (c: Cmp) => (c.label === "early sign" ? "on" : c.label === "not comparable" ? "nc" : "off");
 const tagOf = (c: Cmp) => (c.label === "early sign" ? `Early sign · ranges ${c.overlap ? "overlap" : "don’t overlap"}` : c.label === "not comparable" ? "Not comparable" : "Not enough yet");
 const who = (m: Mark) => `${m.source === "suggested" ? "confirmed from a suggestion" : "marked"} by ${m.marked_as === "player" ? "the pitcher" : "a coach"}`;
@@ -103,7 +105,7 @@ export function Versions({ H, ctx, hand }: { H: History; ctx: Ctx; hand: string 
     return (
       <section className="pd-card w12 pv-card pv-empty" aria-labelledby="h-ver">
         <header className="card-head"><h2 id="h-ver">Pitch versions</h2><p>0 upload days · 0 marks</p></header>
-        <p className="pv-lead">No pitch versions yet: there are no uploads and no marks for {hand === "L" ? "this lefty" : "him"}.</p>
+        <p className="pv-lead">No pitch versions yet: there are no uploads and no marks for him.</p>
         <ul className="pv-would">
           <li><strong>An upload</strong> (a TrackMan or Rapsodo file: bullpen, live BP or game) adds each pitch’s shape by day, and the upload check suggests a change when a shape jumps.</li>
           <li><strong>A mark</strong> starts a new version of a pitch from a date you pick, such as the day a new grip started. Then each version’s results show side by side.</li>
@@ -146,18 +148,17 @@ function VersionChange({ p, later }: { p: PitchHistory; later: Suggestion | null
     <article className="pv-item" aria-labelledby={`pv-${p.id}`}>
       <header className="pv-head">
         <h3 id={`pv-${p.id}`}><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i>{p.name}: v{c.after} from {day(B.from as string)}</h3>
-        {cm ? <span className={`pv-tag ${tagCls(cm)}`}>{tagOf(cm)}</span> : <span className="pv-tag off">No games against either side yet</span>}
       </header>
       <p className="sub">{B.mark ? `${who(B.mark)[0].toUpperCase()}${who(B.mark).slice(1)}` : ""}{B.mark?.note ? `: “${B.mark.note}”` : ""}. v{c.before} was {verSpan(p.versions[p.versions.length - 2])}.</p>
       {rows.length || !c.shapeMeasured ? <ShapeRows rows={rows} /> : <p className="sub">The upload shape barely changed (under a tenth of the check’s jump size on every measure).</p>}
       {side && cm ? (
         <div className="pv-res">
-          <p className="lab">{METRIC[k].label} against {SIDE[c.mainSide!]}, with its range</p>
+          <p className="lab">{METRIC[k].label} against {SIDE[c.mainSide!]}, with its range <span className={`pv-tag ${tagCls(cm)}`}>{tagOf(cm)}</span></p>
           {cm.label === "early sign" ? <Ranges c={cm} metric={k} a={c.before} b={c.after} />
             : cm.label === "not comparable" ? <p className="sub">Not comparable: he threw it in very different counts in the two versions, so no difference is shown.</p>
             : <p className="sub few-line">Not enough yet: v{c.before} has {METRIC[k].of(cm.before)}, v{c.after} has {METRIC[k].of(cm.after)}; each needs 10.</p>}
         </div>
-      ) : null}
+      ) : <p className="sub few-line">Results: no games against either side in both versions yet.</p>}
       {later ? <p className="sub">The upload check also suggests a later change, on {day(later.date)}. Open the pitch to see it.</p> : null}
     </article>
   );
@@ -259,7 +260,7 @@ function BeforeAfter({ p }: { p: PitchHistory }) {
           <thead><tr><th scope="col">Result</th><th scope="col">v{c.before}</th><th scope="col">v{c.after}</th><th scope="col">Difference</th></tr></thead>
           <tbody>{(["whiff", "strike", "quality"] as const).map((k) => { const m = S[k]; return (
             <tr key={k}><th scope="row">{METRIC[k].label}</th><td>{cell(m.before, METRIC[k].of)}</td><td>{cell(m.after, METRIC[k].of)}</td>
-              <td>{m.diff !== null && Math.round(m.diff) === 0 ? <span className="pv-tag nc">No difference</span> : m.diff !== null ? <>{Math.round(m.diff) > 0 ? "+" : Math.round(m.diff) < 0 ? "−" : ""}{num(Math.round(m.diff), 0)} {Math.abs(Math.round(m.diff)) === 1 ? "point" : "points"} <span className={`pv-tag ${tagCls(m)}`}>{tagOf(m)}</span></> : <span className={`pv-tag ${tagCls(m)}`}>{tagOf(m)}</span>}</td></tr>); })}</tbody>
+              <td>{shownDiff(m) === 0 ? <span className="pv-tag nc">No difference</span> : shownDiff(m) !== null ? <>{shownDiff(m)! > 0 ? "+" : "−"}{num(Math.abs(shownDiff(m)!), 0)} {Math.abs(shownDiff(m)!) === 1 ? "point" : "points"} <span className={`pv-tag ${tagCls(m)}`}>{tagOf(m)}</span></> : <span className={`pv-tag ${tagCls(m)}`}>{tagOf(m)}</span>}</td></tr>); })}</tbody>
         </table>)}
       </div>); }) : <p className="sub">No game pitches of this pitch in either version yet.</p>}
     <p className="sub">Ranges are 80% ranges: the true rate is likely inside them. Results come only from game files and PitchIQ-called games; a rate needs 10 in each version. Quality strike % counts a strike that wasn’t a hit or hard contact; a weak-contact hit still counts.</p>

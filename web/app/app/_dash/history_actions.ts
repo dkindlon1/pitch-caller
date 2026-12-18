@@ -1,4 +1,5 @@
 "use server";
+import { teamToday } from "@/lib/team";
 import { redirect } from "next/navigation";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { uploadAccess } from "../_uploads/access";
@@ -27,7 +28,7 @@ export async function markVersion(f: FormData) {
   if (!a.edit) back(a.base, f, { error: "not_allowed" });
   const starts = str(f, "starts"), note = str(f, "note"), src = str(f, "source") === "suggested" ? "suggested" : "manual";
   // up to today on the team's own calendar (the database allows a day more, for time zones)
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.team.timezone || "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const today = teamToday(a.team.timezone || "America/New_York");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(starts) || starts > today || starts < "2000-01-01") back(a.base, f, { error: "date" });
   if (note.length > 200) back(a.base, f, { error: "note" });
   const sb = await getServerSupabase();

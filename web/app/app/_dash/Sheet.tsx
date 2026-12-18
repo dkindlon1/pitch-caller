@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 // A pitch's detail sheet (analytics A2): a dialog over the dashboard, which stays as it was behind it (the sheet
@@ -39,7 +39,9 @@ export function Sheet({ label, closeHref, back, alt, focus, children }: { label:
     return () => { document.removeEventListener("keydown", key); html.style.overflow = before; main?.removeAttribute("inert"); };
   }, [closeHref, back, alt, router]);
   // after a mark, an unmark or the remove question, focus the message or the question (the page was replaced under it)
-  useEffect(() => { if (focus) document.getElementById(focus)?.focus(); }, [focus]);
+  // (keyed on the whole query, so two results in a row that both focus the message still move focus)
+  const q = useSearchParams().toString();
+  useEffect(() => { if (focus) document.getElementById(focus)?.focus(); }, [focus, q]);
   return (
     <div className="pv-layer">
       <Link href={closeHref} replace scroll={false} className="pv-scrim" aria-hidden="true" tabIndex={-1} />
