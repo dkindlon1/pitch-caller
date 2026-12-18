@@ -33,7 +33,7 @@ export type Range = { mid: number; lo: number; hi: number };
 export type CountGain = { cnt: string; share: number };
 export type LeverResult = {
   lever: LeverKey; pitch_id: string; pitch: string; kind: string; n: number; min: number; status: "not enough yet" | "early" | "shown";
-  evidence: "measured" | "HS data"; ranges: Record<MetricKey, Range> | null; coverage: number | null; counts: CountGain[] | null; top: string[] | null;
+  evidence: "measured" | "HS data"; ranges: Record<MetricKey, Range> | null; coverage: Coverage | null; counts: CountGain[] | null; top: string[] | null;
 };
 export type Projection = { model: string; pitches: number; pas: number; levers: LeverResult[]; biggest: { lever: LeverKey; pitch_id: string } | null; resamples: number };
 
@@ -57,7 +57,11 @@ export type WidenFn = (lever: LeverKey, k: MetricKey, n: number) => number;
 export const widenAt: WidenFn = (lever, k, n) => lever === "velocity" ? 1 : curveAt(WIDEN_CURVE[lever][k], n, MIN[lever]);
 /** how often each lever's range held the true change on the verify seeds (rounded down to a whole 5), for the "How we
  * estimate this" sheet only; the card prints no percentage (ruling 5). Null until the verify set is read. */
-export const MEASURED_COVERAGE: Record<LeverKey, number | null> = { command: null, missing_bats: null, velocity: null };
+// Measured coverage on the A3b-recal verify set (1,100 fresh pitchers; out/a3b_reverify_summary.txt), as a range across
+// sizes, in Drew's figures (fifth set, ruling 3). Shown only on the "How we estimate this" sheet, never on the card face.
+export type Coverage = { lo: number; hi: number; tested_to: number };
+export const MEASURED_COVERAGE: Record<LeverKey, Coverage> = {
+  command: { lo: 78, hi: 85, tested_to: 400 }, missing_bats: { lo: 78, hi: 85, tested_to: 400 }, velocity: { lo: 79, hi: 88, tested_to: 400 } };
 
 // ---------------------------------------------------------------- random numbers (fixed seed: the same input gives the same output)
 export function mulberry(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

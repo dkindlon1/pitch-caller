@@ -119,3 +119,8 @@ test("the widening is a smooth function of his pitch count, held between the min
   assert.ok(curveAt(c, 200, 50) < curveAt(c, 100, 50) && curveAt(c, 100, 50) < curveAt(c, 50, 50), "smooth and monotone in n");
   for (const n of [100, 250, 400, 2000]) assert.equal(widenAt("velocity", "runs_per_7", n), 1);
 });
+
+test("the sheet's measured coverage is Drew's range across sizes (fifth set, ruling 3), tested up to 400", () => {
+  assert.deepEqual(MEASURED_COVERAGE, {
+    command: { lo: 78, hi: 85, tested_to: 400 }, missing_bats: { lo: 78, hi: 85, tested_to: 400 }, velocity: { lo: 79, hi: 88, tested_to: 400 } });
+});
