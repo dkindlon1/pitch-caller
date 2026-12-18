@@ -1,7 +1,7 @@
 import "server-only";
 import Link from "next/link";
 import type { Cmp, History, Mark, Measure, PitchHistory, RateR, ShapePoint, SideCmp, Suggestion } from "@/lib/dash_history";
-import { markVersion, unmarkVersion } from "./history_actions";
+import { dismissSuggestion, markVersion, unmarkVersion } from "./history_actions";
 import { Sheet } from "./Sheet";
 
 // History (analytics A2): the "Pitch versions" widget on the dashboard and a pitch's detail sheet. The shape change is
@@ -29,7 +29,7 @@ export function val(m: Measure, v: number) {
 }
 /** a change in words: "6.1 in toward the arm side", "150 rpm less" */
 export function change(m: Measure, c: number) {
-  if (c === 0) return "no change";
+  if (c === 0) return "the same";
   if (m === "hb") return `${num(c, 1)} in toward the ${c > 0 ? "arm" : "glove"} side`;
   if (m === "ivb") return `${num(c, 1)} in ${c > 0 ? "more rise" : "more drop"}`;
   if (m === "spin") return `${num(c, 0)} rpm ${c > 0 ? "more" : "less"}`;
@@ -122,7 +122,7 @@ export function Versions({ H, ctx, hand }: { H: History; ctx: Ctx; hand: string 
         <ul className="pv-list">
           {changes.map((c) => <li key={c.p.id}>{c.kind === "version" ? <VersionChange p={c.p} later={c.later} /> : <SuggestedChange p={c.p} s={c.s} />}</li>)}
         </ul>
-      ) : <p className="pv-lead">No change marked or suggested yet. Open a pitch for its shape by day, or to mark the day a change started.</p>}
+      ) : <p className="pv-lead">Nothing marked or suggested yet. Open a pitch for its shape by day, or to mark the day a change started.</p>}
       {open}
       {H.unmatched.length ? <p className="sub">Also uploaded, not in his arsenal so without versions: {H.unmatched.map((u) => `${u.type} (${plural(u.n, "pitch", "pitches")})`).join(", ")}.</p> : null}
       <p className="sub pv-foot">The shape change is measured from his uploads. Results are an early sign at most: 80% ranges, against hitters on the same side, in a similar count mix, from game files and PitchIQ-called games only.</p>
@@ -177,7 +177,7 @@ function SuggestedChange({ p, s }: { p: PitchHistory; s: Suggestion }) {
 }
 
 // ---------------------------------------------------------------- the detail sheet
-const ERR: Record<string, string> = { date: "Pick a date from 2000 up to today.", note: "Keep the note to 200 characters.", dup: "That pitch already has a version starting that day.",
+const ERR: Record<string, string> = { date: "Pick a date from 2000 up to today.", note: "Keep the note to 200 characters.", dup: "That pitch already has a version starting that day.", dup_day: "That pitch already has a mark on that day.",
   pitch: "That isn’t one of his pitches.", not_allowed: "Only his coaches who review uploads and his own account can mark versions.", mark: "That didn’t work. Try again, or reload the page." };
 
 export function PitchSheet({ p, ctx, hand, sp, today }: { p: PitchHistory; ctx: Ctx; hand: string; sp: Record<string, string | undefined>; today: string }) {
@@ -186,7 +186,7 @@ export function PitchSheet({ p, ctx, hand, sp, today }: { p: PitchHistory; ctx: 
   return (
     <Sheet label={`${p.name}: history`} closeHref={ctx.closeHref} back={`card-${p.id}`} alt={`ver-${p.id}`} focus={remove ? "pv-confirm" : sp.ok || sp.error ? "pv-msg" : null}>
       <p className="sub pv-sum"><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i><span>{plural(p.uploads, "upload day")} · {plural(p.versions.length, "version")} · {plural(p.marks.length, "mark")}{p.developing ? ` · ${plural(p.developing, "developing pitch", "developing pitches")} left out of the shape` : ""}. The dashboard behind this stays as it was.</span></p>
-      <div role="status" className="pv-msg" id="pv-msg" tabIndex={-1}>{sp.ok === "marked" ? "Marked. The new version starts that day." : sp.ok === "removed" ? "Mark removed." : sp.error ? ERR[sp.error] || ERR.mark : ""}</div>
+      <div role="status" className="pv-msg" id="pv-msg" tabIndex={-1}>{sp.ok === "marked" ? "Marked. The new version starts that day." : sp.ok === "removed" ? "Mark removed." : sp.ok === "dismissed" ? "Saved as not a change. The upload check won’t suggest that day again." : sp.ok === "undone" ? "Undone. The upload check can suggest that day again." : sp.error ? ERR[sp.error] || ERR.mark : ""}</div>
 
       <section aria-labelledby="pv-h-ver"><h3 id="pv-h-ver">Versions</h3>
         <ol className="pv-vers">
@@ -206,9 +206,22 @@ export function PitchSheet({ p, ctx, hand, sp, today }: { p: PitchHistory; ctx: 
         {p.suggestions.filter((s) => !p.versions.some((v) => v.from === s.date)).map((s) => (
           <div key={s.date} className="pv-suggest">
             <p><strong>Suggested by the upload check: a change on {day(s.date)}.</strong> {s.measures.map((m) => `${MEASURE_LABEL[m.measure]} ${change(m.measure, m.change)} (from ${val(m.measure, m.before)}), ${m.z} times his day-to-day spread`).join("; ")}. The next upload day ({day(s.confirmedBy)}) showed the same jump. It only suggests: nothing changes until someone marks it.</p>
-            {ctx.edit && ctx.ready ? <form action={markVersion}>{hidden}<input type="hidden" name="starts" value={s.date} /><input type="hidden" name="source" value="suggested" /><button type="submit" className="pv-btn">Mark a new version from {day(s.date)}</button></form> : null}
+            {ctx.edit && ctx.ready ? (
+              <div className="pv-acts">
+                <form action={markVersion}>{hidden}<input type="hidden" name="starts" value={s.date} /><input type="hidden" name="source" value="suggested" /><button type="submit" className="pv-btn">Mark a new version from {day(s.date)}</button></form>
+                <form action={dismissSuggestion}>{hidden}<input type="hidden" name="day" value={s.date} /><button type="submit" className="pv-btn ghost">Not a change</button></form>
+              </div>) : null}
           </div>
         ))}
+        {p.dismissed.length ? (
+          <ul className="pv-dismissed" aria-label="Suggestions called not a change">
+            {p.dismissed.map((m) => (
+              <li key={m.id}>
+                <span>{day(m.starts_on)}: suggested, then called not a change by {m.marked_as === "player" ? "the pitcher" : "a coach"}.</span>
+                {ctx.edit && ctx.ready ? <form action={unmarkVersion}>{hidden}<input type="hidden" name="mark" value={m.id} /><input type="hidden" name="undo" value="1" /><button type="submit" className="pv-link pv-tap">Undo</button></form> : null}
+              </li>
+            ))}
+          </ul>) : null}
       </section>
 
       <section aria-labelledby="pv-h-shape"><h3 id="pv-h-shape">Shape over time</h3>

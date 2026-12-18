@@ -59,7 +59,7 @@ function historyPitcher(opts) {
   }
   let mid = opts.idNum * 100;
   const marks = (opts.marks || []).filter((m) => pitches.some((x) => x.kind === m.kind)).map((m) => ({ id: mid++, pitch_id: pitches.find((x) => x.kind === m.kind).id, starts_on: m.date,
-    note: m.note ?? null, source: m.source || 'manual', marked_as: m.as || 'coach', created_at: '2026-05-01T12:00:00Z' }));
+    note: m.note ?? null, source: m.source || 'manual', marked_as: m.as || 'coach', ...(m.status ? { status: m.status } : {}), created_at: '2026-05-01T12:00:00Z' }));
   return { id: p.id, name: p.name, hand, pitches, games: p.games, events: p.events, uploads, files, marks };
 }
 
@@ -114,6 +114,10 @@ function historySet(extra = 0) {
     const big = { hb: 9, ivb: 9, spin: 600, velo: 4.5 }[m] * (r() < 0.5 ? -1 : 1);
     const plant = [{ kind: k, from: f1, [m]: big }].concat(r() < 0.5 ? [{ kind: k, from: f2, [m]: -big }] : []);
     const marks = r() < 0.3 ? [{ kind: k, date: dayAfter(f1, 10), source: 'manual', as: 'coach' }] : [];
+    // A3a ("not a change", ruling 9): a third of these say the plant day was not a change, from their own stream so the
+    // rest of the set is drawn exactly as before; some on a day the check didn't suggest (then it changes nothing)
+    const rd = rng(13000 + i);
+    if (rd() < 0.34) marks.push({ kind: k, date: rd() < 0.75 ? f1 : dayAfter(f1, 1), source: 'suggested', status: 'dismissed', as: rd() < 0.5 ? 'player' : 'coach' });
     out.push(historyPitcher({ id: `pit_simd${i}`, idNum: 600 + i, name: `Sim Detector ${i}`, hand: r() < 0.3 ? 'L' : 'R', seed: 12000 + i,
       mix: { FB: [0.5, 0.5], SL: [0.3, 0.5], CH: [0.2, 0.4] }, outings: outs(dayAfter('2026-03-01', i % 5), 4, [12, 18], H), days, plant, marks }));
   }

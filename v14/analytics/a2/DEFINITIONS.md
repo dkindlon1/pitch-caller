@@ -39,11 +39,11 @@ rule falls back to `pitch_type`).
 
 `{ pitches: [...one per arsenal pitch, in arsenal order...], uploadDays, marks, unmatched }`
 - `uploadDays`: the number of distinct `session_date` among non-excluded upload rows (all pitches, matched or not).
-- `marks`: the number of marks whose `pitch_id` is one of his arsenal ids.
+- `marks`: the number of marks (not dismissed rows; see "Not a change") whose `pitch_id` is one of his arsenal ids.
 - `unmatched`: for non-excluded upload rows with no pitch: `[{ type, n }]` per `pitch_type`, sorted by n descending,
   then type (plain string order: by character code, not by locale).
 
-Per pitch P: `{ id, name, kind, points, versions, marks, suggestions, compare, uploads, developing }`.
+Per pitch P: `{ id, name, kind, points, versions, marks, suggestions, dismissed, compare, uploads, developing }`.
 
 ### Shape
 
@@ -62,6 +62,11 @@ in hundredths (`Math.round(v * 100)`), summed as whole numbers (T over n values)
 
 ### Versions
 
+- **Not a change (A3a, Drew's ruling 9):** a mark row with `status` = `"dismissed"` is not a mark. P's marks below
+  are P's rows whose status is not `"dismissed"` (a row with no status is a mark). P's `dismissed` (in the output) =
+  P's dismissed rows sorted by `starts_on`, then `id`. A suggestion (below, computed from P's marks only) whose `date`
+  is the `starts_on` of one of P's dismissed rows is left out of `suggestions`. The pitcher-level `marks` count leaves
+  dismissed rows out.
 - `starts` = the distinct `starts_on` of P's marks, sorted.
 - `marks` (in the output) = P's marks sorted by `starts_on`, then `id`.
 - Versions: version 1 `from` null, `to` = starts[0] (or null); version k+1 `from` = starts[k], `to` = starts[k+1]

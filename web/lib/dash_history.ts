@@ -7,6 +7,9 @@
 // Pitch versions. A version of a pitch starts on the date of a mark (table pitch_versions: a player or coach marked
 // "this pitch changed on this date", or confirmed a suggestion). Version 1 runs from his first pitch to the first mark.
 // The automatic check (suggest) never makes a version: it only proposes a date for him or his coach to confirm.
+// "Not a change" (A3a, Drew's ruling 9, Dec 17, third set): a mark row with status "dismissed" says someone looked at
+// the suggestion for that day and said it was not a change. It never starts a version and isn't counted as a mark; it
+// only keeps that day from being suggested again. The screen never says "no change detected".
 //
 // Shape (measured): per pitch and upload day, the mean of each measure over that day's upload pitches of that pitch,
 // excluded pitches out, every session type (bullpens too: shape needs no result). Break and release side are stored arm
@@ -41,7 +44,9 @@ export const DETECT = {
 export type HistPitch = { id: string; name: string; kind: string; type?: string | null };
 export type UpShape = { upload_id: string; idx: number; session_type: string; session_date: string; pitch_type: string; kind: string; excluded: boolean; developing?: boolean;
   velo_mph: number | null; ivb_in: number | null; hb_in: number | null; spin_rpm: number | null; rel_height_ft: number | null; rel_side_ft: number | null };
-export type Mark = { id: number; pitch_id: string; starts_on: string; note: string | null; source: "manual" | "suggested"; marked_as: "player" | "coach"; created_at?: string };
+export type Mark = { id: number; pitch_id: string; starts_on: string; note: string | null; source: "manual" | "suggested"; marked_as: "player" | "coach"; status?: "version" | "dismissed"; created_at?: string };
+/** a version mark (A3a): status "version", or no status (a row read before the column existed) */
+export const isVersion = (m: Mark) => m.status !== "dismissed";
 
 export type Mean = { n: number; avg: number } | null;
 export type Shape = { n: number } & Record<Measure, Mean>;
@@ -55,7 +60,7 @@ export type Cmp = { before: RateR; after: RateR; diff: number | null; label: Lab
 export type SideCmp = { before: number; after: number; mix: number | null; comparable: boolean; strike: Cmp; whiff: Cmp; quality: Cmp };
 export type ShapeCmp = Record<Measure, { before: number; after: number; change: number } | null>;
 export type Compare = { before: number; after: number; shape: ShapeCmp; shapeMeasured: boolean; sides: { R: SideCmp; L: SideCmp }; mainSide: "R" | "L" | null };
-export type PitchHistory = { id: string; name: string; kind: string; points: ShapePoint[]; versions: Version[]; marks: Mark[]; suggestions: Suggestion[]; compare: Compare | null; uploads: number; developing: number };
+export type PitchHistory = { id: string; name: string; kind: string; points: ShapePoint[]; versions: Version[]; marks: Mark[]; suggestions: Suggestion[]; dismissed: Mark[]; compare: Compare | null; uploads: number; developing: number };
 export type History = { pitches: PitchHistory[]; uploadDays: number; marks: number; unmatched: { type: string; n: number }[] };
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -161,7 +166,8 @@ export function history(pitches: HistPitch[], ups: UpShape[], marks: Mark[], row
     const all = live.filter((u) => pitchOfUpload(pitches, u)?.id === p.id), mine = all.filter((u) => !u.developing);
     const days = [...new Set(mine.map((u) => u.session_date))].sort();
     const points: ShapePoint[] = days.map((d) => { const xs = mine.filter((u) => u.session_date === d); return { date: d, sessions: [...new Set(xs.map((u) => u.session_type))].sort(), ...shapeOf(xs) }; });
-    const pm = marks.filter((m) => m.pitch_id === p.id).sort((a, b) => a.starts_on.localeCompare(b.starts_on) || a.id - b.id);
+    const mineAll = marks.filter((m) => m.pitch_id === p.id).sort((a, b) => a.starts_on.localeCompare(b.starts_on) || a.id - b.id);
+    const pm = mineAll.filter(isVersion), dismissed = mineAll.filter((m) => !isVersion(m));
     const starts = [...new Set(pm.map((m) => m.starts_on))];
     const game = rows.filter(rowIs(p));
     const versions: Version[] = [null, ...starts].map((from, i) => {
@@ -187,8 +193,10 @@ export function history(pitches: HistPitch[], ups: UpShape[], marks: Mark[], row
         .sort((x, y) => signs(sides[y]) - signs(sides[x]) || sides[y].before + sides[y].after - (sides[x].before + sides[x].after) || (x === "R" ? -1 : 1));
       compare = { before: A.no, after: B.no, shape, shapeMeasured: MEASURES.some((m) => shape[m] !== null), sides, mainSide: head[0] ?? null };
     }
-    return { id: p.id, name: p.name, kind: p.kind, points, versions, marks: pm, suggestions: suggest(points, starts), compare, uploads: days.length, developing: all.length - mine.length };
+    // a dismissed day ("not a change") is no longer suggested; the check itself runs as before (a dismissal doesn't cut it)
+    const off = new Set(dismissed.map((m) => m.starts_on));
+    return { id: p.id, name: p.name, kind: p.kind, points, versions, marks: pm, suggestions: suggest(points, starts).filter((x) => !off.has(x.date)), dismissed, compare, uploads: days.length, developing: all.length - mine.length };
   });
-  return { pitches: out, uploadDays: new Set(live.map((u) => u.session_date)).size, marks: marks.filter((m) => pitches.some((p) => p.id === m.pitch_id)).length,
+  return { pitches: out, uploadDays: new Set(live.map((u) => u.session_date)).size, marks: marks.filter((m) => isVersion(m) && pitches.some((p) => p.id === m.pitch_id)).length,
     unmatched: [...unmatched.entries()].map(([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0)) };
 }

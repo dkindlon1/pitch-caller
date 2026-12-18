@@ -117,7 +117,7 @@ export async function historyUploads(sb: SB, team: string, pitcher: string): Pro
  * security: the team's coaches and the accounts linked to him. Where the table doesn't exist yet, no marks and
  * `ready: false`, so the screen can say marking isn't switched on. */
 export async function versionMarks(sb: SB, team: string, pitcher: string): Promise<{ ready: boolean; marks: Mark[] }> {
-  const { data, error } = await sb.from("pitch_versions").select("id, pitch_id, starts_on, note, source, marked_as, created_at")
+  const { data, error } = await sb.from("pitch_versions").select("id, pitch_id, starts_on, note, source, marked_as, status, created_at")
     .eq("program_id", team).eq("pitcher_id", pitcher).order("starts_on").order("id").limit(1000);
   if (error) {
     // only "no such table" (PostgREST PGRST205, Postgres 42P01): a missing column or a permission error still throws

@@ -227,3 +227,30 @@ test("history wires suggest to the upload days and the marks", () => {
   // once confirmed (a mark on that day) it is no longer suggested
   assert.deepEqual(history(PITCHES, ups, [{ ...mark(1, "p_sl", D[2]), source: "suggested" }], []).pitches[1].suggestions, []);
 });
+// ---------------------------------------------------------------- A3a: "not a change" (Drew's ruling 9, Dec 17, third set)
+test("not a change: a dismissed day is no longer suggested, never starts a version and isn't counted as a mark", () => {
+  const ups = [D[0], D[1], D[2], D[3]].flatMap((d, i) => Array.from({ length: 6 }, () => up(d, "Slider", { hb_in: [-10, -10.4, -4, -4.5][i] })));
+  const rows = [row(D[0], "p_sl", "whiff"), row(D[3], "p_sl", "ball")];
+  const no: Mark = { ...mark(7, "p_sl", D[2]), source: "suggested", status: "dismissed" };
+  const h = history(PITCHES, ups, [no], rows);
+  const sl = h.pitches[1];
+  assert.deepEqual(sl.suggestions, [], "the dismissed day is not suggested again");
+  assert.deepEqual([sl.versions.length, sl.versions[0].from, sl.versions[0].to, sl.versions[0].results.all.pitches, sl.compare], [1, null, null, 2, null], "it starts no version");
+  assert.deepEqual([sl.marks, sl.dismissed.map((m) => m.id), h.marks], [[], [7], 0], "kept apart from the marks");
+  // the other pitch is untouched
+  assert.deepEqual(h.pitches[0].dismissed, []);
+});
+test("not a change: only that day is hidden; a later jump is still suggested, and a version mark beside it still counts", () => {
+  const vals = [-10, -10.4, -4, -4.5, 2, 2.5];
+  const ups = D.slice(0, 6).flatMap((d, i) => Array.from({ length: 6 }, () => up(d, "Slider", { hb_in: vals[i] })));
+  const both = history(PITCHES, ups, [], []).pitches[1].suggestions.map((s) => s.date);
+  assert.deepEqual(both, [D[2], D[4]]);
+  const no: Mark = { ...mark(8, "p_sl", D[2]), source: "suggested", status: "dismissed" };
+  assert.deepEqual(history(PITCHES, ups, [no], []).pitches[1].suggestions.map((s) => s.date), [D[4]], "the check runs as before; only the dismissed day drops out");
+  const h = history(PITCHES, ups, [no, { ...mark(9, "p_sl", D[4]), status: "version" }], []);
+  assert.deepEqual([h.marks, h.pitches[1].versions.length, h.pitches[1].suggestions], [1, 2, []]);
+});
+test("not a change: a mark with no status (read before the column existed) is a version", () => {
+  const h = history(PITCHES, [], [mark(1, "p_sl", "2026-03-15")], []);
+  assert.deepEqual([h.marks, h.pitches[1].versions.length, h.pitches[1].dismissed], [1, 2, []]);
+});

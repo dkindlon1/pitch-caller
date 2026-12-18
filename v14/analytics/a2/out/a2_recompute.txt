@@ -1,13 +1,14 @@
 A2 independent recompute (from DEFINITIONS.md + out/a2_raw.json) vs out/a2_module.json
 pitchers compared: 324 (all fields equal: 324)
-leaf values compared: 258359
-matching: 258359
+leaf values compared: 258493
+matching: 258493
 mismatching: 0
 per section (compared / matching):
   points        130047 /  130047
   versions       90347 /   90347
   marks           2338 /    2338
-  suggestions     1496 /    1496
+  suggestions     1286 /    1286
+  dismissed        344 /     344
   compare        28504 /   28504
   other           5627 /    5627
 RESULT: ALL MATCH

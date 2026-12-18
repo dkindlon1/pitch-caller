@@ -1,6 +1,7 @@
 /*
  * A2d: the History screens, driven like a person would, on the local TEST DATA seed (web/tests/dash_seed.js) against
- * the production build served by web/tests/start_local.sh. Read only (no marks are made here).
+ * the production build served by web/tests/start_local.sh. Read only, except part 4 (A3a), which calls one suggestion
+ * "not a change" and then undoes it, so the seed ends as it began.
  *   node web/tests/dash_a2_interact.js --url http://localhost:3120
  * Checks: the arsenal cards are links of 44 px or more with an arrow; Enter on a card opens the sheet with focus inside
  * it; Tab stays inside; Escape closes it and focus goes back to the card; the sheet filters nothing (the dashboard's
@@ -49,6 +50,11 @@ const numbers = (page) => page.locator(".pd-grid .big, .pd-grid .mid, .pd-grid .
   await page.keyboard.press("Shift+Tab");
   check(await page.evaluate(() => !!document.querySelector(".pv-sheet")?.contains(document.activeElement)), "Shift+Tab stays inside too");
   check(await page.locator(".pd-main[inert]").count() === 1, "the dashboard behind is inert while the sheet is open");
+  // (A3a added a button, so where 41 Tab presses land moved; if it is a text field, the first Escape leaves the field, as designed)
+  if (await page.evaluate(() => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ""))) {
+    await page.keyboard.press("Escape");
+    check(await page.locator(".pv-sheet").count() === 1 && await page.evaluate(() => document.activeElement?.id) === "pv-title", "in a field, the first Escape leaves the field and keeps the sheet open");
+  }
   await page.keyboard.press("Escape");
   await page.locator(".pv-sheet").waitFor({ state: "detached" });
   await page.waitForFunction((id) => document.activeElement?.id === id, `card-${H.plantedPitch}`, { timeout: 10000 }).catch(() => {});
@@ -115,6 +121,39 @@ const numbers = (page) => page.locator(".pd-grid .big, .pd-grid .mid, .pd-grid .
   const e = await p2.locator(".pv-card").innerText();
   check(/0 upload days · 0 marks/.test(e) && /An upload/.test(e) && /A mark/.test(e), "the empty widget shows the counts and what an upload or a mark would add");
   check(!/If he improved|typical/i.test(await p2.locator(".pd").innerText()), "no 'If he improved' card and no typical-shape bands");
+  await b.close();
+
+  // A3a (ruling 9): "Not a change". This part writes one row and takes it back, so the seed ends as it began.
+  console.log("4. Not a change (A3a), and Undo");
+  b = await chromium.launch(); ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p3 = await ctx.newPage();
+  await signIn(p3);
+  const sheetUrl = URL_ + dash(H.planted, `?pitch=${H.plantedPitch}`);
+  await p3.goto(sheetUrl, { waitUntil: "networkidle" });
+  const sug = p3.locator(".pv-suggest");
+  const nSug = await sug.count();
+  check(nSug >= 1, `the planted slider has a suggestion (${nSug})`);
+  const btn = sug.first().getByRole("button", { name: "Not a change" });
+  const bb = await btn.boundingBox();
+  check(!!bb && bb.height >= 44, `"Not a change" sits beside "Mark a new version" and is 44 px tall (${bb && Math.round(bb.height)})`);
+  await btn.click();
+  await p3.waitForURL(/ok=dismissed/, { timeout: 30000 });
+  await p3.locator(".pv-sheet").waitFor();
+  check(/Saved as not a change/.test(await p3.locator("#pv-msg").innerText()), "the sheet says it was saved as not a change");
+  check(await p3.locator(".pv-suggest").count() === nSug - 1, "that suggestion is gone");
+  const dl = p3.locator(".pv-dismissed li");
+  check(await dl.count() === 1 && /called not a change by a coach/.test(await dl.first().innerText()), "it is listed as called not a change, by a coach");
+  const all = await p3.locator(".pd, .pv-sheet").allInnerTexts();
+  check(!all.some((t) => /no change detected/i.test(t)), "nowhere does the screen say \"no change detected\"");
+  await p3.goto(URL_ + dash(H.planted), { waitUntil: "networkidle" });
+  check(!/no change detected/i.test(await p3.locator(".pd").innerText()), "the dashboard behind doesn't say it either");
+  await p3.goto(sheetUrl, { waitUntil: "networkidle" });
+  const undo = p3.locator(".pv-dismissed").getByRole("button", { name: "Undo" });
+  const ub = await undo.boundingBox();
+  check(!!ub && ub.height >= 44, `Undo is 44 px tall (${ub && Math.round(ub.height)})`);
+  await undo.click();
+  await p3.waitForURL(/ok=undone/, { timeout: 30000 });
+  await p3.locator(".pv-sheet").waitFor();
+  check(/Undone/.test(await p3.locator("#pv-msg").innerText()) && await p3.locator(".pv-suggest").count() === nSug && await p3.locator(".pv-dismissed").count() === 0, "Undo brings the suggestion back");
   await b.close();
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

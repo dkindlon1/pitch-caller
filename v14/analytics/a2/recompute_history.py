@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'a1'))
 from recompute import (pitchiq_rows, trackman_rows, source_rows, is_strike, is_quality, is_unknown,  # noqa: E402
                        js_round, is_num, compare)
 
-SECTIONS = ['points', 'versions', 'marks', 'suggestions', 'compare', 'other']
+SECTIONS = ['points', 'versions', 'marks', 'suggestions', 'dismissed', 'compare', 'other']
 MEASURES = ['velo', 'ivb', 'hb', 'spin', 'relH', 'relS']
 FIELD = {'velo': 'velo_mph', 'ivb': 'ivb_in', 'hb': 'hb_in', 'spin': 'spin_rpm', 'relH': 'rel_height_ft',
          'relS': 'rel_side_ft'}
@@ -267,7 +267,11 @@ def comparison(versions, grows):
             'sides': sides, 'mainSide': headline}
 
 
-def pitch_history(P, prow, grows_all, pmarks):
+def pitch_history(P, prow, grows_all, pmarks_all):
+    # A3a (DEFINITIONS "Not a change"): a dismissed row is not a mark; it only hides that day's suggestion
+    pmarks = [mk for mk in pmarks_all if mk.get('status') != 'dismissed']
+    dismissed = sorted([mk for mk in pmarks_all if mk.get('status') == 'dismissed'], key=lambda mk: (mk['starts_on'], mk['id']))
+    off = set(mk['starts_on'] for mk in dismissed)
     days = sorted(set(u['session_date'] for u in prow))
     points = []
     for d in days:
@@ -290,7 +294,8 @@ def pitch_history(P, prow, grows_all, pmarks):
                         'L': results_of([r for r in g if r['side'] == 'L'])}
         versions.append(v)
     return {'id': P['id'], 'name': P['name'], 'kind': P['kind'], 'points': points, 'versions': versions,
-            'marks': marks, 'suggestions': suggestions(points, starts), 'compare': comparison(versions, grows),
+            'marks': marks, 'suggestions': [s for s in suggestions(points, starts) if s['date'] not in off],
+            'dismissed': dismissed, 'compare': comparison(versions, grows),
             'uploads': len(points)}
 
 
@@ -314,7 +319,7 @@ def history(p):
             um[u.get('pitch_type')] = um.get(u.get('pitch_type'), 0) + 1
     unmatched = [{'type': t, 'n': n} for t, n in sorted(um.items(), key=lambda kv: (-kv[1], str(kv[0])))]
     return {'pitches': pitches, 'uploadDays': len(set(u['session_date'] for u in live)),
-            'marks': sum(1 for mk in p['marks'] if mk['pitch_id'] in ids), 'unmatched': unmatched}
+            'marks': sum(1 for mk in p['marks'] if mk['pitch_id'] in ids and mk.get('status') != 'dismissed'), 'unmatched': unmatched}
 
 
 # ---------- comparing ----------

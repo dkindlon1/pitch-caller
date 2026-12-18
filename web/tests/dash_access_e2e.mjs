@@ -6,6 +6,7 @@
 //   - the called-spot lookup returns nothing for ids that are not this pitcher's;
 //   - A2 History (upload shapes and pitch-version marks) follows the same rules, and only the team's coaches and the
 //     pitcher himself can mark or unmark his pitches.
+//   - A3a "not a change" (pc_pitch_version_dismiss) follows the marking rules; a dismissed day can still be marked later.
 //   node web/tests/dash_access_e2e.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -133,6 +134,42 @@ const un = await unmark(coach, mine14.data);
 check(!un.error && (await coach.from("pitch_versions").select("id").eq("id", mine14.data)).data.length === 0, `the coach can unmark it (${un.error ? un.error.message : "gone"})`);
 const direct = await player.from("pitch_versions").insert({ program_id: seed.team, pitcher_id: "pit_sim14", pitch_id: p14, starts_on: "2026-04-06", source: "manual", marked_as: "coach", created_by: seed.users.player.id });
 check(!!direct.error, `no direct writes to the table, only through the function (${direct.error && direct.error.message})`);
+
+console.log("9. Not a change (A3a, ruling 9): pc_pitch_version_dismiss");
+const dismiss = (c, target, pitch, day) => c.rpc("pc_pitch_version_dismiss", { p: seed.team, pitcher: target, pitch, day });
+const no14 = await dismiss(player, "pit_sim14", p14, "2026-04-08");
+check(!no14.error && no14.data > 0, `player calls his own suggestion not a change (${no14.error ? no14.error.message : "row " + no14.data})`);
+const noRow = (await coach.from("pitch_versions").select("status, source, marked_as, note").eq("id", no14.data).single()).data;
+check(noRow && noRow.status === "dismissed" && noRow.source === "suggested" && noRow.marked_as === "player" && noRow.note === null, `saved as dismissed, from a suggestion, by the player: ${JSON.stringify(noRow)}`);
+const vm = (await versionMarks(player, seed.team, "pit_sim14")).marks.find((m) => m.id === no14.data);
+check(vm && vm.status === "dismissed", "the page's read carries the status");
+check(!!(await dismiss(coach, "pit_sim14", p14, "2026-04-08")).error, "a second dismissal on the same day is refused");
+for (const [who, c, target, pitch] of [["player", player, H.planted, p50], ["newbie", newbie, "pit_sim14", p14], ["other team's coach", other, "pit_sim14", p14], ["signed out", anon, "pit_sim14", p14]]) {
+  const r = await dismiss(c, target, pitch, "2026-04-09");
+  check(!!r.error, `${who} cannot dismiss for ${target} (${r.error ? r.error.message : "DISMISSED " + r.data})`);
+}
+for (const [what, args] of [["a pitch he doesn't have", [coach, "pit_sim14", "p_not_his", "2026-04-10"]], ["a date before 2000", [coach, "pit_sim14", p14, "1999-12-31"]], ["a date after tomorrow", [coach, "pit_sim14", p14, "2099-01-01"]]]) {
+  const r = await dismiss(...args);
+  check(!!r.error, `refused: dismissing ${what} (${r.error ? r.error.message : "DISMISSED"})`);
+}
+// a day already marked as a version can't be dismissed
+const v11 = await mark(coach, "pit_sim14", p14, "2026-04-11");
+check(!!(await dismiss(coach, "pit_sim14", p14, "2026-04-11")).error, "a day that is already a version can't be called not a change");
+await unmark(coach, v11.data);
+// marking a dismissed day later turns that row into a version (same id), by whoever marks it
+const up8 = await mark(coach, "pit_sim14", p14, "2026-04-08", "changed our minds");
+const upRow = (await coach.from("pitch_versions").select("id, status, source, marked_as, note").eq("program_id", seed.team).eq("pitcher_id", "pit_sim14").eq("starts_on", "2026-04-08")).data;
+check(!up8.error && up8.data === no14.data && upRow.length === 1 && upRow[0].status === "version" && upRow[0].marked_as === "coach" && upRow[0].note === "changed our minds",
+  `marking a dismissed day makes it the version (${up8.error ? up8.error.message : JSON.stringify(upRow)})`);
+// undo: a dismissal is taken back with unmark, by the same people only
+const no12 = await dismiss(coach, "pit_sim14", p14, "2026-04-12");
+await unmark(other, no12.data);
+check((await coach.from("pitch_versions").select("id").eq("id", no12.data)).data.length === 1, "another team's coach cannot undo it");
+const undo = await unmark(player, no12.data);
+check(!undo.error && (await coach.from("pitch_versions").select("id").eq("id", no12.data)).data.length === 0, `the player can undo it (${undo.error ? undo.error.message : "gone"})`);
+await unmark(coach, up8.data);
+const directNo = await coach.from("pitch_versions").insert({ program_id: seed.team, pitcher_id: "pit_sim14", pitch_id: p14, starts_on: "2026-04-13", source: "manual", marked_as: "coach", status: "dismissed" });
+check(!!directNo.error, `no direct writes of a dismissal either (${directNo.error && directNo.error.message})`);
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

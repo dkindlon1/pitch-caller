@@ -9,6 +9,8 @@ import { uploadAccess } from "../_uploads/access";
 // itself never creates a version). Everything goes through the database's own checks (pc_pitch_version_mark /
 // _unmark: the team's coaches who may review uploads and the pitcher's own accounts, only his own pitches), with
 // the signed-in person's own session. Table pitch_versions: migration 20261217000000, local only until Drew decides.
+// A3a (Drew's ruling 9): "Not a change" records that a suggestion was looked at and was not a change
+// (pc_pitch_version_dismiss); taking that back is an unmark like any other.
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const WIN = new Set(["outing", "last5"]), SRC = new Set(["pitchiq", "trackman"]);
 
@@ -45,5 +47,16 @@ export async function unmarkVersion(f: FormData) {
   const sb = await getServerSupabase();
   const { error } = await sb.rpc("pc_pitch_version_unmark", { mark });
   if (error) back(a.base, f, { error: why(error.message) });
-  back(a.base, f, { ok: "removed" });
+  back(a.base, f, { ok: str(f, "undo") === "1" ? "undone" : "removed" });
+}
+
+export async function dismissSuggestion(f: FormData) {
+  const a = await uploadAccess(str(f, "team"), str(f, "pitcher"));
+  if (!a.edit) back(a.base, f, { error: "not_allowed" });
+  const day = str(f, "day");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "2000-01-01") back(a.base, f, { error: "date" });
+  const sb = await getServerSupabase();
+  const { error } = await sb.rpc("pc_pitch_version_dismiss", { p: a.team.team_id, pitcher: a.pitcher.id, pitch: str(f, "pitch"), day });
+  if (error) back(a.base, f, { error: error.code === "23505" ? "dup_day" : why(error.message) });
+  back(a.base, f, { ok: "dismissed" });
 }

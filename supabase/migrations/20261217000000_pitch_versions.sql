@@ -9,6 +9,11 @@
 -- player (or the parent signed in as him) or a coach who reviews uploads; the dashboard's automatic check only suggests
 -- a date, and a suggestion becomes a row only when one of them confirms it (source = 'suggested'). Nothing here is read
 -- by the public recap, its PDF, the exports or the emails.
+--
+-- Analytics A3a (Drew's ruling 9, Dec 17, third set): a row can also say "not a change". status = 'dismissed' records
+-- that a player or coach looked at the automatic check's suggestion for that day and said it was not a change. A
+-- dismissed row never starts a version; it only stops that day being suggested again. Taking it back (undo) uses
+-- pc_pitch_version_unmark, like any mark. Marking a dismissed day as a version later turns that row into a version.
 create table public.pitch_versions (
   id bigint generated always as identity primary key,
   program_id uuid not null references public.programs (id) on delete cascade,
@@ -18,9 +23,11 @@ create table public.pitch_versions (
   note text check (length(note) between 1 and 200),
   source text not null default 'manual' check (source in ('manual', 'suggested')),
   marked_as text not null check (marked_as in ('player', 'coach')),          -- who marked it, as the screen says it
+  status text not null default 'version' check (status in ('version', 'dismissed')),  -- A3a: 'dismissed' = "not a change"
   created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
-  unique (program_id, pitcher_id, pitch_id, starts_on)
+  unique (program_id, pitcher_id, pitch_id, starts_on),
+  check (status = 'version' or source = 'suggested')                        -- only a suggestion can be called "not a change"
 );
 create index pitch_versions_pitcher on public.pitch_versions (program_id, pitcher_id);
 create index pitch_versions_created_by on public.pitch_versions (created_by);
@@ -53,11 +60,38 @@ begin
   values (p, pitcher, pitch, starts, n, src, who, auth.uid())
   on conflict (program_id, pitcher_id, pitch_id, starts_on) do nothing
   returning id into new_id;
+  -- A3a: a day someone called "not a change" can still be marked later; that row becomes the version
+  if new_id is null then
+    update public.pitch_versions v set status = 'version', note = n, source = src, marked_as = who, created_by = auth.uid(), created_at = now()
+     where v.program_id = p and v.pitcher_id = pitcher and v.pitch_id = pitch and v.starts_on = starts and v.status = 'dismissed'
+    returning v.id into new_id;
+  end if;
   if new_id is null then raise exception 'that pitch already has a version starting that day' using errcode = '23505'; end if;
   return new_id;
 end $$;
 
--- take a mark back (a mistake): the same people.
+-- A3a (ruling 9): "not a change" for the automatic check's suggestion on that day. The same people as marking; the
+-- pitch must be one of his; a day that is already a version or already dismissed is refused.
+create function public.pc_pitch_version_dismiss(p uuid, pitcher text, pitch text, day date) returns bigint
+language plpgsql security definer set search_path = '' as $$
+declare new_id bigint; who text;
+begin
+  if not private.pc_upload_ok(p, pitcher) then raise exception 'you can''t mark versions for this pitcher' using errcode = '42501'; end if;
+  if day is null or day < date '2000-01-01' or day > current_date + 1 then raise exception 'pick a date from 2000 up to today (one day ahead is allowed for time zones)' using errcode = '22023'; end if;
+  if not exists (select 1 from public.pitchers x, jsonb_array_elements(case when jsonb_typeof(x.doc -> 'pitches') = 'array' then x.doc -> 'pitches' else '[]'::jsonb end) q
+                 where x.program_id = p and x.id = pitcher and q ->> 'id' = pitch) then
+    raise exception 'not one of his pitches' using errcode = 'P0002';
+  end if;
+  who := case when (p, pitcher) in (select l.program_id, l.pitcher_id from private.pc_my_links() l) then 'player' else 'coach' end;
+  insert into public.pitch_versions (program_id, pitcher_id, pitch_id, starts_on, note, source, marked_as, status, created_by)
+  values (p, pitcher, pitch, day, null, 'suggested', who, 'dismissed', auth.uid())
+  on conflict (program_id, pitcher_id, pitch_id, starts_on) do nothing
+  returning id into new_id;
+  if new_id is null then raise exception 'that pitch already has a mark on that day' using errcode = '23505'; end if;
+  return new_id;
+end $$;
+
+-- take a mark back (a mistake), or undo a "not a change": the same people.
 create function public.pc_pitch_version_unmark(mark bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 declare r public.pitch_versions%rowtype;
@@ -67,8 +101,8 @@ begin
   delete from public.pitch_versions v where v.id = mark;
 end $$;
 
-revoke all on function public.pc_pitch_version_mark(uuid, text, text, date, text, text), public.pc_pitch_version_unmark(bigint) from public, anon;
-grant execute on function public.pc_pitch_version_mark(uuid, text, text, date, text, text), public.pc_pitch_version_unmark(bigint) to authenticated;
+revoke all on function public.pc_pitch_version_mark(uuid, text, text, date, text, text), public.pc_pitch_version_unmark(bigint), public.pc_pitch_version_dismiss(uuid, text, text, date) from public, anon;
+grant execute on function public.pc_pitch_version_mark(uuid, text, text, date, text, text), public.pc_pitch_version_unmark(bigint), public.pc_pitch_version_dismiss(uuid, text, text, date) to authenticated;
 
 -- a child's marks go with the rest of his data: when a parent deletes him, while he's held, and when consent is withdrawn
 -- (the same three moments as his uploads, 20261110000000_uploads.sql)
