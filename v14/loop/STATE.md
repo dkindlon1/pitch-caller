@@ -142,15 +142,16 @@ Branch feat/analytics-a2 (from feat/analytics-a1). Report docs/REPORT_analytics_
 
 Not started: A3 and A4 (wait for Drew). Screenshots sent to Drew, not committed.
 
-# Analytics expansion A3 (Dec 17, 2026, on Drew's go): STOPPED at A3b-recal for Drew (verify failed rule 2)
+# Analytics expansion A3 (Dec 17-18, 2026, on Drew's go): DONE through A3e; STOPPED for Drew (A4 not started)
 
-Branch feat/analytics-a3 (from feat/analytics-a2). **Migrations local Docker only, Drew decides: 20261217000000_pitch_versions.sql amended in A3a (dismissed status); A3c will add the projection cache and the team switch.**
+Branch feat/analytics-a3 (from feat/analytics-a2). **Migrations local Docker only, Drew decides: 20261217000000_pitch_versions.sql amended in A3a (dismissed status); 20261217010000_projected.sql (A3c: projections cache, programs.projected_players, pc_set_projected_players, pc_projection_ok, clean-up triggers).**
 
 | Step | What | Status | Reviews | Commits |
 |---|---|---|---|---|
 | A3a | "Not a change" (dismissed status, local migration), A2 range coverage measured on 600 pitchers (78.5-81.9%, label kept), coach phone bar, Safari/padding/date checked | DONE | 1 not clean (fixed), 2 and 3 clean in a row | 1d87a002 .. 4f5c2331, this commit |
 | A3b | projection functions; rule 1 exact matches pass; calibration fitted; verification FAILS rule 3 (command coverage by size) and rule 4 (false gain 12.2-13.0% at 50/100/400) | STOPPED | not reviewed (stopped on a failed check) | 4a900ab1, e3e8cbbc, 9fd98609 |
 | A3b-recal | smooth calibration (fit 700, verify 1,100 fresh): verify FAILS rule 2 (five cells 82.8-84.5%, over 83); rules 1, 3-7 pass | STOPPED | not reviewed (stopped on a failed check) | 13ef6da6, c2aa2630, 7b751c0f, 3d2b26f3 |
-| A3c | background job, cache, team switch | NOT STARTED (drafts parked unrun in v14/analytics/a3/parked_a3c) | | |
-| A3d | permissions | NOT STARTED | | |
-| A3e | screens | NOT STARTED | | |
+| A3b-recal close | amended rule 2 (77-85%, Drew's fifth set, recorded as after the results): every verify rule holds; Python read same counts | DONE | (no new code beyond the band and labels) | 4e8574e6, 849f66ce |
+| A3c | background job, cache (bundle hash + data version), team switch; local migration 20261217010000_projected.sql; triggers by HTTP from the reports route and the upload actions; job e2e 36/36, trigger 16/16, plants as expected | DONE | 1 and 2 not clean (consent race, purge race: fixed), 3 and 4 clean in a row; later minors fixed in d3335246 (reviewed in A3e review 2) | 0910390d, e1a4fbbe, cda3d238, 82c8bc47, d3335246 |
+| A3d | who sees Projected (RLS + loadProjected); access e2e 24/24; recap byte-identical vs A0 and e993a377 | DONE | 1 and 2 clean in a row | c8840dfc, 82c8bc47, d3335246 |
+| A3e | card, How we estimate this sheet, team switch, phones, seed pitchers; screens 28/28; Lighthouse accessibility 100 on all 11 pages | DONE | 1 not clean (.big style leak: fixed), 2 and 3 clean in a row (all three went through every screen) | b85b5c31, d3335246, eac206f7 |
