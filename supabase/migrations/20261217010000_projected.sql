@@ -25,13 +25,24 @@ revoke maintain on public.projections from public, anon, authenticated;
 grant select on public.projections to authenticated;
 grant select, insert, update, delete on public.projections to service_role;
 
+-- whose projection may exist at all (reviews 1 and 2): a pitcher still on the roster, never deleted at a parent's request,
+-- and not a minor without a parent's consent. A job run that was going when consent was withdrawn or a parent deleted him
+-- could write his row back after the trigger below removed it; this keeps such a row unreadable until the next run deletes
+-- it. Security definer: a player can't read the pitchers or purged tables himself.
+create function private.pc_projection_ok(p uuid, pit text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.pitchers x where x.program_id = p and x.id = pit and x.deleted_at is null)
+     and not exists (select 1 from public.purged x where x.program_id = p and x.pitcher_id = pit)
+     and not private.pc_minor_unconsented(p, pit)
+$$;
+revoke all on function private.pc_projection_ok(uuid, text) from public, anon;
+grant execute on function private.pc_projection_ok(uuid, text) to authenticated, service_role;
+
 -- who may read a pitcher's projection: HS/travel teams only; the team's coaches always; the pitcher's own account (a
 -- young player's parent signs in as him) only while the team's switch is on
 create policy pc_read on public.projections for select to authenticated
   using (exists (select 1 from public.programs t where t.id = program_id and t.level in ('hs', 'travel'))
-         -- a minor without a parent's consent: never readable, even if a job running while consent was withdrawn wrote
-         -- his row back (A3c review 1); the next run deletes it
-         and not private.pc_minor_unconsented(program_id, pitcher_id)
+         and private.pc_projection_ok(program_id, pitcher_id)
          and (program_id in (select private.pc_coach_teams())
               or ((program_id, pitcher_id) in (select l.program_id, l.pitcher_id from private.pc_my_links() l)
                   and exists (select 1 from public.programs t where t.id = program_id and t.projected_players))));

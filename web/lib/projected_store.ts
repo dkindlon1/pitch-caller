@@ -56,8 +56,10 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
   const [team] = await rest<{ id: string; level: string | null }[]>(`programs?id=eq.${teamId}&select=id,level`);
   if (!team || !projectedLevel(team.level)) { out.skipped_level = true; return out; }
   const pf = onlyPitcher ? `&id=eq.${encodeURIComponent(onlyPitcher)}` : "";
-  const [pitchers, minors, consents, stored] = await Promise.all([
+  const [pitchers, roster, purged, minors, consents, stored] = await Promise.all([
     restAll<{ id: string; doc: { hand?: string; pitches?: PitcherPitch[] } }>(`pitchers?program_id=eq.${teamId}${pf}&deleted_at=is.null&select=id,doc&order=id`),
+    restAll<{ id: string }>(`pitchers?program_id=eq.${teamId}&deleted_at=is.null&select=id&order=id`),
+    restAll<{ pitcher_id: string }>(`purged?program_id=eq.${teamId}&select=pitcher_id&order=pitcher_id`),
     restAll<{ pitcher_id: string }>(`minors?program_id=eq.${teamId}&select=pitcher_id&order=pitcher_id`),
     restAll<{ pitcher_id: string }>(`guardian_consents?program_id=eq.${teamId}&select=pitcher_id&order=pitcher_id`),
     restAll<NonNullable<Stored> & { pitcher_id: string }>(`projections?program_id=eq.${teamId}&select=pitcher_id,cache_key,data,built_at,failed_at,fail_reason&order=pitcher_id`)]);
@@ -70,17 +72,18 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
     .filter((e) => final.has(String(e.gameId ?? "")));
   const byPitcher = new Map<string, Ev[]>();
   for (const e of evs) if (e.pitcherId) (byPitcher.get(e.pitcherId) || byPitcher.set(e.pitcherId, []).get(e.pitcherId)!).push(e);
-  // rows that must not be there: an unconsented minor (a run that was going while consent was withdrawn may have written
-  // his row back after the purge trigger deleted it; the read rule hides it meanwhile) and a pitcher off the roster
-  const live = new Set(pitchers.map((p) => p.id));
+  // rows that must not be there, on every run (one pitcher's run too): an unconsented minor, a child deleted at a parent's
+  // request, a pitcher off the roster. A run that was going when consent was withdrawn or a parent deleted him may have
+  // written his row back after the trigger removed it; the read rule hides such a row meanwhile (reviews 1 and 2).
+  const live = new Set(roster.map((p) => p.id)), gone = new Set(purged.map((p) => p.pitcher_id));
   for (const s of stored) {
-    if ((held.has(s.pitcher_id) && !ok.has(s.pitcher_id)) || (!onlyPitcher && !live.has(s.pitcher_id)) || (onlyPitcher === s.pitcher_id && !live.has(s.pitcher_id))) {
+    if ((held.has(s.pitcher_id) && !ok.has(s.pitcher_id)) || gone.has(s.pitcher_id) || !live.has(s.pitcher_id)) {
       await rest(`projections?program_id=eq.${teamId}&pitcher_id=eq.${encodeURIComponent(s.pitcher_id)}`, { method: "DELETE", headers: { prefer: "return=minimal" } });
       out.removed++;
     }
   }
   for (const p of pitchers) {
-    if (held.has(p.id) && !ok.has(p.id)) continue;
+    if ((held.has(p.id) && !ok.has(p.id)) || gone.has(p.id)) continue;
     out.pitchers++;
     const arsenal = arsenalOf(p.doc?.pitches || []);
     const { rows } = projRowsOf(byPitcher.get(p.id) || [], p.doc?.pitches || [], p.doc?.hand);
@@ -104,10 +107,14 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
 }
 
 /** the daily cron: every active HS/travel team, one after another (each pitcher still skips when his key is unchanged) */
+// It stops starting new teams after BUDGET_MS so the function (300 s) is never cut off mid-write; the teams it didn't
+// reach are logged by id and get their run from their next End game sync or upload, or the next day's cron (review 2).
+const BUDGET_MS = 240_000;
 export async function storeAllProjections(): Promise<ProjRun[]> {
   const teams = await restAll<{ id: string }>("programs?status=in.(active,ending)&level=in.(hs,travel)&select=id&order=id");
-  const out: ProjRun[] = [];
-  for (const t of teams) {
+  const out: ProjRun[] = [], t0 = Date.now();
+  for (const [i, t] of teams.entries()) {
+    if (Date.now() - t0 > BUDGET_MS) { console.error("projections cron: out of time; not reached:", teams.slice(i).map((x) => x.id).join(",")); break; }
     try { out.push(await storeProjections(t.id)); }
     catch (e) { console.error("projections failed", t.id, (e as Error).message); }
   }

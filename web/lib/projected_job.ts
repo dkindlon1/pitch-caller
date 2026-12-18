@@ -2,10 +2,12 @@
 // in projected_store.ts, run only by app/api/projections/run/route.ts). Never run on a page load: the dashboard reads the cache.
 //
 // Cache key = the engine bundle's own hash + his data version. The data version is a hash of exactly what the projection
-// reads or stores (his usable rows, his pitches' names, kinds, shapes and grades, and the model version), so a run with nothing new does
-// nothing, and any change to his called pitches or grades recomputes him.
+// reads or stores (his usable rows, his pitches' names, kinds, shapes and grades), the projection's own constants (minimums,
+// widening curves, measured coverage, the velocity association) and the model version, so a run with nothing new does
+// nothing, and a change to his pitches, his grades or those constants recomputes him. A change to the projection's code
+// beyond those constants needs MODEL_VERSION bumped (projected.ts); the frozen engine tables come in through the bundle hash.
 import { createHash } from "node:crypto";
-import { MODEL_VERSION, project, usable, type ArsenalPitch, type ProjRow, type Projection } from "./projected.ts";
+import { EARLY_UNTIL, MEASURED_COVERAGE, MIN, MODEL_VERSION, N_MAX, RESAMPLES, SEED, VELO, WIDEN_CURVE, project, usable, type ArsenalPitch, type ProjRow, type Projection } from "./projected.ts";
 import type { Bundle } from "./projected_tables.ts";
 
 // the level rule and the cache reader live with the dashboard's reader (projected_view.ts, which imports no computation)
@@ -15,6 +17,7 @@ export function dataVersion(arsenal: ArsenalPitch[], rows: ProjRow[]): string {
   const use = usable(arsenal, rows);
   const h = createHash("sha256");
   h.update(MODEL_VERSION + "\n");
+  h.update(JSON.stringify({ MIN, early: Object.keys(MIN).map((l) => EARLY_UNTIL(l as keyof typeof MIN)), N_MAX, VELO, WIDEN_CURVE, MEASURED_COVERAGE, RESAMPLES, SEED }) + "\n");
   for (const p of arsenal) h.update(JSON.stringify([p.id, p.name, p.kind, p.shape ?? null, p.strike_grade ?? null, p.confidence_grade ?? null]) + "\n");
   for (const r of use) h.update(JSON.stringify([r.pa, r.pitch_id, r.cnt, r.side, r.intent, r.res]) + "\n");
   return h.digest("hex").slice(0, 32);

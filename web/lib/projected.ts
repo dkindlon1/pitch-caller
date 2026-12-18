@@ -52,11 +52,10 @@ export const WIDEN_CURVE: Record<"command" | "missing_bats", Record<MetricKey, C
   missing_bats: { runs_per_7: { a: 0.128, b: 0.022 }, K_pct: { a: 0.15, b: -0.02 }, BB_pct: { a: 0.16, b: 0.008 }, strike_pct: { a: 0.122, b: 0.054 }, quality_strike_pct: { a: 0.112, b: 0.05 } },
 };
 export const N_MAX = 400;
+export const RESAMPLES = 200, SEED = 20261217;   // the defaults project() uses (part of the cache key)
 export const curveAt = (c: Curve, n: number, min: number) => Math.exp(c.a + c.b * Math.log(Math.min(N_MAX, Math.max(min, n)) / 100));
 export type WidenFn = (lever: LeverKey, k: MetricKey, n: number) => number;
 export const widenAt: WidenFn = (lever, k, n) => lever === "velocity" ? 1 : curveAt(WIDEN_CURVE[lever][k], n, MIN[lever]);
-/** how often each lever's range held the true change on the verify seeds (rounded down to a whole 5), for the "How we
- * estimate this" sheet only; the card prints no percentage (ruling 5). Null until the verify set is read. */
 // Measured coverage on the A3b-recal verify set (1,100 fresh pitchers; out/a3b_reverify_summary.txt), as a range across
 // sizes, in Drew's figures (fifth set, ruling 3). Shown only on the "How we estimate this" sheet, never on the card face.
 export type Coverage = { lo: number; hi: number; tested_to: number };
@@ -160,7 +159,7 @@ export type RawLever = { lever: LeverKey; pitch: number; point: Record<MetricKey
 
 /** The projection for one pitcher. `arsenal`: his pitches with recorded grades; `rows`: his logged game pitches. */
 export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], opts: ProjectOpts = {}): Projection & { raw?: RawLever[] } {
-  const R = opts.resamples ?? 200, W = opts.widen ?? widenAt;
+  const R = opts.resamples ?? RESAMPLES, W = opts.widen ?? widenAt;
   const pitches = arsenal.filter((p) => HS_KIND[p.kind]);
   const rows = usable(pitches, rowsIn), pas = pasOf(rows);
   const nOf = (id: string) => rows.filter((r) => r.pitch_id === id).length;
@@ -180,7 +179,7 @@ export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], o
     const base = both(B, pitches, calls, rec, recGrades, null, VELO.points, caches);
     const point = shown.map((c) => both(B, pitches, calls, rec, recGrades, c, VELO.points, caches));
     const boot: Record<MetricKey, number>[][] = shown.map(() => []);
-    const r = mulberry(opts.seed ?? 20261217);
+    const r = mulberry(opts.seed ?? SEED);
     const veloSd = (VELO.hi - VELO.lo) / 2 / Z80;
     for (let b = 0; b < R; b++) {
       const sample = pas.map(() => pas[Math.floor(r() * pas.length)]);

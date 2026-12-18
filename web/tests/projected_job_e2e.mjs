@@ -122,10 +122,20 @@ check(rm.pitchers === 7 && !(await rows()).some((x) => x.pitcher_id === "pit_sim
 // review 1: a run that was going while he was held writes his row back after the trigger deleted it
 const r31 = (await db.query("select cache_key, data from public.projections where program_id = $1 and pitcher_id = 'pit_sim22'", [T])).rows[0];
 await db.query("insert into public.projections (program_id, pitcher_id, cache_key, data, built_at) values ($1, 'pit_sim31', $2, $3, now())", [T, r31.cache_key, r31.data]);
-check(((await coach.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim31")).data || []).length === 0, "a row written back for him by a run already going: his coach can't read it");
+check(((await coach.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim31")).data || []).length === 0
+  && ((await coach.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim22")).data || []).length === 1,
+  "a row written back for him by a run already going: his coach can't read it (and reads another pitcher's on the same team)");
 const rm2 = await storeProjections(T);
 check(rm2.removed === 1 && !(await rows()).some((x) => x.pitcher_id === "pit_sim31"), "and the next run deletes it");
 await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim31'", [T]);
+// review 2: a child deleted at a parent's request while a run was going (the run writes his row back after the trigger)
+await db.query("insert into public.purged (program_id, pitcher_id) values ($1, 'pit_sim52')", [T]);
+check(!(await rows()).some((x) => x.pitcher_id === "pit_sim52"), "a child deleted at a parent's request: his row goes at once");
+await db.query("insert into public.projections (program_id, pitcher_id, cache_key, data, built_at) values ($1, 'pit_sim52', $2, $3, now())", [T, r31.cache_key, r31.data]);
+check(((await coach.from("projections").select("pitcher_id").eq("program_id", T).eq("pitcher_id", "pit_sim52")).data || []).length === 0, "a row written back for him by a run already going: his coach can't read it");
+const rp = await storeProjections(T, "pit_sim14");
+check(rp.removed === 1 && !(await rows()).some((x) => x.pitcher_id === "pit_sim52"), "and the next run, even one for another pitcher, deletes it and doesn't compute him");
+await db.query("delete from public.purged where program_id = $1 and pitcher_id = 'pit_sim52'", [T]);
 // a pitcher taken off the roster: no longer computed, and his row goes
 await db.query(`update public.pitchers set doc = doc || jsonb_build_object($$deletedAt$$, 1) where program_id = $1 and id = $$pit_sim53$$`, [T]);
 const rd = await storeProjections(T);

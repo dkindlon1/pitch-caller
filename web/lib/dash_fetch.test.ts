@@ -186,12 +186,14 @@ function valueSpecs(src: string, file: string): string[] {
   const visit = (n: ts.Node): void => {
     if (ts.isImportDeclaration(n)) { if (!allTypes(n) && ts.isStringLiteral(n.moduleSpecifier)) out.push(n.moduleSpecifier.text); }
     else if (ts.isExportDeclaration(n)) { if (!n.isTypeOnly && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) out.push(n.moduleSpecifier.text); }
+    else if (ts.isImportEqualsDeclaration(n) && !n.isTypeOnly && ts.isExternalModuleReference(n.moduleReference) && ts.isStringLiteral(n.moduleReference.expression)) out.push(n.moduleReference.expression.text);
     else if (ts.isCallExpression(n) && (n.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(n.expression) && n.expression.text === "require")) && n.arguments[0] && ts.isStringLiteralLike(n.arguments[0])) out.push(n.arguments[0].text);
     ts.forEachChild(n, visit);
   };
   visit(sf);
   return out;
 }
+const vunresolved: string[] = [];
 const vparsed = new Map<string, string[]>();
 function valueReach(start: string): Set<string> {
   const seen = new Set<string>(), todo = [start];
@@ -202,7 +204,11 @@ function valueReach(start: string): Set<string> {
     if (!/\.([mc]?[jt]sx?)$/.test(f)) continue;
     let specs = vparsed.get(f);
     if (!specs) { specs = valueSpecs(readFileSync(f, "utf8"), f); if (!f.startsWith(tmpdir())) vparsed.set(f, specs); }
-    for (const spec of specs) { const r = resolveAll(f, spec); if (r) todo.push(...r); }
+    for (const spec of specs) {
+      const r = resolveAll(f, spec);
+      if (r && r.length) todo.push(...r);
+      else if (spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("#")) vunresolved.push(`${f}: ${spec}`);   // never dropped silently
+    }
   }
   return seen;
 }
@@ -234,8 +240,12 @@ test("A3c: the trigger files call the job over HTTP and reach no Projected modul
   // every file under app/, followed through Projected modules too (review 1: reach() stops at the first one), by value
   // imports only: nothing but the job's route may reach the computation (the projection, its tables, its input, the job,
   // the store). A page may reach projected_view.ts, which only reads the cache.
-  const computing = walk(join(WEB, "app")).filter((f) => [...valueReach(f)].some((x) => COMPUTE.test(x))).map(rel);
+  // (and the files that run on every request beside app/: proxy, middleware, instrumentation; review 2)
+  const everyRequest = readdirSync(WEB).filter((w) => /^(proxy|middleware|instrumentation(-client)?)\.[mc]?[jt]sx?$/.test(w)).map((w) => join(WEB, w));
+  assert.ok(everyRequest.some((f) => f.endsWith("proxy.ts")), "proxy.ts is walked");
+  const computing = [...walk(join(WEB, "app")), ...everyRequest].filter((f) => [...valueReach(f)].some((x) => COMPUTE.test(x))).map(rel);
   assert.deepEqual(computing, ["web/" + JOB_ROUTE], "only the job's route reaches the computation");
+  assert.deepEqual(vunresolved, [], "every in-repo value import resolves");
   assert.deepEqual(unresolved, [], "every in-repo import resolves");
   assert.deepEqual(dynamic, [], "every import names its module plainly");
 });

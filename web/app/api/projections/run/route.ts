@@ -8,7 +8,8 @@ import { storeAllProjections, storeProjectionsSafely } from "@/lib/projected_sto
 // - POST from app/api/reports/run/route.ts right after the game app's End game sync calls it, and from
 //   app/app/_uploads/actions.ts after an upload changes, each with the signed-in person's own access token: only an active
 //   member of that team can start it, and it runs for that team (an upload: that pitcher) only.
-// - GET from the reports route's daily cron, with "Authorization: Bearer $CRON_SECRET": every HS/travel team.
+// - GET from the reports route's daily cron, with "Authorization: Bearer $CRON_SECRET": every HS/travel team it reaches
+//   within its time budget (lib/projected_store.ts storeAllProjections logs any it didn't).
 // It answers at once (202) and computes after the answer (next/server after()), so a trigger never waits for it. Nothing
 // is computed on a page load: the dashboard only reads the cache (public.projections). A run with nothing new skips every
 // pitcher (cache key unchanged); a failed run keeps the last good result.
