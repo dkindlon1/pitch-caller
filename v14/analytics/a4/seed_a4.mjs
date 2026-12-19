@@ -8,6 +8,11 @@
 //   on the other school's team (Other Varsity, HS), head coach other@test.local:
 //     a lefty     "A4 Lefty (TEST DATA)": fastball "running", slider "sweeper"; arm slot low three-quarters
 //                 (so the sided fit notes show their left-handed text on screen)
+//     A4f         "A4 Record (TEST DATA)", a righty whose pitcher record carries shape tags (Drew's eighth set,
+//                 ruling 3): fastball record "rides", said "running" (they differ); slider record and said "sweeper"
+//                 (agree); curve record "12-6", said "slow" (differ); changeup record "fade", nothing said (record only);
+//                 sinker no record tag, said "sinking" (perceived only); splitter neither (none); cutter record
+//                 "sinking", a tag the bundle has no cutter tag for (words only); arm slot low three-quarters
 //   a new college team for the other school ("A4 College (TEST DATA)", level college):
 //     a college pitcher "A4 College Righty (TEST DATA)": fastball "riding", curve "12-6"; arm slot over the top
 //                 (fit notes never show at college; his words do)
@@ -53,7 +58,8 @@ if (process.argv.includes("--undo")) {
   await db.query("delete from public.perceived_shapes where program_id = any($1::uuid[])", [[T, TO]]);
   await db.query("delete from public.perceived_slots where program_id = any($1::uuid[])", [[T, TO]]);
   await db.query("delete from public.projections where program_id = $1 and pitcher_id = 'pit_a4_lefty'", [TO]);
-  await db.query("delete from public.pitchers where program_id = $1 and id = 'pit_a4_lefty'", [TO]);
+  await db.query("delete from public.pitchers where program_id = $1 and id = any($2::text[])", [TO, ["pit_a4_lefty", "pit_a4_record"]]);
+  await db.query("delete from public.projections where program_id = $1 and pitcher_id = 'pit_a4_record'", [TO]);
   await db.query("delete from public.teams where program_id = $1 and id = 'tea_a4_other_000000000000001'", [TO]);
   if (col) await db.query("delete from public.programs where id = $1", [col]);   // cascades to its members, teams, pitchers and picks
   try { fs.unlinkSync(path.join(ROOT, "web/tests/screens/a4_seed.json")); } catch { /* already gone */ }
@@ -72,6 +78,17 @@ await say("coach", T, "pit_sim14", "FB", "FB runs"); await say("coach", T, "pit_
 const OTEAM = "tea_a4_other_000000000000001", CTEAM = "tea_a4_college_0000000000001";
 await push("other", TO, "teams", [{ id: OTEAM, name: "Other Varsity (TEST DATA)", isOurs: true, level: "hs" }]);
 await push("other", TO, "pitchers", [pitcher("pit_a4_lefty", OTEAM, "A4 Lefty (TEST DATA)", "L", [["FB", "Fastball"], ["SL", "Slider"], ["CH", "Changeup"]])]);
+// A4f: a pitcher whose record carries shape tags (each pitch: id suffix, kind, type, name, the record's shape)
+const recPitcher = { ...pitcher("pit_a4_record", OTEAM, "A4 Record (TEST DATA)", "R", []), pitches: [
+  ["FB", "FB", "Four-seam", "Fastball", "rides"], ["SL", "SL", "Slider", "Slider", "sweeper"], ["CB", "CB", "Curveball", "Curveball", "12-6"],
+  ["CH", "CH", "Changeup", "Changeup", "fade"], ["SI", "SI", "Sinker", "Sinker", ""], ["CH2", "CH", "Splitter", "Splitter", ""], ["FC", "FC", "Cutter", "Cutter", "sinking"],
+].map(([suf, kind, type, name, shape]) => ({ id: `pt_pit_a4_record_${suf}`, type, name, kind, shape, grade: 3, command: 3, feel: 0.6, active: true })) };
+await push("other", TO, "pitchers", [recPitcher]);
+await rpc("other", "pc_perceived_shape_set", { p: TO, pitcher: "pit_a4_record", pitch: "pt_pit_a4_record_FB", card_id: "FB runs", how: null });
+await rpc("other", "pc_perceived_shape_set", { p: TO, pitcher: "pit_a4_record", pitch: "pt_pit_a4_record_SL", card_id: "SL sweeper", how: null });
+await rpc("other", "pc_perceived_shape_set", { p: TO, pitcher: "pit_a4_record", pitch: "pt_pit_a4_record_CB", card_id: "CB slow", how: null });
+await rpc("other", "pc_perceived_shape_set", { p: TO, pitcher: "pit_a4_record", pitch: "pt_pit_a4_record_SI", card_id: "SI drop", how: null });
+await slot("other", TO, "pit_a4_record", "low three-quarters");
 await say("other", TO, "pit_a4_lefty", "FB", "FB runs"); await say("other", TO, "pit_a4_lefty", "SL", "SL sweeper"); await slot("other", TO, "pit_a4_lefty", "low three-quarters");
 
 // a college team for the other school (made once; found again on a rerun)
@@ -86,7 +103,7 @@ await say("other", college, "pit_a4_college", "FB", "FB rides"); await say("othe
 
 const level = (await db.query("select level from public.programs where id = $1", [college])).rows[0].level;
 const out = { testData: "simulated, local only", team: T, otherTeam: TO, college, collegeLevel: level,
-  states: { shapeOnly: "pit_sim22", both: "pit_sim14", measured: "pit_sim50", lefty: "pit_a4_lefty", college: "pit_a4_college" } };
+  states: { shapeOnly: "pit_sim22", both: "pit_sim14", measured: "pit_sim50", lefty: "pit_a4_lefty", college: "pit_a4_college", record: "pit_a4_record" } };
 fs.writeFileSync(path.join(ROOT, "web/tests/screens/a4_seed.json"), JSON.stringify(out, null, 2));
 const n = (await db.query("select count(*) from public.perceived_shapes")).rows[0].count, m = (await db.query("select count(*) from public.perceived_slots")).rows[0].count;
 console.log(`A4 TEST DATA seeded: ${n} shapes, ${m} arm slots; college team ${college} (level ${level})`);

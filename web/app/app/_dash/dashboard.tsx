@@ -15,6 +15,7 @@ import { loadPerceived, pitchShape, slotView, fitPlayersSee } from "@/lib/percei
 import { fitVisible, type FitPitch } from "@/lib/fit_notes";
 import { FitCard } from "./fit_view";
 import { v11Pitch } from "@/lib/engine_server";
+import { recordTag, fitShape } from "@/lib/record_shape";
 import { WordsCard, ShapeSection, ArsenalWords, shapeMsg, type WordsCtx } from "./perceived_view";
 import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
 import type { Rate } from "@/lib/stats";
@@ -82,8 +83,11 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const idOf = (name: string) => pitches.find((p) => p.name === name)?.id || undefined;
   // A4 (Drew's seventh set): each arsenal pitch's card against its measured uploads, in v1.1 kinds (as the database checks
   // a card), and his arm slot against any measured release height
-  const arsenal = pitches.filter((p) => p.id && p.name).map((p) => ({ id: String(p.id), name: String(p.name),
-    kind: v11Pitch({ kind: String(p.kind || ""), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
+  // A4f (eighth set, ruling 3): with the record's own shape tag, after the same v1.1 migration the iPad applies before the
+  // engine (read only: the dashboard never writes the record)
+  const arsenal = pitches.filter((p) => p.id && p.name).map((p) => { const v = v11Pitch({ kind: String(p.kind || ""), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined });
+    return { id: String(p.id), name: String(p.name), kind: v.kind, shape: v.shape }; });
+  const rec = new Map(arsenal.map((p) => [p.id, recordTag(p)] as const));
   // ruling 5: measured wins as soon as any upload of the pitch exists, developing ones included (A4c review 2)
   const upsOf = (id: string) => // above zero as soon as any upload of it exists (upload days plus developing pitches; only "any" is used)
     { const h = H.pitches.find((x) => x.id === id); return h ? h.uploads + h.developing : 0; };
@@ -94,8 +98,10 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   // from that card or from logged pitches: charted in a game (PitchIQ or TrackMan game rows, any window) or in an upload
   // (a row's key is the pitch id when the event carries one; older events and TrackMan rows key by name, so match both)
   const game = d.piq.concat(d.tm), thrownIds = new Set(game.map((r) => r.key)), thrownNames = new Set(game.map((r) => r.pitch));
+  // A4f (ruling 3): a note reads the record's tag when it has one (notes follow the record), else his card
   const fitPitches: FitPitch[] = arsenal.map((p) => { const s = shapes.get(p.id), h = H.pitches.find((x) => x.id === p.id);
-    return { kind: p.kind, card: s && (s.state === "said" || s.state === "both") ? s.card.id : null, logged: thrownIds.has(p.id) || thrownNames.has(p.name) || (!!h && h.uploads + h.developing > 0) }; });
+    const said = s && (s.state === "said" || s.state === "both") ? s.card.id : null;
+    return { kind: p.kind, card: fitShape(rec.get(p.id) ?? null, said), said: said !== null, logged: thrownIds.has(p.id) || thrownNames.has(p.name) || (!!h && h.uploads + h.developing > 0) }; });
   const slot = slotView(P.slot, ups);
   const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
   const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;
@@ -129,14 +135,14 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         <Counts N={N} />
         {proj.show ? <ProjectedCard s={proj} howHref={(() => { const q = keep(); q.set("how", "1"); return `${a.base}/dashboard?${q.toString()}`; })()} /> : null}
         <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
-        <WordsCard P={P} slot={slot} pitches={arsenal} shapes={shapes} c={wctx} hrefPitch={ctx.hrefPitch} sp={{ slot_ok: one("slot_ok"), slot_error: one("slot_error") }} wide dev={dev} />
+        <WordsCard P={P} slot={slot} pitches={arsenal} shapes={shapes} c={wctx} hrefPitch={ctx.hrefPitch} sp={{ slot_ok: one("slot_ok"), slot_error: one("slot_error") }} wide dev={dev} rec={rec} />
         {fitVisible(a.team.level, a.asPlayer, fitSee, a.team.active) ? <FitCard pitches={fitPitches} slot={slot.pick} hand={a.pitcher.hand || "R"} asPlayer={a.asPlayer} superseded={!!slot.superseded} /> : null}
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
       </div>
       {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today}
         wordsMsg={shapeMsg({ ok: one("ok"), error: one("error") }, a.asPlayer)}
-        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} devOnly={devOnly(sheetPitch.id)} /> : null} /> : <ReturnFocus />}
+        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} devOnly={devOnly(sheetPitch.id)} rec={rec.get(sheetPitch.id) ?? null} /> : null} /> : <ReturnFocus />}
     </div>
   );
 }

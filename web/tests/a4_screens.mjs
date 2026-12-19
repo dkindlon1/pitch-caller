@@ -119,6 +119,29 @@ try {
       check(/run in on a left-handed hitter/.test(lt) && /away from a left-handed hitter/.test(lt) && /Coach set: running/.test(await page.locator(".pw-ars").innerText()), `${size}: the lefty: his chips, and both sided notes in their left-handed text`);
       await shot(page, `${size}-10-lefty-fit`, "section.fit");
       await shot(page, `${size}-11-lefty-arsenal`, 'section[aria-labelledby="h-ars"]');
+      // A4f-2 (Drew's eighth set, ruling 3): the record's own shape tag, "In his record", beside what was said
+      await page.goto(`${URL_}/app/t/${TO}/roster/pit_a4_record/dashboard#h-words`, { waitUntil: "networkidle" });
+      const row = async (name) => page.locator("section.pw li", { hasText: name }).innerText();
+      const rows = { FB: await row("Fastball"), SL: await row("Slider"), CB: await row("Curveball"), CH: await row("Changeup"), SI: await row("Sinker"), CH2: await row("Splitter"), FC: await row("Cutter") };
+      // (the chip is an inline-flex box: the page's text puts a line break after it, hence \s*)
+      check(/Coach set: running\s*· In his record: riding/.test(rows.FB) && /Coach set: sweeper\s*· In his record: sweeper/.test(rows.SL) && /Coach set: slow\s*· In his record: 12-6/.test(rows.CB), `${size}: record and pick on one row each: differ (fastball), agree (slider), differ (curve)`);
+      check(/nothing picked · In his record: fade/.test(rows.CH) && /Coach set: sinking/.test(rows.SI) && !/record/.test(rows.SI) && /nothing picked/.test(rows.CH2) && !/record/.test(rows.CH2), `${size}: record only (changeup), perceived only (sinker), none (splitter)`);
+      check(/nothing picked · In his record: sinking \(words only: the engine has no tag by this name for this kind of pitch\)/.test(rows.FC), `${size}: a record tag with no card (cutter "sinking"): in words only`);
+      check((await small(page, "section.pw")).length === 0 && await fits(page), `${size}: the card's controls 44 px, nothing wider than the screen`);
+      await shot(page, `${size}-14-record-words`, "section.pw");
+      const fitT = (await page.locator("section.fit h3").allInnerTexts()).join(" | ");
+      check(fitT === "Riding fastball and straight-down curve | Low three-quarters and a slider", `${size}: fit notes follow the record (riding fastball, 12-6 curve), not the picks (running, slow): ${fitT}`);
+      check(/the shape tags in his record \(or, where it has none, the words picked for them\)/.test(await page.locator("section.fit").innerText()), `${size}: the fit card says it reads the record first`);
+      await shot(page, `${size}-15-record-fit`, "section.fit");
+      const sheetT = async (suf) => { await page.goto(`${URL_}/app/t/${TO}/roster/pit_a4_record/dashboard?pitch=pt_pit_a4_record_${suf}#pw-h`, { waitUntil: "networkidle" }); return page.locator(".pv-sheet .pw-sec").innerText(); };
+      const fbS = await sheetT("FB");
+      check(/Coach set: running/.test(fbS) && /In his record: riding\. The pick and the record differ; fit notes follow the record, which is what the engine uses\./.test(fbS) && await fits(page), `${size}: the fastball's sheet shows both, and says the notes follow the record`);
+      await shot(page, `${size}-16-record-both-sheet`, ".pv-sheet .pw-sec");
+      check(/The pick and the record agree\./.test(await sheetT("SL")), `${size}: the slider's sheet: they agree`);
+      const chS = await sheetT("CH");
+      check(/Nothing picked yet\./.test(chS) && /In his record: fade\. This is the tag the engine uses\./.test(chS), `${size}: the changeup's sheet: record only`);
+      const siS = await sheetT("SI"), c2S = await sheetT("CH2"), fcS = await sheetT("FC");
+      check(/Coach set: sinking/.test(siS) && !/record/.test(siS) && /Nothing picked yet\./.test(c2S) && !/record/.test(c2S) && /In his record: sinking \(words only/.test(fcS), `${size}: the sheets: perceived only, none, a record tag with no card`);
       await page.goto(`${URL_}/app/t/${TC}/roster/pit_a4_college/dashboard#h-words`, { waitUntil: "networkidle" });
       check((await page.locator("section.fit").count()) === 0 && /Coach set: riding/.test(await page.locator(".pw-ars").innerText()) && /Coach set: over the top/.test(await page.locator("section.pw").innerText()), `${size}: the college team: his words and arm slot show, no fit notes`);
       await shot(page, `${size}-12-college`, "section.pw");

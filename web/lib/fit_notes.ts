@@ -11,8 +11,10 @@
 // to talk about; they never tell a pitcher to change a grip or an arm slot.
 //
 // When a note shows (ruling 8): only when he has every pitch it names and, for a slot note, an arm slot.
-//   - A shape ("a running fastball", "a sweeper") counts only from a card he or a coach picked (his words): logged
-//     pitches carry a kind, never a shape, so they can't say a fastball runs.
+//   - A shape ("a running fastball", "a sweeper") counts from the pitch's tag in his record when the record has one
+//     (A4f, Drew's eighth set, ruling 3: notes follow the record, lib/record_shape.ts fitShape), otherwise from a card he or
+//     a coach picked. Logged pitches carry a kind, never a shape. Either way the pitch counts only when he has it: a
+//     card was picked for it or it was logged (a record tag alone, often the default for its type, isn't enough).
 //   - A kind ("a curve", "a slider") counts from a card of that kind or from logged pitches of it (games or uploads).
 //   - The slot is his pick (a measured release height has no slot word, so a superseded pick still names the slot).
 // Who sees them (ruling 9): coaches always; the pitcher and his parent only while the team's switch
@@ -59,10 +61,12 @@ export const FIT_NOTES: FitNote[] = [
   },
 ];
 
-export type FitPitch = { kind: string; card: string | null; logged: boolean };
+/** card: the shape a note reads (record first, then his card: record_shape.ts fitShape); said: a card was picked for it;
+ *  logged: thrown in a game or an upload */
+export type FitPitch = { kind: string; card: string | null; logged: boolean; said: boolean };
 /** the notes that apply to him: he has every pitch a note names and, for a slot note, that arm slot */
 export function fitNotes(pitches: FitPitch[], slot: string | null, hand: string | null | undefined): { id: string; title: string; text: string }[] {
-  const has = (n: Need) => ("shape" in n ? pitches.some((p) => p.card !== null && n.shape.includes(p.card)) : pitches.some((p) => p.kind === n.kind && (p.logged || p.card !== null)));
+  const has = (n: Need) => ("shape" in n ? pitches.some((p) => (p.said || p.logged) && p.card !== null && n.shape.includes(p.card)) : pitches.some((p) => p.kind === n.kind && (p.logged || p.said)));
   const h = hand === "L" ? "L" : "R";
   return FIT_NOTES.filter((n) => n.needs.every(has) && (!n.slot || n.slot === slot)).map((n) => ({ id: n.id, title: n.title, text: n.text[h] }));
 }

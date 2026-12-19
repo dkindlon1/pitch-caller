@@ -27,6 +27,14 @@ as expected  through a third file: web/lib/public_recap.ts -> zz_plant_third -> 
    exit 1; ℹ pass 6; ℹ fail 1
    ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
 
+as expected  direct: web/lib/report_pdf.ts imports the record shape read (@/lib/record_shape)
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> record_shape
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
 as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> _dash/perceived_view
    exit 1; ℹ pass 6; ℹ fail 1
    ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
@@ -39,4 +47,4 @@ as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> _d
    exit 1; ℹ pass 6; ℹ fail 1
    ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
 
-RESULT: the test fails on every plant (9) and passes with nothing planted; every file restored byte for byte
+RESULT: the test fails on every plant (11) and passes with nothing planted; every file restored byte for byte

@@ -118,7 +118,7 @@ test("only the pairings Drew named, and their lefty mirrors", () => {
   }
 });
 
-const P = (kind: string, card: string | null, logged = false): FitPitch => ({ kind, card, logged });
+const P = (kind: string, card: string | null, logged = false): FitPitch => ({ kind, card, logged, said: card !== null });
 test("a note shows only when he has every pitch it names, and for a slot note that arm slot", () => {
   const ids = (ps: FitPitch[], slot: string | null, hand = "R") => fitNotes(ps, slot, hand).map((n) => n.id);
   assert.deepEqual(ids([P("FB", "FB runs"), P("SL", "SL sweeper")], null), ["run_fb_sweeper"]);

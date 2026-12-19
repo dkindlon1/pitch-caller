@@ -12,7 +12,7 @@ export function FitCard({ pitches, slot, hand, asPlayer, superseded = false }: {
       <div className="pj-head">
         <div className="pj-title"><h2 id="h-fit">Pairings and arm slot</h2><span className="pj-tag">Rule of thumb</span></div>
       </div>
-      <p className="sub">Borrowed from general baseball, not measured from {asPlayer ? "your" : "his"} pitches. Built from {asPlayer ? "your" : "his"} pitches, the words picked for them and {superseded ? `the arm slot ${asPlayer ? "you" : "he"} picked (${asPlayer ? "your" : "his"} release height is measured, but a height has no slot name)` : `${asPlayer ? "your" : "his"} arm slot`}.</p>
+      <p className="sub">Borrowed from general baseball, not measured from {asPlayer ? "your" : "his"} pitches. Built from {asPlayer ? "your" : "his"} pitches, the shape tags in {asPlayer ? "your" : "his"} record (or, where it has none, the words picked for them) and {superseded ? `the arm slot ${asPlayer ? "you" : "he"} picked (${asPlayer ? "your" : "his"} release height is measured, but a height has no slot name)` : `${asPlayer ? "your" : "his"} arm slot`}.</p>
       <ul className="fit-notes">
         {notes.map((n) => <li key={n.id}><h3>{n.title}</h3><p>{n.text}</p></li>)}
       </ul>

@@ -191,7 +191,9 @@ console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS
     const co = await login("coach@test.local", { width: 1366, height: 900 });
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim14/dashboard`, { waitUntil: "networkidle" });
     const cn = await notes(co.page);
-    check(!!cn && cn.length === 2 && /Running fastball and sweeper/.test(cn[0]) && /run in on a right-handed hitter/.test(cn[0]) && /Over the top and a curve/.test(cn[1]), `the coach sees the two notes that apply, with the switch off (${cn ? cn.length : 0})`);
+    // A4f (eighth set, ruling 3): his record says his fastball rides, his slider is gyro and his curve 12-6, so the notes
+    // follow the record (riding fastball and 12-6 curve), not the picks (running, sweeper)
+    check(!!cn && cn.length === 2 && /Riding fastball and straight-down curve/.test(cn[0]) && /Over the top and a curve/.test(cn[1]) && !cn.some((t) => /Running fastball and sweeper/.test(t)), `the coach sees the two notes that apply, with the switch off, following his record (${cn ? cn.map((t) => t.split("\n")[0]).join(" | ") : "none"})`);
     check(!!cn && cn.every((t) => t.trim().endsWith("General baseball rule of thumb, not from your data.")), "each ends with the closing line");
     check(/rule of thumb/i.test(await co.page.locator("section.fit").innerText()) && /dashed/.test(await co.page.locator("section.fit").evaluate((e) => getComputedStyle(e).borderStyle)), "the card is marked as borrowed: dashed, Rule of thumb");
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard`, { waitUntil: "networkidle" });
@@ -215,7 +217,7 @@ console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS
     await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim22', 'over the top', 'coach')", [T]);
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
     const gn = await notes(co.page);
-    check(!!gn && gn.length === 1 && /Over the top and a curve/.test(gn[0]), "a curve thrown in games only (Sim Pitcher 22: no uploads, no card) counts: the over-the-top note shows");
+    check(!!gn && gn.some((t) => /Over the top and a curve/.test(t)) && gn.every((t) => /Over the top and a curve|Riding fastball and straight-down curve/.test(t)), `a curve thrown in games only (Sim Pitcher 22: no uploads, no card) counts: the over-the-top note shows (with his record's riding fastball and 12-6 curve, both thrown: ${gn ? gn.length : 0} notes)`);
     for (const w of [660, 1000]) {
       await co.page.setViewportSize({ width: w, height: 900 });
       const top = await co.page.evaluate(() => { const f = document.querySelector("section.fit"), first = document.querySelector(".pd-grid > *"); return f && first ? f === first : null; });

@@ -15,7 +15,8 @@ const WEB = join(import.meta.dirname, ".."), ROOT = join(WEB, "..");
 // the one route that runs the job), so the same follow-every-import check covers Projected (Drew's ruling 6)
 // A4 (Drew's seventh set, ruling 10): and every A4 module (the shape cards, the perceived-shape read, the fit notes; the
 // screens and actions live under _dash/ already), so the same check covers perceived shape and fit notes
-const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server|dash_history|projected|projected_[a-z_]+|shape_cards|fit_notes|perceived|perceived_[a-z_]+)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)|(^|[\\/])engine_v14_bundle\.json$|[\\/]api[\\/]projections([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
+// A4f (Drew's eighth set, ruling 3): and the read of the record's own shape tag (record_shape), dashboard code only
+const DASH = /(^|[\\/])(dash_now|dash_fetch|dash_server|dash_history|projected|projected_[a-z_]+|shape_cards|fit_notes|record_shape|perceived|perceived_[a-z_]+)(\.[mc]?[jt]sx?)?$|(^|[\\/])_dash([\\/]|$)|[\\/]dashboard([\\/]|$)|(^|[\\/])engine_v14_bundle\.json$|[\\/]api[\\/]projections([\\/]|$)/i;   // i: Windows resolves "Dash_Now.ts" too
 
 function surfaces(): string[] {
   const txt = readFileSync(join(ROOT, "v14/analytics/out/q7_surfaces.txt"), "utf8");
@@ -60,7 +61,7 @@ function specifiers(src: string, file = "x.ts"): string[] {
   return [...new Set(out)];
 }
 // a second, dumb guard: no reached file's text may name a dashboard module at all
-const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history|projected_tables|projected_input|projected_job|projected_store|engine_v14_bundle|shape_cards|fit_notes|perceived_[a-z_]+)\b|[\\/]_dash[\\/"'`]|lib[\\/](projected|perceived)\b/i;
+const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history|projected_tables|projected_input|projected_job|projected_store|engine_v14_bundle|shape_cards|fit_notes|record_shape|perceived_[a-z_]+)\b|[\\/]_dash[\\/"'`]|lib[\\/](projected|perceived)\b/i;
 // Files whose text names a dashboard module (e.g. import(m) with m a variable, which no parser can follow); must stay empty.
 // Limits, said plainly: a name split on purpose ("da" + "sh_now") and a fetch over HTTP are not import checks' business.
 const named: string[] = [];

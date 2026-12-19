@@ -10,7 +10,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const FENCED = ["web/lib/public_recap.ts", "web/lib/report_pdf.ts"];   // two of A0's 36 (the public recap read; every recap PDF)
 const THIRD = "web/lib/zz_plant_third.ts";                            // a new third file (removed after each plant)
-const MODS = [["shape cards", "shape_cards"], ["perceived-shape read", "perceived"], ["fit notes", "fit_notes"]].filter(([, m]) => fs.existsSync(path.join(WEB, "lib", m + ".ts")));
+// A4f (eighth set, ruling 3): and the read of the record's own shape tag
+const MODS = [["shape cards", "shape_cards"], ["perceived-shape read", "perceived"], ["fit notes", "fit_notes"], ["record shape read", "record_shape"]].filter(([, m]) => fs.existsSync(path.join(WEB, "lib", m + ".ts")));
 const VIEWS = ["perceived_view", "perceived_actions", "fit_view"].filter((m) => fs.existsSync(path.join(WEB, "app/app/_dash", m + ".tsx")) || fs.existsSync(path.join(WEB, "app/app/_dash", m + ".ts")));
 const CASES = [{ name: "nothing planted", edits: {} }];
 MODS.forEach(([label, m], i) => {
