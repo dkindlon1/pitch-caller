@@ -13,7 +13,7 @@ import { loadProjected } from "@/lib/projected_view";
 import { ProjectedCard, ProjectedHow } from "./projected_card";
 import { loadPerceived, pitchShape, slotView } from "@/lib/perceived";
 import { v11Pitch } from "@/lib/engine_server";
-import { WordsCard, ShapeSection, shapeMsg, type WordsCtx } from "./perceived_view";
+import { WordsCard, ShapeSection, ArsenalWords, shapeMsg, type WordsCtx } from "./perceived_view";
 import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
 import type { Rate } from "@/lib/stats";
 import type { UploadAccess } from "../_uploads/access";
@@ -82,7 +82,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
     kind: v11Pitch({ kind: String(p.kind || ""), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
   const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, H.pitches.find((x) => x.id === p.id)?.uploads ?? 0)] as const));
   const slot = slotView(P.slot, ups);
-  const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src };
+  const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
   const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;
 
   return (
@@ -100,6 +100,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         <li><svg width="34" height="10" aria-hidden="true"><rect x="0" y="2" width="34" height="6" rx="3" className="solid" /></svg>Solid: measured from his pitches</li>
         {lvl ? <li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" className="lvl" /></svg>Dashed line: {lvl.label} level average, public level data</li> : null}
         <li><svg width="34" height="12" aria-hidden="true"><rect x="1" y="1" width="32" height="10" rx="3" className="few" /></svg>Dashed box: not enough yet (under 10)</li>
+        <li><span className="pw-chip pw-key" aria-hidden="true">said</span>Outlined chip: in {a.asPlayer ? "your" : "his"} own words, not measured</li>
       </ul>
 
       <div className="pd-grid">
@@ -108,7 +109,8 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
           <Pressure N={N} />
           <PutAway N={N} />
         </div>
-        <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} open={(name) => { const id = idOf(name); return id ? ctx.hrefPitch(id) : null; }} idOf={idOf} />
+        <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} open={(name) => { const id = idOf(name); return id ? ctx.hrefPitch(id) : null; }} idOf={idOf}
+          words={<ArsenalWords pitches={arsenal} shapes={shapes} asPlayer={a.asPlayer} />} />
         <Counts N={N} />
         {proj.show ? <ProjectedCard s={proj} howHref={(() => { const q = keep(); q.set("how", "1"); return `${a.base}/dashboard?${q.toString()}`; })()} /> : null}
         <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
@@ -311,7 +313,7 @@ function mapWords(mw: MoveWindow, w: Window["kind"]) {
   const which = w === "outing" ? "his latest upload day" : w === "last5" ? (mw.days.length === 1 ? "his only upload day" : `his latest ${plural(mw.days.length, "upload day")}`) : mw.days.length === mw.allDays ? `all ${plural(mw.days.length, "upload day")}` : `${plural(mw.days.length, "upload day")} this season`;
   return `Break in inches: ${which}, ${span} (${kinds}), ${plural(n, "pitch", "pitches")}. Uploads only; the source buttons change the cards, not the map.`;
 }
-function Arsenal({ mw, w, cards, grade, open, idOf }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown; open: (name: string) => string | null; idOf: (name: string) => string | undefined }) {
+function Arsenal({ mw, w, cards, grade, open, idOf, words }: { mw: MoveWindow; w: Window["kind"]; cards: ReturnType<typeof scorecard>; grade: (name: string) => unknown; open: (name: string) => string | null; idOf: (name: string) => string | undefined; words?: React.ReactNode }) {
   const dots = mw.dots;
   const M = 25, geo = (S: number) => { const H = 300; return { H, cx: S / 2, cy: H / 2, kx: (S / 2 - 30) / M, ky: (H / 2 - 22) / M }; };
   const order = cards.map((c) => c.pitch);
@@ -337,6 +339,7 @@ function Arsenal({ mw, w, cards, grade, open, idOf }: { mw: MoveWindow; w: Windo
           </>); })()}
         </figure>
       )) : null}
+      {words /* A4: pitches he only described: chips, never dots on the map (Drew's seventh set, ruling 1) */}
       {cards.length ? (
         <ul className="cards" aria-label="By pitch">
           {cards.map((c) => {

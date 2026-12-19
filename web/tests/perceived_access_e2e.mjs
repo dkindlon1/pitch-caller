@@ -129,8 +129,11 @@ console.log("8. An unconsented minor (Sim Pitcher 40)");
 // readings, learned model or packs), so take a copy of both and put them back afterwards, then check they match.
 const doc40 = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim40'", [T])).rows[0].doc;
 const ev40 = (await db.query("select id, doc from public.events where program_id = $1 and pitcher_id = 'pit_sim40' order by id", [T])).rows;
-const other40 = async () => (await db.query("select (select count(*) from public.checkins where program_id = $1 and pitcher_id = 'pit_sim40') + (select count(*) from public.sessions where program_id = $1 and pitcher_id = 'pit_sim40') + (select count(*) from public.readings where program_id = $1 and pitcher_id = 'pit_sim40') + (select count(*) from public.learned where program_id = $1 and (pitcher_id = 'pit_sim40' or id in ('p:pit_sim40', 'p2:pit_sim40'))) + (select count(*) from public.packs where program_id = $1 and private.pc_pack_names(doc, 'pit_sim40')) n", [T])).rows[0].n;
-check(Number(await other40()) === 0 && ev40.length > 0, `on the seed he has only his record and ${ev40.length} game events (nothing else the hold would remove)`);
+// everything the hold, or a parent's deletion, clears through this and older triggers (A4b review 6: uploads, grades,
+// proposals, versions and projections too); the seed must have none of it for the pitcher, since the test can't put it back
+const otherOf = async (pid) => Number((await db.query(`select ${["checkins", "sessions", "readings", "uploads", "grade_history", "proposals", "pitch_versions", "projections"].map((t) => `(select count(*) from public.${t} where program_id = $1 and pitcher_id = $2)`).join(" + ")} + (select count(*) from public.learned where program_id = $1 and (pitcher_id = $2 or id in ('p:' || $2, 'p2:' || $2))) + (select count(*) from public.packs where program_id = $1 and private.pc_pack_names(doc, $2)) n`, [T, pid])).rows[0].n);
+const other40 = () => otherOf("pit_sim40");
+check((await other40()) === 0 && ev40.length > 0, `on the seed he has only his record and ${ev40.length} game events (nothing else the hold would remove)`);
 check((await rows("pit_sim40")).length === 2 && !!(await slotRow("pit_sim40")), "he has two cards and an arm slot before");
 await db.query("insert into public.minors (program_id, pitcher_id) values ($1, 'pit_sim40')", [T]);
 try {
@@ -158,6 +161,7 @@ try {
 }
 
 console.log("9. A child a parent deleted (Sim Pitcher 52)");
+check((await otherOf("pit_sim52")) === 0, "on the seed he has nothing else a parent's deletion would remove (the test can't put it back)");
 check(!(await set(coach, "pit_sim52", "pt_pit_sim52_SL", "SL sweeper")).error && !(await slotSet(coach, "pit_sim52", "over the top")).error, "his coach saves a card and an arm slot");
 await db.query("insert into public.purged (program_id, pitcher_id) values ($1, 'pit_sim52')", [T]);
 try {
