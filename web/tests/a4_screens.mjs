@@ -116,7 +116,7 @@ try {
       const { ctx, page } = await login("other@test.local", vp);
       await page.goto(`${URL_}/app/t/${TO}/roster/pit_a4_lefty/dashboard#h-fit`, { waitUntil: "networkidle" });
       const lt = (await page.locator("section.fit").count()) ? await page.locator("section.fit").innerText() : "";
-      check(/run in on a left-handed hitter/.test(lt) && /away from a left-handed hitter/.test(lt) && /Coach set: running/.test(await page.locator(".pw-ars").innerText()), `${size}: the lefty: his chips, and both sided notes in their left-handed text`);
+      check(/run in on a same-handed hitter/.test(lt) && /away from a same-handed hitter/.test(lt) && !/right-handed|left-handed/.test(lt) && /Coach set: running/.test(await page.locator(".pw-ars").innerText()), `${size}: the lefty: his chips, and notes 1 and 4 in their one text, "a same-handed hitter" (A4f ruling 4)`);
       await shot(page, `${size}-10-lefty-fit`, "section.fit");
       await shot(page, `${size}-11-lefty-arsenal`, 'section[aria-labelledby="h-ars"]');
       // A4f-2 (Drew's eighth set, ruling 3): the record's own shape tag, "In his record", beside what was said

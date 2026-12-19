@@ -103,18 +103,19 @@ test("a planted bad note fails the same rules", () => {
 
 test("each side points the right way: arm side runs in on a same-handed hitter, glove side breaks away", () => {
   const n = Object.fromEntries(FIT_NOTES.map((x) => [x.id, x]));
-  for (const [h, hand] of [["R", "right-handed"], ["L", "left-handed"]] as const) {
-    assert.match(n.run_fb_sweeper.text[h], new RegExp(`fastball tends to run in on a ${hand} hitter and the sweeper tends to sweep away from him`));
-    assert.match(n.low_34_slider.text[h], new RegExp(`slider break across the zone, away from a ${hand} hitter`));
+  for (const h of ["R", "L"] as const) {
+    assert.match(n.run_fb_sweeper.text[h], /fastball tends to run in on a same-handed hitter and the sweeper tends to sweep away from him/);
+    assert.match(n.low_34_slider.text[h], /slider break across the zone, away from a same-handed hitter/);
   }
   for (const id of ["ride_fb_12_6", "over_top_curve"]) assert.doesNotMatch(n[id].text.R, /handed/, `${id} names no hitter's side`);
 });
 
-test("only the pairings Drew named, and their lefty mirrors", () => {
+test("only the pairings Drew named; one text for both hands (A4f, eighth set, ruling 4)", () => {
   assert.deepEqual(FIT_NOTES.map((n) => n.id), ["run_fb_sweeper", "ride_fb_12_6", "over_top_curve", "low_34_slider"]);
   for (const n of FIT_NOTES) {
-    // the lefty text is the righty text with the hitter's hand swapped, nothing else
-    assert.equal(n.text.L, n.text.R.replace(/right-handed/g, "left-handed"), n.id);
+    // ruling 4: "a same-handed hitter", never a named hand, so the text is right for a lefty and a righty alike
+    assert.equal(n.text.L, n.text.R, n.id);
+    assert.doesNotMatch(n.text.R, /right-handed|left-handed|righty|lefty/i, `${n.id} names no hand`);
   }
 });
 
@@ -131,7 +132,7 @@ test("a note shows only when he has every pitch it names, and for a slot note th
   assert.deepEqual(ids([P("CB", null, true)], null), [], "no arm slot, no slot note");
   assert.deepEqual(ids([P("CB", null, true)], "sidearm"), []);
   assert.deepEqual(ids([P("SL", null, true)], "low three-quarters", "L"), ["low_34_slider"]);
-  assert.match(fitNotes([P("SL", null, true)], "low three-quarters", "L")[0].text, /left-handed hitter/);
+  assert.match(fitNotes([P("SL", null, true)], "low three-quarters", "L")[0].text, /same-handed hitter/);
   assert.deepEqual(ids([], "over the top"), []);
 });
 

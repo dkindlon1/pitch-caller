@@ -4,8 +4,9 @@
 //
 // Drafted only from the pairings Drew named and their mirrors: a running fastball with a sweeper, a riding fastball with a
 // 12-6 curve, over the top suits a curve, low three-quarters suits a slider. "Mirror" is read as the same pairing thrown
-// by a lefty: the side a pitch breaks to is arm side or glove side for both hands, so a note that names a hitter's side
-// has a right-handed and a left-handed text, each the other's mirror (decided by the loop, flagged).
+// by a lefty: the side a pitch breaks to is arm side or glove side for both hands. A4f (Drew's eighth set, ruling 4):
+// notes 1 and 4 say "a same-handed hitter", not a named hand, so one text is right for both hands; their R and L texts
+// became identical and are merged (every note now has one text, kept under R and L for the caller).
 //
 // Borrowed, not measured: general baseball rules of thumb, never from his data. They describe and give a coach something
 // to talk about; they never tell a pitcher to change a grip or an arm slot.
@@ -31,10 +32,7 @@ export const FIT_NOTES: FitNote[] = [
     id: "run_fb_sweeper",
     title: "Running fastball and sweeper",
     needs: [{ shape: ["FB runs", "SI run"] }, { shape: ["SL sweeper"] }],
-    text: {
-      R: `A running fastball and a sweeper break in opposite directions: the fastball tends to run in on a right-handed hitter and the sweeper tends to sweep away from him. Out of the same look, the pair could give a hitter very different paths to cover. ${CLOSING}`,
-      L: `A running fastball and a sweeper break in opposite directions: the fastball tends to run in on a left-handed hitter and the sweeper tends to sweep away from him. Out of the same look, the pair could give a hitter very different paths to cover. ${CLOSING}`,
-    },
+    text: same(`A running fastball and a sweeper break in opposite directions: the fastball tends to run in on a same-handed hitter and the sweeper tends to sweep away from him. Out of the same look, the pair could give a hitter very different paths to cover. ${CLOSING}`),
   },
   {
     id: "ride_fb_12_6",
@@ -54,10 +52,7 @@ export const FIT_NOTES: FitNote[] = [
     title: "Low three-quarters and a slider",
     needs: [{ kind: "SL" }],
     slot: "low three-quarters",
-    text: {
-      R: `A low three-quarters arm slot often suits a slider: the lower release tends to help a slider break across the zone, away from a right-handed hitter. ${CLOSING}`,
-      L: `A low three-quarters arm slot often suits a slider: the lower release tends to help a slider break across the zone, away from a left-handed hitter. ${CLOSING}`,
-    },
+    text: same(`A low three-quarters arm slot often suits a slider: the lower release tends to help a slider break across the zone, away from a same-handed hitter. ${CLOSING}`),
   },
 ];
 

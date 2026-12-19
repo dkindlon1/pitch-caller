@@ -22,6 +22,9 @@ const CASES = [
   ["go over the top (review 3)", (s) => s.replace("An over-the-top arm slot often suits a curve: the high release tends to help a curve break from top to bottom.", "A pitcher could go over the top for a curve: the high release tends to help a curve break from top to bottom.")],
   ["advice as talk (review 5)", (s) => s.replace("A coach could talk about which pitch sets up the other.", "A coach could talk about dropping his arm slot for the curve.")],
   ["a number in a title", (s) => s.replace('title: "Riding fastball and straight-down curve"', 'title: "Riding fastball and a curve, 2 pitches"')],
+  // A4f (Drew's eighth set, ruling 4): notes 1 and 4 say "a same-handed hitter"; a named hand put back must fail
+  ["a named hand in note 1 (A4f)", (s) => s.replace("the fastball tends to run in on a same-handed hitter", "the fastball tends to run in on a right-handed hitter")],
+  ["a named hand in note 4 (A4f)", (s) => s.replace("away from a same-handed hitter.", "away from a left-handed hitter.")],
 ];
 const orig = fs.readFileSync(F), h0 = sha(orig);
 const out = [`A4 wording-test plants (${new Date().toISOString().slice(0, 10)}): web/lib/fit_notes.test.ts after each plant in web/lib/fit_notes.ts, the file restored between`, ""];

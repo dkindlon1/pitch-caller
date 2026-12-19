@@ -50,4 +50,10 @@ as expected  a number in a title
    exit 1; ℹ pass 5; ℹ fail 1
    found: 'has a digit'
 
+as expected  a named hand in note 1 (A4f)
+   exit 1; ℹ pass 4; ℹ fail 2
+
+as expected  a named hand in note 4 (A4f)
+   exit 1; ℹ pass 3; ℹ fail 3
+
 RESULT: the wording test fails on every planted note and passes with nothing planted; the note file restored byte for byte
