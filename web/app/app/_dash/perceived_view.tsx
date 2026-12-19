@@ -5,7 +5,7 @@ import { saidLabel, clearLabel, type Perceived, type PitchShape, type SlotView }
 import { compare, type RecordTag } from "@/lib/record_shape";
 import { setShape, clearShape, setSlot, clearSlot } from "./perceived_actions";
 
-// Perceived shape and arm slot (analytics A4, Drew's seventh set): his own words for what a pitch does, and his arm
+// Perceived shape and arm slot (analytics A4, Drew's seventh set; the card is "Shapes in words"): words for what a pitch does, and his arm
 // slot. Words only (ruling 1): no movement numbers, no bands, never a dot on the movement map. Portal only (ruling 6):
 // none of it reaches the game app or the engine. Who may change it is the database's rule (his own account, or a coach
 // who reviews uploads); the page shows the form only to them.

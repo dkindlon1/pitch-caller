@@ -307,7 +307,7 @@
   .pq .pd .pj-bar, .pq .pd .pj-scale { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 
-/* ---------------------------------------------------------------- A4: in his words (perceived shape and arm slot)
+/* ---------------------------------------------------------------- A4: shapes in words (perceived shape and arm slot)
    His own words, not measured and not borrowed: plain text and outlined chips, never a dot, a band or a number. Every
    control is at least 44 px; phones get one column. */
 .pq .pd .pw-h3 { margin: 18px 0 0; font: 600 0.9375rem/1.3 var(--body); color: var(--text); }
@@ -350,7 +350,7 @@
   .pq .pv-sheet .pw-cards { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* A4c: in his words on screen. A chip for a pitch he only described (outlined, no fill: not measured, not borrowed);
+/* A4c: shapes in words on screen. A chip for a pitch he only described (outlined, no fill: not measured, not borrowed);
    a muted line once uploads measure it; the measured release height in plain solid text. */
 .pq .pd .pw-chip, .pq .pv-sheet .pw-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 12px 2px 8px; border-radius: 99px; border: 1.5px solid rgb(var(--text-rgb) / 0.55); background: transparent; color: var(--text); font-size: 0.8125rem; line-height: 1.3; }
 .pq .pd .pw-chip.pw-key { min-height: 0; padding: 0 8px; font-size: 0.6875rem; color: var(--text-2); }
