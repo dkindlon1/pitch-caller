@@ -61,7 +61,7 @@ const Hidden = ({ c, pitch }: { c: WordsCtx; pitch?: string }) => (<>
 
 // A4e: on his own screen every line speaks to him ("you"), on a coach's about him ("he"); the coach's wording is unchanged
 const SHAPE_MSG = (me: boolean): Record<string, string> => ({
-  shape_saved: `Saved. It shows as ${me ? "what you said" : "set by a coach"}, in words only.`, shape_cleared: "Cleared.",
+  shape_saved: `Saved. It shows as ${me ? "what you said" : "“Coach set”"}, in words only.`, shape_cleared: "Cleared.",
   shape_not_allowed: me ? "Only your own account and your coaches who review uploads can set your shapes." : "Only his own account and his coaches who review uploads can set his shapes.", shape_pick: "Pick a card first.",
   shape_pitch: `That isn’t one of ${me ? "your" : "his"} pitches.`, shape_kind: "That card isn’t one for this kind of pitch.", shape_card: "That isn’t one of the cards. Pick one from the list.",
   shape_slot: "That didn’t work. Try again, or reload the page.", shape_save: "That didn’t work. Try again, or reload the page.",

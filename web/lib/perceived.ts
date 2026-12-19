@@ -34,11 +34,11 @@ export type PitchShape =
   | { state: "none"; stale: Card | null }                                 // no card (stale: a card picked when the pitch was another kind)
   | { state: "said"; card: Card; how: HowMuch | null; by: "player" | "coach" }      // his words only: a chip, never a dot
   | { state: "measured" }                                                 // uploads, no card
-  | { state: "both"; card: Card; how: HowMuch | null; by: "player" | "coach" };     // uploads win; the card is a muted "you said" line
+  | { state: "both"; card: Card; how: HowMuch | null; by: "player" | "coach" };     // uploads win; the card is a muted line, labelled by who set it (saidLabel)
 
 /**
  * One pitch's perceived shape against its measured data (ruling 5: as soon as an upload of that pitch exists, the
- * measured data is shown and the card is a muted "you said" line; the two never share a number). `uploads` is above zero
+ * measured data is shown and the card is a muted line, labelled by who set it; the two never share a number). `uploads` is above zero
  * as soon as any upload of that pitch exists (the dashboard passes PitchHistory.uploads + developing). A card picked for a different kind (the pitch's
  * type was changed since) is not shown as his shape; the sheet says it was for another kind.
  */

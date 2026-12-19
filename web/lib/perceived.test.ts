@@ -9,8 +9,8 @@ test("ruling 2: the label follows who set the pick and whose screen it is", () =
   assert.equal(saidLabel(false, "player"), "He said", "his own pick, on a coach's screen");
   assert.equal(saidLabel(true, "coach"), "Your coach said", "a coach's pick, on his screen");
   assert.equal(saidLabel(false, "coach"), "Coach set", "a coach's pick, on a coach's screen");
-  // a parent signed in on his account is that account (asPlayer): he sees what the player sees
-  assert.equal(saidLabel(true, "player"), saidLabel(true, "player"));
+  // a parent signed in on his account is that account (asPlayer is true for it), so there is no separate case here; the
+  // browser test (perceived_interact.mjs section 6c) checks it on screen
   for (const t of [saidLabel(true, "coach"), saidLabel(false, "coach"), saidLabel(true, "player"), saidLabel(false, "player")])
     assert.doesNotMatch(t, /set by/, "the old \"(set by a coach)\" form is gone");
 });

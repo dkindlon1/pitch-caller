@@ -87,7 +87,7 @@ console.log("2. The coach saves for him");
   await page.locator(".pv-sheet .pw-card", { hasText: "slow and loopy" }).locator("input").check();
   await page.locator(".pv-sheet").getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL(/ok=shape_saved/, { timeout: 15000 });
-  check(/Saved\. It shows as set by a coach, in words only\./.test(await page.locator(".pv-sheet").innerText()) && /Coach set: slow\. His uploads measure this pitch/.test(await page.locator(".pv-sheet").innerText()), "saved and shown as \"Coach set\" (muted: his curve is measured; A4f ruling 2)");
+  check(/Saved\. It shows as “Coach set”, in words only\./.test(await page.locator(".pv-sheet").innerText()) && /Coach set: slow\. His uploads measure this pitch/.test(await page.locator(".pv-sheet").innerText()), "saved and shown as \"Coach set\" (muted: his curve is measured; A4f ruling 2)");
   check((await rows("pit_sim14")).some((r) => r.card === "CB slow" && r.set_as === "coach"), "stored as the coach's");
   await ctx.close();
 }
