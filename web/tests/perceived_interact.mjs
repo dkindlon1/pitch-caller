@@ -52,7 +52,7 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   await card.getByLabel("low three-quarters").check();
   await card.getByRole("button", { name: "Save arm slot" }).click();
   await page.waitForURL(/slot_ok=saved/, { timeout: 15000 });
-  check(/Arm slot saved/.test(await page.locator("section.pw").innerText()) && /You said: low three-quarters \(set by you\), superseded by the measured release height\./.test(await page.locator("section.pw").innerText()), "saved, and the card says so (his uploads measure his release height, so it shows as superseded: A4c)");
+  check(/Arm slot saved/.test(await page.locator("section.pw").innerText()) && /You said: low three-quarters, superseded by the measured release height\./.test(await page.locator("section.pw").innerText()), "saved, and the card says so (his uploads measure his release height, so it shows as superseded: A4c)");
   check(JSON.stringify(await slotOf("pit_sim14")) === '{"slot":"low three-quarters","set_as":"player"}', "stored as the player's pick");
   // into the slider's sheet from the card's row
   await page.locator("section.pw li", { hasText: "Slider" }).getByRole("link").click();
@@ -68,7 +68,7 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   await sheet.getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL(/ok=shape_saved/, { timeout: 15000 });
   const t2 = await page.locator(".pv-sheet").innerText();
-  check(/Saved\. It shows as what you said, in words only\./.test(t2) && /You said: sweeper, a lot \(set by you\)\. Your uploads measure this pitch/.test(t2) && (await page.locator(".pv-sheet .pw-muted").count()) === 1, "saved, and the sheet shows it as a muted line (his slider is measured: A4c)");
+  check(/Saved\. It shows as what you said, in words only\./.test(t2) && /You said: sweeper, a lot\. Your uploads measure this pitch/.test(t2) && (await page.locator(".pv-sheet .pw-muted").count()) === 1, "saved, and the sheet shows it as a muted line (his slider is measured: A4c)");
   check(JSON.stringify(await rows("pit_sim14")) === '[{"pitch_id":"pt_pit_sim14_SL","card":"SL sweeper","how_much":"a lot","set_as":"player"}]', "stored as his card");
   await page.locator(".pv-sheet").getByRole("button", { name: "Clear your pick" }).click();
   await page.waitForURL(/ok=shape_cleared/, { timeout: 15000 });
@@ -87,7 +87,7 @@ console.log("2. The coach saves for him");
   await page.locator(".pv-sheet .pw-card", { hasText: "slow and loopy" }).locator("input").check();
   await page.locator(".pv-sheet").getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL(/ok=shape_saved/, { timeout: 15000 });
-  check(/He said: slow \(set by a coach\)\. His uploads measure this pitch/.test(await page.locator(".pv-sheet").innerText()), "saved and shown as set by a coach (muted: his curve is measured)");
+  check(/Saved\. It shows as set by a coach, in words only\./.test(await page.locator(".pv-sheet").innerText()) && /Coach set: slow\. His uploads measure this pitch/.test(await page.locator(".pv-sheet").innerText()), "saved and shown as \"Coach set\" (muted: his curve is measured; A4f ruling 2)");
   check((await rows("pit_sim14")).some((r) => r.card === "CB slow" && r.set_as === "coach"), "stored as the coach's");
   await ctx.close();
 }
@@ -97,7 +97,7 @@ if (vid) {
   const { ctx, page } = await login("viewer_a4@test.local", { width: 1366, height: 900 });
   await page.goto(`${URL_}/app/t/${T}/roster/pit_sim14/dashboard?pitch=pt_pit_sim14_CB`, { waitUntil: "networkidle" });
   const txt = await page.locator(".pv-sheet").innerText();
-  check(/He said: slow \(set by a coach\)/.test(txt), "reads the coach's pick");
+  check(/Coach set: slow/.test(txt) && !/set by/.test(txt), "reads the coach's pick: \"Coach set\"");
   check((await page.locator(".pv-sheet form .pw-card").count()) === 0 && /Only his own account and his coaches who review uploads can set his shapes/.test(txt), "sees no form, and why");
   check((await page.locator("section.pw form").count()) === 0, "no arm slot form either");
   await ctx.close();
@@ -125,13 +125,13 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
     const ars = pg.locator(".pw-ars");
     const at = (await ars.count()) ? await ars.innerText() : "";
-    check(/No upload of this pitch yet, so only what he said\. Words only, never on the map\./.test(at) && (await ars.locator(".pw-chip", { hasText: "Curveball" }).count()) === 1 && /He said: sweeping, a lot/.test(at), `${label}: the lefty's curve, shape only, is a labeled chip under the map: "He said: sweeping, a lot"`);
+    check(/No upload of this pitch yet, so only what a coach set\. Words only, never on the map\./.test(at) && (await ars.locator(".pw-chip", { hasText: "Curveball" }).count()) === 1 && /Coach set: sweeping, a lot/.test(at), `${label}: the lefty's curve, shape only, is a labeled chip under the map: "Coach set: sweeping, a lot"`);
     check((label === "phone" || (await mapOf(pg)) === before.p22) && (await pg.locator('section[aria-labelledby="h-ars"] svg .pw-chip').count()) === 0 && noDigits(at), `${label}: the map is unchanged by his pick (not a dot), and no numbers in the chips`);
     const w22 = await pg.locator("section.pw").innerText();
-    check(/He said: sidearm \(set by a coach\)/.test(w22) && !/release height/i.test(w22), `${label}: no uploads, so his arm slot pick stands, with no release height`);
+    check(/Coach set: sidearm\./.test(w22) && !/release height/i.test(w22), `${label}: no uploads, so his arm slot pick stands, with no release height`);
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard?pitch=pt_pit_sim22_CB`, { waitUntil: "networkidle" });
     const sh = await pg.locator(".pv-sheet .pw-now").innerText();
-    check(/He said: sweeping, a lot/.test(sh) && /toward his glove side \(away from a left-handed hitter\)/.test(sh), `${label}: the sheet's chip, the side in words for a lefty (glove side, away from a left-handed hitter)`);
+    check(/Coach set: sweeping, a lot/.test(sh) && /toward his glove side \(away from a left-handed hitter\)/.test(sh), `${label}: the sheet's chip, the side in words for a lefty (glove side, away from a left-handed hitter)`);
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard`, { waitUntil: "networkidle" });
     const w50 = await pg.locator("section.pw").innerText();
     check((w50.match(/Measured from his uploads/g) || []).length === 3 && (await pg.locator(".pw-ars").count()) === 0, `${label}: measured only (Sim Pitcher 50): each pitch says measured, no chips`);
@@ -145,7 +145,7 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     const ft = (w14.match(/Measured release height: about (\d+\.\d) ft \(from (\d+) upload pitches\)/) || []);
     const want = (await db.query("select round(avg(round(rel_height_ft::numeric, 2)), 1) ft, count(*) n from public.upload_pitches where program_id = $1 and pitcher_id = 'pit_sim14' and rel_height_ft is not null and not coalesce(excluded, false)", [T])).rows[0];
     check(ft[1] === Number(want.ft).toFixed(1) && ft[2] === String(want.n), `${label}: the arm slot line shows his measured release height (${ft[1]} ft from ${ft[2]}; the database says ${Number(want.ft).toFixed(1)} from ${want.n})`);
-    check(/You said: over the top \(set by you\), superseded by the measured release height\./.test(w14) && (await me.page.locator("section.pw .pw-muted", { hasText: "over the top" }).count()) === 1, `${label}: his pick is a muted line, superseded`);
+    check(/You said: over the top, superseded by the measured release height\./.test(w14) && (await me.page.locator("section.pw .pw-muted", { hasText: "over the top" }).count()) === 1, `${label}: his pick is a muted line, superseded`);
     check(noDigits(w14.replace(/Measured release height: about \d+\.\d ft \(from \d+ upload pitches\)/, "")), `${label}: no other number in the card`);
     check((await small(me.page, "section.pw")).length === 0, `${label}: every control in the card is still 44 px or more`);
     await me.ctx.close();
@@ -158,13 +158,14 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
   try {
     const co = await login("coach@test.local", { width: 1366, height: 900 });
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard?pitch=pt_pit_sim31_SL`, { waitUntil: "networkidle" });
-    check(/He said: sweeper/.test(await co.page.locator(".pv-sheet .pw-now").innerText()) && /toward his glove side \(away from a right-handed hitter\)/.test(await co.page.locator(".pv-sheet .pw-now").innerText()), "a righty's sheet: glove side, away from a right-handed hitter");
+    check(/Coach set: sweeper/.test(await co.page.locator(".pv-sheet .pw-now").innerText()) && /toward his glove side \(away from a right-handed hitter\)/.test(await co.page.locator(".pv-sheet .pw-now").innerText()), "a righty's sheet: glove side, away from a right-handed hitter");
     const w31 = await co.page.locator("section.pw").innerText();
     check(/No arm slot picked yet/.test(w31) && !/release height/i.test(w31), "no pick and no uploads: \"No arm slot picked yet\"");
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard?pitch=pt_pit_sim31_FB`, { waitUntil: "networkidle" });
     check(/Nothing picked yet\./.test(await co.page.locator(".pv-sheet .pw-sec").innerText()), "no card and no uploads: \"Nothing picked yet\"");
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard`, { waitUntil: "networkidle" });
-    check(devIds.length > 0 && (await co.page.locator(".pw-ars .pw-chip").count()) === 0 && /Measured from his uploads; Slider: he said tight/.test(await co.page.locator(".pw-muted-line").innerText()), `a slider whose only uploads are developing (${devIds.length} marked for this check) is measured: a muted line, no chip`);
+    check(devIds.length > 0 && (await co.page.locator(".pw-ars .pw-chip").count()) === 0 && /Measured from his uploads; Slider developing: coach set tight/.test(await co.page.locator(".pw-muted-line").innerText()) && (await co.page.locator(".pw-muted-line .pw-dev").count()) === 1, `a slider whose only uploads are developing (${devIds.length} marked for this check) is measured: a muted line, no chip, tagged "developing" (A4f, ruling 1 question 3)`);
+    check(/Measured from his uploads developing · Coach set: tight/.test(await co.page.locator("section.pw li", { hasText: "Slider" }).innerText()) && (await co.page.locator("section.pw .pw-dev").count()) === 1, "and its row in the In his words card says \"developing\" (only the slider: the fastball and changeup have measured uploads)");
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard?pitch=pt_pit_sim50_SL`, { waitUntil: "networkidle" });
     check((await co.page.locator(".pv-sheet .pw-muted").count()) === 1 && !(await co.page.locator(".pv-sheet .pw-now").count()), "and its sheet shows the muted line, not the chip");
     check(/His only uploads of this pitch are marked developing \(hollow on the movement map, left out of Shape over time\); they still count as measured/.test(await co.page.locator(".pv-sheet .pw-sec").innerText()), "and says its only uploads are developing, left out of Shape over time (review 3)");
@@ -226,6 +227,59 @@ console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS
     check((await notes(co.page)) === null && (await co.page.locator("section.pw").count()) === 1, "a college team: no fit notes, but his words still show (ruling 9)");
     await co.ctx.close();
   } finally { await db.query("update public.programs set projected_players = $2, level = $3 where id = $1", [T, sw0.projected_players, sw0.level]); }
+}
+
+console.log("6. Who set it (A4f, Drew's eighth set, ruling 2): his pick and a coach's, on his screen and a coach's; a parent on his account");
+{
+  await db.query("delete from public.perceived_shapes where program_id = $1", [T]);
+  await db.query("delete from public.perceived_slots where program_id = $1", [T]);
+  const put = (pit, pitch, card, kind, tag, side, as) => db.query("insert into public.perceived_shapes (program_id, pitcher_id, pitch_id, card, kind, tag, side, set_as) values ($1, $2, $3, $4, $5, $6, $7, $8)", [T, pit, pitch, card, kind, tag, side, as]);
+  // chips (no uploads): Sim Pitcher 40, his fastball his own pick, his changeup a coach's; his arm slot a coach's
+  await put("pit_sim40", "pt_pit_sim40_FB", "FB runs", "FB", "runs", "arm", "player");
+  await put("pit_sim40", "pt_pit_sim40_CH", "CH split", "CH", "split", "arm", "coach");
+  await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim40', 'sidearm', 'coach')", [T]);
+  // muted lines (measured): Sim Pitcher 14, his slider his own pick, his curve a coach's; his arm slot his own pick
+  await put("pit_sim14", "pt_pit_sim14_SL", "SL sweeper", "SL", "sweeper", "glove", "player");
+  await put("pit_sim14", "pt_pit_sim14_CB", "CB slow", "CB", "slow", "glove", "coach");
+  await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim14', 'over the top', 'player')", [T]);
+  // the parent: Sim Pitcher 40's account (newbie@) recorded as his guardian's (TEST DATA). The portal links one account
+  // to a pitcher; a parent of a child signs in on it, so this is the case "a parent signed in on his account". (A parent's
+  // own separate account reads nothing at all: perceived_access_e2e.mjs case 6.) No minors row, so nothing is held.
+  const newbieId = (await db.query("select id from auth.users where email = 'newbie@test.local'")).rows[0].id;
+  await db.query("insert into public.guardian_consents (program_id, pitcher_id, guardian_user_id, method) values ($1, 'pit_sim40', $2, 'TEST DATA: A4f parent on his account') on conflict do nothing", [T, newbieId]);
+  const sheetOf = async (page, base, pitch) => { await page.goto(`${base}/dashboard?pitch=${pitch}`, { waitUntil: "networkidle" }); return page.locator(".pv-sheet .pw-sec").innerText(); };
+  try {
+    for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
+      // a. on a coach's screen: his pick "He said", a coach's "Coach set"
+      const co = await login("coach@test.local", viewport);
+      const cb = (pit) => `${URL_}/app/t/${T}/roster/${pit}`;
+      await co.page.goto(`${cb("pit_sim40")}/dashboard`, { waitUntil: "networkidle" });
+      const ca = await co.page.locator(".pw-ars").innerText(), cw = await co.page.locator("section.pw").innerText();
+      check(/He said: running/.test(ca) && /Coach set: split/.test(ca) && /so only what he said and a coach set\./.test(ca), `${label}, coach's screen, chips: his pick "He said: running", a coach's "Coach set: split"`);
+      check(/Coach set: sidearm\./.test(cw) && !/set by/.test(ca + cw), `${label}, coach's screen: a coach's arm slot "Coach set: sidearm", and no "(set by …)" anywhere`);
+      check(/He said: running/.test(await sheetOf(co.page, cb("pit_sim40"), "pt_pit_sim40_FB")) && /Coach set: split/.test(await sheetOf(co.page, cb("pit_sim40"), "pt_pit_sim40_CH")), `${label}, coach's screen, the sheets: "He said: running", "Coach set: split"`);
+      await co.page.goto(`${cb("pit_sim14")}/dashboard`, { waitUntil: "networkidle" });
+      const cm = await co.page.locator(".pw-muted-line").innerText();
+      check(/Curveball: coach set slow/.test(cm) && /Slider: he said sweeper/.test(cm) && /He said: over the top, superseded/.test(await co.page.locator("section.pw").innerText()), `${label}, coach's screen, measured: "Slider: he said sweeper", "Curveball: coach set slow", his arm slot "He said: over the top"`);
+      check(/Coach set: slow\./.test(await sheetOf(co.page, cb("pit_sim14"), "pt_pit_sim14_CB")) && /He said: sweeper\./.test(await sheetOf(co.page, cb("pit_sim14"), "pt_pit_sim14_SL")), `${label}, coach's screen, the measured sheets: "Coach set: slow", "He said: sweeper"`);
+      await co.ctx.close();
+      // b. on his own screen: his pick "You said", a coach's "Your coach said"
+      const me = await login("player@test.local", viewport), mb = `${URL_}/app/me/${T}/pit_sim14`;
+      await me.page.goto(`${mb}/dashboard`, { waitUntil: "networkidle" });
+      const mm = await me.page.locator(".pw-muted-line").innerText(), mw = await me.page.locator("section.pw").innerText();
+      check(/Curveball: your coach said slow/.test(mm) && /Slider: you said sweeper/.test(mm) && /You said: over the top, superseded/.test(mw) && !/set by|\bhis\b|He said|Coach set/.test(mm + mw), `${label}, his screen: "Slider: you said sweeper", "Curveball: your coach said slow", "You said: over the top"`);
+      check(/Your coach said: slow\./.test(await sheetOf(me.page, mb, "pt_pit_sim14_CB")) && /You said: sweeper\./.test(await sheetOf(me.page, mb, "pt_pit_sim14_SL")), `${label}, his screen, the sheets: "Your coach said: slow", "You said: sweeper"`);
+      await me.ctx.close();
+      // c. a parent signed in on his account (Sim Pitcher 40's): what he sees, "You said" and "Your coach said"
+      const pa = await login("newbie@test.local", viewport), pb = `${URL_}/app/me/${T}/pit_sim40`;
+      await pa.page.goto(`${pb}/dashboard`, { waitUntil: "networkidle" });
+      const pc = await pa.page.locator(".pw-ars").innerText(), pw = await pa.page.locator("section.pw").innerText();
+      check(/You said: running/.test(pc) && /Your coach said: split/.test(pc) && /so only what you and your coach said\./.test(pc) && /Your coach said: sidearm\./.test(pw) && !/He said|Coach set|set by/.test(pc + pw), `${label}, a parent on his account: chips "You said: running", "Your coach said: split", arm slot "Your coach said: sidearm"`);
+      check(/You said: running/.test(await sheetOf(pa.page, pb, "pt_pit_sim40_FB")) && /Your coach said: split/.test(await sheetOf(pa.page, pb, "pt_pit_sim40_CH")), `${label}, a parent on his account, the sheets: "You said: running", "Your coach said: split"`);
+      check((await small(pa.page, ".pv-sheet .pw-sec")).length === 0 && await pa.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: every control still 44 px or more, nothing wider than the screen`);
+      await pa.ctx.close();
+    }
+  } finally { await db.query("delete from public.guardian_consents where program_id = $1 and pitcher_id = 'pit_sim40' and guardian_user_id = $2 and method = 'TEST DATA: A4f parent on his account'", [T, newbieId]); }
 }
 
 await b.close();

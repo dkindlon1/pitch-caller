@@ -89,6 +89,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
     { const h = H.pitches.find((x) => x.id === id); return h ? h.uploads + h.developing : 0; };
   const devOnly = (id: string) => { const h = H.pitches.find((x) => x.id === id); return !!h && h.uploads === 0 && h.developing > 0; };
   const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, upsOf(p.id))] as const));
+  const dev = new Set(arsenal.filter((p) => devOnly(p.id)).map((p) => p.id));   // A4f: measured only by developing uploads
   // A4d: what a fit note may count (ruling 8): a shape only from a card for the pitch's current kind (his words); a kind
   // from that card or from logged pitches: charted in a game (PitchIQ or TrackMan game rows, any window) or in an upload
   // (a row's key is the pitch id when the event carries one; older events and TrackMan rows key by name, so match both)
@@ -114,7 +115,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         <li><svg width="34" height="10" aria-hidden="true"><rect x="0" y="2" width="34" height="6" rx="3" className="solid" /></svg>Solid: measured from his pitches</li>
         {lvl ? <li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" className="lvl" /></svg>Dashed line: {lvl.label} level average, public level data</li> : null}
         <li><svg width="34" height="12" aria-hidden="true"><rect x="1" y="1" width="32" height="10" rx="3" className="few" /></svg>Dashed box: not enough yet (under 10)</li>
-        {[...shapes.values()].some((s) => s.state === "said") ? <li><span className="pw-chip pw-key" aria-hidden="true">said</span>Outlined chip: in {a.asPlayer ? "your" : "his"} own words, not measured</li> : null}
+        {[...shapes.values()].some((s) => s.state === "said") ? <li><span className="pw-chip pw-key" aria-hidden="true">said</span>Outlined chip: said in words, not measured</li> : null}
       </ul>
 
       <div className="pd-grid">
@@ -124,11 +125,11 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
           <PutAway N={N} />
         </div>
         <Arsenal mw={moveWindow(dots.map((x) => ({ ...x, type: pitches.find((p) => p.type === x.type)?.name || x.type })), win)} w={w} cards={cards} grade={grade} open={(name) => { const id = idOf(name); return id ? ctx.hrefPitch(id) : null; }} idOf={idOf}
-          words={<ArsenalWords pitches={arsenal} shapes={shapes} asPlayer={a.asPlayer} />} />
+          words={<ArsenalWords pitches={arsenal} shapes={shapes} asPlayer={a.asPlayer} dev={dev} />} />
         <Counts N={N} />
         {proj.show ? <ProjectedCard s={proj} howHref={(() => { const q = keep(); q.set("how", "1"); return `${a.base}/dashboard?${q.toString()}`; })()} /> : null}
         <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
-        <WordsCard P={P} slot={slot} pitches={arsenal} shapes={shapes} c={wctx} hrefPitch={ctx.hrefPitch} sp={{ slot_ok: one("slot_ok"), slot_error: one("slot_error") }} wide />
+        <WordsCard P={P} slot={slot} pitches={arsenal} shapes={shapes} c={wctx} hrefPitch={ctx.hrefPitch} sp={{ slot_ok: one("slot_ok"), slot_error: one("slot_error") }} wide dev={dev} />
         {fitVisible(a.team.level, a.asPlayer, fitSee, a.team.active) ? <FitCard pitches={fitPitches} slot={slot.pick} hand={a.pitcher.hand || "R"} asPlayer={a.asPlayer} superseded={!!slot.superseded} /> : null}
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>

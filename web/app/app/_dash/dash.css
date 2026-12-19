@@ -363,6 +363,9 @@
 .pq .pd .pw-meas { margin: 4px 0 0; font: 600 0.9375rem/1.4 var(--body); color: var(--text); }
 .pq .pv-sheet .pw-now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; }
 .pq .pv-sheet .pw-now .sub { margin: 0; }
+/* A4f: a pitch whose only uploads are marked developing: measured, with a small dotted "developing" tag (hollow, like its
+   dots on the movement map) */
+.pq :is(.pd, .pv-sheet) .pw-dev { display: inline-block; padding: 0 7px; border: 1.5px dotted rgb(var(--text-rgb) / 0.55); border-radius: 99px; font-size: 0.6875rem; font-weight: 600; line-height: 1.5; color: var(--text-2); vertical-align: 1px; }
 
 /* A4d: fit notes are borrowed (general baseball rules of thumb), so the card is dashed and hatched like Projected */
 .pq .pd-card.fit { border: 1.5px dashed rgb(var(--text-rgb) / 0.42);

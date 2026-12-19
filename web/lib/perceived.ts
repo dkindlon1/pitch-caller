@@ -22,6 +22,14 @@ export async function loadPerceived(sb: SB, team: string, pitcher: string): Prom
   return { ready: true, shapes: (s.data || []) as ShapeRow[], slot: ((l.data || []) as SlotRow[])[0] || null };
 }
 
+/**
+ * A4f (Drew's eighth set, ruling 2): the words follow who set the pick. His own pick reads "You said" on his screen and
+ * "He said" on a coach's; a coach's pick reads "Your coach said" on his screen and "Coach set" on a coach's. A parent
+ * signed in on his account sees what he sees (asPlayer). The old "You said … (set by a coach)" form is gone.
+ */
+export const saidLabel = (asPlayer: boolean, by: "player" | "coach" | null) =>
+  by === "coach" ? (asPlayer ? "Your coach said" : "Coach set") : asPlayer ? "You said" : "He said";
+
 export type PitchShape =
   | { state: "none"; stale: Card | null }                                 // no card (stale: a card picked when the pitch was another kind)
   | { state: "said"; card: Card; how: HowMuch | null; by: "player" | "coach" }      // his words only: a chip, never a dot
