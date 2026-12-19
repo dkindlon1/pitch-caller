@@ -156,3 +156,17 @@ Branch feat/analytics-a3 (from feat/analytics-a2). **Migrations local Docker onl
 | A3d | who sees Projected (RLS + loadProjected); access e2e 24/24; recap byte-identical vs A0 and e993a377 | DONE | 1 and 2 clean in a row | c8840dfc, 82c8bc47, d3335246 |
 | A3e | card, How we estimate this sheet, team switch, phones, seed pitchers; screens 28/28; Lighthouse accessibility 100 on all 11 pages | DONE | 1 not clean (.big style leak: fixed), 2 and 3 clean in a row (all three went through every screen) | b85b5c31, d3335246, eac206f7 |
 | A3 sixth set | switch help line (who counts as a coach); one fitted axis per card (below 0 when a range is, 8 px minimum bars); card hidden on a team not switched on (a locked team's dashboard is a 404 anyway); made-up command-leading card shot; trigger e2e: signed-out and cross-team calls run nothing; access e2e 28/28, trigger 32/32, screens 78/78, recap byte-identical | DONE | 1 not clean (axis labels could crowd: fixed), 2 and 3 clean in a row | 3d118870, 5ac8327f, 588d39ab |
+
+# Analytics expansion A4 (Dec 19, 2026, on Drew's go of Dec 18): DONE A4a-A4e; STOPPED for Drew (A5 not started)
+
+Branch feat/analytics-a4 (from feat/analytics-a3 d7c70d9b). Nothing pushed or merged. Report docs/REPORT_analytics_A4_2026-12-19.md. **Migration 20261219000000_perceived_shape.sql is on local Docker only; Drew decides.**
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| A4a | read-only look: where shape tags and arm slot live; the portal can reach the engine through the pitcher record, so A4 stores in the portal only | DONE | 1 not clean (fixed), 2 and 3 clean in a row | bcea666a, bbb0a7d7 |
+| A4b | storage (local migration), input on the In his words card and the pitch sheet, card check by a second script reading the bundle (24/24), access e2e 88/88, interaction 29/29 | DONE | 1-4 not clean (fixed), 5 and 6 clean in a row | 2b208a76, 68ecedca, 9eb6eb51, 20e6f319 |
+| A4c | display: chip under the map for a pitch he only described, muted line once measured, release height supersedes the slot pick, side in words for his hand; interaction 57/57 | DONE | 1-4 not clean (fixed), 5 and 6 clean in a row | 8b1cc56f, 33f33fba, 54b84d37, 50c20999 |
+| A4d | fit notes: all text in web/lib/fit_notes.ts (four notes, R and L), wording test 6/6 failing on 11 plants, card visibility as Projected; interaction 69/69; fence plants 9/9 | DONE | 1, 2, 3, 5 not clean (fixed), 4 clean, 7 and 8 clean in a row (one read every note as a coach) | 3528a316, c2737a5a, 310f24d1, 412bdb4b, 5fafc027 |
+| A4e | screens: seeded test pitchers (laid and removed by the screens test), screens 39/39 at laptop/iPad/iPhone, player's own screen in "your" words | DONE | 1 and 2 not clean (fixed), 3 and 4 clean in a row (1 and 3 went through every screen) | 91308d0e, 02e48277, d2d12578 |
+
+Not started: A5. Screenshots sent to Drew, not committed.

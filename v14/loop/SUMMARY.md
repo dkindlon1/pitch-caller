@@ -1625,3 +1625,26 @@ Branch feat/analytics-a4, from feat/analytics-a3 (d7c70d9b). Nothing pushed or m
    - All note text lives in one file so it can be read and tested in one place. Draft only from the pairings above and their mirrors; list every note in your report for Drew to read.
 9. **Visibility.** Coaches always see fit notes. Players and parents see them only when the team switch from A3c (programs.projected_players) is on. Perceived shape input and display work at every level. Fit notes show for HS and travel teams only, like Projected.
 10. **Private.** Nothing from A4 appears on the public recap, share links, PDFs, exports or email. The A0 fenced list (36 places) and the import test cover the new modules too, including indirect imports through a third file; plant one of each to prove it. The public recap must be byte-identical before and after (A3's sha ab057b04…, database output 32649e7c…).
+
+## A4: decided by the loop (flagged for Drew)
+- Portal only (ruling 6): the perceived shape and arm slot live in their own tables; the pitcher record is never written, so no call changes. Each card still stores the tag it maps to.
+- Editing needs the dashboard's existing upload rule (pc_upload_ok): the pitcher's own account, or a coach who reviews uploads (head and pitching coaches by default). Ruling 7 says "a coach edits any pitcher on his team's roster"; this is stricter, never looser (pitch callers and viewers read only).
+- The four-pick arm slot is a separate row; the record's own six-choice slot (fed to the V1.3 engine) is left alone.
+- Card ids are kind + tag ("SL sweeper"); the two words-only cards are "FB words:sinking" and "CB words:slurve" (no tag for that kind in the bundle).
+- On a coach's screen the chip reads "He said"; on his own screen "You said" (a parent signed in on his account sees "You said").
+- A pitch whose only uploads are marked developing counts as measured (ruling 5), and its sheet says they are developing.
+- Measured release height = mean of his non-excluded upload rows, to one decimal, with the count.
+- Input lives in the In his words card (arm slot, a row per pitch) and the pitch sheet (cards and how much).
+- Fit-note conditions: a shape counts only from a picked card (said or both); a kind counts from a card, from game rows (by pitch id or name, both sources) or from uploads; a superseded slot pick still names the slot, and the card says so.
+- The mirror is the lefty mirror: the same arm/glove side stored; the hitter's hand in the words flips.
+- Fit-note visibility equals Projected's: an inactive team hides them from coaches too.
+- The "Rule of thumb" tag reuses Projected's pj-tag style (uppercase), for one look for borrowed cards.
+- dash_fetch's fence pattern now names shape_cards, fit_notes and perceived_* (and no longer matches the bare word "perceived").
+- The access test snapshots and restores Sim Pitcher 40 around its hold, with a guard that he has nothing else the hold would remove.
+- The college test team is made by seed_a4 under the other test organization; the screens test lays the A4 TEST DATA itself and removes it in its finally (seed_a4 --undo), linking the player to Sim Pitcher 22 for one look only.
+- A2's history input (dashboard line 70, raw kind || "FB") left alone.
+- Lighthouse adds two A4 views (a shape sheet, a shape-only pitcher) when the A4 TEST DATA is laid; A4 adds no new page.
+
+## A4 done (Dec 19); stopped for Drew (A5 not started)
+- A4a-A4e each closed with two clean reviews in a row (A4b one rechecked access; A4d one read every note as a coach; A4e two went through every screen). Fresh checks at every close: engine and bundle hashes unchanged, 0 diff lines, guard 0 failures, engine test ALL TESTS PASSED, web unit tests 218/218, tsc 0 (no lint setup), build 0.
+- Recap byte-identical (ab057b04…, database output 32649e7c…); fence plants 9/9; wording test fails on every one of 11 plants and passes with none.
