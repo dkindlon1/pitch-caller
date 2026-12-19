@@ -134,7 +134,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
       </div>
       {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today}
-        wordsMsg={shapeMsg({ ok: one("ok"), error: one("error") })}
+        wordsMsg={shapeMsg({ ok: one("ok"), error: one("error") }, a.asPlayer)}
         words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} devOnly={devOnly(sheetPitch.id)} /> : null} /> : <ReturnFocus />}
     </div>
   );

@@ -10,7 +10,7 @@ import { setShape, clearShape, setSlot, clearSlot } from "./perceived_actions";
 // who reviews uploads); the page shows the form only to them.
 const KINDS6 = ["FB", "SI", "FC", "SL", "CB", "CH"];
 const kindCls = (k: string) => `k-${KINDS6.includes(k) ? k : "FB"}`;
-const byWho = (by: "player" | "coach" | null) => (by === "player" ? "set by the pitcher" : by === "coach" ? "set by a coach" : "");
+const byWho = (by: "player" | "coach" | null, me = false) => (by === "player" ? (me ? "set by you" : "set by the pitcher") : by === "coach" ? "set by a coach" : "");
 export const shapeWords = (card: Card, how: string | null) => `${card.word}${how ? `, ${how}` : ""}`;
 // A4c: Drew's label is "You said: sweeper". On a coach's screen the same chip reads "He said" (decided by the loop, flagged).
 const said = (asPlayer: boolean) => (asPlayer ? "You said" : "He said");
@@ -51,14 +51,15 @@ const Hidden = ({ c, pitch }: { c: WordsCtx; pitch?: string }) => (<>
   <input type="hidden" name="w" value={c.w} /><input type="hidden" name="src" value={c.src} />
 </>);
 
-const SHAPE_MSG: Record<string, string> = {
-  shape_saved: "Saved. It shows as what he said, in words only.", shape_cleared: "Cleared.",
-  shape_not_allowed: "Only his own account and his coaches who review uploads can set his shapes.", shape_pick: "Pick a card first.",
-  shape_pitch: "That isn’t one of his pitches.", shape_kind: "That card isn’t one for this kind of pitch.", shape_card: "That isn’t one of the cards. Pick one from the list.",
+// A4e: on his own screen every line speaks to him ("you"), on a coach's about him ("he"); the coach's wording is unchanged
+const SHAPE_MSG = (me: boolean): Record<string, string> => ({
+  shape_saved: `Saved. It shows as what ${me ? "you" : "he"} said, in words only.`, shape_cleared: "Cleared.",
+  shape_not_allowed: me ? "Only your own account and your coaches who review uploads can set your shapes." : "Only his own account and his coaches who review uploads can set his shapes.", shape_pick: "Pick a card first.",
+  shape_pitch: `That isn’t one of ${me ? "your" : "his"} pitches.`, shape_kind: "That card isn’t one for this kind of pitch.", shape_card: "That isn’t one of the cards. Pick one from the list.",
   shape_slot: "That didn’t work. Try again, or reload the page.", shape_save: "That didn’t work. Try again, or reload the page.",
-};
+});
 /** the sheet's status line for a shape save, if this visit came back from one */
-export const shapeMsg = (sp: { ok?: string; error?: string }) => (sp.ok && SHAPE_MSG[sp.ok]) || (sp.error && sp.error.startsWith("shape_") ? SHAPE_MSG[sp.error] || SHAPE_MSG.shape_save : null);
+export const shapeMsg = (sp: { ok?: string; error?: string }, me = false) => { const M = SHAPE_MSG(me); return (sp.ok && M[sp.ok]) || (sp.error && sp.error.startsWith("shape_") ? M[sp.error] || M.shape_save : null); };
 
 /** the pitch sheet's section: his card for this pitch, and the form to pick one */
 export function ShapeSection({ pitch, s, c, ready, devOnly = false }: { pitch: { id: string; kind: string; name: string }; s: PitchShape; c: WordsCtx; ready: boolean; devOnly?: boolean }) {
@@ -69,17 +70,17 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false }: { pitch: {
   const measured = devOnly ? `${His} only uploads of this pitch are marked developing (hollow on the movement map, left out of Shape over time); they still count as measured` : `${His} uploads measure this pitch`;
   return (
     <section aria-labelledby="pw-h" className="pw-sec">
-      <h3 id="pw-h">How it moves, in his words</h3>
-      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">{byWho(s.by)}. {s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand)}`}.</span></p>
-        : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by)}). {measured}, so what they measure is what counts; the two are never put together in one number.</p>
+      <h3 id="pw-h">How it moves, in {his} words</h3>
+      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">({byWho(s.by, c.asPlayer)}). {s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand)}`}.</span></p>
+        : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by, c.asPlayer)}). {measured}, so what they measure is what counts; the two are never put together in one number.</p>
         : s.state === "measured" ? <p className="sub">{measured}. Nothing picked in words.</p>
-        : <p className="sub">Nothing picked yet.{s.stale ? ` His earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
+        : <p className="sub">Nothing picked yet.{s.stale ? ` ${His} earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
       <p className="sub">Words only: it is never drawn on the movement map and the engine doesn’t use it.</p>
-      {!ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : !c.edit ? <p className="sub">Only his own account and his coaches who review uploads can set his shapes.</p> : !cards.length ? <p className="sub">His record doesn’t say what kind of pitch this is, so there are no cards for it. Set its kind on the iPad first.</p> : (<>
+      {!ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : !c.edit ? <p className="sub">{SHAPE_MSG(c.asPlayer).shape_not_allowed}</p> : !cards.length ? <p className="sub">{His} record doesn’t say what kind of pitch this is, so there are no cards for it. Set its kind on the iPad first.</p> : (<>
         <form action={setShape} className="pw-form">
           <Hidden c={c} pitch={pitch.id} />
           <fieldset className="pw-cards">
-            <legend>What does his {pitch.name} do?</legend>
+            <legend>What does {his} {pitch.name} do?</legend>
             {cards.map((k) => (
               <label key={k.id} className={`pw-card${k.tag === null ? " pw-words" : ""}`}>
                 <input type="radio" name="card" value={k.id} defaultChecked={cur?.card.id === k.id} required />
@@ -95,29 +96,29 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false }: { pitch: {
           </fieldset>
           <button type="submit" className="pv-btn">Save</button>
         </form>
-        {cur ? <form action={clearShape} className="pw-clear"><Hidden c={c} pitch={pitch.id} /><button type="submit" className="pv-link pv-tap">Clear his pick</button></form> : null}
+        {cur ? <form action={clearShape} className="pw-clear"><Hidden c={c} pitch={pitch.id} /><button type="submit" className="pv-link pv-tap">{c.asPlayer ? "Clear your pick" : "Clear his pick"}</button></form> : null}
       </>)}
     </section>
   );
 }
 
-const SLOT_MSG: Record<string, string> = { saved: "Arm slot saved.", cleared: "Arm slot cleared.", not_allowed: "Only his own account and his coaches who review uploads can set his arm slot.",
-  pick: "Pick an arm slot first.", slot: "That isn’t one of the four arm slots.", save: "That didn’t work. Try again, or reload the page." };
+const SLOT_MSG = (me: boolean): Record<string, string> => ({ saved: "Arm slot saved.", cleared: "Arm slot cleared.", not_allowed: me ? "Only your own account and your coaches who review uploads can set your arm slot." : "Only his own account and his coaches who review uploads can set his arm slot.",
+  pick: "Pick an arm slot first.", slot: "That isn’t one of the four arm slots.", save: "That didn’t work. Try again, or reload the page." });
 
 /** the dashboard card: his arm slot (with its form) and, per pitch, what he said, with a way into the pitch's sheet */
 export function WordsCard({ P, slot, pitches, shapes, c, hrefPitch, sp, wide }: {
   P: Perceived; slot: SlotView; pitches: { id: string; name: string; kind: string }[]; shapes: Map<string, PitchShape>; c: WordsCtx;
   hrefPitch: (id: string) => string; sp: { slot_ok?: string; slot_error?: string }; wide: boolean }) {
-  const msg = sp.slot_ok ? SLOT_MSG[sp.slot_ok] : sp.slot_error ? SLOT_MSG[sp.slot_error] || SLOT_MSG.save : "";
+  const M = SLOT_MSG(c.asPlayer), msg = sp.slot_ok ? M[sp.slot_ok] : sp.slot_error ? M[sp.slot_error] || M.save : "";
   return (
     <section className={`pd-card pw ${wide ? "w12" : "w7"}`} aria-labelledby="h-words">
-      <header className="card-head"><h2 id="h-words">In his words</h2><p>What he says his pitches do, and his arm slot. Never drawn on the movement map; the engine doesn’t use it.</p></header>
+      <header className="card-head"><h2 id="h-words">{c.asPlayer ? "In your words" : "In his words"}</h2><p>{c.asPlayer ? "What you say your pitches do, and your arm slot." : "What he says his pitches do, and his arm slot."} Never drawn on the movement map; the engine doesn’t use it.</p></header>
       {!P.ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : (<>
         <h3 className="pw-h3">Arm slot</h3>
         {slot.measured ? (<>
           <p className="pw-meas">Measured release height: about {slot.measured.ft.toFixed(1)} ft <span className="sub">(from {slot.measured.n} upload {slot.measured.n === 1 ? "pitch" : "pitches"})</span></p>
-          {slot.pick ? <p className="sub"><span className="pw-muted">{said(c.asPlayer)}: {slot.pick}</span> ({byWho(slot.by)}), superseded by the measured release height.</p> : null}
-        </>) : <p className="sub">{slot.pick ? <><strong>{said(c.asPlayer)}: {slot.pick}</strong> ({byWho(slot.by)}).</> : "No arm slot picked yet."}</p>}
+          {slot.pick ? <p className="sub"><span className="pw-muted">{said(c.asPlayer)}: {slot.pick}</span> ({byWho(slot.by, c.asPlayer)}), superseded by the measured release height.</p> : null}
+        </>) : <p className="sub">{slot.pick ? <><strong>{said(c.asPlayer)}: {slot.pick}</strong> ({byWho(slot.by, c.asPlayer)}).</> : "No arm slot picked yet."}</p>}
         <div role="status" className="pw-msg">{msg}</div>
         {c.edit ? (
           <form action={setSlot} className="pw-slot">
@@ -137,7 +138,7 @@ export function WordsCard({ P, slot, pitches, shapes, c, hrefPitch, sp, wide }: 
                 <span className="pw-said">{s?.state === "said" ? <SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> : s?.state === "both" ? <>Measured from {c.asPlayer ? "your" : "his"} uploads · <SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /></> : s?.state === "measured" ? `Measured from ${c.asPlayer ? "your" : "his"} uploads` : <span className="few-line">nothing picked</span>}</span>
                 <Link href={`${hrefPitch(p.id)}#pw-h`} scroll={false} className="pw-go">{c.edit ? (picked ? "Change" : "Pick a shape") : "Open"}<span className="sr">: {p.name}</span></Link>
               </li>); })}
-          </ul>) : <p className="sub">No pitches in his arsenal yet.</p>}
+          </ul>) : <p className="sub">No pitches in {c.asPlayer ? "your" : "his"} arsenal yet.</p>}
       </>)}
     </section>
   );

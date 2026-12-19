@@ -52,14 +52,14 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   await card.getByLabel("low three-quarters").check();
   await card.getByRole("button", { name: "Save arm slot" }).click();
   await page.waitForURL(/slot_ok=saved/, { timeout: 15000 });
-  check(/Arm slot saved/.test(await page.locator("section.pw").innerText()) && /You said: low three-quarters \(set by the pitcher\), superseded by the measured release height\./.test(await page.locator("section.pw").innerText()), "saved, and the card says so (his uploads measure his release height, so it shows as superseded: A4c)");
+  check(/Arm slot saved/.test(await page.locator("section.pw").innerText()) && /You said: low three-quarters \(set by you\), superseded by the measured release height\./.test(await page.locator("section.pw").innerText()), "saved, and the card says so (his uploads measure his release height, so it shows as superseded: A4c)");
   check(JSON.stringify(await slotOf("pit_sim14")) === '{"slot":"low three-quarters","set_as":"player"}', "stored as the player's pick");
   // into the slider's sheet from the card's row
   await page.locator("section.pw li", { hasText: "Slider" }).getByRole("link").click();
   await page.waitForURL(/pitch=pt_pit_sim14_SL/, { timeout: 15000 });
   const sheet = page.locator(".pv-sheet");
   await sheet.waitFor();
-  check(/How it moves, in his words/.test(await sheet.innerText()) && /Nothing picked in words/.test(await sheet.innerText()), "the slider's sheet opens at its shape section, nothing picked");
+  check(/How it moves, in your words/.test(await sheet.innerText()) && /Nothing picked in words/.test(await sheet.innerText()), "the slider's sheet opens at its shape section, nothing picked");
   const words = await sheet.locator(".pw-card .pw-word").allInnerTexts();
   check(words.join() === "gyro,tight,sweeper,slurve", `the slider's cards are the bundle's slider tags (${words.join(", ")})`);
   check((await small(page, ".pw-sec")).length === 0, `every control in the section is 44 px or more (${(await small(page, ".pw-sec")).join("; ")})`);
@@ -68,9 +68,9 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   await sheet.getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL(/ok=shape_saved/, { timeout: 15000 });
   const t2 = await page.locator(".pv-sheet").innerText();
-  check(/Saved\. It shows as what he said, in words only\./.test(t2) && /You said: sweeper, a lot \(set by the pitcher\)\. Your uploads measure this pitch/.test(t2) && (await page.locator(".pv-sheet .pw-muted").count()) === 1, "saved, and the sheet shows it as a muted line (his slider is measured: A4c)");
+  check(/Saved\. It shows as what you said, in words only\./.test(t2) && /You said: sweeper, a lot \(set by you\)\. Your uploads measure this pitch/.test(t2) && (await page.locator(".pv-sheet .pw-muted").count()) === 1, "saved, and the sheet shows it as a muted line (his slider is measured: A4c)");
   check(JSON.stringify(await rows("pit_sim14")) === '[{"pitch_id":"pt_pit_sim14_SL","card":"SL sweeper","how_much":"a lot","set_as":"player"}]', "stored as his card");
-  await page.locator(".pv-sheet").getByRole("button", { name: "Clear his pick" }).click();
+  await page.locator(".pv-sheet").getByRole("button", { name: "Clear your pick" }).click();
   await page.waitForURL(/ok=shape_cleared/, { timeout: 15000 });
   check((await rows("pit_sim14")).length === 0 && /Nothing picked in words/.test(await page.locator(".pv-sheet").innerText()), "cleared");
   // the fastball's sheet offers the words-only card, marked as such
@@ -145,7 +145,7 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     const ft = (w14.match(/Measured release height: about (\d+\.\d) ft \(from (\d+) upload pitches\)/) || []);
     const want = (await db.query("select round(avg(round(rel_height_ft::numeric, 2)), 1) ft, count(*) n from public.upload_pitches where program_id = $1 and pitcher_id = 'pit_sim14' and rel_height_ft is not null and not coalesce(excluded, false)", [T])).rows[0];
     check(ft[1] === Number(want.ft).toFixed(1) && ft[2] === String(want.n), `${label}: the arm slot line shows his measured release height (${ft[1]} ft from ${ft[2]}; the database says ${Number(want.ft).toFixed(1)} from ${want.n})`);
-    check(/You said: over the top \(set by the pitcher\), superseded by the measured release height\./.test(w14) && (await me.page.locator("section.pw .pw-muted", { hasText: "over the top" }).count()) === 1, `${label}: his pick is a muted line, superseded`);
+    check(/You said: over the top \(set by you\), superseded by the measured release height\./.test(w14) && (await me.page.locator("section.pw .pw-muted", { hasText: "over the top" }).count()) === 1, `${label}: his pick is a muted line, superseded`);
     check(noDigits(w14.replace(/Measured release height: about \d+\.\d ft \(from \d+ upload pitches\)/, "")), `${label}: no other number in the card`);
     check((await small(me.page, "section.pw")).length === 0, `${label}: every control in the card is still 44 px or more`);
     await me.ctx.close();
