@@ -1602,3 +1602,26 @@ Re-run the fresh checks: engine and bundle hashes, web tests, access and trigger
 - 4: the dashboard has no locked state of its own, so the card is hidden on a team that isn't switched on. Running it showed a billing-locked team's dashboard isn't served at all (the app's 404 page) for the coach and the pitcher; the hide stays as a second guard (unit test, access e2e 5b, two screens).
 - 5: trigger e2e 1b: no token, the public key, a cookie only, a made-up token, another team's coach (this team, no pitcher, id in capitals) all refused; the cron GET refuses no, wrong and a coach's token as secret (server started with a test CRON_SECRET); another team's coach naming his own team and this team's pitcher is accepted for his own team only and writes nothing anywhere; a removed row stays absent 12 s, every cached row unchanged, and the coach's own call rebuilds it in under 12 s (so the wait could see a run).
 - Reviews: 1 not clean (fixed), 2 and 3 clean in a row. Commits 3d118870, 5ac8327f, 588d39ab.
+
+# Analytics expansion, job A4 (started Dec 19, 2026, on Drew's go of Dec 18)
+
+Branch feat/analytics-a4, from feat/analytics-a3 (d7c70d9b). Nothing pushed or merged.
+
+## Drew's analytics decisions, Dec 18 (seventh set)
+(Recorded word for word, as given in the A4 prompt.)
+1. **Words only.** A4 shows no movement numbers, no typical-range bands, no pro-data presets and no shape projection. Shape numbers stay on hold until HS uploads exist. A pitch with only a perceived shape shows as a labeled chip ("You said: sweeper"), never as dots or a band on the movement map.
+2. **Perceived shape input.** Cards per pitch family (for example slider: sweeper, gyro, slurve; fastball: riding, running, sinking; curve: 12-6, slurve; changeup: firm, fade). Take the real list from the shape tags the frozen bundle already accepts; a card with no matching tag is shown as "words only, not used by the engine" and flagged. An optional "how much" (a little, normal, a lot) is stored and shown in words only; it goes nowhere else.
+3. **Arm slot.** Four picks: over the top, three-quarters, low three-quarters, sidearm. When an upload has release height for the pitcher, show the measured release height instead and mark the pick as superseded.
+4. **Storage.** Movement is stored as arm-side or glove-side, never left or right. A lefty's sweeper is the mirror of a righty's. Test it both ways.
+5. **Measured wins.** As soon as an upload exists for that pitch, the measured data is shown and the card is shown as "you said" in a muted line. Never mix the two in one number.
+6. **No engine change.** Each card maps to the shape tag the engine already takes. A4 must not change what the engine computes and must not change the iPad game app. First find out, read-only, where shape tags live today and whether anything the portal stores could reach the engine. Report the answer. If the portal cannot hand a tag to the engine without touching frozen files or the app, store the perceived shape in the portal only, say so, and stop short of any hookup.
+7. **Who can enter and see it.** A player edits his own; a coach edits any pitcher on his team's roster. Reading and editing follow the dashboard's existing rules (including the unconsented-minor and parent-deletion rules from A3c), never looser. If a rule is unclear, stop and ask.
+8. **Fit notes, in words.** Short notes on which pitches pair well by movement family and arm slot, from conventional baseball rules of thumb only (for example a running fastball with a sweeper, a riding fastball with a 12-6 curve, over the top suits a curve, low three-quarters suits a slider, and the mirror cases). Rules for the wording:
+   - Each note ends with "General baseball rule of thumb, not from your data."
+   - "Could", "often", "tends to"; never "would", "will", "should", "must" or "needs to".
+   - No numbers at all, no percentages, no ranges.
+   - Never tell a pitcher to change a grip or an arm slot. Notes describe and give a coach something to talk about.
+   - A note shows only when the pitcher has the pitch (a perceived shape or logged pitches) and, for slot notes, an arm slot.
+   - All note text lives in one file so it can be read and tested in one place. Draft only from the pairings above and their mirrors; list every note in your report for Drew to read.
+9. **Visibility.** Coaches always see fit notes. Players and parents see them only when the team switch from A3c (programs.projected_players) is on. Perceived shape input and display work at every level. Fit notes show for HS and travel teams only, like Projected.
+10. **Private.** Nothing from A4 appears on the public recap, share links, PDFs, exports or email. The A0 fenced list (36 places) and the import test cover the new modules too, including indirect imports through a third file; plant one of each to prove it. The public recap must be byte-identical before and after (A3's sha ab057b04…, database output 32649e7c…).
