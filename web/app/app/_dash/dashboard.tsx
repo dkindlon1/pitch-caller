@@ -80,7 +80,9 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   // a card), and his arm slot against any measured release height
   const arsenal = pitches.filter((p) => p.id && p.name).map((p) => ({ id: String(p.id), name: String(p.name),
     kind: v11Pitch({ kind: String(p.kind || ""), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
-  const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, H.pitches.find((x) => x.id === p.id)?.uploads ?? 0)] as const));
+  // ruling 5: measured wins as soon as any upload of the pitch exists, developing ones included (A4c review 2)
+  const upsOf = (id: string) => { const h = H.pitches.find((x) => x.id === id); return h ? h.uploads + h.developing : 0; };
+  const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, upsOf(p.id))] as const));
   const slot = slotView(P.slot, ups);
   const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
   const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;
@@ -100,7 +102,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         <li><svg width="34" height="10" aria-hidden="true"><rect x="0" y="2" width="34" height="6" rx="3" className="solid" /></svg>Solid: measured from his pitches</li>
         {lvl ? <li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" className="lvl" /></svg>Dashed line: {lvl.label} level average, public level data</li> : null}
         <li><svg width="34" height="12" aria-hidden="true"><rect x="1" y="1" width="32" height="10" rx="3" className="few" /></svg>Dashed box: not enough yet (under 10)</li>
-        <li><span className="pw-chip pw-key" aria-hidden="true">said</span>Outlined chip: in {a.asPlayer ? "your" : "his"} own words, not measured</li>
+        {[...shapes.values()].some((s) => s.state === "said") ? <li><span className="pw-chip pw-key" aria-hidden="true">said</span>Outlined chip: in {a.asPlayer ? "your" : "his"} own words, not measured</li> : null}
       </ul>
 
       <div className="pd-grid">

@@ -38,10 +38,10 @@ export function ArsenalWords({ pitches, shapes, asPlayer }: { pitches: { id: str
   return (
     <div className="pw-ars">
       {only.length ? (<>
-        <p className="sub">Not on the map: no upload of {only.length === 1 ? "this pitch" : "these pitches"} yet, so only what {asPlayer ? "you" : "he"} said.</p>
-        <ul className="pw-chips" aria-label="In his words">{only.map((p) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "said" }>; return <li key={p.id}><SaidChip card={s.card} how={s.how} asPlayer={asPlayer} name={p.name} kind={p.kind} /></li>; })}</ul>
+        <p className="sub">No upload of {only.length === 1 ? "this pitch" : "these pitches"} yet, so only what {asPlayer ? "you" : "he"} said. Words only, never on the map.</p>
+        <ul className="pw-chips" aria-label={asPlayer ? "In your words" : "In his words"}>{only.map((p) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "said" }>; return <li key={p.id}><SaidChip card={s.card} how={s.how} asPlayer={asPlayer} name={p.name} kind={p.kind} /></li>; })}</ul>
       </>) : null}
-      {both.length ? <p className="sub pw-muted-line">On the map from his uploads; {both.map((p) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "both" }>; return `${p.name}: ${said(asPlayer).toLowerCase()} ${shapeWords(s.card, s.how)}`; }).join("; ")}.</p> : null}
+      {both.length ? <p className="sub pw-muted-line">Measured from {asPlayer ? "your" : "his"} uploads; {both.map((p) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "both" }>; return `${p.name}: ${said(asPlayer).toLowerCase()} ${shapeWords(s.card, s.how)}`; }).join("; ")}.</p> : null}
     </div>
   );
 }
@@ -66,9 +66,9 @@ export function ShapeSection({ pitch, s, c, ready }: { pitch: { id: string; kind
   return (
     <section aria-labelledby="pw-h" className="pw-sec">
       <h3 id="pw-h">How it moves, in his words</h3>
-      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">{byWho(s.by)}. Breaks {sideWords(s.card.side, c.hand)}.</span></p>
-        : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by)}). His uploads measure this pitch, so the measured shape below (Shape over time) is what counts; the two are never put together in one number.</p>
-        : s.state === "measured" ? <p className="sub">His uploads measure this pitch (Shape over time, below). Nothing picked in words.</p>
+      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">{byWho(s.by)}. {s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand)}`}.</span></p>
+        : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by)}). His uploads measure this pitch, so what they measure is what counts; the two are never put together in one number.</p>
+        : s.state === "measured" ? <p className="sub">His uploads measure this pitch. Nothing picked in words.</p>
         : <p className="sub">Nothing picked yet.{s.stale ? ` His earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
       <p className="sub">Words only: it is never drawn on the movement map and the engine doesn’t use it.</p>
       {!ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : !c.edit ? <p className="sub">Only his own account and his coaches who review uploads can set his shapes.</p> : !cards.length ? <p className="sub">His record doesn’t say what kind of pitch this is, so there are no cards for it. Set its kind on the iPad first.</p> : (<>

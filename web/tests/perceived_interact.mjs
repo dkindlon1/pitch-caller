@@ -107,20 +107,26 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
 {
   await db.query("delete from public.perceived_shapes where program_id = $1", [T]);
   await db.query("delete from public.perceived_slots where program_id = $1", [T]);
+  // the movement map before any pick (review 2): its marks and its markup, to compare once the picks are in
+  const mapOf = async (page) => page.locator('section[aria-labelledby="h-ars"] svg').evaluateAll((els) => els.map((e) => e.outerHTML).join(""));
+  const before = {};
+  { const me = await login("player@test.local", { width: 1366, height: 900 }); await me.page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard`, { waitUntil: "networkidle" }); before.p14 = await mapOf(me.page); await me.ctx.close(); }
+  { const co = await login("coach@test.local", { width: 1366, height: 900 }); await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" }); before.p22 = await mapOf(co.page); await co.ctx.close(); }
+  check(before.p14.includes("<circle") || before.p14.includes("<path"), "Sim Pitcher 14's map has marks to compare");
   // TEST DATA picks written straight in (the input itself is tested above)
   const put = (pit, pitch, card, kind, tag, side, how, as) => db.query("insert into public.perceived_shapes (program_id, pitcher_id, pitch_id, card, kind, tag, side, how_much, set_as) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)", [T, pit, pitch, card, kind, tag, side, how, as]);
   await put("pit_sim22", "pt_pit_sim22_CB", "CB sweeping", "CB", "sweeping", "glove", "a lot", "coach"); // a lefty, no uploads: shape only
   await put("pit_sim14", "pt_pit_sim14_FB", "FB rides", "FB", "rides", "arm", null, "player");       // measured too: both
   await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim22', 'sidearm', 'coach'), ($1, 'pit_sim14', 'over the top', 'player')", [T]);
-  const noDigits = (t) => !/\d/.test(t.replace(/12-6/g, ""));
+  const noDigits = (t) => !/\d/.test(t.replace(/\b12-6\b/g, "")); // 12-6 is a card name (the curve's), not a number
   for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
     const coach = await login("coach@test.local", viewport);
     const pg = coach.page;
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
     const ars = pg.locator(".pw-ars");
     const at = (await ars.count()) ? await ars.innerText() : "";
-    check(/Not on the map/.test(at) && (await ars.locator(".pw-chip", { hasText: "Curveball" }).count()) === 1 && /He said: sweeping, a lot/.test(at), `${label}: the lefty's curve, shape only, is a labeled chip under the map: "He said: sweeping, a lot"`);
-    check((await pg.locator("svg .pw-chip, svg [data-said]").count()) === 0 && noDigits(at), `${label}: never a dot on the map, and no numbers in the chips`);
+    check(/No upload of this pitch yet, so only what he said\. Words only, never on the map\./.test(at) && (await ars.locator(".pw-chip", { hasText: "Curveball" }).count()) === 1 && /He said: sweeping, a lot/.test(at), `${label}: the lefty's curve, shape only, is a labeled chip under the map: "He said: sweeping, a lot"`);
+    check((label === "phone" || (await mapOf(pg)) === before.p22) && (await pg.locator('section[aria-labelledby="h-ars"] svg .pw-chip').count()) === 0 && noDigits(at), `${label}: the map is unchanged by his pick (not a dot), and no numbers in the chips`);
     const w22 = await pg.locator("section.pw").innerText();
     check(/He said: sidearm \(set by a coach\)/.test(w22) && !/release height/i.test(w22), `${label}: no uploads, so his arm slot pick stands, with no release height`);
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard?pitch=pt_pit_sim22_CB`, { waitUntil: "networkidle" });
@@ -133,7 +139,8 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     const me = await login("player@test.local", viewport);
     await me.page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard`, { waitUntil: "networkidle" });
     const ml = await me.page.locator(".pw-muted-line").innerText();
-    check(/On the map from his uploads; Fastball: you said riding/.test(ml) && (await me.page.locator(".pw-ars .pw-chip").count()) === 0, `${label}: both (his own fastball): a muted line, not a chip`);
+    check(/Measured from your uploads; Fastball: you said riding/.test(ml) && (await me.page.locator(".pw-ars .pw-chip").count()) === 0, `${label}: both (his own fastball): a muted line, not a chip`);
+    if (label === "laptop") check((await mapOf(me.page)) === before.p14, "laptop: his map is byte for byte the same with his fastball pick in (measured wins, nothing blended)");
     const w14 = await me.page.locator("section.pw").innerText();
     const ft = (w14.match(/Measured release height: about (\d+\.\d) ft \(from (\d+) upload pitches\)/) || []);
     const want = (await db.query("select round(avg(round(rel_height_ft::numeric, 2)), 1) ft, count(*) n from public.upload_pitches where program_id = $1 and pitcher_id = 'pit_sim14' and rel_height_ft is not null and not coalesce(excluded, false)", [T])).rows[0];
@@ -143,6 +150,25 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     check((await small(me.page, "section.pw")).length === 0, `${label}: every control in the card is still 44 px or more`);
     await me.ctx.close();
   }
+  // review 1 and 2: the unmeasured states and a righty's side on screen; and a pitch whose only uploads are developing
+  // counts as measured (ruling 5: as soon as an upload exists), so it is a muted line, never a chip
+  await put("pit_sim31", "pt_pit_sim31_SL", "SL sweeper", "SL", "sweeper", "glove", null, "coach");                  // a righty, no uploads
+  await put("pit_sim50", "pt_pit_sim50_SL", "SL tight", "SL", "tight", "glove", null, "coach");
+  const devIds = (await db.query("update public.upload_pitches set developing = true where program_id = $1 and pitcher_id = 'pit_sim50' and pitch_type = 'Slider' and not developing returning upload_id || ':' || idx k", [T])).rows.map((r) => r.k);
+  try {
+    const co = await login("coach@test.local", { width: 1366, height: 900 });
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard?pitch=pt_pit_sim31_SL`, { waitUntil: "networkidle" });
+    check(/He said: sweeper/.test(await co.page.locator(".pv-sheet .pw-now").innerText()) && /toward his glove side \(away from a right-handed hitter\)/.test(await co.page.locator(".pv-sheet .pw-now").innerText()), "a righty's sheet: glove side, away from a right-handed hitter");
+    const w31 = await co.page.locator("section.pw").innerText();
+    check(/No arm slot picked yet/.test(w31) && !/release height/i.test(w31), "no pick and no uploads: \"No arm slot picked yet\"");
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard?pitch=pt_pit_sim31_FB`, { waitUntil: "networkidle" });
+    check(/Nothing picked yet\./.test(await co.page.locator(".pv-sheet .pw-sec").innerText()), "no card and no uploads: \"Nothing picked yet\"");
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard`, { waitUntil: "networkidle" });
+    check(devIds.length > 0 && (await co.page.locator(".pw-ars .pw-chip").count()) === 0 && /Measured from his uploads; Slider: he said tight/.test(await co.page.locator(".pw-muted-line").innerText()), `a slider whose only uploads are developing (${devIds.length} marked for this check) is measured: a muted line, no chip`);
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard?pitch=pt_pit_sim50_SL`, { waitUntil: "networkidle" });
+    check((await co.page.locator(".pv-sheet .pw-muted").count()) === 1 && !(await co.page.locator(".pv-sheet .pw-now").count()), "and its sheet shows the muted line, not the chip");
+    await co.ctx.close();
+  } finally { await db.query("update public.upload_pitches set developing = false where program_id = $1 and upload_id || ':' || idx = any($2)", [T, devIds]); }
 }
 
 await b.close();
