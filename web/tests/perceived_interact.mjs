@@ -209,6 +209,18 @@ console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
     const ln = await notes(co.page);
     check(!!ln && ln.length === 1 && /Riding fastball and straight-down curve/.test(ln[0]), "a lefty with a riding fastball and a 12-6 curve: that note");
+    // review 2: a curve he has thrown in games (no uploads, no card) counts for the slot note
+    await db.query("delete from public.perceived_shapes where program_id = $1 and pitcher_id = 'pit_sim22'", [T]);
+    await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim22', 'over the top', 'coach')", [T]);
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
+    const gn = await notes(co.page);
+    check(!!gn && gn.length === 1 && /Over the top and a curve/.test(gn[0]), "a curve thrown in games only (Sim Pitcher 22: no uploads, no card) counts: the over-the-top note shows");
+    for (const w of [660, 1000]) {
+      await co.page.setViewportSize({ width: w, height: 900 });
+      const top = await co.page.evaluate(() => { const f = document.querySelector("section.fit"), first = document.querySelector(".pd-grid > *"); return f && first ? f === first : null; });
+      check(top === false, `at ${w} px the fit card isn't the first thing on the page`);
+    }
+    await co.page.setViewportSize({ width: 1366, height: 900 });
     await db.query("update public.programs set level = 'college' where id = $1", [T]);
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim14/dashboard`, { waitUntil: "networkidle" });
     check((await notes(co.page)) === null && (await co.page.locator("section.pw").count()) === 1, "a college team: no fit notes, but his words still show (ruling 9)");

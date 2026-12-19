@@ -17,6 +17,8 @@ const CASES = [
   ["arm-slot advice", (s) => s.replace(ANCHOR, "Raise his arm slot and a riding fastball and a curve often work as a pair; they")],
   ["no closing line", (s) => s.replace("so a hitter could be looking at both the top and the bottom of the zone. A coach could talk about which pitch sets up the other. ${CLOSING}", "so a hitter could be looking at both the top and the bottom of the zone. A coach could talk about which pitch sets up the other.")],
   ['"needs to"', (s) => s.replace(ANCHOR, "A riding fastball needs to pair with a curve that drops straight down, and they often work")],
+  ["hedged arm-slot advice (review 1)", (s) => s.replace("An over-the-top arm slot often suits a curve: the high release tends to help a curve break from top to bottom.", "He could come more over the top for a sharper curve: the high release tends to help a curve break from top to bottom.")],
+  ["a number in a title", (s) => s.replace('title: "Riding fastball and straight-down curve"', 'title: "Riding fastball and a curve, 2 pitches"')],
 ];
 const orig = fs.readFileSync(F), h0 = sha(orig);
 const out = [`A4 wording-test plants (${new Date().toISOString().slice(0, 10)}): web/lib/fit_notes.test.ts after each plant in web/lib/fit_notes.ts, the file restored between`, ""];

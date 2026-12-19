@@ -5,35 +5,52 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FIT_NOTES, CLOSING, fitNotes, fitVisible, type FitPitch } from "./fit_notes.ts";
 
-const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|halves|double|twice|triple|percent|percentage|dozen|first|second|third)\b/i;
-/** every way a note can break ruling 8's wording rules; empty when it's fine */
-export function wordingProblems(text: string): string[] {
+const NUMBER_WORDS = /\b(zero|one|once|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|halves|quarter|quarters|double|twice|triple|percent|percentage|dozen|first|second|third)\b/i;
+const ACTIONS = "drop|drops|raise|raises|lower|lowers|come|comes|move|moves|throw|throws|get|gets|stay|stays|try|tries|use|uses|switch|switches|change|changes|adjust|adjusts|lengthen|shorten|fix|work";
+const BODY_PART = "(arm|slot|arm slot|angle|arm angle|release|release point|grip|hand)";
+/** every way a note (or, with title: true, a note's title) can break ruling 8's wording rules; empty when it's fine.
+ *  slotName is the note's own arm slot, which may appear by name (it is one of the four picks, not a number). */
+export function wordingProblems(text: string, opts: { title?: boolean; slotName?: string } = {}): string[] {
   const out: string[] = [];
-  // the arm slot's own name is the only place a number word may appear (it is one of the four picks, not a number)
-  const t = text.replace(/\blow three-quarters\b|\bthree-quarters\b/gi, "slotname");
-  if (!text.endsWith(" " + CLOSING) && text !== CLOSING) out.push("doesn't end with the closing line");
-  if (text.split(CLOSING).length > 2) out.push("the closing line appears more than once");
-  const body = text.slice(0, text.length - CLOSING.length);
+  const slot = opts.slotName ? opts.slotName.replace(/[-]/g, "[- ]") : null;
+  // the slot's own name may appear only as that slot: before "arm slot" in a note, or opening its own title
+  let t = text;
+  if (slot) t = t.replace(new RegExp(`\\b${slot}(?= arm slot\\b)`, "gi"), "slotname").replace(opts.title ? new RegExp(`^${slot}\\b`, "i") : /$^/, "slotname");
+  if (!opts.title) {
+    if (!text.endsWith(" " + CLOSING) && text !== CLOSING) out.push("doesn't end with the closing line");
+    if (text.split(CLOSING).length > 2) out.push("the closing line appears more than once");
+  }
+  const body = opts.title ? t : t.slice(0, t.length - CLOSING.length);
   if (/\d/.test(t)) out.push("has a digit");
   if (/%|percent/i.test(t)) out.push("has a percentage");
   if (NUMBER_WORDS.test(t)) out.push(`has a number word (${t.match(NUMBER_WORDS)![0]})`);
-  if (/\b(from|between)\b[^.]*\b(to|and)\b[^.]*\b(mph|inches|feet|rpm)\b|\b(mph|inches|inch|feet|ft|rpm|degrees?)\b/i.test(t)) out.push("has a unit or a range");
-  const banned = body.match(/\b(would|will|should|must|won't|wouldn't|shouldn't|mustn't|has to|have to|ought to)\b|\bneeds? to\b|'ll\b/i);
+  if (/\b(mph|inches|inch|feet|foot|ft|rpm|degrees?)\b/i.test(t)) out.push("has a unit");
+  const banned = body.match(/\b(would|will|should|must|won't|wouldn't|shouldn't|mustn't|has to|have to|ought to)\b|\bneeds? to\b|'(ll|d)\b/i);
   if (banned) out.push(`uses "${banned[0]}"`);
-  if (!/\b(could|often|tends to)\b/i.test(body)) out.push('uses none of "could", "often", "tends to"');
+  const absolute = body.match(/\b(always|guaranteed?|every time|for sure|certainly|definitely|surely)\b/i);
+  if (absolute) out.push(`claims too much ("${absolute[0]}")`);
+  if (!opts.title && !/\b(could|often|tends to)\b/i.test(body)) out.push('uses none of "could", "often", "tends to"');
   if (/\b(grip|grips|gripping|fingers?|seams?|knuckle|pressure points?)\b/i.test(body)) out.push("talks about a grip");
-  // advice is a verb aimed at his (or your) arm, slot, release or grip, or an order opening a sentence; "the lower
-  // release" (describing an over-the-top or low slot) is not advice
-  if (/\b(change|changing|adjust|raise|lower|drop|move|try|switch|work on|fix|lengthen|shorten)\s+(his|your)\s+(arm|slot|arm slot|release|angle|grip)\b/i.test(body)
-    || /(^|[.;:!?]\s+)(change|adjust|raise|lower|drop|move|switch|fix|lengthen|shorten)\b/i.test(body)) out.push("gives arm-slot or grip advice");
+  // advice, however it's hedged: a pitcher (he, you, a pitcher) doing an action, an action aimed at an arm, slot, angle,
+  // release or grip, the slot-change phrases, and an order opening a sentence. "the lower release" (describing a slot) and
+  // "a hitter could be looking" are not advice.
+  const advice = [
+    new RegExp(`\\b(he|you|a pitcher|the pitcher|pitchers|they)\\s+(could|might|may|can)\\s+(also\\s+)?(${ACTIONS})\\b`, "i"),
+    new RegExp(`\\b(${ACTIONS})\\s+(the|a|an|his|your|their)\\s+(higher\\s+|lower\\s+)?${BODY_PART}\\b`, "i"),
+    /\b(drops?|dropping) down\b|\b(come|comes|coming) (more |further )?over the top\b|\bfrom a (higher|lower|different) (arm )?slot\b|\bget(s|ting)? on top\b|\b(raise|raising|lower|lowering) (it|the arm)\b/i,
+    new RegExp(`(^|[.;:!?]\\s+)(${ACTIONS}|throwing|dropping|raising|lowering)\\b`, "i"),
+  ];
+  if (advice.some((r) => r.test(body))) out.push("gives arm-slot or grip advice");
   if (/\b(try|start|stop|throw it|use it more|use it less|go to|lean on|ditch|drop the)\b/i.test(body)) out.push("tells him what to do");
   return out;
 }
 
-const ALL = FIT_NOTES.flatMap((n) => (["R", "L"] as const).map((h) => ({ id: `${n.id} (${h})`, text: n.text[h] })));
 
-test("every note passes the wording rules, both hands", () => {
-  for (const n of ALL) assert.deepEqual(wordingProblems(n.text), [], `${n.id}: ${n.text}`);
+test("every note passes the wording rules, both hands, and so does every title", () => {
+  for (const n of FIT_NOTES) {
+    for (const h of ["R", "L"] as const) assert.deepEqual(wordingProblems(n.text[h], { slotName: n.slot }), [], `${n.id} (${h}): ${n.text[h]}`);
+    assert.deepEqual(wordingProblems(n.title, { title: true, slotName: n.slot }), [], `${n.id} title: ${n.title}`);
+  }
 });
 
 test("a planted bad note fails the same rules", () => {
@@ -43,9 +60,26 @@ test("a planted bad note fails the same rules", () => {
     "A curve often pairs with a riding fastball. Change his grip to a spike grip.",
     "A sweeper tends to work about half the time. General baseball rule of thumb, not from your data.",
     "A running fastball needs to set up the sweeper, often. General baseball rule of thumb, not from your data.",
+    // advice dressed in hedges (review 1 of A4d), and a number hiding in a slot name or a contraction
+    "A slider could break more if he drops down to a lower slot. General baseball rule of thumb, not from your data.",
+    "A pitcher could raise the arm angle to help a curve break from top to bottom. General baseball rule of thumb, not from your data.",
+    "He could come more over the top for a sharper curve. General baseball rule of thumb, not from your data.",
+    "Throwing from a lower slot could help a slider sweep. General baseball rule of thumb, not from your data.",
+    "A slider often works three-quarters of the time. General baseball rule of thumb, not from your data.",
+    "A sweeper often works, and it'd always get swings. General baseball rule of thumb, not from your data.",
   ];
-  for (const t of bad) assert.ok(wordingProblems(t).length > 0, `should fail: ${t}`);
+  for (const t of bad) assert.ok(wordingProblems(t, { slotName: "low three-quarters" }).length > 0, `should fail: ${t}`);
+  for (const t of ["Fastball should ride 3 inches more", "Drop down for the slider"]) assert.ok(wordingProblems(t, { title: true }).length > 0, `title should fail: ${t}`);
   assert.deepEqual(wordingProblems(bad[0]).sort(), ['has a digit', 'uses "will"', 'uses none of "could", "often", "tends to"'].sort());
+});
+
+test("each side points the right way: arm side runs in on a same-handed hitter, glove side breaks away", () => {
+  const n = Object.fromEntries(FIT_NOTES.map((x) => [x.id, x]));
+  for (const [h, hand] of [["R", "right-handed"], ["L", "left-handed"]] as const) {
+    assert.match(n.run_fb_sweeper.text[h], new RegExp(`fastball tends to run in on a ${hand} hitter and the sweeper tends to sweep away from him`));
+    assert.match(n.low_34_slider.text[h], new RegExp(`slider break across the zone, away from a ${hand} hitter`));
+  }
+  for (const id of ["ride_fb_12_6", "over_top_curve"]) assert.doesNotMatch(n[id].text.R, /handed/, `${id} names no hitter's side`);
 });
 
 test("only the pairings Drew named, and their lefty mirrors", () => {

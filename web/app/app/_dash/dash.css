@@ -371,4 +371,5 @@
 .pq .pd .fit-notes li { padding: 14px 16px; border-radius: 14px; border: 1.5px dashed rgb(var(--text-rgb) / 0.3); background: var(--panel); }
 .pq .pd .fit-notes h3 { margin: 0; font: 600 0.9375rem/1.3 var(--body); color: var(--text); }
 .pq .pd .fit-notes p { margin: 6px 0 0; color: var(--text-2); font-size: 0.875rem; line-height: 1.5; max-width: 68ch; }
-@media (max-width: 640px) { .pq .pd .fit-notes { grid-template-columns: 1fr; } .pq .pd .fit { order: 8; } }
+@media (max-width: 699px) { .pq .pd .fit { order: 8; } }   /* with the other cards: the grid is one column from 699px */
+@media (max-width: 640px) { .pq .pd .fit-notes { grid-template-columns: 1fr; } }
