@@ -145,7 +145,7 @@ const setAside = async (pid) => {
     const now = (await db.query("select * from public.projections where program_id = $1 and pitcher_id = $2", [T, pid])).rows;
     return JSON.stringify(now) === JSON.stringify(kept);
   };
-  return { n: kept.length, putBack };
+  return { n: kept.length, putBack, ok: false };
 };
 const aside40 = await setAside("pit_sim40");
 check((await other40()) === 0 && ev40.length > 0, `on the seed he has only his record and ${ev40.length} game events (nothing else the hold would remove)`);
@@ -168,13 +168,14 @@ try {
   await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim40'", [T]);
   await db.query("update public.pitchers set doc = $2 where program_id = $1 and id = 'pit_sim40'", [T, doc40]);
   for (const e of ev40) await db.query("update public.events set doc = $3 where program_id = $1 and id = $2", [T, e.id, e.doc]);
+  aside40.ok = await aside40.putBack();   // M3b review 1: inside finally, so a throw above can't lose the cache row
 }
 {
   const d = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim40'", [T])).rows[0].doc;
   const e = (await db.query("select id, doc from public.events where program_id = $1 and pitcher_id = 'pit_sim40' order by id", [T])).rows;
   check(JSON.stringify(d) === JSON.stringify(doc40) && JSON.stringify(e) === JSON.stringify(ev40), "afterwards his record and game events are as the seed had them (the sync stamps moved; test data only)");
 }
-check(await aside40.putBack(), `(his projection cache row, set aside before the guard, is back byte for byte: ${aside40.n} row)`);
+check(aside40.ok, `(his projection cache row, set aside before the guard, is back value for value: ${aside40.n} row)`);
 
 console.log("9. A child a parent deleted (Sim Pitcher 53)");
 // merge pass M3b (Drew's ninth set, item 6; test setup only): Sim Pitcher 53, who owns nothing on the seed. It was Sim
@@ -193,8 +194,9 @@ try {
 } finally {
   await db.query("delete from public.perceived_slots where program_id = $1 and pitcher_id = 'pit_sim53'", [T]);
   await db.query("delete from public.purged where program_id = $1 and pitcher_id = 'pit_sim53'", [T]);
+  aside53.ok = await aside53.putBack();   // M3b review 1: inside finally
 }
-check(await aside53.putBack(), `(his projection cache row is back byte for byte: ${aside53.n} row)`);
+check(aside53.ok, `(his projection cache row is back value for value: ${aside53.n} row)`);
 
 console.log("9b. Each staff role (review 1): only coaches who review uploads change things");
 const roleIds = { pitching: await mkUser("pitching_a4"), caller: await mkUser("caller_a4") };
