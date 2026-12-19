@@ -23,7 +23,7 @@ const Hidden = ({ c, pitch }: { c: WordsCtx; pitch?: string }) => (<>
 const SHAPE_MSG: Record<string, string> = {
   shape_saved: "Saved. It shows as what he said, in words only.", shape_cleared: "Cleared.",
   shape_not_allowed: "Only his own account and his coaches who review uploads can set his shapes.", shape_pick: "Pick a card first.",
-  shape_pitch: "That isn’t one of his pitches.", shape_kind: "That card isn’t one for this kind of pitch.", shape_card: "That card isn’t one for this kind of pitch.",
+  shape_pitch: "That isn’t one of his pitches.", shape_kind: "That card isn’t one for this kind of pitch.", shape_card: "That isn’t one of the cards. Pick one from the list.",
   shape_slot: "That didn’t work. Try again, or reload the page.", shape_save: "That didn’t work. Try again, or reload the page.",
 };
 /** the sheet's status line for a shape save, if this visit came back from one */
@@ -93,7 +93,7 @@ export function WordsCard({ P, slot, pitches, shapes, c, hrefPitch, sp, wide }: 
               <li key={p.id}>
                 <span className="pw-name"><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i>{p.name}</span>
                 <span className="pw-said">{said ? shapeWords(said.card, said.how) : <span className="few-line">nothing picked</span>}</span>
-                <Link href={`${hrefPitch(p.id)}#pw-h`} scroll={false} className="pw-go">{said ? "Change" : c.edit ? "Pick a shape" : "Open"}<span className="sr">: {p.name}</span></Link>
+                <Link href={`${hrefPitch(p.id)}#pw-h`} scroll={false} className="pw-go">{c.edit ? (said ? "Change" : "Pick a shape") : "Open"}<span className="sr">: {p.name}</span></Link>
               </li>); })}
           </ul>) : <p className="sub">No pitches in his arsenal yet.</p>}
       </>)}

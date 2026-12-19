@@ -57,7 +57,10 @@ const slotClear = (c, pit) => c.rpc("pc_perceived_slot_clear", { p: T, pitcher: 
 const rows = async (pit) => (await db.query("select pitch_id, card, kind, tag, side, how_much, set_as from public.perceived_shapes where program_id = $1 and pitcher_id = $2 order by pitch_id", [T, pit])).rows;
 const slotRow = async (pit) => (await db.query("select slot, set_as from public.perceived_slots where program_id = $1 and pitcher_id = $2", [T, pit])).rows[0] || null;
 const seen = async (c, pit) => { const r = await loadPerceived(c, T, pit).catch((e) => ({ err: String(e.message || e) })); return r.err ? { n: 0, slot: false, err: r.err } : { n: r.shapes.length, slot: !!r.slot, ready: r.ready }; };
-const refused = (r) => !!r.error;
+// review 3: an access refusal must be the permission error (42501: the functions' own check, or no grant for anon and
+// for direct writes); a bad card, pitch or arm slot is any error (bad)
+const refused = (r) => !!r.error && r.error.code === "42501";
+const bad = (r) => !!r.error;
 
 console.log("1. The player: his own");
 let r = await set(player, "pit_sim14", "pt_pit_sim14_SL", "SL sweeper", "a lot");
@@ -121,6 +124,13 @@ try {
 } finally { await db.query("update public.programs set level = $2 where id = $1", [T, lvl0]); }
 
 console.log("8. An unconsented minor (Sim Pitcher 40)");
+// review 3: holding him (and withdrawing consent) is the platform's own rule: it strips his record to the placeholder and
+// moves his game events under a held id. On the seed those are the only two things he has (no check-ins, sessions,
+// readings, learned model or packs), so take a copy of both and put them back afterwards, then check they match.
+const doc40 = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim40'", [T])).rows[0].doc;
+const ev40 = (await db.query("select id, doc from public.events where program_id = $1 and pitcher_id = 'pit_sim40' order by id", [T])).rows;
+const other40 = async () => (await db.query("select (select count(*) from public.checkins where program_id = $1 and pitcher_id = 'pit_sim40') + (select count(*) from public.sessions where program_id = $1 and pitcher_id = 'pit_sim40') + (select count(*) from public.readings where program_id = $1 and pitcher_id = 'pit_sim40') + (select count(*) from public.learned where program_id = $1 and (pitcher_id = 'pit_sim40' or id in ('p:pit_sim40', 'p2:pit_sim40'))) + (select count(*) from public.packs where program_id = $1 and private.pc_pack_names(doc, 'pit_sim40')) n", [T])).rows[0].n;
+check(Number(await other40()) === 0 && ev40.length > 0, `on the seed he has only his record and ${ev40.length} game events (nothing else the hold would remove)`);
 check((await rows("pit_sim40")).length === 2 && !!(await slotRow("pit_sim40")), "he has two cards and an arm slot before");
 await db.query("insert into public.minors (program_id, pitcher_id) values ($1, 'pit_sim40')", [T]);
 try {
@@ -138,6 +148,13 @@ try {
 } finally {
   await db.query("delete from public.guardian_consents where program_id = $1 and pitcher_id = 'pit_sim40'", [T]);
   await db.query("delete from public.minors where program_id = $1 and pitcher_id = 'pit_sim40'", [T]);
+  await db.query("update public.pitchers set doc = $2 where program_id = $1 and id = 'pit_sim40'", [T, doc40]);
+  for (const e of ev40) await db.query("update public.events set doc = $3 where program_id = $1 and id = $2", [T, e.id, e.doc]);
+}
+{
+  const d = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim40'", [T])).rows[0].doc;
+  const e = (await db.query("select id, doc from public.events where program_id = $1 and pitcher_id = 'pit_sim40' order by id", [T])).rows;
+  check(JSON.stringify(d) === JSON.stringify(doc40) && JSON.stringify(e) === JSON.stringify(ev40), "afterwards his record and game events are as the seed had them (the sync stamps moved; test data only)");
 }
 
 console.log("9. A child a parent deleted (Sim Pitcher 52)");
@@ -155,7 +172,7 @@ try {
 
 console.log("9b. Each staff role (review 1): only coaches who review uploads change things");
 const roleIds = { pitching: await mkUser("pitching_a4"), caller: await mkUser("caller_a4") };
-for (const [role, id] of Object.entries(roleIds)) await db.query("insert into public.members (program_id, user_id, role) values ($1, $2, $3) on conflict (program_id, user_id) do update set role = excluded.role, perms = null", [T, id, role]);
+for (const [role, id] of Object.entries(roleIds)) await db.query("insert into public.members (program_id, user_id, role) values ($1, $2, $3) on conflict (program_id, user_id) do update set role = excluded.role, perms = '{}'::jsonb", [T, id, role]);
 try {
   const pitching = await signIn("pitching_a4@test.local"), caller = await signIn("caller_a4@test.local");
   check(!(await set(pitching, "pit_sim31", "pt_pit_sim31_SL", "SL tight")).error && (await rows("pit_sim31"))[0]?.set_as === "coach", "a pitching coach saves (recorded as a coach)");
@@ -169,6 +186,7 @@ console.log("9c. A team that isn't switched on (review 1): billing locked, then 
 const org = (await db.query("select org_id from public.programs where id = $1", [T])).rows[0].org_id;
 const bill0 = (await db.query("select billing_status from public.organizations where id = $1", [org])).rows[0].billing_status;
 const ends0 = (await db.query("select ends_at from public.programs where id = $1", [T])).rows[0].ends_at;
+const p14rows = JSON.stringify(await rows("pit_sim14")), p14slot = JSON.stringify(await slotRow("pit_sim14"));
 for (const [what, on, off] of [
   ["billing locked", () => db.query("update public.organizations set billing_status = 'locked' where id = $1", [org]), () => db.query("update public.organizations set billing_status = $2 where id = $1", [org, bill0])],
   ["the team ended", () => db.query("update public.programs set ends_at = now() - interval '1 day' where id = $1", [T]), () => db.query("update public.programs set ends_at = $2 where id = $1", [T, ends0])]]) {
@@ -180,6 +198,7 @@ for (const [what, on, off] of [
   } finally { await off(); }
 }
 check((await seen(coach, "pit_sim31")).n === 1 && (await rows("pit_sim31"))[0].card === "SL tight", "switched back on: the rows are there and readable, unchanged");
+check(JSON.stringify(await rows("pit_sim14")) === p14rows && JSON.stringify(await slotRow("pit_sim14")) === p14slot, "and the player's own rows and arm slot are untouched by his refused saves (review 3)");
 
 console.log("9d. A pitcher taken off the roster (soft-deleted; review 1)");
 // deleted_at is generated from the record's deletedAt (what the app writes); the record is put back exactly afterwards
@@ -196,7 +215,7 @@ const doc31 = (await db.query("select doc from public.pitchers where program_id 
 await db.query("update public.pitchers set doc = jsonb_set(doc, '{pitches}', (select coalesce(jsonb_agg(q), '[]'::jsonb) from jsonb_array_elements(doc -> 'pitches') q where q ->> 'id' <> 'pt_pit_sim31_SL')) where program_id = $1 and id = 'pit_sim31'", [T]);
 try {
   const x = await set(coach, "pit_sim31", "pt_pit_sim31_SL", "SL gyro");
-  check(refused(x), `saving a card for a pitch no longer in his arsenal is refused (${x.error && x.error.message})`);
+  check(bad(x), `saving a card for a pitch no longer in his arsenal is refused (${x.error && x.error.message})`);
   check((await rows("pit_sim31"))[0].card === "SL tight", "the old row stays as it was (the dashboard draws arsenal pitches only)");
   check(!(await clear(coach, "pit_sim31", "pt_pit_sim31_SL")).error && (await rows("pit_sim31")).length === 0, "and can still be cleared");
 } finally { await db.query("update public.pitchers set doc = $2 where program_id = $1 and id = 'pit_sim31'", [T, doc31]); }
@@ -211,7 +230,7 @@ for (const [what, call] of [["a sweeper on his changeup (another kind)", () => s
   ["a pitch he doesn't have", () => set(coach, "pit_sim14", "p_not_his", "SL tight")], ["an arm slot outside the four (the record's six-choice 'submarine')", () => slotSet(coach, "pit_sim14", "submarine")],
   ["a blank arm slot", () => slotSet(coach, "pit_sim14", null)]]) {
   const x = await call();
-  check(refused(x), `refused: ${what} (${x.error ? x.error.message : "SAVED"})`);
+  check(bad(x), `refused: ${what} (${x.error ? x.error.message : "SAVED"})`);
 }
 check(!(await set(coach, "pit_sim14", "pt_pit_sim14_FB", "FB words:sinking")).error && (await rows("pit_sim14")).find((x) => x.pitch_id === "pt_pit_sim14_FB")?.tag === null, "a words-only card (a fastball that sinks) is stored with no tag");
 check(!(await set(coach, "pit_sim14", "pt_pit_sim14_CB", "CB words:slurve")).error && (await rows("pit_sim14")).find((x) => x.pitch_id === "pt_pit_sim14_CB")?.tag === null, "and a curve called a slurve");
