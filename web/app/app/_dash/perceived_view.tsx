@@ -1,7 +1,7 @@
 import "server-only";
 import Link from "next/link";
 import { cardsFor, KIND_NAME, HOW_MUCH, SLOTS4, WORDS_ONLY_LABEL, sideWords, type Card } from "@/lib/shape_cards";
-import { saidLabel, type Perceived, type PitchShape, type SlotView } from "@/lib/perceived";
+import { saidLabel, clearLabel, type Perceived, type PitchShape, type SlotView } from "@/lib/perceived";
 import { compare, type RecordTag } from "@/lib/record_shape";
 import { setShape, clearShape, setSlot, clearSlot } from "./perceived_actions";
 
@@ -14,6 +14,8 @@ const kindCls = (k: string) => `k-${KINDS6.includes(k) ? k : "FB"}`;
 export const shapeWords = (card: Card, how: string | null) => `${card.word}${how ? `, ${how}` : ""}`;
 // A4f (Drew's eighth set, ruling 2): the label follows who set the pick (lib/perceived.ts saidLabel): "You said" / "He
 // said" for his own pick, "Your coach said" / "Coach set" for a coach's. Who set it is in the label, so no "(set by …)".
+// Merge pass (ninth set, ruling 2): the clear button follows it too (clearLabel), and the headings are neutral ("Shapes in
+// words", "How it moves, in words"), since the pick under them may be his or a coach's.
 type By = "player" | "coach";
 /** A4f (eighth set, ruling 3): the pitch's own tag in his record (the one the engine uses), a line of its own beside what
  *  was said. A tag with no matching bundle tag for that kind is shown in words only. */
@@ -28,7 +30,7 @@ const whoSaid = (bys: By[], asPlayer: boolean) => {
   return asPlayer ? (p && c ? "what you and your coach said" : c ? "what your coach said" : "what you said")
     : p && c ? "what he said and a coach set" : c ? "what a coach set" : "what he said";
 };
-export type WordsCtx = { team: string; pitcher: string; edit: boolean; w: string; src: string; asPlayer: boolean; hand: string };
+export type WordsCtx = { team: string; pitcher: string; edit: boolean; w: string; src: string; asPlayer: boolean };
 
 /** ruling 1: a pitch with only a perceived shape is a labeled chip, never a dot or a band */
 export function SaidChip({ card, how, asPlayer, by, name, kind }: { card: Card; how: string | null; asPlayer: boolean; by: By; name?: string; kind?: string }) {
@@ -52,7 +54,7 @@ export function ArsenalWords({ pitches, shapes, asPlayer, dev = new Set() }: { p
     <div className="pw-ars">
       {only.length ? (<>
         <p className="sub">No upload of {only.length === 1 ? "this pitch" : "these pitches"} yet, so only {whoSaid(only.map((p) => (shapes.get(p.id) as Extract<PitchShape, { state: "said" }>).by), asPlayer)}. Words only, never on the map.</p>
-        <ul className="pw-chips" aria-label={asPlayer ? "In your words" : "In his words"}>{only.map((p) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "said" }>; return <li key={p.id}><SaidChip card={s.card} how={s.how} asPlayer={asPlayer} by={s.by} name={p.name} kind={p.kind} /></li>; })}</ul>
+        <ul className="pw-chips" aria-label="Said in words">{only.map((p) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "said" }>; return <li key={p.id}><SaidChip card={s.card} how={s.how} asPlayer={asPlayer} by={s.by} name={p.name} kind={p.kind} /></li>; })}</ul>
       </>) : null}
       {both.length ? <p className="sub pw-muted-line">Measured from {asPlayer ? "your" : "his"} uploads; {both.map((p, i) => { const s = shapes.get(p.id) as Extract<PitchShape, { state: "both" }>; return <span key={p.id}>{i ? "; " : ""}{p.name}{dev.has(p.id) ? <> <DevTag /></> : null}: {lower(saidLabel(asPlayer, s.by))} {shapeWords(s.card, s.how)}</span>; })}.</p> : null}
     </div>
@@ -83,8 +85,8 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false, rec = null, 
   const measured = devOnly ? `${His} only uploads of this pitch are marked developing (hollow on the movement map, left out of Shape over time); they still count as measured` : `${His} uploads measure this pitch`;
   return (
     <section aria-labelledby="pw-h" className="pw-sec">
-      <h3 id="pw-h">How it moves, in {his} words</h3>
-      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} by={s.by} /> <span className="sub">{s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand, c.asPlayer)}`}.</span></p>
+      <h3 id="pw-h">How it moves, in words</h3>
+      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} by={s.by} /> <span className="sub">{s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.asPlayer)}`}.</span></p>
         : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} by={s.by} />. {measured}, so what they measure is what counts; the two are never put together in one number.</p>
         : s.state === "measured" ? <p className="sub">{measured}. Nothing picked in words.</p>
         : <p className="sub">Nothing picked yet.{s.stale ? ` ${His} earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
@@ -115,7 +117,7 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false, rec = null, 
           </fieldset>
           <button type="submit" className="pv-btn">Save</button>
         </form>
-        {cur ? <form action={clearShape} className="pw-clear"><Hidden c={c} pitch={pitch.id} /><button type="submit" className="pv-link pv-tap">{c.asPlayer ? "Clear your pick" : "Clear his pick"}</button></form> : null}
+        {cur ? <form action={clearShape} className="pw-clear"><Hidden c={c} pitch={pitch.id} /><button type="submit" className="pv-link pv-tap">{clearLabel(c.asPlayer, cur.by)}</button></form> : null}
       </>)}
     </section>
   );
@@ -131,7 +133,7 @@ export function WordsCard({ P, slot, pitches, shapes, c, hrefPitch, sp, wide, de
   const M = SLOT_MSG(c.asPlayer), msg = sp.slot_ok ? M[sp.slot_ok] : sp.slot_error ? M[sp.slot_error] || M.save : "";
   return (
     <section className={`pd-card pw ${wide ? "w12" : "w7"}`} aria-labelledby="h-words">
-      <header className="card-head"><h2 id="h-words">{c.asPlayer ? "In your words" : "In his words"}</h2><p>{c.asPlayer ? "What you say your pitches do, and your arm slot." : "What he says his pitches do, and his arm slot."} Never drawn on the movement map; the engine doesn’t use it.</p></header>
+      <header className="card-head"><h2 id="h-words">Shapes in words</h2><p>{c.asPlayer ? "What your pitches do and your arm slot, as you or your coach picked them." : "What his pitches do and his arm slot, as he or a coach picked them."} Never drawn on the movement map; the engine doesn’t use it.</p></header>
       {!P.ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : (<>
         <h3 className="pw-h3">Arm slot</h3>
         {slot.measured ? (<>

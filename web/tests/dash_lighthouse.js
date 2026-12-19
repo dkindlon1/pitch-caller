@@ -22,7 +22,7 @@ const PJ = fs.existsSync(path.join(__dirname, "screens/projected_seed.json")) ? 
 if (PJ) PAGES.push(["projected-how", `/app/t/${team}/roster/${full}/dashboard?how=1`], ["projected-early", `/app/t/${PJ.demo}/roster/${PJ.early}/dashboard`],
   ["projected-few", `/app/t/${PJ.demo}/roster/${PJ.few}/dashboard`], ["projected-settings", `/app/t/${team}/settings`]);
 // A4: no new page; with v14/analytics/a4/seed_a4.mjs's TEST DATA laid (and removed after with --undo), the dashboard
-// above carries the In his words and fit-notes cards, and these two add a shape sheet and a shape-only pitcher
+// above carries the Shapes in words and fit-notes cards, and these two add a shape sheet and a shape-only pitcher
 if (fs.existsSync(path.join(__dirname, "screens/a4_seed.json"))) PAGES.push(["a4-shape-sheet", `/app/t/${team}/roster/${full}/dashboard?pitch=${encodeURIComponent(`pt_${full}_SL`)}`],
   ["a4-shape-only", `/app/t/${team}/roster/pit_sim22/dashboard`]);
 // A4f: --pages a,b,c runs only those pages (by name); every page by default

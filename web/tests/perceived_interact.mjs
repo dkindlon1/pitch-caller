@@ -46,7 +46,7 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   const { ctx, page } = await login("player@test.local", viewport);
   await page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard`, { waitUntil: "networkidle" });
   const card = page.locator("#h-words").locator("xpath=ancestor::section[1]");
-  check(await card.isVisible(), "the In his words card shows");
+  check(await card.isVisible() && (await page.locator("#h-words").innerText()) === "Shapes in words", "the Shapes in words card shows (merge pass: a neutral heading)");
   check(/Measured release height/.test(await card.innerText()) && !/said: /i.test(await card.innerText()), "no arm slot picked yet (his release height is measured, A4c)");
   check((await small(page, "section.pw")).length === 0, `every control in the card is 44 px or more (${(await small(page, "section.pw")).join("; ")})`);
   await card.getByLabel("low three-quarters").check();
@@ -59,7 +59,7 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   await page.waitForURL(/pitch=pt_pit_sim14_SL/, { timeout: 15000 });
   const sheet = page.locator(".pv-sheet");
   await sheet.waitFor();
-  check(/How it moves, in your words/.test(await sheet.innerText()) && /Nothing picked in words/.test(await sheet.innerText()), "the slider's sheet opens at its shape section, nothing picked");
+  check(/How it moves, in words/.test(await sheet.innerText()) && /Nothing picked in words/.test(await sheet.innerText()), "the slider's sheet opens at its shape section, nothing picked");
   const words = await sheet.locator(".pw-card .pw-word").allInnerTexts();
   check(words.join() === "gyro,tight,sweeper,slurve", `the slider's cards are the bundle's slider tags (${words.join(", ")})`);
   check((await small(page, ".pw-sec")).length === 0, `every control in the section is 44 px or more (${(await small(page, ".pw-sec")).join("; ")})`);
@@ -131,7 +131,7 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     check(/Coach set: sidearm\./.test(w22) && !/release height/i.test(w22), `${label}: no uploads, so his arm slot pick stands, with no release height`);
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard?pitch=pt_pit_sim22_CB`, { waitUntil: "networkidle" });
     const sh = await pg.locator(".pv-sheet .pw-now").innerText();
-    check(/Coach set: sweeping, a lot/.test(sh) && /toward his glove side \(away from a left-handed hitter\)/.test(sh), `${label}: the sheet's chip, the side in words for a lefty (glove side, away from a left-handed hitter)`);
+    check(/Coach set: sweeping, a lot/.test(sh) && /toward his glove side \(away from a same-handed hitter\)/.test(sh) && !/left-handed|right-handed/.test(sh), `${label}: the sheet's chip, the side in words for a lefty (glove side, away from a same-handed hitter; merge pass: no named hand)`);
     await pg.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard`, { waitUntil: "networkidle" });
     const w50 = await pg.locator("section.pw").innerText();
     check((w50.match(/Measured from his uploads/g) || []).length === 3 && (await pg.locator(".pw-ars").count()) === 0, `${label}: measured only (Sim Pitcher 50): each pitch says measured, no chips`);
@@ -158,7 +158,7 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
   try {
     const co = await login("coach@test.local", { width: 1366, height: 900 });
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard?pitch=pt_pit_sim31_SL`, { waitUntil: "networkidle" });
-    check(/Coach set: sweeper/.test(await co.page.locator(".pv-sheet .pw-now").innerText()) && /toward his glove side \(away from a right-handed hitter\)/.test(await co.page.locator(".pv-sheet .pw-now").innerText()), "a righty's sheet: glove side, away from a right-handed hitter");
+    check(/Coach set: sweeper/.test(await co.page.locator(".pv-sheet .pw-now").innerText()) && /toward his glove side \(away from a same-handed hitter\)/.test(await co.page.locator(".pv-sheet .pw-now").innerText()) && !/left-handed|right-handed/.test(await co.page.locator(".pv-sheet .pw-now").innerText()), "a righty's sheet: glove side, away from a same-handed hitter, the same words as the lefty's (merge pass)");
     const w31 = await co.page.locator("section.pw").innerText();
     check(/No arm slot picked yet/.test(w31) && !/release height/i.test(w31), "no pick and no uploads: \"No arm slot picked yet\"");
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard?pitch=pt_pit_sim31_FB`, { waitUntil: "networkidle" });
@@ -250,6 +250,11 @@ console.log("6. Who set it (A4f, Drew's eighth set, ruling 2): his pick and a co
   const newbieId = (await db.query("select id from auth.users where email = 'newbie@test.local'")).rows[0].id;
   await db.query("insert into public.guardian_consents (program_id, pitcher_id, guardian_user_id, method) values ($1, 'pit_sim40', $2, 'TEST DATA: A4f parent on his account') on conflict do nothing", [T, newbieId]);
   const sheetOf = async (page, base, pitch) => { await page.goto(`${base}/dashboard?pitch=${pitch}`, { waitUntil: "networkidle" }); return page.locator(".pv-sheet .pw-sec").innerText(); };
+  // merge pass (Drew's ninth set, ruling 2): the sheet's clear button names who set the pick, as the chip does, and the
+  // headings are neutral (never "in his words" / "in your words" over a coach's pick)
+  const clearOf = async (page, base, pitch) => { await sheetOf(page, base, pitch); return { btn: await page.locator(".pv-sheet .pw-clear button").allInnerTexts(), h3: await page.locator(".pv-sheet #pw-h").innerText() }; };
+  const neutral = async (page) => (await page.locator("#h-words").innerText()) === "Shapes in words" && !/in (his|your) words/i.test(await page.locator("main").innerText());
+  const okClear = (got, want) => got.btn.length === 1 && got.btn[0] === want && got.h3 === "How it moves, in words";
   try {
     for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
       // a. on a coach's screen: his pick "He said", a coach's "Coach set"
@@ -260,10 +265,14 @@ console.log("6. Who set it (A4f, Drew's eighth set, ruling 2): his pick and a co
       check(/He said: running/.test(ca) && /Coach set: split/.test(ca) && /so only what he said and a coach set\./.test(ca), `${label}, coach's screen, chips: his pick "He said: running", a coach's "Coach set: split"`);
       check(/Coach set: sidearm\./.test(cw) && !/set by/.test(ca + cw), `${label}, coach's screen: a coach's arm slot "Coach set: sidearm", and no "(set by …)" anywhere`);
       check(/He said: running/.test(await sheetOf(co.page, cb("pit_sim40"), "pt_pit_sim40_FB")) && /Coach set: split/.test(await sheetOf(co.page, cb("pit_sim40"), "pt_pit_sim40_CH")), `${label}, coach's screen, the sheets: "He said: running", "Coach set: split"`);
+      { const f = await clearOf(co.page, cb("pit_sim40"), "pt_pit_sim40_FB"), h = await clearOf(co.page, cb("pit_sim40"), "pt_pit_sim40_CH"), n = await neutral(co.page);
+        check(okClear(f, "Clear his pick") && okClear(h, "Clear the coach’s pick") && n, `${label}, coach's screen, the clear button follows who set it: his pick "${f.btn}", a coach's "${h.btn}"; headings "Shapes in words" and "${h.h3}" (merge pass)`); }
       await co.page.goto(`${cb("pit_sim14")}/dashboard`, { waitUntil: "networkidle" });
       const cm = await co.page.locator(".pw-muted-line").innerText();
       check(/Curveball: coach set slow/.test(cm) && /Slider: he said sweeper/.test(cm) && /He said: over the top, superseded/.test(await co.page.locator("section.pw").innerText()), `${label}, coach's screen, measured: "Slider: he said sweeper", "Curveball: coach set slow", his arm slot "He said: over the top"`);
       check(/Coach set: slow\./.test(await sheetOf(co.page, cb("pit_sim14"), "pt_pit_sim14_CB")) && /He said: sweeper\./.test(await sheetOf(co.page, cb("pit_sim14"), "pt_pit_sim14_SL")), `${label}, coach's screen, the measured sheets: "Coach set: slow", "He said: sweeper"`);
+      { const c = await clearOf(co.page, cb("pit_sim14"), "pt_pit_sim14_CB"), s = await clearOf(co.page, cb("pit_sim14"), "pt_pit_sim14_SL");
+        check(okClear(c, "Clear the coach’s pick") && okClear(s, "Clear his pick"), `${label}, coach's screen, the measured sheets' clear buttons: "${c.btn}", "${s.btn}" (merge pass)`); }
       await co.ctx.close();
       // b. on his own screen: his pick "You said", a coach's "Your coach said"
       const me = await login("player@test.local", viewport), mb = `${URL_}/app/me/${T}/pit_sim14`;
@@ -271,6 +280,8 @@ console.log("6. Who set it (A4f, Drew's eighth set, ruling 2): his pick and a co
       const mm = await me.page.locator(".pw-muted-line").innerText(), mw = await me.page.locator("section.pw").innerText();
       check(/Curveball: your coach said slow/.test(mm) && /Slider: you said sweeper/.test(mm) && /You said: over the top, superseded/.test(mw) && !/set by|\bhis\b|He said|Coach set/.test(mm + mw), `${label}, his screen: "Slider: you said sweeper", "Curveball: your coach said slow", "You said: over the top"`);
       check(/Your coach said: slow\./.test(await sheetOf(me.page, mb, "pt_pit_sim14_CB")) && /You said: sweeper\./.test(await sheetOf(me.page, mb, "pt_pit_sim14_SL")), `${label}, his screen, the sheets: "Your coach said: slow", "You said: sweeper"`);
+      { const c = await clearOf(me.page, mb, "pt_pit_sim14_CB"), s = await clearOf(me.page, mb, "pt_pit_sim14_SL"), n = await neutral(me.page);
+        check(okClear(c, "Clear your coach’s pick") && okClear(s, "Clear your pick") && n, `${label}, his screen, the clear buttons: a coach's pick "${c.btn}", his own "${s.btn}"; neutral headings (merge pass)`); }
       await me.ctx.close();
       // c. a parent signed in on his account (Sim Pitcher 40's): what he sees, "You said" and "Your coach said"
       const pa = await login("newbie@test.local", viewport), pb = `${URL_}/app/me/${T}/pit_sim40`;
@@ -278,6 +289,8 @@ console.log("6. Who set it (A4f, Drew's eighth set, ruling 2): his pick and a co
       const pc = await pa.page.locator(".pw-ars").innerText(), pw = await pa.page.locator("section.pw").innerText();
       check(/You said: running/.test(pc) && /Your coach said: split/.test(pc) && /so only what you and your coach said\./.test(pc) && /Your coach said: sidearm\./.test(pw) && !/He said|Coach set|set by/.test(pc + pw), `${label}, a parent on his account: chips "You said: running", "Your coach said: split", arm slot "Your coach said: sidearm"`);
       check(/You said: running/.test(await sheetOf(pa.page, pb, "pt_pit_sim40_FB")) && /Your coach said: split/.test(await sheetOf(pa.page, pb, "pt_pit_sim40_CH")), `${label}, a parent on his account, the sheets: "You said: running", "Your coach said: split"`);
+      { const f = await clearOf(pa.page, pb, "pt_pit_sim40_FB"), h = await clearOf(pa.page, pb, "pt_pit_sim40_CH"), n = await neutral(pa.page);
+        check(okClear(f, "Clear your pick") && okClear(h, "Clear your coach’s pick") && n, `${label}, a parent on his account, the clear buttons: "${f.btn}", "${h.btn}"; neutral headings (merge pass)`); }
       check((await small(pa.page, ".pv-sheet .pw-sec")).length === 0 && await pa.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: every control still 44 px or more, nothing wider than the screen`);
       await pa.ctx.close();
     }

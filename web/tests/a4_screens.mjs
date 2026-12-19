@@ -65,12 +65,12 @@ try {
       try {
         await page.goto(`${URL_}/app/me/${T}/pit_sim22/dashboard?pitch=pt_pit_sim22_CB#pw-h`, { waitUntil: "networkidle" });
         const own = await page.locator(".pv-sheet .pw-sec").innerText();
-        check(/Your coach said: sweeping, a lot/.test(own) && /toward your glove side \(away from a left-handed hitter\)/.test(own) && !/\bhis\b/i.test(own) && await fits(page), `${size}: his own pitch, shape only, a coach's pick: "Your coach said", "your glove side", no "his" (A4f ruling 2)`);
+        check(/Your coach said: sweeping, a lot/.test(own) && /toward your glove side \(away from a same-handed hitter\)/.test(own) && !/left-handed|right-handed/.test(own) && !/\bhis\b/i.test(own) && await fits(page), `${size}: his own pitch, shape only, a coach's pick: "Your coach said", "your glove side", no "his" (A4f ruling 2)`);
         await shot(page, `${size}-01b-own-shape-only`, ".pv-sheet .pw-sec");
       } finally { await db.query("delete from public.player_links where program_id = $1 and user_id = $2 and pitcher_id = 'pit_sim22'", [T, seed.users.player.id]); }
       await page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard#h-words`, { waitUntil: "networkidle" });
       const pw = await page.locator("section.pw").innerText();
-      check(/Measured release height/.test(pw) && /In your words/i.test(pw) && !/\bhis\b/i.test(pw) && (await small(page, "section.pw")).length === 0, `${size}: In your words, the arm slot (measured release height, his pick superseded; "you" throughout on his own screen)`);
+      check(/Measured release height/.test(pw) && /Shapes in words/.test(pw) && !/in (his|your) words/i.test(pw) && !/\bhis\b/i.test(pw) && (await small(page, "section.pw")).length === 0, `${size}: Shapes in words (merge pass: neutral heading), the arm slot (measured release height, his pick superseded; "you" throughout on his own screen)`);
       await shot(page, `${size}-02-arm-slot-both`, "section.pw");
       await ctx.close();
     }
@@ -81,7 +81,7 @@ try {
       check(/Coach set: sweeping, a lot/.test(await page.locator(".pw-ars").innerText()) && await fits(page), `${size}: shape only (Sim Pitcher 22, lefty, no uploads): the chip under the map`);
       await shot(page, `${size}-03-shape-only-arsenal`, 'section[aria-labelledby="h-ars"]');
       await page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard?pitch=pt_pit_sim22_CB`, { waitUntil: "networkidle" });
-      check(/toward his glove side \(away from a left-handed hitter\)/.test(await page.locator(".pv-sheet .pw-now").innerText()), `${size}: shape only, the sheet: the chip and the side for a lefty`);
+      { const now = await page.locator(".pv-sheet .pw-now").innerText(); check(/toward his glove side \(away from a same-handed hitter\)/.test(now) && !/left-handed|right-handed/.test(now), `${size}: shape only, the sheet: the chip and the side for a lefty (a same-handed hitter, no named hand: merge pass)`); }
       await shot(page, `${size}-04-shape-only-sheet`, ".pv-sheet .pw-sec");
       await page.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard#h-words`, { waitUntil: "networkidle" });
       check(((await page.locator("section.pw").innerText()).match(/Measured from his uploads/g) || []).length === 3 && (await page.locator(".pw-ars").count()) === 0, `${size}: measured only (Sim Pitcher 50): no chips, each pitch measured`);

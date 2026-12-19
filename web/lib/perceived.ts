@@ -29,6 +29,10 @@ export async function loadPerceived(sb: SB, team: string, pitcher: string): Prom
  */
 export const saidLabel = (asPlayer: boolean, by: "player" | "coach" | null) =>
   by === "coach" ? (asPlayer ? "Your coach said" : "Coach set") : asPlayer ? "You said" : "He said";
+/** merge pass (Drew's ninth set, ruling 2): the pitch sheet's clear button follows who set the pick, as saidLabel does:
+ *  "Clear your pick" / "Clear his pick" for his own pick, "Clear your coach’s pick" / "Clear the coach’s pick" for a coach's */
+export const clearLabel = (asPlayer: boolean, by: "player" | "coach" | null) =>
+  by === "coach" ? (asPlayer ? "Clear your coach’s pick" : "Clear the coach’s pick") : asPlayer ? "Clear your pick" : "Clear his pick";
 
 export type PitchShape =
   | { state: "none"; stale: Card | null }                                 // no card (stale: a card picked when the pitch was another kind)

@@ -12,8 +12,8 @@
 //
 // `side` (ruling 4): where the pitch breaks, as arm side, glove side or none, never left or right. It is the engine's own
 // direction for that kind and tag (app/engine_v14.js MOVE and MOVE_TAG; check_cards.mjs reads them from the engine's
-// text). A lefty's sweeper and a righty's are the same card with the same side; only the words drawn for a hitter
-// (sideWords) are mirrored by his hand.
+// text). A lefty's sweeper and a righty's are the same card with the same side, and the words for it (sideWords) are
+// the same too: they name "a same-handed hitter", never a hand (merge pass, Drew's ninth set, ruling 2).
 //
 // The same list is in the database (supabase/migrations/20261219000000_perceived_shape.sql, private.pc_shape_cards);
 // shape_cards.test.ts checks the two are the same, card for card.
@@ -63,10 +63,11 @@ export const cardById = (id: string | null | undefined) => CARDS.find((x) => x.i
 export const wordsOnly = (card: Card) => card.tag === null;
 export const WORDS_ONLY_LABEL = "words only, not used by the engine";
 
-/** where it breaks, in words for his hand: arm and glove side are stored; a hitter's side is drawn from the hand.
+/** where it breaks, in words: arm and glove side are stored, and the hitter is "a same-handed hitter", so one text is
+ *  right for a lefty and a righty (merge pass, Drew's ninth set, ruling 2, as fit notes 1 and 4 say it).
  *  me: on his own screen it is "your" arm side (A4e review 1) */
-export function sideWords(side: Side, hand: string | null | undefined, me = false): string {
+export function sideWords(side: Side, me = false): string {
   if (side === "none") return "little side-to-side movement";
-  const same = hand === "L" ? "left-handed" : "right-handed", his = me ? "your" : "his";
-  return side === "arm" ? `toward ${his} arm side (in on a ${same} hitter)` : `toward ${his} glove side (away from a ${same} hitter)`;
+  const his = me ? "your" : "his";
+  return side === "arm" ? `toward ${his} arm side (in on a same-handed hitter)` : `toward ${his} glove side (away from a same-handed hitter)`;
 }

@@ -103,7 +103,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
     const said = s && (s.state === "said" || s.state === "both") ? s.card.id : null;
     return { kind: p.kind, card: fitShape(rec.get(p.id) ?? null, said), said: said !== null, logged: thrownIds.has(p.id) || thrownNames.has(p.name) || (!!h && h.uploads + h.developing > 0) }; });
   const slot = slotView(P.slot, ups);
-  const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
+  const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer };
   const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;
 
   return (

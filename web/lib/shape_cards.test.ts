@@ -39,18 +39,19 @@ test("ruling 4: stored as arm side or glove side, never left or right; a lefty's
   const row = (hand: "L" | "R"): ShapeRow => ({ pitch_id: "p1", card: sw.id, how_much: null, set_as: "player", updated_at: hand });
   const r = pitchShape({ id: "p1", kind: "SL" }, [row("R")], 0), l = pitchShape({ id: "p1", kind: "SL" }, [row("L")], 0);
   assert.ok(r.state === "said" && l.state === "said" && r.card.side === "glove" && l.card.side === "glove");
-  // the words drawn for a hitter are the mirror: away from a right-handed hitter for a righty, a left-handed one for a lefty
-  assert.equal(sideWords("glove", "R"), "toward his glove side (away from a right-handed hitter)");
-  assert.equal(sideWords("glove", "L"), "toward his glove side (away from a left-handed hitter)");
-  assert.equal(sideWords("arm", "R"), "toward his arm side (in on a right-handed hitter)");
-  assert.equal(sideWords("arm", "L"), "toward his arm side (in on a left-handed hitter)");
-  assert.equal(sideWords("none", "L"), sideWords("none", "R"));
+  // merge pass (Drew's ninth set, ruling 2): the words name "a same-handed hitter", like fit notes 1 and 4, so one text
+  // is right for a lefty and a righty; no hand is named
+  assert.equal(sideWords("glove"), "toward his glove side (away from a same-handed hitter)");
+  assert.equal(sideWords("arm"), "toward his arm side (in on a same-handed hitter)");
+  assert.equal(sideWords("none"), "little side-to-side movement");
   // on his own screen (A4e review 1)
-  assert.equal(sideWords("glove", "L", true), "toward your glove side (away from a left-handed hitter)");
-  assert.equal(sideWords("arm", "R", true), "toward your arm side (in on a right-handed hitter)");
-  // and the running fastball (arm side) and the sweeper (glove side) break opposite ways for both hands
+  assert.equal(sideWords("glove", true), "toward your glove side (away from a same-handed hitter)");
+  assert.equal(sideWords("arm", true), "toward your arm side (in on a same-handed hitter)");
+  for (const s of ["arm", "glove", "none"] as const) for (const me of [false, true])
+    assert.ok(!/left|right/i.test(sideWords(s, me)), `no named hand: ${sideWords(s, me)}`);
+  // and the running fastball (arm side) and the sweeper (glove side) break opposite ways
   const run = CARDS.find((c) => c.id === "FB runs")!;
-  for (const h of ["L", "R"]) assert.notEqual(sideWords(run.side, h), sideWords(sw.side, h));
+  assert.notEqual(sideWords(run.side), sideWords(sw.side));
 });
 
 test("ruling 5: measured wins: with an upload of that pitch the card is only what he said, never mixed in", () => {
