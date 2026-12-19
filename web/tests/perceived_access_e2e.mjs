@@ -12,6 +12,8 @@
 //   8. an unconsented minor: his rows are removed when he's held, nothing can be read or written for him, and writing works
 //      again once a parent consents; withdrawing consent removes them again;
 //   9. a child a parent deleted: his rows are removed and nothing can be read or written for him;
+//   9b-9e (review 1): a pitching coach saves and a caller only reads; a billing-locked or ended team reads and writes
+//      nothing; a pitcher taken off the roster reads and writes nothing; a pitch taken out of his arsenal takes no card;
 //  10. the cards: only a card of the pitch's own kind; an unknown card, card id or how-much is refused; a words-only card is
 //      stored with no tag; arm side or glove side for both hands (a lefty's card is the same row value as a righty's);
 //  11. no direct writes to either table; and the pitcher records (what reach the game app and the engine) are byte for
@@ -151,6 +153,55 @@ try {
   await db.query("delete from public.purged where program_id = $1 and pitcher_id = 'pit_sim52'", [T]);
 }
 
+console.log("9b. Each staff role (review 1): only coaches who review uploads change things");
+const roleIds = { pitching: await mkUser("pitching_a4"), caller: await mkUser("caller_a4") };
+for (const [role, id] of Object.entries(roleIds)) await db.query("insert into public.members (program_id, user_id, role) values ($1, $2, $3) on conflict (program_id, user_id) do update set role = excluded.role, perms = null", [T, id, role]);
+try {
+  const pitching = await signIn("pitching_a4@test.local"), caller = await signIn("caller_a4@test.local");
+  check(!(await set(pitching, "pit_sim31", "pt_pit_sim31_SL", "SL tight")).error && (await rows("pit_sim31"))[0]?.set_as === "coach", "a pitching coach saves (recorded as a coach)");
+  check(!(await slotSet(pitching, "pit_sim31", "over the top")).error, "and an arm slot");
+  check((await seen(caller, "pit_sim31")).n === 1 && (await seen(caller, "pit_sim31")).slot, "a pitch caller reads");
+  check(refused(await set(caller, "pit_sim31", "pt_pit_sim31_SL", "SL gyro")) && refused(await slotSet(caller, "pit_sim31", "sidearm")) && refused(await clear(caller, "pit_sim31", "pt_pit_sim31_SL")), "but changes nothing");
+  check((await rows("pit_sim31"))[0].card === "SL tight" && (await slotRow("pit_sim31")).slot === "over the top", "nothing changed");
+} finally { await db.query("delete from public.members where program_id = $1 and user_id = any($2)", [T, Object.values(roleIds)]); }
+
+console.log("9c. A team that isn't switched on (review 1): billing locked, then the team ended");
+const org = (await db.query("select org_id from public.programs where id = $1", [T])).rows[0].org_id;
+const bill0 = (await db.query("select billing_status from public.organizations where id = $1", [org])).rows[0].billing_status;
+const ends0 = (await db.query("select ends_at from public.programs where id = $1", [T])).rows[0].ends_at;
+for (const [what, on, off] of [
+  ["billing locked", () => db.query("update public.organizations set billing_status = 'locked' where id = $1", [org]), () => db.query("update public.organizations set billing_status = $2 where id = $1", [org, bill0])],
+  ["the team ended", () => db.query("update public.programs set ends_at = now() - interval '1 day' where id = $1", [T]), () => db.query("update public.programs set ends_at = $2 where id = $1", [T, ends0])]]) {
+  await on();
+  try {
+    check((await seen(coach, "pit_sim31")).n === 0 && (await seen(player, "pit_sim14")).n === 0 && !(await seen(coach, "pit_sim31")).slot, `${what}: the coach and the player read nothing`);
+    check(refused(await set(coach, "pit_sim31", "pt_pit_sim31_SL", "SL gyro")) && refused(await set(player, "pit_sim14", "pt_pit_sim14_SL", "SL gyro"))
+      && refused(await slotSet(coach, "pit_sim31", "sidearm")) && refused(await clear(coach, "pit_sim31", "pt_pit_sim31_SL")) && refused(await slotClear(player, "pit_sim14")), `${what}: every save and clear refused`);
+  } finally { await off(); }
+}
+check((await seen(coach, "pit_sim31")).n === 1 && (await rows("pit_sim31"))[0].card === "SL tight", "switched back on: the rows are there and readable, unchanged");
+
+console.log("9d. A pitcher taken off the roster (soft-deleted; review 1)");
+// deleted_at is generated from the record's deletedAt (what the app writes); the record is put back exactly afterwards
+const doc31d = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim31'", [T])).rows[0].doc;
+await db.query("update public.pitchers set doc = doc || jsonb_build_object('deletedAt', (extract(epoch from now()) * 1000)::bigint) where program_id = $1 and id = 'pit_sim31'", [T]);
+try {
+  check((await seen(coach, "pit_sim31")).n === 0 && !(await seen(coach, "pit_sim31")).slot, "his coach reads nothing (stricter than pitch versions)");
+  check(refused(await set(coach, "pit_sim31", "pt_pit_sim31_SL", "SL gyro")) && refused(await clear(coach, "pit_sim31", "pt_pit_sim31_SL")) && refused(await slotSet(coach, "pit_sim31", "sidearm")), "and changes nothing");
+} finally { await db.query("update public.pitchers set doc = $2 where program_id = $1 and id = 'pit_sim31'", [T, doc31d]); }
+check((await seen(coach, "pit_sim31")).n === 1, "back on the roster: readable again");
+
+console.log("9e. A pitch taken out of his arsenal (review 1)");
+const doc31 = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim31'", [T])).rows[0].doc;
+await db.query("update public.pitchers set doc = jsonb_set(doc, '{pitches}', (select coalesce(jsonb_agg(q), '[]'::jsonb) from jsonb_array_elements(doc -> 'pitches') q where q ->> 'id' <> 'pt_pit_sim31_SL')) where program_id = $1 and id = 'pit_sim31'", [T]);
+try {
+  const x = await set(coach, "pit_sim31", "pt_pit_sim31_SL", "SL gyro");
+  check(refused(x), `saving a card for a pitch no longer in his arsenal is refused (${x.error && x.error.message})`);
+  check((await rows("pit_sim31"))[0].card === "SL tight", "the old row stays as it was (the dashboard draws arsenal pitches only)");
+  check(!(await clear(coach, "pit_sim31", "pt_pit_sim31_SL")).error && (await rows("pit_sim31")).length === 0, "and can still be cleared");
+} finally { await db.query("update public.pitchers set doc = $2 where program_id = $1 and id = 'pit_sim31'", [T, doc31]); }
+await slotClear(coach, "pit_sim31");
+
 console.log("10. The cards");
 // sections 6 to 9 change the platform's own consent, hold and delete tables, whose triggers rewrite records; from here on
 // only A4's functions run again, so the records are compared across 10 and 11
@@ -191,6 +242,7 @@ check((await docs()) === docs10, "across every save, clear and refusal in 10 and
 await db.query("delete from public.perceived_shapes where program_id = $1", [T]);
 await db.query("delete from public.perceived_slots where program_id = $1", [T]);
 await db.query("delete from public.members where program_id = $1 and user_id = $2", [T, viewerId]);
+// the TEST DATA accounts this test made stay in auth.users (the next seed resets them)
 await db.end();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

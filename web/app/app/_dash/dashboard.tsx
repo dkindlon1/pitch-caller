@@ -79,7 +79,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   // A4 (Drew's seventh set): each arsenal pitch's card against its measured uploads, in v1.1 kinds (as the database checks
   // a card), and his arm slot against any measured release height
   const arsenal = pitches.filter((p) => p.id && p.name).map((p) => ({ id: String(p.id), name: String(p.name),
-    kind: v11Pitch({ kind: String(p.kind || "FB"), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
+    kind: v11Pitch({ kind: String(p.kind || ""), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
   const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, H.pitches.find((x) => x.id === p.id)?.uploads ?? 0)] as const));
   const slot = slotView(P.slot, ups);
   const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src };

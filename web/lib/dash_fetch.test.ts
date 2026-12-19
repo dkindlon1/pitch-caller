@@ -60,7 +60,7 @@ function specifiers(src: string, file = "x.ts"): string[] {
   return [...new Set(out)];
 }
 // a second, dumb guard: no reached file's text may name a dashboard module at all
-const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history|projected_tables|projected_input|projected_job|projected_store|engine_v14_bundle|shape_cards|fit_notes|perceived|perceived_[a-z_]+)\b|[\\/]_dash[\\/"'`]|lib[\\/]projected\b/i;
+const NAMES = /\b(dash_now|dash_fetch|dash_server|dash_history|projected_tables|projected_input|projected_job|projected_store|engine_v14_bundle|shape_cards|fit_notes|perceived_[a-z_]+)\b|[\\/]_dash[\\/"'`]|lib[\\/](projected|perceived)\b/i;
 // Files whose text names a dashboard module (e.g. import(m) with m a variable, which no parser can follow); must stay empty.
 // Limits, said plainly: a name split on purpose ("da" + "sh_now") and a fetch over HTTP are not import checks' business.
 const named: string[] = [];
