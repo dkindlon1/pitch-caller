@@ -63,9 +63,10 @@ export const cardById = (id: string | null | undefined) => CARDS.find((x) => x.i
 export const wordsOnly = (card: Card) => card.tag === null;
 export const WORDS_ONLY_LABEL = "words only, not used by the engine";
 
-/** where it breaks, in words for his hand: arm and glove side are stored; a hitter's side is drawn from the hand */
-export function sideWords(side: Side, hand: string | null | undefined): string {
+/** where it breaks, in words for his hand: arm and glove side are stored; a hitter's side is drawn from the hand.
+ *  me: on his own screen it is "your" arm side (A4e review 1) */
+export function sideWords(side: Side, hand: string | null | undefined, me = false): string {
   if (side === "none") return "little side-to-side movement";
-  const same = hand === "L" ? "left-handed" : "right-handed";
-  return side === "arm" ? `toward his arm side (in on a ${same} hitter)` : `toward his glove side (away from a ${same} hitter)`;
+  const same = hand === "L" ? "left-handed" : "right-handed", his = me ? "your" : "his";
+  return side === "arm" ? `toward ${his} arm side (in on a ${same} hitter)` : `toward ${his} glove side (away from a ${same} hitter)`;
 }

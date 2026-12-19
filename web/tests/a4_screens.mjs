@@ -19,11 +19,13 @@ const OUT = path.resolve(arg("--out", path.join(process.env.TEMP || "/tmp", "a4_
 if (OUT.toLowerCase().startsWith(path.resolve(ROOT).toLowerCase())) throw new Error("screenshots go outside the repo");
 fs.mkdirSync(OUT, { recursive: true });
 const seed = JSON.parse(fs.readFileSync(path.join(here, "screens/dash_seed.json"), "utf8"));
-const a4 = JSON.parse(fs.readFileSync(path.join(here, "screens/a4_seed.json"), "utf8"));
+// A4e review 2: this test lays its own TEST DATA and takes it away in its finally, so the other suites never see it
+const SEED_A4 = path.join(ROOT, "v14/analytics/a4/seed_a4.mjs");
+const seedA4 = (...a) => console.log(execFileSync(process.execPath, [SEED_A4, ...a], { cwd: ROOT, stdio: ["ignore", "pipe", "inherit"] }).toString().trim());
 const S = JSON.parse(execFileSync("npx", ["-y", "supabase@2.122.1", "status", "-o", "json"], { cwd: ROOT, shell: process.platform === "win32", stdio: ["ignore", "pipe", "ignore"] }).toString());
 if (!/@(127\.0\.0\.1|localhost)[:/]/.test(S.DB_URL)) throw new Error("local Supabase only");
 const db = new Client({ connectionString: S.DB_URL }); await db.connect();
-const T = seed.team, TO = seed.otherTeam, TC = a4.college;
+const T = seed.team, TO = seed.otherTeam;
 let pass = 0, fail = 0;
 const check = (ok, what) => { if (ok) { pass++; console.log(`  ok   ${what}`); } else { fail++; console.log(`  FAIL ${what}`); } };
 const SIZES = [["laptop", { width: 1366, height: 900 }], ["ipad", { width: 820, height: 1180 }], ["iphone", { width: 390, height: 844 }]];
@@ -47,6 +49,8 @@ const style = (page, sel) => page.locator(sel).first().evaluate((e) => getComput
 const sw0 = (await db.query("select projected_players from public.programs where id = $1", [T])).rows[0].projected_players;
 
 try {
+  seedA4();
+  const TC = JSON.parse(fs.readFileSync(path.join(here, "screens/a4_seed.json"), "utf8")).college;
   for (const [size, vp] of SIZES) {
     console.log(`== ${size} (${vp.width} x ${vp.height})`);
     // 1. the shape input: the player's own slider sheet
@@ -56,6 +60,14 @@ try {
       const sec = page.locator(".pv-sheet .pw-sec");
       check(!/\bhis\b/i.test(await sec.innerText()) && (await sec.locator(".pw-card").count()) === 4 && (await small(page, ".pv-sheet .pw-sec")).length === 0 && await fits(page), `${size}: the shape input (his slider: four cards, how much, 44 px, fits)`);
       await shot(page, `${size}-01-input`, ".pv-sheet .pw-sec");
+      // his own pitch that only he described (A4e review 1): the player is linked to Sim Pitcher 22 for this look only
+      await db.query("insert into public.player_links (program_id, user_id, pitcher_id) values ($1, $2, 'pit_sim22') on conflict do nothing", [T, seed.users.player.id]);
+      try {
+        await page.goto(`${URL_}/app/me/${T}/pit_sim22/dashboard?pitch=pt_pit_sim22_CB#pw-h`, { waitUntil: "networkidle" });
+        const own = await page.locator(".pv-sheet .pw-sec").innerText();
+        check(/You said: sweeping, a lot/.test(own) && /toward your glove side \(away from a left-handed hitter\)/.test(own) && !/\bhis\b/i.test(own) && await fits(page), `${size}: his own pitch, shape only: "You said", "your glove side", no "his"`);
+        await shot(page, `${size}-01b-own-shape-only`, ".pv-sheet .pw-sec");
+      } finally { await db.query("delete from public.player_links where program_id = $1 and user_id = $2 and pitcher_id = 'pit_sim22'", [T, seed.users.player.id]); }
       await page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard#h-words`, { waitUntil: "networkidle" });
       const pw = await page.locator("section.pw").innerText();
       check(/Measured release height/.test(pw) && /In your words/i.test(pw) && !/\bhis\b/i.test(pw) && (await small(page, "section.pw")).length === 0, `${size}: In your words, the arm slot (measured release height, his pick superseded; "you" throughout on his own screen)`);
@@ -117,6 +129,7 @@ try {
 } finally {
   await db.query("update public.programs set projected_players = $2 where id = $1", [T, sw0]);
   await b.close(); await db.end();
+  seedA4("--undo");
 }
 console.log(`\nscreenshots: ${OUT}`);
 console.log(`${pass} passed, ${fail} failed`);

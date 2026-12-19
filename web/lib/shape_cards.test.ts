@@ -45,6 +45,9 @@ test("ruling 4: stored as arm side or glove side, never left or right; a lefty's
   assert.equal(sideWords("arm", "R"), "toward his arm side (in on a right-handed hitter)");
   assert.equal(sideWords("arm", "L"), "toward his arm side (in on a left-handed hitter)");
   assert.equal(sideWords("none", "L"), sideWords("none", "R"));
+  // on his own screen (A4e review 1)
+  assert.equal(sideWords("glove", "L", true), "toward your glove side (away from a left-handed hitter)");
+  assert.equal(sideWords("arm", "R", true), "toward your arm side (in on a right-handed hitter)");
   // and the running fastball (arm side) and the sweeper (glove side) break opposite ways for both hands
   const run = CARDS.find((c) => c.id === "FB runs")!;
   for (const h of ["L", "R"]) assert.notEqual(sideWords(run.side, h), sideWords(sw.side, h));

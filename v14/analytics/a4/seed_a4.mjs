@@ -12,7 +12,10 @@
 //     a college pitcher "A4 College Righty (TEST DATA)": fastball "riding", curve "12-6"; arm slot over the top
 //                 (fit notes never show at college; his words do)
 // Writes web/tests/screens/a4_seed.json (ignored by git). Refuses to run unless the Supabase API and database are local.
-//   node v14/analytics/a4/seed_a4.mjs
+// The picks and the extra pitcher and team DO change what other suites see (perceived_access_e2e expects no picks on the
+// main team; projected_trigger_e2e expects other@ to head one team with no pitchers), so web/tests/a4_screens.mjs runs
+// this itself and runs --undo in its finally; run it by hand only with --undo after.
+//   node v14/analytics/a4/seed_a4.mjs [--undo]
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -43,6 +46,20 @@ const pitcher = (id, teamId, name, hand, kinds) => ({ id, teamId, name, number: 
   pitches: kinds.map(([k, nm]) => ({ id: `pt_${id}_${k}`, type: TYPE[k], name: nm, kind: k, grade: 3, command: 3, feel: 0.6, active: true })) });
 
 const T = seed.team, TO = seed.otherTeam;
+// --undo (A4e review 2): take every row this script made away again, so the other suites see the database as
+// dash_seed.js left it (no picks on the main team, the other school's team without a pitcher, one team for other@)
+if (process.argv.includes("--undo")) {
+  const col = (await db.query("select id from public.programs where org_id = $1 and name = 'A4 College (TEST DATA)'", [seed.otherOrg])).rows[0]?.id;
+  await db.query("delete from public.perceived_shapes where program_id = any($1::uuid[])", [[T, TO]]);
+  await db.query("delete from public.perceived_slots where program_id = any($1::uuid[])", [[T, TO]]);
+  await db.query("delete from public.projections where program_id = $1 and pitcher_id = 'pit_a4_lefty'", [TO]);
+  await db.query("delete from public.pitchers where program_id = $1 and id = 'pit_a4_lefty'", [TO]);
+  await db.query("delete from public.teams where program_id = $1 and id = 'tea_a4_other_000000000000001'", [TO]);
+  if (col) await db.query("delete from public.programs where id = $1", [col]);   // cascades to its members, teams, pitchers and picks
+  try { fs.unlinkSync(path.join(ROOT, "web/tests/screens/a4_seed.json")); } catch { /* already gone */ }
+  console.log("A4 TEST DATA removed");
+  await db.end(); process.exit(0);
+}
 // the main team: picks through the real functions, as its head coach
 const say = async (who, team, pit, kind, card, how = null) => { await rpc(who, "pc_perceived_shape_set", { p: team, pitcher: pit, pitch: `pt_${pit}_${kind}`, card_id: card, how }); };
 const slot = async (who, team, pit, pick) => { await rpc(who, "pc_perceived_slot_set", { p: team, pitcher: pit, pick }); };

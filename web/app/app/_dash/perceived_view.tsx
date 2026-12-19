@@ -71,7 +71,7 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false }: { pitch: {
   return (
     <section aria-labelledby="pw-h" className="pw-sec">
       <h3 id="pw-h">How it moves, in {his} words</h3>
-      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">({byWho(s.by, c.asPlayer)}). {s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand)}`}.</span></p>
+      {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">({byWho(s.by, c.asPlayer)}). {s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand, c.asPlayer)}`}.</span></p>
         : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by, c.asPlayer)}). {measured}, so what they measure is what counts; the two are never put together in one number.</p>
         : s.state === "measured" ? <p className="sub">{measured}. Nothing picked in words.</p>
         : <p className="sub">Nothing picked yet.{s.stale ? ` ${His} earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
