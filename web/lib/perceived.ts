@@ -30,8 +30,8 @@ export type PitchShape =
 
 /**
  * One pitch's perceived shape against its measured data (ruling 5: as soon as an upload of that pitch exists, the
- * measured data is shown and the card is a muted "you said" line; the two never share a number). `uploads` is the count
- * of his upload days with that pitch (dash_history PitchHistory.uploads). A card picked for a different kind (the pitch's
+ * measured data is shown and the card is a muted "you said" line; the two never share a number). `uploads` is above zero
+ * as soon as any upload of that pitch exists (the dashboard passes PitchHistory.uploads + developing). A card picked for a different kind (the pitch's
  * type was changed since) is not shown as his shape; the sheet says it was for another kind.
  */
 export function pitchShape(pitch: { id: string; kind: string }, rows: ShapeRow[], uploads: number): PitchShape {

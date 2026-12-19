@@ -81,7 +81,9 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const arsenal = pitches.filter((p) => p.id && p.name).map((p) => ({ id: String(p.id), name: String(p.name),
     kind: v11Pitch({ kind: String(p.kind || ""), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
   // ruling 5: measured wins as soon as any upload of the pitch exists, developing ones included (A4c review 2)
-  const upsOf = (id: string) => { const h = H.pitches.find((x) => x.id === id); return h ? h.uploads + h.developing : 0; };
+  const upsOf = (id: string) => // above zero as soon as any upload of it exists (upload days plus developing pitches; only "any" is used)
+    { const h = H.pitches.find((x) => x.id === id); return h ? h.uploads + h.developing : 0; };
+  const devOnly = (id: string) => { const h = H.pitches.find((x) => x.id === id); return !!h && h.uploads === 0 && h.developing > 0; };
   const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, upsOf(p.id))] as const));
   const slot = slotView(P.slot, ups);
   const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
@@ -122,7 +124,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
       </div>
       {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today}
         wordsMsg={shapeMsg({ ok: one("ok"), error: one("error") })}
-        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} /> : null} /> : <ReturnFocus />}
+        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} devOnly={devOnly(sheetPitch.id)} /> : null} /> : <ReturnFocus />}
     </div>
   );
 }

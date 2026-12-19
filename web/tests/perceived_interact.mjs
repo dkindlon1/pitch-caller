@@ -68,7 +68,7 @@ for (const [label, viewport] of [["laptop", { width: 1366, height: 900 }], ["pho
   await sheet.getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL(/ok=shape_saved/, { timeout: 15000 });
   const t2 = await page.locator(".pv-sheet").innerText();
-  check(/Saved\. It shows as what he said, in words only\./.test(t2) && /You said: sweeper, a lot \(set by the pitcher\)\. His uploads measure this pitch/.test(t2) && (await page.locator(".pv-sheet .pw-muted").count()) === 1, "saved, and the sheet shows it as a muted line (his slider is measured: A4c)");
+  check(/Saved\. It shows as what he said, in words only\./.test(t2) && /You said: sweeper, a lot \(set by the pitcher\)\. Your uploads measure this pitch/.test(t2) && (await page.locator(".pv-sheet .pw-muted").count()) === 1, "saved, and the sheet shows it as a muted line (his slider is measured: A4c)");
   check(JSON.stringify(await rows("pit_sim14")) === '[{"pitch_id":"pt_pit_sim14_SL","card":"SL sweeper","how_much":"a lot","set_as":"player"}]', "stored as his card");
   await page.locator(".pv-sheet").getByRole("button", { name: "Clear his pick" }).click();
   await page.waitForURL(/ok=shape_cleared/, { timeout: 15000 });
@@ -167,6 +167,7 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
     check(devIds.length > 0 && (await co.page.locator(".pw-ars .pw-chip").count()) === 0 && /Measured from his uploads; Slider: he said tight/.test(await co.page.locator(".pw-muted-line").innerText()), `a slider whose only uploads are developing (${devIds.length} marked for this check) is measured: a muted line, no chip`);
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim50/dashboard?pitch=pt_pit_sim50_SL`, { waitUntil: "networkidle" });
     check((await co.page.locator(".pv-sheet .pw-muted").count()) === 1 && !(await co.page.locator(".pv-sheet .pw-now").count()), "and its sheet shows the muted line, not the chip");
+    check(/His only uploads of this pitch are marked developing \(hollow on the movement map, left out of Shape over time\); they still count as measured/.test(await co.page.locator(".pv-sheet .pw-sec").innerText()), "and says its only uploads are developing, left out of Shape over time (review 3)");
     await co.ctx.close();
   } finally { await db.query("update public.upload_pitches set developing = false where program_id = $1 and upload_id || ':' || idx = any($2)", [T, devIds]); }
 }

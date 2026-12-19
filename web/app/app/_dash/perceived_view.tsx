@@ -61,14 +61,18 @@ const SHAPE_MSG: Record<string, string> = {
 export const shapeMsg = (sp: { ok?: string; error?: string }) => (sp.ok && SHAPE_MSG[sp.ok]) || (sp.error && sp.error.startsWith("shape_") ? SHAPE_MSG[sp.error] || SHAPE_MSG.shape_save : null);
 
 /** the pitch sheet's section: his card for this pitch, and the form to pick one */
-export function ShapeSection({ pitch, s, c, ready }: { pitch: { id: string; kind: string; name: string }; s: PitchShape; c: WordsCtx; ready: boolean }) {
+export function ShapeSection({ pitch, s, c, ready, devOnly = false }: { pitch: { id: string; kind: string; name: string }; s: PitchShape; c: WordsCtx; ready: boolean; devOnly?: boolean }) {
   const cards = cardsFor(pitch.kind), cur = s.state === "said" || s.state === "both" ? s : null;
+  const his = c.asPlayer ? "your" : "his", His = c.asPlayer ? "Your" : "His";
+  // A4c review 3: when every upload of it is marked developing, they still count as measured (ruling 5), but Shape over
+  // time leaves them out, so say where they are instead of pointing at a shape that isn't drawn
+  const measured = devOnly ? `${His} only uploads of this pitch are marked developing (hollow on the movement map, left out of Shape over time); they still count as measured` : `${His} uploads measure this pitch`;
   return (
     <section aria-labelledby="pw-h" className="pw-sec">
       <h3 id="pw-h">How it moves, in his words</h3>
       {s.state === "said" ? <p className="pw-now"><SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> <span className="sub">{byWho(s.by)}. {s.card.side === "none" ? "Little side-to-side movement" : `Breaks ${sideWords(s.card.side, c.hand)}`}.</span></p>
-        : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by)}). His uploads measure this pitch, so what they measure is what counts; the two are never put together in one number.</p>
-        : s.state === "measured" ? <p className="sub">His uploads measure this pitch. Nothing picked in words.</p>
+        : s.state === "both" ? <p className="sub"><SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /> ({byWho(s.by)}). {measured}, so what they measure is what counts; the two are never put together in one number.</p>
+        : s.state === "measured" ? <p className="sub">{measured}. Nothing picked in words.</p>
         : <p className="sub">Nothing picked yet.{s.stale ? ` His earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
       <p className="sub">Words only: it is never drawn on the movement map and the engine doesn’t use it.</p>
       {!ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : !c.edit ? <p className="sub">Only his own account and his coaches who review uploads can set his shapes.</p> : !cards.length ? <p className="sub">His record doesn’t say what kind of pitch this is, so there are no cards for it. Set its kind on the iPad first.</p> : (<>
@@ -130,7 +134,7 @@ export function WordsCard({ P, slot, pitches, shapes, c, hrefPitch, sp, wide }: 
             {pitches.map((p) => { const s = shapes.get(p.id), picked = s?.state === "said" || s?.state === "both"; return (
               <li key={p.id}>
                 <span className="pw-name"><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i>{p.name}</span>
-                <span className="pw-said">{s?.state === "said" ? <SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> : s?.state === "both" ? <>Measured from his uploads · <SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /></> : s?.state === "measured" ? "Measured from his uploads" : <span className="few-line">nothing picked</span>}</span>
+                <span className="pw-said">{s?.state === "said" ? <SaidChip card={s.card} how={s.how} asPlayer={c.asPlayer} /> : s?.state === "both" ? <>Measured from {c.asPlayer ? "your" : "his"} uploads · <SaidMuted card={s.card} how={s.how} asPlayer={c.asPlayer} /></> : s?.state === "measured" ? `Measured from ${c.asPlayer ? "your" : "his"} uploads` : <span className="few-line">nothing picked</span>}</span>
                 <Link href={`${hrefPitch(p.id)}#pw-h`} scroll={false} className="pw-go">{c.edit ? (picked ? "Change" : "Pick a shape") : "Open"}<span className="sr">: {p.name}</span></Link>
               </li>); })}
           </ul>) : <p className="sub">No pitches in his arsenal yet.</p>}
