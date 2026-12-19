@@ -172,6 +172,50 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
   } finally { await db.query("update public.upload_pitches set developing = false where program_id = $1 and upload_id || ':' || idx = any($2)", [T, devIds]); }
 }
 
+console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS and travel only, mirrored for a lefty");
+{
+  await db.query("delete from public.perceived_shapes where program_id = $1", [T]);
+  await db.query("delete from public.perceived_slots where program_id = $1", [T]);
+  const put = (pit, pitch, card, kind, tag, side) => db.query("insert into public.perceived_shapes (program_id, pitcher_id, pitch_id, card, kind, tag, side, set_as) values ($1, $2, $3, $4, $5, $6, $7, 'coach')", [T, pit, pitch, card, kind, tag, side]);
+  // Sim Pitcher 14 (R): a running fastball and a sweeper, over the top with a logged curve -> two notes
+  await put("pit_sim14", "pt_pit_sim14_FB", "FB runs", "FB", "runs", "arm");
+  await put("pit_sim14", "pt_pit_sim14_SL", "SL sweeper", "SL", "sweeper", "glove");
+  await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim14', 'over the top', 'coach')", [T]);
+  // the seed's lefties (22, 51) have no slider, so a lefty's sided note on screen waits for A4e's seeded lefty; the
+  // mirror itself is checked note by note in lib/fit_notes.test.ts
+  const sw0 = (await db.query("select projected_players, level from public.programs where id = $1", [T])).rows[0];
+  const notes = async (page) => (await page.locator("section.fit").count()) ? (await page.locator("section.fit li").allInnerTexts()) : null;
+  try {
+    await db.query("update public.programs set projected_players = false where id = $1", [T]);
+    const co = await login("coach@test.local", { width: 1366, height: 900 });
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim14/dashboard`, { waitUntil: "networkidle" });
+    const cn = await notes(co.page);
+    check(!!cn && cn.length === 2 && /Running fastball and sweeper/.test(cn[0]) && /run in on a right-handed hitter/.test(cn[0]) && /Over the top and a curve/.test(cn[1]), `the coach sees the two notes that apply, with the switch off (${cn ? cn.length : 0})`);
+    check(!!cn && cn.every((t) => t.trim().endsWith("General baseball rule of thumb, not from your data.")), "each ends with the closing line");
+    check(/rule of thumb/i.test(await co.page.locator("section.fit").innerText()) && /dashed/.test(await co.page.locator("section.fit").evaluate((e) => getComputedStyle(e).borderStyle)), "the card is marked as borrowed: dashed, Rule of thumb");
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim31/dashboard`, { waitUntil: "networkidle" });
+    check((await notes(co.page)) === null, "a pitcher none of the notes fit (Sim Pitcher 31, nothing said): no card");
+    const me = await login("player@test.local", { width: 390, height: 844 });
+    await me.page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard`, { waitUntil: "networkidle" });
+    check((await notes(me.page)) === null, "the player, switch off: no fit notes");
+    await db.query("update public.programs set projected_players = true where id = $1", [T]);
+    await me.page.goto(`${URL_}/app/me/${T}/pit_sim14/dashboard`, { waitUntil: "networkidle" });
+    const pn = await notes(me.page);
+    check(!!pn && pn.length === 2, "the player, switch on: the same two notes");
+    check((await small(me.page, "section.fit")).length === 0 && await me.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "on a phone: one column, nothing wider than the screen");
+    await me.ctx.close();
+    await put("pit_sim22", "pt_pit_sim22_FB", "FB rides", "FB", "rides", "arm");
+    await put("pit_sim22", "pt_pit_sim22_CB", "CB 12-6", "CB", "12-6", "none");
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
+    const ln = await notes(co.page);
+    check(!!ln && ln.length === 1 && /Riding fastball and straight-down curve/.test(ln[0]), "a lefty with a riding fastball and a 12-6 curve: that note");
+    await db.query("update public.programs set level = 'college' where id = $1", [T]);
+    await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim14/dashboard`, { waitUntil: "networkidle" });
+    check((await notes(co.page)) === null && (await co.page.locator("section.pw").count()) === 1, "a college team: no fit notes, but his words still show (ruling 9)");
+    await co.ctx.close();
+  } finally { await db.query("update public.programs set projected_players = $2, level = $3 where id = $1", [T, sw0.projected_players, sw0.level]); }
+}
+
 await b.close();
 await db.query("delete from public.perceived_shapes where program_id = $1", [T]);
 await db.query("delete from public.perceived_slots where program_id = $1", [T]);

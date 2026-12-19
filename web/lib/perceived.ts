@@ -54,3 +54,11 @@ export function slotView(row: SlotRow | null, ups: { rel_height_ft: number | nul
   const measured = hs.length ? { ft: Math.round((hs.reduce((a, v) => a + Math.round(v * 100), 0) / hs.length) / 10) / 10, n: hs.length } : null;
   return { pick, by: pick ? row!.set_as : null, measured, superseded: !!pick && !!measured };
 }
+
+/** A4d, ruling 9: the team switch from A3c (programs.projected_players), read as the signed-in person. Only a player's
+ *  (or his parent's) view needs it; a read that fails counts as off. */
+export async function fitPlayersSee(sb: SB, team: string, asPlayer: boolean): Promise<boolean> {
+  if (!asPlayer) return true;
+  const t = await sb.from("programs").select("projected_players").eq("id", team).limit(1);
+  return !t.error && (t.data as { projected_players?: boolean }[] | null)?.[0]?.projected_players === true;
+}

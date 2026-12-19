@@ -1,0 +1,33 @@
+A4 wording-test plants (2026-12-19): web/lib/fit_notes.test.ts after each plant in web/lib/fit_notes.ts, the file restored between
+
+as expected  nothing planted
+   exit 0; ℹ pass 5; ℹ fail 0
+
+as expected  a banned word ("will")
+   exit 1; ℹ pass 4; ℹ fail 1
+   found: 'uses "will"'
+
+as expected  a number
+   exit 1; ℹ pass 4; ℹ fail 1
+   found: 'has a digit',
+   found: 'has a percentage',
+   found: 'has a number word (percent)'
+
+as expected  grip advice
+   exit 1; ℹ pass 4; ℹ fail 1
+   found: 'talks about a grip',
+   found: 'gives arm-slot or grip advice'
+
+as expected  arm-slot advice
+   exit 1; ℹ pass 4; ℹ fail 1
+   found: 'gives arm-slot or grip advice'
+
+as expected  no closing line
+   exit 1; ℹ pass 4; ℹ fail 1
+   found: "doesn't end with the closing line"
+
+as expected  "needs to"
+   exit 1; ℹ pass 4; ℹ fail 1
+   found: 'uses "needs to"'
+
+RESULT: the wording test fails on every planted note and passes with nothing planted; the note file restored byte for byte

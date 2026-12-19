@@ -11,7 +11,9 @@ import { Versions, PitchSheet, type Ctx } from "./history_view";
 import { ReturnFocus } from "./Sheet";
 import { loadProjected } from "@/lib/projected_view";
 import { ProjectedCard, ProjectedHow } from "./projected_card";
-import { loadPerceived, pitchShape, slotView } from "@/lib/perceived";
+import { loadPerceived, pitchShape, slotView, fitPlayersSee } from "@/lib/perceived";
+import { fitVisible, type FitPitch } from "@/lib/fit_notes";
+import { FitCard } from "./fit_view";
 import { v11Pitch } from "@/lib/engine_server";
 import { WordsCard, ShapeSection, ArsenalWords, shapeMsg, type WordsCtx } from "./perceived_view";
 import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
@@ -39,13 +41,15 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const src = SRC.find((s) => s === sp.src) || "all";
   const sb = (await getServerSupabase()) as unknown as SB;   // the signed-in person's own session, never the server key
   const pitches = (a.pitcher.pitches || []) as unknown as DashPitch[];
-  const [d, dots, ups, mk, proj, P] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
+  const [d, dots, ups, mk, proj, P, fitSee] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
     historyUploads(sb, t, pid), versionMarks(sb, t, pid),
     // A3e: Projected, read from the job's cache only (HS/travel, a team that is switched on; a player sees it only when
     // the team switch is on)
     loadProjected(sb, t, a.team.level, pid, a.asPlayer, a.team.active),
     // A4: his perceived shapes and arm slot (portal only; the read rule decides who sees them)
-    loadPerceived(sb, t, pid)]);
+    loadPerceived(sb, t, pid),
+    // A4d: fit notes are for coaches always, for him and his parent only with the team switch on (HS and travel only)
+    fitVisible(a.team.level, false, true, a.team.active) ? fitPlayersSee(sb, t, a.asPlayer) : Promise.resolve(false)]);
   const win: Window = { kind: w, seasonStart: d.seasonStart };
   const rows = pickSource(d.piq, d.tm, src);
   const N = now(rows, win);
@@ -85,6 +89,10 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
     { const h = H.pitches.find((x) => x.id === id); return h ? h.uploads + h.developing : 0; };
   const devOnly = (id: string) => { const h = H.pitches.find((x) => x.id === id); return !!h && h.uploads === 0 && h.developing > 0; };
   const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, upsOf(p.id))] as const));
+  // A4d: what a fit note may count (ruling 8): a shape only from a card for the pitch's current kind (his words); a kind
+  // from that card or from logged pitches (game or upload points, any source, or upload days)
+  const fitPitches: FitPitch[] = arsenal.map((p) => { const s = shapes.get(p.id), h = H.pitches.find((x) => x.id === p.id);
+    return { kind: p.kind, card: s && (s.state === "said" || s.state === "both") ? s.card.id : null, logged: !!h && (h.points.length > 0 || h.uploads + h.developing > 0) }; });
   const slot = slotView(P.slot, ups);
   const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
   const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;
@@ -119,6 +127,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         {proj.show ? <ProjectedCard s={proj} howHref={(() => { const q = keep(); q.set("how", "1"); return `${a.base}/dashboard?${q.toString()}`; })()} /> : null}
         <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
         <WordsCard P={P} slot={slot} pitches={arsenal} shapes={shapes} c={wctx} hrefPitch={ctx.hrefPitch} sp={{ slot_ok: one("slot_ok"), slot_error: one("slot_error") }} wide />
+        {fitVisible(a.team.level, a.asPlayer, fitSee, a.team.active) ? <FitCard pitches={fitPitches} slot={slot.pick} hand={a.pitcher.hand || "R"} asPlayer={a.asPlayer} /> : null}
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
       </div>

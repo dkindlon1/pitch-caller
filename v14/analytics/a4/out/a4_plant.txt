@@ -19,6 +19,14 @@ as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> pe
    exit 1; ℹ pass 6; ℹ fail 1
    ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
 
+as expected  direct: web/lib/public_recap.ts imports the fit notes (@/lib/fit_notes)
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: web/lib/public_recap.ts -> zz_plant_third -> fit_notes
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
 as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> _dash/perceived_view
    exit 1; ℹ pass 6; ℹ fail 1
    ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
@@ -27,4 +35,8 @@ as expected  through a third file: web/lib/public_recap.ts -> zz_plant_third -> 
    exit 1; ℹ pass 6; ℹ fail 1
    ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
 
-RESULT: the test fails on every plant (6) and passes with nothing planted; every file restored byte for byte
+as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> _dash/fit_view
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+RESULT: the test fails on every plant (9) and passes with nothing planted; every file restored byte for byte
