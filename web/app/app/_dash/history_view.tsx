@@ -180,13 +180,16 @@ function SuggestedChange({ p, s }: { p: PitchHistory; s: Suggestion }) {
 const ERR: Record<string, string> = { date: "Pick a date from 2000 up to today.", note: "Keep the note to 200 characters.", dup: "That pitch already has a version starting that day.", dup_day: "That pitch already has a mark on that day.",
   pitch: "That isn’t one of his pitches.", not_allowed: "Only his coaches who review uploads and his own account can mark versions.", mark: "That didn’t work. Try again, or reload the page." };
 
-export function PitchSheet({ p, ctx, hand, sp, today }: { p: PitchHistory; ctx: Ctx; hand: string; sp: Record<string, string | undefined>; today: string }) {
+// A4: `words` is the perceived-shape section (perceived_view.tsx ShapeSection), shown first; `wordsMsg` its status line
+export function PitchSheet({ p, ctx, hand, sp, today, words, wordsMsg }: { p: PitchHistory; ctx: Ctx; hand: string; sp: Record<string, string | undefined>; today: string; words?: React.ReactNode; wordsMsg?: string | null }) {
   const remove = Number(sp.remove), hidden = (<><input type="hidden" name="team" value={ctx.team} /><input type="hidden" name="pitcher" value={ctx.pitcher} /><input type="hidden" name="pitch" value={p.id} /><input type="hidden" name="w" value={ctx.w} /><input type="hidden" name="src" value={ctx.src} /></>);
   const cuts = p.versions.slice(1).map((v) => ({ date: v.from as string, no: v.no }));
   return (
     <Sheet label={`${p.name}: history`} closeHref={ctx.closeHref} back={`card-${p.id}`} alt={`ver-${p.id}`} focus={remove ? "pv-confirm" : sp.ok || sp.error ? "pv-msg" : null}>
       <p className="sub pv-sum"><i className={`chip ${kindCls(p.kind)}`} aria-hidden="true">{p.kind}</i><span>{plural(p.uploads, "upload day")} · {plural(p.versions.length, "version")} · {plural(p.marks.length, "mark")}{p.developing ? ` · ${plural(p.developing, "developing pitch", "developing pitches")} left out of the shape` : ""}. The dashboard behind this stays as it was.</span></p>
-      <div role="status" className="pv-msg" id="pv-msg" tabIndex={-1}>{sp.ok === "marked" ? "Marked. The new version starts that day." : sp.ok === "removed" ? "Mark removed." : sp.ok === "dismissed" ? "Saved as not a change. The upload check won’t suggest that day again." : sp.ok === "undone" ? "Undone. The upload check can suggest that day again." : sp.error ? ERR[sp.error] || ERR.mark : ""}</div>
+      <div role="status" className="pv-msg" id="pv-msg" tabIndex={-1}>{wordsMsg ? wordsMsg : sp.ok === "marked" ? "Marked. The new version starts that day." : sp.ok === "removed" ? "Mark removed." : sp.ok === "dismissed" ? "Saved as not a change. The upload check won’t suggest that day again." : sp.ok === "undone" ? "Undone. The upload check can suggest that day again." : sp.error ? ERR[sp.error] || ERR.mark : ""}</div>
+
+      {words}
 
       <section aria-labelledby="pv-h-ver"><h3 id="pv-h-ver">Versions</h3>
         <ol className="pv-vers">

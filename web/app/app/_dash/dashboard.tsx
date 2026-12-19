@@ -11,6 +11,9 @@ import { Versions, PitchSheet, type Ctx } from "./history_view";
 import { ReturnFocus } from "./Sheet";
 import { loadProjected } from "@/lib/projected_view";
 import { ProjectedCard, ProjectedHow } from "./projected_card";
+import { loadPerceived, pitchShape, slotView } from "@/lib/perceived";
+import { v11Pitch } from "@/lib/engine_server";
+import { WordsCard, ShapeSection, shapeMsg, type WordsCtx } from "./perceived_view";
 import { now, pickSource, scorecard, inWindow, moveWindow, QUALITY_WORDS, type MoveWindow, type Now, type TrendRow, type Window } from "@/lib/dash_now";
 import type { Rate } from "@/lib/stats";
 import type { UploadAccess } from "../_uploads/access";
@@ -36,11 +39,13 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const src = SRC.find((s) => s === sp.src) || "all";
   const sb = (await getServerSupabase()) as unknown as SB;   // the signed-in person's own session, never the server key
   const pitches = (a.pitcher.pitches || []) as unknown as DashPitch[];
-  const [d, dots, ups, mk, proj] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
+  const [d, dots, ups, mk, proj, P] = await Promise.all([dashRows(sb, t, { id: pid, hand: a.pitcher.hand, pitches }, a.asPlayer ? "player" : "staff"), movementDots(sb, t, pid),
     historyUploads(sb, t, pid), versionMarks(sb, t, pid),
     // A3e: Projected, read from the job's cache only (HS/travel, a team that is switched on; a player sees it only when
     // the team switch is on)
-    loadProjected(sb, t, a.team.level, pid, a.asPlayer, a.team.active)]);
+    loadProjected(sb, t, a.team.level, pid, a.asPlayer, a.team.active),
+    // A4: his perceived shapes and arm slot (portal only; the read rule decides who sees them)
+    loadPerceived(sb, t, pid)]);
   const win: Window = { kind: w, seasonStart: d.seasonStart };
   const rows = pickSource(d.piq, d.tm, src);
   const N = now(rows, win);
@@ -71,6 +76,14 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const sheet = H.pitches.find((p) => p.id === one("pitch")) || null;
   const today = teamToday(a.team.timezone || "America/New_York");
   const idOf = (name: string) => pitches.find((p) => p.name === name)?.id || undefined;
+  // A4 (Drew's seventh set): each arsenal pitch's card against its measured uploads, in v1.1 kinds (as the database checks
+  // a card), and his arm slot against any measured release height
+  const arsenal = pitches.filter((p) => p.id && p.name).map((p) => ({ id: String(p.id), name: String(p.name),
+    kind: v11Pitch({ kind: String(p.kind || "FB"), shape: String((p as { shape?: string }).shape || ""), type: p.type ?? undefined }).kind }));
+  const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, H.pitches.find((x) => x.id === p.id)?.uploads ?? 0)] as const));
+  const slot = slotView(P.slot, ups);
+  const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src };
+  const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;
 
   return (
     <div className="pd">
@@ -99,10 +112,13 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
         <Counts N={N} />
         {proj.show ? <ProjectedCard s={proj} howHref={(() => { const q = keep(); q.set("how", "1"); return `${a.base}/dashboard?${q.toString()}`; })()} /> : null}
         <Versions H={H} ctx={ctx} hand={a.pitcher.hand || "R"} />
+        <WordsCard P={P} slot={slot} pitches={arsenal} shapes={shapes} c={wctx} hrefPitch={ctx.hrefPitch} sp={{ slot_ok: one("slot_ok"), slot_error: one("slot_error") }} wide />
       </div>
       <p className="shell-note small pd-foot">{src === "all" ? "PitchIQ-called games and TrackMan game files; a day charted in PitchIQ and also uploaded from TrackMan counts once." : src === "pitchiq" ? "Only games called in PitchIQ." : "Only TrackMan game files: they carry no play results, runners or outs, so hits and the pressure splits stay empty."} A rate needs 10 before it shows.</p>
       </div>
-      {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today} /> : <ReturnFocus />}
+      {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today}
+        wordsMsg={shapeMsg({ ok: one("ok"), error: one("error") })}
+        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} /> : null} /> : <ReturnFocus />}
     </div>
   );
 }

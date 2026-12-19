@@ -1,0 +1,30 @@
+A4 import-test plants (2026-12-19): web/lib/dash_fetch.test.ts after each plant, files restored between
+
+as expected  nothing planted
+   exit 0; ℹ pass 7; ℹ fail 0
+
+as expected  direct: web/lib/public_recap.ts imports the shape cards (@/lib/shape_cards)
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: web/lib/public_recap.ts -> zz_plant_third -> shape_cards
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  direct: web/lib/report_pdf.ts imports the perceived-shape read (@/lib/perceived)
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> perceived
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: web/lib/report_pdf.ts -> zz_plant_third -> _dash/perceived_view
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+as expected  through a third file: web/lib/public_recap.ts -> zz_plant_third -> _dash/perceived_actions
+   exit 1; ℹ pass 6; ℹ fail 1
+   ✖ the 36 places (35 files) Projected and the dashboard must never reach import no dashboard module, directly or through others
+
+RESULT: the test fails on every plant (6) and passes with nothing planted; every file restored byte for byte

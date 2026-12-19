@@ -14,6 +14,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { dashRows, aimLookup, historyUploads, versionMarks } from "../lib/dash_fetch.ts";
+import { loadPerceived } from "../lib/perceived.ts";
+import { cardsFor } from "../lib/shape_cards.ts";
 const require = createRequire(import.meta.url);
 const { createClient } = require("@supabase/supabase-js");
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "../..");
@@ -61,12 +63,28 @@ const pitch = (await coachC.from("pitchers").select("doc").eq("program_id", seed
 const { data: mk, error: mkErr } = await playerC.rpc("pc_pitch_version_mark", { p: seed.team, pitcher: seed.full, pitch, starts: "2026-04-01", note: "recap check" });
 if (mkErr) throw mkErr;
 console.log(`History read by the player and the coach; mark ${mk} made (the link is read again while it exists, then it's taken back)`);
+// A4 (Drew's seventh set, ruling 10): his perceived shapes and arm slot read by both, then a card and an arm slot saved by
+// the player and a card by the coach (what A4 writes), the link read while they exist, then cleared
+for (const c of [playerC, coachC]) await loadPerceived(c, seed.team, seed.full);
+const pits = (await coachC.from("pitchers").select("doc").eq("program_id", seed.team).eq("id", seed.full).single()).data.doc.pitches;
+const E = require("../lib/engine.js");   // the migration table only (as lib/engine_server.ts v11Pitch), to pick a card of the pitch's v1.1 kind
+const cardFor = (k) => cardsFor(E.migratePitch(k.kind, k.shape || "", k.type || null)[0])[0]?.id;
+const [pa, pb] = [pits[0], pits[1] || pits[0]];
+for (const [c, pt] of [[playerC, pa], [coachC, pb]]) { const { error } = await c.rpc("pc_perceived_shape_set", { p: seed.team, pitcher: seed.full, pitch: pt.id, card_id: cardFor(pt), how: "a lot" }); if (error) throw error; }
+{ const { error } = await playerC.rpc("pc_perceived_slot_set", { p: seed.team, pitcher: seed.full, pick: "low three-quarters" }); if (error) throw error; }
+const saved = await loadPerceived(coachC, seed.team, seed.full);
+if (saved.shapes.length < 1 || !saved.slot) throw new Error("A4: the perceived rows weren't saved");
+console.log(`A4: ${saved.shapes.length} card(s) and an arm slot saved (the link is read again while they exist, then they're cleared)`);
 const raw2 = JSON.stringify(await readLink());
 const { error: unErr } = await playerC.rpc("pc_pitch_version_unmark", { mark: mk });
 if (unErr) throw unErr;
+for (const pt of [pa, pb]) { const { error } = await coachC.rpc("pc_perceived_shape_clear", { p: seed.team, pitcher: seed.full, pitch: pt.id }); if (error) throw error; }
+{ const { error } = await coachC.rpc("pc_perceived_slot_clear", { p: seed.team, pitcher: seed.full }); if (error) throw error; }
+const raw3 = JSON.stringify(await readLink());
 console.log(`database output of the link before the dashboard reads: sha256 ${sha(raw1)}`);
 console.log(`database output of the link after the dashboard reads:  sha256 ${sha(raw2)}`);
-const sameRaw = raw1 === raw2;
+console.log(`database output of the link after everything was cleared: sha256 ${sha(raw3)}`);
+const sameRaw = raw1 === raw2 && raw1 === raw3;
 console.log(sameRaw ? "  byte-identical" : "  DIFFERENT");
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(sameBuild && sameRaw ? "RESULT: public recap unchanged" : "RESULT: PUBLIC RECAP CHANGED");
