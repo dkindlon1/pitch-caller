@@ -142,7 +142,7 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
       </div>
       {proj.show && one("how") === "1" && !sheet ? <ProjectedHow closeHref={ctx.closeHref} /> : sheet ? <PitchSheet p={sheet} ctx={ctx} hand={a.pitcher.hand || "R"} sp={{ ok: one("ok"), error: one("error"), remove: one("remove") }} today={today}
         wordsMsg={shapeMsg({ ok: one("ok"), error: one("error") }, a.asPlayer)}
-        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} devOnly={devOnly(sheetPitch.id)} rec={rec.get(sheetPitch.id) ?? null} /> : null} /> : <ReturnFocus />}
+        words={sheetPitch ? <ShapeSection pitch={sheetPitch} s={shapes.get(sheetPitch.id)!} c={wctx} ready={P.ready} devOnly={devOnly(sheetPitch.id)} rec={rec.get(sheetPitch.id) ?? null} fitOn={fitVisible(a.team.level, a.asPlayer, fitSee, a.team.active)} /> : null} /> : <ReturnFocus />}
     </div>
   );
 }

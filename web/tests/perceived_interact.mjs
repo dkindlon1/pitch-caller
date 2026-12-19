@@ -217,7 +217,7 @@ console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS
     await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim22', 'over the top', 'coach')", [T]);
     await co.page.goto(`${URL_}/app/t/${T}/roster/pit_sim22/dashboard`, { waitUntil: "networkidle" });
     const gn = await notes(co.page);
-    check(!!gn && gn.some((t) => /Over the top and a curve/.test(t)) && gn.every((t) => /Over the top and a curve|Riding fastball and straight-down curve/.test(t)), `a curve thrown in games only (Sim Pitcher 22: no uploads, no card) counts: the over-the-top note shows (with his record's riding fastball and 12-6 curve, both thrown: ${gn ? gn.length : 0} notes)`);
+    check(!!gn && gn.length === 2 && /Riding fastball and straight-down curve/.test(gn[0]) && /Over the top and a curve/.test(gn[1]), `a curve thrown in games only (Sim Pitcher 22: no uploads, no card) counts: the over-the-top note shows, with the riding note from his record's riding fastball and 12-6 curve, both thrown (${gn ? gn.length : 0} notes)`);
     for (const w of [660, 1000]) {
       await co.page.setViewportSize({ width: w, height: 900 });
       const top = await co.page.evaluate(() => { const f = document.querySelector("section.fit"), first = document.querySelector(".pd-grid > *"); return f && first ? f === first : null; });

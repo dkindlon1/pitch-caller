@@ -76,7 +76,7 @@ const SHAPE_MSG = (me: boolean): Record<string, string> => ({
 export const shapeMsg = (sp: { ok?: string; error?: string }, me = false) => { const M = SHAPE_MSG(me); return (sp.ok && M[sp.ok]) || (sp.error && sp.error.startsWith("shape_") ? M[sp.error] || M.shape_save : null); };
 
 /** the pitch sheet's section: his card for this pitch, and the form to pick one */
-export function ShapeSection({ pitch, s, c, ready, devOnly = false, rec = null }: { pitch: { id: string; kind: string; name: string }; s: PitchShape; c: WordsCtx; ready: boolean; devOnly?: boolean; rec?: RecordTag | null }) {
+export function ShapeSection({ pitch, s, c, ready, devOnly = false, rec = null, fitOn = false }: { pitch: { id: string; kind: string; name: string }; s: PitchShape; c: WordsCtx; ready: boolean; devOnly?: boolean; rec?: RecordTag | null; fitOn?: boolean }) {
   const cards = cardsFor(pitch.kind), cur = s.state === "said" || s.state === "both" ? s : null;
   const his = c.asPlayer ? "your" : "his", His = c.asPlayer ? "Your" : "His";
   // A4c review 3: when every upload of it is marked developing, they still count as measured (ruling 5), but Shape over
@@ -90,7 +90,7 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false, rec = null }
         : s.state === "measured" ? <p className="sub">{measured}. Nothing picked in words.</p>
         : <p className="sub">Nothing picked yet.{s.stale ? ` ${His} earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
       {rec ? (() => { const k = compare(rec, cur ? cur.card.id : null); return (
-        <p className="sub pw-recline"><RecordLine rec={rec} asPlayer={c.asPlayer} />. {k === "differ" ? "The pick and the record differ; fit notes follow the record, which is what the engine uses." : k === "agree" ? "The pick and the record agree." : "This is the tag the engine uses."}</p>); })() : null}
+        <p className="sub pw-recline"><RecordLine rec={rec} asPlayer={c.asPlayer} />. {k === "differ" ? (fitOn ? "The pick and the record differ; fit notes follow the record, which is what the engine uses." : "The pick and the record differ; the record is what the engine uses.") : k === "agree" ? "The pick and the record agree." : "This is the tag the engine uses."}</p>); })() : null}
       <p className="sub">Words only: {cur ? "the pick" : "a pick"} is never drawn on the movement map and the engine doesn’t use it.</p>
       {!ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : !c.edit ? <p className="sub">{SHAPE_MSG(c.asPlayer).shape_not_allowed}</p> : !cards.length ? <p className="sub">{His} record doesn’t say what kind of pitch this is, so there are no cards for it. Set its kind on the iPad first.</p> : (<>
         <form action={setShape} className="pw-form">
