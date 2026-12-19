@@ -52,6 +52,10 @@ if (CRON) {
 
 console.log("1b. Refused and cross-team calls run nothing (sixth set, ruling 5)");
 // one of this team's pitchers, his row removed: any call below that ran the job for this team would put it back
+// merge pass M3b (Drew's ninth set, item 6; test setup only): on a fresh seed the job has never run, so there is no row
+// yet (minor 56: the first run failed here). Build it first with the coach's own call, as the restore below does; the
+// check itself is unchanged.
+if (!(await has("pit_sim51"))) { await post("/api/projections/run", coach, { team: T, pitcher: "pit_sim51" }); await waitFor("pit_sim51", 30000); }
 check(await has("pit_sim51"), "Sim Pitcher 51 has a cache row to remove (TEST DATA)");
 // his row as it is, so the seed comes back exactly even if the job's rebuild below fails (review 2)
 const [kept51] = (await db.query("select * from public.projections where program_id = $1 and pitcher_id = 'pit_sim51'", [T])).rows;

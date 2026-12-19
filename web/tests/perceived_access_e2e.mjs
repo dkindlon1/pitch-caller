@@ -133,6 +133,21 @@ const ev40 = (await db.query("select id, doc from public.events where program_id
 // proposals, versions and projections too); the seed must have none of it for the pitcher, since the test can't put it back
 const otherOf = async (pid) => Number((await db.query(`select ${["checkins", "sessions", "readings", "uploads", "grade_history", "proposals", "pitch_versions", "projections"].map((t) => `(select count(*) from public.${t} where program_id = $1 and pitcher_id = $2)`).join(" + ")} + (select count(*) from public.learned where program_id = $1 and (pitcher_id = $2 or id in ('p:' || $2, 'p2:' || $2))) + (select count(*) from public.packs where program_id = $1 and private.pc_pack_names(doc, $2)) n`, [T, pid])).rows[0].n);
 const other40 = () => otherOf("pit_sim40");
+// merge pass M3b (Drew's ninth set, item 6; test setup only): a projection row is a cache the job builds for every
+// HS/travel pitcher, so after the projection job has run he has one. The test can put that one back exactly, so it is
+// set aside before the guard and put back afterwards (checked below); the guard itself is unchanged.
+const setAside = async (pid) => {
+  const kept = (await db.query("select * from public.projections where program_id = $1 and pitcher_id = $2", [T, pid])).rows;
+  await db.query("delete from public.projections where program_id = $1 and pitcher_id = $2", [T, pid]);
+  const putBack = async () => {
+    await db.query("delete from public.projections where program_id = $1 and pitcher_id = $2", [T, pid]);
+    for (const r of kept) { const cols = Object.keys(r); await db.query(`insert into public.projections (${cols.join(", ")}) values (${cols.map((_, i) => `$${i + 1}`).join(", ")})`, cols.map((c) => r[c])); }
+    const now = (await db.query("select * from public.projections where program_id = $1 and pitcher_id = $2", [T, pid])).rows;
+    return JSON.stringify(now) === JSON.stringify(kept);
+  };
+  return { n: kept.length, putBack };
+};
+const aside40 = await setAside("pit_sim40");
 check((await other40()) === 0 && ev40.length > 0, `on the seed he has only his record and ${ev40.length} game events (nothing else the hold would remove)`);
 check((await rows("pit_sim40")).length === 2 && !!(await slotRow("pit_sim40")), "he has two cards and an arm slot before");
 await db.query("insert into public.minors (program_id, pitcher_id) values ($1, 'pit_sim40')", [T]);
@@ -159,20 +174,27 @@ try {
   const e = (await db.query("select id, doc from public.events where program_id = $1 and pitcher_id = 'pit_sim40' order by id", [T])).rows;
   check(JSON.stringify(d) === JSON.stringify(doc40) && JSON.stringify(e) === JSON.stringify(ev40), "afterwards his record and game events are as the seed had them (the sync stamps moved; test data only)");
 }
+check(await aside40.putBack(), `(his projection cache row, set aside before the guard, is back byte for byte: ${aside40.n} row)`);
 
-console.log("9. A child a parent deleted (Sim Pitcher 52)");
-check((await otherOf("pit_sim52")) === 0, "on the seed he has nothing else a parent's deletion would remove (the test can't put it back)");
-check(!(await set(coach, "pit_sim52", "pt_pit_sim52_SL", "SL sweeper")).error && !(await slotSet(coach, "pit_sim52", "over the top")).error, "his coach saves a card and an arm slot");
-await db.query("insert into public.purged (program_id, pitcher_id) values ($1, 'pit_sim52')", [T]);
+console.log("9. A child a parent deleted (Sim Pitcher 53)");
+// merge pass M3b (Drew's ninth set, item 6; test setup only): Sim Pitcher 53, who owns nothing on the seed. It was Sim
+// Pitcher 52, whose seeded upload a parent's deletion removes and the test can't put back, so the guard below failed on
+// every fresh seed and passed only after the projection job's own test had removed that upload. Same steps, on his
+// changeup; his projection cache row (if the job has run) is set aside and put back, as in section 8.
+const aside53 = await setAside("pit_sim53");
+check((await otherOf("pit_sim53")) === 0, "on the seed he has nothing else a parent's deletion would remove (the test can't put it back)");
+check(!(await set(coach, "pit_sim53", "pt_pit_sim53_CH", "CH split")).error && !(await slotSet(coach, "pit_sim53", "over the top")).error, "his coach saves a card and an arm slot");
+await db.query("insert into public.purged (program_id, pitcher_id) values ($1, 'pit_sim53')", [T]);
 try {
-  check((await rows("pit_sim52")).length === 0 && !(await slotRow("pit_sim52")), "deleted at a parent's request: removed");
-  check(refused(await set(coach, "pit_sim52", "pt_pit_sim52_SL", "SL tight")) && refused(await slotSet(coach, "pit_sim52", "sidearm")), "nothing can be written for him (his record is still there in this test)");
-  await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim52', 'sidearm', 'coach')", [T]);
-  check(!(await seen(coach, "pit_sim52")).slot, "and a row that got there anyway isn't readable");
+  check((await rows("pit_sim53")).length === 0 && !(await slotRow("pit_sim53")), "deleted at a parent's request: removed");
+  check(refused(await set(coach, "pit_sim53", "pt_pit_sim53_CH", "CH fade")) && refused(await slotSet(coach, "pit_sim53", "sidearm")), "nothing can be written for him (his record is still there in this test)");
+  await db.query("insert into public.perceived_slots (program_id, pitcher_id, slot, set_as) values ($1, 'pit_sim53', 'sidearm', 'coach')", [T]);
+  check(!(await seen(coach, "pit_sim53")).slot, "and a row that got there anyway isn't readable");
 } finally {
-  await db.query("delete from public.perceived_slots where program_id = $1 and pitcher_id = 'pit_sim52'", [T]);
-  await db.query("delete from public.purged where program_id = $1 and pitcher_id = 'pit_sim52'", [T]);
+  await db.query("delete from public.perceived_slots where program_id = $1 and pitcher_id = 'pit_sim53'", [T]);
+  await db.query("delete from public.purged where program_id = $1 and pitcher_id = 'pit_sim53'", [T]);
 }
+check(await aside53.putBack(), `(his projection cache row is back byte for byte: ${aside53.n} row)`);
 
 console.log("9b. Each staff role (review 1): only coaches who review uploads change things");
 const roleIds = { pitching: await mkUser("pitching_a4"), caller: await mkUser("caller_a4") };
