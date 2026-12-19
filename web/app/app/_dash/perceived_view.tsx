@@ -18,8 +18,7 @@ type By = "player" | "coach";
 /** A4f (eighth set, ruling 3): the pitch's own tag in his record (the one the engine uses), a line of its own beside what
  *  was said. A tag with no matching bundle tag for that kind is shown in words only. */
 export const RecordLine = ({ rec, asPlayer }: { rec: RecordTag; asPlayer: boolean }) =>
-  <span className="pw-rec">In {asPlayer ? "your" : "his"} record: <strong>{rec.card ? rec.card.word : rec.tag}</strong>{rec.card ? null : <> ({RECORD_WORDS_ONLY})</>}</span>;
-const RECORD_WORDS_ONLY = "words only: the engine has no tag by this name for this kind of pitch";
+  <span className="pw-rec">In {asPlayer ? "your" : "his"} record: <strong>{rec.card ? rec.card.word : rec.tag}</strong>{rec.card ? null : <> ({WORDS_ONLY_LABEL})</>}</span>;
 /** A4f (eighth set, ruling 1, question 3): a pitch whose only uploads are marked developing counts as measured, and says so */
 const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const DevTag = () => <span className="pw-dev">developing</span>;
@@ -90,7 +89,11 @@ export function ShapeSection({ pitch, s, c, ready, devOnly = false, rec = null, 
         : s.state === "measured" ? <p className="sub">{measured}. Nothing picked in words.</p>
         : <p className="sub">Nothing picked yet.{s.stale ? ` ${His} earlier pick (${s.stale.word}) was for a ${KIND_NAME[s.stale.kind]}; this pitch is now a ${KIND_NAME[pitch.kind as keyof typeof KIND_NAME] || "different kind"}.` : ""}</p>}
       {rec ? (() => { const k = compare(rec, cur ? cur.card.id : null); return (
-        <p className="sub pw-recline"><RecordLine rec={rec} asPlayer={c.asPlayer} />. {k === "differ" ? (fitOn ? "The pick and the record differ; fit notes follow the record, which is what the engine uses." : "The pick and the record differ; the record is what the engine uses.") : k === "agree" ? "The pick and the record agree." : "This is the tag the engine uses."}</p>); })() : null}
+        <p className="sub pw-recline"><RecordLine rec={rec} asPlayer={c.asPlayer} />. {!rec.card
+          // review 2: a tag the bundle has no tag for is blanked by the iPad before the engine sees it, and fitShape lets it
+          // match no note; say so, never "the tag the engine uses"
+          ? `The engine has no tag by this name for this kind of pitch, so it doesn’t use it${fitOn ? "; while it is in the record, fit notes don’t use this pitch’s shape" : ""}.`
+          : k === "differ" ? (fitOn ? "The pick and the record differ; fit notes follow the record, which is what the engine uses." : "The pick and the record differ; the record is what the engine uses.") : k === "agree" ? "The pick and the record agree." : "This is the tag the engine uses."}</p>); })() : null}
       <p className="sub">Words only: {cur ? "the pick" : "a pick"} is never drawn on the movement map and the engine doesn’t use it.</p>
       {!ready ? <p className="sub">Shapes in words aren’t switched on for this team yet.</p> : !c.edit ? <p className="sub">{SHAPE_MSG(c.asPlayer).shape_not_allowed}</p> : !cards.length ? <p className="sub">{His} record doesn’t say what kind of pitch this is, so there are no cards for it. Set its kind on the iPad first.</p> : (<>
         <form action={setShape} className="pw-form">

@@ -4,7 +4,10 @@
 // nothing here, and nothing in the dashboard, writes the pitcher record.
 //
 // The dashboard hands in each pitch after v11Pitch (lib/engine_server.ts), the same migration (engine.js migratePitch)
-// the iPad applies to the record before the engine sees it, so the tag here is the tag the engine uses.
+// the iPad applies to the record before the engine sees it, so a tag with a card here is the tag the engine uses. A tag
+// with no card (no bundle tag of that name for that kind) is not used by the engine: the bundle has no profile for it, and
+// the iPad blanks it when it migrates a record (app/db.js migratePitcherV11). The dashboard still shows it, in words only
+// (ruling 3), and it matches no fit note.
 //
 // What it decides:
 //   - "In his record: <shape>" is a line of its own, separate from "You said" / "He said".

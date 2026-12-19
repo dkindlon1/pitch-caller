@@ -126,7 +126,7 @@ try {
       // (the chip is an inline-flex box: the page's text puts a line break after it, hence \s*)
       check(/Coach set: running\s*· In his record: riding/.test(rows.FB) && /Coach set: sweeper\s*· In his record: sweeper/.test(rows.SL) && /Coach set: slow\s*· In his record: 12-6/.test(rows.CB), `${size}: record and pick on one row each: differ (fastball), agree (slider), differ (curve)`);
       check(/nothing picked · In his record: fade/.test(rows.CH) && /Coach set: sinking/.test(rows.SI) && !/record/.test(rows.SI) && /nothing picked/.test(rows.CH2) && !/record/.test(rows.CH2), `${size}: record only (changeup), perceived only (sinker), none (splitter)`);
-      check(/nothing picked · In his record: sinking \(words only: the engine has no tag by this name for this kind of pitch\)/.test(rows.FC), `${size}: a record tag with no card (cutter "sinking"): in words only`);
+      check(/nothing picked · In his record: sinking \(words only, not used by the engine\)/.test(rows.FC), `${size}: a record tag with no card (cutter "sinking"): in words only`);
       check((await small(page, "section.pw")).length === 0 && await fits(page), `${size}: the card's controls 44 px, nothing wider than the screen`);
       await shot(page, `${size}-14-record-words`, "section.pw");
       const fitT = (await page.locator("section.fit h3").allInnerTexts()).join(" | ");
@@ -141,7 +141,7 @@ try {
       const chS = await sheetT("CH");
       check(/Nothing picked yet\./.test(chS) && /In his record: fade\. This is the tag the engine uses\./.test(chS), `${size}: the changeup's sheet: record only`);
       const siS = await sheetT("SI"), c2S = await sheetT("CH2"), fcS = await sheetT("FC");
-      check(/Coach set: sinking/.test(siS) && !/record/.test(siS) && /Nothing picked yet\./.test(c2S) && !/record/.test(c2S) && /In his record: sinking \(words only/.test(fcS), `${size}: the sheets: perceived only, none, a record tag with no card`);
+      check(/Coach set: sinking/.test(siS) && !/record/.test(siS) && /Nothing picked yet\./.test(c2S) && !/record/.test(c2S) && /In his record: sinking \(words only, not used by the engine\)\. The engine has no tag by this name for this kind of pitch, so it doesn’t use it; while it is in the record, fit notes don’t use this pitch’s shape\./.test(fcS) && !/the tag the engine uses|what the engine uses/.test(fcS), `${size}: the sheets: perceived only, none, a record tag with no card (never "the tag the engine uses": A4f-2 review 2)`);
       await page.goto(`${URL_}/app/t/${TC}/roster/pit_a4_college/dashboard#h-words`, { waitUntil: "networkidle" });
       check((await page.locator("section.fit").count()) === 0 && /Coach set: riding/.test(await page.locator(".pw-ars").innerText()) && /Coach set: over the top/.test(await page.locator("section.pw").innerText()), `${size}: the college team: his words and arm slot show, no fit notes`);
       await shot(page, `${size}-12-college`, "section.pw");
