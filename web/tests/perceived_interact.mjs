@@ -172,7 +172,7 @@ console.log("4. On screen (A4c): the chip, the muted line, the arm slot line; wo
   } finally { await db.query("update public.upload_pitches set developing = false where program_id = $1 and upload_id || ':' || idx = any($2)", [T, devIds]); }
 }
 
-console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS and travel only, mirrored for a lefty");
+console.log("5. Fit notes (A4d): coaches always, him only with the switch on, HS and travel only (the lefty mirror: lib/fit_notes.test.ts and A4e's seeded lefty)");
 {
   await db.query("delete from public.perceived_shapes where program_id = $1", [T]);
   await db.query("delete from public.perceived_slots where program_id = $1", [T]);

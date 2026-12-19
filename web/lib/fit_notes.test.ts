@@ -32,7 +32,7 @@ export function wordingProblems(text: string, opts: { title?: boolean; slotName?
   const absolute = body.match(/\b(always|guaranteed?|every time|for sure|certainly|definitely|surely)\b/i);
   if (absolute) out.push(`claims too much ("${absolute[0]}")`);
   if (!opts.title && !/\b(could|often|tends to)\b/i.test(body)) out.push('uses none of "could", "often", "tends to"');
-  if (/\b(grip|grips|gripping|fingers?|seams?|knuckle|pressure points?)\b/i.test(body)) out.push("talks about a grip");
+  if (/\b(grip|grips|gripping|fingers?|seams?|knuckle\w*|pressure points?|spike|circle change|vulcan|palm ball|split-finger|splitter grip)\b/i.test(body)) out.push("talks about a grip");
   // advice, however it's hedged: a pitcher (he, you, a pitcher) doing an action, an action aimed at an arm, slot, angle,
   // release or grip, the slot-change phrases, and an order opening a sentence. "the lower release" (describing a slot) and
   // "a hitter could be looking" are not advice.
@@ -44,8 +44,14 @@ export function wordingProblems(text: string, opts: { title?: boolean; slotName?
     /\b(drops?|dropping) down\b|\b(come|comes|coming) (more |further )?over the top\b|\bfrom a (higher|lower|different) (arm )?slot\b|\bget(s|ting)? on top\b|\b(raise|raising|lower|lowering) (it|the arm)\b/i,
     new RegExp(`(^|[.;:!?]\\s+)(${ACTIONS}|throwing|dropping|raising|lowering)\\b`, "i"),
   ];
-  if (advice.some((r) => r.test(body))) out.push("gives arm-slot or grip advice");
-  if (/\b(try|start|stop|throw it|use it more|use it less|go to|lean on|ditch|drop the)\b/i.test(body)) out.push("tells him what to do");
+  // and, whatever the grammar (A4d review 5): any sentence that names his arm slot, arm angle, release point or grip and
+  // also has a change word in any form (dropping, a change of, lowered, coming down…) is advice. A slot described as it
+  // is ("the lower release", "the high release") is set aside first.
+  const CHANGE = /\b(chang\w*|adjust\w*|shorter|longer|drop\w*|lower(ed|ing|s)?|rais\w*|mov\w*|switch\w*|shorten\w*|lengthen\w*|tweak\w*|alter\w*|fix\w*|modif\w*|differen\w*|higher|new)\b|\b(come|comes|coming|go|goes|going|get|gets|getting)\s+(down|up|over|on top|higher|lower)\b|\b(down|up) a (notch|bit|touch)\b/i;
+  const SLOTWORD = /\b(arm slot|slot|arm angle|angle|arm action|delivery|mechanics|release point|grip|grips)\b/i;
+  const sentences = body.replace(/\b(the|a) (lower|higher|high|low) release\b/gi, "the release").split(/(?<=[.;:!?])\s+/);
+  if (advice.some((r) => r.test(body)) || sentences.some((x) => SLOTWORD.test(x) && CHANGE.test(x))) out.push("gives arm-slot or grip advice");
+  if (/\b(try|start|stop|throw it|use it more|use it less|go to|lean on|ditch|drop the|tell him to|tells him to|have him|has him|get him to|make him|best thrown|is best)\b/i.test(body)) out.push("tells him what to do");
   return out;
 }
 
@@ -81,6 +87,14 @@ test("a planted bad note fails the same rules", () => {
     "He could hold the ball deeper in his hand for a slower curve. General baseball rule of thumb, not from your data.",
     "A sweeper often pairs with a fastball, and it won’t miss. General baseball rule of thumb, not from your data.",
     "A sweeper is going to pair with a fastball, often. General baseball rule of thumb, not from your data.",
+    // review 5 of A4d: advice in -ing and noun forms, in the same "a coach could talk about" voice the notes use
+    "A coach could talk about dropping his arm slot for the slider. General baseball rule of thumb, not from your data.",
+    "A coach could talk about a change of arm slot for a slider. General baseball rule of thumb, not from your data.",
+    "A coach could talk about switching to a lower slot. General baseball rule of thumb, not from your data.",
+    "A curve often breaks better with his slot raised. General baseball rule of thumb, not from your data.",
+    "A coach could talk about a spike curve instead. General baseball rule of thumb, not from your data.",
+    "A coach could tell him to throw the curve more. General baseball rule of thumb, not from your data.",
+    "A curve often pairs well with a fastball thrown with a shorter arm action. General baseball rule of thumb, not from your data.",
   ];
   for (const t of bad) assert.ok(wordingProblems(t, { slotName: "low three-quarters" }).length > 0, `should fail: ${t}`);
   for (const t of ["Fastball should ride 3 inches more", "Drop down for the slider", "Fastball in the nineties", "Go over the top"]) assert.ok(wordingProblems(t, { title: true }).length > 0, `title should fail: ${t}`);
