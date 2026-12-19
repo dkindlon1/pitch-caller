@@ -25,6 +25,10 @@ if (PJ) PAGES.push(["projected-how", `/app/t/${team}/roster/${full}/dashboard?ho
 // above carries the In his words and fit-notes cards, and these two add a shape sheet and a shape-only pitcher
 if (fs.existsSync(path.join(__dirname, "screens/a4_seed.json"))) PAGES.push(["a4-shape-sheet", `/app/t/${team}/roster/${full}/dashboard?pitch=${encodeURIComponent(`pt_${full}_SL`)}`],
   ["a4-shape-only", `/app/t/${team}/roster/pit_sim22/dashboard`]);
+// A4f: --pages a,b,c runs only those pages (by name); every page by default
+const ONLY = arg("--pages", "") ? arg("--pages", "").split(",") : null;
+if (ONLY) { const miss = ONLY.filter((n) => !PAGES.some(([x]) => x === n)); if (miss.length) { console.error(`no such page (is its seed laid?): ${miss.join(", ")}`); process.exit(2); }
+  PAGES.splice(0, PAGES.length, ...PAGES.filter(([x]) => ONLY.includes(x))); }
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 (async () => {

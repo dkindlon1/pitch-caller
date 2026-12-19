@@ -1648,3 +1648,48 @@ Branch feat/analytics-a4, from feat/analytics-a3 (d7c70d9b). Nothing pushed or m
 ## A4 done (Dec 19); stopped for Drew (A5 not started)
 - A4a-A4e each closed with two clean reviews in a row (A4b one rechecked access; A4d one read every note as a coach; A4e two went through every screen). Fresh checks at every close: engine and bundle hashes unchanged, 0 diff lines, guard 0 failures, engine test ALL TESTS PASSED, web unit tests 218/218, tsc 0 (no lint setup), build 0.
 - Recap byte-identical (ab057b04…, database output 32649e7c…); fence plants 9/9; wording test fails on every one of 11 plants and passes with none.
+
+# Analytics expansion, job A4f (Dec 19, 2026, on Drew's go of Dec 19): a small follow-up to A4
+
+Branch feat/analytics-a4 (from A4's tip a50be45b). Nothing pushed or merged. Report docs/REPORT_analytics_A4f_2026-12-19.md.
+
+## Drew's analytics decisions, Dec 19 (eighth set)
+(Recorded word for word, as given in the A4f prompt.)
+1. No engine hookup. Perceived shape stays in the portal only; nothing is written to pitchers.doc or pitches[].shape. Answers to your A4 open questions 2, 3, 5, 6 and 8: keep as built.
+   - Q2: editing stays on the upload rule (his own account, or a coach who reviews uploads); callers and viewers read only.
+   - Q3: a pitch whose only uploads are marked developing counts as measured, and the chip says "developing". Leave the A2 history input as it is.
+   - Q5: no slot notes for sidearm or three-quarters.
+   - Q6: a fastball "sinking" and a sinker "two-seam" do not count as running.
+   - Q8: the wording test stays as strict as it is.
+2. Wording follows who set the pick (your open question 4).
+   - A player's own pick: "You said" on his screen, "He said" on a coach's screen.
+   - A coach's pick: "Your coach said" on his screen, "Coach set" on a coach's screen.
+   - A parent signed in on his account sees what he sees, "You said"; a parent on a separate account of his own, if the portal has one, reads as "He said".
+   - Remove the "You said … (set by a coach)" form.
+3. The record's own shape tag now counts (your open question 7).
+   - A pitch's shape tag in the pitcher record (public.pitchers.doc) is what the engine already uses. Show it as "In his record: <shape>", a separate line from "You said".
+   - Fit notes use it. If a perceived pick differs from the record, the pitch's sheet shows both and the notes follow the record. When nothing is in the record, notes work from the perceived card as before.
+   - Read it only in dashboard code, never in a fenced file. Extend the import-fence plants to the new read (direct and through a third file). The portal must not write the record.
+   - A card or record tag with no matching bundle tag is shown in words only, as A4 already does.
+4. Fit notes 1 and 4 say "a same-handed hitter", not a named hitter hand, so the text is right for a left-handed or right-handed pitcher. Keep both hand variants if they still differ in other wording; if they become identical, merge them and keep the test passing. The wording test rules still hold (no digits, no banned words, no grip or arm-slot advice, the closing line).
+
+## A4f: decided by the loop (flagged for Drew)
+- (Flagged) Parent accounts: the portal links exactly one account to a pitcher record (player_links key is team + pitcher); a parent of a child signs in on that account, so he sees "You said". A parent's own separate account (a guardian with consent and no player link) can't open the dashboard at all (perceived_access_e2e case 6), so no "He said for a parent" case can occur. The parent test uses Sim Pitcher 40's linked account with a TEST DATA guardian row naming it.
+- (Flagged) Who set it is now in the label, so every "(set by …)" bracket is gone, also on the arm slot lines (a coach's arm slot pick reads "Your coach said: sidearm" / "Coach set: sidearm"). A coach's save message: "Saved. It shows as “Coach set”, in words only."
+- The line above the chips under the map follows who set them: "only what you said" / "what your coach said" / "what you and your coach said" on his screen; "what he said" / "what a coach set" / "what he said and a coach set" on a coach's. The legend reads "Outlined chip: said in words, not measured".
+- In the muted line under the map the label is lowercased after the pitch name ("Curveball: coach set slow", "Fastball: you said riding").
+- (Flagged) "The chip says developing": a developing-only pitch counts as measured, so it has no chip; the word is a small dotted "developing" tag next to the pitch on the line under the map and on its In his words row. The pitch sheet keeps its sentence ("His only uploads of this pitch are marked developing … they still count as measured").
+- (Flagged) The record's tag is read after v11Pitch, the same v1.1 migration the iPad applies before the engine, in a new dashboard-only module web/lib/record_shape.ts (fenced like every A4 module; the fence pattern and plants name it).
+- (Flagged) "In his record" shows the card's word for the tag ("riding" for rides), as A4 shows cards; on his own screen it reads "In your record". It is a line of its own on the pitch sheet and is added after " · " on each In his words row.
+- (Flagged) The sheet says "The pick and the record agree." / "The pick and the record differ; fit notes follow the record, which is what the engine uses." (without the fit-notes clause where no fit card can show) / "This is the tag the engine uses." (record only).
+- (Flagged) A record tag with no matching bundle tag shows A4's label "(words only, not used by the engine)" and the sentence "The engine has no tag by this name for this kind of pitch, so it doesn't use it; while it is in the record, fit notes don't use this pitch's shape." For fit notes it counts as the record's tag (so the pick is not used) and matches no note.
+- (Flagged) A blank record tag counts as "nothing in the record": the notes use the pick.
+- (Flagged) A pitch counts for a fit note only when a card was picked for it or it was logged (games or uploads), as ruling 8 of the seventh set says; a record tag alone (often the default for its type) doesn't make him have the pitch. A shape need reads the record's tag first, then the card.
+- The fit card's subtitle: "Built from his pitches, the shape tags in his record (or, where it has none, the words picked for them) and his arm slot."
+- Fit notes 1 and 4 merged into one text each; FitNote keeps R and L (both the same) so the caller is unchanged; the wording test checks one text for both hands and no named hand; two new plants (a named hand in note 1 and in note 4).
+- The sheet's side-in-words line ("toward his glove side (away from a left-handed hitter)") still names the hand: ruling 4 covers the fit notes only.
+- Test setup: seed_a4 adds "A4 Record (TEST DATA)" on the other school's team (record tags on six pitches plus one without, four picks, low three-quarters) and removes it with --undo; dash_lighthouse.js takes --pages; web/tests/a4f_screens.mjs takes Drew's screens and lays and removes its own data.
+
+## A4f done (Dec 19); stopped for Drew (A5 not started)
+- A4f-1: reviews 1 and 2 clean in a row (2b11d953). A4f-2: review 1 clean, review 2 NOT CLEAN (fixed), reviews 3 and 4 clean in a row (4c89472a; review 3 rechecked frozen files, fenced files and record writes). A4f-3: reviews 1 and 2 clean in a row (d7a08bbe; review 1 read every changed note as a coach).
+- Fresh at every close: hashes same, 0 diff lines to engine/bundle, guard 0 failures, engine test ALL TESTS PASSED, web 224/224, tsc 0 (no lint setup), build 0, interaction 90/90, screens 69/69, access 88/88 straight after, recap byte-identical (ab057b04…, database output 32649e7c…). Fence plants 11/11, wording plants 12/12. No migration.

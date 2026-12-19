@@ -170,3 +170,15 @@ Branch feat/analytics-a4 (from feat/analytics-a3 d7c70d9b). Nothing pushed or me
 | A4e | screens: seeded test pitchers (laid and removed by the screens test), screens 39/39 at laptop/iPad/iPhone, player's own screen in "your" words | DONE | 1 and 2 not clean (fixed), 3 and 4 clean in a row (1 and 3 went through every screen) | 91308d0e, 02e48277, d2d12578 |
 
 Not started: A5. Screenshots sent to Drew, not committed.
+
+# Analytics expansion A4f (Dec 19, 2026, on Drew's go of Dec 19): DONE A4f-1 to A4f-3; STOPPED for Drew (A5 not started)
+
+Branch feat/analytics-a4 (from A4's tip a50be45b). Nothing pushed or merged. Report docs/REPORT_analytics_A4f_2026-12-19.md. No migration.
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| A4f-1 | wording follows who set the pick (ruling 2); "developing" tag (ruling 1, Q3); interaction 90/90 | DONE | 1 and 2 clean in a row | 415e221c, 2b11d953 |
+| A4f-2 | the record's own shape tag: read, "In his record" line, both shown, notes follow the record (ruling 3); fence plants 11/11; screens 69/69 | DONE | 1 clean, 2 not clean (fixed), 3 and 4 clean in a row (3 rechecked frozen, fenced, record writes) | 6f0a6e14, 711f6b00, 4c89472a |
+| A4f-3 | fit notes 1 and 4 "a same-handed hitter", merged (ruling 4); wording plants 12/12 | DONE | 1 and 2 clean in a row (1 read every note as a coach) | d7a08bbe |
+
+Screens for Drew: web/tests/a4f_screens.mjs (18/18), sent, not committed. Lighthouse: dashboard-full 86, a4-shape-sheet 86, a4-shape-only 89 (accessibility 100, layout shift 0.000). Not started: A5.
