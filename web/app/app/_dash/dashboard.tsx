@@ -91,9 +91,10 @@ export async function Dashboard({ a, sp }: { a: UploadAccess; sp: SP }) {
   const shapes = new Map(arsenal.map((p) => [p.id, pitchShape(p, P.shapes, upsOf(p.id))] as const));
   // A4d: what a fit note may count (ruling 8): a shape only from a card for the pitch's current kind (his words); a kind
   // from that card or from logged pitches: charted in a game (PitchIQ or TrackMan game rows, any window) or in an upload
-  const thrown = new Set(pickSource(d.piq, d.tm, "all").map((r) => r.key));
+  // (a row's key is the pitch id when the event carries one; older events and TrackMan rows key by name, so match both)
+  const game = pickSource(d.piq, d.tm, "all"), thrownIds = new Set(game.map((r) => r.key)), thrownNames = new Set(game.map((r) => r.pitch));
   const fitPitches: FitPitch[] = arsenal.map((p) => { const s = shapes.get(p.id), h = H.pitches.find((x) => x.id === p.id);
-    return { kind: p.kind, card: s && (s.state === "said" || s.state === "both") ? s.card.id : null, logged: thrown.has(p.id) || (!!h && h.uploads + h.developing > 0) }; });
+    return { kind: p.kind, card: s && (s.state === "said" || s.state === "both") ? s.card.id : null, logged: thrownIds.has(p.id) || thrownNames.has(p.name) || (!!h && h.uploads + h.developing > 0) }; });
   const slot = slotView(P.slot, ups);
   const wctx: WordsCtx = { team: t, pitcher: pid, edit: a.edit, w, src, asPlayer: a.asPlayer, hand: a.pitcher.hand || "R" };
   const sheetPitch = sheet ? arsenal.find((p) => p.id === sheet.id) || null : null;

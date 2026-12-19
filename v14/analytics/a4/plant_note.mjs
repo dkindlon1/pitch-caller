@@ -18,6 +18,8 @@ const CASES = [
   ["no closing line", (s) => s.replace("so a hitter could be looking at both the top and the bottom of the zone. A coach could talk about which pitch sets up the other. ${CLOSING}", "so a hitter could be looking at both the top and the bottom of the zone. A coach could talk about which pitch sets up the other.")],
   ['"needs to"', (s) => s.replace(ANCHOR, "A riding fastball needs to pair with a curve that drops straight down, and they often work")],
   ["hedged arm-slot advice (review 1)", (s) => s.replace("An over-the-top arm slot often suits a curve: the high release tends to help a curve break from top to bottom.", "He could come more over the top for a sharper curve: the high release tends to help a curve break from top to bottom.")],
+  ["velocity in words (review 3)", (s) => s.replace(ANCHOR, "A riding fastball in the high eighties and a curve that drops straight down often work as a pair")],
+  ["go over the top (review 3)", (s) => s.replace("An over-the-top arm slot often suits a curve: the high release tends to help a curve break from top to bottom.", "A pitcher could go over the top for a curve: the high release tends to help a curve break from top to bottom.")],
   ["a number in a title", (s) => s.replace('title: "Riding fastball and straight-down curve"', 'title: "Riding fastball and a curve, 2 pitches"')],
 ];
 const orig = fs.readFileSync(F), h0 = sha(orig);

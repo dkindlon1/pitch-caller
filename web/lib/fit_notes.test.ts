@@ -5,15 +5,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FIT_NOTES, CLOSING, fitNotes, fitVisible, type FitPitch } from "./fit_notes.ts";
 
-const NUMBER_WORDS = /\b(zero|one|once|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|halves|quarter|quarters|double|twice|triple|percent|percentage|dozen|first|second|third)\b/i;
-const ACTIONS = "drop|drops|raise|raises|lower|lowers|come|comes|move|moves|throw|throws|get|gets|stay|stays|try|tries|use|uses|switch|switches|change|changes|adjust|adjusts|lengthen|shorten|fix|work";
-const BODY_PART = "(arm|slot|arm slot|angle|arm angle|release|release point|grip|hand)";
+const NUMBER_WORDS = /\b(zero|one|once|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(twent|thirt|fort|fift|sixt|sevent|eight|ninet)(y|ies)|hundreds?|thousands?|dozens?|half|halves|quarters?|double|twice|triple|couple|percent|per cent|percentage|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|teens)\b/i;
+const ACTIONS = "drop|drops|raise|raises|lower|lowers|come|comes|go|goes|going|move|moves|throw|throws|get|gets|stay|stays|try|tries|use|uses|switch|switches|change|changes|adjust|adjusts|lengthen|shorten|fix|work|hold|holds|spread|spreads|choke|chokes|take|takes|taking|have|has";
+const BODY_PART = "(arm|slot|arm slot|angle|arm angle|release|release point|grip|hand|ball|wrist|fingers?)";
 /** every way a note (or, with title: true, a note's title) can break ruling 8's wording rules; empty when it's fine.
  *  slotName is the note's own arm slot, which may appear by name (it is one of the four picks, not a number). */
 export function wordingProblems(text: string, opts: { title?: boolean; slotName?: string } = {}): string[] {
   const out: string[] = [];
   const slot = opts.slotName ? opts.slotName.replace(/[-]/g, "[- ]") : null;
   // the slot's own name may appear only as that slot: before "arm slot" in a note, or opening its own title
+  // curly apostrophes read as straight ones, so "won’t" and "it’ll" are caught like "won't" and "it'll"
+  text = text.replace(/[\u2018\u2019]/g, "'");
   let t = text;
   if (slot) t = t.replace(new RegExp(`\\b${slot}(?= arm slot\\b)`, "gi"), "slotname").replace(opts.title ? new RegExp(`^${slot}\\b`, "i") : /$^/, "slotname");
   if (!opts.title) {
@@ -25,7 +27,7 @@ export function wordingProblems(text: string, opts: { title?: boolean; slotName?
   if (/%|percent/i.test(t)) out.push("has a percentage");
   if (NUMBER_WORDS.test(t)) out.push(`has a number word (${t.match(NUMBER_WORDS)![0]})`);
   if (/\b(mph|inches|inch|feet|foot|ft|rpm|degrees?)\b/i.test(t)) out.push("has a unit");
-  const banned = body.match(/\b(would|will|should|must|won't|wouldn't|shouldn't|mustn't|has to|have to|ought to)\b|\bneeds? to\b|'(ll|d)\b/i);
+  const banned = body.match(/\b(would|will|should|must|won't|wouldn't|shouldn't|mustn't|has to|have to|ought to|going to|gonna)\b|\bneeds? to\b|'(ll|d)\b/i);
   if (banned) out.push(`uses "${banned[0]}"`);
   const absolute = body.match(/\b(always|guaranteed?|every time|for sure|certainly|definitely|surely)\b/i);
   if (absolute) out.push(`claims too much ("${absolute[0]}")`);
@@ -37,6 +39,8 @@ export function wordingProblems(text: string, opts: { title?: boolean; slotName?
   const advice = [
     new RegExp(`\\b(he|you|a pitcher|the pitcher|pitchers|they)\\s+(could|might|may|can)\\s+(also\\s+)?(${ACTIONS})\\b`, "i"),
     new RegExp(`\\b(${ACTIONS})\\s+(the|a|an|his|your|their)\\s+(higher\\s+|lower\\s+)?${BODY_PART}\\b`, "i"),
+    /\b(go|goes|going|come|comes|coming|get|gets|getting)\s+(more\s+|further\s+)?(over the top|to a (higher|lower|different) (arm )?slot)\b/i,
+    /\b(arm )?slot (comes|goes|drops|moves|gets) (down|up|lower|higher)\b|\bdown a notch\b|\bhold the ball\b|\bspread (the ball|it) out\b/i,
     /\b(drops?|dropping) down\b|\b(come|comes|coming) (more |further )?over the top\b|\bfrom a (higher|lower|different) (arm )?slot\b|\bget(s|ting)? on top\b|\b(raise|raising|lower|lowering) (it|the arm)\b/i,
     new RegExp(`(^|[.;:!?]\\s+)(${ACTIONS}|throwing|dropping|raising|lowering)\\b`, "i"),
   ];
@@ -67,9 +71,19 @@ test("a planted bad note fails the same rules", () => {
     "Throwing from a lower slot could help a slider sweep. General baseball rule of thumb, not from your data.",
     "A slider often works three-quarters of the time. General baseball rule of thumb, not from your data.",
     "A sweeper often works, and it'd always get swings. General baseball rule of thumb, not from your data.",
+    // review 3 of A4d: velocity in a coach's words, ordinals, "go" for a slot change, grip advice with no grip word
+    "A riding fastball in the high eighties often stays up. General baseball rule of thumb, not from your data.",
+    "A slider tends to work in the fourth or fifth inning. General baseball rule of thumb, not from your data.",
+    "A couple of sweepers could often set up the fastball. General baseball rule of thumb, not from your data.",
+    "A lefty could go over the top for a sharper curve. General baseball rule of thumb, not from your data.",
+    "Going to a lower slot could help a slider sweep. General baseball rule of thumb, not from your data.",
+    "A slider could sweep more if his arm slot comes down. General baseball rule of thumb, not from your data.",
+    "He could hold the ball deeper in his hand for a slower curve. General baseball rule of thumb, not from your data.",
+    "A sweeper often pairs with a fastball, and it won’t miss. General baseball rule of thumb, not from your data.",
+    "A sweeper is going to pair with a fastball, often. General baseball rule of thumb, not from your data.",
   ];
   for (const t of bad) assert.ok(wordingProblems(t, { slotName: "low three-quarters" }).length > 0, `should fail: ${t}`);
-  for (const t of ["Fastball should ride 3 inches more", "Drop down for the slider"]) assert.ok(wordingProblems(t, { title: true }).length > 0, `title should fail: ${t}`);
+  for (const t of ["Fastball should ride 3 inches more", "Drop down for the slider", "Fastball in the nineties", "Go over the top"]) assert.ok(wordingProblems(t, { title: true }).length > 0, `title should fail: ${t}`);
   assert.deepEqual(wordingProblems(bad[0]).sort(), ['has a digit', 'uses "will"', 'uses none of "could", "often", "tends to"'].sort());
 });
 

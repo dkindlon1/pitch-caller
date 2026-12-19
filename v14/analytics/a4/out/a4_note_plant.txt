@@ -34,6 +34,14 @@ as expected  hedged arm-slot advice (review 1)
    exit 1; ℹ pass 5; ℹ fail 1
    found: 'gives arm-slot or grip advice'
 
+as expected  velocity in words (review 3)
+   exit 1; ℹ pass 5; ℹ fail 1
+   found: 'has a number word (eighties)'
+
+as expected  go over the top (review 3)
+   exit 1; ℹ pass 5; ℹ fail 1
+   found: 'gives arm-slot or grip advice'
+
 as expected  a number in a title
    exit 1; ℹ pass 5; ℹ fail 1
    found: 'has a digit'
