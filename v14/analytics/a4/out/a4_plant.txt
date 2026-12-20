@@ -1,4 +1,4 @@
-A4 import-test plants (2026-12-19): web/lib/dash_fetch.test.ts after each plant, files restored between
+A4 import-test plants (2026-12-20): web/lib/dash_fetch.test.ts after each plant, files restored between
 
 as expected  nothing planted
    exit 0; ℹ pass 7; ℹ fail 0

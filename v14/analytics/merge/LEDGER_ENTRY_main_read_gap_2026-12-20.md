@@ -32,8 +32,10 @@ the eleventh set so does pitch_versions (`private.pc_pitch_version_ok`, the same
   his record, his check-ins, sessions, readings and learned rows, his player links, his invites, and the minors and
   consent rows; memberships only where he was the account's only link; his game events, packs and games are kept under a
   stand-in id that leads back to no one.
-- **No clean-up runs on a soft delete** (a coach's iPad, or the website's "remove pitcher" action, removePitcher, whose push with `deletedAt` is web/app/app/t/[team]/actions.ts:96 (:85 on main),
-  sends the record with `deletedAt`): his rows stay.
+- **No clean-up runs on a soft delete**: his rows stay. A soft delete is the record sent with `deletedAt`, from a coach's
+  iPad or from the website's "remove pitcher" action (removePitcher; its push is web/app/app/t/[team]/actions.ts:96,
+  :85 on main). A later sync of a soft-deleted record that changes grades could still log grade_history (point 3 below
+  covers what that leaves readable).
 
 ## When a row can be there afterwards (the window)
 1. **A write that races the hold, deletion or withdrawal.** The writers check, then insert:
