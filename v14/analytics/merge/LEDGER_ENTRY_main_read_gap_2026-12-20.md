@@ -30,19 +30,23 @@ the eleventh set so does pitch_versions (`private.pc_pitch_version_ok`, the same
 - `public.pc_delete_minor` (pitchiq_teams.sql:845-877): writes the purged row (which fires the trigger above), deletes
   his record, his check-ins, sessions, readings and learned rows, his player links and memberships, his invites, and the
   minors and consent rows.
-- **No clean-up runs on a soft delete** (a coach's iPad sends the record with `deletedAt`): his rows stay.
+- **No clean-up runs on a soft delete** (a coach's iPad, or the website's roster page, web/app/app/t/[team]/actions.ts:96,
+  sends the record with `deletedAt`): his rows stay.
 
 ## When a row can be there afterwards (the window)
 1. **A write that races the hold, deletion or withdrawal.** The writers check, then insert:
-   - uploads, upload_pitches and proposals come from `public.pc_upload_add` (uploads.sql:145), which checks
+   - uploads and upload_pitches come from `public.pc_upload_add` (uploads.sql:145), which checks
      `private.pc_upload_ok` (team active, record present and not soft-deleted, not an unconsented minor), then inserts;
+   - proposals come from `public.pc_proposals_set` (uploads.sql:229, replaced by v11_kinds.sql:71; inserts at :100),
+     which checks `private.pc_upload_ok` too, then inserts (up to 40 proposals a call);
    - grade_history comes from the trigger `private.pc_log_grades` (v14_app.sql:37-62; trigger pc_grade_history after update of the record, players_admin.sql:70) when a person changes a pitch's
      grades on the pitcher record (a sync through pc_push).
 
    Under PostgreSQL's default isolation (read committed), the clean-up trigger's delete can't see rows another
-   transaction hasn't committed yet. If an upload passed its check before the hold, deletion or withdrawal committed, and
-   commits after the trigger ran, its rows survive. The window is the length of one such call: an upload of up to 5,000
-   pitches, or a record sync, running at the same moment. It's rare, but it isn't zero. Whether pc_push can log a grade
+   transaction hasn't committed yet. If an upload, a proposals call or a record sync passed its check before the hold,
+   deletion or withdrawal committed, and commits after the trigger ran, its rows survive. The window is the length of
+   one such call (an upload of up to 5,000 pitches, a set of up to 40 proposals, or a record sync) running at the same
+   moment. It's rare, but it isn't zero. Whether pc_push can log a grade
    change for a record already held was not checked.
 2. **Anything written outside those functions**, with the service key or a direct database connection. The website
    doesn't write these tables directly (no insert, update or upsert on them in web/app or web/lib; checked Dec 20).
