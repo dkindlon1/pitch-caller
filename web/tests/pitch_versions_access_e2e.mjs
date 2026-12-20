@@ -83,12 +83,13 @@ const refusals = async (who, pit, oldIds) => {
   check(us.length > 0 && us.every((r) => !!r.error && r.error.code === "P0002"), `taking an old mark back finds nothing for all three (${us.length} tries: ${[...new Set(us.map((r) => r.error ? r.error.code : "removed"))].join(", ")})`);
   check((await marks(pit)).length === 0, "and no row was written");
 };
-// not a check (the read rule is the uploads' rule: it doesn't look at a hold or a deletion itself): whether a row the
-// server key writes for him anyway is readable by his coach; printed for the record, then removed
-const note = async (pit, when) => {
+// F3 review 1 (NOT CLEAN): in perceived_access_e2e's pattern (sections 8 and 9, "a row that got there anyway isn't
+// readable"), a check, not a note: a row written for him anyway (by the server key here; in the app also a mark that
+// lands at the same moment as a hold, after its delete trigger ran) must not be readable by his coach. Removed after.
+const gotThereAnyway = async (pit, when) => {
   await db.query("insert into public.pitch_versions (program_id, pitcher_id, pitch_id, starts_on, source, marked_as) values ($1, $2, $3, '2026-07-01', 'manual', 'coach')", [T, pit, `pt_${pit}_CH`]);
-  console.log(`  note (not a check) ${when}: a row the server key writes for him anyway is ${(await read(coach, pit)) === 1 ? "READABLE" : "not readable"} by his coach`);
-  await db.query("delete from public.pitch_versions where program_id = $1 and pitcher_id = $2", [T, pit]);
+  try { const n = await read(coach, pit); check(n === 0, `${when}: a row that got there anyway isn't readable by his coach (his coach reads ${n})`); }
+  finally { await db.query("delete from public.pitch_versions where program_id = $1 and pitcher_id = $2", [T, pit]); }
 };
 
 const base = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim53'", [T])).rows[0].doc;
@@ -126,7 +127,7 @@ try {
   let after = await snapshot();
   check(changed(before, after).length === 0, `nothing else in the database is removed or changed (${changed(before, after).join("; ") || `${tables.length} tables the same`})`);
   await refusals([delPlayer, "his own account"], DEL, delIds);
-  await note(DEL, "after the deletion");
+  await gotThereAnyway(DEL, "after the deletion");
   check(changed(after, await snapshot()).length === 0, "the refused calls changed nothing else");
 
   console.log("3. Held as a minor without consent (the coach marks him a minor)");
@@ -138,7 +139,7 @@ try {
   after = await snapshot();
   check(changed(before, after).length === 0, `nothing else in the database is removed or changed (${changed(before, after).join("; ") || `${tables.length} tables the same`})`);
   await refusals([holdPlayer, "his own account"], HOLD, holdIds);
-  await note(HOLD, "while he's held");
+  await gotThereAnyway(HOLD, "while he's held");
 
   console.log("4. A parent consents, then withdraws consent");
   await db.query("insert into public.guardian_consents (program_id, pitcher_id, guardian_user_id, method) values ($1, $2, $3, 'TEST DATA: F3 access check')", [T, HOLD, users.guardian]);
