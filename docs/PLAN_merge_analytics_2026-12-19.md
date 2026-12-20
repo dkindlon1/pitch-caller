@@ -10,8 +10,10 @@ commits on feat/analytics-a4: the three wording fixes (44e59bbc, 0952dc0e), the 
 v14/analytics/merge, docs, v14/loop; later commits: this plan and v14/loop only), and the pre-launch fixes of Dec 20
 (81f93206 and 9c044d5e: the pitch_versions migration amended in place, f1_grants.sql, undo-script headers; 3c4f5c89:
 dash_seed.js and schema_wait.js; c69d116a and eb2ac653: the new web/tests/pitch_versions_access_e2e.mjs; then this plan
-and v14/loop). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged: the
-hashes were printed at each step, and saved to logs at M3's start and end (merge_ready/M3/hashes_*.txt), M3b's end
+and v14/loop), and Drew's eleventh set (99ee351d: the pitch_versions read rule, migration amended in place again, the
+test extended; 7d246962: a comment; dd7b6765 to fabbed3f: the ledger entry on main's tables
+v14/analytics/merge/LEDGER_ENTRY_main_read_gap_2026-12-20.md and its reproduction script; then this plan and v14/loop). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged: the
+hashes were printed at each step, and saved to logs at the pre-launch fixes' final runs' start and end (prelaunch/FINAL/hashes_*.txt), M3's start and end (merge_ready/M3/hashes_*.txt), M3b's end
 (merge_ready/M3b/hashes_end.txt) and after M6 (merge_ready/M8_checks.txt: the engine hash, and no file under app/, where the bundle lives, changed
 between c1befcbc and this pass's commits).
 
@@ -67,7 +69,7 @@ Run (logs merge_ready/M1_*.txt):
   (only "skipping" notices). M1_fresh_apply.txt.
 - **Access rules** (M1_rls_check.txt): all four tables have row security on, with one read policy for signed-in users;
   writes only through the functions; signed-in users may only read, the service key may do anything, signed-out
-  visitors get nothing. 12 security-definer functions, each with an empty search_path, plus pc_shape_cards (fixed
+  visitors get nothing. 12 security-definer functions (13 since the eleventh set: private.pc_pitch_version_ok, below), each with an empty search_path, plus pc_shape_cards (fixed
   values, no one may call it directly). 9 triggers. **Sequence grant revoked (pre-launch fixes F1, Dec 20, Drew's tenth set ruling 1):**
   Supabase's default grants gave signed-out and signed-in users SELECT, UPDATE and USAGE on the pitch_versions id
   sequence (the only sequence the three migrations create; merge_ready/M8_checks.txt). 20261217000000_pitch_versions.sql
@@ -76,11 +78,16 @@ Run (logs merge_ready/M1_*.txt):
   (v14/analytics/merge/f1_grants.sql) changed by exactly those six rows and nothing else for any role
   (prelaunch/F1/grants_diff.txt, grants_all_roles_diff.txt): anon and PUBLIC now hold nothing on any of the analytics
   objects; signed-in users hold SELECT on the four tables and EXECUTE on the 8 write functions and
-  private.pc_projection_ok; no column-level grants (prelaunch/F1/grants_after_v2.txt). Marking still works (the functions
+  private.pc_projection_ok; no column-level grants (prelaunch/F1/grants_after_v2.txt). **Re-run after the read-rule
+  change (eleventh set, ruling 2; prelaunch/R2/):** the only rows added are EXECUTE on the new
+  private.pc_pitch_version_ok for signed-in users (and its owner and the service key); no other grant changed for any
+  role (grants_diff_vs_F1.txt; the all-roles diff also shows a "count | column" line that comes from the listing query
+  added in F1, not from a grant). The undo on a fresh copy as postgres removes all 14 functions and everything else, and
+  the re-apply's grants are identical (undo_copy.txt). Marking still works (the functions
   run as the sequence's owner): one full sequence of the e2e and screens suites passed on the amended migration
   (prelaunch/F1C/: job, trigger, dashboard, projected and perceived access, perceived and history interaction, the four
-  screens checks, recap unchanged vs main). The build, unit tests, type check, guard, engine test, fence and the repeated
-  runs were not run after F1 (the job stopped at F3).
+  screens checks, recap unchanged vs main). They ran again, with the repeated runs, at the end of the
+  pre-launch fixes (section 8: all passed but two dashboard-access repeats, whose seeds failed).
 - **On a copy of a filled database** (M1_copy_apply_undo.txt; the local state was backed up first to
   local_state_before_M1.dump): applying a migration that is already there fails with "already exists" (**they are not re-runnable**); the
   row counts were printed at the start and after the undo, not right after that failed apply. The three undo scripts (section 7) ran newest
@@ -138,20 +145,22 @@ and the three migrations; the coach and player columns were also seen on the loc
 | Projected team switch (settings) | coaches who may manage the roster, HS and travel only | no | no | starts at "Coaches only" |
 | Shapes in words card and a pitch sheet's "How it moves, in words" (A4) | read: yes; save: a coach with "review uploads", active team | read; save his own on an active team | no | no (empty until someone picks) |
 | Fit notes, "Pairings and arm slot" (A4) | HS and travel, active team | **only with the same team switch on** | no | **yes, for players** |
-| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); the PDF loads (HTTP 200) but wasn't compared with main's (pre-launch F4 not run: the job stopped at F3) | n/a |
+| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); both PDFs (the link's and a player's outing) the same as origin/main's and the V1.4 app's apart from their creation and modification dates (pre-launch F4, section 8) | n/a |
 
 Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written.
-The perceived and projected access suites check this. **For pitch versions a suite now exists (pre-launch F3,
-web/tests/pitch_versions_access_e2e.mjs) and it fails 2 checks.** After a parent's deletion (pc_delete_minor), a hold
-(pc_mark_minor) and a withdrawn consent, his marks are removed, reading gives nothing and marking is refused for his own
-account, his coach and an outside coach, and nothing else in the database changes. Those 39 checks passed 3 of 3 alone
-and 3 of 3 after the other suites (prelaunch/F3P/), in the version where the next case was only a printed note. Made a
-check after review 1 (as perceived_access_e2e has it; 41 checks), it ran once: a pitch_versions row that gets there
-anyway (written straight into the database, bypassing row security, or a mark landing at the same moment as a hold)
-**stays readable by his coach** after a deletion and while he's held (prelaunch/F3/with_check_run.txt: 39 passed, 2
-failed). Its read rule is the uploads' rule (team coaches and his own
-links) and doesn't check a hold or a deletion itself; perceived_shapes and projections do (private.pc_projection_ok).
-Not fixed; section 12, question 0.
+The perceived and projected access suites check this, and **for pitch versions web/tests/pitch_versions_access_e2e.mjs
+does (pre-launch F3, re-run on Drew's eleventh set): 50 of 50, 3 of 3 alone and 3 of 3 after the other suites, each from
+a fresh seed** (prelaunch/R1P/, and again in the final runs, prelaunch/FINAL/P_*.txt). After a parent's deletion
+(pc_delete_minor), a hold (pc_mark_minor) and a withdrawn consent, his marks are removed, reading gives nothing and
+marking is refused for his own account, his coach and an outside coach, nothing else in the database changes, and a row
+that gets there anyway (written straight into the database) **is not readable by his coach**. A healthy pitcher's marks
+stay readable by his own account and his coach (an outside coach is refused), and a soft-deleted pitcher's are hidden
+while still stored. The fix (eleventh set, ruling 0): the read rule now also requires
+private.pc_pitch_version_ok (the same check as pc_projection_ok: his record present and not soft-deleted, not deleted
+at a parent's request, not an unconsented minor), amended in place in 20261217000000_pitch_versions.sql. main's
+uploads, upload_pitches, proposals and grade_history have the same gap and were **not** changed; ledger entry
+v14/analytics/merge/LEDGER_ENTRY_main_read_gap_2026-12-20.md (with a TEST DATA reproduction; it also names a visible
+effect today: the coach's Roster badge counts a removed pitcher's pending proposals).
 
 ## 5. An off switch
 
@@ -207,8 +216,20 @@ they're in.
 
 **The merge point is green only after M3b.** As the branches were (feat/analytics-a4 at 0952dc0e), the perceived
 access suite failed on every fresh seed and the trigger suite failed alone; M3b changed only the test setup (Drew's ninth set, item 6; commits d54f90be and 1af1bf51,
-OPEN_MINORS 65), and after it every run passed. **Since the pre-launch fixes (Dec 20) the merge point is not green:**
-the new pitch-versions suite fails 2 checks (section 4; section 12, question 0).
+OPEN_MINORS 65), and after it every run passed. **Pre-launch final runs (Dec 20, after the eleventh set;
+prelaunch/FINAL/, one file per run, totals in FINAL_totals.txt): every suite passed except two dashboard-access repeats,
+whose seeds failed (test setup, not the app):** build exit 0, web unit tests 225 of 225, type check clean, guard 0
+failures, engine test passed, fence plants (A3 and A4's 11) and the import test 7 of 7, wording plants, cards; one full
+sequence: job 36, trigger 32, dashboard access 67, projected access 28, perceived access 90, pitch versions 50,
+perceived interaction 98, history interaction 41, screens A4 69, projected 78, A4f 18, dashboard and history exit 0,
+recap unchanged vs main; repeats from a fresh seed each: perceived access 90 ×3 alone and ×3 after the job, trigger
+32 ×3 alone and ×3 after the job, projected access 28 ×3, pitch versions 50 ×3 alone and ×3 in suite order (with job,
+trigger, dashboard, projected and perceived access passing each time); **dashboard access alone 67 of 67 once, then
+two seed failures** (D_seed_da_alone_2 and 3, exit 1): each printed "schema cache ready: 8 functions found after 1
+try" about 360 ms after the reset, then the API answered "Could not find the function public.pc_create_org(level,
+name) in the schema cache" to its first call, so nothing was seeded and the suite crashed reading it. F2's wait (it
+checks the API's list of functions) was satisfied while the API still refused the call; probably the list was answered
+before the API reloaded after the reset, not proven. Not changed (rule A): section 12, question 7.
 
 | Suite (local, TEST DATA, fresh seed each run) | Before M3b (folder M3) | After M3b (folder M3b) |
 |---|---|---|
@@ -269,6 +290,22 @@ history, Projected, A4).
 | a4-shape-only | 89 | 100 | 0.000 | 3.8 s |
 
 Local production build on this machine, so these compare views with each other, not with a hosted site.
+
+**History views re-run (pre-launch, eleventh set ruling 3; prelaunch/R3/lighthouse.txt; mobile, median of 3, the same
+seeds):** history-widget 87 (87, 87, 87), history-sheet 88 (88, 86, 88), history-manual 90 (89, 90, 90), history-empty
+87 (87, 87, 87); accessibility 100 and layout shift 0.000 on all four; largest paint 3.6 to 4.1 s. All above the 85
+floor; against M6's 87, 87, 89, 89: the same, +1, +1, -2.
+
+**PDFs (pre-launch F4, eleventh set ruling 4; prelaunch/F4/):** one seeded season (D3), served by the stack tip, the V1.4
+app (C:/dev/pc-merge-trial, e1b45f0b) and origin/main (a scratch worktree C:/dev/pc-main-pdf at 3b795b94), each PDF
+fetched twice from each. Raw bytes differ, also between two downloads from one build: pdf-lib puts the creation and
+modification dates inside a compressed part of the file. With every object opened and those dates set aside (the file's
+table of byte positions left out, which moves with them), both PDFs are **identical** tip vs the V1.4 app and tip vs
+origin/main, and the text is identical page by page (compare_vs_v14app.txt, compare_vs_main.txt; each build against
+itself gives the same result, compare_self_*.txt). Tip's and the V1.4 app's round-2 outing PDFs are byte-identical. The
+known code difference, web/lib/report_data.ts vs origin/main (the D2 averages row, "D2 (D3 averages)", and the pro
+averages), is the only difference on the PDF path (code_diff.txt); it doesn't show in a D3 season's PDFs. Tip vs the V1.4
+app: no difference on the PDF path.
 
 ## 9. Never tested
 
@@ -351,21 +388,33 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
    0, 1, 2 and 3 of the analytics migrations. Code against main's schema alone (without V1.4's two) was not run: the
    analytics code is never meant to run without the V1.4 app.
 7. Release the V1.4 app first, then merge the analytics as a second step, by one `--no-ff` merge of feat/analytics-a4.
+8. (Eleventh set) The read check for pitch_versions is its own function, private.pc_pitch_version_ok, a copy of
+   pc_projection_ok's body: that function is created in the next migration, and the check can't be written into the rule
+   itself (the rule runs as the signed-in user, who can't read the purged and minors tables). It adds one function and
+   its grant.
+9. (Eleventh set) F4 compared the tip with origin/main through a third scratch worktree, C:/dev/pc-main-pdf (detached at
+   3b795b94, node_modules copied from pc-merge-trial, same lock file); kept, not needed after this.
+10. (Eleventh set) F4's comparison opens the PDF's compressed parts to set the dates aside, and leaves out the file's
+   table of byte positions (section 8).
 
 ## 12. Open questions for Drew, in order of what they block
 
-0. **(Pre-launch F3, Dec 20) The pitch-versions read rule.** A row that gets there anyway stays readable by his coach
-   after a parent's deletion and while he's held (section 4). Proposed fix, one line in the pitch_versions migration
-   (local only, so amended in place, as F1 was): `using (private.pc_projection_ok(program_id, pitcher_id) and (…the rule
-   as now…))`, as perceived_shapes has (it also hides a soft-deleted pitcher's rows); or the narrower `not exists
-   (purged) and not private.pc_minor_unconsented(…)`. main's uploads, upload_pitches, proposals and grade_history share
-   the same rule; one ruling may cover them all. Blocks the merge until ruled.
-1. **Go or no-go on the plan's order**: V1.4 app first (docs/RELEASE_v1.6.0.md), then the analytics. Blocks everything.
-2. **An off switch before launch?** There's none for the dashboard (section 5). If one is wanted, it's a small code
-   change, not built. Blocks the merge if yes.
-3. **The heading "Shapes in words"** and the clear-button wording (section 11, items 1 and 2). Screen text; blocks
-   the merge only if you want it changed.
+0. The pitch-versions read rule: **answered** (eleventh set, ruling 0): the broad check, pitch_versions only, amended in
+   place; main's four tables not changed, ledger entry written (section 4).
+1. The plan's order: **answered, go as a plan** (eleventh set, ruling 6): V1.4 first, then the analytics. **No release
+   without a separate go from Drew.**
+2. An off switch: **answered, no code switch** (eleventh set, ruling 6): promoting the previous deployment is the off
+   switch, on the plan's conditions (sections 5 and 7).
+3. "Shapes in words" and the clear-button wording: **answered, keep** (eleventh set, ruling 6).
 4. The seed's timing after a reset: ruled (tenth set, ruling 2) and fixed in pre-launch F2 (section 8).
 5. The leftover sequence grant: ruled (tenth set, ruling 1) and revoked in pre-launch F1 (section 2).
-6. **The unknown-tag risk at college levels** (ledger entry): a record with a tag the engine doesn't know stops the
-   V1.3 call. Not caused by this merge. A later fix (a tag check in pc_push) is a database change for its own step.
+6. The unknown-tag risk at college levels: **answered, its own job** (eleventh set, ruling 6; ledger entry
+   v14/analytics/merge/LEDGER_ENTRY_unknown_tag_2026-12-19.md).
+7. **(New, final runs) The seed's wait let two seeds through too early** (section 8): the API listed the functions but
+   refused the first call. Test setup only. Proposed fix, not built: have the wait also make one harmless call (or retry
+   the seed's first call while the answer is "not in the schema cache", PGRST202), then re-run the dashboard-access
+   repeats. Blocks calling the merge point green.
+8. **(New, from the ledger entry) main's four tables** (uploads, upload_pitches, proposals, grade_history): add the same
+   read check by a new migration, or leave it? Today's visible effect is the Roster badge count. Also flagged by a
+   review and not checked by the loop: a coach's team export (pc_export_rows) includes a soft-deleted pitcher's uploads
+   and grade history, outside any read rule. Not blocking this merge.

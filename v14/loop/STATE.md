@@ -214,4 +214,16 @@ Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. 
 | F1 | revoke the pitch_versions id sequence grant (migration amended in place); undo re-checked as postgres | DONE | 1 and 2 clean in a row (review 2 found nothing to fix; OPEN_MINORS 66) | 81f93206, 9c044d5e |
 | F2 | seed waits for the API's schema cache | DONE | n/a (test setup) | 3c4f5c89 |
 | F3 | pitch-versions deletion / hold / withdrawal tests | STOPPED (rules A, 5): 2 checks fail, the read rule lets his coach read a row that got there anyway | 1 NOT CLEAN (fixed by making it a check) | c69d116a, eb2ac653 |
-| F4 | PDFs against main | not run | - | - |
+| F4 | PDFs against main | not run in the tenth set; run in the eleventh (below) | - | - |
+
+**Eleventh set (Dec 20): STOPPED at the final runs (rule A)**: two dashboard-access repeats failed at their seed (the schema wait let them through too early; test setup). Everything else done:
+
+| Ruling | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| 0 | pitch_versions read rule (broad check, amended in place); ledger entry on main's four tables | DONE | F3 re-run reviews 5 and 6 clean in a row (1 clean; 2, 3, 4 not clean on the ledger, fixed) | 99ee351d, dd7b6765 to fabbed3f |
+| 1 | F3 re-run: 50/50, 3x alone and 3x in order (R1P, again in FINAL) | DONE | as above | 99ee351d, 7d246962 |
+| 2 | grants list and undo re-run | DONE: only the new function's rows | - | - |
+| 3 | Lighthouse, history views | DONE: 87, 88, 90, 87 (floor 85) | - | - |
+| 4 | F4 PDFs vs e1b45f0b and origin/main | DONE: identical apart from dates; report_data.ts the only code difference | - | - |
+| 5 | final runs, plan, claim review | runs: all pass but 2 dashboard-access seeds (STOP); plan updated; claim review below | - | - |
+| 6 | plan questions 1-3, 6 closed as answered | DONE (plan section 12) | - | - |

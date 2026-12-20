@@ -1799,3 +1799,43 @@ differs on the PDF path (a D2 averages row and the pro averages).
 4. F4 baseline: compare the signed-out link's PDF and the player's outing PDF from the stack tip against the V1.4 app (e1b45f0b, the build already in the scratch worktree), because the analytics release will follow the V1.4 release. Also compare against origin/main, name the known difference (the D2 averages row and the pro averages in report_data.ts) and stop only on any other difference. Metadata-only differences (creation date, document ID) are allowed as before.
 5. Then the final fresh runs from the prompt, update docs/PLAN_merge_analytics_2026-12-19.md, one review checks every changed claim, and stop. Don't push or merge.
 6. Close the plan's older questions on Claude's recommendations, recorded as Drew's go: (1) the order is go as a plan, V1.4 first then analytics, with no release without a separate go from Drew; (2) no code off switch, since promoting the previous deployment is the off switch, on the conditions in the plan; (3) keep the "Shapes in words" heading and clear-button wording; (4) and (5) are settled by rulings 2 and 0; (6) leave the unknown-tag fix for its own job. Mark them answered in section 12.
+
+## Eleventh set: results (Dec 20) — STOPPED at the final runs (rule A): two dashboard-access seeds failed
+
+Engine db308edf… and bundle 09a3ab6a… unchanged: printed and saved at the start and end of R1P, R3, F4 and the final
+runs (prelaunch/R1P, R3, F4, FINAL hashes files); no file under app/ changed.
+
+- **Ruling 0, read rule: DONE** (99ee351d). 20261217000000_pitch_versions.sql amended in place (still no sign it left
+  local Docker): the read rule pc_read now also requires private.pc_pitch_version_ok (a copy of pc_projection_ok's body:
+  his record present and not soft-deleted, not purged, not an unconsented minor; a separate function because
+  pc_projection_ok comes in the next migration and the rule runs as the user, who can't read purged or minors). main's
+  uploads, upload_pitches, proposals and grade_history unchanged. Ledger entry
+  v14/analytics/merge/LEDGER_ENTRY_main_read_gap_2026-12-20.md: the gap, every writer and its check, the window (a
+  write racing a hold, deletion or withdrawal; anything written outside the functions; soft-deleted pitchers, whose
+  rows stay; visible today in the coach's Roster badge count), the clean-up triggers, a possible fix (a new migration),
+  and a TEST DATA reproduction (repro_main_read_gap.mjs; run: prelaunch/LEDGER/repro.txt, the four tables readable by
+  the coach in the held, deleted and soft-deleted cases, pitch_versions not).
+- **Ruling 1, F3 re-run: DONE.** The once-failing check passes (his coach reads 0); new checks: a healthy pitcher's marks
+  readable by his own account and his coach, refused for an outside coach; a soft-deleted pitcher's hidden (rows still
+  stored); restored, readable again. 50 of 50: 3 of 3 alone and 3 of 3 in suite order (prelaunch/R1P/), and again in the
+  final runs (prelaunch/FINAL/P_*). Reviews: 1 CLEAN; 2, 3, 4 NOT CLEAN on the ledger entry only (proposals writer;
+  Roster badge and main-vs-branch references; pc_revert_grade), each fixed; 5 and 6 CLEAN in a row (OPEN_MINORS 68).
+- **Ruling 2, grants and undo: DONE** (prelaunch/R2/): only EXECUTE on the new function added; undo removes all 14
+  functions and the rest, re-apply identical.
+- **Ruling 3, Lighthouse: DONE** (prelaunch/R3/): history-widget 87, history-sheet 88, history-manual 90, history-empty
+  87 (medians of 3, mobile); floor 85; earlier 87, 87, 89, 89.
+- **Ruling 4, F4: DONE** (prelaunch/F4/): both PDFs identical tip vs the V1.4 app and tip vs origin/main apart from the
+  creation and modification dates (inside the compressed object stream; OPEN_MINORS 69), text identical page by page;
+  web/lib/report_data.ts (D2 averages row, pro averages) the only code difference on the PDF path vs origin/main, none vs
+  the V1.4 app; the season is D3, so it doesn't show.
+- **Ruling 5, final runs: STOPPED** (prelaunch/FINAL/): every step and suite passed (build, web tests 225, tsc, guard,
+  engine test, fence and wording plants, import test 7, cards; one full sequence with recap unchanged vs main; every
+  repeat) **except dashboard access repeats 2 and 3**: their seeds printed "schema cache ready … after 1 try" and then
+  got "Could not find the function public.pc_create_org(level, name) in the schema cache" on the first call (exit 1),
+  so the suite crashed on nothing seeded. Test setup (F2's wait), not the app. Not changed (rule A). Proposed fix in the
+  plan, section 12 question 7. Plan updated (header, sections 2, 4, 8, 11, 12).
+- **Ruling 6: DONE**: plan questions 1, 2, 3 and 6 marked answered as Drew's go; 4 and 5 already ruled; 0 answered.
+
+Decided by the loop (flagged): the duplicate helper function; the third scratch worktree C:/dev/pc-main-pdf for
+origin/main; F4's comparison opens the compressed parts and leaves out the byte-position table; the ledger's export
+point (review 6) put to Drew as a question, not verified.
