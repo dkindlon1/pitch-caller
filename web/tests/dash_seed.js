@@ -18,6 +18,7 @@ const { Client } = require("pg");
 const path = require("path"), fs = require("fs"), { execFileSync } = require("child_process");
 const { standardSet } = require("../../v14/analytics/a1/sim_games.js");
 const { historySet } = require("../../v14/analytics/a2/sim_history.js");
+const { waitForSchema } = require("./schema_wait.js");
 
 const ROOT = path.join(__dirname, "../.."), CLI = ["-y", "supabase@2.122.1"], PASS = "test-pass-1234";
 const npx = (args, o = {}) => execFileSync("npx", [...CLI, ...args], { cwd: ROOT, shell: process.platform === "win32", ...o });
@@ -33,6 +34,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   S = status();
   if (!local(S.API_URL) || !local(S.DB_URL)) throw new Error("refusing to run against a non-local Supabase: " + S.API_URL);
   const API = S.API_URL, PUB = S.PUBLISHABLE_KEY, SECRET = S.SECRET_KEY;
+  // F2 (Drew's ruling 2, Dec 20; test setup only): wait until the API has reloaded after the reset, so the first call
+  // can't fail with PGRST202 "not in the schema cache"; every function this seed calls is waited for
+  await waitForSchema(API, SECRET, ["pc_create_org", "pc_create_team", "pc_push", "pc_invite", "pc_accept_invite", "pc_share_create", "pc_share_sections", "pc_pitch_version_mark"]);
   const db = new Client({ connectionString: S.DB_URL }); await db.connect();
   const http = async (method, url, { key = PUB, token, body } = {}) => {
     for (let i = 0; ; i++) {
