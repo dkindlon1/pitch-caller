@@ -37,6 +37,10 @@ alter table public.pitch_versions enable row level security;
 revoke all on public.pitch_versions from anon, authenticated;
 grant select on public.pitch_versions to authenticated;
 revoke maintain on public.pitch_versions from public, anon, authenticated;
+-- the id's sequence: Supabase's default grants give anon and authenticated SELECT, UPDATE and USAGE on every new
+-- sequence. Nobody but the functions (security definer, run as the owner) writes ids, so signed-out and signed-in users
+-- get nothing on it (pre-launch fixes F1, Drew's ruling 1, Dec 20; amended in place: applied to local Docker only).
+revoke all on sequence public.pitch_versions_id_seq from public, anon, authenticated;
 create policy pc_read on public.pitch_versions for select to authenticated
   using (program_id in (select private.pc_coach_teams())
          or (program_id, pitcher_id) in (select l.program_id, l.pitcher_id from private.pc_my_links() l));
