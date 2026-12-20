@@ -17,7 +17,7 @@ between c1befcbc and this pass's commits).
 - **The analytics branches sit on top of the V1.4 app branch.** main (3b795b94) is an ancestor of feat/v14-app
   (e1b45f0b), and feat/v14-app is an ancestor of feat/analytics-a0. Merging feat/analytics-a4 into main therefore
   brings the 564 commits of the V1.4 app (PitchIQ 1.6.0, engine 1.4.0) and the analytics commits: 99 up to A4f's
-  c1befcbc (663 in all), plus this pass's (6 at the time of the plan's review, more with its last commit). (Run:
+  c1befcbc (663 in all), plus this pass's own commits (listed in SUMMARY; `git log c1befcbc..feat/analytics-a4`). (Run:
   `git rev-list --count origin/main..c1befcbc` and `e1b45f0b..c1befcbc`.)
 - **Recommended order:** first release the V1.4 app on its own, by its own checklist (docs/RELEASE_v1.6.0.md: merge
   feat/v14-app, its two migrations, its iPad steps). Then, as a separate step, merge feat/analytics-a4. That keeps the
@@ -38,7 +38,7 @@ between c1befcbc and this pass's commits).
     and V1.4 files (scripts/test-app.sh, app/dist/pitch-caller.html, engine data files, docs/TABLES_v13.md, engine.py,
     tests_v13_tables.py, data_tables/build_v13refit.py, app/index.src.html, app/watch.js, the watch files), none in
     analytics files. Resolved automatically it ended **11 files different from a4** (among them the data_tables/*_v13refit.json
-    files deleted, watch files, app/dist/pitch-caller.html, app/index.src.html, data_tables/build_v12.py). Log: merge_ready/M0_rebase_log.txt. **The merge is
+    files deleted, watch files, app/dist/pitch-caller.html, app/index.src.html, data_tables/build_v12.py). Log: merge_ready/M0_rebase_log.txt (stops and the "11 files changed" line); the file list and the 18 merges from the kept branch (`git diff --stat c1befcbc ba5b6e35`, `git rev-list --count --merges origin/main..c1befcbc`). **The merge is
     cleaner; don't rebase.**
 - Other local branches: every other branch is already contained in the stack except five, none needed: the old
   review/merge-stack, -2, -3 and -4 throwaways (their extra commits are trial merges: `git cherry` finds no patch of their own, though -3 and -4 carry merge
@@ -52,9 +52,9 @@ The stack adds three, after main's 21 and the V1.4 app's two (20261211000000_v14
 
 | Order | File | What it adds | Needs |
 |---|---|---|---|
-| 1 | 20261217000000_pitch_versions.sql | table pitch_versions (version marks, suggestions), its functions and triggers | main's upload and consent functions |
+| 1 | 20261217000000_pitch_versions.sql | table pitch_versions (version marks, suggestions), its functions and triggers | main's upload and team functions (pc_upload_ok, pc_coach_teams, pc_my_links) |
 | 2 | 20261217010000_projected.sql | table projections (the estimates' cache), column programs.projected_players (boolean, default false, not null), the switch function | main's team functions (pc_can_manage, pc_coach_teams, pc_minor_unconsented, pc_my_links); its place after 1 is by timestamp, not a dependency |
-| 3 | 20261219000000_perceived_shape.sql | tables perceived_shapes and perceived_slots (shapes and arm slot in words), their functions | 2 (pc_projection_ok) and main's v11 functions (pc_shape_ok, pc_migrate_pitch, from 20261115000000_v11_kinds.sql) |
+| 3 | 20261219000000_perceived_shape.sql | tables perceived_shapes and perceived_slots (shapes and arm slot in words), their functions | 2 (pc_projection_ok), main's upload and team functions (pc_upload_ok, pc_coach_teams, pc_my_links, pc_minor_unconsented) and main's v11 functions (pc_shape_ok, pc_migrate_pitch, from 20261115000000_v11_kinds.sql) |
 
 Run (logs merge_ready/M1_*.txt):
 - **No collisions** (merge_ready/M8_checks.txt): on every local and remote branch, each of the three timestamps is
@@ -67,7 +67,7 @@ Run (logs merge_ready/M1_*.txt):
   visitors get nothing. 12 security-definer functions, each with an empty search_path, plus pc_shape_cards (fixed
   values, no one may call it directly). 9 triggers. One leftover from Supabase's default grants (merge_ready/M8_checks.txt):
   signed-out and signed-in users have SELECT, UPDATE and USAGE on the pitch_versions id sequence. They can't read or
-  write the table; the API serves no sequences, so it isn't reachable through it. Flagged, not changed.
+  write the table; the API (PostgREST) serves tables, views and functions, not sequences, so it shouldn't be reachable through it (not run). Flagged, not changed.
 - **On a copy of a filled database** (M1_copy_apply_undo.txt; the local state was backed up first to
   local_state_before_M1.dump): applying a migration that is already there fails with "already exists" (**they are not re-runnable**); the
   row counts were printed at the start and after the undo, not right after that failed apply. The three undo scripts (section 7) ran newest
@@ -76,7 +76,7 @@ Run (logs merge_ready/M1_*.txt):
   remain; the part the log kept shows grants to postgres that come with the new owner, and the count of grants and
   policies on the four tables went from 38 to 43. The rest of that diff wasn't kept, so a full match isn't shown.
   **The undo and re-apply ran as supabase_admin only**: run as postgres (the role the Supabase CLI uses) on that copy
-  they failed with "must be owner of function …" (log step 4, marked void): the functions were owned by
+  they failed with "must be owner of function …" and "permission denied for schema public" (log step 4, marked void): the functions were owned by
   supabase_admin after step 3's re-apply as supabase_admin. On a database where the migrations ran as postgres, postgres owns them, but that wasn't run.
 
 ## 3. Environment variables, secrets and the daily job
@@ -89,8 +89,8 @@ retention at 09:17 UTC and reports at 10:41 UTC.
 How the projection job runs (read in web/app/api/reports/run/route.ts, web/app/api/projections/run/route.ts and
 web/app/app/_uploads/actions.ts):
 - The daily reports job (already on Vercel's schedule), after it answers, calls `SITE_URL/api/projections/run` with
-  `Bearer CRON_SECRET`. That builds every HS and travel team's estimates.
-- An upload, an upload's edit or an accepted proposal calls the same route for that pitcher with the person's own
+  `Bearer CRON_SECRET`. That builds the estimates for every active or ending HS and travel team, within a 240-second budget (web/lib/projected_store.ts).
+- An upload, an upload's edit or deletion, or an accepted proposal calls the same route for that pitcher with the person's own
   sign-in token. The app's own after-sync call to the reports route does it for that team.
 - The projection route answers at once (202) and works after the answer; a failure is only written to the server
   log. The reports route builds its reports first, then answers, then calls the projection route.
@@ -117,7 +117,7 @@ and the three migrations; the coach and player columns were also seen on the loc
 | Projected team switch (settings) | coaches who may manage the roster, HS and travel only | no | no | starts at "Coaches only" |
 | Shapes in words card and a pitch sheet's "How it moves, in words" (A4) | read: yes; save: a coach with "review uploads", active team | read; save his own on an active team | no | no (empty until someone picks) |
 | Fit notes, "Pairings and arm slot" (A4) | HS and travel, active team | **only with the same team switch on** | no | **yes, for players** |
-| Public recap link and PDF | unchanged | unchanged | unchanged (byte for byte, section 8) | n/a |
+| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); the PDF loads (HTTP 200) but wasn't compared with main's | n/a |
 
 Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written or
 read (the access suites check this).
@@ -131,9 +131,10 @@ read (the access suites check this).
 - **The smallest way to add one (not built):** an environment variable read like NEXT_PUBLIC_PITCHIQ_D2 in
   web/lib/levels.ts (for example `NEXT_PUBLIC_PITCHIQ_DASHBOARD === "1"`), checked in four places: the coach tab
   (web/app/app/_uploads/panels.tsx:30), the player's menu (web/lib/nav.ts:45), and the two dashboard page.tsx files
-  (show "not found" when off). Note the import test (web/lib/dash_fetch.test.ts) fences a list of the analytics modules by
-  name (dash_now, dash_fetch, dash_server, dash_history, projected*, perceived*, fit_notes and others, lines 19 and 64);
-  a new flag file must not be one of those names or be imported from A0's fenced files.
+  (show "not found" when off). nav.ts is one of A0's fenced files and panels.tsx is reached from a fenced page; the
+  import test (web/lib/dash_fetch.test.ts, lines 19 and 64) stops fenced files from reaching the analytics modules by
+  name (dash_now, dash_fetch, dash_server, dash_history, projected*, perceived*, fit_notes and others). So the flag must
+  live in a file without one of those names that imports none of those modules (levels.ts, where the D2 flag is, fits).
 
 ## 6. Deploy order (from M4: code ahead of the schema, and old code on the new schema)
 
@@ -195,10 +196,13 @@ Files: `merge_ready/M3/D_*.txt` and `merge_ready/M3b/D_*.txt`, one per run, with
 read 0 pitches, then a TypeError; merge_ready/M3/D_dash_access_alone_2.txt). The seed just before it had failed
 (D_seed_da_alone_2.txt, exit 1): right after the database reset, the API answered "Could not find the function
 public.pc_create_org(level, name) in the schema cache" (it hadn't reloaded yet), so nothing was seeded (no team was created) and the
-suite read nothing. A test-setup timing problem in the seed, not the dashboard. Every later seed exited 0 (13 more in
-M3, 6 in merge_ready/probe/, 15 in M3b), and dashboard access passed in all 9 of its later runs (6 in probe/, 3 in M3b).
+suite read nothing. A test-setup timing problem in the seed, not the dashboard. Every later seed recorded exit 0 (13 more in M3,
+18 in M3b; the 6 seeds in merge_ready/probe/ didn't record an exit code but printed their normal output), and dashboard
+access passed in all 10 of its later runs (M3's run 3, 6 in probe/, 3 in M3b). "It hadn't reloaded yet" is read from
+the error code (PGRST202, the API's "not in its schema cache"), not shown otherwise.
 
-Also run once on one fresh seed in the order the suites' headers ask for (merge_ready/M3/C_*.txt), before M3b:
+Also run once on one fresh seed (plus the Projected seed for its screens) in the order the runner used, meant to
+follow the suites' headers (merge_ready/M3/C_*.txt), before M3b:
 perceived access **86 of 88** (the two guards above); the projection job 36 of 36; trigger 32 of 32; dashboard access 67 of 67; projected access 28 of 28; perceived interaction 98 of 98; history
 interaction 41 of 41; screens checks: A4 69 of 69, projected 78 of 78, A4f 18 of 18, dashboard and history exit 0. Web
 unit tests 225 of 225; type check clean; build exit 0; engine test 88 ok; guard 0 failures.
@@ -253,7 +257,7 @@ served** until the migrations are in: that keeps section 6's order (migrations l
 git fetch origin
 git push origin feat/analytics-a4                 # a4 isn't on origin; the local a3 is 16 ahead of origin's (a4 contains it)
 
-# 1. dev project first (pitch-caller; never pitchiq-prod from a laptop)
+# 1. dev project first (pitch-caller; never pitchiq-prod from a laptop; it has V1.4's two: docs/DEV_PROJECT_v14_2026-12-12.md)
 npx -y supabase@2.122.1 link --project-ref <dev project ref>
 npx -y supabase@2.122.1 db push --dry-run         # must list exactly the three files in section 2 (dev already has
                                                   # V1.4's two; if it lists more, or a history mismatch, stop)
@@ -262,20 +266,24 @@ npx -y supabase@2.122.1 db push
 # 2. local check of the merge, in a clean worktree from origin's main
 git worktree add ../pc-main-merge origin/main
 cd ../pc-main-merge && git switch -c merge-analytics-check
-git merge --no-ff feat/analytics-a4 -m "Merge analytics A0 to A4 (dashboard, pitch versions, Projected, shapes in words)"
+git -c user.name="<your name>" -c user.email="<your email>" merge --no-ff feat/analytics-a4 -m "Merge analytics A0 to A4 (dashboard, pitch versions, Projected, shapes in words)"
 npm --prefix web ci && npm --prefix web run build && npm --prefix web test
-# (this branch is for the check only; it isn't pushed)
+# (this branch is for the check only; it isn't pushed. This PC has no git name set (release doc 2.4), hence the -c.)
 
 # 3. production, by the release doc's steps:
 #    a. back up pitchiq-prod (the pg_dump step in RELEASE_v1.6.0.md 3.1)
 #    b. Vercel: turn OFF "Auto-assign Custom Production Domains" (its 3.4)
-#    c. GitHub: pull request feat/analytics-a4 -> main; wait for green checks; "Create a merge commit" (its 3.5, 3.7)
-#    d. Actions, "Promote migrations to prod" on main: dry run first (must list exactly the three files), then apply
-#       (its section 4); then Supabase Advisors: no new security errors
+#    c. GitHub: pull request feat/analytics-a4 -> main; wait for green checks; "Create a merge commit" (its 3.5);
+#       CI on main green and the Vercel build of the merge "Ready" (its 3.7)
+#    d. Actions, "Promote migrations to prod" on main: dry run first (must list exactly the three files); check no game
+#       is live (its 4.2); then apply (its section 4); then Supabase Advisors: no new security errors
 #    e. Vercel: promote the deployment built from that merge; turn auto-assign back ON (its section 5)
 
 # 4. after: the daily jobs keep their schedule (web/vercel.json unchanged); check the next 10:41 UTC run's log for
-#    "projections trigger refused", "projections trigger failed", "projections run failed" or "projections cron: out of time"
+#    "projections failed" (the job's own line; the one M4 produced), "projection input failed", "projection write
+#    failed", "projection delete failed", "projections trigger refused", "projections trigger failed",
+#    "projections run failed" or "projections cron: out of time"
+# if you stop partway: as the release doc's "If you stop" says, revert the pull request first, then turn auto-assign on
 
 # rollback: Vercel Instant Rollback to the previous deployment; the schema can stay (section 7)
 ```
