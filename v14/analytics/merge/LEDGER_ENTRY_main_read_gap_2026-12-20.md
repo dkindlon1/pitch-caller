@@ -101,8 +101,14 @@ Run on Dec 20 (C:/dev/pitch-caller-logs/prelaunch/LEDGER/repro.txt):
 A lapse's coach file is built from `public.pc_export_rows(team, null)` (supabase/migrations/20261111000000_lapse.sql:89-122,
 the same on main; called with the service key from web/lib/exports.ts:86, for coaches at :103). It runs as its owner,
 outside every read rule, so the gap above and its possible fix don't reach it. What it leaves out:
-- **a held minor**: every row naming his id or his stand-in id (its `hidden` list, lapse.sql:93-94, comes from the
-  minors rows; used for the document tables at :100-101 and for uploads, upload_pitches and grade_history at :115-120);
+- **a held minor**: rows whose `pitcher_id` (the document's top-level `pitcherId`), or record id, is his id or his
+  stand-in id (its `hidden` list, lapse.sql:93-94, comes from the minors rows; used for the document tables at :100-101
+  and for uploads, upload_pitches and grade_history at :115-120). **Not** filtered: ids inside a document. A game names
+  its pitchers in `staffIds` and a pack in `staff[].pitcherId`; those rows have no `pitcher_id`, so they pass. The hold
+  (private.pc_hold_minor, pitchiq_teams.sql:383-397) leaves games' `staffIds` as they are and cuts his pack entries down to
+  `{pitcherId: <his id>}` (pc_scrub_pack called with his own id, :396), so **a held minor's real id still goes into the
+  coach's file inside games and packs** (read in the code, not run: the check below wrote no game, and wrote its pack
+  with a top-level `pitcherId`, not the real shape);
 - **a deleted record** in the document tables, but only the row's own `deleted_at` (:100): a soft-deleted pitcher's
   record is left out, his events, check-ins, sessions, packs, readings and learned rows are not;
 - **proposals**: never exported (no such key).
@@ -123,9 +129,12 @@ So **yes for a soft-deleted pitcher**: his uploads, upload_pitches, grade histor
 go into the coach's file, though his record doesn't (the likeliest real case: no clean-up runs on a soft delete).
 **Yes for a parent-deleted pitcher, but only for rows that land after the deletion** (the window above;
 pc_delete_minor's own clean-up removes what's there at the time: his grade history, uploads and proposals by the
-trigger, his check-ins, sessions, readings and learned rows directly, and his events and packs move to a stand-in id
-that leads back to no one). **No for a held minor.** Not run: the player's own export (pitcher given). Read in the code only: pc_lapse_plan
-(lapse.sql:63-82) gives a player file to every account linked to a pitcher record, with no hold, deletion or
+trigger, his check-ins, sessions, readings and learned rows directly, and his events, packs and games' staffIds move to
+a stand-in id that leads back to no one). Case C was simulated (a purged row plus his record removed, as in the
+reproduction above), not by calling pc_delete_minor; pc_export_rows doesn't read purged, so that doesn't change the
+result. **For a held minor: no for rows that name him at the top level (case B), but yes for his id inside games'
+staffIds and packs' staff entries** (from the code, above). Not run: the player's own export (pitcher given). Read in the code only: pc_lapse_plan
+(lapse.sql:64-83) gives a player file to every account linked to a pitcher record, with no hold, deletion or
 soft-delete filter, and a soft delete leaves the links in place (pc_delete_minor removes them), so a soft-deleted
 pitcher's own account would still get his file (his record left out, the rest in, as above). The rows' contents
 weren't checked beyond their ids. A fix would be in pc_export_rows itself (a new migration), not in the read rules.

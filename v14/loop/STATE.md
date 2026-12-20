@@ -233,6 +233,6 @@ Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. 
 | Ruling | What | Status | Logs | Commits |
 |---|---|---|---|---|
 | 7 | seed retries setup calls answered PGRST202 (60 s per call, clear message); 5 seeds + dashboard access ×3 | DONE (retry also shown by probes; caught the real case once in FINAL2) | prelaunch/R7 | 150719b5 |
-| 8 | coach's team export for soft-deleted, held, parent-deleted pitchers (read-only, TEST DATA) | DONE: soft-deleted and late parent-deleted rows included, held excluded; in the ledger entry | prelaunch/R8 | 05dfc653 |
+| 8 | coach's team export for soft-deleted, held, parent-deleted pitchers (read-only, TEST DATA) | DONE: soft-deleted and late parent-deleted rows included; held: top-level rows left out, his id still inside games and packs (code); in the ledger entry | prelaunch/R8 | 05dfc653 |
 | final | the full fresh set, access and trigger suites ×3 from fresh seeds | ALL PASSED | prelaunch/FINAL2 | - |
-| plan | header, sections 4, 8, 11, 12 | updated; one claim review | - | this commit and after |
+| plan | header, sections 4, 8, 11, 12 | updated; one claim review: NOT CLEAN (held-minor export wording), fixed | - | this commit and after |

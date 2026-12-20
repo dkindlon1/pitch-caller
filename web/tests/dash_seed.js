@@ -39,9 +39,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await waitForSchema(API, SECRET, ["pc_create_org", "pc_create_team", "pc_push", "pc_invite", "pc_accept_invite", "pc_share_create", "pc_share_sections", "pc_pitch_version_mark"]);
   const db = new Client({ connectionString: S.DB_URL }); await db.connect();
   // Twelfth set, ruling 7 (Dec 20; test setup only): the wait above can pass while the API is still reloading after the
-  // reset (two seeds in the eleventh set's final runs saw the functions listed, then PGRST202 on the first call). So any
+  // reset (two seeds in the eleventh set's final runs saw the functions listed, then PGRST202 on their first function call). So any
   // setup call answered "not in the schema cache" (PGRST202: the function was not run) is tried again every 500 ms, for
-  // at most 60 seconds from that call's first such answer, then the seed stops with a clear message.
+  // about 60 seconds from that call's first such answer, then the seed stops with a clear message.
   const CACHE_LIMIT_MS = 60000;
   const http = async (method, url, { key = PUB, token, body } = {}) => {
     let cacheT0 = null, cacheRetries = 0, busy = 0;

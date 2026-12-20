@@ -165,8 +165,10 @@ effect today: the coach's Roster badge counts a removed pitcher's pending propos
 changed in this release. **A coach's team export** (pc_export_rows, run with the service key outside every read rule;
 checked on TEST DATA, nothing changed, prelaunch/R8/export_check.txt) **includes a soft-deleted pitcher's** uploads,
 upload_pitches, grade history and every document row naming him (events, check-ins, sessions, packs, readings,
-learned; his record is left out), and, for a child a parent deleted, rows that land after the deletion; it leaves out
-everything of a held minor; proposals are never exported. Written into the ledger entry, for Drew.
+learned; his record is left out), and, for a child a parent deleted, rows that land after the deletion; for a held
+minor it leaves out every row naming him at the top level, but (read in the code, not run) his real id still goes out
+inside games' staffIds and packs' staff entries, which the hold doesn't change to his stand-in; proposals are never
+exported. Written into the ledger entry, for Drew.
 
 ## 5. An off switch
 
@@ -225,7 +227,7 @@ they're in.
 **The merge point is green** (Drew's twelfth set, Dec 20; every run of the final fresh set passed, prelaunch/FINAL2/,
 one file per run, totals in FINAL2_totals.txt, every step and suite exit 0): build exit 0, web unit tests 225 of 225,
 type check clean, guard 0 failures, engine test passed, fence plants (A3's, and A4's 11) and the import test 7 of 7,
-wording plants, cards; one full sequence on one fresh seed: job 36, trigger 32, dashboard access 67, projected access
+wording plants, cards; one full sequence on one fresh seed (plus the Projected seed for its screens; the A4 and A4f screens lay their own data): job 36, trigger 32, dashboard access 67, projected access
 28, perceived access 90, pitch versions 50, perceived interaction 98, history interaction 41, screens A4, dashboard,
 history, projected 78 and A4f all exit 0, public recap unchanged vs origin/main; repeats, each from a fresh seed:
 perceived access 90 ×3 alone and ×3 after the job, trigger 32 ×3 alone and ×3 after the job, dashboard access 67 ×3,
@@ -282,14 +284,15 @@ access passed in all 10 of its later runs (M3's run 3, 6 in probe/, 3 in M3b). "
 the error code (PGRST202, the API's "not in its schema cache"), not shown otherwise.
 
 **Ruling 7 (twelfth set, Dec 20; test setup only, 150719b5):** after the wait, any setup call the seed makes that is
-answered "not in the schema cache" (PGRST202; the function didn't run) is tried again every 500 ms, for at most 60 s
-from that call's first such answer, then the seed stops with a message naming the call, the retries and the last answer.
+answered "not in the schema cache" (PGRST202; the function didn't run) is tried again every 500 ms, for about 60 s
+from that call's first such answer (the limit is checked before each retry, so it can run over by one request), then the seed stops with a message naming the call, the retries and the last answer.
 Proof (prelaunch/R7/, totals in R7_totals.txt): 5 reset-and-seeds straight away, all exit 0, and dashboard access 67 of
 67 ×3, each from a fresh seed. In those 8 seeds the wait passed at its first try and no PGRST202 came, so the retry
 didn't run there; it was exercised separately with the seed's own retry code copied into a scratch probe
 (retry_probe.txt: a function that doesn't exist stopped at 60.25 s after 117 retries with the message;
 retry_probe_fresh.txt: a throwaway function created in the local test database and called at once got PGRST202, then
-answered after 1 retry, 3 of 3), and in the final fresh set it caught the real case once (above). The cause is still
+answered after 1 retry, 3 of 3; a forced schema reload just before a real call didn't bring PGRST202 back: a normal
+answer in 33 ms), and in the final fresh set it caught the real case once (above). The cause is still
 not proven; the evidence fits the API answering the function list from its cache of the database before the reset
 (the same functions), then briefly refusing calls while it reloaded.
 
@@ -457,4 +460,4 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 8. main's four tables (uploads, upload_pitches, proposals, grade_history): **answered for this release** (twelfth set,
    ruling 8): not changed; the ledger entry stays with Drew. The export was checked on TEST DATA and the finding written
    into the ledger entry (section 4): a coach's team export includes a soft-deleted pitcher's rows and late rows of a
-   child a parent deleted, not a held minor's. Whether to change the read rules or the export is Drew's, later.
+   child a parent deleted; a held minor's rows are left out except his id inside games and packs (from the code). Whether to change the read rules or the export is Drew's, later.

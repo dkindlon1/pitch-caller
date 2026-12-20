@@ -1864,8 +1864,9 @@ hashes files); no file under app/ changed.
 - **Ruling 8, export check: DONE, read-only** (05dfc653; the read check NOT added to main's four tables). On TEST DATA
   (check_export_soft_held.mjs, prelaunch/R8/export_check.txt): a coach's team export (pc_export_rows) **includes** a
   soft-deleted pitcher's uploads, upload_pitches, grade history and every document row naming him (events, check-ins,
-  sessions, packs, readings, learned; not his record), and late rows of a child a parent deleted; **leaves out**
-  everything of a held minor; never exports proposals. From the code (not run): a soft-deleted pitcher's own account
+  sessions, packs, readings, learned; not his record), and late rows of a child a parent deleted; for a held minor
+  **leaves out** every row naming him at the top level, but his real id still goes out inside games' staffIds and
+  packs' staff entries (from the code, not run; found by the claim review); never exports proposals. From the code (not run): a soft-deleted pitcher's own account
   would still get a player file (pc_lapse_plan has no deletion filter; links stay). Written into the ledger entry.
 - **Final fresh set: ALL PASSED** (prelaunch/FINAL2/, totals FINAL2_totals.txt): build, web tests 225, tsc clean, guard
   0, engine test, fence plants A3 and A4 (11), import test 7, wording plants, cards; one full sequence (job 36, trigger
@@ -1879,3 +1880,9 @@ hashes files); no file under app/ changed.
 Decided by the loop (flagged): the retry rather than a harmless first call, with the 60 s limit per call; the scratch
 probes (outside the repo) made and dropped throwaway functions in the local test database; the export check writes rows
 directly and calls pc_export_rows as the database owner.
+
+Claim review (one, as ruled): NOT CLEAN, one problem: the ledger, plan, SUMMARY and STATE said a held minor is left out
+of the export entirely; games' staffIds and packs' staff entries keep his real id and aren't filtered (read in the
+code). Fixed in wording; nothing re-run. Nits fixed: pc_lapse_plan's lines (64-83), case C was simulated, games'
+staffIds in pc_delete_minor, "about 60 s", the Projected and A4 seeds in the full sequence, the forced-reload probe.
+Left as is: OPEN_MINORS 70.
