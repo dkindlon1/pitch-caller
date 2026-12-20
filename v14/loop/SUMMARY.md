@@ -1752,7 +1752,7 @@ Branch feat/analytics-a4 (commits only, not pushed). Nothing merged, pushed or t
 
 ## Pre-launch fixes: results (Dec 20) — STOPPED at F3 (rules A and 5); F4 and the final runs not run
 
-Engine db308edf… and bundle 09a3ab6a… unchanged at every step's start and end (prelaunch/*/hashes_*.txt, F1/hashes_start.txt).
+Engine db308edf… and bundle 09a3ab6a… unchanged: printed at each step's start and end; saved to logs at F1's start (prelaunch/F1/hashes_start.txt), the F1C and F3P runs' start and end (prelaunch/F1C/, F3P/hashes_*.txt) and the job's end (prelaunch/hashes_job_end.txt); no file under app/ changed in this job's commits.
 
 - **F1, sequence grant: DONE** (81f93206, minors 9c044d5e; reviews 1 and 2 CLEAN in a row). No sign any analytics
   migration reached the dev project or production (Promote runs only from main by hand, main has none of the three; CI
@@ -1774,7 +1774,7 @@ Engine db308edf… and bundle 09a3ab6a… unchanged at every step's start and en
   private.pc_upload_ok (his record present, not an unconsented minor); the read rule pc_read is the uploads' rule (team
   coaches or his own links) with no hold or deletion check. web/tests/pitch_versions_access_e2e.mjs, on two pitchers it
   makes and removes itself: 39 checks passed 3 of 3 alone and 3 of 3 after job, trigger, dashboard, projected and
-  perceived access (prelaunch/F3P/, one file per run). Review 1: perceived_access_e2e's pattern checks "a row that got
+  perceived access (prelaunch/F3P/, one file per run; that version had the next case as a printed note). Review 1: perceived_access_e2e's pattern checks "a row that got
   there anyway isn't readable"; the loop had made that a printed note. Made a check: **it fails 2** (after the deletion,
   and while he's held, his coach reads 1; prelaunch/F3/with_check_run.txt). App not changed (ruling 5). Proposed fix:
   plan section 12 question 0.

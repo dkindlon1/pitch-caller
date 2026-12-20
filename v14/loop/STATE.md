@@ -211,7 +211,7 @@ Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. 
 
 | Step | What | Status | Reviews | Commits |
 |---|---|---|---|---|
-| F1 | revoke the pitch_versions id sequence grant (migration amended in place); undo re-checked as postgres | DONE | 1 and 2 clean in a row | 81f93206, 9c044d5e |
+| F1 | revoke the pitch_versions id sequence grant (migration amended in place); undo re-checked as postgres | DONE | 1 and 2 clean in a row (review 2 found nothing to fix; OPEN_MINORS 66) | 81f93206, 9c044d5e |
 | F2 | seed waits for the API's schema cache | DONE | n/a (test setup) | 3c4f5c89 |
 | F3 | pitch-versions deletion / hold / withdrawal tests | STOPPED (rules A, 5): 2 checks fail, the read rule lets his coach read a row that got there anyway | 1 NOT CLEAN (fixed by making it a check) | c69d116a, eb2ac653 |
 | F4 | PDFs against main | not run | - | - |

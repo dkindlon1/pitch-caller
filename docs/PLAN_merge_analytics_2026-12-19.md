@@ -7,7 +7,10 @@ Supabase, with TEST DATA only. Logs are in `C:/dev/pitch-caller-logs/merge_ready
 The work being merged: feat/analytics-a0 de1cfeb2, a1 ae1d64bb, a2 e993a377, a3 d7c70d9b, a4 c1befcbc, plus this pass's
 commits on feat/analytics-a4: the three wording fixes (44e59bbc, 0952dc0e), the test-setup change M3b (d54f90be,
 1af1bf51), and the pass's own files (1f84c07e: undo scripts, probes, the M7 script and ledger entry in
-v14/analytics/merge, docs, v14/loop; later commits: this plan and v14/loop only). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged: the
+v14/analytics/merge, docs, v14/loop; later commits: this plan and v14/loop only), and the pre-launch fixes of Dec 20
+(81f93206 and 9c044d5e: the pitch_versions migration amended in place, f1_grants.sql, undo-script headers; 3c4f5c89:
+dash_seed.js and schema_wait.js; c69d116a and eb2ac653: the new web/tests/pitch_versions_access_e2e.mjs; then this plan
+and v14/loop). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged: the
 hashes were printed at each step, and saved to logs at M3's start and end (merge_ready/M3/hashes_*.txt), M3b's end
 (merge_ready/M3b/hashes_end.txt) and after M6 (merge_ready/M8_checks.txt: the engine hash, and no file under app/, where the bundle lives, changed
 between c1befcbc and this pass's commits).
@@ -73,8 +76,11 @@ Run (logs merge_ready/M1_*.txt):
   (v14/analytics/merge/f1_grants.sql) changed by exactly those six rows and nothing else for any role
   (prelaunch/F1/grants_diff.txt, grants_all_roles_diff.txt): anon and PUBLIC now hold nothing on any of the analytics
   objects; signed-in users hold SELECT on the four tables and EXECUTE on the 8 write functions and
-  private.pc_projection_ok; no column-level grants. Marking still works (the functions run as the sequence's owner): every
-  suite passed on the amended migration (prelaunch/F1C/).
+  private.pc_projection_ok; no column-level grants (prelaunch/F1/grants_after_v2.txt). Marking still works (the functions
+  run as the sequence's owner): one full sequence of the e2e and screens suites passed on the amended migration
+  (prelaunch/F1C/: job, trigger, dashboard, projected and perceived access, perceived and history interaction, the four
+  screens checks, recap unchanged vs main). The build, unit tests, type check, guard, engine test, fence and the repeated
+  runs were not run after F1 (the job stopped at F3).
 - **On a copy of a filled database** (M1_copy_apply_undo.txt; the local state was backed up first to
   local_state_before_M1.dump): applying a migration that is already there fails with "already exists" (**they are not re-runnable**); the
   row counts were printed at the start and after the undo, not right after that failed apply. The three undo scripts (section 7) ran newest
@@ -85,7 +91,10 @@ Run (logs merge_ready/M1_*.txt):
   **Re-run in pre-launch F1 (Dec 20) as postgres** on a throwaway copy owned by postgres like the local database (f1_copy,
   owners kept; prelaunch/F1/undo_copy.txt): the three undo scripts exit 0 and leave 0 tables, sequences, functions, column
   and triggers, the other counts unchanged (pitchers 12, programs 4, events 3722, uploads 11), migrations 26 to 23; the
-  re-apply as postgres exits 0 and its grants are identical to a fresh database's. The notes that follow are M1's.
+  re-apply as postgres exits 0 and the listing (anon, authenticated and PUBLIC rows, plus counts for every role) is
+  identical to a fresh database's. A first try on a copy owned by supabase_admin failed at the re-apply with "permission
+  denied for schema public" (prelaunch/F1/undo_copy_try1_copy_owned_by_supabase_admin.txt), as M1 found. The notes that
+  follow are M1's.
   **In M1 the undo and re-apply ran as supabase_admin only**: run as postgres (the role the Supabase CLI uses) on that copy
   they failed with "must be owner of function …" and "permission denied for schema public" (log step 4, marked void). The log puts it down to the copy being
   restored as supabase_admin, which gives postgres no rights on it; the functions were also owned by supabase_admin
@@ -135,10 +144,12 @@ Never for a held minor (no consent) or a child a parent deleted: their rows are 
 The perceived and projected access suites check this. **For pitch versions a suite now exists (pre-launch F3,
 web/tests/pitch_versions_access_e2e.mjs) and it fails 2 checks.** After a parent's deletion (pc_delete_minor), a hold
 (pc_mark_minor) and a withdrawn consent, his marks are removed, reading gives nothing and marking is refused for his own
-account, his coach and an outside coach, and nothing else in the database changes (39 checks, passed 3 of 3 alone and 3
-of 3 after the other suites: prelaunch/F3P/). But a pitch_versions row that gets there anyway (written by the server
-key, or a mark landing at the same moment as a hold) **stays readable by his coach** after a deletion and while he's
-held (prelaunch/F3/with_check_run.txt: 39 passed, 2 failed). Its read rule is the uploads' rule (team coaches and his own
+account, his coach and an outside coach, and nothing else in the database changes. Those 39 checks passed 3 of 3 alone
+and 3 of 3 after the other suites (prelaunch/F3P/), in the version where the next case was only a printed note. Made a
+check after review 1 (as perceived_access_e2e has it; 41 checks), it ran once: a pitch_versions row that gets there
+anyway (written straight into the database, bypassing row security, or a mark landing at the same moment as a hold)
+**stays readable by his coach** after a deletion and while he's held (prelaunch/F3/with_check_run.txt: 39 passed, 2
+failed). Its read rule is the uploads' rule (team coaches and his own
 links) and doesn't check a hold or a deletion itself; perceived_shapes and projections do (private.pc_projection_ok).
 Not fixed; section 12, question 0.
 
@@ -196,7 +207,8 @@ they're in.
 
 **The merge point is green only after M3b.** As the branches were (feat/analytics-a4 at 0952dc0e), the perceived
 access suite failed on every fresh seed and the trigger suite failed alone; M3b changed only the test setup (Drew's ninth set, item 6; commits d54f90be and 1af1bf51,
-OPEN_MINORS 65), and after it every run passed.
+OPEN_MINORS 65), and after it every run passed. **Since the pre-launch fixes (Dec 20) the merge point is not green:**
+the new pitch-versions suite fails 2 checks (section 4; section 12, question 0).
 
 | Suite (local, TEST DATA, fresh seed each run) | Before M3b (folder M3) | After M3b (folder M3b) |
 |---|---|---|
