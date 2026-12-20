@@ -180,7 +180,7 @@ try {
   const back = await coach.rpc("pc_push", { p: T, tbl: "pitchers", rows: [{ ...docOf(SOFT, "PV Healthy (TEST DATA)"), updatedAt: Date.now() + 4000 }] });
   check(!back.error && !(back.data?.rejected || []).length && (await read(softPlayer, SOFT)) === 2 && (await read(coach, SOFT)) === 2, `restored (his record sent again without deletedAt): readable again by his own account and his coach (${back.error ? back.error.message : "accepted"})`);
 } finally {
-  // remove everything the test made (its two pitchers' rows anywhere, its three accounts)
+  // remove everything the test made (its three pitchers' rows anywhere, its four accounts)
   const keep = await snapshot();
   for (const t of tables) {
     const cols = (await db.query("select column_name from information_schema.columns where table_schema = 'public' and table_name = $1", [t])).rows.map((r) => r.column_name);
