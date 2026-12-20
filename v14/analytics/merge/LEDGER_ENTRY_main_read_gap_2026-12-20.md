@@ -32,7 +32,7 @@ the eleventh set so does pitch_versions (`private.pc_pitch_version_ok`, the same
   his record, his check-ins, sessions, readings and learned rows, his player links, his invites, and the minors and
   consent rows; memberships only where he was the account's only link; his game events, packs and games are kept under a
   stand-in id that leads back to no one.
-- **No clean-up runs on a soft delete** (a coach's iPad, or the website's "remove pitcher" action, removePitcher in web/app/app/t/[team]/actions.ts:96 (:85 on main),
+- **No clean-up runs on a soft delete** (a coach's iPad, or the website's "remove pitcher" action, removePitcher, whose push with `deletedAt` is web/app/app/t/[team]/actions.ts:96 (:85 on main),
   sends the record with `deletedAt`): his rows stay.
 
 ## When a row can be there afterwards (the window)
@@ -43,24 +43,29 @@ the eleventh set so does pitch_versions (`private.pc_pitch_version_ok`, the same
      which checks `private.pc_upload_ok` too, then inserts (up to 40 proposals a call);
    - grade_history comes from the trigger `private.pc_log_grades` (trigger pc_grade_history after update of the
      record, players_admin.sql:70; the function at players_admin.sql:44-69 on main, replaced by V1.4's
-     20261211000000_v14_app.sql:37-62, which isn't on main) when a person changes a pitch's grades on the pitcher record
-     (a sync through pc_push).
+     20261211000000_v14_app.sql:37-62, which isn't on main) when a person changes a pitch's grades on the pitcher record.
+     That happens two ways: a sync through pc_push, and a coach putting a change back, `public.pc_revert_grade`
+     (players_admin.sql:86-112 on main, replaced by V1.4's 20261212000000_v14_strike_confirm.sql:62; called by the
+     website's revertGrade, web/app/app/t/[team]/actions.ts:117, :106 on main). pc_revert_grade checks the team is active,
+     the coach may edit grades or the roster, and the record is there and not soft-deleted (players_admin.sql:92-98); it
+     has **no hold or consent check**.
 
    Under PostgreSQL's default isolation (read committed), the clean-up trigger's delete can't see rows another
-   transaction hasn't committed yet. If an upload, a proposals call or a record sync passed its check before the hold,
+   transaction hasn't committed yet. If an upload, a proposals call, a record sync or a put-back passed its check before the hold,
    deletion or withdrawal committed, and commits after the trigger ran, its rows survive. The window is the length of
-   one such call (an upload of up to 5,000 pitches, a set of up to 40 proposals, or a record sync) running at the same
+   one such call (an upload of up to 5,000 pitches, a set of up to 40 proposals, a record sync or one put-back) running at the same
    moment. It's rare, but it isn't zero. For grade_history only that race counts, not a
-   later sync: once a hold has committed, pc_push refuses anything but the placeholder record for him
-   (20261119003000_owner_opponents.sql:162), and pc_log_grades does nothing when the old record has no pitches.
+   later sync or put-back: once a hold has committed, pc_push refuses anything but the placeholder record for him
+   (20261119003000_owner_opponents.sql:162), the placeholder has no pitches for a put-back to find, and pc_log_grades
+   does nothing when the old record has no pitches; after a deletion there is no record at all.
 2. **Anything written outside those functions**, with the service key or a direct database connection. The website
    doesn't write these tables directly (no insert, update or upsert on them in web/app or web/lib; checked Dec 20).
 3. **A soft-deleted pitcher**: his rows stay and stay readable by his coach through the API indefinitely. The site's
    pitcher pages don't open a soft-deleted pitcher (`uploadAccess`, web/app/app/_uploads/access.ts:24, and the player's
    list, web/lib/player.ts:31, filter `deletedAt`), **but one count shows them today**: the coach's Roster badge and the
    home page's review count add up every pending proposal on the team (`waitingOn`, web/lib/upload_data.ts:53-64, used
-   by web/app/app/t/[team]/layout.tsx:23 and page.tsx:28-29, the same on main), with no deleted-pitcher filter; only the
-   home page's "waiting" list keeps to live pitchers (page.tsx:51). So a removed pitcher's pending proposals, or a row
+   by web/app/app/t/[team]/layout.tsx:24 and page.tsx:28-29, the same on main), with no deleted-pitcher filter; only the
+   home page's "waiting" list keeps to live pitchers (page.tsx:51 and :67). So a removed pitcher's pending proposals, or a row
    that lands after a hold or a deletion, stay in that count, and the coach finds no pitcher to review them on. Read in
    the code, not seen on a screen.
 
