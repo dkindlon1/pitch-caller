@@ -2,7 +2,7 @@
 // data deleted, while he's held as a minor without consent, and when consent is withdrawn. In the pattern of
 // perceived_access_e2e (its sections 8 and 9), against the LOCAL Supabase seeded by web/tests/dash_seed.js (TEST DATA),
 // migration 20261217000000_pitch_versions.sql applied (the seed resets the database with every migration).
-// The test makes its own two TEST DATA pitchers on the seeded team (copies of Sim Pitcher 53's record, sent through the
+// The test makes its own three TEST DATA pitchers on the seeded team (copies of Sim Pitcher 53's record, sent through the
 // sync function pc_push like the seed's), each with his own player account, and removes everything it made at the end,
 // so no seeded pitcher is touched and it can run alone or after the other suites. Each call uses that person's own
 // session, so the database decides:
@@ -15,9 +15,15 @@
 //   4. a parent consents (the consent row, then pc_release_minor, as pc_record_guardian_consent does; holding him left
 //      only the placeholder record, so a coach's iPad sends his record again through pc_push, as it would after
 //      consent): marking works again; consent withdrawn (the row deleted, as perceived_access_e2e does; there is no
-//      function for it): his marks are removed again, and the same refusals.
-// "Nothing else": every table in the public schema, with the test's own rows left out (its two pitchers, its three
-// accounts), hashes the same before and after each step.
+//      function for it): his marks are removed again, and the same refusals;
+//   5. (eleventh set, ruling 1: the new read rule doesn't over-hide) a healthy pitcher (a third TEST DATA pitcher with
+//      his own account): his marks are readable by his own account and his coach, refused for an outside coach (reads
+//      nothing, can't mark); the seeded Sim Pitcher 51's marks stay readable by his coach; then soft-deleted (a coach's
+//      iPad sends his record with deletedAt, the app's delete): his marks are hidden from his own account and his
+//      coach, though the rows are still there; restored (the record sent again without deletedAt): readable again.
+// Sections 2 and 3 also check that a row that gets there anyway isn't readable (the read rule's own hold-and-deletion
+// check, eleventh set ruling 0). "Nothing else": every table in the public schema, with the test's own rows left out
+// (its three pitchers, its four accounts), hashes the same before and after each step.
 //   node web/tests/pitch_versions_access_e2e.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -42,8 +48,8 @@ const signIn = async (email) => { const c = createClient(S.API_URL, S.PUBLISHABL
 const mkUser = async (n) => { const { data, error } = await admin.auth.admin.createUser({ email: `${n}@test.local`, password: seed.pass, email_confirm: true }); if (error && !/already/i.test(error.message)) throw error;
   return data?.user?.id || (await db.query("select id from auth.users where email = $1", [`${n}@test.local`])).rows[0].id; };
 
-const DEL = "pit_pv_del", HOLD = "pit_pv_hold", PITS = [DEL, HOLD];
-const users = { delPlayer: await mkUser("pv_del_player"), holdPlayer: await mkUser("pv_hold_player"), guardian: await mkUser("pv_guardian") };
+const DEL = "pit_pv_del", HOLD = "pit_pv_hold", SOFT = "pit_pv_soft", PITS = [DEL, HOLD, SOFT];
+const users = { delPlayer: await mkUser("pv_del_player"), holdPlayer: await mkUser("pv_hold_player"), guardian: await mkUser("pv_guardian"), softPlayer: await mkUser("pv_soft_player") };
 const UIDS = Object.values(users);
 const ver = (fs.readFileSync(path.join(here, "../lib/legal.ts"), "utf8").match(/LEGAL_VERSION = "([^"]+)"/) || [])[1];
 for (const id of UIDS) for (const d of ["terms", "privacy"]) await db.query("insert into public.legal_acceptances (user_id, doc, version, via) values ($1, $2, $3, 'portal') on conflict do nothing", [id, d, ver]);
@@ -94,14 +100,14 @@ const gotThereAnyway = async (pit, when) => {
 
 const base = (await db.query("select doc from public.pitchers where program_id = $1 and id = 'pit_sim53'", [T])).rows[0].doc;
 try {
-  console.log("0. Setup (TEST DATA): two pitchers, each with his own account; a parent's account");
+  console.log("0. Setup (TEST DATA): three pitchers, each with his own account; a parent's account");
   const now = Date.now();
   const docOf = (id, name) => ({ ...JSON.parse(JSON.stringify(base).replaceAll("pit_sim53", id)), name, number: "", createdAt: now, updatedAt: now });
-  const pushed = await coach.rpc("pc_push", { p: T, tbl: "pitchers", rows: [docOf(DEL, "PV Deleted (TEST DATA)"), docOf(HOLD, "PV Held (TEST DATA)")] });
-  check(!pushed.error && !(pushed.data?.rejected || []).length, `both pitchers sent through pc_push (${pushed.error ? pushed.error.message : "accepted"})`);
+  const pushed = await coach.rpc("pc_push", { p: T, tbl: "pitchers", rows: [docOf(DEL, "PV Deleted (TEST DATA)"), docOf(HOLD, "PV Held (TEST DATA)"), docOf(SOFT, "PV Healthy (TEST DATA)")] });
+  check(!pushed.error && !(pushed.data?.rejected || []).length, `all three pitchers sent through pc_push (${pushed.error ? pushed.error.message : "accepted"})`);
   const link = async (pit, email) => { const tok = await coach.rpc("pc_invite", { p: T, member_role: "player", pitcher: pit, invite_email: null, under13: false });
     if (tok.error) throw tok.error; const c = await signIn(email); const a = await c.rpc("pc_accept_invite", { tok: tok.data }); if (a.error) throw a.error; return c; };
-  const delPlayer = await link(DEL, "pv_del_player@test.local"), holdPlayer = await link(HOLD, "pv_hold_player@test.local");
+  const delPlayer = await link(DEL, "pv_del_player@test.local"), holdPlayer = await link(HOLD, "pv_hold_player@test.local"), softPlayer = await link(SOFT, "pv_soft_player@test.local");
   // the deleted pitcher is a minor his parent consented for (pc_delete_minor needs the consenting parent)
   await db.query("insert into public.minors (program_id, pitcher_id) values ($1, $2)", [T, DEL]);
   await db.query("insert into public.guardian_consents (program_id, pitcher_id, guardian_user_id, method) values ($1, $2, $3, 'TEST DATA: F3 access check')", [T, DEL, users.guardian]);
@@ -157,6 +163,22 @@ try {
   after = await snapshot();
   check(changed(before, after).length === 0, `nothing else in the database is removed or changed (${changed(before, after).join("; ") || `${tables.length} tables the same`})`);
   await refusals([holdPlayer, "his own account"], HOLD, againIds);
+
+  console.log("5. A healthy pitcher (the new read rule doesn't over-hide), then soft-deleted, then restored");
+  const sa = await mark(coach, SOFT, "2026-04-02"), sb = await mark(softPlayer, SOFT, "2026-04-16");
+  check(!sa.error && !sb.error, `the coach and he mark (${[sa, sb].map((r) => r.error ? r.error.message : "saved").join(", ")})`);
+  check((await read(softPlayer, SOFT)) === 2 && (await read(coach, SOFT)) === 2, "healthy: his own account and his coach read both marks");
+  const om = await mark(other, SOFT, "2026-04-20");
+  check((await read(other, SOFT)) === 0 && refused(om), `healthy: an outside coach reads nothing and can't mark (${om.error ? om.error.code : "saved"})`);
+  const seeded51 = (await db.query("select count(*)::int n from public.pitch_versions where program_id = $1 and pitcher_id = 'pit_sim51'", [T])).rows[0].n;
+  check(seeded51 > 0 && (await read(coach, "pit_sim51")) === seeded51, `the seeded Sim Pitcher 51's ${seeded51} mark(s) stay readable by his coach`);
+  const soft = await coach.rpc("pc_push", { p: T, tbl: "pitchers", rows: [{ ...docOf(SOFT, "PV Healthy (TEST DATA)"), updatedAt: Date.now() + 2000, deletedAt: Date.now() }] });
+  check(!soft.error && !(soft.data?.rejected || []).length, `soft-deleted: a coach's iPad sends his record with deletedAt (${soft.error ? soft.error.message : "accepted"})`);
+  check((await db.query("select deleted_at is not null d from public.pitchers where program_id = $1 and id = $2", [T, SOFT])).rows[0]?.d === true, "(his record is marked deleted)");
+  check((await marks(SOFT)).length === 2, "his two marks are still there in the table");
+  check((await read(softPlayer, SOFT)) === 0 && (await read(coach, SOFT)) === 0 && (await read(other, SOFT)) === 0, "soft-deleted: his marks are hidden from his own account, his coach and an outside coach");
+  const back = await coach.rpc("pc_push", { p: T, tbl: "pitchers", rows: [{ ...docOf(SOFT, "PV Healthy (TEST DATA)"), updatedAt: Date.now() + 4000 }] });
+  check(!back.error && !(back.data?.rejected || []).length && (await read(softPlayer, SOFT)) === 2 && (await read(coach, SOFT)) === 2, `restored (his record sent again without deletedAt): readable again by his own account and his coach (${back.error ? back.error.message : "accepted"})`);
 } finally {
   // remove everything the test made (its two pitchers' rows anywhere, its three accounts)
   const keep = await snapshot();

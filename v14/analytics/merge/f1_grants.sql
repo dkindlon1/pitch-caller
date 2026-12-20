@@ -1,6 +1,6 @@
 -- TEST/CHECK ONLY (pre-launch fixes F1, Dec 20, 2026). Lists every privilege that the roles anon, authenticated and
 -- PUBLIC hold on each object the three analytics migrations create: the four tables, every sequence they own, the
--- programs.projected_players column and any column-level grant on the four tables' columns, and the 13 functions. A missing ACL counts as the default ACL (acldefault), so a
+-- programs.projected_players column and any column-level grant on the four tables' columns, and the 14 functions (13 until the eleventh set added private.pc_pitch_version_ok). A missing ACL counts as the default ACL (acldefault), so a
 -- function's implicit PUBLIC execute shows. Read-only; run on the LOCAL database:
 --   docker exec -i supabase_db_pitch-caller psql -U postgres -At -F ' | ' < v14/analytics/merge/f1_grants.sql
 with tabs(oid) as (
@@ -14,7 +14,7 @@ with tabs(oid) as (
   select p.oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where (n.nspname, p.proname) in (
     ('public', 'pc_pitch_version_mark'), ('public', 'pc_pitch_version_dismiss'), ('public', 'pc_pitch_version_unmark'),
-    ('private', 'pc_drop_pitch_versions'),
+    ('private', 'pc_drop_pitch_versions'), ('private', 'pc_pitch_version_ok'),
     ('private', 'pc_projection_ok'), ('public', 'pc_set_projected_players'), ('private', 'pc_drop_projections'),
     ('private', 'pc_shape_cards'), ('public', 'pc_perceived_shape_set'), ('public', 'pc_perceived_shape_clear'),
     ('public', 'pc_perceived_slot_set'), ('public', 'pc_perceived_slot_clear'), ('private', 'pc_drop_perceived'))

@@ -41,9 +41,23 @@ revoke maintain on public.pitch_versions from public, anon, authenticated;
 -- sequence. Nobody but the functions (security definer, run as the owner) writes ids, so signed-out and signed-in users
 -- get nothing on it (pre-launch fixes F1, Drew's ruling 1, Dec 20; amended in place: applied to local Docker only).
 revoke all on sequence public.pitch_versions_id_seq from public, anon, authenticated;
+-- pre-launch fixes (Drew's eleventh set, ruling 0, Dec 20; amended in place: applied to local Docker only): the same
+-- hold-and-deletion check perceived_shapes and projections use, so a row that gets there anyway (e.g. a mark that lands
+-- at the same moment as a hold, after the clean-up trigger ran) can't be read while he's held or once deleted. Their
+-- check, private.pc_projection_ok, comes in the next migration (20261217010000_projected.sql), so this one carries its
+-- own copy with the same body: his record there and not soft-deleted, no parent's deletion, not a minor without consent.
+create function private.pc_pitch_version_ok(p uuid, pit text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.pitchers x where x.program_id = p and x.id = pit and x.deleted_at is null)
+     and not exists (select 1 from public.purged x where x.program_id = p and x.pitcher_id = pit)
+     and not private.pc_minor_unconsented(p, pit)
+$$;
+revoke all on function private.pc_pitch_version_ok(uuid, text) from public, anon;
+grant execute on function private.pc_pitch_version_ok(uuid, text) to authenticated, service_role;
 create policy pc_read on public.pitch_versions for select to authenticated
-  using (program_id in (select private.pc_coach_teams())
-         or (program_id, pitcher_id) in (select l.program_id, l.pitcher_id from private.pc_my_links() l));
+  using (private.pc_pitch_version_ok(program_id, pitcher_id)
+         and (program_id in (select private.pc_coach_teams())
+              or (program_id, pitcher_id) in (select l.program_id, l.pitcher_id from private.pc_my_links() l)));
 
 -- mark a version: the same people who may upload for him (private.pc_upload_ok: the pitcher himself or his parent, or a
 -- coach with review_uploads, on an active team, not a held minor). The pitch must be one of his.

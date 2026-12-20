@@ -10,5 +10,6 @@ drop function if exists public.pc_pitch_version_mark(uuid, text, text, date, tex
 drop function if exists public.pc_pitch_version_dismiss(uuid, text, text, date);
 drop function if exists public.pc_pitch_version_unmark(bigint);
 drop table if exists public.pitch_versions;
+drop function if exists private.pc_pitch_version_ok(uuid, text);   -- eleventh set, ruling 0 (after the table: its read rule uses it)
 delete from supabase_migrations.schema_migrations where version = '20261217000000';
 commit;
