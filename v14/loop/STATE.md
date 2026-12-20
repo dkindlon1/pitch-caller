@@ -216,7 +216,7 @@ Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. 
 | F3 | pitch-versions deletion / hold / withdrawal tests | STOPPED (rules A, 5): 2 checks fail, the read rule lets his coach read a row that got there anyway | 1 NOT CLEAN (fixed by making it a check) | c69d116a, eb2ac653 |
 | F4 | PDFs against main | not run in the tenth set; run in the eleventh (below) | - | - |
 
-**Eleventh set (Dec 20): STOPPED at the final runs (rule A)**: two dashboard-access repeats failed at their seed (the schema wait let them through too early; test setup). Everything else done:
+**Eleventh set (Dec 20): STOPPED at the final runs (rule A)**: two dashboard-access repeats failed at their seed (probably the schema wait let them through too early, not proven; test setup). Everything else done:
 
 | Ruling | What | Status | Reviews | Commits |
 |---|---|---|---|---|
@@ -224,6 +224,6 @@ Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. 
 | 1 | F3 re-run: 50/50, 3x alone and 3x in order (R1P, again in FINAL) | DONE | as above | 99ee351d, 7d246962 |
 | 2 | grants list and undo re-run | DONE: only the new function's rows | - | - |
 | 3 | Lighthouse, history views | DONE: 87, 88, 90, 87 (floor 85) | - | - |
-| 4 | F4 PDFs vs e1b45f0b and origin/main | DONE: identical apart from dates; report_data.ts the only code difference | - | - |
-| 5 | final runs, plan, claim review | runs: all pass but 2 dashboard-access seeds (STOP); plan updated; claim review below | - | - |
+| 4 | F4 PDFs vs e1b45f0b and origin/main | DONE: identical apart from dates (compressed parts opened, byte-position table left out), text identical; report_data.ts the only code difference | - | - |
+| 5 | final runs, plan, claim review | runs: all pass but 2 dashboard-access seeds (STOP); plan updated; claim review NOT CLEAN, fixed (problems 1-3 and nits) | - | - |
 | 6 | plan questions 1-3, 6 closed as answered | DONE (plan section 12) | - | - |

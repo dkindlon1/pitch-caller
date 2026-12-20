@@ -145,15 +145,16 @@ and the three migrations; the coach and player columns were also seen on the loc
 | Projected team switch (settings) | coaches who may manage the roster, HS and travel only | no | no | starts at "Coaches only" |
 | Shapes in words card and a pitch sheet's "How it moves, in words" (A4) | read: yes; save: a coach with "review uploads", active team | read; save his own on an active team | no | no (empty until someone picks) |
 | Fit notes, "Pairings and arm slot" (A4) | HS and travel, active team | **only with the same team switch on** | no | **yes, for players** |
-| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); both PDFs (the link's and a player's outing) the same as origin/main's and the V1.4 app's apart from their creation and modification dates (pre-launch F4, section 8) | n/a |
+| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); both PDFs (the link's and a player's outing) the same as origin/main's and the V1.4 app's apart from their creation and modification dates, with the PDFs' compressed parts opened and the byte-position table left out; text identical (pre-launch F4, section 8) | n/a |
 
 Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written.
 The perceived and projected access suites check this, and **for pitch versions web/tests/pitch_versions_access_e2e.mjs
 does (pre-launch F3, re-run on Drew's eleventh set): 50 of 50, 3 of 3 alone and 3 of 3 after the other suites, each from
 a fresh seed** (prelaunch/R1P/, and again in the final runs, prelaunch/FINAL/P_*.txt). After a parent's deletion
 (pc_delete_minor), a hold (pc_mark_minor) and a withdrawn consent, his marks are removed, reading gives nothing and
-marking is refused for his own account, his coach and an outside coach, nothing else in the database changes, and a row
-that gets there anyway (written straight into the database) **is not readable by his coach**. A healthy pitcher's marks
+marking is refused for his own account, his coach and an outside coach, and nothing else in the database changes; after
+the deletion and while he's held, a row that gets there anyway (written straight into the database) **is not readable by
+his coach** (that check isn't made for the withdrawal case). A healthy pitcher's marks
 stay readable by his own account and his coach (an outside coach is refused), and a soft-deleted pitcher's are hidden
 while still stored. The fix (eleventh set, ruling 0): the read rule now also requires
 private.pc_pitch_version_ok (the same check as pc_projection_ok: his record present and not soft-deleted, not deleted
@@ -164,7 +165,9 @@ effect today: the coach's Roster badge counts a removed pitcher's pending propos
 
 ## 5. An off switch
 
-**There isn't one for the dashboard.** Once deployed, every team's coaches see the Dashboard tab.
+**There isn't one for the dashboard.** Once deployed, every team's coaches see the Dashboard tab. **Drew's go (eleventh
+set, ruling 6): no code off switch; promoting the previous deployment is the off switch, on the plan's conditions
+(sections 6 and 7).**
 - What exists: the Projected and fit notes cards are off for players by default (the team switch). Taking a migration
   away (section 7) makes its card say "aren't switched on for this team yet" or "couldn't be read just now" without
   breaking the page (run, M4), but that deletes the data in it.
@@ -214,9 +217,9 @@ they're in.
 
 ## 8. Tests at the merge point
 
-**The merge point is green only after M3b.** As the branches were (feat/analytics-a4 at 0952dc0e), the perceived
+**The merge point is not called green now** (pre-launch final runs, below; section 12, question 7). Before that it was green only after M3b. As the branches were (feat/analytics-a4 at 0952dc0e), the perceived
 access suite failed on every fresh seed and the trigger suite failed alone; M3b changed only the test setup (Drew's ninth set, item 6; commits d54f90be and 1af1bf51,
-OPEN_MINORS 65), and after it every run passed. **Pre-launch final runs (Dec 20, after the eleventh set;
+OPEN_MINORS 65), and after it every run passed until the final runs. **Pre-launch final runs (Dec 20, after the eleventh set;
 prelaunch/FINAL/, one file per run, totals in FINAL_totals.txt): every suite passed except two dashboard-access repeats,
 whose seeds failed (test setup, not the app):** build exit 0, web unit tests 225 of 225, type check clean, guard 0
 failures, engine test passed, fence plants (A3 and A4's 11) and the import test 7 of 7, wording plants, cards; one full
@@ -226,7 +229,7 @@ recap unchanged vs main; repeats from a fresh seed each: perceived access 90 ×3
 32 ×3 alone and ×3 after the job, projected access 28 ×3, pitch versions 50 ×3 alone and ×3 in suite order (with job,
 trigger, dashboard, projected and perceived access passing each time); **dashboard access alone 67 of 67 once, then
 two seed failures** (D_seed_da_alone_2 and 3, exit 1): each printed "schema cache ready: 8 functions found after 1
-try" about 360 ms after the reset, then the API answered "Could not find the function public.pc_create_org(level,
+try" (361 and 367 ms after the wait started, right after the reset), then the API answered "Could not find the function public.pc_create_org(level,
 name) in the schema cache" to its first call, so nothing was seeded and the suite crashed reading it. F2's wait (it
 checks the API's list of functions) was satisfied while the API still refused the call; probably the list was answered
 before the API reloaded after the reset, not proven. Not changed (rule A): section 12, question 7.
@@ -250,11 +253,11 @@ Files: `merge_ready/M3/D_*.txt` and `merge_ready/M3b/D_*.txt`, one per run, with
 read 0 pitches, then a TypeError; merge_ready/M3/D_dash_access_alone_2.txt). The seed just before it had failed
 (D_seed_da_alone_2.txt, exit 1): right after the database reset, the API answered "Could not find the function
 public.pc_create_org(level, name) in the schema cache" (it hadn't reloaded yet), so nothing was seeded (no team was created) and the
-suite read nothing. A test-setup timing problem in the seed, not the dashboard. **Fixed in pre-launch F2 (Dec 20,
-test setup only, Drew's tenth set ruling 2):** web/tests/dash_seed.js now waits (web/tests/schema_wait.js) until the
+suite read nothing. A test-setup timing problem in the seed, not the dashboard. **Pre-launch F2 (Dec 20, test setup only, Drew's tenth set ruling 2)
+added a wait, but it did not prevent the same error twice in the final runs (above; section 12, question 7):** web/tests/dash_seed.js now waits (web/tests/schema_wait.js) until the
 API lists every function it calls, with a 60 s timeout and a message naming what's missing. Shown in prelaunch/F2/: three
 reset-then-seed runs (the API was already ready at the first try each time), the API stopped and started mid-wait (ready
-after 6 tries, 7.6 s) and the timeout message. Every later dashboard seed recorded exit 0 (13 more in M3,
+after 6 tries, 7.6 s) and the timeout message. Before the final runs every later dashboard seed recorded exit 0 (13 more in M3,
 18 in M3b; the 6 seeds in merge_ready/probe/ didn't record an exit code but printed their normal output), and dashboard
 access passed in all 10 of its later runs (M3's run 3, 6 in probe/, 3 in M3b). "It hadn't reloaded yet" is read from
 the error code (PGRST202, the API's "not in its schema cache"), not shown otherwise.
@@ -372,7 +375,7 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 #    Vercel may stop putting later pushes to main live by themselves until it's undone (release doc, "If it goes wrong")
 ```
 
-## 11. Decided by the loop (flagged: not covered by Drew's rulings)
+## 11. Decided by the loop (flagged: not covered by Drew's rulings when decided; items 1, 2 and 7 are now Drew's go, eleventh set ruling 6)
 
 1. The card heading replacing "In his words": **"Shapes in words"**, subtitle "What his pitches do and his arm slot, as
    he or a coach picked them." (his own screen: "…as you or your coach picked them."); the sheet's part "How it moves,
@@ -404,9 +407,11 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 1. The plan's order: **answered, go as a plan** (eleventh set, ruling 6): V1.4 first, then the analytics. **No release
    without a separate go from Drew.**
 2. An off switch: **answered, no code switch** (eleventh set, ruling 6): promoting the previous deployment is the off
-   switch, on the plan's conditions (sections 5 and 7).
+   switch, on the plan's conditions (sections 6 and 7).
 3. "Shapes in words" and the clear-button wording: **answered, keep** (eleventh set, ruling 6).
-4. The seed's timing after a reset: ruled (tenth set, ruling 2) and fixed in pre-launch F2 (section 8).
+4. The seed's timing after a reset: ruled (tenth set, ruling 2), settled as a question by ruling 6 of the eleventh set
+   (Drew's words: "settled by rulings 2 and 0"); the wait was added in pre-launch F2, but two seeds still failed in the
+   final runs (section 8; question 7).
 5. The leftover sequence grant: ruled (tenth set, ruling 1) and revoked in pre-launch F1 (section 2).
 6. The unknown-tag risk at college levels: **answered, its own job** (eleventh set, ruling 6; ledger entry
    v14/analytics/merge/LEDGER_ENTRY_unknown_tag_2026-12-19.md).

@@ -1825,14 +1825,14 @@ runs (prelaunch/R1P, R3, F4, FINAL hashes files); no file under app/ changed.
 - **Ruling 3, Lighthouse: DONE** (prelaunch/R3/): history-widget 87, history-sheet 88, history-manual 90, history-empty
   87 (medians of 3, mobile); floor 85; earlier 87, 87, 89, 89.
 - **Ruling 4, F4: DONE** (prelaunch/F4/): both PDFs identical tip vs the V1.4 app and tip vs origin/main apart from the
-  creation and modification dates (inside the compressed object stream; OPEN_MINORS 69), text identical page by page;
+  creation and modification dates (inside the compressed object stream; compared with every object opened and the byte-position table left out; OPEN_MINORS 69), text identical page by page;
   web/lib/report_data.ts (D2 averages row, pro averages) the only code difference on the PDF path vs origin/main, none vs
   the V1.4 app; the season is D3, so it doesn't show.
 - **Ruling 5, final runs: STOPPED** (prelaunch/FINAL/): every step and suite passed (build, web tests 225, tsc, guard,
   engine test, fence and wording plants, import test 7, cards; one full sequence with recap unchanged vs main; every
   repeat) **except dashboard access repeats 2 and 3**: their seeds printed "schema cache ready … after 1 try" and then
   got "Could not find the function public.pc_create_org(level, name) in the schema cache" on the first call (exit 1),
-  so the suite crashed on nothing seeded. Test setup (F2's wait), not the app. Not changed (rule A). Proposed fix in the
+  so the suite crashed on nothing seeded. Test setup (probably F2's wait answered before the API had reloaded; not proven), not the app. Not changed (rule A). Proposed fix in the
   plan, section 12 question 7. Plan updated (header, sections 2, 4, 8, 11, 12).
 - **Ruling 6: DONE**: plan questions 1, 2, 3 and 6 marked answered as Drew's go; 4 and 5 already ruled; 0 answered.
 
