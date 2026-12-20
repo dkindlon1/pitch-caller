@@ -38,11 +38,26 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // can't fail with PGRST202 "not in the schema cache"; every function this seed calls is waited for
   await waitForSchema(API, SECRET, ["pc_create_org", "pc_create_team", "pc_push", "pc_invite", "pc_accept_invite", "pc_share_create", "pc_share_sections", "pc_pitch_version_mark"]);
   const db = new Client({ connectionString: S.DB_URL }); await db.connect();
+  // Twelfth set, ruling 7 (Dec 20; test setup only): the wait above can pass while the API is still reloading after the
+  // reset (two seeds in the eleventh set's final runs saw the functions listed, then PGRST202 on the first call). So any
+  // setup call answered "not in the schema cache" (PGRST202: the function was not run) is tried again every 500 ms, for
+  // at most 60 seconds from that call's first such answer, then the seed stops with a clear message.
+  const CACHE_LIMIT_MS = 60000;
   const http = async (method, url, { key = PUB, token, body } = {}) => {
-    for (let i = 0; ; i++) {
+    let cacheT0 = null, cacheRetries = 0, busy = 0;
+    for (;;) {
       const res = await fetch(API + url, { method, headers: { apikey: key, authorization: `Bearer ${token || key}`, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
       const json = await res.json().catch(() => null);
-      if ((res.status === 503 || res.status === 502) && i < 30) { await wait(500); continue; }
+      if ((res.status === 503 || res.status === 502) && busy++ < 30) { await wait(500); continue; }
+      if (json && json.code === "PGRST202") {
+        if (cacheT0 === null) { cacheT0 = Date.now(); cacheRetries = 0; console.log(`(PGRST202 "not in the schema cache" on ${method} ${url}: retrying until the API has reloaded)`); }
+        if (Date.now() - cacheT0 >= CACHE_LIMIT_MS) {
+          throw new Error(`the API still answered "not in the schema cache" (PGRST202) for ${method} ${url} ${Math.round(CACHE_LIMIT_MS / 1000)} s after its first such answer (${cacheRetries} retries). ` +
+            "Check the local Supabase is running (npx supabase status), then run the seed again. Last answer: " + JSON.stringify(json));
+        }
+        cacheRetries++; await wait(500); continue;
+      }
+      if (cacheT0 !== null) { console.log(`(schema cache caught up: ${method} ${url} answered after ${cacheRetries} retries, ${Date.now() - cacheT0} ms)`); cacheT0 = null; }
       if (!res.ok) throw new Error(`${method} ${url}: ${res.status} ${JSON.stringify(json)}`);
       return json;
     }

@@ -1839,3 +1839,10 @@ runs (prelaunch/R1P, R3, F4, FINAL hashes files); no file under app/ changed.
 Decided by the loop (flagged): the duplicate helper function; the third scratch worktree C:/dev/pc-main-pdf for
 origin/main; F4's comparison opens the compressed parts and leaves out the byte-position table; the ledger's export
 point (review 6) put to Drew as a question, not verified.
+
+## Drew's rulings, Dec 20 (twelfth set)
+(Recorded word for word.)
+Drew's rulings, Dec 20 (twelfth set). Record word for word in SUMMARY.md. Branch feat/analytics-a4, no push, no merge. This is the last job before Drew's hosted steps.
+7. Fix the seed wait as you proposed: after the functions are listed, make one real call to pc_create_org-style readiness (or retry any setup call while the answer is "not in the schema cache"), with the same 60-second limit and a clear failure message. Test setup only. Prove it: reset and seed straight away, 5 times, and the dashboard-access suite 3 times from fresh seeds, outputs saved to files. If a repeat still fails on the same error, stop and report what you saw and any evidence of the cause.
+8. Do not add the read check to main's uploads, upload_pitches, proposals or grade_history in this release. Leave the ledger entry for Drew. New read-only item: check on test data whether a coach's team export includes rows of a soft-deleted, held or parent-deleted pitcher (uploads, grade history, anything else), and write the finding into the ledger entry. Change nothing.
+Then run the final fresh set from the pre-launch prompt once more (web build, web tests, tsc, guard, engine test, job, access, trigger, dashboard access, projected access, perceived interaction and screens suites, import fence and plants, public recap against main), with the access and trigger suites 3 times from fresh seeds. Update docs/PLAN_merge_analytics_2026-12-19.md: if every run passes, say the merge point is green, with the logs behind it; if any fail, say what failed. One review checks every changed claim. Then stop. Don't push, merge or start anything new.
