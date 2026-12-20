@@ -182,3 +182,25 @@ Branch feat/analytics-a4 (from A4's tip a50be45b). Nothing pushed or merged. Rep
 | A4f-3 | fit notes 1 and 4 "a same-handed hitter", merged (ruling 4); wording plants 12/12 | DONE | 1 and 2 clean in a row (1 read every note as a coach) | d7a08bbe |
 
 Screens for Drew: web/tests/a4f_screens.mjs (18/18), sent, not committed. Lighthouse: dashboard-full 86, a4-shape-sheet 86, a4-shape-only 89 (accessibility 100, layout shift 0.000). Not started: A5.
+
+## Analytics merge-readiness pass (Drew's ninth set, Dec 19 to 20, 2026)
+
+Read-only except the wording fixes and M3b. Nothing merged, pushed, tagged or applied anywhere but local Docker.
+Plan: docs/PLAN_merge_analytics_2026-12-19.md. Logs: C:/dev/pitch-caller-logs/merge_ready/. Scratch worktree
+C:/dev/pc-merge-trial (kept, detached at e1b45f0b with a copied node_modules and a build), scratch branches
+scratch/merge-trial-2026-12-19 and scratch/rebase-trial-2026-12-19 (kept, local only).
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| M0 | trial merge a0..a4: no conflicts, tree = a4; trial rebase: 11 conflicting stops, 11 files differ | run | n/a | none (scratch branches) |
+| M1 | three migrations: no collisions, fresh apply, access rules, apply/undo/re-apply on a copy | run | n/a | undo scripts in 1f84c07e |
+| M2 | three wording fixes (ruling 2) | DONE | 1 and 2 clean in a row | 44e59bbc, 0952dc0e |
+| M3 | as-is runs: access 87/88 alone, 86/88 after the job; trigger 31/32 alone; one dashboard-access crash | run | n/a | none |
+| M3b | test setup only (item 6): both suites green from a fresh seed, alone and after the job, 3 runs each | DONE | 1 and 2 clean in a row | d54f90be, 1af1bf51 |
+| M4 | code ahead of the schema (4 states) and old code on the new schema: no page breaks | run | n/a | probes in 1f84c07e |
+| M5 | public recap byte-identical to origin/main; fence plants caught; signed-out phone recap 41/41 | run | n/a | none |
+| M6 | Lighthouse, 13 views, mobile, median of 3: performance 87-89, accessibility 100, layout shift 0.000 | run | n/a | none |
+| M7 | unknown tag: 0 on the seed, 1 with A4 data; V1.4 ignores it, V1.3 stops the call | run | n/a | ledger entry in 1f84c07e |
+| M8 | the plan | see SUMMARY | one claim-by-claim review | 1f84c07e and after |
+
+Stopped after M8. Not started: A5.
