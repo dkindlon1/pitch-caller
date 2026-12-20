@@ -204,3 +204,14 @@ scratch/merge-trial-2026-12-19 and scratch/rebase-trial-2026-12-19 (kept, local 
 | M8 | the plan | see SUMMARY | one claim-by-claim review | 1f84c07e and after |
 
 Stopped after M8. Not started: A5.
+
+## Analytics pre-launch fixes (Drew's tenth set, Dec 20, 2026): STOPPED at F3 for Drew
+
+Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. Nothing on the dev project, production, Vercel or origin.
+
+| Step | What | Status | Reviews | Commits |
+|---|---|---|---|---|
+| F1 | revoke the pitch_versions id sequence grant (migration amended in place); undo re-checked as postgres | DONE | 1 and 2 clean in a row | 81f93206, 9c044d5e |
+| F2 | seed waits for the API's schema cache | DONE | n/a (test setup) | 3c4f5c89 |
+| F3 | pitch-versions deletion / hold / withdrawal tests | STOPPED (rules A, 5): 2 checks fail, the read rule lets his coach read a row that got there anyway | 1 NOT CLEAN (fixed by making it a check) | c69d116a, eb2ac653 |
+| F4 | PDFs against main | not run | - | - |

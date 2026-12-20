@@ -1737,3 +1737,55 @@ Decided by the loop (flagged): the heading "Shapes in words" and its subtitles; 
 as "Clear the arm slot"; "the A4 order" = fresh seed, then the projection job's test, then the suite; projected access
 always after the job's test; undo scripts outside supabase/migrations; the ledger entry as its own file; M4 measured
 against the V1.4 schema, not main's alone; release V1.4 first, then one --no-ff merge of feat/analytics-a4.
+
+# Analytics expansion: pre-launch fixes (Dec 20, 2026, on Drew's go of Dec 20)
+
+Branch feat/analytics-a4 (commits only, not pushed). Nothing merged, pushed or tagged; nothing on Vercel, the dev project or pitchiq-prod. Logs: C:/dev/pitch-caller-logs/prelaunch/.
+
+## Drew's analytics decisions, Dec 20 (tenth set)
+(Recorded word for word, as given in the pre-launch fixes prompt.)
+1. Revoke the leftover sequence grant. Signed-out and signed-in users must have no privileges on the pitch_versions id sequence (or any other sequence the three analytics migrations create). Per your own reports none of the three migrations has been applied anywhere but local Docker, so amend the migration file instead of adding a fourth. If you find any sign that one was applied to the dev project or production, stop and add a new migration instead, and report.
+2. The test seed must wait for the database interface to catch up after a reset. Test setup only.
+3. Add the missing parent-deletion and held-minor tests for pitch versions, in the pattern of perceived_access_e2e.
+4. Compare the PDFs with main's, not just that they load.
+5. These are the only changes. If a new test fails because the app is wrong, stop and report with the failing lines and a proposed fix; don't change the migration or app code to make it pass without Drew's ruling.
+
+## Pre-launch fixes: results (Dec 20) — STOPPED at F3 (rules A and 5); F4 and the final runs not run
+
+Engine db308edf… and bundle 09a3ab6a… unchanged at every step's start and end (prelaunch/*/hashes_*.txt, F1/hashes_start.txt).
+
+- **F1, sequence grant: DONE** (81f93206, minors 9c044d5e; reviews 1 and 2 CLEAN in a row). No sign any analytics
+  migration reached the dev project or production (Promote runs only from main by hand, main has none of the three; CI
+  uses its own local databases; every report says local Docker only), so 20261217000000_pitch_versions.sql was amended
+  in place: `revoke all on sequence public.pitch_versions_id_seq from public, anon, authenticated` (the only sequence
+  the three create). Before/after listing (v14/analytics/merge/f1_grants.sql) on a fresh database: only those six rows
+  changed, nothing else for any role; nothing else turned up (anon and PUBLIC hold nothing; signed-in users SELECT on
+  the four tables, EXECUTE on the 8 write functions and private.pc_projection_ok; programs: SELECT only, so the new
+  column is written only through the switch function). Undo on a throwaway postgres-owned copy, run as postgres:
+  everything removed, other counts unchanged, re-apply gives identical grants (M1 had managed this only as
+  supabase_admin). Suites on the amended migration, one full sequence (prelaunch/F1C/): all passed; recap unchanged vs main.
+- **F2, seed wait: DONE** (3c4f5c89; test setup only; no reviews required). web/tests/schema_wait.js, called by
+  dash_seed.js after its reset. Three reset-then-seed runs passed (the API was ready at the first try each time, so these
+  show the wait doesn't hurt); the API stopped and restarted mid-wait: ready after 6 tries, 7.6 s; the timeout message
+  shown with a function that doesn't exist (prelaunch/F2/).
+- **F3, pitch-versions deletion tests: STOPPED** (c69d116a, eb2ac653; review 1 NOT CLEAN). What the migration does: the
+  trigger private.pc_drop_pitch_versions deletes all his rows when a purged row is inserted (a parent's deletion), when
+  he's put in minors without consent (held) and when the consent row is deleted (withdrawn); marking needs
+  private.pc_upload_ok (his record present, not an unconsented minor); the read rule pc_read is the uploads' rule (team
+  coaches or his own links) with no hold or deletion check. web/tests/pitch_versions_access_e2e.mjs, on two pitchers it
+  makes and removes itself: 39 checks passed 3 of 3 alone and 3 of 3 after job, trigger, dashboard, projected and
+  perceived access (prelaunch/F3P/, one file per run). Review 1: perceived_access_e2e's pattern checks "a row that got
+  there anyway isn't readable"; the loop had made that a printed note. Made a check: **it fails 2** (after the deletion,
+  and while he's held, his coach reads 1; prelaunch/F3/with_check_run.txt). App not changed (ruling 5). Proposed fix:
+  plan section 12 question 0.
+- **F4, PDFs against main: not run** (stopped at F3). Scripts ready, not run: C:/dev/pitch-caller-logs/prelaunch/f4_fetch.mjs, f4_compare.py.
+- **Final fresh runs: not run** (stopped at F3). Run during the job: F1C (one full sequence) and F3P (above).
+- Lighthouse not re-run: no screen changed in this job.
+
+Decided by the loop (flagged): the throwaway copy f1_copy made inside the local Supabase container, owned by postgres;
+F3 drives the deletion through pc_delete_minor and the hold through pc_mark_minor, and stands in for consent with the
+consent row plus pc_release_minor and a re-sent record through pc_push (holding leaves only a placeholder record; the
+app's iPads send it again after consent); F3's test pitchers are its own (copies of Sim Pitcher 53's record), not seeded
+ones; "nothing else" = every public table hashed with the test's own rows left out; F4 was to use C:/dev/pc-merge-trial
+(feat/v14-app e1b45f0b, not origin/main) as the prompt named; between origin/main and e1b45f0b only web/lib/report_data.ts
+differs on the PDF path (a D2 averages row and the pro averages).

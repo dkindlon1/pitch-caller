@@ -65,9 +65,16 @@ Run (logs merge_ready/M1_*.txt):
 - **Access rules** (M1_rls_check.txt): all four tables have row security on, with one read policy for signed-in users;
   writes only through the functions; signed-in users may only read, the service key may do anything, signed-out
   visitors get nothing. 12 security-definer functions, each with an empty search_path, plus pc_shape_cards (fixed
-  values, no one may call it directly). 9 triggers. One leftover from Supabase's default grants (merge_ready/M8_checks.txt):
-  signed-out and signed-in users have SELECT, UPDATE and USAGE on the pitch_versions id sequence. Signed-out visitors
-  can't read or write the table at all (signed-in users read only their own team's or their own rows, by pc_read); the API (PostgREST) serves tables, views and functions, not sequences, so it shouldn't be reachable through it (not run). Flagged, not changed.
+  values, no one may call it directly). 9 triggers. **Sequence grant revoked (pre-launch fixes F1, Dec 20, Drew's tenth set ruling 1):**
+  Supabase's default grants gave signed-out and signed-in users SELECT, UPDATE and USAGE on the pitch_versions id
+  sequence (the only sequence the three migrations create; merge_ready/M8_checks.txt). 20261217000000_pitch_versions.sql
+  was amended in place (no sign it was applied anywhere but local Docker) with `revoke all on sequence
+  public.pitch_versions_id_seq from public, anon, authenticated`. On a fresh local database the listing
+  (v14/analytics/merge/f1_grants.sql) changed by exactly those six rows and nothing else for any role
+  (prelaunch/F1/grants_diff.txt, grants_all_roles_diff.txt): anon and PUBLIC now hold nothing on any of the analytics
+  objects; signed-in users hold SELECT on the four tables and EXECUTE on the 8 write functions and
+  private.pc_projection_ok; no column-level grants. Marking still works (the functions run as the sequence's owner): every
+  suite passed on the amended migration (prelaunch/F1C/).
 - **On a copy of a filled database** (M1_copy_apply_undo.txt; the local state was backed up first to
   local_state_before_M1.dump): applying a migration that is already there fails with "already exists" (**they are not re-runnable**); the
   row counts were printed at the start and after the undo, not right after that failed apply. The three undo scripts (section 7) ran newest
@@ -75,7 +82,11 @@ Run (logs merge_ready/M1_*.txt):
   3722, uploads 11). Re-applying then exited 0. The schema did **not** match line for line: with owner lines left out, 106 diff lines
   remain; the part the log kept shows grants to postgres that come with the new owner, and the count of grants and
   policies on the four tables went from 38 to 43. The rest of that diff wasn't kept, so a full match isn't shown.
-  **The undo and re-apply ran as supabase_admin only**: run as postgres (the role the Supabase CLI uses) on that copy
+  **Re-run in pre-launch F1 (Dec 20) as postgres** on a throwaway copy owned by postgres like the local database (f1_copy,
+  owners kept; prelaunch/F1/undo_copy.txt): the three undo scripts exit 0 and leave 0 tables, sequences, functions, column
+  and triggers, the other counts unchanged (pitchers 12, programs 4, events 3722, uploads 11), migrations 26 to 23; the
+  re-apply as postgres exits 0 and its grants are identical to a fresh database's. The notes that follow are M1's.
+  **In M1 the undo and re-apply ran as supabase_admin only**: run as postgres (the role the Supabase CLI uses) on that copy
   they failed with "must be owner of function …" and "permission denied for schema public" (log step 4, marked void). The log puts it down to the copy being
   restored as supabase_admin, which gives postgres no rights on it; the functions were also owned by supabase_admin
   after step 3's re-apply. On a database where the migrations ran as postgres, postgres owns them, but that wasn't run.
@@ -118,11 +129,18 @@ and the three migrations; the coach and player columns were also seen on the loc
 | Projected team switch (settings) | coaches who may manage the roster, HS and travel only | no | no | starts at "Coaches only" |
 | Shapes in words card and a pitch sheet's "How it moves, in words" (A4) | read: yes; save: a coach with "review uploads", active team | read; save his own on an active team | no | no (empty until someone picks) |
 | Fit notes, "Pairings and arm slot" (A4) | HS and travel, active team | **only with the same team switch on** | no | **yes, for players** |
-| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); the PDF loads (HTTP 200) but wasn't compared with main's | n/a |
+| Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); the PDF loads (HTTP 200) but wasn't compared with main's (pre-launch F4 not run: the job stopped at F3) | n/a |
 
-Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written or
-read. The perceived and projected access suites check this; for pitch versions no suite does (a parent's deletion
-removes the pitcher row, which marking needs, but that wasn't run).
+Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written.
+The perceived and projected access suites check this. **For pitch versions a suite now exists (pre-launch F3,
+web/tests/pitch_versions_access_e2e.mjs) and it fails 2 checks.** After a parent's deletion (pc_delete_minor), a hold
+(pc_mark_minor) and a withdrawn consent, his marks are removed, reading gives nothing and marking is refused for his own
+account, his coach and an outside coach, and nothing else in the database changes (39 checks, passed 3 of 3 alone and 3
+of 3 after the other suites: prelaunch/F3P/). But a pitch_versions row that gets there anyway (written by the server
+key, or a mark landing at the same moment as a hold) **stays readable by his coach** after a deletion and while he's
+held (prelaunch/F3/with_check_run.txt: 39 passed, 2 failed). Its read rule is the uploads' rule (team coaches and his own
+links) and doesn't check a hold or a deletion itself; perceived_shapes and projections do (private.pc_projection_ok).
+Not fixed; section 12, question 0.
 
 ## 5. An off switch
 
@@ -199,7 +217,11 @@ Files: `merge_ready/M3/D_*.txt` and `merge_ready/M3b/D_*.txt`, one per run, with
 read 0 pitches, then a TypeError; merge_ready/M3/D_dash_access_alone_2.txt). The seed just before it had failed
 (D_seed_da_alone_2.txt, exit 1): right after the database reset, the API answered "Could not find the function
 public.pc_create_org(level, name) in the schema cache" (it hadn't reloaded yet), so nothing was seeded (no team was created) and the
-suite read nothing. A test-setup timing problem in the seed, not the dashboard. Every later dashboard seed recorded exit 0 (13 more in M3,
+suite read nothing. A test-setup timing problem in the seed, not the dashboard. **Fixed in pre-launch F2 (Dec 20,
+test setup only, Drew's tenth set ruling 2):** web/tests/dash_seed.js now waits (web/tests/schema_wait.js) until the
+API lists every function it calls, with a 60 s timeout and a message naming what's missing. Shown in prelaunch/F2/: three
+reset-then-seed runs (the API was already ready at the first try each time), the API stopped and started mid-wait (ready
+after 6 tries, 7.6 s) and the timeout message. Every later dashboard seed recorded exit 0 (13 more in M3,
 18 in M3b; the 6 seeds in merge_ready/probe/ didn't record an exit code but printed their normal output), and dashboard
 access passed in all 10 of its later runs (M3's run 3, 6 in probe/, 3 in M3b). "It hadn't reloaded yet" is read from
 the error code (PGRST202, the API's "not in its schema cache"), not shown otherwise.
@@ -320,14 +342,18 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 
 ## 12. Open questions for Drew, in order of what they block
 
+0. **(Pre-launch F3, Dec 20) The pitch-versions read rule.** A row that gets there anyway stays readable by his coach
+   after a parent's deletion and while he's held (section 4). Proposed fix, one line in the pitch_versions migration
+   (local only, so amended in place, as F1 was): `using (private.pc_projection_ok(program_id, pitcher_id) and (…the rule
+   as now…))`, as perceived_shapes has (it also hides a soft-deleted pitcher's rows); or the narrower `not exists
+   (purged) and not private.pc_minor_unconsented(…)`. main's uploads, upload_pitches, proposals and grade_history share
+   the same rule; one ruling may cover them all. Blocks the merge until ruled.
 1. **Go or no-go on the plan's order**: V1.4 app first (docs/RELEASE_v1.6.0.md), then the analytics. Blocks everything.
 2. **An off switch before launch?** There's none for the dashboard (section 5). If one is wanted, it's a small code
    change, not built. Blocks the merge if yes.
 3. **The heading "Shapes in words"** and the clear-button wording (section 11, items 1 and 2). Screen text; blocks
    the merge only if you want it changed.
-4. **The seed's timing after a reset** (section 8): once in this pass the seed ran before the API had reloaded and
-   failed. Test setup only; accept, or ask for the seed to wait for the reload.
-5. **The leftover sequence grant** (section 2): signed-out users can use the pitch_versions id sequence by
-   Supabase's default grants. Shouldn't be reachable through the API (not run); revoke it in a later migration, or leave it.
+4. The seed's timing after a reset: ruled (tenth set, ruling 2) and fixed in pre-launch F2 (section 8).
+5. The leftover sequence grant: ruled (tenth set, ruling 1) and revoked in pre-launch F1 (section 2).
 6. **The unknown-tag risk at college levels** (ledger entry): a record with a tag the engine doesn't know stops the
    V1.3 call. Not caused by this merge. A later fix (a tag check in pc_push) is a database change for its own step.
