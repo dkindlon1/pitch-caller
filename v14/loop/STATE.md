@@ -227,3 +227,12 @@ Branch feat/analytics-a4, not pushed. Logs C:/dev/pitch-caller-logs/prelaunch/. 
 | 4 | F4 PDFs vs e1b45f0b and origin/main | DONE: identical apart from dates (compressed parts opened, byte-position table left out), text identical; report_data.ts the only code difference | - | - |
 | 5 | final runs, plan, claim review | runs: all pass but 2 dashboard-access seeds (STOP); plan updated; claim review NOT CLEAN, fixed (problems 1-3 and nits) | - | - |
 | 6 | plan questions 1-3, 6 closed as answered | DONE (plan section 12) | - | - |
+
+**Twelfth set (Dec 20): DONE; the merge point is green.** Last job before Drew's hosted steps. Not pushed, not merged.
+
+| Ruling | What | Status | Logs | Commits |
+|---|---|---|---|---|
+| 7 | seed retries setup calls answered PGRST202 (60 s per call, clear message); 5 seeds + dashboard access ×3 | DONE (retry also shown by probes; caught the real case once in FINAL2) | prelaunch/R7 | 150719b5 |
+| 8 | coach's team export for soft-deleted, held, parent-deleted pitchers (read-only, TEST DATA) | DONE: soft-deleted and late parent-deleted rows included, held excluded; in the ledger entry | prelaunch/R8 | 05dfc653 |
+| final | the full fresh set, access and trigger suites ×3 from fresh seeds | ALL PASSED | prelaunch/FINAL2 | - |
+| plan | header, sections 4, 8, 11, 12 | updated; one claim review | - | this commit and after |

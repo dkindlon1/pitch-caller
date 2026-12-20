@@ -12,8 +12,8 @@ v14/analytics/merge, docs, v14/loop; later commits: this plan and v14/loop only)
 dash_seed.js and schema_wait.js; c69d116a and eb2ac653: the new web/tests/pitch_versions_access_e2e.mjs; then this plan
 and v14/loop), and Drew's eleventh set (99ee351d: the pitch_versions read rule, migration amended in place again, the
 test extended; 7d246962: a comment; dd7b6765 to fabbed3f: the ledger entry on main's tables
-v14/analytics/merge/LEDGER_ENTRY_main_read_gap_2026-12-20.md and its reproduction script; then this plan and v14/loop). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged: the
-hashes were printed at each step, and saved to logs at the pre-launch fixes' final runs' start and end (prelaunch/FINAL/hashes_*.txt), M3's start and end (merge_ready/M3/hashes_*.txt), M3b's end
+v14/analytics/merge/LEDGER_ENTRY_main_read_gap_2026-12-20.md and its reproduction script; then this plan and v14/loop), and Drew's twelfth set (150719b5: the seed's retry on "not in the schema cache", web/tests/dash_seed.js, and the rulings in SUMMARY; 05dfc653: the ledger entry's export finding and its check script v14/analytics/merge/check_export_soft_held.mjs; then this plan and v14/loop). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged: the
+hashes were printed at each step, and saved to logs at the twelfth set's runs' start and end (prelaunch/R7/ and prelaunch/FINAL2/hashes_*.txt), the pre-launch fixes' final runs' start and end (prelaunch/FINAL/hashes_*.txt), M3's start and end (merge_ready/M3/hashes_*.txt), M3b's end
 (merge_ready/M3b/hashes_end.txt) and after M6 (merge_ready/M8_checks.txt: the engine hash, and no file under app/, where the bundle lives, changed
 between c1befcbc and this pass's commits).
 
@@ -150,7 +150,7 @@ and the three migrations; the coach and player columns were also seen on the loc
 Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written.
 The perceived and projected access suites check this, and **for pitch versions web/tests/pitch_versions_access_e2e.mjs
 does (pre-launch F3, re-run on Drew's eleventh set): 50 of 50, 3 of 3 alone and 3 of 3 after the other suites, each from
-a fresh seed** (prelaunch/R1P/, and again in the final runs, prelaunch/FINAL/P_*.txt). After a parent's deletion
+a fresh seed** (prelaunch/R1P/, and again in both final runs, prelaunch/FINAL/P_*.txt and prelaunch/FINAL2/P_*.txt). After a parent's deletion
 (pc_delete_minor), a hold (pc_mark_minor) and a withdrawn consent, his marks are removed, reading gives nothing and
 marking is refused for his own account, his coach and an outside coach, and nothing else in the database changes; after
 the deletion and while he's held, a row that gets there anyway (written straight into the database) **is not readable by
@@ -161,7 +161,12 @@ private.pc_pitch_version_ok (the same check as pc_projection_ok: his record pres
 at a parent's request, not an unconsented minor), amended in place in 20261217000000_pitch_versions.sql. main's
 uploads, upload_pitches, proposals and grade_history have the same gap and were **not** changed; ledger entry
 v14/analytics/merge/LEDGER_ENTRY_main_read_gap_2026-12-20.md (with a TEST DATA reproduction; it also names a visible
-effect today: the coach's Roster badge counts a removed pitcher's pending proposals).
+effect today: the coach's Roster badge counts a removed pitcher's pending proposals). Drew's twelfth set, ruling 8: not
+changed in this release. **A coach's team export** (pc_export_rows, run with the service key outside every read rule;
+checked on TEST DATA, nothing changed, prelaunch/R8/export_check.txt) **includes a soft-deleted pitcher's** uploads,
+upload_pitches, grade history and every document row naming him (events, check-ins, sessions, packs, readings,
+learned; his record is left out), and, for a child a parent deleted, rows that land after the deletion; it leaves out
+everything of a held minor; proposals are never exported. Written into the ledger entry, for Drew.
 
 ## 5. An off switch
 
@@ -217,7 +222,20 @@ they're in.
 
 ## 8. Tests at the merge point
 
-**The merge point is not called green now** (pre-launch final runs, below; section 12, question 7). Before that it was green only after M3b. As the branches were (feat/analytics-a4 at 0952dc0e), the perceived
+**The merge point is green** (Drew's twelfth set, Dec 20; every run of the final fresh set passed, prelaunch/FINAL2/,
+one file per run, totals in FINAL2_totals.txt, every step and suite exit 0): build exit 0, web unit tests 225 of 225,
+type check clean, guard 0 failures, engine test passed, fence plants (A3's, and A4's 11) and the import test 7 of 7,
+wording plants, cards; one full sequence on one fresh seed: job 36, trigger 32, dashboard access 67, projected access
+28, perceived access 90, pitch versions 50, perceived interaction 98, history interaction 41, screens A4, dashboard,
+history, projected 78 and A4f all exit 0, public recap unchanged vs origin/main; repeats, each from a fresh seed:
+perceived access 90 ×3 alone and ×3 after the job, trigger 32 ×3 alone and ×3 after the job, dashboard access 67 ×3,
+projected access 28 ×3 after the job, pitch versions 50 ×3 alone and ×3 in suite order (job, trigger, dashboard,
+projected and perceived access passing each time). Engine and bundle unchanged at the start and end. All 26 seeds exit
+0; in one (D_seed_da_alone_2, the same repeat that failed in the eleventh set) the API answered "not in the schema
+cache" to pc_create_org after the wait, and the seed's new retry (ruling 7, below) got through after 29 retries, 15.2 s.
+The rest of this section is the history behind it.
+
+**Before the twelfth set the merge point was not called green** (the eleventh set's final runs, below). Before that it was green only after M3b. As the branches were (feat/analytics-a4 at 0952dc0e), the perceived
 access suite failed on every fresh seed and the trigger suite failed alone; M3b changed only the test setup (Drew's ninth set, item 6; commits d54f90be and 1af1bf51,
 OPEN_MINORS 65), and after it every run passed until the final runs. **Pre-launch final runs (Dec 20, after the eleventh set;
 prelaunch/FINAL/, one file per run, totals in FINAL_totals.txt): every suite passed except two dashboard-access repeats,
@@ -232,7 +250,8 @@ two seed failures** (D_seed_da_alone_2 and 3, exit 1): each printed "schema cach
 try" (361 and 367 ms after the wait started, right after the reset), then the API answered "Could not find the function public.pc_create_org(level,
 name) in the schema cache" to its first call, so nothing was seeded and the suite crashed reading it. F2's wait (it
 checks the API's list of functions) was satisfied while the API still refused the call; probably the list was answered
-before the API reloaded after the reset, not proven. Not changed (rule A): section 12, question 7.
+before the API reloaded after the reset, not proven. Not changed then (rule A): section 12, question 7, answered by the
+twelfth set's ruling 7 (below).
 
 | Suite (local, TEST DATA, fresh seed each run) | Before M3b (folder M3) | After M3b (folder M3b) |
 |---|---|---|
@@ -254,13 +273,25 @@ read 0 pitches, then a TypeError; merge_ready/M3/D_dash_access_alone_2.txt). The
 (D_seed_da_alone_2.txt, exit 1): right after the database reset, the API answered "Could not find the function
 public.pc_create_org(level, name) in the schema cache" (it hadn't reloaded yet), so nothing was seeded (no team was created) and the
 suite read nothing. A test-setup timing problem in the seed, not the dashboard. **Pre-launch F2 (Dec 20, test setup only, Drew's tenth set ruling 2)
-added a wait, but it did not prevent the same error twice in the final runs (above; section 12, question 7):** web/tests/dash_seed.js now waits (web/tests/schema_wait.js) until the
+added a wait, but it did not prevent the same error twice in the eleventh set's final runs (above; section 12, question 7, now answered by ruling 7, below):** web/tests/dash_seed.js now waits (web/tests/schema_wait.js) until the
 API lists every function it calls, with a 60 s timeout and a message naming what's missing. Shown in prelaunch/F2/: three
 reset-then-seed runs (the API was already ready at the first try each time), the API stopped and started mid-wait (ready
 after 6 tries, 7.6 s) and the timeout message. Before the final runs every later dashboard seed recorded exit 0 (13 more in M3,
 18 in M3b; the 6 seeds in merge_ready/probe/ didn't record an exit code but printed their normal output), and dashboard
 access passed in all 10 of its later runs (M3's run 3, 6 in probe/, 3 in M3b). "It hadn't reloaded yet" is read from
 the error code (PGRST202, the API's "not in its schema cache"), not shown otherwise.
+
+**Ruling 7 (twelfth set, Dec 20; test setup only, 150719b5):** after the wait, any setup call the seed makes that is
+answered "not in the schema cache" (PGRST202; the function didn't run) is tried again every 500 ms, for at most 60 s
+from that call's first such answer, then the seed stops with a message naming the call, the retries and the last answer.
+Proof (prelaunch/R7/, totals in R7_totals.txt): 5 reset-and-seeds straight away, all exit 0, and dashboard access 67 of
+67 ×3, each from a fresh seed. In those 8 seeds the wait passed at its first try and no PGRST202 came, so the retry
+didn't run there; it was exercised separately with the seed's own retry code copied into a scratch probe
+(retry_probe.txt: a function that doesn't exist stopped at 60.25 s after 117 retries with the message;
+retry_probe_fresh.txt: a throwaway function created in the local test database and called at once got PGRST202, then
+answered after 1 retry, 3 of 3), and in the final fresh set it caught the real case once (above). The cause is still
+not proven; the evidence fits the API answering the function list from its cache of the database before the reset
+(the same functions), then briefly refusing calls while it reloaded.
 
 Also run once on one fresh seed (plus the Projected seed for its screens) in the order the runner used, meant to
 follow the suites' headers (merge_ready/M3/C_*.txt), before M3b:
@@ -399,6 +430,12 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
    3b795b94, node_modules copied from pc-merge-trial, same lock file); kept, not needed after this.
 10. (Eleventh set) F4's comparison opens the PDF's compressed parts to set the dates aside, and leaves out the file's
    table of byte positions (section 8).
+11. (Twelfth set) Ruling 7 took the retry, not a harmless first call: the 60 s limit is per call (from its first
+   PGRST202), the earlier wait is kept, and the retry was also exercised by a scratch probe outside the repo
+   (prelaunch/R7/r7_retry_probe*.js), one of which made and dropped throwaway functions in the local test database.
+12. (Twelfth set) Ruling 8's check writes its rows straight into the database (as the ledger's reproduction does) and
+   reads the export by calling pc_export_rows as the database owner; the player's own export was read in the code, not
+   run (ledger entry).
 
 ## 12. Open questions for Drew, in order of what they block
 
@@ -411,15 +448,13 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 3. "Shapes in words" and the clear-button wording: **answered, keep** (eleventh set, ruling 6).
 4. The seed's timing after a reset: ruled (tenth set, ruling 2), settled as a question by ruling 6 of the eleventh set
    (Drew's words: "settled by rulings 2 and 0"); the wait was added in pre-launch F2, but two seeds still failed in the
-   final runs (section 8; question 7).
+   final runs (section 8; question 7, now answered).
 5. The leftover sequence grant: ruled (tenth set, ruling 1) and revoked in pre-launch F1 (section 2).
 6. The unknown-tag risk at college levels: **answered, its own job** (eleventh set, ruling 6; ledger entry
    v14/analytics/merge/LEDGER_ENTRY_unknown_tag_2026-12-19.md).
-7. **(New, final runs) The seed's wait let two seeds through too early** (section 8): the API listed the functions but
-   refused the first call. Test setup only. Proposed fix, not built: have the wait also make one harmless call (or retry
-   the seed's first call while the answer is "not in the schema cache", PGRST202), then re-run the dashboard-access
-   repeats. Blocks calling the merge point green.
-8. **(New, from the ledger entry) main's four tables** (uploads, upload_pitches, proposals, grade_history): add the same
-   read check by a new migration, or leave it? Today's visible effect is the Roster badge count. Also flagged by a
-   review and not checked by the loop: a coach's team export (pc_export_rows) includes a soft-deleted pitcher's uploads
-   and grade history, outside any read rule. Not blocking this merge.
+7. The seed's wait let two seeds through too early: **answered** (twelfth set, ruling 7): the seed retries any setup
+   call answered "not in the schema cache", 60 s limit, clear message; proven (section 8, prelaunch/R7/ and FINAL2/).
+8. main's four tables (uploads, upload_pitches, proposals, grade_history): **answered for this release** (twelfth set,
+   ruling 8): not changed; the ledger entry stays with Drew. The export was checked on TEST DATA and the finding written
+   into the ledger entry (section 4): a coach's team export includes a soft-deleted pitcher's rows and late rows of a
+   child a parent deleted, not a held minor's. Whether to change the read rules or the export is Drew's, later.

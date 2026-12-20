@@ -1846,3 +1846,36 @@ Drew's rulings, Dec 20 (twelfth set). Record word for word in SUMMARY.md. Branch
 7. Fix the seed wait as you proposed: after the functions are listed, make one real call to pc_create_org-style readiness (or retry any setup call while the answer is "not in the schema cache"), with the same 60-second limit and a clear failure message. Test setup only. Prove it: reset and seed straight away, 5 times, and the dashboard-access suite 3 times from fresh seeds, outputs saved to files. If a repeat still fails on the same error, stop and report what you saw and any evidence of the cause.
 8. Do not add the read check to main's uploads, upload_pitches, proposals or grade_history in this release. Leave the ledger entry for Drew. New read-only item: check on test data whether a coach's team export includes rows of a soft-deleted, held or parent-deleted pitcher (uploads, grade history, anything else), and write the finding into the ledger entry. Change nothing.
 Then run the final fresh set from the pre-launch prompt once more (web build, web tests, tsc, guard, engine test, job, access, trigger, dashboard access, projected access, perceived interaction and screens suites, import fence and plants, public recap against main), with the access and trigger suites 3 times from fresh seeds. Update docs/PLAN_merge_analytics_2026-12-19.md: if every run passes, say the merge point is green, with the logs behind it; if any fail, say what failed. One review checks every changed claim. Then stop. Don't push, merge or start anything new.
+
+## Twelfth set: results (Dec 20) — every run passed; the merge point is green
+
+Engine db308edf… and bundle 09a3ab6a… unchanged, saved at the start and end of R7 and FINAL2 (prelaunch/R7, FINAL2
+hashes files); no file under app/ changed.
+
+- **Ruling 7, seed wait: DONE** (150719b5, web/tests/dash_seed.js only; test setup). The wait is kept; after it, any
+  setup call answered PGRST202 ("not in the schema cache"; the function didn't run) is retried every 500 ms for at most
+  60 s from that call's first such answer, then the seed stops naming the call, the retries and the last answer. Proof
+  (prelaunch/R7/): 5 reset-and-seeds straight away, exit 0 each; dashboard access 67/67 ×3, each from a fresh seed. The
+  race didn't happen in those 8 seeds (the retry didn't run), so it was also exercised with the seed's own code in a
+  scratch probe: a missing function stopped at 60.25 s, 117 retries, with the message (retry_probe.txt); a throwaway
+  function called right after it was created got PGRST202 and answered after 1 retry, 3 of 3 (retry_probe_fresh.txt).
+  In the final set below it caught the real case once (D_seed_da_alone_2: 29 retries, 15.2 s, then exit 0). Cause
+  still not proven (fits the API answering the function list from its pre-reset cache).
+- **Ruling 8, export check: DONE, read-only** (05dfc653; the read check NOT added to main's four tables). On TEST DATA
+  (check_export_soft_held.mjs, prelaunch/R8/export_check.txt): a coach's team export (pc_export_rows) **includes** a
+  soft-deleted pitcher's uploads, upload_pitches, grade history and every document row naming him (events, check-ins,
+  sessions, packs, readings, learned; not his record), and late rows of a child a parent deleted; **leaves out**
+  everything of a held minor; never exports proposals. From the code (not run): a soft-deleted pitcher's own account
+  would still get a player file (pc_lapse_plan has no deletion filter; links stay). Written into the ledger entry.
+- **Final fresh set: ALL PASSED** (prelaunch/FINAL2/, totals FINAL2_totals.txt): build, web tests 225, tsc clean, guard
+  0, engine test, fence plants A3 and A4 (11), import test 7, wording plants, cards; one full sequence (job 36, trigger
+  32, dashboard access 67, projected access 28, perceived access 90, pitch versions 50, perceived interaction 98,
+  history interaction 41, screens A4, dashboard, history, projected 78, A4f, recap unchanged vs origin/main); from fresh
+  seeds: perceived access 90 ×3 alone and ×3 after the job, trigger 32 ×3 alone and ×3 after the job, dashboard access
+  67 ×3, projected access 28 ×3, pitch versions 50 ×3 alone and ×3 in suite order. 26 seeds, all exit 0.
+- **Plan updated**: header, section 4 (export), section 8 (the merge point is green, with the logs; ruling 7), section
+  11 (items 11-12), section 12 (questions 7 and 8 answered).
+
+Decided by the loop (flagged): the retry rather than a harmless first call, with the 60 s limit per call; the scratch
+probes (outside the repo) made and dropped throwaway functions in the local test database; the export check writes rows
+directly and calls pc_export_rows as the database owner.
