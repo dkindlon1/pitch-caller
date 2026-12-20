@@ -17,7 +17,7 @@ between c1befcbc and this pass's commits).
 - **The analytics branches sit on top of the V1.4 app branch.** main (3b795b94) is an ancestor of feat/v14-app
   (e1b45f0b), and feat/v14-app is an ancestor of feat/analytics-a0. Merging feat/analytics-a4 into main therefore
   brings the 564 commits of the V1.4 app (PitchIQ 1.6.0, engine 1.4.0) and the analytics commits: 99 up to A4f's
-  c1befcbc (663 in all), plus this pass's own commits (`git log c1befcbc..feat/analytics-a4`; also listed in SUMMARY). (Run:
+  c1befcbc (663 in all), plus this pass's own commits (`git log c1befcbc..feat/analytics-a4`; also listed in SUMMARY and STATE). (Run:
   `git rev-list --count origin/main..c1befcbc` and `e1b45f0b..c1befcbc`.)
 - **Recommended order:** first release the V1.4 app on its own, by its own checklist (docs/RELEASE_v1.6.0.md: merge
   feat/v14-app, its two migrations, its iPad steps). Then, as a separate step, merge feat/analytics-a4. That keeps the
@@ -52,7 +52,7 @@ The stack adds three, after main's 21 and the V1.4 app's two (20261211000000_v14
 
 | Order | File | What it adds | Needs |
 |---|---|---|---|
-| 1 | 20261217000000_pitch_versions.sql | table pitch_versions (version marks, suggestions), its functions and triggers | main's upload and team functions (pc_upload_ok, pc_coach_teams, pc_my_links) |
+| 1 | 20261217000000_pitch_versions.sql | table pitch_versions (version marks, suggestions), its functions and triggers | main's upload and team functions (pc_upload_ok, pc_coach_teams, pc_my_links, pc_minor_unconsented) |
 | 2 | 20261217010000_projected.sql | table projections (the estimates' cache), column programs.projected_players (boolean, default false, not null), the switch function | main's team functions (pc_can_manage, pc_coach_teams, pc_minor_unconsented, pc_my_links); its place after 1 is by timestamp, not a dependency |
 | 3 | 20261219000000_perceived_shape.sql | tables perceived_shapes and perceived_slots (shapes and arm slot in words), their functions | 2 (pc_projection_ok), main's upload and team functions (pc_upload_ok, pc_coach_teams, pc_my_links, pc_minor_unconsented) and main's v11 functions (pc_shape_ok, pc_migrate_pitch, from 20261115000000_v11_kinds.sql) |
 
@@ -76,8 +76,9 @@ Run (logs merge_ready/M1_*.txt):
   remain; the part the log kept shows grants to postgres that come with the new owner, and the count of grants and
   policies on the four tables went from 38 to 43. The rest of that diff wasn't kept, so a full match isn't shown.
   **The undo and re-apply ran as supabase_admin only**: run as postgres (the role the Supabase CLI uses) on that copy
-  they failed with "must be owner of function …" and "permission denied for schema public" (log step 4, marked void): the functions were owned by
-  supabase_admin after step 3's re-apply as supabase_admin. On a database where the migrations ran as postgres, postgres owns them, but that wasn't run.
+  they failed with "must be owner of function …" and "permission denied for schema public" (log step 4, marked void). The log puts it down to the copy being
+  restored as supabase_admin, which gives postgres no rights on it; the functions were also owned by supabase_admin
+  after step 3's re-apply. On a database where the migrations ran as postgres, postgres owns them, but that wasn't run.
 
 ## 3. Environment variables, secrets and the daily job
 
@@ -198,7 +199,7 @@ Files: `merge_ready/M3/D_*.txt` and `merge_ready/M3b/D_*.txt`, one per run, with
 read 0 pitches, then a TypeError; merge_ready/M3/D_dash_access_alone_2.txt). The seed just before it had failed
 (D_seed_da_alone_2.txt, exit 1): right after the database reset, the API answered "Could not find the function
 public.pc_create_org(level, name) in the schema cache" (it hadn't reloaded yet), so nothing was seeded (no team was created) and the
-suite read nothing. A test-setup timing problem in the seed, not the dashboard. Every later seed recorded exit 0 (13 more in M3,
+suite read nothing. A test-setup timing problem in the seed, not the dashboard. Every later dashboard seed recorded exit 0 (13 more in M3,
 18 in M3b; the 6 seeds in merge_ready/probe/ didn't record an exit code but printed their normal output), and dashboard
 access passed in all 10 of its later runs (M3's run 3, 6 in probe/, 3 in M3b). "It hadn't reloaded yet" is read from
 the error code (PGRST202, the API's "not in its schema cache"), not shown otherwise.
@@ -289,8 +290,12 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 #    "projections failed" (the job's own line; the one M4 produced), "projection input failed", "projection write
 #    failed", "projection delete failed", "projections trigger refused", "projections trigger failed",
 #    "projections run failed" or "projections cron: out of time"
-# if you stop partway: as the release doc's "If you stop" says: before the merge, just turn auto-assign back on;
-#    after it, revert the pull request first, then turn auto-assign on
+# if you stop partway (the release doc's "If you stop partway through section 3"):
+#    - before the merge (3a, 3b): just turn auto-assign back on;
+#    - after the merge, before Promote applies (3c, 3d's dry run): revert the pull request, and only after the revert
+#      is merged turn auto-assign back on;
+#    - once Promote has applied the migrations (3d) or during 3e: DON'T revert (production has them, and the next
+#      Promote would stop on a history mismatch); leave auto-assign off and ask Claude
 
 # rollback: Vercel Instant Rollback to the previous deployment; the schema can stay (section 7). After a rollback,
 #    Vercel may stop putting later pushes to main live by themselves until it's undone (release doc, "If it goes wrong")

@@ -1706,3 +1706,34 @@ Branch feat/analytics-a4 (fixes only); trial merges in the scratch worktree C:/d
 4. The unknown-tag question is looked at read-only, on local test data only (M7), and written up for the v14 ledger. No engine, bundle or adapter change.
 5. Drew needs to know exactly what goes live. Write it as a plain table, per screen: who sees it the moment the code is live with the migrations applied, and what is off by default.
 6. Drew's ruling, Dec 19 (ninth set, item 6; amends ruling 1 for test setup only).Go on with M2 to M8. Do M3 as written first and record the as-is results: access suite 3 times from a fresh seed (expect 87/88, failing lines saved to files) and 3 times in the A4 order after the job e2e.Then add a step M3b. Make the suites pass from a fresh seed on their own. Change only the setup or precondition: in perceived_access_e2e (for example run the guard against Sim Pitcher 53, who owns nothing) and, only if it is the same kind of seed assumption, the first-run check in the projection-trigger suite (minor 56). If the cause of that one is anything else, don't touch it and report it.Rules for M3b: test files only; don't change what any assertion checks about the app; don't remove or loosen any check; show the diff; two clean reviews in a row; its own commit; log it in OPEN_MINORS. Then run both suites 3 times each from a fresh seed, alone, and 3 times each in the A4 order, with outputs saved to files.Report before and after side by side. If the merge point is green only after M3b, say so plainly in the merge plan. Record this ruling word for word in SUMMARY.md.
+
+## Merge-readiness pass: results (Dec 19 to 20)
+
+Plan for Drew: docs/PLAN_merge_analytics_2026-12-19.md (every claim checked against a log or a file by a review).
+Logs: C:/dev/pitch-caller-logs/merge_ready/. Nothing merged, pushed, tagged or applied outside local Docker.
+
+- Trial merge (scratch/merge-trial-2026-12-19, kept): a0 to a4 onto origin/main, no conflicts, tree identical to a4
+  (c1befcbc). Trial rebase (scratch/rebase-trial-2026-12-19, kept): 11 conflicting stops in old V1.3/V1.4 files, 11
+  files end different. Use a merge commit.
+- Migrations: three, no timestamp collisions; apply cleanly on a fresh database; undo scripts (v14/analytics/merge/)
+  remove them and re-apply works on a copy, run as supabase_admin only; the re-applied schema differs from the first by
+  owner-related grants (not a full match).
+- Wording fixes (ruling 2): 44e59bbc, 0952dc0e; two clean reviews.
+- Tests: before M3b the access suite failed 1 check alone, 2 after the projection job's test, and the trigger suite 1
+  alone; after M3b (d54f90be, 1af1bf51; two clean reviews; minor 65) every suite passed 3 of 3 alone and in the A4
+  order. **The merge point is green only after M3b.** One dashboard-access crash traced to a seed that ran before the
+  API had reloaded after a reset.
+- Code ahead of the schema: no page breaks; cards say "couldn't be read" or "aren't switched on"; the job logs "table
+  not found". Old code on the new schema (rollback): its upload test 33 of 33, pages load. Deploy migrations first.
+- The public link's recap byte-identical to origin/main's (the PDF loads but wasn't compared with main's); fence
+  plants caught; signed-out phone recap 41 of 41.
+- Lighthouse, 13 views, mobile, median of 3: performance 87 to 89, accessibility 100, layout shift 0.000.
+- Unknown tag (M7): v14/analytics/merge/LEDGER_ENTRY_unknown_tag_2026-12-19.md.
+- This pass's commits on feat/analytics-a4 (after c1befcbc): 44e59bbc, 0952dc0e (wording); d54f90be, 1af1bf51 (M3b);
+  1f84c07e (plan draft, undo scripts, probes, ledger entry); 3fd81485, 530e84b3, a949fed1, c8860e44 and later (plan
+  review fixes, STATE, SUMMARY). The plan had five claim-by-claim reviews; each found problems (fewer each time), all fixed; review 5 found one (the "if you stop" steps after Promote), fixed after it and checked against the release doc by the loop, not by a further review.
+
+Decided by the loop (flagged): the heading "Shapes in words" and its subtitles; the clear-button words, arm slot left
+as "Clear the arm slot"; "the A4 order" = fresh seed, then the projection job's test, then the suite; projected access
+always after the job's test; undo scripts outside supabase/migrations; the ledger entry as its own file; M4 measured
+against the V1.4 schema, not main's alone; release V1.4 first, then one --no-ff merge of feat/analytics-a4.
