@@ -32,7 +32,7 @@ between c1befcbc and this pass's commits).
     feat/analytics-a4 gives the same tree. The trial used c1befcbc. This pass's later commits change screen code (the wording fixes in
     perceived_view.tsx, dashboard.tsx, dash.css, web/lib/perceived.ts, shape_cards.ts) as well as tests and docs; they
     weren't trial-merged on the scratch branch again, but a read-only `git merge-tree --write-tree origin/main
-    feat/analytics-a4` (at 3fd81485, by the plan's review) merged with no conflict and gave a4's own tree. *Decided by the loop (flagged): one merge of a4, not five.*
+    feat/analytics-a4` (re-run at 530e84b3, logged in merge_ready/M8_checks.txt) merged with no conflict and gave a4's own tree. *Decided by the loop (flagged): one merge of a4, not five.*
   - **Trial rebase** (branch `scratch/rebase-trial-2026-12-19`, kept, tip ba5b6e35): replaying the stack onto
     origin/main replays 645 commits and flattens the 18 merges; it stopped **11 times on conflicts**, all in older V1.3
     and V1.4 files (scripts/test-app.sh, app/dist/pitch-caller.html, engine data files, docs/TABLES_v13.md, engine.py,
