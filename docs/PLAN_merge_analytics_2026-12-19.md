@@ -17,7 +17,7 @@ between c1befcbc and this pass's commits).
 - **The analytics branches sit on top of the V1.4 app branch.** main (3b795b94) is an ancestor of feat/v14-app
   (e1b45f0b), and feat/v14-app is an ancestor of feat/analytics-a0. Merging feat/analytics-a4 into main therefore
   brings the 564 commits of the V1.4 app (PitchIQ 1.6.0, engine 1.4.0) and the analytics commits: 99 up to A4f's
-  c1befcbc (663 in all), plus this pass's own commits (listed in SUMMARY; `git log c1befcbc..feat/analytics-a4`). (Run:
+  c1befcbc (663 in all), plus this pass's own commits (`git log c1befcbc..feat/analytics-a4`; also listed in SUMMARY). (Run:
   `git rev-list --count origin/main..c1befcbc` and `e1b45f0b..c1befcbc`.)
 - **Recommended order:** first release the V1.4 app on its own, by its own checklist (docs/RELEASE_v1.6.0.md: merge
   feat/v14-app, its two migrations, its iPad steps). Then, as a separate step, merge feat/analytics-a4. That keeps the
@@ -34,7 +34,7 @@ between c1befcbc and this pass's commits).
     weren't trial-merged on the scratch branch again, but a read-only `git merge-tree --write-tree origin/main
     feat/analytics-a4` (re-run at 530e84b3, logged in merge_ready/M8_checks.txt) merged with no conflict and gave a4's own tree. *Decided by the loop (flagged): one merge of a4, not five.*
   - **Trial rebase** (branch `scratch/rebase-trial-2026-12-19`, kept, tip ba5b6e35): replaying the stack onto
-    origin/main replays 645 commits and flattens the 18 merges; it stopped **11 times on conflicts**, all in older V1.3
+    origin/main replays 645 commits (644 on the kept branch; why one dropped out was not looked into) and flattens the 18 merges; it stopped **11 times on conflicts**, all in older V1.3
     and V1.4 files (scripts/test-app.sh, app/dist/pitch-caller.html, engine data files, docs/TABLES_v13.md, engine.py,
     tests_v13_tables.py, data_tables/build_v13refit.py, app/index.src.html, app/watch.js, the watch files), none in
     analytics files. Resolved automatically it ended **11 files different from a4** (among them the data_tables/*_v13refit.json
@@ -66,8 +66,8 @@ Run (logs merge_ready/M1_*.txt):
   writes only through the functions; signed-in users may only read, the service key may do anything, signed-out
   visitors get nothing. 12 security-definer functions, each with an empty search_path, plus pc_shape_cards (fixed
   values, no one may call it directly). 9 triggers. One leftover from Supabase's default grants (merge_ready/M8_checks.txt):
-  signed-out and signed-in users have SELECT, UPDATE and USAGE on the pitch_versions id sequence. They can't read or
-  write the table; the API (PostgREST) serves tables, views and functions, not sequences, so it shouldn't be reachable through it (not run). Flagged, not changed.
+  signed-out and signed-in users have SELECT, UPDATE and USAGE on the pitch_versions id sequence. Signed-out visitors
+  can't read or write the table at all (signed-in users read only their own team's or their own rows, by pc_read); the API (PostgREST) serves tables, views and functions, not sequences, so it shouldn't be reachable through it (not run). Flagged, not changed.
 - **On a copy of a filled database** (M1_copy_apply_undo.txt; the local state was backed up first to
   local_state_before_M1.dump): applying a migration that is already there fails with "already exists" (**they are not re-runnable**); the
   row counts were printed at the start and after the undo, not right after that failed apply. The three undo scripts (section 7) ran newest
@@ -120,7 +120,8 @@ and the three migrations; the coach and player columns were also seen on the loc
 | Public recap link and PDF | unchanged | unchanged | the link's recap byte for byte the same as main's (section 8); the PDF loads (HTTP 200) but wasn't compared with main's | n/a |
 
 Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written or
-read (the access suites check this).
+read. The perceived and projected access suites check this; for pitch versions no suite does (a parent's deletion
+removes the pitcher row, which marking needs, but that wasn't run).
 
 ## 5. An off switch
 
@@ -130,7 +131,7 @@ read (the access suites check this).
   breaking the page (run, M4), but that deletes the data in it.
 - **The smallest way to add one (not built):** an environment variable read like NEXT_PUBLIC_PITCHIQ_D2 in
   web/lib/levels.ts (for example `NEXT_PUBLIC_PITCHIQ_DASHBOARD === "1"`), checked in four places: the coach tab
-  (web/app/app/_uploads/panels.tsx:30), the player's menu (web/lib/nav.ts:45), and the two dashboard page.tsx files
+  (web/app/app/_uploads/panels.tsx:29, the tabs list), the player's menu (web/lib/nav.ts:45), and the two dashboard page.tsx files
   (show "not found" when off). nav.ts is one of A0's fenced files and panels.tsx is reached from a fenced page; the
   import test (web/lib/dash_fetch.test.ts, lines 19 and 64) stops fenced files from reaching the analytics modules by
   name (dash_now, dash_fetch, dash_server, dash_history, projected*, perceived*, fit_notes and others). So the flag must
@@ -147,7 +148,8 @@ read (the access suites check this).
   has no page of its own.) With a
   table missing, its card says so: "Projected couldn't be read just now. Try again in a moment.", "Shapes in words
   aren't switched on for this team yet.", "Marking isn't switched on for this team yet."; there's no save button on the
-  words card; the team switch's save is refused: the page went to `?error=projected` (M4_switch.log; with all three in
+  words card; with no analytics migrations (the only state this was run in) the team switch's save is refused: the page went
+  to `?error=projected` (M4_switch.log; with all three in
   place the same press went to `?ok=projected_off`). The message for that code is "That couldn't be saved. Try again in
   a moment." (web/app/app/t/[team]/ui.tsx:23); the probe didn't read it off the page. (The earlier detail runs
   didn't wait for that redirect and recorded /settings with no result; M4_switch.log is the run that did.) The server log's only errors were the projection job's "Could not find the table
@@ -237,7 +239,7 @@ Local production build on this machine, so these compare views with each other, 
 
 - **Real PitchIQ-logged games.** Every number on the dashboard was run on simulated games and uploads (TEST DATA).
 - **Real Safari on an iPhone and an iPad.** The dashboard, history and Projected screens checks
-  ran in Playwright's WebKit at phone sizes; the A4 screens, A4f screens, perceived interaction and the signed-out
+  ran in Playwright's WebKit at phone and iPad sizes; the A4 screens, A4f screens, perceived interaction and the signed-out
   phone recap ran in Chromium only; Lighthouse ran in
   Chrome's mobile emulation.
 - **A hosted database.** Migrations, access rules and undo ran only on local Docker Supabase.
@@ -258,10 +260,13 @@ git fetch origin
 git push origin feat/analytics-a4                 # a4 isn't on origin; the local a3 is 16 ahead of origin's (a4 contains it)
 
 # 1. dev project first (pitch-caller; never pitchiq-prod from a laptop; it has V1.4's two: docs/DEV_PROJECT_v14_2026-12-12.md)
-npx -y supabase@2.122.1 link --project-ref <dev project ref>
-npx -y supabase@2.122.1 db push --dry-run         # must list exactly the three files in section 2 (dev already has
+# run in a checkout of feat/analytics-a4 (C:/dev/pc-v14): db push reads that folder's supabase/migrations.
+# This PC has no Supabase CLI login, so use the connection string, as docs/DEV_PROJECT_v14_2026-12-12.md does:
+cd C:/dev/pc-v14
+npx -y supabase@2.122.1 db push --db-url "<dev pitch-caller connection string>" --dry-run
+                                                  # must list exactly the three files in section 2 (dev already has
                                                   # V1.4's two; if it lists more, or a history mismatch, stop)
-npx -y supabase@2.122.1 db push
+npx -y supabase@2.122.1 db push --db-url "<dev pitch-caller connection string>"
 
 # 2. local check of the merge, in a clean worktree from origin's main
 git worktree add ../pc-main-merge origin/main
@@ -271,7 +276,8 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 # (this branch is for the check only; it isn't pushed. This PC has no git name set (release doc 2.4), hence the -c.)
 
 # 3. production, by the release doc's steps:
-#    a. back up pitchiq-prod (the pg_dump step in RELEASE_v1.6.0.md 3.1)
+#    a. back up pitchiq-prod (the pg_dump step in RELEASE_v1.6.0.md 3.1, with a new file name so the 1.6.0 backup
+#       isn't overwritten)
 #    b. Vercel: turn OFF "Auto-assign Custom Production Domains" (its 3.4)
 #    c. GitHub: pull request feat/analytics-a4 -> main; wait for green checks; "Create a merge commit" (its 3.5);
 #       CI on main green and the Vercel build of the merge "Ready" (its 3.7)
@@ -283,9 +289,11 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 #    "projections failed" (the job's own line; the one M4 produced), "projection input failed", "projection write
 #    failed", "projection delete failed", "projections trigger refused", "projections trigger failed",
 #    "projections run failed" or "projections cron: out of time"
-# if you stop partway: as the release doc's "If you stop" says, revert the pull request first, then turn auto-assign on
+# if you stop partway: as the release doc's "If you stop" says: before the merge, just turn auto-assign back on;
+#    after it, revert the pull request first, then turn auto-assign on
 
-# rollback: Vercel Instant Rollback to the previous deployment; the schema can stay (section 7)
+# rollback: Vercel Instant Rollback to the previous deployment; the schema can stay (section 7). After a rollback,
+#    Vercel may stop putting later pushes to main live by themselves until it's undone (release doc, "If it goes wrong")
 ```
 
 ## 11. Decided by the loop (flagged: not covered by Drew's rulings)
@@ -315,6 +323,6 @@ npm --prefix web ci && npm --prefix web run build && npm --prefix web test
 4. **The seed's timing after a reset** (section 8): once in this pass the seed ran before the API had reloaded and
    failed. Test setup only; accept, or ask for the seed to wait for the reload.
 5. **The leftover sequence grant** (section 2): signed-out users can use the pitch_versions id sequence by
-   Supabase's default grants. Not reachable through the API; revoke it in a later migration, or leave it.
+   Supabase's default grants. Shouldn't be reachable through the API (not run); revoke it in a later migration, or leave it.
 6. **The unknown-tag risk at college levels** (ledger entry): a record with a tag the engine doesn't know stops the
    V1.3 call. Not caused by this merge. A later fix (a tag check in pc_push) is a database change for its own step.
