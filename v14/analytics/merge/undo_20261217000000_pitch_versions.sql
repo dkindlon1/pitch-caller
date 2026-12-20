@@ -1,5 +1,5 @@
 -- UNDO for supabase/migrations/20261217000000_pitch_versions.sql (analytics A2, amended in A3a). Merge-readiness pass,
--- Dec 19, 2026. NOT a migration (outside supabase/migrations). Tested only on a throwaway local copy (database m1_copy).
+-- Dec 19, 2026. NOT a migration (outside supabase/migrations). Tested only on a throwaway local copy (database m1_copy). Re-tested in the pre-launch fixes (F1, Dec 20) on database f1_copy, as postgres.
 -- Deletes every pitch-version mark and every "not a change" for good: export public.pitch_versions first if wanted.
 begin;
 drop trigger if exists pc_pitch_versions_gone on public.purged;

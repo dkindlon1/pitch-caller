@@ -1,6 +1,6 @@
 -- TEST/CHECK ONLY (pre-launch fixes F1, Dec 20, 2026). Lists every privilege that the roles anon, authenticated and
 -- PUBLIC hold on each object the three analytics migrations create: the four tables, every sequence they own, the
--- programs.projected_players column, and the 13 functions. A missing ACL counts as the default ACL (acldefault), so a
+-- programs.projected_players column and any column-level grant on the four tables' columns, and the 13 functions. A missing ACL counts as the default ACL (acldefault), so a
 -- function's implicit PUBLIC execute shows. Read-only; run on the LOCAL database:
 --   docker exec -i supabase_db_pitch-caller psql -U postgres -At -F ' | ' < v14/analytics/merge/f1_grants.sql
 with tabs(oid) as (
@@ -26,8 +26,9 @@ with tabs(oid) as (
   select 'function', p.oid::regprocedure::text, (aclexplode(coalesce(p.proacl, acldefault('f'::"char", p.proowner)))).*
   from pg_proc p where p.oid in (select oid from funcs)
   union all
-  select 'column', 'public.programs.projected_players', (aclexplode(a.attacl)).*
-  from pg_attribute a where a.attrelid = 'public.programs'::regclass and a.attname = 'projected_players' and a.attacl is not null
+  select 'column', a.attrelid::regclass::text || '.' || a.attname, (aclexplode(a.attacl)).*
+  from pg_attribute a where a.attacl is not null and a.attnum > 0 and not a.attisdropped
+    and (a.attrelid in (select oid from tabs) or (a.attrelid = 'public.programs'::regclass and a.attname = 'projected_players'))
 )
 select kind, obj, case when grantee = 0 then 'PUBLIC' else grantee::regrole::text end as role, privilege_type,
        case when is_grantable then 'with grant option' else '' end as grantable
@@ -37,4 +38,9 @@ union all
 -- a count line per kind, so an empty result can't pass for a broken query
 select 'count', kind, (select count(*) from acl a2 where a2.kind = a1.kind)::text || ' privilege rows for any role', '', ''
 from (select distinct kind from acl) a1
+union all
+-- columns usually carry no ACL of their own (they follow the table's), so say how many columns were looked at
+select 'count', 'column', (select count(*) from acl where kind = 'column')::text || ' column-level privilege rows over '
+  || (select count(*) from pg_attribute a where a.attnum > 0 and not a.attisdropped and (a.attrelid in (select oid from tabs)
+      or (a.attrelid = 'public.programs'::regclass and a.attname = 'projected_players')))::text || ' columns', '', ''
 order by 1, 2, 3, 4;

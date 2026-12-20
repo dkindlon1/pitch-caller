@@ -1,6 +1,6 @@
 -- UNDO for supabase/migrations/20261219000000_perceived_shape.sql (analytics A4). Merge-readiness pass, Dec 19, 2026.
 -- NOT a migration: it lives outside supabase/migrations so nothing runs it by itself. Tested only on a throwaway local
--- copy (database m1_copy). Run it only after the code that reads these tables is gone (or ready for them to be gone).
+-- copy (database m1_copy). Re-tested in the pre-launch fixes (F1, Dec 20) on database f1_copy, as postgres. Run it only after the code that reads these tables is gone (or ready for them to be gone).
 -- It deletes every perceived shape and arm slot pick for good: export the two tables first if they hold anything wanted.
 -- Undo the three analytics migrations newest first: this one, then projected, then pitch_versions.
 begin;
