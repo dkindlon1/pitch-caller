@@ -50,6 +50,11 @@ the eleventh set so does pitch_versions (`private.pc_pitch_version_ok`, the same
      the coach may edit grades or the roster, and the record is there and not soft-deleted (players_admin.sql:92-98); it
      has **no hold or consent check**.
 
+   That is every place a row in these four tables is created (`insert into public.uploads | upload_pitches | proposals
+   | grade_history` across supabase/migrations, Dec 20). The other writes there only change rows that exist (a review,
+   a decision, superseding, the v11 kind fix). Accepting a proposal changes the record too, but only velo, shape or slot,
+   which pc_log_grades doesn't log.
+
    Under PostgreSQL's default isolation (read committed), the clean-up trigger's delete can't see rows another
    transaction hasn't committed yet. If an upload, a proposals call, a record sync or a put-back passed its check before the hold,
    deletion or withdrawal committed, and commits after the trigger ran, its rows survive. The window is the length of
