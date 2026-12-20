@@ -1,0 +1,261 @@
+# Merging the analytics work into main: plan for Drew (merge-readiness pass, Dec 19 to 20, 2026)
+
+**Nothing in this plan was done to main, origin, Vercel, the dev project or pitchiq-prod.** Every command in section 10
+is written out and was **not run**. Everything marked "run" below ran on this machine against the local Docker
+Supabase, with TEST DATA only. Logs are in `C:/dev/pitch-caller-logs/merge_ready/` (named in each section).
+
+The work being merged: feat/analytics-a0 de1cfeb2, a1 ae1d64bb, a2 e993a377, a3 d7c70d9b, a4 c1befcbc, plus this pass's
+commits on feat/analytics-a4: the three wording fixes (44e59bbc, 0952dc0e) and the test-setup change M3b (d54f90be,
+1af1bf51). The engine (app/engine_v14.js, sha256 db308edf…) and the bundle (09a3ab6a…) are unchanged; their hashes were
+checked at the start and end of every step.
+
+## 1. What a merge brings in, and the recommended order and method
+
+- **The analytics branches sit on top of the V1.4 app branch.** main (3b795b94) is an ancestor of feat/v14-app
+  (e1b45f0b), and feat/v14-app is an ancestor of feat/analytics-a0. Merging feat/analytics-a4 into main therefore
+  brings **663 commits: the 564 of the V1.4 app (PitchIQ 1.6.0, engine 1.4.0) and the 99 analytics commits**. (Run:
+  `git rev-list --count`.)
+- **Recommended order:** first release the V1.4 app on its own, by its own checklist (docs/RELEASE_v1.6.0.md: merge
+  feat/v14-app, its two migrations, its iPad steps). Then, as a separate step, merge feat/analytics-a4. That keeps the
+  game app's release and the portal's analytics apart, so a problem in one can be rolled back without the other.
+  *Decided by the loop (flagged): the plan could also merge everything at once; the trial below shows that would work
+  too, but it would ship the V1.4 app and the analytics as one change.*
+- **Method: a merge commit (`--no-ff`), not a rebase.** Run in a scratch worktree (C:/dev/pc-merge-trial):
+  - **Trial merge** (branch `scratch/merge-trial-2026-12-19`, kept, local only): origin/main, then a0, a1, a2, a3, a4
+    merged in that order with `--no-ff`. Every merge exited 0 with **no conflicts**; the result's tree is **identical
+    to feat/analytics-a4's tree** (tip 58558d4e). Since a4 contains a0 to a3, one `--no-ff` merge of
+    feat/analytics-a4 gives the same tree. *Decided by the loop (flagged): one merge of a4, not five.*
+  - **Trial rebase** (branch `scratch/rebase-trial-2026-12-19`, kept, tip ba5b6e35): replaying the stack onto
+    origin/main replays 645 commits and flattens the 18 merges; it stopped **11 times on conflicts**, all in older V1.3
+    and V1.4 files (scripts/test-app.sh, app/dist/pitch-caller.html, engine data files, docs/TABLES_v13.md, engine.py,
+    the watch files), none in analytics files. Resolved automatically it ended **11 files different from a4** (the
+    data_tables/*_v13refit.json files deleted, watch files changed). Log: merge_ready/M0_rebase_log.txt. **The merge is
+    cleaner; don't rebase.**
+- Other local branches: every other branch is already contained in the stack, except review/merge-stack-4 (an old Nov
+  20 throwaway; 4 files overlap) and feat/v13-hs-hanger-cv (stopped work; no files overlap). Neither needs merging.
+- origin has a0 to a2, an **older a3 (b12fb21a, 16 commits behind the local a3)** and **no a4**. Merging needs a4 pushed
+  first (section 10).
+
+## 2. Migrations
+
+The stack adds three, after main's 21 and the V1.4 app's two (20261211000000_v14_app, 20261212000000_v14_strike_confirm):
+
+| Order | File | What it adds | Needs |
+|---|---|---|---|
+| 1 | 20261217000000_pitch_versions.sql | table pitch_versions (version marks, suggestions), its functions and triggers | main's upload and consent functions |
+| 2 | 20261217010000_projected.sql | table projections (the estimates' cache), column programs.projected_players (boolean, default false, not null), the switch function | 1 |
+| 3 | 20261219000000_perceived_shape.sql | tables perceived_shapes and perceived_slots (shapes and arm slot in words), their functions | 2 (pc_projection_ok) and V1.4 functions (pc_shape_ok, pc_migrate_pitch) |
+
+Run (logs merge_ready/M1_*.txt):
+- **No collisions**: no other branch has a migration with these timestamps or these objects.
+- **Fresh apply**: a local database reset to main's 21 migrations, then the V1.4 two and these three: every one exited 0
+  (only "skipping" notices). M1_fresh_apply.txt.
+- **Access rules** (M1_rls_check.txt): all four tables have row security on, with one read policy for signed-in users;
+  writes only through the functions; signed-in users may only read, the service key may do anything, signed-out
+  visitors get nothing. 12 security-definer functions, each with an empty search_path, plus pc_shape_cards (fixed
+  values, no one may call it directly). 9 triggers. One harmless leftover: Supabase's default grants let signed-out
+  visitors use the pitch_versions id sequence (they can't read or write the table).
+- **On a copy of a filled database** (M1_copy_apply_undo.txt; the local state was backed up first to
+  local_state_before_M1.dump): applying a migration that is already there fails with "already exists" and changes
+  nothing (each runs in one transaction; **they are not re-runnable**). The three undo scripts (section 7) ran newest
+  first, each exit 0, left 0 analytics objects, and other row counts were unchanged (pitchers 12, programs 4, events
+  3722, uploads 11). Re-applying then exited 0 and the schema matched, apart from owner lines.
+
+## 3. Environment variables, secrets and the daily job
+
+**Nothing new.** The list of environment variables the code reads is the same on feat/v14-app (e1b45f0b) and on
+feat/analytics-a4 (c1befcbc) (run: `git grep` for process.env on both). web/vercel.json is unchanged: two daily jobs,
+retention at 09:17 UTC and reports at 10:41 UTC.
+
+How the projection job runs (read in web/app/api/reports/run/route.ts, web/app/api/projections/run/route.ts and
+web/app/app/_uploads/actions.ts):
+- The daily reports job (already on Vercel's schedule), after it answers, calls `SITE_URL/api/projections/run` with
+  `Bearer CRON_SECRET`. That builds every HS and travel team's estimates.
+- An upload, an upload's edit or an accepted proposal calls the same route for that pitcher with the person's own
+  sign-in token. The app's own after-sync call to the reports route does it for that team.
+- Every trigger answers at once (202) and works after the answer; a failure is only written to the server log.
+
+| If this is missing | What happens (read in the code; only the last row was run) |
+|---|---|
+| CRON_SECRET | Both daily routes answer 503 "not_configured"; no daily reports and no daily estimates. (Already true today for reports.) |
+| SITE_URL | The trigger falls back to the request's own address (reports route: the request URL; uploads: the forwarded host). Not run on a real host. |
+| SUPABASE_URL / publishable key | The routes answer 503 "not_configured". |
+| The projections table (migration 2 not applied) | Routes still answer 202; the job logs "Could not find the table 'public.projections'" and writes nothing; the card says "Projected couldn't be read just now. Try again in a moment." (run, M4) |
+
+## 4. What goes live: per screen, who sees it, once the code is live and the migrations applied
+
+Read in web/app/app/_dash/dashboard.tsx, web/app/app/_uploads/access.ts, web/lib/fit_notes.ts, web/lib/perceived.ts
+and the three migrations; the coach and player columns were also seen on the local site (M4 probe, HS team).
+
+| Screen or card | Coaches on the team | The pitcher (or a parent signed in as him) | Signed out | Off by default? |
+|---|---|---|---|---|
+| Dashboard page (coach tab on a pitcher; "Dashboard" in the player's menu) | every staff role can open it | his own only | no | no: on for every team once deployed |
+| Season numbers, movement, called spots (A1) | yes | his own | no | no |
+| Pitch versions card and a pitch's history sheet (A2) | read: yes; mark: a coach with "review uploads" on an active team | read his own; mark his own (same people who may upload for him) | no | no |
+| Projected card (A3) | HS and travel teams only, on an active team | **only if the team switch is on** | no | **yes, for players**: programs.projected_players defaults to off; coaches see it as soon as it's live |
+| Projected team switch (settings) | coaches who may manage the roster, HS and travel only | no | no | starts at "Coaches only" |
+| Shapes in words card and a pitch sheet's "How it moves, in words" (A4) | read: yes; save: a coach with "review uploads", active team | read and save his own | no | no (empty until someone picks) |
+| Fit notes, "Pairings and arm slot" (A4) | HS and travel, active team | **only with the same team switch on** | no | **yes, for players** |
+| Public recap link and PDF | unchanged | unchanged | unchanged (byte for byte, section 6) | n/a |
+
+Never for a held minor (no consent) or a child a parent deleted: their rows are removed and nothing can be written or
+read (the access suites check this).
+
+## 5. An off switch
+
+**There isn't one for the dashboard.** Once deployed, every team's coaches see the Dashboard tab.
+- What exists: the Projected and fit notes cards are off for players by default (the team switch). Taking a migration
+  away (section 7) makes its card say "aren't switched on for this team yet" or "couldn't be read just now" without
+  breaking the page (run, M4), but that deletes the data in it.
+- **The smallest way to add one (not built):** an environment variable read like NEXT_PUBLIC_PITCHIQ_D2 in
+  web/lib/levels.ts (for example `NEXT_PUBLIC_PITCHIQ_DASHBOARD === "1"`), checked in four places: the coach tab
+  (web/app/app/_uploads/panels.tsx:30), the player's menu (web/lib/nav.ts:45), and the two dashboard page.tsx files
+  (show "not found" when off). Note the import test (web/lib/dash_fetch.test.ts) fences file names starting "dash_";
+  a new file must not be imported from A0's fenced files.
+
+## 6. Deploy order (from M4: code ahead of the schema, and old code on the new schema)
+
+**Migrations first, then the code.** Both directions were run, and neither breaks a page:
+- **New code, schema behind** (M4, four states: no analytics migrations, only 1, only 1 and 2, all three; logs
+  merge_ready/M4/): every page loaded for the coach, the player and signed out (public link and PDF, HTTP 200). With a
+  table missing, its card says so: "Projected couldn't be read just now. Try again in a moment.", "Shapes in words
+  aren't switched on for this team yet.", "Marking isn't switched on for this team yet."; there's no save button on the
+  words card; the team switch's save is refused ("That couldn't be saved. Try again in a moment.", seen as
+  `?error=projected`). The server log's only errors were the projection job's "Could not find the table
+  'public.projections'" (14 lines across the runs). Fit notes still show (built from the pitcher record).
+- **Old code, new schema** (the rollback case; M4_oldcode.log): feat/v14-app built in the scratch worktree and served
+  against a database with all three migrations. Its own upload test passed **33 of 33** (database reset with the
+  analytics migrations in place, so their triggers fired on its writes), every page it has loaded (the dashboard and
+  the job route answer 404: that code doesn't have them), the daily reports route answered 200, no server errors.
+
+So migrations first leaves no window where a card says "couldn't be read", and an old deployment keeps working while
+they're in.
+
+## 7. Rollback
+
+- **Code**: promote the previous Vercel deployment. Safe with the migrations left in (section 6, run).
+- **Schema** (only if the tables must go; **deletes every mark, estimate and word pick**): the undo scripts in
+  v14/analytics/merge/, newest first: undo_20261219000000_perceived_shape.sql, undo_20261217010000_projected.sql,
+  undo_20261217000000_pitch_versions.sql. Each drops its triggers, functions and tables (projected also the
+  programs.projected_players column) and removes its schema_migrations row, in one transaction. Run on a local copy
+  (section 2), not on any hosted database. *Decided by the loop (flagged): they live outside supabase/migrations so
+  `supabase db push` never runs them.*
+
+## 8. Tests at the merge point
+
+**The merge point is green only after M3b.** As the branches were (feat/analytics-a4 at 0952dc0e), the access suite
+failed on every fresh seed; M3b changed only the test setup (Drew's ninth set, item 6; commits d54f90be and 1af1bf51,
+OPEN_MINORS 65), and after it every run passed.
+
+| Suite (local, TEST DATA, fresh seed each run) | Before M3b (folder M3) | After M3b (folder M3b) |
+|---|---|---|
+| perceived access, alone, 3 runs | 87 of 88, 87 of 88, 87 of 88 (Sim Pitcher 52's seeded upload) | 90 of 90 ×3 |
+| perceived access, after the projection job's test, 3 runs | 86 of 88 ×3 (Sim Pitcher 40's and 52's cache rows) | 90 of 90 ×3 |
+| projection trigger, alone, 3 runs | 31 of 32 ×3 (no cache row before the job ever ran: minor 56) | 32 of 32 ×3 |
+| projection trigger, after the job's test, 3 runs | 32 of 32 ×3 | 32 of 32 ×3 |
+| dashboard access, alone, 3 runs | 67 of 67, **crash**, 67 of 67 (see below) | 67 of 67 ×3 |
+| projected access, after the job's test, 3 runs | 28 of 28 ×3 | 28 of 28 ×3 |
+
+(Each "after M3b" suite has two more checks than before: the cache row put back, value for value, in sections 8 and 9.)
+Files: `merge_ready/M3/D_*.txt` and `merge_ready/M3b/D_*.txt`, one per run, with totals in `M3_totals.txt` and
+`M3b_totals.txt`.
+
+**One unexplained failure.** Before M3b, dashboard access run 2 crashed: the player's first dashboard read returned
+nothing ("player sees his own 0 called pitches (seeded 608)", then a TypeError on the missing result;
+merge_ready/M3/D_dash_access_alone_2.txt). The test's read swallows the error, so its cause isn't known. It did not
+happen in 9 later fresh-seed runs (6 in merge_ready/probe/, 3 after M3b). Not fixed; left for Drew (open question).
+
+Also run once on one fresh seed in the order the suites' headers ask for (merge_ready/M3/C_*.txt): the projection job
+36 of 36; trigger 32 of 32; dashboard access 67 of 67; projected access 28 of 28; perceived interaction 98 of 98; history
+interaction 41 of 41; screens checks: A4 69 of 69, projected 78 of 78, A4f 18 of 18, dashboard and history exit 0. Web
+unit tests 225 of 225; type check clean; build exit 0; engine test 88 ok; guard 0 failures.
+
+Public recap and fence (merge_ready/M5/): the public recap built by the merged code is **byte for byte the same** as
+origin/main's and feat/analytics-a0's; the import fence catches every planted import (A3's set, and A4's 11) and passes
+with none, every file put back byte for byte; the import test passes 7 of 7; the signed-out recap on a phone (link and
+PDF, its own seeded season) passed 41 of 41.
+
+Lighthouse (mobile, median of 3, merge_ready/M6/lighthouse.txt): all 13 views ran with every seed laid (dashboard,
+history, Projected, A4).
+
+| View | Performance (median) | Accessibility | Layout shift | Largest paint (median) |
+|---|---|---|---|---|
+| dashboard-full | 87 | 100 | 0.000 | 3.9 s |
+| dashboard-outing | 87 | 100 | 0.000 | 3.9 s |
+| dashboard-new | 87 | 100 | 0.000 | 3.9 s |
+| history-widget | 87 | 100 | 0.000 | 3.9 s |
+| history-sheet | 87 | 100 | 0.000 | 3.9 s |
+| history-manual | 89 | 100 | 0.000 | 3.8 s |
+| history-empty | 89 | 100 | 0.000 | 3.8 s |
+| projected-how | 88 | 100 | 0.000 | 3.8 s |
+| projected-early | 87 | 100 | 0.000 | 3.9 s |
+| projected-few | 87 | 100 | 0.000 | 3.9 s |
+| projected-settings | 89 | 100 | 0.000 | 3.7 s |
+| a4-shape-sheet | 87 | 100 | 0.000 | 4.0 s |
+| a4-shape-only | 89 | 100 | 0.000 | 3.8 s |
+
+Local production build on this machine, so these compare views with each other, not with a hosted site.
+
+## 9. Never tested
+
+- **Real PitchIQ-logged games.** Every number on the dashboard was run on simulated games and uploads (TEST DATA).
+- **Real Safari on an iPhone and an iPad.** Phone views ran in Playwright's WebKit at phone sizes; Lighthouse ran in
+  Chrome's mobile emulation.
+- **A hosted database.** Migrations, access rules and undo ran only on local Docker Supabase.
+- **The daily job with a real secret on a real host.** Locally the routes answered with a test secret; Vercel's own
+  schedule, after() on Vercel, and the call back to SITE_URL were not run.
+- Also not run: the merge on main itself, the push of a4, a Vercel preview build.
+
+## 10. Exact commands (written out, NOT run)
+
+```
+# 0. after docs/RELEASE_v1.6.0.md is done (V1.4 app on main and in production)
+git fetch origin
+git push origin feat/analytics-a4                 # a4 isn't on origin; the local a3 is 16 ahead of origin's (a4 contains it)
+
+# 1. migrations, dev project first (pitch-caller), production only after the dev check
+npx -y supabase@2.122.1 link --project-ref <dev project ref>
+npx -y supabase@2.122.1 db push --dry-run         # must list exactly the three files in section 2
+npx -y supabase@2.122.1 db push
+# (then the same three on pitchiq-prod, with its project ref, when Drew says so)
+
+# 2. code: merge in a clean worktree, not in a working tree with other changes
+git worktree add ../pc-main-merge main
+cd ../pc-main-merge
+git merge --no-ff feat/analytics-a4 -m "Merge analytics A0 to A4 (dashboard, pitch versions, Projected, shapes in words)"
+npm --prefix web ci && npm --prefix web run build && npm --prefix web test
+git push origin main                              # Vercel builds production from main
+
+# 3. after deploy: the daily jobs keep their schedule (web/vercel.json unchanged); check the next 10:41 UTC run's log
+#    for "projections trigger refused" or "projections failed"
+
+# rollback: promote the previous deployment in Vercel; the schema can stay (section 7)
+```
+
+## 11. Decided by the loop (flagged: not covered by Drew's rulings)
+
+1. The card heading replacing "In his words": **"Shapes in words"**, subtitle "What his pitches do and his arm slot, as
+   he or a coach picked them." (his own screen: "…as you or your coach picked them."); the sheet's part "How it moves,
+   in words". It also sits over the arm slot, which isn't a shape (OPEN_MINORS 64).
+2. The clear button's words: "Clear your pick" / "Clear his pick" for the player's pick, "Clear your coach’s pick" /
+   "Clear the coach’s pick" for a coach's. The arm slot's button stays "Clear the arm slot" (it names no one).
+3. "The A4 order" for the repeat runs: a fresh seed, then the projection job's test, then the suite. projected access
+   always runs after the job's test (its header says it needs the job's rows).
+4. The undo scripts are kept in v14/analytics/merge/, outside supabase/migrations.
+5. The unknown-tag write-up is its own file (v14/analytics/merge/LEDGER_ENTRY_unknown_tag_2026-12-19.md), for the v14
+   ledger to take as is.
+6. M4's starting point: feat/analytics-a4's code against the V1.4 schema (main's 21 migrations plus the V1.4 two), with
+   0, 1, 2 and 3 of the analytics migrations. Code against main's schema alone (without V1.4's two) was not run: the
+   analytics code is never meant to run without the V1.4 app.
+7. Release the V1.4 app first, then merge the analytics as a second step, by one `--no-ff` merge of feat/analytics-a4.
+
+## 12. Open questions for Drew, in order of what they block
+
+1. **Go or no-go on the plan's order**: V1.4 app first (docs/RELEASE_v1.6.0.md), then the analytics. Blocks everything.
+2. **An off switch before launch?** There's none for the dashboard (section 5). If one is wanted, it's a small code
+   change, not built. Blocks the merge if yes.
+3. **The heading "Shapes in words"** and the clear-button wording (section 11, items 1 and 2). Screen text; blocks
+   the merge only if you want it changed.
+4. **The one unexplained dashboard-access crash** (section 8). Not seen again in 9 runs; accept, or ask for a look.
+5. **The unknown-tag risk at college levels** (ledger entry): a record with a tag the engine doesn't know stops the
+   V1.3 call. Not caused by this merge. A later fix (a tag check in pc_push) is a database change for its own step.
