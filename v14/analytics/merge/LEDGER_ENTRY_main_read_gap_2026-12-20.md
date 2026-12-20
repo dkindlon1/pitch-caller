@@ -1,6 +1,6 @@
 # Ledger entry for Drew: main's read rules on uploads, upload_pitches, proposals and grade_history (Dec 20, 2026)
 
-Written for Drew's eleventh set, ruling 0. **Nothing here was changed**: those four tables' rules are main's (and
+Written for Drew's eleventh set, ruling 0; the export check added for the twelfth set, ruling 8. **Nothing here was changed**: those four tables' rules are main's (and
 production's); only pitch_versions (analytics, local only) got the fix. Found while testing pitch versions (pre-launch
 fixes F3); reproduced on local TEST DATA only. File and line references are to feat/analytics-a4 (C:/dev/pc-v14);
 where main (origin/main, 3b795b94) differs, its own place is given too.
@@ -96,6 +96,39 @@ Run on Dec 20 (C:/dev/pitch-caller-logs/prelaunch/LEDGER/repro.txt):
 | B2 held, a row lands afterwards | 1 / **1** | 1 / **1** | 1 / **1** | 1 / **1** | 1 / 0 |
 | C deleted, a row lands afterwards | 1 / **1** | 1 / **1** | 1 / **1** | 1 / **1** | 1 / 0 |
 | D soft-deleted | 1 / **1** | 1 / **1** | 1 / **1** | 1 / **1** | 1 / 0 |
+
+## A coach's team export (twelfth set, ruling 8; checked on TEST DATA, nothing changed)
+A lapse's coach file is built from `public.pc_export_rows(team, null)` (supabase/migrations/20261111000000_lapse.sql:89-122,
+the same on main; called with the service key from web/lib/exports.ts:86, for coaches at :103). It runs as its owner,
+outside every read rule, so the gap above and its possible fix don't reach it. What it leaves out:
+- **a held minor**: every row naming his id or his stand-in id (its `hidden` list, lapse.sql:93-94, comes from the
+  minors rows; used for the document tables at :100-101 and for uploads, upload_pitches and grade_history at :115-120);
+- **a deleted record** in the document tables, but only the row's own `deleted_at` (:100): a soft-deleted pitcher's
+  record is left out, his events, check-ins, sessions, packs, readings and learned rows are not;
+- **proposals**: never exported (no such key).
+uploads, upload_pitches and grade_history are filtered by the `hidden` list only, with no deletion check at all.
+
+Checked Dec 20 with `v14/analytics/merge/check_export_soft_held.mjs` (one TEST DATA pitcher, a copy of Sim Pitcher
+53's record; one row written straight into each table, as a late or racing write would leave it; everything removed
+at the end, checked). Run: C:/dev/pitch-caller-logs/prelaunch/R8/export_check.txt. His rows in the coach's team export:
+
+| Case | pitchers | uploads | upload_pitches | grade_history | events, checkins, sessions, packs, readings, learned | proposals |
+|---|---|---|---|---|---|---|
+| A healthy (control) | 1 | 1 | 1 | 1 | 1 each | not exported |
+| B held, rows land after the hold | 0 | 0 | 0 | 0 | 0 each | not exported |
+| C a parent's deletion, rows land afterwards | 0 (record gone) | **1** | **1** | **1** | **1 each** | not exported |
+| D soft-deleted (rows from before) | 0 | **1** | **1** | **1** | **1 each** | not exported |
+
+So **yes for a soft-deleted pitcher**: his uploads, upload_pitches, grade history and every document row that names him
+go into the coach's file, though his record doesn't (the likeliest real case: no clean-up runs on a soft delete).
+**Yes for a parent-deleted pitcher, but only for rows that land after the deletion** (the window above;
+pc_delete_minor's own clean-up removes what's there at the time: his grade history, uploads and proposals by the
+trigger, his check-ins, sessions, readings and learned rows directly, and his events and packs move to a stand-in id
+that leads back to no one). **No for a held minor.** Not run: the player's own export (pitcher given). Read in the code only: pc_lapse_plan
+(lapse.sql:63-82) gives a player file to every account linked to a pitcher record, with no hold, deletion or
+soft-delete filter, and a soft delete leaves the links in place (pc_delete_minor removes them), so a soft-deleted
+pitcher's own account would still get his file (his record left out, the rest in, as above). The rows' contents
+weren't checked beyond their ids. A fix would be in pc_export_rows itself (a new migration), not in the read rules.
 
 ## A possible fix (not built; Drew decides)
 Add the same check to each of the four `pc_read` rules: `private.pc_projection_ok(program_id, pitcher_id) and (…the
