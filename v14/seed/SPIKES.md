@@ -70,7 +70,8 @@ those teams anyway. B is the fallback if Drew wants nothing the V1.4 app can't m
 ## S1d. Messiness at the charting input (spike U2)
 
 Run: `node v14/seed/spikes/spike_games.js --label s1d --games 1 --messy --jobs none` (s1d.txt, s1d.json), then SQL on
-the local database (s1d_rates.txt). `--messy` sets app/chart_driver.js's own input options `pNoLoc: 0.15` (the coach
+the local database (s1d_rates.txt). Without `--messy` the driver's own defaults already leave gaps (pNoLoc 0.08, pNoContact 0.1, app/chart_driver.js:15), so
+the other runs are not gap-free. `--messy` sets app/chart_driver.js's own input options `pNoLoc: 0.15` (the coach
 doesn't tap where the pitch landed) and `pNoContact: 0.25` (on a ball in play, no contact quality entered). Both act at
 the moment of entry, inside the game page, before `record()`; nothing in the engine or the app is changed.
 
@@ -103,7 +104,7 @@ Run: `node v14/seed/spikes/spike_games.js --label s1e --games 1 --days-ago 40 --
 s1e.json), then the read-only classifier `node v14/seed/spikes/s1e_dates.mjs` (s1e_dates.txt, s1e_dates.json). The
 iPad's clock was set to 2026-11-11 (40 days before Dec 21) and the game charted and synced under it; `--people` also
 made at real time a player invite that was used and a pending pitching-coach invite (through the app's own functions)
-and a coach note (a direct REST insert as the coach, spike_games.js:88); the app's own reports call (and the projection job it starts) and one cron run followed the game. The
+and a coach note (a direct REST insert as the coach, spike_games.js:88); the app's own reports calls (3, s1e.json, and the projection job they start) and one cron run followed the game. The
 classifier reads every timestamp and date column of every table in public and private, auth.users and its sign-in
 tables, the bigint `*_at` columns of the synced tables, and the date-like keys inside the synced documents, and sorts
 each value: within 2 days of the faked day, within the real run, or other.
@@ -136,7 +137,7 @@ for backdated games the "a few sent recaps" and outing mails can exist only if a
 
 | Column | Why it needs it | Trigger | Job order | Permission rule |
 |---|---|---|---|---|
-| synced_at on events, games, pitchers, teams, hitters, learned, packs (and catchers, checkins, readings, sessions when used) | it says the real build time | **Yes: pc_stamp sets synced_at := now(), synced_by and a new sync_xid on every insert and update** (supabase/migrations/20261103000000_pitch_caller.sql:114-115). A plain update is overwritten. Only an update with triggers off (session_replication_role = replica, database owner) holds, (pc_events_v14_cols, pc_events_logging_cols, pc_strike_confirm_guard and pc_grade_history fire only on an update of doc, so a synced_at-only update skips them either way). | iPads pull by sync_xid, not synced_at (pitch_caller.sql:375-379); an update with triggers on bumps sync_xid and every iPad pulls the row again (harmless, but it is a write). Jobs don't read synced_at for order (findings order by the game's date, report_jobs.ts:286). | none read it |
+| synced_at on events, games, pitchers, teams, hitters, learned, packs (and catchers, checkins, readings, sessions when used) | it says the real build time | **Yes: pc_stamp sets synced_at := now(), synced_by and a new sync_xid on every insert and update** (supabase/migrations/20261103000000_pitch_caller.sql:113-115). A plain update is overwritten. Only an update with triggers off (session_replication_role = replica, which needs a superuser or an explicit grant; on hosted dev not verified) holds, (pc_events_v14_cols, pc_events_logging_cols, pc_strike_confirm_guard and pc_grade_history fire only on an update of doc, so a synced_at-only update skips them either way). | iPads pull by sync_xid, not synced_at (pitch_caller.sql:375-379); an update with triggers on bumps sync_xid and every iPad pulls the row again (harmless, but it is a write). Jobs don't read synced_at for order (findings order by the game's date, report_jobs.ts:286). | none read it |
 | members.added_at, player_links.linked_at | they say the build day; and they gate report mail (above) | none on these tables | **must be set before the reports run**, or no outing or summary mail is owed for older games | not read by the read rules (only defaults in the migrations); team_watches has its own added_at (not touched) |
 | invites.created_at, invites.used_at | invite dates | none | none | **Yes: an invite expires 14 days after created_at** (pitchiq_teams.sql:583, 643, 730, 762, 896, compared with the real now()); a coach approving an invite that waited on approval resets created_at to now() (pitchiq_teams.sql:739). Backdate only after it is used or cancelled. A pending invite backdated more than 14 days is dead, and a pending invite made at build time dies 14 real days after the build (on dev too). |
 | auth.users.created_at (sign-ups), confirmed_at, email_confirmed_at, last_sign_in_at | sign-ups spread over four months | none in the app; the auth schema belongs to Supabase's auth service | none | none in the app; the admin page counts sign-ups and organizations by created_at (players_admin.sql:205-208), which is the point. Whether a direct write to auth.users is allowed on hosted dev is not verified. |
@@ -154,7 +155,7 @@ before the jobs or older games are never mailed.
 
 ## S1f. Jobs once per game (spike U3)
 
-**The route and the secret.** The background jobs are two routes (web/app/api):
+**The route and the secret.** The prompt's jobs are two routes (web/app/api; a third cron route, retention, is not part of the game jobs):
 - `/api/reports/run`: GET with `Authorization: Bearer $CRON_SECRET` runs every team (the daily cron path); POST with the
   access token of any member with a role on an active team runs that team only. The game app makes that POST itself after
   any sync that sent something up, when it is signed in to a managed team with a site address set (app/roster.js:1289,
@@ -172,7 +173,7 @@ two routes.
 after each game's sync; findings and baselines order a pitcher's games by the game's date (report_jobs.ts:286), and
 every run works out every outing again, so a late-synced game is placed by its date, not its sync time. The projection
 job must be allowed to finish before the site is stopped: the first 12-game end-of-build run stopped the site 3 s
-after the last projection change, the job was cut off mid-run and one pitcher had no row (s1f_end12_projections_after.txt;
+after the last projection change, the job was cut off mid-run and one pitcher's row was never built (empty built_at, s1f_end12_projections_after.txt;
 that run is superseded). The wait was raised to 20 s of no change (longer than one pitcher takes) and both 12-game runs
 were run again.
 
@@ -195,8 +196,9 @@ were run again.
   1, 2; game 1's 3 are Ace and the 2 sample pitchers, who have no games). Not steady per pitcher: games with 1 fresh row took 3.2 to 4.3 s, games with 2 took 1.4 to 4.0 s (both including the
   POST).
 - The cron GET after each game: 222 to 611 ms (5.4 s in all); it never had a projection to redo (0 fresh rows each
-  time in the 12-game run): after the app's own POST it repeated work already done. (In the 3-game seeded run and in S1e, with the 3 s wait, a projection row still changed after the cron GET started,
-  but the cron made 0 fresh rows (s1f_pergame_seeded.json, s1e.json): most likely the tail of the app's own job.)
+  time in the 12-game run): after the app's own POST it repeated work already done. (The 3-game seeded run and S1e also show 0 fresh rows from the cron. Their "projections after it 309 to 356 ms" is a
+  harness artifact: that earlier version of the wait counted its first poll as a change, so the figure is just the cron's
+  own time plus about 1 ms; the 12-game runs use the fixed wait, which times only fresh rows, spike_lib.js:157-162.)
 - One pass at the end instead: the cron GET 755 ms, then the projection job 8.2 s for all 5 pitchers.
 - Charting itself: about 5.6 s a game in the per-game run (4.8 to 8.5 s) and 5.2 s in the end run (4.1 to 7.5 s); the time
   to chart, not counting the job waits.
@@ -248,14 +250,14 @@ not compared). No app file changed.
 
 **Projected to about 60 games** (the loop's estimate from the 12-game run, not measured; the teams will be bigger than
 this 3-pitcher team, and reports and projection work grow with each team's events):
-- Charting: 60 × about 5.4 s ≈ 5.4 minutes on one browser; about 2 minutes if the 7 teams run side by side (the longest
+- Charting: 60 × about 5.4 s ≈ 5.4 minutes on one browser; about 2 minutes if the 6 teams run side by side (the longest
   team, about 18 games, sets the time), plus about 25 s for the reset.
 - Jobs once per game, the app's own POST only: reports about 218 + 37 n ms on a team's n-th game: about 10 s for an
   18-game team, about 30 s for all 60 games; projections only for the HS/travel games (33, plus 3 for the team locked later, see WORLD.md),
   measured 41.1 s for 12 games (3.4 s a game) ≈ 2 minutes for 36 games, more for the larger teams, run one team at a time. Adding a cron GET after every game
   adds work (it covers every team each time) and redid nothing in this run: not recommended.
-- One pass at the end: reports about 1 s a team; projections for the 32 HS/travel pitchers at about 1.6 s each (8.2 s for 5
-  pitchers measured in the end run) to 4 s each (allowing for the bigger teams) ≈ 1 to 2 minutes, inside the cron's own
+- One pass at the end: reports about 1 s a team; projections for the 38 HS/travel pitchers (the lapsed team's 6 included) at about 1.6 s each (8.2 s for 5
+  pitchers measured in the end run) to 4 s each (allowing for the bigger teams) ≈ 1 to 2.5 minutes, inside the cron's own
   240 s budget for starting teams (projected_store.ts:121). The lapsed team's 6 pitchers are covered by the same pass if
   the lock comes after it (the lock only sets billing; the jobs pick teams by programs.status).
 - Whole build with jobs per game: the job work is small (reports about 0.5 minute, projections about 2), but each
@@ -265,8 +267,8 @@ this 3-pitcher team, and reports and projection work grow with each team's event
   it); with reset and charting about 7.5 to 20 minutes in all (the 41.1 s of projection time measured already includes
   the reports POST, so the two overlap a little). Dropping the cron GET after each game halves the waits of
   the measured run.
-- Whole build with one pass at the end: reset 0.4 + charting 2 to 5.5 + the pass 1 to 2 (plus one 20 s quiet wait) ≈
-  about 4 to 8 minutes.
+- Whole build with one pass at the end: reset 0.4 + charting 2 to 5.5 + the pass 1 to 2.5 (plus one 20 s quiet wait) ≈
+  about 4 to 9 minutes.
 
 **Answer to U3: yes.** The jobs run locally with a local CRON_SECRET, cleanly (0 failure lines), in a few seconds per
 game; per game and one pass at the end give the same tables for the same games. No need to split by program for time.
