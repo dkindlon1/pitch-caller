@@ -70,8 +70,8 @@ WORLD.md (section 7):
   expire 14 real days later, on Jan 3, on dev too (A6).
 - **Coach notes:** their "last changed" date also holds only with the stamping switched off.
 - **Other server dates (seen in the trials):** sign-up and sign-in dates, when organizations and teams were made, terms
-  accepted, the jobs' own "built at" dates and the opponent suggestions' made and changed dates (set after the last job
-  run).
+  accepted; and, set after the last job run, the jobs' own "built at" dates and the opponent suggestions' made and
+  changed dates.
 - **Server dates known from the code, not seen in a trial:** grade changes and their revert, proposals (made and
   decided), the season end, the lapse export and its stored file, admin log entries, the sign-in system's own log, the
   admin account, and the organizations' billing dates if the billing setup writes them; and the "last changed" date of about
@@ -84,14 +84,16 @@ WORLD.md (section 7):
   change, so their dates need the stamping switched off). The step that first makes each one confirms it. (Uploads, pitch versions, shared links and the under-13 and parent records
   take the real date by the code and are set directly too.)
 - **When to check:** the date check runs at the end of S2 and again after S4, because the lock, the export and some
-  decisions only happen later. The S2 check covers only what the iPads and the account setup wrote; every date the
-  server writes is set in one final dating step in S4 and checked then.
+  decisions only happen later. The S2 check covers what the iPads and the account setup wrote (accounts, organizations,
+  teams, members) (join and link dates are
+  set before the jobs, as above); the remaining server dates (record sync times, grade history, re-stamped records, the
+  under-13 and parent records, invites and the jobs' tables) are set in one final dating step in S4 and checked then.
 
 ## 4. Time
 
 Measured on 12 games of a 3-pitcher team (plus the app's 2 sample pitchers, so 5 Projected rows): 622 s with the jobs after each game, almost all of it waiting for the Projected
 job to finish (it doesn't say when it is done, so the trial waits for 20 s of quiet). That run also ran the daily path after
-every game, so it waited twice per game; the recommended setup (A16) drops that, which should halve the waits (estimated: that setup was not run on its own). 123 s with one pass
+every game, so it waited twice per game; the recommended setup (A16) drops that, which should halve the waits (SPIKES' estimate: that setup was not run on its own). 123 s with one pass
 at the end.
 Estimated for about 60 games (bigger teams will take longer than the trial's): charting takes about 5.4 minutes on one browser (60 games at the measured 5.4 s; INVENTORY's earlier rough figure was 6 to 7), or about 2 minutes with the teams side by
 side (running in parallel was not measured). The whole build would take about 7.5 to 20 minutes with the jobs after each
@@ -150,7 +152,7 @@ minutes with one pass at the end.
   S3.
 - **S4: go with changes.** The job checks follow A16; the tier counts follow A12 and A13. The lapsed organization's end pass, lock and
   export (A10, which also moves the "lapsed organization is locked" check here from S3), the frozen recaps (A15) and the
-  dating of the job tables (A5) happen here, the screens show no sample pitchers (A7), and the date check runs again (A5, A17). The game check allows V1.3
+  dating of the job tables (A5) happen here, the screens show no sample pitchers (A7), and the date check runs again (A5; A17 reads its audit count). The game check allows V1.3
   games on college teams only (A1). The export link date follows Drew's A20 pick.
 - **S5: go with changes.** The removal step must also remove the extra admin account and its log entries (A10); its counts
   include the about 12 deleted sample rows (A7) and the frozen recaps (A15).
@@ -162,8 +164,9 @@ minutes with one pass at the end.
   proposals (2 pending, 2 accepted, 2 rejected), about 110 bullpen sessions, about 34 opponents, about 25 coach notes,
   doubleheaders on 3 days, about 3% cross-ups; R14-07 as the under-13 and R16-06 as the under-18.
 - The named pitchers' tiers and pitch totals; the games per team (Lakeview 15, Rivers 16U 10 and 14U 8, Northfield 18,
-  Summit 6, the lapsed team 3); option B's example of 6 + 3 college games; the habit rates (about 3% coach picks, about 5%
-  shake-offs); the trial's 20 s wait; the planned pitches per game (about 117 high school, 95
+  Summit 6, the lapsed team 3); option B's example of 6 + 3 college games; the habit rate of about 3% coach picks (shake-offs
+  are the trial driver's own, about 5%); the trial's 20 s wait; the story upload days (6 per story pitcher, 8 to 12 of the pitch each); the lapsed team's split
+  of 2 early and 4 not enough yet; the planned pitches per game (about 117 high school, 95
   to 105 travel, 130 college); the 8-point margin for "improves steadily"; for pitchers with no story, a check only on those with 20 or more pitches
   in the last 3 weeks (their strike rate within the normal ups and downs of their own season); accepted proposals put on
   pitchers with no later iPad edits; suggesting the mail rows be marked "skipped" before the dev load, or the dev site run with no mail provider (A9; Drew
@@ -206,6 +209,10 @@ minutes with one pass at the end.
 - The college dashboard sections other than the counts and the D3 and D1 average lines (screenshots only).
 - The cause of one small difference in learned values seen once, in a 12-game pair that was later replaced.
 - All 60-game times (estimates).
+- No travel game was charted in S1: every V1.4 trial was a high school team. The code allows travel (it is one of the two
+  levels the app takes, with 7 innings for every level), but Rivers' 18 games and the 95 to 105 pitches a travel game are
+  untried until S2.
+- The 20 s quiet wait for the jobs was judged on a 3-pitcher team; bigger teams may need longer.
 - Read in the code, not tried: the season recap freeze, cancelling an invite, the local fake mail service, and the
   lapsed team's Projected rows before the lock.
 - Doubleheaders (the trial finds a game by its date), the game synced a day late and the game ended the next morning:

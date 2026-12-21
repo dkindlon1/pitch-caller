@@ -239,3 +239,7 @@ touches in that step and later ones (D3 to D5 and D5c are S2; D5b, D6 and D7 S3;
 - R16-01's suggestion is accepted and R14-01's left pending (A18).
 - The bullpen-only pitcher counted as one of the "new" (A13); each team's game spacing (A2).
 - Rivers' coach gets the manage_roster toggle on 14U, so the spec's "different roles" can still sync that roster.
+- Story upload days (6 per story pitcher, 8 to 12 of the pitch each) and the lapsed team's 2 early / 4 not enough yet.
+
+Not tried in S1: no travel game was charted (every V1.4 trial was a high school team); the code allows travel
+(app/v14_game.js:17, 7 innings for every level at :18), so S2's first Rivers game is the first test.
