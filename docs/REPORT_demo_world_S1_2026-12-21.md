@@ -3,7 +3,7 @@
 Branch feat/demo-world, started from feat/analytics-a4 at 2b8c8e8f (the tip had not moved). S1 built no world and S2
 was not started. Everything ran on the local Docker database only, with mail off, no Stripe and nothing pushed. The
 details are in v14/seed/: NOTES_S1a.md (what A0 and A3 set), INVENTORY.md (the row-count command and every table's
-source), SPIKES.md (the trial runs) and WORLD.md (the planned world, table by table, with amendments A1 to A20). The
+source), SPIKES.md (the trial runs) and WORLD.md (the planned world, table by table, with amendments A1 to A21). The
 trial scripts and their saved outputs are under v14/seed/spikes/.
 
 S2 to S6 are the next build steps: S2 the games, S3 the people, uploads and stories, S4 the jobs and the checks, S5
@@ -77,9 +77,12 @@ WORLD.md (section 7):
   admin account, and the organizations' billing dates if the billing setup writes them; and the "last changed" date of about
   4 pitcher records that the server itself re-stamps (accepted proposals, the grade revert, the under-13's steps), which
   also needs the stamping switched off.
-- **One date that stays after Dec 20 unless Drew says otherwise:** the export download link expires 30 days after it is
-  made. The spec's date check allows no exception, so A20 asks Drew: list it as the one exception, or set it back and
-  accept that the lapsed team's download shows as expired.
+- **Dates that stay after Dec 20 unless Drew says otherwise:** the export download link expires 30 days after it is made,
+  and the export file has its build date printed inside it. The spec's date check allows no exception, so A20 asks Drew.
+- **Sign-ins:** every sign-in records the real time, and the S4 and S5 screen checks sign people in, so those records are
+  dated again at the end of each such step.
+- **Grades:** every pitcher's grades are confirmed in the app before the first sync; grades filled in later count as
+  grade changes.
 - **Not seen in a trial yet:** report mail (first made in S2), cancelled invites (S3) and frozen recaps (S4; they refuse any
   change, so their dates need the stamping switched off). The step that first makes each one confirms it. (Uploads, pitch versions, shared links and the under-13 and parent records
   take the real date by the code and are set directly too.)
@@ -138,17 +141,22 @@ minutes with one pass at the end.
 - A14 (not tried yet): uploads go in through the app's own upload function, the one the site's upload page uses, called
   as the coach (not through the page itself, which needs a file per session); proposals are then made once per pitcher.
 - A15: the frozen season recap covers every pitcher with games on that team in that season (the recaps themselves are made in S4).
-- A18: one upload suggestion is accepted and one is left pending.
+- A18: one upload suggestion is accepted and one is left pending. The spec allows the detector to miss only for the
+  slider, so if it misses the changeup or the curveball, the story check fails and S3 stops and reports.
+
+- A21 (a softer check than the spec's): pitchers with no story are judged only if they threw 20 or more pitches in the
+  last 3 weeks; with fewer, chance alone would fail them, so they are reported, not judged.
 
 **Needed before S4** (Drew's pick):
-- A20: the export download link's expiry date, the one date after Dec 20: an exception to the date check, or set back
-  with the link shown as expired.
+- A20: the lapse export has two dates after Dec 20: the download link's expiry and the date printed inside the export
+  file, which no update can reach. Either list both as exceptions to the date check, or set the expiry back (the link
+  then shows as expired) and accept the date inside the file.
 
 ## 6. Go or hold
 
 - **S2: go with changes.** Needs Drew's call on A1 (or B) and A2, plus A3, A4, A5, A7, A8, A9, A10, A12, A13, A16, A17
   and A19.
-- **S3: go with changes.** After S2. Needs A6, A11, A14, A15 and A18, plus A5, A10 (the lapsed team's projection rows in the counts), A12, A13 and A19 where they reach
+- **S3: go with changes.** After S2. Needs A6, A11, A14, A15, A18 and A21, plus A5, A10 (the lapsed team's projection rows in the counts), A12, A13 and A19 where they reach
   S3.
 - **S4: go with changes.** The job checks follow A16; the tier counts follow A12 and A13. The lapsed organization's end pass, lock and
   export (A10, which also moves the "lapsed organization is locked" check here from S3), the frozen recaps (A15) and the
@@ -167,8 +175,7 @@ minutes with one pass at the end.
   Summit 6, the lapsed team 3); option B's example of 6 + 3 college games; the habit rate of about 3% coach picks (shake-offs
   are the trial driver's own, about 5%); the trial's 20 s wait; the story upload days (6 per story pitcher, 8 to 12 of the pitch each); the lapsed team's split
   of 2 early and 4 not enough yet; the planned pitches per game (about 117 high school, 95
-  to 105 travel, 130 college); the 8-point margin for "improves steadily"; for pitchers with no story, a check only on those with 20 or more pitches
-  in the last 3 weeks (their strike rate within the normal ups and downs of their own season); accepted proposals put on
+  to 105 travel, 130 college); the 8-point margin for "improves steadily"; the no-story check's form (A21); accepted proposals put on
   pitchers with no later iPad edits; suggesting the mail rows be marked "skipped" before the dev load, or the dev site run with no mail provider (A9; Drew
   picks).
 - Recommending option A for college (Drew decides); the fifth, small organization as the lapsed one; one suggestion
