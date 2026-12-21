@@ -43,7 +43,7 @@ What happened, exactly:
   engine "v09" (the V1.3 app's setup label).
 - **Dashboard and portal for those teams:** the team page and the pitcher's dashboard answer 200 with no page errors.
   The dashboard shows (seen on the session's screenshots, which were not committed; the saved s1c.json keeps only the
-  counts and confirms "D3 level average") Now (the season card: K/BB, K %, BB %, strike %, quality strike %, zone %; "Where he loses
+  counts and confirms "D3 level average" on the D3 team and "D1 level average" on the D1 team) Now (the season card: K/BB, K %, BB %, strike %, quality strike %, zone %; "Where he loses
   at-bats", the count grid; the level-average line reads "D3 level average" on the D3 team), the History part ("Pitch
   versions", empty: no uploads and no marks), and **no Projected**: "Projected", "If he improved" and "Estimate" each
   appear 0 times. (The words "Now" and "History" are not headings on the page: the sections have their own titles,
