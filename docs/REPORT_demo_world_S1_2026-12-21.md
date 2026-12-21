@@ -220,6 +220,8 @@ minutes with one pass at the end.
   levels the app takes, with 7 innings for every level), but Rivers' 18 games and the 95 to 105 pitches a travel game are
   untried until S2.
 - The 20 s quiet wait for the jobs was judged on a 3-pitcher team; bigger teams may need longer.
+- Learned rows from the college games (the old-engine path); S2 checks them as it checks game records.
+- Pending invites also expire in any local rebuild made on or after Jan 3 (the expiry uses the real date).
 - That the game app never saves the under-13's record after his release (a save would carry the faked date and lose to
   the server's copy); S2 checks his record after 14U's games.
 - Coach notes go in directly with the stamping switched off, because the notes' own stamp resets both dates otherwise
