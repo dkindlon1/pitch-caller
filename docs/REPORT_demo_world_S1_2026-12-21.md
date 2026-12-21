@@ -233,4 +233,40 @@ minutes with one pass at the end.
 
 ## 9. Checks run at the end
 
-(Filled in below after the final runs.)
+Run fresh at the end of S1, on Dec 21, 2026, at commit 56a81629 (output pasted, trimmed to the last lines):
+
+```
+== hashes (start)
+same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0
+same  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d
+same  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705
+engine and bundle unchanged
+== python tests_guard_2026.py
+  ok   check_season 2026 raises
+  ok   check_season 2025 passes
+  ok   pandas column with 2026 raises
+0 failures
+== node app/engine_v14_test.js
+ok   97 a coach chase spot at 0-0 is honored with the normal mix ...
+ok   98 no coach choice ... START's result exactly ...
+ALL TESTS PASSED
+== hashes (end)
+same  engine     db308edf...  same  bundleOwn  09a3ab6a...  same  bundleFile cbe488ab...
+engine and bundle unchanged
+== git status --short
+(empty: nothing uncommitted)
+== existing files changed since 2b8c8e8f (git diff --stat --diff-filter=MDR)
+(none)
+== new files since 2b8c8e8f
+73 files changed, 11484 insertions(+); all under v14/seed/ except the three docs files the prompt asked for:
+docs/PLAN_demo_world_seed_2026-12-21.md, docs/REPORT_demo_world_S1_2026-12-21.md, docs/SPEC_demo_world_seed_2026-12-21.md
+```
+
+- Branch feat/demo-world started from feat/analytics-a4 at 2b8c8e8f (the tip had not moved). Nothing was pushed; no main,
+  no tags, no Vercel, no Stripe, mail off; local Docker database only. Every site server the trials started was stopped by
+  its own process id; none is listening now.
+- Reviews: S1a/S1b two clean in a row (round 3); SPIKES.md two clean in a row (round 5); WORLD.md two clean in a row
+  (round 14); this report two clean in a row (round 10). After each clean pair only wording nits and "not verified" lines
+  were added, and those later edits were not reviewed again.
+- Not run: no world was built (S1 builds none, by the prompt); S2 was not started.
+- This copy will be the same as v14/seed/REPORT_demo_world_S1_2026-12-21.md.
