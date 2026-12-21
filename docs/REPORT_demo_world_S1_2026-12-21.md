@@ -83,8 +83,8 @@ WORLD.md (section 7):
   change, so their dates need the stamping switched off). The step that first makes each one confirms it. (Uploads, pitch versions, shared links and the under-13 and parent records
   take the real date by the code and are set directly too.)
 - **When to check:** the date check runs at the end of S2 and again after S4, because the lock, the export and some
-  decisions only happen later. The S2 check leaves out the server-arrival dates and the jobs' tables, which are dated
-  only in S4.
+  decisions only happen later. The S2 check covers only what the iPads and the account setup wrote; every date the
+  server writes is set in one final dating step in S4 and checked then.
 
 ## 4. Time
 

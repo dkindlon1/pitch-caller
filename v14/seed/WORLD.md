@@ -151,8 +151,8 @@ projection route. "Direct" = the build writes it itself (owner connection or the
 | packs | about 60 (at least 1 a game: measured for V1.4, 3 for 3 games and 12 for 12; V1.3 games expected to write them too, makePack is not V1.4-specific, app/roster.js:330-336, but not measured: S2 checks it, D4 needs a pack version on every game) | real path | |
 | learned | about 330 (pitchers plus hitters faced; measured 21 for 3 pitchers and 18 hitters) | real path | |
 | checkins, readings, sessions | 0 (not in the spec; the driver logs no check-ins) | – | |
-| grade_history | about 7 (6 changes, 1 of them reverted, and the revert writes its own row: v14_app.sql:42-58, v14_strike_confirm.sql:87) | real path (its trigger on a pitcher's sync) | |
-| uploads | about 110 (at most 50 a day per pitcher, counted by the real date: fine at about 6 per pitcher) | app function `pc_upload_add` as the signed-in coach, with the session date in its details (uploads.sql:145, 156-157; the site's upload action calls the same function, web/app/app/_uploads/actions.ts:64) [A14] | uploads.created_at takes the real now: set directly |
+| grade_history | about 7 (6 changes, 1 of them reverted, and the revert writes its own row: v14_app.sql:42-58, v14_strike_confirm.sql:87) | real path (its trigger: on a pitcher's sync for the 6 changes, and through the app function pc_revert_grade for the revert) | |
+| uploads | about 110 (at most 50 per pitcher in any 24 hours by created_at, uploads.sql:154, which is the real time: fine at about 6 per pitcher) | app function `pc_upload_add` as the signed-in coach, with the session date in its details (uploads.sql:145, 156-157; the site's upload action calls the same function, web/app/app/_uploads/actions.ts:64) [A14] | uploads.created_at takes the real now: set directly |
 | upload_pitches | about 2,750 | the same call (its pitches) | |
 | proposals | 6 (2 pending, 2 accepted, 2 rejected) | app functions (`pc_proposals_set`, once per pitcher, since each call marks that pitcher's pending ones superseded, v11_kinds.sql:78; `pc_proposal_decide`) | accepting re-stamps the pitcher record with the real now (uploads.sql, `pc_bump`, pitchiq_teams.sql:314-317), after which iPad edits with the faked clock lose (20261119003000_owner_opponents.sql:183); so the 2 accepted ones fall on pitchers with no later iPad edits (no grade changes planned for them), done after their last game [A19] |
 | pitch_versions | 3: 1 manual (L02), 1 suggested and accepted (R16-01), 1 dismissed (L01); 2 if the detector misses L01's change (if it misses R16-01's, he is marked by hand and the count stays 3) [A18] | app functions | |
@@ -194,8 +194,11 @@ subscription_synced_at, billing.sql:15-16). All of these are read in the code;
 none of these tables had rows in S1, so the step that first makes each one (S2, S3 or S4) confirms it.
 
 The D5c date check runs at the end of S2 and again after S4 (the lock, the export, the revert and the decided proposals
-all come later than S2) [A5]. The S2 run leaves out synced_at and the job tables (outcome_findings, peak_baselines,
-projections, opp_suggestions, report_mail), which are dated only in S4 after the end pass; the S4 run covers everything.
+all come later than S2) [A5]. The S2 run checks only what the iPads and the account setup wrote (games, pitches, documents, pitcher records
+except the about 4 the server re-stamps, accounts, organizations, teams, members); every server-written date (synced_at,
+grade_history, the re-stamped records, the minors tables, invites, and the job tables outcome_findings, peak_baselines,
+projections, opp_suggestions, report_mail) is set in the final dating step in S4 and checked by the S4 run, which covers
+everything.
 
 ## Proposed amendments
 
