@@ -1,94 +1,144 @@
 # Demo world, job S1: report (Dec 21, 2026)
 
-Branch feat/demo-world, started from feat/analytics-a4 at 2b8c8e8f (the tip had not moved). S1 built no world; S2 not
-started. Everything ran on the local Docker database only. Mail off, no Stripe, nothing pushed. Details: v14/seed/NOTES_S1a.md,
-INVENTORY.md (D1), SPIKES.md, WORLD.md (D2); scripts and saved outputs under v14/seed/spikes/.
+Branch feat/demo-world, started from feat/analytics-a4 at 2b8c8e8f (the tip had not moved). S1 built no world and S2
+was not started. Everything ran on the local Docker database only, with mail off, no Stripe and nothing pushed. The
+details are in v14/seed/: NOTES_S1a.md (what A0 and A3 set), INVENTORY.md (the row-count command and every table's
+source), SPIKES.md (the trial runs) and WORLD.md (the planned world, table by table, with amendments A1 to A19). The
+trial scripts and their saved outputs are under v14/seed/spikes/.
 
-## 1. The unknowns
+Words used below: "the game app" is the iPad charting app the coaches use. "The jobs" are the two server tasks that
+build reports and Projected numbers after games. "Called pitches" are the pitches PitchIQ itself called; a pitch the
+coach picked by hand is not one.
 
-| | Answer | Evidence | What it changes in the spec |
+## 1. The open questions
+
+| Question | Answer | Evidence | What it changes in the spec |
 |---|---|---|---|
-| U1: can games go through the real path? | **Yes.** A 3-game HS season through the real game app (frozen V1.4 engine, bundle 09a3ab6a…) and its own sync: 350 pitches, all called by the engine, 0 page errors, 0 failure lines, 53.7 s including a 24 s database reset. The existing test seed does **not** use the game path (its events come from a simulator). | INVENTORY.md; spikes/out/s1b.* | D4 needs a new driver under v14/seed/ (coach overrides need the V1.4 pick; the app's sample pitchers must be removed; per-pitcher pitch limits) [A7, A8] |
-| U2: messy input at the charting step | **Accepted and stored.** One game: no landing cell on 21 of 120 pitches (17.5%), no contact on 5 of 22 balls in play (22.7%). Contact only exists on balls in play, so 85.8% of all pitches have none by design. | SPIKES.md S1d | D5's 25% is read over balls in play [A3] |
-| U3: jobs once per game, locally | **Yes.** The app itself POSTs the reports run after each sync; a local CRON_SECRET runs the cron path. 0 failure lines. Per game and one pass at the end give **the same 9 tables** for the same 12 games. | SPIKES.md S1f; s1f_compare12.txt | Use the app's own POST per game and one cron pass at the end [A16]; seed the page's random source for repeatable builds [A4] |
-| U7: college and D1 | **Refused by V1.4** (blocker "level"). Charted through the same app under the V1.3 test switch (engine 1.3.5). | SPIKES.md S1c | See the paragraph below [A1, A2] |
-| U8: backdating through the real path | **Partly.** Everything the iPad writes takes the faked date; every server-written date takes the real now. | SPIKES.md S1e | A final dating step with direct updates [A5, A6]; list below |
-| U4: velocity minimum | **100 fastballs, "early" until 200** (Drew's ruling 4, not a loop choice as the spec says). Same as missing bats, so **the tiers don't move.** Note: Projected counts only PitchIQ-called pitches, by the pitch thrown; coach-called pitches don't count. | NOTES_S1a.md; web/lib/projected.ts:40-41; projected_input.ts | Tier lines are on called pitches [A12] |
+| U1: can games go in through the real game app? | **Yes.** A 3-game high school season went through the game app with the frozen V1.4 engine, synced by the app itself: 350 pitches, every one called by the engine (17 of them re-calls after a shake-off), no page errors, no server errors, 53.7 s including a 24 s database reset. The existing test data does not use the game app: its games come from a simulator. | INVENTORY.md | The build needs a new driver for the game app: it must make coach picks the V1.4 way, remove the app's two sample pitchers, and keep each pitcher under his pitch limit (A7, A8) |
+| U2: messy input (missing landing spot, missing contact quality) | **Accepted and stored.** On one game: no landing spot on 21 of 120 pitches (17.5%), no contact quality on 5 of 22 balls in play (22.7%). Contact quality only exists for balls in play, so 85.8% of all pitches have none by design. | SPIKES.md, S1d | The 25% target is measured over balls in play (A3) |
+| U3: can the jobs run after each game on this machine? | **Yes.** The game app itself asks for the reports job after each sync, and a local secret runs the daily path. No server errors. For the same 12 games, running the jobs after each game and running them once at the end gave the same results in every table compared (mail and recaps were empty in both, so they were compared only as empty; game pitches were compared pitch by pitch on their main fields, not as whole rows). | SPIKES.md, S1f | Use the app's own request after each game plus one pass at the end (A16). Builds repeat exactly only if the trial's random source is fixed (A4) |
+| U7: college and D1 games | **The V1.4 app refuses them.** They can be charted through the same app with the V1.3 test switch (engine 1.3.5). | SPIKES.md, S1c | See section 2 (A1, A2) |
+| U8: can dates be set back through the real path? | **Partly.** Everything the iPad writes takes the iPad's date. Everything the server writes takes the real date and time. | SPIKES.md, S1e | A final step that sets those dates directly (A5, A6); list in section 3 |
+| U4: the velocity minimum | **100 fastballs, "early" until 200.** That number is Drew's ruling 4, not a choice the loop made as the spec says. It is the same as the "missing bats" minimum, so **the tier table doesn't move.** One thing that does matter: the Projected counts include only called pitches, counted under the pitch actually thrown. | NOTES_S1a.md | The tier lines count called pitches only (A12) |
 
 ## 2. College and D1
 
-The frozen V1.4 app turns college levels off (app/v14_game.js:17, "College and pro games are turned off for now"). Nothing
-else in this tree charts a college game except the V1.3 test switch, which is marked "never set in use". Through that switch
-the same app and sync charted a D3 game (121 pitches) and a D1 game (136 pitches), engine 1.3.5, no bundle. The portal's
-team page and dashboard showed Now, History and the D3 averages; Projected stayed hidden (0 rows), as it should for college.
-One trap found: after sign-in the iPad's level can stay "hs" with V1.4 on, so a college team could be charted with HS calls;
-the build must not do that. Options: **A** (recommended): chart college games under the V1.3 switch, labelled as such. It
-loses: no V1.4 fields on those games, and the demo shows college games a real customer can't make in V1.4. **B**: a few
-college games early, then uploads only. It loses: thin college screens, and the totals drop to about 45 games and 5,050 pitches.
-**C**: uploads only. It loses: no college games at all. The engine in main's live app is older (1.2.3). Nothing was changed.
+The frozen V1.4 app turns college levels off ("College and pro games are turned off for now"). The only other way to
+chart a college game in this code is the V1.3 test switch, which is marked as never to be used for real. Through that
+switch the same app and sync charted a D3 game (121 pitches) and a D1 game (136 pitches) on the V1.3 engine (1.3.5).
+The team page and dashboard loaded without errors, and Projected stayed hidden for both (no rows), as it should for
+college. The saved output confirms the counts and the "D3 level average" line. The rest of the dashboard was seen only
+on screenshots that were not saved in the branch.
+One trap found: after sign-in, the iPad can stay on the high school level with V1.4 on, so a college team could be charted
+with high school calls. The V1.3 mode also showed the D3 level on the D1 team. The build sets each team's level
+itself.
+The options:
+- **A (recommended):** chart college games under the V1.3 switch and label them that way. This loses the V1.4 details on
+  those games, and the demo shows college games that a real customer can't make on V1.4.
+- **B:** a few college games early in the window, then bullpen uploads only. This gives thin college screens, and the
+  totals drop to about 45 games and 5,050 pitches, below the spec's 6,000 to 8,000.
+- **C:** uploads only. This gives no college games at all.
 
-## 3. Date columns that need a direct update
+For reference, main's live app still runs an older engine (1.2.3). Nothing was changed.
 
-synced_at (and sync_xid, synced_by) on every synced table: only with triggers off, because pc_stamp overwrites them.
-members.added_at and player_links.linked_at: before the jobs run, because mail is owed only to people who joined by the game.
-invites.created_at / used_at / cancelled_at: only after use or cancel. Pending invites are set to Dec 20 and expire 14 real
-days later, on Jan 3 [A6]. Also: auth.users and auth.identities / sessions / refresh_tokens dates, organizations.created_at,
-programs.created_at, legal_acceptances.accepted_at, report_notes (pc_note_stamp), grade_history.changed_at,
-proposals.created_at, and the job tables' built_at / created_at / updated_at (after the last job run).
-Risk per column: SPIKES.md S1e. Not measured yet: report_mail, recap_versions (frozen rows block every update), seasons,
-uploads, pitch_versions, recap_shares, exports, admin_audit and the minors tables.
+## 3. Dates the build has to set directly
 
-## 4. Time estimates (the loop's, from the 12-game runs)
+These come out with the real date and time and need a direct update. The risk for each is in SPIKES.md (S1e) and
+WORLD.md (section 7):
+- **When each record reached the server:** on every synced table. This holds only with the database's automatic stamping
+  switched off for that update, and whether hosted dev allows that is not verified.
+- **When a person joined a team or linked to a pitcher:** before the jobs run, because mail is owed only to people who
+  had joined by the game.
+- **Invite dates (made, used, cancelled):** only after use or cancel. Pending invites are dated Dec 20, which means they
+  expire 14 real days later, on Jan 3, on dev too (A6).
+- **Other server dates:** sign-up and sign-in dates, when organizations and teams were made, terms accepted, coach notes,
+  grade changes and their revert, proposals, the season end, the lapse export and admin log entries, and the jobs' own
+  "built at" dates (set after the last job run).
+- **One date that stays after Dec 20 by design:** the export download link expires 30 days after it is made. The date
+  check has to list it as an exception.
+- **Not measured yet:** report mail, frozen recaps (they refuse any change, so their dates need the stamping switched off),
+  uploads, pitch versions and shared links. S2 measures these.
 
-Measured: 12 games with jobs per game took 622 s, almost all of it waiting for the projection job to go quiet. One pass at
-the end took 123 s. For about 60 games: charting about 5.4 minutes on one browser, or about 2 minutes with the teams side
-by side. The whole build would be about 7.5 to 20 minutes with jobs per game (the waits dominate), or about 4 to 9 minutes with one pass
-at the end. Per game and one pass at the end give the same tables.
+## 4. Time
 
-## 5. Proposed amendments (WORLD.md, ordered by what they block; none applied)
+Measured on 12 games: 622 s with the jobs after each game, almost all of it waiting for the Projected job to finish (it
+doesn't say when it is done, so the trial waits for 20 s of quiet). 123 s with one pass at the end.
+Estimated for about 60 games: charting takes about 5.4 minutes on one browser, or about 2 minutes with the teams side by
+side (running in parallel was not measured). The whole build would take about 7.5 to 20 minutes with the jobs after each
+game (the waits dominate, and this assumes no wait after college games, which have no Projected job), or about 4 to 9
+minutes with one pass at the end.
 
-Blocks S2: A1 college via the V1.3 switch; A2 volume (the tiers hold HS/travel to about 3,550 called pitches, so 60 games
-need about 24 college games; Lakeview every 4 to 7 days); A3 contact gap over balls in play; A4 seed the page's random source and
-drop clock columns in D3; A7 remove sample pitchers; A8 a V1.4 coach-pick driver; A10 a fifth, small lapsed org (3 games,
-all job runs, then the lock by direct update and the export through the admin action; one extra admin account); A12 tier lines
-on called pitches, "not enough yet" = every pitch under 50; A13 the bullpen-only pitcher is one of the "new"; A16 the app's own
-POST per game plus one end pass; A17 D5c's audit entries are too few to judge per week; A19 two server stamps with the real
-now beat the iPad's faked clock (accepting a proposal; flagging a minor), so the under-13 is flagged while his record is still
-the placeholder, before 14U's games (moves part of D6 from S3 to S2).
-Blocks S3: A5 a final dating step (also reaches S2's D5c); A6 pending invites dated Dec 20 (they expire Jan 3, also on dev);
-A9 report_mail rows recorded "no_provider". **Mail risk at the dev load:** those rows are retried the first time the jobs
-run on a site with a real mail provider, so they must be settled before D13. A11 the under-18 case; A14 uploads by direct
-insert; A15 the frozen season recap covers every pitcher in it; A18 R16-01's suggestion accepted, R14-01's left pending.
+## 5. Proposed amendments (none applied; details and effects in WORLD.md)
 
-## 6. Go / hold
+**Needed before S2** (the games, the messiness, the dates):
+- A1: college through the V1.3 switch.
+- A2: game volume. The tiers hold high school and travel to about 3,550 called pitches, so 60 games need about 24 college
+  games. No team plays every 2 to 4 days.
+- A3: the contact gap is measured over balls in play.
+- A4: fix the random source and leave clock columns out of the repeat check. S2 also tests pinning the page clock.
+- A5: a final step that sets server dates directly. This reaches S3 and S4 too.
+- A7: remove the sample pitchers.
+- A8: a driver that makes coach picks the V1.4 way.
+- A9: mail rows are recorded as "no provider". A local fake mail service may show "sent", and nothing leaves the
+  machine. **Mail risk at the dev load:** those rows are retried the first time the jobs run on a site with a real mail
+  provider, so they must be settled before the dev load (S6).
+- A10: a fifth, small high school organization as the lapsed one. Its 3 games are charted in S2. In S4 it is locked and its
+  export made, after the last job pass. It needs one extra admin account. "Data export sent" means the file and its
+  record exist, with no mail. The spec's "about 60% linked" then holds over the four programs (55% over all 64 pitchers).
+- A12: the tier lines count called pitches. "Not enough yet" means every pitch is under 50 (the spec says "most").
+- A13: the bullpen-only pitcher counts as one of the "new" pitchers.
+- A16: the app's own request after each game, plus one pass at the end.
+- A17: there are too few "audit entries" to judge week by week.
+- A19: some server actions stamp a pitcher with the real time, and after that an iPad edit dated in the window loses. That
+  covers accepting a proposal, reverting a grade, and the under-13's record coming back after the parent's consent. So
+  each of those is done after that pitcher's last iPad edit. The under-13 steps move from S3 to S2, before 14U's games.
 
-- **S2: go with changes:** needs Drew's call on A1 (or B) and A2, plus A3, A4, A7, A8, A10, A12, A13, A16, A17 and A19.
-- **S3: go with changes:** after S2; needs A5, A6, A9, A11, A14, A15 and A18.
-- **S4: go with changes:** the tier check must count the way projected_input.ts does (A12).
-- **S5: go**, once S2 to S4 pass.
+**Needed before S3** (stories, accounts, uploads):
+- A6: pending invites are dated Dec 20.
+- A11: the meaning of the under-18 case.
+- A14: uploads go in directly, as the existing test data does.
+- A15: the frozen season recap covers every pitcher in that season.
+- A18: one upload suggestion is accepted and one is left pending.
 
-## 7. Decided by the loop
+## 6. Go or hold
 
-- The tier assignment of named pitchers and their totals; per-team game counts; the 8-point improver margin.
-- Option A recommended for college. The fifth, small org as the lapsed one. R16-01 accepted and R14-01 left pending.
-- Rivers' coach (different roles, as the spec says) gets the manage_roster switch on 14U, where he is pitching coach,
-  so he can sync that roster.
-- The S1 harness seeds the page's crypto.getRandomValues (an init script; no app file changed). The spike password is random
-  for each run and never stored.
-- "Not enough yet" read as every pitch under 50; D5c's "audit entries" read as grade_history plus admin_audit.
-- The jobs paragraph treats the prompt's "five jobs" as the two routes (reports, projections); pitch versions are not a job.
+- **S2: go with changes.** Needs Drew's call on A1 (or B) and A2, plus A3, A4, A5, A7, A8, A9, A10, A12, A13, A16, A17
+  and A19.
+- **S3: go with changes.** After S2. Needs A6, A11, A14, A15 and A18, plus A5, A12, A13 and A19 where they reach S3.
+- **S4: go with changes.** The tier and job checks follow A12, A13 and A16. The lapsed organization's end pass, lock and
+  export (A10) and the dating of the job tables (A5) happen here.
+- **S5: go with changes.** The removal step must also remove the extra admin account and its log entries (A10).
+
+## 7. What the loop decided
+
+- The named pitchers' tiers and pitch totals; the games per team; the planned pitches per game (about 117 high school, 95
+  to 105 travel, 130 college); the 8-point margin for "improves steadily".
+- Option A for college; the fifth, small organization as the lapsed one; one suggestion accepted and one left pending.
+- The Rivers coach has different roles on the two teams, as the spec says. He gets the roster switch on the team where he
+  is pitching coach, so he can sync its roster.
+- The readings of unclear spec items: "not enough yet" as every pitch under 50; "audit entries" as grade changes plus admin
+  log entries; the under-18 case (A11); the prompt's "jobs" as the two server tasks (pitch versions are worked out when a
+  page loads, not by a job).
+- The optional local fake mail service (A9).
+- In the trials only: the iPad page's random source was fixed, with no app file changed. The trial password is new and
+  random for each run and is never stored.
 
 ## 8. Not verified
 
-- V1.3 college games writing packs (expected from the code, not measured).
-- report_mail volume and its date columns; recap_versions, seasons, uploads, pitch_versions, recap_shares, exports and
-  admin_audit dates; the minors flow end to end; the lapse and export path; the upload action in the site.
-- Writes to auth.users dates, and switching triggers off for synced_at, on the hosted dev project.
-- The manage_roster switch for a pitching coach; the under-13 flow done while his record is the placeholder; accepted
-  proposals after the pitcher's last iPad edit.
-- The detector catching the planted jumps (allowed to miss).
-- A cause for the one-time third-decimal difference in learned values in the superseded 12-game pair.
-- The 60-game times (estimates only).
+- College games writing their game snapshot (expected from the code, not measured), and the V1.3 app's number of innings
+  for college.
+- Report mail volume and its dates; the dates on frozen recaps, the season, uploads, pitch versions, shared links, exports
+  and admin log entries.
+- The under-13 steps from start to finish; the roster switch for a pitching coach; the lapse and export path; the upload
+  page on the site.
+- Setting sign-up dates, and switching the stamping off, on the hosted dev project.
+- The suggestion detector catching the planted changes (the spec allows it to miss).
+- Running teams in parallel (memory and time); skipping the wait after college games.
+- Whole game-pitch rows in the repeat check (only their main fields were compared); mail and recaps between the two job
+  orders (both were empty).
+- The dashboard sections other than the counts and the D3 average line for college (screenshots only).
+- The cause of one small difference in learned values seen once, in a 12-game pair that was later replaced.
+- All 60-game times (estimates).
 
 ## 9. Checks run at the end
 

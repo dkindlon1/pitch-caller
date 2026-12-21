@@ -35,7 +35,8 @@ What happened, exactly:
   and V1.4 was on (`v14signIn: {"level":"hs","v14":true}` in s1c.json). The game app does not take the level from the
   team. A coach who leaves "High school" picked could chart V1.4 HS calls under a college team. The spike set the
   team's level, as that team's coach would; the world must never use the trap (it would put HS calls and HS averages on
-  a college team).
+  a college team). The V1.3 test mode doesn't take the level from the team either: on the D1 team its sign-in showed
+  "college_d3" (s1c.json; app/db.js:271 defaults to it), so the build sets college_d1 for Summit explicitly.
 - **The V1.3 test mode charts both.** With `window.PC_V13_LEVELS = true` (the season seed's switch; the code says
   "Never set in use"), the same app path charted 121 and 136 pitches. Every pitch carries the V1.3 engine 1.3.5
   (`doc.v.engine`), no V1.4 engine, no bundle and no V1.4 source; the games are level college_d3 / college_d1, setup
@@ -61,7 +62,7 @@ in this tree that charts college games is the V1.3 test mode (engine 1.3.5), thr
 |---|---|---|
 | A. V1.3 test mode, same path | Chart their games through the same game app and sync with the V1.3 switch on, as web/tests/season_seed.js already does. Games carry engine 1.3.5, the V1.3 engine in this branch's app (main's live app is older: engine 1.2.3, git show origin/main:app/engine.js line 103). | Calls are V1.3's, not V1.4's: no V1.4 fields (source, aim, seed, bundle), no strike/confidence grade confirmation; the switch is test-only, so the demo would show college games the V1.4 app itself can't make. If V1.4 ships with college off, a college team with games dated after the release would not be possible for a real customer. |
 | B. Fewer games, dated before the V1.4 release, then uploads only | Same as A, but only a handful of games early in the window (for example 6 for Northfield, 3 for Summit), then bullpen uploads only, which need no game app. | Thin Now and History for those two teams; the "light use" Summit is fine, Northfield's 16 pitchers would mostly sit at "not enough yet". The 6,000-8,000 pitch total can't be reached: the tier caps hold HS and travel to about 3,550 called pitches, so B gives about 45 games and about 5,050 pitches (WORLD.md, A2). |
-| C. No games for college and D1; uploads only | Their dashboards show upload-only data. | No game stats at all for 26 of 58 pitchers; the read-only viewer and pitch-caller roles have little to see. |
+| C. No games for college and D1; uploads only | Their dashboards show upload-only data. | No game stats at all for 26 of the 58 pitchers in the four programs; the read-only viewer and pitch-caller roles have little to see. |
 
 The loop's recommendation (flagged): **A**, labelled in WORLD.md and the walkthrough as "charted on the V1.3 app
 (college)". It uses the same app path, it is the V1.3 engine a college game would get in this branch's app before V1.4 (main's live app still runs engine 1.2.3), and Projected is off for
@@ -104,7 +105,7 @@ Run: `node v14/seed/spikes/spike_games.js --label s1e --games 1 --days-ago 40 --
 s1e.json), then the read-only classifier `node v14/seed/spikes/s1e_dates.mjs` (s1e_dates.txt, s1e_dates.json). The
 iPad's clock was set to 2026-11-11 (40 days before Dec 21) and the game charted and synced under it; `--people` also
 made at real time a player invite that was used and a pending pitching-coach invite (through the app's own functions)
-and a coach note (a direct REST insert as the coach, spike_games.js:88); the app's own reports calls (3, s1e.json, and the projection job they start) and one cron run followed the game. The
+and a coach note (written through the REST interface with the coach's own sign-in, so the access rules apply; spike_games.js:88); the app's own reports calls (3, s1e.json, and the projection job they start) and one cron run followed the game. The
 classifier reads every timestamp and date column of every table in public and private, auth.users and its sign-in
 tables, the bigint `*_at` columns of the synced tables, and the date-like keys inside the synced documents, and sorts
 each value: within 2 days of the faked day, within the real run, or other.
@@ -125,7 +126,7 @@ Result (s1e_dates.txt; columns with only empty values left out here):
 
 Not written in this spike (0 rows, so not measured): report_mail (see below), recap_versions, seasons, uploads and
 upload_pitches, pitch_versions, recap_shares, admin_audit, deletion_log, exports, minors and guardians, checkins,
-readings, sessions.
+readings, public.sessions.
 
 **report_mail had 0 rows**, and the reports run answered `"outingMails":0,"summaryMails":0`: the coach and the player
 "joined" the team at real time (members.added_at, player_links.linked_at), after the game's end on Nov 11, and the
@@ -137,10 +138,10 @@ for backdated games the "a few sent recaps" and outing mails can exist only if a
 
 | Column | Why it needs it | Trigger | Job order | Permission rule |
 |---|---|---|---|---|
-| synced_at on events, games, pitchers, teams, hitters, learned, packs (and catchers, checkins, readings, sessions when used) | it says the real build time | **Yes: pc_stamp sets synced_at := now(), synced_by and a new sync_xid on every insert and update** (supabase/migrations/20261103000000_pitch_caller.sql:113-115). A plain update is overwritten. Only an update with triggers off (session_replication_role = replica, which needs a superuser or an explicit grant; on hosted dev not verified) holds, (pc_events_v14_cols, pc_events_logging_cols, pc_strike_confirm_guard and pc_grade_history fire only on an update of doc, so a synced_at-only update skips them either way). | iPads pull by sync_xid, not synced_at (pitch_caller.sql:375-379); an update with triggers on bumps sync_xid and every iPad pulls the row again (harmless, but it is a write). Jobs don't read synced_at for order (findings order by the game's date, report_jobs.ts:286). | none read it |
+| synced_at on events, games, pitchers, teams, hitters, learned, packs (and catchers, checkins, readings, sessions when used) | it says the real build time | **Yes: pc_stamp sets synced_at := now(), synced_by and a new sync_xid on every insert and update** (supabase/migrations/20261103000000_pitch_caller.sql:114-116). A plain update is overwritten. Only an update with triggers off (session_replication_role = replica, which needs a superuser or an explicit grant; on hosted dev not verified) holds, (pc_events_v14_cols, pc_events_logging_cols, pc_strike_confirm_guard and pc_grade_history fire only on an update of doc, so a synced_at-only update skips them either way). | iPads pull by sync_xid, not synced_at (pitch_caller.sql:375-379); an update with triggers on bumps sync_xid and every iPad pulls the row again (harmless, but it is a write). Jobs don't read synced_at for order (findings order by the game's date, report_jobs.ts:286). | none read it |
 | members.added_at, player_links.linked_at | they say the build day; and they gate report mail (above) | none on these tables | **must be set before the reports run**, or no outing or summary mail is owed for older games | not read by the read rules (only defaults in the migrations); team_watches has its own added_at (not touched) |
 | invites.created_at, invites.used_at | invite dates | none | none | **Yes: an invite expires 14 days after created_at** (pitchiq_teams.sql:583, 643, 730, 762, 896, compared with the real now()); a coach approving an invite that waited on approval resets created_at to now() (pitchiq_teams.sql:739). Backdate only after it is used or cancelled. A pending invite backdated more than 14 days is dead, and a pending invite made at build time dies 14 real days after the build (on dev too). |
-| auth.users.created_at (sign-ups), confirmed_at, email_confirmed_at, last_sign_in_at | sign-ups spread over four months | none in the app; the auth schema belongs to Supabase's auth service | none | none in the app; the admin page counts sign-ups and organizations by created_at (players_admin.sql:205-208), which is the point. Whether a direct write to auth.users is allowed on hosted dev is not verified. |
+| auth.users.created_at (sign-ups), confirmed_at, email_confirmed_at, last_sign_in_at | sign-ups spread over four months | none in the app; the auth schema belongs to Supabase's auth service | none | none in the app; the admin page counts sign-ups and organizations by created_at (players_admin.sql:205-209), which is the point. Whether a direct write to auth.users is allowed on hosted dev is not verified. |
 | organizations.created_at, programs.created_at | the build day | none | the billing and lapse code orders teams by created_at (billing.sql:38, 138; lapse.sql:79): order only, kept if dates keep the same order | none |
 | legal_acceptances.accepted_at | the build day | none | none | acceptance is by version, not date (not otherwise checked) |
 | report_notes.created_at, updated_at | the build day | **Yes: pc_note_stamp keeps created_at on update and sets updated_at := now() on every write** (20261118010000_reports.sql:52-62). created_at can be given on insert by the owner; updated_at holds only with triggers off. | none | coaches write notes through the API under the read rules; a direct insert skips those (owner) |
@@ -214,7 +215,7 @@ season was marked over.
 **Per game against one pass at the end: the same tables.** With the same games, both ways give identical rows after
 ids, clock columns, seeds, device ids, user ids and cache keys are taken out; events are compared as a per-pitch summary
 (date, number, pitcher, pitch, spot, result, contact, cell, choice, pitch thrown, source), not as whole rows
-(v14/seed/spikes/s1f_dump.mjs:36-50, compared by s1f_compare.mjs):
+(v14/seed/spikes/s1f_dump.mjs:37-50, compared by s1f_compare.mjs):
 
 ```
 table                         s1f_pergame12                s1f_end12  result
@@ -238,12 +239,12 @@ the packs and learned difference was seen in the session's terminal.) Cause not 
 between games).
 
 Two things that are not the same: built_at shows when each row was last built, and with per-game runs a coach could
-act between games (accept or dismiss a suggestion), which the end pass can't show in order. Mail and recaps were not
-compared (no rows in either run).
+act between games (accept or dismiss a suggestion), which the end pass can't show in order. Mail and recaps were
+compared only as empty (0 rows in both runs).
 
 **Determinism found on the way (matters for D3).** Without seeding, two builds of the "same" 3 games gave 377 and 374
 pitches (s1f_compare_unseeded.txt: 7 of 9 tables different). The V1.4 adapter draws every call's seed from
-`crypto.getRandomValues` (app/engine_v14_adapter.js:185-194, 301), which chart_driver.js doesn't seed. Seeding it in the
+`crypto.getRandomValues` (app/engine_v14_adapter.js:185-195, 301), which chart_driver.js doesn't seed. Seeding it in the
 page (an init script in the harness, as chart_driver.js seeds Math.random; v14/seed/spikes/spike_lib.js `cryptoSeed`)
 made the games identical run to run (the events' per-pitch summary the same at 3 and at 12 games; whole event rows were
 not compared). No app file changed.
