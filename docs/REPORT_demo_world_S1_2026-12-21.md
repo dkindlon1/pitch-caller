@@ -64,8 +64,8 @@ WORLD.md (section 7):
 - **When each record reached the server:** on every synced table. This holds only with the database's automatic stamping
   switched off for that update, and whether the dev site allows that is not verified. Every server change to a pitcher
   re-stamps it, so this date is set last, in S4, after every other server write.
-- **When a person joined a team or linked to a pitcher:** before the jobs run, because mail is owed only to people who
-  had joined by the game.
+- **When a person joined a team or linked to a pitcher:** set right after each account is made, because mail is owed only to
+  people who had joined by the game: staff before the first game in S2, players in S3 before the end pass.
 - **Invite dates (made, used, cancelled):** only after use or cancel. Pending invites are dated Dec 20, which means they
   expire 14 real days later, on Jan 3, on dev too (A6).
 - **Coach notes:** their "last changed" date also holds only with the stamping switched off.
@@ -87,8 +87,8 @@ WORLD.md (section 7):
   change, so their dates need the stamping switched off). The step that first makes each one confirms it. (Uploads, pitch versions, shared links and the under-13 and parent records
   take the real date by the code and are set directly too.)
 - **When to check:** the date check runs at the end of S2 and again after S4, because the lock, the export and some
-  decisions only happen later. The S2 check covers what the iPads and the account setup wrote (accounts, organizations,
-  teams, members) (join and link dates are
+  decisions only happen later. The S2 check covers what the iPads and the account setup wrote (games, pitches, team documents, pitcher records other than the about 4 the server
+  re-stamps, accounts, organizations, teams, members) (join and link dates are
   set before the jobs, as above); the remaining server dates (record sync times, grade history, re-stamped records, the
   under-13 and parent records, invites and the jobs' tables) are set in one final dating step in S4 and checked then.
 
@@ -98,7 +98,7 @@ Measured on 12 games of a 3-pitcher team (plus the app's 2 sample pitchers, so 5
 job to finish (it doesn't say when it is done, so the trial waits for 20 s of quiet). That run also ran the daily path after
 every game, so it waited twice per game; the recommended setup (A16) drops that, which should halve the waits (SPIKES' estimate: that setup was not run on its own). 123 s with one pass
 at the end.
-Estimated for about 60 games (bigger teams will take longer than the trial's): charting takes about 5.4 minutes on one browser (60 games at the measured 5.4 s; INVENTORY's earlier rough figure was 6 to 7), or about 2 minutes with the teams side by
+Estimated for about 60 games (bigger teams will take longer than the trial's): charting takes about 5.4 minutes on one browser (60 games at about 5.4 s, the average of the two 12-game runs; INVENTORY's earlier rough figure was 6 to 7), or about 2 minutes with the teams side by
 side (running in parallel was not measured). The whole build would take about 7.5 to 20 minutes with the jobs after each
 game (the waits dominate, and this assumes no wait after college games, which have no Projected job), or about 4 to 9
 minutes with one pass at the end.
@@ -143,7 +143,6 @@ minutes with one pass at the end.
 - A15: the frozen season recap covers every pitcher with games on that team in that season (the recaps themselves are made in S4).
 - A18: one upload suggestion is accepted and one is left pending. The spec allows the detector to miss only for the
   slider, so if it misses the changeup or the curveball, the story check fails and S3 stops and reports.
-
 - A21 (a softer check than the spec's): pitchers with no story are judged only if they threw 20 or more pitches in the
   last 3 weeks; with fewer, chance alone would fail them, so they are reported, not judged.
 
@@ -173,7 +172,7 @@ minutes with one pass at the end.
   doubleheaders on 3 days, about 3% cross-ups; R14-07 as the under-13 and R16-06 as the under-18.
 - The named pitchers' tiers and pitch totals; the games per team (Lakeview 15, Rivers 16U 10 and 14U 8, Northfield 18,
   Summit 6, the lapsed team 3); option B's example of 6 + 3 college games; the habit rate of about 3% coach picks (shake-offs
-  are the trial driver's own, about 5%); the trial's 20 s wait; the story upload days (6 per story pitcher, 8 to 12 of the pitch each); the lapsed team's split
+  are the trial driver's own, about 5%); the trial's 20 s wait; the story upload days (6 for three story pitchers, about 4 for the fourth); the lapsed team's split
   of 2 early and 4 not enough yet; the planned pitches per game (about 117 high school, 95
   to 105 travel, 130 college); the 8-point margin for "improves steadily"; the no-story check's form (A21); accepted proposals put on
   pitchers with no later iPad edits; suggesting the mail rows be marked "skipped" before the dev load, or the dev site run with no mail provider (A9; Drew
@@ -196,7 +195,7 @@ minutes with one pass at the end.
 ## 8. Not verified
 
 - Pinning the iPad's date and time in the trials (S2 tests it).
-- Built in S2 and not tried in S1: the V1.4 coach-pick driver, per-pitcher pitch limits, relievers and the bullpen-only
+- Built in S2 and not tried in S1: the V1.4 coach-pick driver, per-pitcher pitch limits and relievers brought in by them (S1 changed pitchers only at a set inning), the bullpen-only
   pitcher, the 2 partly charted games, removing the sample pitchers, and the grade changes through the app.
 - Built in S3 and not tried in S1: proposals made and decided, and the grade revert.
 - That coach picks add about 3% to the raw pitch totals (planned, not measured).
