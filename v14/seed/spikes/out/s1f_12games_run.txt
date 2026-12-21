@@ -1,0 +1,46 @@
+game 1 2026-09-30: 119 pitches, sync {"applied":0,"rejected":0}, 5029 ms; app POST [[200,164]]; projections after it 5555 ms; cron 200 222 ms; projections after it null ms
+game 2 2026-10-03: 116 pitches, sync {"applied":0,"rejected":0}, 8511 ms; app POST [[200,362]]; projections after it 1363 ms; cron 200 321 ms; projections after it null ms
+game 3 2026-10-06: 123 pitches, sync {"applied":0,"rejected":0}, 4858 ms; app POST [[200,332]]; projections after it 3154 ms; cron 200 372 ms; projections after it null ms
+game 4 2026-10-09: 146 pitches, sync {"applied":0,"rejected":0}, 5263 ms; app POST [[200,394]]; projections after it 2166 ms; cron 200 362 ms; projections after it null ms
+game 5 2026-10-12: 107 pitches, sync {"applied":0,"rejected":0}, 4762 ms; app POST [[200,371]]; projections after it 3688 ms; cron 200 408 ms; projections after it null ms
+game 6 2026-10-15: 117 pitches, sync {"applied":0,"rejected":0}, 4819 ms; app POST [[200,440]]; projections after it 2411 ms; cron 200 422 ms; projections after it null ms
+game 7 2026-10-18: 122 pitches, sync {"applied":0,"rejected":0}, 5932 ms; app POST [[200,501]]; projections after it 3666 ms; cron 200 444 ms; projections after it null ms
+game 8 2026-10-21: 114 pitches, sync {"applied":0,"rejected":0}, 5113 ms; app POST [[200,531]]; projections after it 2679 ms; cron 200 471 ms; projections after it null ms
+game 9 2026-10-24: 127 pitches, sync {"applied":0,"rejected":0}, 6222 ms; app POST [[200,582]]; projections after it 4222 ms; cron 200 581 ms; projections after it null ms
+game 10 2026-10-27: 124 pitches, sync {"applied":0,"rejected":0}, 6099 ms; app POST [[200,569]]; projections after it 3964 ms; cron 200 563 ms; projections after it null ms
+game 11 2026-10-30: 92 pitches, sync {"applied":0,"rejected":0}, 5416 ms; app POST [[200,619]]; projections after it 4261 ms; cron 200 592 ms; projections after it null ms
+game 12 2026-11-02: 105 pitches, sync {"applied":0,"rejected":0}, 5275 ms; app POST [[200,629]]; projections after it 3974 ms; cron 200 611 ms; projections after it null ms
+db: 12 games, 1412 pitches (1418 event rows); engines [{"app":"1.6.0","v13_engine":"1.3.5","v14_engine":"1.4.0","bundle":"09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d","source":"engine","n":1412}]
+timing: {"resetMs":22902,"siteMs":1153,"rosterMs":5906,"gamesMs":591558,"jobsMs":0,"totalMs":622280}; server failure lines: 0; page errors: 0
+server pid 29348 stopped: true
+Reliever|t|f Seed Ace|t|f Seed Lefty|t|f Seed Pen|t|f Starter|t|f 
+game 1 2026-09-30: 119 pitches, sync {"applied":0,"rejected":0}, 5543 ms
+game 2 2026-10-03: 116 pitches, sync {"applied":0,"rejected":0}, 7545 ms
+game 3 2026-10-06: 123 pitches, sync {"applied":0,"rejected":0}, 4552 ms
+game 4 2026-10-09: 146 pitches, sync {"applied":0,"rejected":0}, 4603 ms
+game 5 2026-10-12: 107 pitches, sync {"applied":0,"rejected":0}, 4065 ms
+game 6 2026-10-15: 117 pitches, sync {"applied":0,"rejected":0}, 4500 ms
+game 7 2026-10-18: 122 pitches, sync {"applied":0,"rejected":0}, 5339 ms
+game 8 2026-10-21: 114 pitches, sync {"applied":0,"rejected":0}, 5202 ms
+game 9 2026-10-24: 127 pitches, sync {"applied":0,"rejected":0}, 5864 ms
+game 10 2026-10-27: 124 pitches, sync {"applied":0,"rejected":0}, 5326 ms
+game 11 2026-10-30: 92 pitches, sync {"applied":0,"rejected":0}, 4727 ms
+game 12 2026-11-02: 105 pitches, sync {"applied":0,"rejected":0}, 5089 ms
+one cron pass at the end: 200 755 ms; projections after it 8188 ms
+db: 12 games, 1412 pitches (1418 event rows); engines [{"app":"1.6.0","v13_engine":"1.3.5","v14_engine":"1.4.0","bundle":"09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d","source":"engine","n":1412}]
+timing: {"resetMs":23132,"siteMs":1149,"rosterMs":5870,"gamesMs":62355,"jobsMs":28429,"totalMs":123100}; server failure lines: 0; page errors: 0
+server pid 16184 stopped: true
+Reliever|t|f Seed Ace|t|f Seed Lefty|t|f Seed Pen|t|f Starter|t|f 
+table                         s1f_pergame12                s1f_end12  result
+outcome_findings        18 f5a07ef1c1efc82e      18 f5a07ef1c1efc82e  same
+peak_baselines           3 2599ad0a3e134765       3 2599ad0a3e134765  same
+projections              5 69b76042ae76efcc       5 69b76042ae76efcc  same
+recap_versions           0 e3b0c44298fc1c14       0 e3b0c44298fc1c14  same
+opp_suggestions         58 6f4069f50a0070bf      58 6f4069f50a0070bf  same
+report_mail              0 e3b0c44298fc1c14       0 e3b0c44298fc1c14  same
+packs                   12 f7697971808d8042      12 f7697971808d8042  same
+learned                 21 d929481f5c4ddeb8      21 d929481f5c4ddeb8  same
+events                1412 9eb25aafdbb581b5    1412 9eb25aafdbb581b5  same
+9 tables the same, 0 different
+
+[exited with code 0]

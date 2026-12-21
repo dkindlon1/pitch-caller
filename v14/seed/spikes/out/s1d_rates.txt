@@ -1,0 +1,5 @@
+ pitches | no_landing | no_landing_pct | in_play | in_play_no_contact | no_contact_pct_of_in_play | no_contact_pct_of_all 
+---------+------------+----------------+---------+--------------------+---------------------------+-----------------------
+     120 |         21 |           17.5 |      22 |                  5 |                      22.7 |                  85.8
+(1 row)
+

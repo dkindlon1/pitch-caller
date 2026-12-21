@@ -1,0 +1,87 @@
+faked game day 2026-11-11 (window 2026-11-09 to 2026-11-13); real run started 2026-12-21T18:43:29.907Z
+auth.identities.created_at                               2 rows: REAL now 2
+auth.identities.last_sign_in_at                          2 rows: REAL now 2
+auth.identities.updated_at                               2 rows: REAL now 2
+auth.refresh_tokens.created_at                           4 rows: REAL now 4
+auth.refresh_tokens.updated_at                           4 rows: REAL now 4
+auth.sessions.created_at                                 3 rows: REAL now 3
+auth.sessions.not_after                                  3 rows: empty 3
+auth.sessions.refreshed_at                               3 rows: other 1, empty 2
+auth.sessions.updated_at                                 3 rows: REAL now 3
+auth.users.banned_until                                  2 rows: empty 2
+auth.users.confirmation_sent_at                          2 rows: empty 2
+auth.users.confirmed_at                                  2 rows: REAL now 2
+auth.users.created_at                                    2 rows: REAL now 2
+auth.users.deleted_at                                    2 rows: empty 2
+auth.users.email_change_sent_at                          2 rows: empty 2
+auth.users.email_confirmed_at                            2 rows: REAL now 2
+auth.users.invited_at                                    2 rows: empty 2
+auth.users.last_sign_in_at                               2 rows: REAL now 2
+auth.users.phone_change_sent_at                          2 rows: empty 2
+auth.users.phone_confirmed_at                            2 rows: empty 2
+auth.users.reauthentication_sent_at                      2 rows: empty 2
+auth.users.recovery_sent_at                              2 rows: empty 2
+auth.users.updated_at                                    2 rows: REAL now 2
+public.events.deleted_at                               107 rows: empty 107
+public.events.synced_at                                107 rows: REAL now 107
+public.events.updated_at                               107 rows: FAKED (game day) 107
+public.games.deleted_at                                  1 rows: empty 1
+public.games.synced_at                                   1 rows: REAL now 1
+public.games.updated_at                                  1 rows: FAKED (game day) 1
+public.hitters.deleted_at                               18 rows: empty 18
+public.hitters.synced_at                                18 rows: REAL now 18
+public.hitters.updated_at                               18 rows: FAKED (game day) 18
+public.invites.cancelled_at                              2 rows: empty 2
+public.invites.created_at                                2 rows: REAL now 2
+public.invites.used_at                                   2 rows: REAL now 1, empty 1
+public.learned.deleted_at                               11 rows: empty 11
+public.learned.synced_at                                11 rows: REAL now 11
+public.learned.updated_at                               11 rows: FAKED (game day) 11
+public.legal_acceptances.accepted_at                     2 rows: REAL now 2
+public.members.added_at                                  2 rows: REAL now 2
+public.opp_suggestions.created_at                        1 rows: REAL now 1
+public.opp_suggestions.decided_at                        1 rows: empty 1
+public.opp_suggestions.updated_at                        1 rows: REAL now 1
+public.organizations.billing_changed_at                  1 rows: empty 1
+public.organizations.created_at                          1 rows: REAL now 1
+public.organizations.period_ends_at                      1 rows: empty 1
+public.organizations.subscription_synced_at              1 rows: empty 1
+public.outcome_findings.built_at                         2 rows: REAL now 2
+public.packs.deleted_at                                  1 rows: empty 1
+public.packs.synced_at                                   1 rows: REAL now 1
+public.packs.updated_at                                  1 rows: FAKED (game day) 1
+public.peak_baselines.built_at                           2 rows: REAL now 2
+public.pitchers.deleted_at                               5 rows: empty 5
+public.pitchers.synced_at                                5 rows: REAL now 5
+public.pitchers.updated_at                               5 rows: FAKED (game day) 5
+public.player_links.linked_at                            1 rows: REAL now 1
+public.programs.created_at                               1 rows: REAL now 1
+public.programs.ends_at                                  1 rows: empty 1
+public.projections.built_at                              5 rows: REAL now 5
+public.projections.failed_at                             5 rows: empty 5
+public.report_notes.created_at                           1 rows: REAL now 1
+public.report_notes.deleted_at                           1 rows: empty 1
+public.report_notes.updated_at                           1 rows: REAL now 1
+public.teams.deleted_at                                  3 rows: empty 3
+public.teams.synced_at                                   3 rows: REAL now 3
+public.teams.updated_at                                  3 rows: FAKED (game day) 3
+public.events.doc.ts                                   107 rows: FAKED (game day) 107
+public.events.doc.createdAt                            107 rows: FAKED (game day) 107
+public.events.doc.updatedAt                            107 rows: FAKED (game day) 107
+public.games.doc.date                                    1 rows: FAKED (game day) 1
+public.games.doc.endedAt                                 1 rows: FAKED (game day) 1
+public.games.doc.createdAt                               1 rows: FAKED (game day) 1
+public.games.doc.startedAt                               1 rows: FAKED (game day) 1
+public.games.doc.updatedAt                               1 rows: FAKED (game day) 1
+public.hitters.doc.createdAt                            18 rows: FAKED (game day) 18
+public.hitters.doc.updatedAt                            18 rows: FAKED (game day) 18
+public.learned.doc.at                                    2 rows: FAKED (game day) 2
+public.learned.doc.createdAt                            11 rows: FAKED (game day) 11
+public.learned.doc.updatedAt                            11 rows: FAKED (game day) 11
+public.packs.doc.at                                      1 rows: FAKED (game day) 1
+public.packs.doc.createdAt                               1 rows: FAKED (game day) 1
+public.packs.doc.updatedAt                               1 rows: FAKED (game day) 1
+public.pitchers.doc.createdAt                            5 rows: FAKED (game day) 5
+public.pitchers.doc.updatedAt                            5 rows: FAKED (game day) 5
+public.teams.doc.createdAt                               3 rows: FAKED (game day) 3
+public.teams.doc.updatedAt                               3 rows: FAKED (game day) 3

@@ -1,0 +1,524 @@
+{
+  "gameDate": "2026-11-11",
+  "runStart": "2026-12-21T18:43:29.907Z",
+  "columns": [
+    {
+      "col": "auth.identities.created_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.identities.last_sign_in_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.identities.updated_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.refresh_tokens.created_at",
+      "type": "timestamp with time zone",
+      "rows": 4,
+      "REAL now": 4
+    },
+    {
+      "col": "auth.refresh_tokens.updated_at",
+      "type": "timestamp with time zone",
+      "rows": 4,
+      "REAL now": 4
+    },
+    {
+      "col": "auth.sessions.created_at",
+      "type": "timestamp with time zone",
+      "rows": 3,
+      "REAL now": 3
+    },
+    {
+      "col": "auth.sessions.not_after",
+      "type": "timestamp with time zone",
+      "rows": 3,
+      "empty": 3
+    },
+    {
+      "col": "auth.sessions.refreshed_at",
+      "type": "timestamp without time zone",
+      "rows": 3,
+      "empty": 2,
+      "other": 1
+    },
+    {
+      "col": "auth.sessions.updated_at",
+      "type": "timestamp with time zone",
+      "rows": 3,
+      "REAL now": 3
+    },
+    {
+      "col": "auth.users.banned_until",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.confirmation_sent_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.confirmed_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.users.created_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.users.deleted_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.email_change_sent_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.email_confirmed_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.users.invited_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.last_sign_in_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "auth.users.phone_change_sent_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.phone_confirmed_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.reauthentication_sent_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.recovery_sent_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "auth.users.updated_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "public.events.deleted_at",
+      "type": "bigint",
+      "rows": 107,
+      "empty": 107
+    },
+    {
+      "col": "public.events.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 107,
+      "REAL now": 107
+    },
+    {
+      "col": "public.events.updated_at",
+      "type": "bigint",
+      "rows": 107,
+      "FAKED (game day)": 107
+    },
+    {
+      "col": "public.games.deleted_at",
+      "type": "bigint",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.games.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.games.updated_at",
+      "type": "bigint",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.hitters.deleted_at",
+      "type": "bigint",
+      "rows": 18,
+      "empty": 18
+    },
+    {
+      "col": "public.hitters.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 18,
+      "REAL now": 18
+    },
+    {
+      "col": "public.hitters.updated_at",
+      "type": "bigint",
+      "rows": 18,
+      "FAKED (game day)": 18
+    },
+    {
+      "col": "public.invites.cancelled_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "empty": 2
+    },
+    {
+      "col": "public.invites.created_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "public.invites.used_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.learned.deleted_at",
+      "type": "bigint",
+      "rows": 11,
+      "empty": 11
+    },
+    {
+      "col": "public.learned.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 11,
+      "REAL now": 11
+    },
+    {
+      "col": "public.learned.updated_at",
+      "type": "bigint",
+      "rows": 11,
+      "FAKED (game day)": 11
+    },
+    {
+      "col": "public.legal_acceptances.accepted_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "public.members.added_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "public.opp_suggestions.created_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.opp_suggestions.decided_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.opp_suggestions.updated_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.organizations.billing_changed_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.organizations.created_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.organizations.period_ends_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.organizations.subscription_synced_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.outcome_findings.built_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "public.packs.deleted_at",
+      "type": "bigint",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.packs.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.packs.updated_at",
+      "type": "bigint",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.peak_baselines.built_at",
+      "type": "timestamp with time zone",
+      "rows": 2,
+      "REAL now": 2
+    },
+    {
+      "col": "public.pitchers.deleted_at",
+      "type": "bigint",
+      "rows": 5,
+      "empty": 5
+    },
+    {
+      "col": "public.pitchers.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 5,
+      "REAL now": 5
+    },
+    {
+      "col": "public.pitchers.updated_at",
+      "type": "bigint",
+      "rows": 5,
+      "FAKED (game day)": 5
+    },
+    {
+      "col": "public.player_links.linked_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.programs.created_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.programs.ends_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.projections.built_at",
+      "type": "timestamp with time zone",
+      "rows": 5,
+      "REAL now": 5
+    },
+    {
+      "col": "public.projections.failed_at",
+      "type": "timestamp with time zone",
+      "rows": 5,
+      "empty": 5
+    },
+    {
+      "col": "public.report_notes.created_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.report_notes.deleted_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "empty": 1
+    },
+    {
+      "col": "public.report_notes.updated_at",
+      "type": "timestamp with time zone",
+      "rows": 1,
+      "REAL now": 1
+    },
+    {
+      "col": "public.teams.deleted_at",
+      "type": "bigint",
+      "rows": 3,
+      "empty": 3
+    },
+    {
+      "col": "public.teams.synced_at",
+      "type": "timestamp with time zone",
+      "rows": 3,
+      "REAL now": 3
+    },
+    {
+      "col": "public.teams.updated_at",
+      "type": "bigint",
+      "rows": 3,
+      "FAKED (game day)": 3
+    },
+    {
+      "col": "public.events.doc.ts",
+      "type": "json",
+      "rows": 107,
+      "FAKED (game day)": 107
+    },
+    {
+      "col": "public.events.doc.createdAt",
+      "type": "json",
+      "rows": 107,
+      "FAKED (game day)": 107
+    },
+    {
+      "col": "public.events.doc.updatedAt",
+      "type": "json",
+      "rows": 107,
+      "FAKED (game day)": 107
+    },
+    {
+      "col": "public.games.doc.date",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.games.doc.endedAt",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.games.doc.createdAt",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.games.doc.startedAt",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.games.doc.updatedAt",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.hitters.doc.createdAt",
+      "type": "json",
+      "rows": 18,
+      "FAKED (game day)": 18
+    },
+    {
+      "col": "public.hitters.doc.updatedAt",
+      "type": "json",
+      "rows": 18,
+      "FAKED (game day)": 18
+    },
+    {
+      "col": "public.learned.doc.at",
+      "type": "json",
+      "rows": 2,
+      "FAKED (game day)": 2
+    },
+    {
+      "col": "public.learned.doc.createdAt",
+      "type": "json",
+      "rows": 11,
+      "FAKED (game day)": 11
+    },
+    {
+      "col": "public.learned.doc.updatedAt",
+      "type": "json",
+      "rows": 11,
+      "FAKED (game day)": 11
+    },
+    {
+      "col": "public.packs.doc.at",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.packs.doc.createdAt",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.packs.doc.updatedAt",
+      "type": "json",
+      "rows": 1,
+      "FAKED (game day)": 1
+    },
+    {
+      "col": "public.pitchers.doc.createdAt",
+      "type": "json",
+      "rows": 5,
+      "FAKED (game day)": 5
+    },
+    {
+      "col": "public.pitchers.doc.updatedAt",
+      "type": "json",
+      "rows": 5,
+      "FAKED (game day)": 5
+    },
+    {
+      "col": "public.teams.doc.createdAt",
+      "type": "json",
+      "rows": 3,
+      "FAKED (game day)": 3
+    },
+    {
+      "col": "public.teams.doc.updatedAt",
+      "type": "json",
+      "rows": 3,
+      "FAKED (game day)": 3
+    }
+  ]
+}

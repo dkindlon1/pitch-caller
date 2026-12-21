@@ -1,0 +1,11 @@
+table                           s1f_pergame                  s1f_end  result
+outcome_findings         5 43505cbd6a37e48d       5 d5b42b879614a401  DIFFERENT
+peak_baselines           3 b114a28415d9dd54       3 ae6203229ef4f0d4  DIFFERENT
+projections              5 5f3c3863b66e1409       5 d1a9438d93a3b211  DIFFERENT
+recap_versions           0 e3b0c44298fc1c14       0 e3b0c44298fc1c14  same
+opp_suggestions          3 810de9452d12e875       5 d8bf69b1eb632e85  DIFFERENT
+report_mail              0 e3b0c44298fc1c14       0 e3b0c44298fc1c14  same
+packs                    3 9c6f96065dd056a6       3 07f1b6372e0b63bb  DIFFERENT
+learned                 21 193cfaf3a2a4b7d7      21 d6f64c1dc766434c  DIFFERENT
+events                 377 b8a6a205202d8856     374 be0142c086eccaf9  DIFFERENT
+2 tables the same, 7 different

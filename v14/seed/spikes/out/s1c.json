@@ -1,0 +1,381 @@
+{
+  "hashesStart": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged",
+  "teams": {
+    "d3": {
+      "level": "college_d3",
+      "created": true,
+      "v14signIn": {
+        "level": "hs",
+        "v14": true,
+        "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+      },
+      "ids": {
+        "pitchers": {
+          "A": "pit_mxkhf1983i272z1o0c535a5h2h4s",
+          "B": "pit_mxkhf1991f6y4j5e2b0c09045s1b"
+        },
+        "opponents": {
+          "Seed Opponent U": {
+            "id": "tea_mxkhf1993g636o5l0b3g1y1t575i",
+            "hitters": [
+              "hit_mxkhf19a022c5k5t6m3w0l733w3p",
+              "hit_mxkhf19a142u50700g3s144i1z3c",
+              "hit_mxkhf19b5a6m5k59331k3b601h6u",
+              "hit_mxkhf19b6c3k5v2c485q2t0m3b2d",
+              "hit_mxkhf19b3y0u614i0b1u4q6a0j4u",
+              "hit_mxkhf19b2d2y265y1l1l624j1448",
+              "hit_mxkhf19c2w4z332b352h5y3c502i",
+              "hit_mxkhf19c1f4e5t0y5740213h5m4j",
+              "hit_mxkhf19c5u3a0a6u2s3u28704o12"
+            ]
+          }
+        }
+      },
+      "v14game": {
+        "refused": true,
+        "pre": {
+          "blockers": [
+            {
+              "code": "level",
+              "text": "College and pro games are turned off for now: the new calls are built for high school and travel ball. Pick High school or Travel ball in Setup."
+            }
+          ],
+          "v14": false,
+          "level": "college_d3",
+          "staff": 1
+        },
+        "pitches": 0
+      },
+      "v14screen": "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).\n\nThis level is turned off\n\nCollege and pro games are turned off for now: the new calls are built for high school and travel ball. Pick High school or Travel ball in Setup.\nOpen Setup",
+      "v14levelChoices": [
+        [
+          "hs",
+          true
+        ],
+        [
+          "travel",
+          true
+        ],
+        [
+          "college_d3",
+          false
+        ],
+        [
+          "college_d2",
+          false
+        ],
+        [
+          "college_d1",
+          false
+        ],
+        [
+          "mlb",
+          false
+        ]
+      ],
+      "v14pageErrors": [],
+      "v13signIn": {
+        "level": "college_d3",
+        "v14": false,
+        "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+      },
+      "v13game": {
+        "refused": false,
+        "pre": {
+          "blockers": [],
+          "v14": false,
+          "level": "college_d3",
+          "staff": 2
+        },
+        "pitches": 121,
+        "sync": {
+          "applied": 0,
+          "rejected": 0
+        },
+        "game": {
+          "id": "gam_mxku9vpa3n41450y4f514u115q03",
+          "date": "2026-12-12",
+          "pitches": 121,
+          "status": "final"
+        }
+      },
+      "v13pageErrors": [],
+      "projectionsAfterCron": {
+        "rows": 0,
+        "fresh": 0,
+        "ms": 602,
+        "waited": 4102
+      },
+      "portal": {
+        "team": {
+          "url": "/app/t/<team>",
+          "status": 200,
+          "chars": 922,
+          "has": {
+            "Projected": 0,
+            "If he improved": 0,
+            "Estimate": 0,
+            "Pitch versions": 0,
+            "not enough yet": 0,
+            "Strike": 0,
+            "K/BB": 0,
+            "Now": 0,
+            "History": 0,
+            "turned off": 0
+          },
+          "head": "Seed Spike College D3\n\nSeed: Spike College, college D3\n\nNext\n–\nNo game\nNext game\nNo game set up yet\nPick the opponent, today’s staff and their lineup here, then start it on the iPad or any device.\nSet up a game\nScreens you can open\nGame Day\n\nSet up a game, then start it on any device\n\nRoster\n\nPitche"
+        },
+        "dashboard": {
+          "url": "/app/t/<team>/roster/pit_mxkhf1983i272z1o0c535a5h2h4s/dashboard",
+          "status": 200,
+          "chars": 3901,
+          "has": {
+            "Projected": 0,
+            "If he improved": 0,
+            "Estimate": 0,
+            "Pitch versions": 1,
+            "not enough yet": 12,
+            "Strike": 1,
+            "K/BB": 1,
+            "Now": 0,
+            "History": 0,
+            "turned off": 0
+          },
+          "head": "←\nRoster\n11\n#11\nSeed College Ace\n\nRight-handed starter, 3 pitches\n\n1\nFastball\n3\nSlider\n4\nChangeup\nProfile and arsenal\nDashboard\nUploads\nStats\nSeason and reports\nThis outing\nLast 5\nSeason\nAll (88)\nPitchIQ-called (88)\nTrackMan (0)\nSolid: measured from his pitches\nDashed line: D3 level average, public "
+        },
+        "errors": []
+      }
+    },
+    "d1": {
+      "level": "college_d1",
+      "created": true,
+      "v14signIn": {
+        "level": "hs",
+        "v14": true,
+        "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+      },
+      "ids": {
+        "pitchers": {
+          "A": "pit_mxlwuvcp2q562c4v66106n6z4u4n",
+          "B": "pit_mxlwuvcp036e23180w733t0s124d"
+        },
+        "opponents": {
+          "Seed Opponent U": {
+            "id": "tea_mxlwuvcq3v031j1f160712356o69",
+            "hitters": [
+              "hit_mxlwuvcq6q4036720v613f6j452z",
+              "hit_mxlwuvcq4s4l2104222r1m225g44",
+              "hit_mxlwuvcq700t6s65254h6b583s6m",
+              "hit_mxlwuvcq4l2j4l2p0e3i5l2x0k0l",
+              "hit_mxlwuvcr3d5l2s2u712c2c527170",
+              "hit_mxlwuvcr6s48461l442w4y2l2q3a",
+              "hit_mxlwuvcr6r4o6d521d360y3i2w3o",
+              "hit_mxlwuvcr0k6b735i496p040x6g26",
+              "hit_mxlwuvcr6g1o4q3j2s1f3g2r5d3q"
+            ]
+          }
+        }
+      },
+      "v14game": {
+        "refused": true,
+        "pre": {
+          "blockers": [
+            {
+              "code": "level",
+              "text": "College and pro games are turned off for now: the new calls are built for high school and travel ball. Pick High school or Travel ball in Setup."
+            }
+          ],
+          "v14": false,
+          "level": "college_d1",
+          "staff": 1
+        },
+        "pitches": 0
+      },
+      "v14screen": "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).\n\nThis level is turned off\n\nCollege and pro games are turned off for now: the new calls are built for high school and travel ball. Pick High school or Travel ball in Setup.\nOpen Setup",
+      "v14levelChoices": [
+        [
+          "hs",
+          true
+        ],
+        [
+          "travel",
+          true
+        ],
+        [
+          "college_d3",
+          false
+        ],
+        [
+          "college_d2",
+          false
+        ],
+        [
+          "college_d1",
+          false
+        ],
+        [
+          "mlb",
+          false
+        ]
+      ],
+      "v14pageErrors": [],
+      "v13signIn": {
+        "level": "college_d3",
+        "v14": false,
+        "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+      },
+      "v13game": {
+        "refused": false,
+        "pre": {
+          "blockers": [],
+          "v14": false,
+          "level": "college_d1",
+          "staff": 2
+        },
+        "pitches": 136,
+        "sync": {
+          "applied": 0,
+          "rejected": 0
+        },
+        "game": {
+          "id": "gam_mxm9pqdh6j1t4y314z5v2n2r6x03",
+          "date": "2026-12-13",
+          "pitches": 136,
+          "status": "final"
+        }
+      },
+      "v13pageErrors": [],
+      "projectionsAfterCron": {
+        "rows": 0,
+        "fresh": 0,
+        "ms": 4704,
+        "waited": 4070
+      },
+      "portal": {
+        "team": {
+          "url": "/app/t/<team>",
+          "status": 200,
+          "chars": 909,
+          "has": {
+            "Projected": 0,
+            "If he improved": 0,
+            "Estimate": 0,
+            "Pitch versions": 0,
+            "not enough yet": 0,
+            "Strike": 0,
+            "K/BB": 0,
+            "Now": 0,
+            "History": 0,
+            "turned off": 0
+          },
+          "head": "Seed Spike D1\n\nSeed: Spike D1, college D1\n\nNext\n–\nNo game\nNext game\nNo game set up yet\nPick the opponent, today’s staff and their lineup here, then start it on the iPad or any device.\nSet up a game\nScreens you can open\nGame Day\n\nSet up a game, then start it on any device\n\nRoster\n\nPitchers, arsenals "
+        },
+        "dashboard": {
+          "url": "/app/t/<team>/roster/pit_mxlwuvcp2q562c4v66106n6z4u4n/dashboard",
+          "status": 200,
+          "chars": 3781,
+          "has": {
+            "Projected": 0,
+            "If he improved": 0,
+            "Estimate": 0,
+            "Pitch versions": 1,
+            "not enough yet": 9,
+            "Strike": 1,
+            "K/BB": 1,
+            "Now": 0,
+            "History": 0,
+            "turned off": 0
+          },
+          "head": "←\nRoster\n11\n#11\nSeed College Ace\n\nRight-handed starter, 3 pitches\n\n1\nFastball\n3\nSlider\n4\nChangeup\nProfile and arsenal\nDashboard\nUploads\nStats\nSeason and reports\nThis outing\nLast 5\nSeason\nAll (91)\nPitchIQ-called (91)\nTrackMan (0)\nSolid: measured from his pitches\nDashed line: D1 level average, public "
+        },
+        "errors": []
+      }
+    }
+  },
+  "serverPid": 20684,
+  "cron": {
+    "status": 200,
+    "ms": 600,
+    "body": {
+      "teams": 2,
+      "outingMails": 0,
+      "summaryMails": 0,
+      "recapMails": 0,
+      "waiting": [],
+      "frozen": 0,
+      "suggestions": 0,
+      "outcomes": 4
+    }
+  },
+  "serverStopped": true,
+  "failureLines": [],
+  "db": [
+    {
+      "team": "Seed Spike College D3",
+      "level": "college_d3",
+      "t": "pitch",
+      "v13_engine": "1.3.5",
+      "v14_engine": null,
+      "has_bundle": false,
+      "src": null,
+      "n": 121
+    },
+    {
+      "team": "Seed Spike College D3",
+      "level": "college_d3",
+      "t": "play",
+      "v13_engine": null,
+      "v14_engine": null,
+      "has_bundle": false,
+      "src": null,
+      "n": 1
+    },
+    {
+      "team": "Seed Spike D1",
+      "level": "college_d1",
+      "t": "pitch",
+      "v13_engine": "1.3.5",
+      "v14_engine": null,
+      "has_bundle": false,
+      "src": null,
+      "n": 136
+    },
+    {
+      "team": "Seed Spike D1",
+      "level": "college_d1",
+      "t": "play",
+      "v13_engine": null,
+      "v14_engine": null,
+      "has_bundle": false,
+      "src": null,
+      "n": 1
+    }
+  ],
+  "games": [
+    {
+      "team": "Seed Spike College D3",
+      "level": "college_d3",
+      "status": "final",
+      "pitches": 121,
+      "setup_engine": "v09"
+    },
+    {
+      "team": "Seed Spike D1",
+      "level": "college_d1",
+      "status": "final",
+      "pitches": 136,
+      "setup_engine": "v09"
+    }
+  ],
+  "projections": [
+    {
+      "team": "Seed Spike College D3",
+      "n": 0
+    },
+    {
+      "team": "Seed Spike D1",
+      "n": 0
+    }
+  ],
+  "hashesEnd": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged"
+}

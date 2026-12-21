@@ -1,0 +1,11 @@
+table                         s1f_pergame12                s1f_end12  result
+outcome_findings        18 f5a07ef1c1efc82e      18 f5a07ef1c1efc82e  same
+peak_baselines           3 2599ad0a3e134765       3 2599ad0a3e134765  same
+projections              5 69b76042ae76efcc       5 69b76042ae76efcc  same
+recap_versions           0 e3b0c44298fc1c14       0 e3b0c44298fc1c14  same
+opp_suggestions         58 6f4069f50a0070bf      58 6f4069f50a0070bf  same
+report_mail              0 e3b0c44298fc1c14       0 e3b0c44298fc1c14  same
+packs                   12 f7697971808d8042      12 f7697971808d8042  same
+learned                 21 d929481f5c4ddeb8      21 d929481f5c4ddeb8  same
+events                1412 9eb25aafdbb581b5    1412 9eb25aafdbb581b5  same
+9 tables the same, 0 different

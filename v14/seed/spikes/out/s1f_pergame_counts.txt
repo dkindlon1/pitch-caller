@@ -1,0 +1,17 @@
+    379  public.events
+      3  public.games
+     18  public.hitters
+     21  public.learned
+      2  public.legal_acceptances
+      1  public.members
+      3  public.opp_suggestions
+      1  public.organizations
+      5  public.outcome_findings
+      3  public.packs
+      3  public.peak_baselines
+      5  public.pitchers
+      1  public.programs
+      5  public.projections
+      3  public.teams
+      1  auth.users
+    454  (all 51 tables)

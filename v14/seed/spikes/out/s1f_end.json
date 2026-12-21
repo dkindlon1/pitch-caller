@@ -1,0 +1,212 @@
+{
+  "label": "s1f_end",
+  "runStart": "2026-12-21T18:47:07.544Z",
+  "jobs": "end",
+  "messy": false,
+  "daysAgo": 0,
+  "games": [
+    {
+      "n": 1,
+      "date": "2026-12-10",
+      "opp": "Seed Lakeside",
+      "start": "Ace",
+      "pen": "Pen",
+      "ms": 7399,
+      "refused": false,
+      "pre": {
+        "blockers": [],
+        "v14": true,
+        "level": "hs",
+        "staff": 2
+      },
+      "pitches": 130,
+      "located": 0.9538461538461539,
+      "game": {
+        "id": "gam_mxi6w8gi0w0173324248261q4r6v",
+        "date": "2026-12-10",
+        "pitches": 130,
+        "status": "final"
+      },
+      "sync": {
+        "applied": 0,
+        "rejected": 0
+      }
+    },
+    {
+      "n": 2,
+      "date": "2026-12-12",
+      "opp": "Seed Riverton",
+      "start": "Lefty",
+      "pen": "Pen",
+      "ms": 6662,
+      "refused": false,
+      "pre": {
+        "blockers": [],
+        "v14": true,
+        "level": "hs",
+        "staff": 2
+      },
+      "pitches": 121,
+      "located": 0.9338842975206612,
+      "game": {
+        "id": "gam_mxl1rxsh236t2u0x5w084l3r382u",
+        "date": "2026-12-12",
+        "pitches": 121,
+        "status": "final"
+      },
+      "sync": {
+        "applied": 0,
+        "rejected": 0
+      }
+    },
+    {
+      "n": 3,
+      "date": "2026-12-15",
+      "opp": "Seed Lakeside",
+      "start": "Ace",
+      "pen": null,
+      "ms": 4561,
+      "refused": false,
+      "pre": {
+        "blockers": [],
+        "v14": true,
+        "level": "hs",
+        "staff": 1
+      },
+      "pitches": 123,
+      "located": 0.943089430894309,
+      "game": {
+        "id": "gam_mxpc3htj52202b50492t04654s67",
+        "date": "2026-12-15",
+        "pitches": 123,
+        "status": "final"
+      },
+      "sync": {
+        "applied": 0,
+        "rejected": 0
+      }
+    }
+  ],
+  "cron": [],
+  "projections": [],
+  "hashesStart": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged",
+  "team": "091b3cf9-4974-43d7-9098-6fa10d3a13c3",
+  "org": "4bbf429c-fcb0-4527-ae86-0fa10831c218",
+  "serverPid": 27324,
+  "signIn": {
+    "level": "hs",
+    "v14": true,
+    "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+  },
+  "ids": {
+    "pitchers": {
+      "Ace": "pit_mxhmjc01325l3d3j3f0r4b2j241o",
+      "Lefty": "pit_mxhmjc01715t4z713f4e5c2r6v6o",
+      "Pen": "pit_mxhmjc024n3c5u3z5m2t6r610n6d"
+    },
+    "opponents": {
+      "Seed Lakeside": {
+        "id": "tea_mxhmjc020e3g105o7059026q1e65",
+        "hitters": [
+          "hit_mxhmjc02731y376i255c451x436x",
+          "hit_mxhmjc033g5j4m2e2q5v4l2c2t5n",
+          "hit_mxhmjc03455t2a1v396h4f4l682r",
+          "hit_mxhmjc03610773016i4y3m646b28",
+          "hit_mxhmjc03564f6g2i4r3h4q1v6b3a",
+          "hit_mxhmjc034h386e4m2n1g2c5r2g6i",
+          "hit_mxhmjc03046o4h5u24391u2t5h3s",
+          "hit_mxhmjc04576u102n536z555i0j0b",
+          "hit_mxhmjc044b5e0p0j212b416j205f"
+        ]
+      },
+      "Seed Riverton": {
+        "id": "tea_mxhmjc046m3b323j5g2s0s6a0o0o",
+        "hitters": [
+          "hit_mxhmjc041g2u0m461g2c5h1u3r5n",
+          "hit_mxhmjc04001o172e490n2l4t4v1p",
+          "hit_mxhmjc045h3a6y0d3359580p3y2l",
+          "hit_mxhmjc043u0k3m3j3i6b5w2n6r4q",
+          "hit_mxhmjc041b364c1o5k585o232v01",
+          "hit_mxhmjc05571s1g65522z1c556552",
+          "hit_mxhmjc054a3h125a2r076y2y141w",
+          "hit_mxhmjc054a431l5e101z1d0t3z30",
+          "hit_mxhmjc052b5q3p203u1v5s3s320a"
+        ]
+      }
+    }
+  },
+  "endCron": {
+    "status": 200,
+    "ms": 389,
+    "body": {
+      "teams": 1,
+      "outingMails": 0,
+      "summaryMails": 0,
+      "recapMails": 0,
+      "waiting": [],
+      "frozen": 0,
+      "suggestions": 5,
+      "outcomes": 5
+    }
+  },
+  "endProjections": {
+    "rows": 5,
+    "fresh": 5,
+    "ms": 2193,
+    "waited": 4874
+  },
+  "appReportsCalls": [
+    {
+      "blocked": true
+    },
+    {
+      "blocked": true
+    },
+    {
+      "blocked": true
+    },
+    {
+      "blocked": true
+    },
+    {
+      "blocked": true
+    }
+  ],
+  "pageErrors": [],
+  "serverStopped": true,
+  "failureLines": [],
+  "db": {
+    "games": 3,
+    "pitches": 374,
+    "events": 376,
+    "eventTypes": [
+      {
+        "t": "pitch",
+        "n": 374
+      },
+      {
+        "t": "play",
+        "n": 2
+      }
+    ],
+    "engines": [
+      {
+        "app": "1.6.0",
+        "v13_engine": "1.3.5",
+        "v14_engine": "1.4.0",
+        "bundle": "09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d",
+        "source": "engine",
+        "n": 374
+      }
+    ]
+  },
+  "timing": {
+    "resetMs": 22975,
+    "siteMs": 1100,
+    "rosterMs": 5928,
+    "gamesMs": 18622,
+    "jobsMs": 5263,
+    "totalMs": 55997
+  },
+  "hashesEnd": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged"
+}
