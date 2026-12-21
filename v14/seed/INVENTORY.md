@@ -5,7 +5,7 @@ the start and end of the step (the hashes are printed in v14/seed/spikes/out/s1b
 
 "The existing test seed" is **web/tests/dash_seed.js**: the access and trigger suites call it (dash_access,
 projected_access, projected_trigger, projected_job, perceived_access and pitch_versions_access e2e; found by grep),
-as do other dashboard tests (dash_a2_interact, dash_lighthouse, dash_recap_diff, perceived_interact) and
+as do other dashboard tests (by grep for "dash_seed" in web/tests: dash_a2_interact, dash_a2_screens, dash_lighthouse, dash_screens, projected_screens; others such as dash_recap_diff and perceived_interact read its output) and
 projected_seed.mjs.
 The other seeds are listed at the end.
 
@@ -145,8 +145,8 @@ finished game up, by design. The server holds all 350 pitches.)
 - **Did it work:** yes. 3 games, 350 pitches on the server, every one called by the frozen V1.4 engine (`v14_source`
   "engine", bundle 09a3ab6a…, app 1.6.0; the V1.3 engine 1.3.5 is the record keeper the app always logs beside it).
   0 page errors, 0 server failure lines.
-- **How long:** 53.7 s in all: database reset 24.1 s, account, team and site start 2.4 s, browser page, sign-in and roster 6.4 s, the 3 games 18.7 s
-  (about 6.2 s a game, 53 ms a pitch), and 2.1 s after the games (database reads, browser and site shutdown).
+- **How long:** 53.7 s in all: database reset 24.1 s, account, team, site and browser start 2.4 s, browser page, sign-in and roster 6.4 s, the 3 games 18.7 s
+  (about 6.2 s a game, 53 ms a pitch), and 2.2 s after the games (database reads, browser and site shutdown).
 - **How many pitches:** 350 (102, 120, 128), plus 2 non-pitch rows (type "play").
 
 Counts after the build (`node v14/seed/count_rows.mjs --nonzero`; s1b_counts_3games.txt; teams = the iPad's "Our team"

@@ -2,6 +2,6 @@ per game, app POST reports ms: [164, 362, 332, 394, 371, 440, 501, 531, 582, 569
 per game, projections after the app POST ms: [5555, 1363, 3154, 2166, 3688, 2411, 3666, 2679, 4222, 3964, 4261, 3974] sum 41103
 fresh projection rows per game: [3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2]
 per game, cron GET ms: [222, 321, 372, 362, 408, 422, 444, 471, 581, 563, 592, 611] sum 5369 ; cron projections fresh: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-chart ms per game (includes the 2 x 20 s settle waits): [5029, 8511, 4858, 5263, 4762, 4819, 5932, 5113, 6222, 6099, 5416, 5275]
+chart ms per game (charting only; the job waits are not in it; label corrected after review): [5029, 8511, 4858, 5263, 4762, 4819, 5932, 5113, 6222, 6099, 5416, 5275]
 end pass: cron 755 ms; projections {'rows': 5, 'fresh': 5, 'ms': 8188, 'waited': 27674} ; games ms 62355 pitches 1412
 reports run ms ~ 218 + 37.0 x game number (least squares)

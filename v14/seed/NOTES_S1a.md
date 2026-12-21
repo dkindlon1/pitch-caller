@@ -30,9 +30,9 @@ fastballs up; "the minimum is 100 fastballs unless coverage at 100 fails that ru
 the number 100 itself; it sets 100 as the floor unless coverage fails there. The reason it does give is for the ranges:
 the simulation's truth is the same HS association being fitted, so it cannot see model error, and "wider is the safer
 side" (SUMMARY.md:1555). (The loop's reading, not Drew's words: sizes under 100 were never judged, so nothing supports a
-lower floor.) Earlier, in A3b, velocity already used 100 as its floor (it took the missing-bats sizes, PASS_RULES_a3b.md:45-46;
+lower floor.) Earlier, in A3b, velocity already used 100 as its floor (v14/analytics/a3/summary_a3b.mjs:41 sets velocity: 100; its size was taken from the missing-bats sizes, PASS_RULES_a3b.md:45-46;
 at 25 and 50 the verify table shows "not enough yet (under the minimum)", v14/analytics/a3/out/a3b_verify_summary.txt:15-16),
-and no size passed (coverage 84 to 90%, over the 83% band then in force: "MINIMUM FAILS" at 100, 200 and 400, and "none of
+and no size passed (runs-per-7 coverage 85.4 to 86.5%, over the 83% band then in force: "MINIMUM FAILS" at 100, 200 and 400, and "none of
 100/200/400 holds rule 3", a3b_verify_summary.txt:17-19, 34; SUMMARY.md:1546), so the loop proposed nothing. Ruling 4
 kept 100 under its own rule. (The spec says velocity's minimum is one "the loop set": it is Drew's ruling 4.)
 
@@ -45,7 +45,7 @@ floor for Now and History.
 **What is counted.** Projected's counts are not all of a pitcher's pitches. Only pitches PitchIQ called are used
 (the event's source "engine"; a coach's own pitch, source "manual", or a pitch logged without a call is left out),
 each is counted under the pitch actually thrown (a cross-up counts for the pitch thrown), and only rows with a count, a
-call's intent and a hitter side are used (web/lib/projected_input.ts:1-6, 37-45; projected.ts:76-79, 164-165). Every
+call's intent, a hitter side, a known result and a pitch the engine knows in his arsenal are used (web/lib/projected_input.ts:1-6, 37-46; projected.ts:76-79, 164-165). Every
 tier line below is a line on those counts. A pitcher with coach overrides needs more raw pitches than the line.
 
 The spec's tiers already use command 50 / missing bats 100, "early" until double. Velocity adds a third lever with a
@@ -88,7 +88,7 @@ Other A0 points that bear on the world (not tier changes):
 
 **V1.4 and levels.** The V1.4 game app calls high school and travel ball only: `LEVELS_ON = ['hs', 'travel']`
 (app/v14_game.js:17); any other level shows "This level is turned off" and the game can't start
-(app/v14_game.js:71, app/index.src.html:1115, 2211). The V1.3 app for college comes back only under the test switch,
+(app/v14_game.js:71 returns the message "College and pro games are turned off for now…"; app/index.src.html:1115, 2211). The V1.3 app for college comes back only under the test switch,
 which the code says is "Never set in use" (app/index.src.html:135). S1c runs this.
 
 **The background jobs** (web/app/api): `/api/reports/run` (GET with `Authorization: Bearer $CRON_SECRET`: every team;
