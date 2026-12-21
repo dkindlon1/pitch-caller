@@ -99,8 +99,8 @@ Measured on 12 games of a 3-pitcher team (plus the app's 2 sample pitchers, so 5
 job to finish (it doesn't say when it is done, so the trial waits for 20 s of quiet). That run also ran the daily path after
 every game, so it waited twice per game; the recommended setup (A16) drops that, which should halve the waits (SPIKES' estimate: that setup was not run on its own). 123 s with one pass
 at the end.
-Estimated for about 60 games (bigger teams will take longer than the trial's): charting takes about 5.4 minutes on one browser (60 games at about 5.4 s, the average of the two 12-game runs; INVENTORY's earlier rough figure was 6 to 7), or about 2 minutes (plus about 25 s for the reset) with the teams side by
-side (running in parallel was not measured). The whole build would take about 7.5 to 20 minutes with the jobs after each
+Estimated for about 60 games (bigger teams will take longer than the trial's): charting takes about 5.4 minutes on one browser (60 games at about 5.4 s, the average of the two 12-game runs; INVENTORY's earlier rough figure was 6 to 7), or about 2 minutes with the teams side by
+side (running in parallel was not measured); each figure adds about 25 s for the reset. The whole build would take about 7.5 to 20 minutes with the jobs after each
 game (the waits dominate, and this assumes no wait after college games, which have no Projected job), or about 4 to 9
 minutes with one pass at the end.
 
@@ -156,7 +156,7 @@ minutes with one pass at the end.
 
 - **S2: go with changes.** Needs Drew's call on A1 (or B) and A2, plus A3, A4, A5, A7, A8, A9, A10, A12, A13, A16, A17
   and A19.
-- **S3: go with changes.** After S2. Needs A6, A11, A14, A15, A18 and A21, plus A5, A10 (the lapsed team's projection rows in the counts), A12, A13 and A19 where they reach
+- **S3: go with changes.** After S2. Needs A6, A11, A14, A15, A18 and A21, plus A5, A10 (its 6 pitchers in the tier recount), A12, A13 and A19 where they reach
   S3.
 - **S4: go with changes.** The job checks follow A16 and A14 (after each game, plus the end pass; not after each upload); the tier counts follow A12 and A13. The lapsed organization's end pass, lock and
   export (A10, which also moves the "lapsed organization is locked" check here from S3), the frozen recaps (A15) and the
@@ -170,10 +170,10 @@ minutes with one pass at the end.
 
 - The planned counts the spec leaves open: invites (3 pending, 2 accepted late, 2 cancelled), about 6 grade changes, 6
   proposals (2 pending, 2 accepted, 2 rejected), about 110 bullpen sessions, about 34 opponents, about 25 coach notes,
-  doubleheaders on 3 days, about 3% cross-ups; R14-07 as the under-13 and R16-06 as the under-18.
+  doubleheaders on 3 days; R14-07 as the under-13 and R16-06 as the under-18.
 - The named pitchers' tiers and pitch totals; the games per team (Lakeview 15, Rivers 16U 10 and 14U 8, Northfield 18,
   Summit 6, the lapsed team 3); option B's example of 6 + 3 college games; the habit rate of about 3% coach picks (shake-offs
-  are the trial driver's own, about 5%); the trial's 20 s wait; the story upload days (6 for three story pitchers, about 4 for the fourth); the lapsed team's split
+  and cross-ups are the trial driver's own, about 5% and 3%); the trial's 20 s wait; the story upload days (6 for three story pitchers, about 4 for the fourth); the lapsed team's split
   of 2 early and 4 not enough yet; the planned pitches per game (about 117 high school, 95
   to 105 travel, 130 college); the 8-point margin for "improves steadily"; the no-story check's form (A21); accepted proposals put on
   pitchers with no later iPad edits; suggesting the mail rows be marked "skipped" before the dev load, or the dev site run with no mail provider (A9; Drew
