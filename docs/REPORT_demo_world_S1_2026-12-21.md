@@ -3,7 +3,7 @@
 Branch feat/demo-world, started from feat/analytics-a4 at 2b8c8e8f (the tip had not moved). S1 built no world and S2
 was not started. Everything ran on the local Docker database only, with mail off, no Stripe and nothing pushed. The
 details are in v14/seed/: NOTES_S1a.md (what A0 and A3 set), INVENTORY.md (the row-count command and every table's
-source), SPIKES.md (the trial runs) and WORLD.md (the planned world, table by table, with amendments A1 to A19). The
+source), SPIKES.md (the trial runs) and WORLD.md (the planned world, table by table, with amendments A1 to A20). The
 trial scripts and their saved outputs are under v14/seed/spikes/.
 
 S2 to S6 are the next build steps: S2 the games, S3 the people, uploads and stories, S4 the jobs and the checks, S5
@@ -77,8 +77,9 @@ WORLD.md (section 7):
   admin account, and the organizations' billing dates if the billing setup writes them; and the "last changed" date of about
   4 pitcher records that the server itself re-stamps (accepted proposals, the grade revert, the under-13's steps), which
   also needs the stamping switched off.
-- **One date that stays after Dec 20 by design:** the export download link expires 30 days after it is made. The date
-  check has to list it as an exception.
+- **One date that stays after Dec 20 unless Drew says otherwise:** the export download link expires 30 days after it is
+  made. The spec's date check allows no exception, so A20 asks Drew: list it as the one exception, or set it back and
+  accept that the lapsed team's download shows as expired.
 - **Not seen in a trial yet:** report mail (first made in S2), cancelled invites (S3) and frozen recaps (S4; they refuse any
   change, so their dates need the stamping switched off). The step that first makes each one confirms it. (Uploads, pitch versions, shared links and the under-13 and parent records
   take the real date by the code and are set directly too.)
@@ -137,6 +138,10 @@ minutes with one pass at the end.
 - A15: the frozen season recap covers every pitcher with games on that team in that season (the recaps themselves are made in S4).
 - A18: one upload suggestion is accepted and one is left pending.
 
+**Needed before S4** (Drew's pick):
+- A20: the export download link's expiry date, the one date after Dec 20: an exception to the date check, or set back
+  with the link shown as expired.
+
 ## 6. Go or hold
 
 - **S2: go with changes.** Needs Drew's call on A1 (or B) and A2, plus A3, A4, A5, A7, A8, A9, A10, A12, A13, A16, A17
@@ -146,7 +151,7 @@ minutes with one pass at the end.
 - **S4: go with changes.** The job checks follow A16; the tier counts follow A12 and A13. The lapsed organization's end pass, lock and
   export (A10, which also moves the "lapsed organization is locked" check here from S3), the frozen recaps (A15) and the
   dating of the job tables (A5) happen here, the screens show no sample pitchers (A7), and the date check runs again (A5, A17). The game check allows V1.3
-  games on college teams only (A1).
+  games on college teams only (A1). The export link date follows Drew's A20 pick.
 - **S5: go with changes.** The removal step must also remove the extra admin account and its log entries (A10); its counts
   include the about 12 deleted sample rows (A7) and the frozen recaps (A15).
 - **S6 (not asked, noted):** the dev load needs the mail rows settled first (A9), and pending invites expire on Jan 3 (A6).
