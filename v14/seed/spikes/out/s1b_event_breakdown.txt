@@ -1,0 +1,16 @@
+   t   | choice | v14_source | count | crossed | noloc | bip | bip_nocontact 
+-------+--------+------------+-------+---------+-------+-----+---------------
+ pitch | engine | engine     |   333 |      11 |    30 |  63 |             4
+ pitch | recall | engine     |    17 |       0 |     2 |   2 |             0
+ play  |        |            |     2 |       0 |     2 |   0 |             0
+(3 rows)
+
+  pitcher   
+------------
+ Reliever
+ Seed Ace
+ Seed Lefty
+ Seed Pen
+ Starter
+(5 rows)
+

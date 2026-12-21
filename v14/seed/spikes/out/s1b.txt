@@ -1,0 +1,6 @@
+game 1 2026-12-10: 102 pitches, sync {"applied":0,"rejected":0}, 7463 ms
+game 2 2026-12-12: 120 pitches, sync {"applied":0,"rejected":0}, 6478 ms
+game 3 2026-12-15: 128 pitches, sync {"applied":0,"rejected":0}, 4739 ms
+db: 3 games, 350 pitches (352 event rows); engines [{"app":"1.6.0","v13_engine":"1.3.5","v14_engine":"1.4.0","bundle":"09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d","source":"engine","n":350}]
+timing: {"resetMs":24125,"siteMs":2363,"rosterMs":6387,"gamesMs":18681,"jobsMs":0,"totalMs":53714}; server failure lines: 0; page errors: 0
+server pid 2188 stopped: true
