@@ -18,7 +18,7 @@ listed under "Proposed amendments" at the end; Drew approves them, and none is a
 | Program | Teams (level) | Pitchers | Staff (accounts) | Projected switch | Charted games | Charted pitches | Engine that calls its games |
 |---|---|---|---|---|---|---|---|
 | Seed: Lakeview HS | varsity (hs) | 14 | head coach (owner), pitching coach: 2 | on | 15 | about 1,760 | V1.4 (1.4.0, bundle 09a3ab6a…) |
-| Seed: Rivers Travel | 14U, 16U (travel) | 18 (9 + 9) | one coach on both, different roles (spec): head coach (owner) on 16U, pitching coach on 14U with the manage_roster toggle turned on (`pc_set_member` member_perms, live definition 20261114000000_game_plans.sql:75), because adding pitchers and catchers needs manage_roster, which the pitching preset lacks (:200, 342-345); needed in S2 already (14U's roster and the under-13 steps), so S2 checks the toggle works: 1 account, 2 memberships | on, both teams | 8 (14U) + 10 (16U) | about 765 + 1,030 | V1.4 |
+| Seed: Rivers Travel | 14U, 16U (travel) | 18 (9 + 9) | one coach on both, different roles (spec): head coach (owner) on 16U, pitching coach on 14U with the manage_roster toggle turned on (`pc_set_member` member_perms, live definition 20261114000000_game_plans.sql:75), because adding pitchers and catchers needs manage_roster, which the pitching preset lacks (pitchiq_teams.sql:200; the live write rule, 20261119003000_owner_opponents.sql:55-57); needed in S2 already (14U's roster and the under-13 steps), so S2 checks the toggle works: 1 account, 2 memberships | on, both teams | 8 (14U) + 10 (16U) | about 765 + 1,030 | V1.4 |
 | Seed: Northfield College (D3) | 1 (college_d3) | 16 | owner, pitching coach, pitch-caller-only, read-only viewer: 4 | off (level not supported) | 18 | about 2,340 | **V1.3 (1.3.5) [A1]** |
 | Seed: Summit D1 | 1 (college_d1) | 10 | owner, one coach; light use: 2 | off (same) | 6 | about 780 | **V1.3 (1.3.5) [A1]** |
 | Seed: Lapsed (fifth organization) **[A10]** | 1 (hs) | 6 | owner: 1 | (locked) | 3, before the lapse | about 330 | V1.4 |
@@ -74,7 +74,7 @@ Game pitches per pitcher (PitchIQ-called, totals over the window; "busiest" is h
 
 Totals: full 1,630; early 1,175; not enough yet 720; new 28; **3,553 game pitches** for the 32 (Lakeview 1,757, 16U
 1,031, 14U 765). Pitch counts stay within each team's rule (a per-pitcher cap, pitchCap, 105 by default, app/index.src.html:343, 2255;
-the bullpen bar's "about 105" at :2061 is only a display): L01's 520 is about 6 starts of about 87.
+the bullpen bar's "about 105" at :2060 is only a display): L01's 520 is about 6 starts of about 87.
 
 College and D1 pitchers (26) have no tiers (no Projected); their Now and History states follow from their games.
 
@@ -98,9 +98,9 @@ projections still run; so the lock comes after the last job run (the end pass, i
 | a couple of partly charted games | stop charting after 3 or 4 innings (the game still ends) | 2 |
 | coach overrides | the V1.4 pick (pitch and spot) in the new driver **[A8]** | about 3% of pitches |
 | shake-offs, cross-ups | the driver's own (measured 17 re-calls and 11 cross-ups in 350 pitches, S1b) | about 5% and 3% |
-| one offline game synced a day late | the season seed's pattern (offline browser context, sync the next day) | 1 |
-| one game ended the next morning | the clock moved to the next morning before End game | 1 |
-| grade changes with one reverted | coach changes strike/confidence grades on the roster through the app (grade_history by its trigger); one reverted, after that pitcher's last iPad edit [A19] | about 6 changes, 1 reverted (7 grade_history rows) |
+| one offline game synced a day late | the season seed's pattern (offline browser context, sync the next day); not the last game day, so the sync stays on or before Dec 20 | 1 |
+| one game ended the next morning | the clock moved to the next morning before End game; not on Dec 20, so the end stays on or before Dec 20 | 1 |
+| grade changes with one reverted | coach changes strike/confidence grades on the roster through the app (grade_history by its trigger); one reverted, after that pitcher's last iPad edit [A19]; each change is dated after that pitcher's latest synced edit, or it is silently lost (a push wins only when newer, owner_opponents.sql:183) | about 6 changes, 1 reverted (7 grade_history rows) |
 | learned-value flags of different ages | follows from the learner across the window (learned rows); D5c reads the spread of their dates | about 330 learned rows (section 6); ages not planned one by one |
 | invites pending, accepted late, cancelled | pending 3 (created_at set to Dec 20 [A6]), accepted late 2, cancelled 2 (cancelled_at backdated) | 7 |
 | opponents with unevenly filled hitters | 4 to 12 hitters each | about 34 opponents, about 270 hitters |
@@ -119,12 +119,12 @@ projections still run; so the lock comes after the last job run (the end pass, i
 |---|---|---|---|
 | slider sweeper to gyro, manual mark | L02 (Lakeview, full) | 110 sliders in games: about 55 before the mark and 55 after; about 4 upload days with sliders to show the shape change | the slider's true shape changes on the mark date (uploads' side break drops by about 10 in); the coach marks it through `pc_pitch_version_mark` (source manual) |
 | slider sweeper to gyro, upload suggestion | R16-01 (16U, full) | 110 sliders in games (55 / 55); **at least 4 upload days with 5+ sliders each** (2 before to set his norm, 1 with the jump, 1 to confirm; A0) | 6 upload days planned (3 before, 3 after, 8 to 12 sliders each). The suggestion is computed when the page loads and is not stored while pending (D7's "pending" state is seen on the screen, not in a table); A0 measured 40% catch on a 6-in side-break jump, and this jump is larger, so it may still miss (spec: allowed). If shown, the coach accepts it, which stores a "suggested" pitch_versions row, so he has two versions to compare (D7; dash_history.ts:170-178 builds versions from pitch_versions only) **[A18]**. If it misses, the coach marks it by hand instead and S4 reports the miss |
-| one other suggestion dismissed | L01 (changeup) | **6 upload days with 5+ changeups**: 2 before, then a jump that lasts (the jump day and the next day both moved the same way by as much; dash_history.ts:117-124) | dismissed through the app ("Not a change", pitch_versions status dismissed). The detector may miss (spec allows it); then there is no suggestion to dismiss and pitch_versions has 1 row; S4 reports it. A larger, lasting jump makes a miss less likely. (`pc_pitch_version_dismiss` takes any day, so a dismissed row can also be made by hand; that would not show the detector working) |
+| one other suggestion dismissed | L01 (changeup) | **6 upload days with 5+ changeups**: 2 before, then a jump that lasts (the jump day and the next upload day with 5 or more of the pitch both moved the same way by as much; dash_history.ts:117-124) | dismissed through the app ("Not a change", pitch_versions status dismissed). The detector may miss (spec allows it); then there is no suggestion to dismiss and pitch_versions has 1 row; S4 reports it. A larger, lasting jump makes a miss less likely. (`pc_pitch_version_dismiss` takes any day, so a dismissed row can also be made by hand; that would not show the detector working) |
 | one suggestion left pending (D7) **[A18]** | R14-01 (14U, full; curveball) | 6 upload days with 5+ curveballs, 2 before and a lasting jump | shown on the page, not acted on (not stored while pending); the detector may miss, S4 reports it |
 | three improve steadily | L03, L04, R16-02 (early) | about 40+ pitches in the first 3 weeks and 40+ in the last 3 | the driver's true command grade rises game by game; D5b checks strike % last 3 weeks minus first 3 weeks against a stated margin (proposed: 8 points or more) |
 | two sliders that do not land | L05 (40 sliders), R16-03 (45 sliders) | 30+ sliders each | low true command on the slider; D5b: 10+ points under the team's slider average |
 | one injured for two weeks | R16-04 | regular use before and after | no appearance for 14 days |
-| at least six with no story | 22 of the 32 (every pitcher above marked "none") | – | D5b: within a stated band of their own average (proposed: strike % in the last 3 weeks within 6 points of the first 3 weeks) |
+| at least six with no story | 22 of the 32 (every pitcher above marked "none") | – | D5b: within a stated band of their own average (proposed: checked only on the no-story pitchers with 20 or more pitches in the last 3 weeks; his strike % there within two standard errors of his own whole-window rate, about 15 points at 40 pitches; the others are reported, not judged) |
 
 ## 6. Counts per table, and where each table's rows come from
 
@@ -141,7 +141,7 @@ projection route. "Direct" = the build writes it itself (owner connection or the
 | members | about 46 (11 staff memberships; 35 player memberships, the under-13 player's held by the parent's account, which `pc_accept_invite` makes a player member, pitchiq_teams.sql:702-703) | app functions (`pc_create_team`, `pc_accept_invite`) | added_at backdated **before the jobs** [A5]. Staff (and the under-13's parent, who joins in S2) exist from S2 and get per-game mail; the other players join in S3, so their mail comes only from the S4 end pass |
 | invites | about 45 (used 40: 35 players and 5 invited staff, Lakeview 1, Northfield 3, Summit 1; pending 3; cancelled 2; 2 of the used accepted late) | app functions (`pc_invite`, `pc_accept_invite`, cancel) | created_at / used_at / cancelled_at backdated only after use or cancel; pending ones set to Dec 20 [A6] |
 | player_links | 35 | app function (`pc_accept_invite`) | linked_at backdated before the jobs [A5] |
-| minors, minor_guardians, guardian_consents, minor_releases | under-13 (R14-07, 14U): the coach's invite to the parent's email is marked under 13, and `pc_invite` flags him at once (minors row, pitchiq_teams.sql:574); flagging strips his server pitcher record to the placeholder, stamped with the real now (`pc_strip_minor`, :352-369, :367), and a full record is refused until consent (the live pc_push, 20261119003000_owner_opponents.sql:163); after the parent's consent releases him, the first full record an iPad sends replaces the placeholder whatever its date (20261119003000_owner_opponents.sql:172-181), and the app sends its kept copy once per release (app/sync.js:183-187). So: his full record synced, he is invited and flagged, the parent consents, the iPad re-sends him (not spiked). All of this comes before 14U's first game, so it runs in S2, not S3 (the plan puts D6 in S3); the parent signs in and records consent on that invite (`pc_record_guardian_consent`, :648; guardian_consents 1), which releases him (`pc_release_minor`, minor_releases 1); then the parent accepts the invite. Under-18 (R16-06, 16U, among the 35): parent marked (`pc_set_minor18`, minor_guardians 1). minors 1 | app functions | order matters; S3 checks it step by step |
+| minors, minor_guardians, guardian_consents, minor_releases | under-13 (R14-07, 14U): the coach's invite to the parent's email is marked under 13, and `pc_invite` flags him at once (minors row, pitchiq_teams.sql:574); flagging strips his server pitcher record to the placeholder, stamped with the real now (`pc_strip_minor`, :352-369, :367), and a full record is refused until consent (the live pc_push, 20261119003000_owner_opponents.sql:162); after the parent's consent releases him, the first full record an iPad sends replaces the placeholder whatever its date (20261119003000_owner_opponents.sql:172-181), and the app sends its kept copy once per release (app/sync.js:183-187). So: his full record synced, he is invited and flagged, the parent consents, the iPad re-sends him (not spiked). All of this comes before 14U's first game, so it runs in S2, not S3 (the plan puts D6 in S3); the parent signs in and records consent on that invite (`pc_record_guardian_consent`, :648; guardian_consents 1), which releases him (`pc_release_minor`, minor_releases 1); then the parent accepts the invite. Under-18 (R16-06, 16U, among the 35): parent marked (`pc_set_minor18`, minor_guardians 1). minors 1 | app functions | order matters; S3 checks it step by step |
 | pitchers | 64 (sample staff removed **[A7]**) | real path (the app's roster calls, synced) | |
 | teams (app documents) | about 40 (6 own, about 34 opponents) | real path | "Our team" renamed per program [A7] |
 | hitters | about 270 | real path | |
@@ -162,7 +162,7 @@ projection route. "Direct" = the build writes it itself (owner connection or the
 | report_mail | hundreds (every owed outing and summary mail for people who joined before each game); not derived here, S2 measures it on the first program [A9] | job | status "no_provider" with mail off |
 | report_notes | about 25 | API as the coach (as the portal does), or direct insert to backdate created_at [A5] | |
 | outcome_findings | about 150 (one per outing, a pitcher in a game, report_jobs.ts:291-295) | job (measured 18 for 12 games of a 3-pitcher team) | |
-| peak_baselines | about 63 (one per pitcher with games: 31 HS/travel, 26 college, 6 lapsed) | job | |
+| peak_baselines | about 63 (one per pitcher with games: 31 HS/travel, 26 college if every college pitcher appears, 6 lapsed) | job | |
 | projections | 38 (the 32 HS and travel pitchers plus the lapsed team's 6, built before the lock; 0 for college and D1) | job (measured: every pitcher on an HS team gets a row, 0 for college) | |
 | opp_suggestions | whatever the job makes (58 at 12 games, S1f) | job | |
 | perceived_shapes, perceived_slots | 0 (not in the spec) | – | |
@@ -180,14 +180,17 @@ programs.created_at, legal_acceptances.accepted_at, report_notes.created_at / up
 off), grade_history.reverted_at (set to now() by a revert), proposals.decided_at (set to now() when decided or
 superseded, 20261115000000_v11_kinds.sql:78; uploads.sql:292), the pitcher record's own date (doc.updatedAt, which pitchers.updated_at copies,
 pitch_caller.sql:129) on the about 4 pitchers the server re-stamps (accepted proposals, the revert, the under-13's strip and
-re-send: A19), set with triggers off, invites.cancelled_at (not in S1e: no invite was cancelled there), grade_history.changed_at and proposals.created_at
+re-send: A19), set with triggers off, and their synced_at again (every server update of a pitcher re-stamps it, so synced_at is dated
+last, in S4, after every server write), invites.cancelled_at (not in S1e: no invite was cancelled there), grade_history.changed_at and proposals.created_at
 (both default now(), players_admin.sql:23, uploads.sql:63), auth.identities / auth.sessions / auth.refresh_tokens dates, and the job tables' built_at /
 created_at / updated_at (after the last job run). Taking the real now by the code (not measured): exports.created_at, link_expires_at (30 days after the real now, so after Dec
 20 by design: D5c must list it as an exception), (emailed_at stays empty with no mail provider, lapse.sql:140), admin_audit.at, platform_admins' date and
-seasons.ended_at (default now(), reports.sql:73), uploads.created_at, recap_shares and pitch_versions dates (reports.sql:144, 201;
+seasons.ended_at (default now(), reports.sql:73), uploads.created_at, recap_shares and pitch_versions dates (reports.sql:201;
 pitch_versions.sql:28) the minors, guardian_consents and minor_releases dates (pitchiq_teams.sql:130, 141, 160), minor_guardians.marked_at,
 recap_versions.created_at and report_mail.created_at (reports.sql:144, 121, 341; recap_versions only with triggers off,
-pc_recap_frozen blocks every update, SPIKES S1e); these also need a direct update. All of these are read in the code;
+pc_recap_frozen blocks every update, SPIKES S1e); these also need a direct update. So do the export file's storage dates (storage.objects, written by runLapse, exports.ts:23-33),
+auth.audit_log_entries, and the organizations' billing dates if the billing update sets them (period_ends_at,
+subscription_synced_at, billing.sql:15-16). All of these are read in the code;
 none of these tables had rows in S1, so the step that first makes each one (S2, S3 or S4) confirms it.
 
 The D5c date check runs at the end of S2 and again after S4 (the lock, the export, the revert and the decided proposals
@@ -197,7 +200,7 @@ all come later than S2) [A5].
 
 Rows are grouped by the step they block, in number order within each group. "Blocks" is the step that builds what the amendment changes (S2 first, then S3; a later step is named where part of
 it is built later); the Effect column names the checks it
-touches in that step and later ones (D5c is S2, D8 to D10 S4, D11 and D12 S5, D13 S6).
+touches in that step and later ones (D3 to D5 and D5c are S2; D5b, D6 and D7 S3; D8 to D10 S4; D11 and D12 S5; D13 S6).
 
 | # | Change from the spec | Why (spike) | Effect on the deliverables | Blocks |
 |---|---|---|---|---|
@@ -213,7 +216,7 @@ touches in that step and later ones (D5c is S2, D8 to D10 S4, D11 and D12 S5, D1
 | A12 | "Not enough yet" = every pitch under 50 (the spec says "most pitches"); and every tier line is on PitchIQ-called pitches by the pitch thrown (projected_input.ts), not raw pitches. Also: velocity's minimum (100 fastballs) is Drew's ruling 4, not one "the loop set" as the spec says | otherwise the pitcher is "early" on one pitch; coach overrides don't count toward Projected | D5b's tier count rule; D8's tier counts in S4 too | S2 (the driver plans pitches by tier), S3 (D5b) |
 | A13 | The bullpen-only pitcher counts as one of the 6 "new" pitchers (0 game pitches) | Projected and Now count game pitches only | D5b tier counts; D8's tier counts in S4 too | S2 (the driver plans pitches by tier), S3 (D5b) |
 | A16 | Jobs: the app's own POST after each game (as the app does), and one cron pass at the end; no cron after every game | U3: the cron after each game redid nothing; per game and end pass give the same tables | D8 "once per game" met by the app's own call; the players other than the under-13's parent join in S3, so their mail rows come from the end pass only | S2 (per game), S4 (the end pass) |
-| A17 | D5c's "audit entries" read as grade_history plus admin_audit (about 12 in all); a per-week count of so few is shown but not judged | the spec doesn't name the table; nothing else in the world writes an audit row | D5c's per-week table has a near-empty audit column | S2 (D5c), and the D5c check again after S4 |
+| A17 | D5c's "audit entries" read as grade_history plus admin_audit (about 12 in all; the sign-in system's own log, auth.audit_log_entries, is left out and its dates set directly); a per-week count of so few is shown but not judged | the spec doesn't name the table; nothing else in the world writes an audit row | D5c's per-week table has a near-empty audit column | S2 (D5c), and the D5c check again after S4 |
 | A19 | Server re-stamps with the real now beat the iPad's faked clock: accepting a proposal (pc_bump), reverting a grade (pc_revert_grade, also pc_bump), and the under-13's re-sent record after release (stamped just after the server's placeholder). After any of these, an iPad edit to that pitcher dated in the window loses. So each is done after that pitcher's last iPad edit (accepted proposals and the revert after his last game; no iPad edits to R14-07 after his release). The under-13 flow runs in S2, before 14U's games | a push wins only when newer (pitchiq_teams.sql:314-317; 20261119003000_owner_opponents.sql:180, 183; v14_strike_confirm.sql:87); found in review, not spiked | D6 and D7 order rules; the minors part of D6 moves from S3 to S2 | S2 (the under-13 steps), S3 (proposals and the revert) |
 | A6 | Pending invites: created_at set to Dec 20 by direct update (no trigger on invites); they expire 14 real days after that (Jan 3, 2027), also on dev | U8: invites expire 14 days after created_at against the real now; a date after Dec 20 breaks D5c | D5c lists invites.created_at; D6 and D13: pending invites disappear from the dev demo on Jan 3 unless re-made | S3 (D13 in S6 depends on it) |
 | A11 | "One under-18 with parent approval pending" read as his public recap link waiting on his parent (the season seed's case), plus the parent marked | ambiguous in the spec | D6 permission script cases | S3 |
@@ -222,7 +225,7 @@ touches in that step and later ones (D5c is S2, D8 to D10 S4, D11 and D12 S5, D1
 | A18 | R16-01's upload suggestion is accepted (so both planted slider pitchers have two versions to compare, D7), and the "pending" state comes from a third planted jump left alone (R14-01's curveball) | D7 needs both planted slider pitchers with two versions, and a pending suggestion is not a version | D7 checks: pitch_versions has the suggested row; the pending state is read from the page (not a table) | S3 |
 ## Decided by the loop (flagged)
 
-- The tier assignment of named pitchers (L01..L14, R16-01..09, R14-01..09) and their totals; the 8-point improver margin and the 6-point band for pitchers with no story.
+- The tier assignment of named pitchers (L01..L14, R16-01..09, R14-01..09) and their totals; the 8-point improver margin and the two-standard-error band for pitchers with no story (on those with 20+ pitches in the last 3 weeks).
 - Per-team game counts (Lakeview 15, 16U 10, 14U 8, Northfield 18, Summit 6, lapsed 3).
 - R16-01's suggestion is accepted and R14-01's left pending (A18).
 - The bullpen-only pitcher counted as one of the "new" (A13); each team's game spacing (A2).
