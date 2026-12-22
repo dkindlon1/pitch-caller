@@ -1,4 +1,4 @@
-(node:8552) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:9720) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 info  seed found: 5 organizations, 6 teams (Lakeview Varsity hs, Northfield Baseball college_d3, Pinecrest Varsity hs, Rivers 14U travel, Rivers 16U travel, Summit Baseball college_d1), 11 accounts
 

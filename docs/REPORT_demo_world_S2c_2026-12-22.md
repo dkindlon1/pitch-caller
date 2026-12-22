@@ -145,16 +145,22 @@ L04 40%, **L05 12%**.
   c055e27c…). R16-01 had no spare free on a doubleheader day, so R16-04 got 2 more planned pitches (38 to 40) to keep
   room. **None of this is built yet**: build A ran on the earlier plan 6ef34792…
 - **Dating**: a row stamped at real time t gets anchor date + (t − anchor real time), from the last clock set before
-  it. After build A, the gap is floored to whole minutes, with a 2-second grace for the few milliseconds between the
-  database's clock and Node's. Review 3 found that build A's sign-in stamps sit up to 5 ms before their anchors. This
-  makes a two-build match likely, not certain: a write that lands right on a whole minute after an anchor can still
-  fall either side. Not built yet.
+  it. After build A, the gap is floored to whole minutes so that two builds can match.
+  - Review 3 found sign-in stamps up to 5 ms before their account's anchor. The cause was build.js reading the anchor
+    time *after* creating the account. (The database clock and Node's differ by under 1 ms; measured.)
+  - My first fix, a 2-second grace, was wrong. Review 4 showed it moved a step's last writes to the next step's date.
+  - The second fix reads each anchor's time *before* its step and drops the grace.
+  - A match is likely, not certain: a write that lands right on a whole minute after an anchor can still fall either
+    side.
+  - This is the dating step's second fix. If it fails a review, I stop on that deliverable. Not built yet.
+- The A19 step's clock is now Oct 8, 09:30 ET, the parent's sign-up minute. Before, it was 10:00 ET, which dated the
+  parent's sign-up before the invite.
 - **Driver**:
   - Our runs are entered through the app's own "Us +" score correction.
   - Real end-of-game rules: home team ahead, walk-off, extra innings, 14U time limit after 6.
   - The app's own pitch types replace world.js's kinds.
 - **Accounts and setup**: 2 catchers per team; pitch cap = the team's limit; hitter names from a fixed list; the A19
-  day is Oct 8; sign-up dates Aug 24 to Sep 19.
+  day is Oct 8; sign-up dates Aug 24 to Sep 19 for staff and Oct 8 for the under-13 player's parent.
 
 ## Proposed amendments (for Drew)
 

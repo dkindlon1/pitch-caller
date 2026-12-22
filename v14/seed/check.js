@@ -217,7 +217,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     const res2 = []; let ok = 0;
     for (const [tier, names] of Object.entries(TIER)) for (const nm of names) { const r = named(nm); if (r.length !== 1) { res2.push(`${nm}: ${r.length} records`); continue; }
       const all = pitches.filter((e) => e.doc.pitcherId === r[0].id), by = {};
-      for (const e of all) if (e.v14_source === "engine" && e.doc.source === "engine" && e.doc.aim && INT.has(String(e.doc.aim.intent)) && dashRow(e)) by[thrownName(e)] = (by[thrownName(e)] || 0) + 1;
+      for (const e of all) if (e.doc.source === "engine" && e.doc.aim && INT.has(String(e.doc.aim.intent)) && dashRow(e)) by[thrownName(e)] = (by[thrownName(e)] || 0) + 1;
       const busy = Math.max(0, ...Object.values(by)), got = all.length < 10 ? "new" : busy >= 100 ? "full" : busy >= 50 ? "early" : "ney";
       if (got === tier) ok++; else res2.push(`${nm} wants ${tier}, has ${got} (busiest ${busy}, ${all.length} game pitches)`); }
     line(!res2.length, "tier counts: full 4, early 8, not enough yet 14, new 6 (counted as projected_input.ts counts)", res2.length ? res2.join("; ") : `${ok} of 32 in their tier`); }

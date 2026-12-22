@@ -77,7 +77,7 @@ function hittersFor(opp, i) { const n = W.OPP_HITTERS[opp]; return Array.from({ 
   for (const prog of W.PROGRAMS) {
     if (!prog.teams.some((t) => usedTeams.has(t.key))) continue;
     const owner = prog.staff.find((s) => s.owner), oe = email(owner.key);
-    people[owner.key] = { id: await st.user(oe, owner.name), email: oe, program: prog.key, real: Date.now() }; await legal(people[owner.key].id);
+    { const real = Date.now(); people[owner.key] = { id: await st.user(oe, owner.name), email: oe, program: prog.key, real }; } await legal(people[owner.key].id);
     orgId[prog.key] = await st.rpc(oe, "pc_create_org", { name: prog.org, level: prog.level });
     for (const t of prog.teams) {
       const joinAs = owner.alsoOn && owner.alsoOn[t.key] ? owner.alsoOn[t.key] : "head";
@@ -88,7 +88,7 @@ function hittersFor(opp, i) { const n = W.OPP_HITTERS[opp]; return Array.from({ 
     await st.db.query("update public.organizations set billing_status = 'active' where id = $1", [orgId[prog.key]]);
     for (const t of prog.teams) await st.db.query("update public.programs set status = 'active' where id = $1", [teamId[t.key]]);
     for (const s of prog.staff.filter((x) => x.invited)) {
-      const se = email(s.key); people[s.key] = { id: await st.user(se, s.name), email: se, program: prog.key, real: Date.now() }; await legal(people[s.key].id);
+      const se = email(s.key); { const real = Date.now(); people[s.key] = { id: await st.user(se, s.name), email: se, program: prog.key, real }; } await legal(people[s.key].id);
       const tok = await st.rpc(oe, "pc_invite", { p: teamId[prog.teams[0].key], member_role: s.role, invite_email: se });
       await st.rpc(se, "pc_accept_invite", { tok });
     }
@@ -144,11 +144,11 @@ function hittersFor(opp, i) { const n = W.OPP_HITTERS[opp]; return Array.from({ 
     // ------------------------------------------------------------------ A19: the under-13 steps, before 14U's first game
     if (ids.R14 && byKey["R14-07"]) {
       const coach = people.rv_coach, pe = email("parent_r14_07"), pid = ids.R14.pitchers["R14-07"];
-      await clock(pads.R14.page, at("2026-10-08", "10:00", "America/New_York"));   // the under-13 steps' day (before 14U's first game, Oct 10)
+      await clock(pads.R14.page, at("2026-10-08", "09:30", "America/New_York"));   // the under-13 steps' day and minute: the parent's sign-up (dating.js SIGNUPS, 13:30Z), so invite, consent and membership share it
       const before = (await st.db.query("select doc from public.pitchers where id = $1", [pid])).rows[0];
       const tok = await st.rpc(coach.email, "pc_invite", { p: teamId.R14, member_role: "player", pitcher: pid, invite_email: pe, under13: true });
       const held = (await st.db.query("select doc from public.pitchers where id = $1", [pid])).rows[0];
-      people.parent_r14_07 = { id: await st.user(pe, "Seed Parent Kara Lang"), email: pe, program: "rivers", real: Date.now() }; await legal(people.parent_r14_07.id);
+      { const real = Date.now(); people.parent_r14_07 = { id: await st.user(pe, "Seed Parent Kara Lang"), email: pe, program: "rivers", real }; } await legal(people.parent_r14_07.id);
       if (dating) userAnchors[people.parent_r14_07.id] = { real: people.parent_r14_07.real, fake: +dating.SIGNUPS.parent_r14_07 };
       if (dating && !PILOT) await dating.datePeople(st.db, { people: { parent_r14_07: people.parent_r14_07 }, orgId: {}, teamId: {} });
       await st.rpc(pe, "pc_record_guardian_consent", { tok, method: "web_checkbox_v1" });

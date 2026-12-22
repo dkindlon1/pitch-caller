@@ -73,18 +73,12 @@ function mapper(anchors, userAnchors) {
   let fallback = 0;
   const f = (t, user) => {
     const x = t.getTime();
-    // the database clock and node's Date.now() differ by a few milliseconds (a write can carry a stamp up to ~5 ms before
-    // the anchor taken after it), so a stamp within GRACE before an anchor belongs to that anchor
-    const GRACE = 2000;
-    let lo = -1; for (let i = 0; i < A.length && A[i].real <= x + GRACE; i++) lo = i;
-    // whole minutes after the anchor (floored, never below 0), so two builds give the same dates: a step's writes land
-    // seconds after it
-    const m = (d) => Math.floor(Math.max(0, d) / 60000) * 60000;
-    if (lo < 0) { const u = user && userAnchors[user]; if (u && x >= u.real - GRACE) return new Date(u.fake + m(x - u.real)); fallback++; return new Date(A[0].fake - Math.floor((A[0].real - x) / 60000) * 60000 - 60000); }
-    // a user's own rows (sign-ins) stamped before the first timeline anchor still go by his own anchor above; after it,
-    // by the timeline, unless his own anchor is the later of the two
-    const u = user && userAnchors[user];
-    if (u && u.real > A[lo].real && x >= u.real - GRACE) return new Date(u.fake + m(x - u.real));
+    // each anchor's real time is read just BEFORE the step it starts (build.js; the database clock and node's differ by
+    // under 1 ms, measured Dec 22), so every write of a step is at or after its anchor and before the next one
+    let lo = -1; for (let i = 0; i < A.length && A[i].real <= x; i++) lo = i;
+    // whole minutes after the anchor (floored), so two builds give the same dates: a step's writes land seconds after it
+    const m = (d) => Math.floor(d / 60000) * 60000;
+    if (lo < 0) { const u = user && userAnchors[user]; if (u && x >= u.real) return new Date(u.fake + m(x - u.real)); fallback++; return new Date(A[0].fake - m(A[0].real - x) - 60000); }
     return new Date(A[lo].fake + m(x - A[lo].real));
   };
   f.fallbacks = () => fallback;
