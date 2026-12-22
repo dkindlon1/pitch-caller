@@ -45,6 +45,24 @@ conditions; A23 and A24 approved. What they change here:
 - A24: planned totals move from section 3's numbers where game length needs it (new pitchers one batter, about 4; the
   lapsed team 115, 95, 45, 40, 30, 20; the pitcher with the most room in his band takes each game's leftover).
 
+**Drew's rulings on A25 to A28 and the dating step, Dec 22 (word for word in v14/loop/SUMMARY.md and the spec).** What
+they change here:
+- A25: option (a): L05's slider floor is 12 (was 30); his grades and story do not change; his slider count is printed
+  next to his D5b result. Section 5's "30+ sliders each" now reads 30+ for R16-03 and 12+ for L05.
+- The 85% pass-chance line is removed from check_schedule.js; D5b on the built data is the check, A22's conditions
+  unchanged; seeds are never changed.
+- A26: not approved; game endings stay as they are. Section 3's tier table is judged with a range: among HS and travel
+  pitchers "full" 3 to 5 and "early" 7 to 9; "not enough yet" (14) and "new" (6) exact. Anyone outside his planned
+  tier is named.
+- A27: approved (the driver changes pitchers 8 under the limit; "called: no pitcher left").
+- A28: approved, on condition that a column or document key is left out of D3 only where its value is a date, a time,
+  an id or a random secret, shown by a check (dump.js).
+- D3: dated columns are compared as the calendar date in the team's time zone, not the exact time.
+- Pitch total: up to 8,300 accepted (section 1's 6,000 to 8,000).
+- The dating step gets one more fix attempt for its two open defects, each with a check written first that fails on
+  build A: timestamps without a time zone read and written as UTC (every such column); and for every invited person,
+  invite, then sign-up, then terms acceptance, then consent (under 18), then membership.
+
 ## 1. Window and shape
 
 - Window: the 12 weeks ending Dec 20, 2026 (Sep 28 to Dec 20). Dated as a busy season whatever the weather; no "fall

@@ -1974,3 +1974,22 @@ Reviews (check_schedule.js and the report's numbers):
   terms acceptance comes after the consent.
 - D3 not run. Two clean reviews in a row not reached (5 reviews).
 - Proposed A25 to A28. Report: docs/REPORT_demo_world_S2c_2026-12-22.md.
+
+# Demo world S2 finish (started 2026-12-22, Drew's go; branch feat/demo-world at d58eba21, had not moved)
+
+## Drew's rulings on A25 to A28 and the dating step (Dec 22)
+
+Recorded word for word.
+
+- **A25:** option (a). L05's slider floor is 12. His grades and story do not change. Print his slider count next to his D5b result.
+- **The 85% pass-chance line is removed.** It gated on a prediction. D5b on the built data is the check, with A22's conditions unchanged. Never change a seed.
+- **A26: not approved.** Game endings stay as they are. Instead, among HS and travel tiers, "full" may be 3 to 5 and "early" 7 to 9; "not enough yet" and "new" stay exact. Name anyone who landed outside his planned tier.
+- **A27:** approved (8-pitch margin, "called: no pitcher left").
+- **A28:** approved, with one condition: a document key or column is left out only where its value is a date, a time, an id or a random secret. A check shows that.
+- **D3 dated columns:** compare the calendar date (in the team's time zone), not the exact time.
+- **Pitch total:** up to 8,300 is accepted.
+- **Dating step: one more fix attempt is allowed** for the two open defects. For each, first write a check that fails on build A, then fix.
+  1. Timestamps without a time zone are read and written as UTC. Check every such column, not only auth.sessions.refreshed_at.
+  2. Order check for every invited person: invite, then sign-up, then terms acceptance, then consent (under 18), then membership. No step earlier than the one before it.
+
+Change to the stop rule, for this job only: if a D3, D4, D5, D5b or D5c check fails, don't stop there. Finish every step that can still run, then report all failures together. Stop at once only for: a changed engine or bundle hash, anything touching the network or a hosted project, or a secret printed.
