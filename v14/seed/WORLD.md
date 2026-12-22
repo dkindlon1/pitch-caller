@@ -6,6 +6,32 @@ minimums read in S1a (v14/seed/NOTES_S1a.md). **This file plans; nothing here ha
 a target for S2 to S5, not a measurement, unless it says "measured". Changes from the spec are flagged **[A#]** and
 listed under "Proposed amendments" at the end; Drew approves them, and none is applied here.
 
+**Drew's rulings, Dec 22 (word for word in v14/loop/SUMMARY.md and the spec's "Approved amendments (Dec 22)").** A1 to
+A19 approved as written, with conditions; A20 option (a); A21 approved with a fix. What they change here:
+- A1: option A only (college and D1 on the V1.3 app); fallback B is **not approved**, so every "under option B" figure
+  below is void. The report says where the V1.3 label can be seen.
+- A2: extra check: every team that isn't lapsed has a game or an upload in the 7 days up to Dec 20 (Dec 14 to 20).
+- A4: every column and document key left out of the two-build comparison is listed; pitches, results, grades, counts
+  and states stay compared; nothing is added to that list without Drew.
+- A5: local only. Direct updates touch seed rows by id only; every trigger turned off is turned back on, and a check
+  shows it. Triggers off on dev is asked again before S6.
+- A9: before S6, mail rows are marked skipped before any dev load, and dev and the preview have no mail provider (both
+  checked).
+- A10: the platform admin right is for the export only, removed right after it, and shown gone (asked again for dev).
+- A14: uploads for a player with a linked login go in as that player if the function allows it; otherwise said so.
+- A15: before building, the 14U season dates are shown and checked against the 14U games after Nov 30 that A21 needs.
+- A16: the end pass runs after all uploads; a check shows the upload-driven results (version suggestions, proposals).
+- A17: approved; a sparse audit page is accepted, not padded.
+- A18: a planted jump is not adjusted until the detector fires; if it doesn't fire for R16-01, he gets a manual mark,
+  reported.
+- A20: option (a): the export link's expiry and the date inside the export file are the only two dates allowed after
+  Dec 20.
+- A21: at least 8 named no-story pitchers are scheduled for 20+ pitches in the last 3 weeks (R14-02, R14-03, L06,
+  R16-05, L07, R14-04 and two spares named in the schedule, S2b); the check fails if fewer than 6 qualify; of those
+  judged at most 1 may be outside two standard errors, and it is named; seeds are never changed for a pass; only when
+  pitches are thrown changes, not totals or tiers. The improvers and non-landing sliders get a floor by schedule
+  (pitches in the first and last 3 weeks; sliders), stated before building (S2b).
+
 ## 1. Window and shape
 
 - Window: the 12 weeks ending Dec 20, 2026 (Sep 28 to Dec 20). Dated as a busy season whatever the weather; no "fall
@@ -216,7 +242,7 @@ touches in that step and later ones (D3 to D5 and D5c are S2; D5b, D6 and D7 S3;
 
 | # | Change from the spec | Why (spike) | Effect on the deliverables | Blocks |
 |---|---|---|---|---|
-| A1 | Northfield and Summit games are charted through the same game app and sync with the V1.3 test switch on, engine 1.3.5, labelled "charted on the V1.3 app (college)" (option A); fallback option B (a few games before the release, then uploads only) | U7: the V1.4 app refuses college levels; nothing else in the tree charts them | D4 reads "frozen V1.4 engine for HS and travel; V1.3 engine 1.3.5 for college"; D10's check allows V1.3 events on college teams only | S2 |
+| A1 | Northfield and Summit games are charted through the same game app and sync with the V1.3 test switch on, engine 1.3.5, labelled "charted on the V1.3 app (college)" (option A). **Approved Dec 22, option A only; fallback B not approved** | U7: the V1.4 app refuses college levels; nothing else in the tree charts them | D4 reads "frozen V1.4 engine for HS and travel; V1.3 engine 1.3.5 for college"; D10's check allows V1.3 events on college teams only | S2 |
 | A2 | Volume: the tier caps hold the 32 HS/travel pitchers to about 3,550 called pitches (33 games); the spec's 60 games and 6,000 to 8,000 pitches need about 24 college games (A1). The spacing differs from "every 2 to 4 days" for every team: Lakeview every 4 to 7 days, Rivers in weekend tournaments, Northfield 1 or 2 a week, Summit light. Under option B (6 + 3 college games) the totals become about 45 games and about 5,050 pitches | arithmetic from the tiers (section 3) and the measured pitches per game | D5c per-week counts; the habit "every 2 to 4 days" changes for every team; totals change under B | S2 |
 | A3 | "25% no contact quality" and D5's 22 to 28% are measured over balls in play | U2: contact exists only on balls in play; 85.8% of all pitches have none by design | D5's check uses balls in play as the base | S2 |
 | A4 | Determinism: the build seeds the page's crypto.getRandomValues (harness only); D3's dropped-column list adds synced_at, sync_xid, synced_by, built_at, created_at, updated_at, cache_key and the documents' clock keys; S2 tests pinning the page clock in case learned and packs carry clock-dependent values | U3: unseeded builds differ (377 vs 374 pitches); seeded builds are identical; one third-decimal difference in learned seen once | D3's check can pass; the dropped columns are listed | S2 |
@@ -235,8 +261,8 @@ touches in that step and later ones (D3 to D5 and D5c are S2; D5b, D6 and D7 S3;
 | A14 | Uploads go in through the app's own function `pc_upload_add`, called as the signed-in coach with the session date (the function the site's upload page uses), not through the browser upload page; proposals are then made with `pc_proposals_set` once per pitcher (the page does that step itself after an upload) | the upload page needs a file per session; the function takes the parsed pitches directly (uploads.sql:145; actions.ts:64); not spiked | D7's source line; D4's "written another way" list keeps only uploads.created_at's date; the upload trigger of the projection job doesn't run per upload (the end pass covers it), so D8's "once per game and upload" becomes per game (A16) plus the end pass | S3 |
 | A15 | "One frozen season recap" freezes every pitcher with games on that team in that season (up to 9 recap versions) | the reports run freezes one per pitcher when a season is over (report_jobs.ts finalRecaps) | D5c and D12 counts | S3 (the season row), S4 (the job freezes the recaps in the end pass) |
 | A18 | R16-01's upload suggestion is accepted (so both planted slider pitchers have two versions to compare, D7), and the "pending" state comes from a third planted jump left alone (R14-01's curveball) | D7 needs both planted slider pitchers with two versions, and a pending suggestion is not a version | D7 checks: pitch_versions has the suggested row; the pending state is read from the page (not a table) | S3 |
-| A21 | D5b's "stays within a stated band of their own average" is judged only on the no-story pitchers with 20 or more pitches in the last 3 weeks (strike % there within two standard errors of their own whole-window rate, about 15 points at 40 pitches); the rest are reported, not judged | the pitchers with few pitches (6 have 0 to 8 game pitches; the "not enough yet" ones have about 5 to 25 per window) can't meet any fixed band by chance alone | D5b | S3 |
-| A20 | The lapse export carries two dates after Dec 20 that the build can't fully set back: the download link's expiry (exports.link_expires_at, 30 days after it is made; a plain column, lapse.sql:24) and the date written inside the export file itself ("Made <date>", web/lib/exports.ts:66, 87; web/lib/export_files.ts:52, 92; text inside a stored zip that no update reaches). The export is made after the main dating step, so the rows it copies carry their set-back dates; a short dating pass after it sets the export's own dates (exports.created_at, its storage.objects row, admin_audit.at). Drew picks: list both as exceptions to D5c, or set the expiry back (the link then shows expired) and accept the date inside the file | the spec's check allows no exception | D5c's after-S4 run; D10's export check | S4 |
+| A21 | D5b's "stays within a stated band of their own average" is judged only on the no-story pitchers with 20 or more pitches in the last 3 weeks (strike % there within two standard errors of their own whole-window rate, about 15 points at 40 pitches); the rest are reported, not judged. **Approved Dec 22 with a fix:** 8+ named pitchers scheduled for 20+ (fails under 6); at most 1 outside two standard errors, named; schedule changes only when pitches are thrown | the pitchers with few pitches (6 have 0 to 8 game pitches; the "not enough yet" ones have about 5 to 25 per window) can't meet any fixed band by chance alone | D5b | S3 |
+| A20 | The lapse export carries two dates after Dec 20 that the build can't fully set back: the download link's expiry (exports.link_expires_at, 30 days after it is made; a plain column, lapse.sql:24) and the date written inside the export file itself ("Made <date>", web/lib/exports.ts:66, 87; web/lib/export_files.ts:52, 92; text inside a stored zip that no update reaches). The export is made after the main dating step, so the rows it copies carry their set-back dates; a short dating pass after it sets the export's own dates (exports.created_at, its storage.objects row, admin_audit.at). **Drew's pick, Dec 22: option (a), both listed as the only two exceptions to D5c** | the spec's check allows no exception | D5c's after-S4 run; D10's export check | S4 |
 ## Decided by the loop (flagged)
 
 - The counts the spec leaves open: invites 3 pending / 2 accepted late / 2 cancelled, about 6 grade changes, 6 proposals,

@@ -1,0 +1,423 @@
+{
+  "runStart": "2026-12-22T20:33:16.658Z",
+  "hashesStart": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged",
+  "runs": {
+    "travel": {
+      "signIn": {
+        "level": "hs",
+        "v14": true,
+        "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+      },
+      "setup": {
+        "level": "travel",
+        "v14": true,
+        "staff": 2
+      },
+      "pre": {
+        "blockers": [],
+        "v14": true,
+        "level": "travel",
+        "staff": 2
+      },
+      "pitches": 150,
+      "located": 0.8666666666666667,
+      "game": {
+        "id": "gam_mxl1rxsn2l0v045r0w364v471161",
+        "date": "2026-12-12",
+        "pitches": 150,
+        "status": "final"
+      },
+      "sync": {
+        "applied": 0,
+        "rejected": 0
+      },
+      "ms": 28510,
+      "reports": [
+        {
+          "blocked": false,
+          "status": 200,
+          "ms": 132,
+          "body": "{\"teams\":1,\"outingMails\":0,\"summaryMails\":0,\"recapMails\":0,\"waiting\":[],\"frozen\":0,\"suggestions\":0,\"outcomes\":0}"
+        },
+        {
+          "blocked": false,
+          "status": 200,
+          "ms": 193,
+          "body": "{\"teams\":1,\"outingMails\":0,\"summaryMails\":0,\"recapMails\":0,\"waiting\":[],\"frozen\":0,\"suggestions\":0,\"outcomes\":0}"
+        },
+        {
+          "blocked": false,
+          "status": 200,
+          "ms": 309,
+          "body": "{\"teams\":1,\"outingMails\":0,\"summaryMails\":0,\"recapMails\":0,\"waiting\":[],\"frozen\":0,\"suggestions\":2,\"outcomes\":2}"
+        }
+      ],
+      "projections": {
+        "rows": 4,
+        "fresh": 2,
+        "ms": 8492,
+        "waited": 20541
+      },
+      "pageErrors": [],
+      "db": {
+        "game": {
+          "level": "travel",
+          "status": "final",
+          "pitches": 150,
+          "setup_engine": "v09",
+          "sched_innings": null,
+          "inning": null
+        },
+        "eventTypes": [
+          {
+            "t": "pitch",
+            "n": 150
+          },
+          {
+            "t": "play",
+            "n": 1
+          }
+        ],
+        "engines": [
+          {
+            "app": "1.6.0",
+            "v13": "1.3.5",
+            "v14": "1.4.0",
+            "bundle": "09a3ab6a",
+            "source": "engine",
+            "n": 150
+          }
+        ],
+        "eventKeys": [
+          "afterPitch",
+          "aim",
+          "ars",
+          "balls",
+          "bases",
+          "batter",
+          "bs",
+          "catcherId",
+          "checkinId",
+          "choice",
+          "coach",
+          "contact",
+          "count",
+          "createdAt",
+          "deviceId",
+          "end",
+          "fatigueShift",
+          "gameId",
+          "hitterId",
+          "id",
+          "inId",
+          "inning",
+          "kind",
+          "loc",
+          "locCell",
+          "mix",
+          "n",
+          "out",
+          "outId",
+          "outs",
+          "packId",
+          "paEnd",
+          "pcRaw",
+          "ph",
+          "pitcherId",
+          "pitchId",
+          "pitchName",
+          "play",
+          "pred",
+          "prob",
+          "quad",
+          "regs",
+          "res",
+          "result14",
+          "runs",
+          "seed",
+          "seq",
+          "shaken",
+          "shaken_off",
+          "sit",
+          "slot",
+          "source",
+          "strength",
+          "strikes",
+          "styleApplied",
+          "styledMix",
+          "them",
+          "thrown",
+          "thrownId",
+          "ts",
+          "type",
+          "updatedAt",
+          "us",
+          "v",
+          "v08",
+          "v14",
+          "wp"
+        ],
+        "gameKeys": [
+          "catcherId",
+          "completeness",
+          "createdAt",
+          "date",
+          "deviceId",
+          "endedAt",
+          "id",
+          "innings",
+          "inputs",
+          "level",
+          "lineup",
+          "logLoc",
+          "opponentId",
+          "packs",
+          "pitches",
+          "setup",
+          "staffIds",
+          "startedAt",
+          "status",
+          "statusLog",
+          "them",
+          "updatedAt",
+          "us"
+        ],
+        "gaps": {
+          "pitches": 150,
+          "no_cell": 20,
+          "in_play": 0,
+          "in_play_no_contact": 0
+        },
+        "packs": 1,
+        "learned": 11,
+        "pitchers": {
+          "n": 4,
+          "live": 4
+        },
+        "projections": [
+          {
+            "has_pitcher": true,
+            "n": 4,
+            "built": 4
+          }
+        ],
+        "outcome_findings": 2,
+        "peak_baselines": 2,
+        "opp_suggestions": 2
+      }
+    },
+    "hs": {
+      "signIn": {
+        "level": "hs",
+        "v14": true,
+        "main": "Setup\n\nYour level, what you'll log, your staff and their lineup. Changes apply to the game right away.\n\nLevel\n\nSets what a walk, a strikeout and a runner on third are worth, and how wild the average pitcher is.\n\nHigh school\nMaxPreps 2026 national averages, 7-inning games\nTravel ball\nUses the high sc"
+      },
+      "setup": {
+        "level": "hs",
+        "v14": true,
+        "staff": 2
+      },
+      "pre": {
+        "blockers": [],
+        "v14": true,
+        "level": "hs",
+        "staff": 2
+      },
+      "pitches": 150,
+      "located": 0.8666666666666667,
+      "game": {
+        "id": "gam_mxl1rxsl1d3f663z492a0x1o5s19",
+        "date": "2026-12-12",
+        "pitches": 150,
+        "status": "final"
+      },
+      "sync": {
+        "applied": 0,
+        "rejected": 0
+      },
+      "ms": 28725,
+      "reports": [
+        {
+          "blocked": false,
+          "status": 200,
+          "ms": 109,
+          "body": "{\"teams\":1,\"outingMails\":0,\"summaryMails\":0,\"recapMails\":0,\"waiting\":[],\"frozen\":0,\"suggestions\":0,\"outcomes\":0}"
+        },
+        {
+          "blocked": false,
+          "status": 200,
+          "ms": 132,
+          "body": "{\"teams\":1,\"outingMails\":0,\"summaryMails\":0,\"recapMails\":0,\"waiting\":[],\"frozen\":0,\"suggestions\":0,\"outcomes\":0}"
+        },
+        {
+          "blocked": false,
+          "status": 200,
+          "ms": 257,
+          "body": "{\"teams\":1,\"outingMails\":0,\"summaryMails\":0,\"recapMails\":0,\"waiting\":[],\"frozen\":0,\"suggestions\":2,\"outcomes\":2}"
+        }
+      ],
+      "projections": {
+        "rows": 4,
+        "fresh": 2,
+        "ms": 8518,
+        "waited": 20713
+      },
+      "pageErrors": [],
+      "db": {
+        "game": {
+          "level": "hs",
+          "status": "final",
+          "pitches": 150,
+          "setup_engine": "v09",
+          "sched_innings": null,
+          "inning": null
+        },
+        "eventTypes": [
+          {
+            "t": "pitch",
+            "n": 150
+          },
+          {
+            "t": "play",
+            "n": 1
+          }
+        ],
+        "engines": [
+          {
+            "app": "1.6.0",
+            "v13": "1.3.5",
+            "v14": "1.4.0",
+            "bundle": "09a3ab6a",
+            "source": "engine",
+            "n": 150
+          }
+        ],
+        "eventKeys": [
+          "afterPitch",
+          "aim",
+          "ars",
+          "balls",
+          "bases",
+          "batter",
+          "bs",
+          "catcherId",
+          "checkinId",
+          "choice",
+          "coach",
+          "contact",
+          "count",
+          "createdAt",
+          "deviceId",
+          "end",
+          "fatigueShift",
+          "gameId",
+          "hitterId",
+          "id",
+          "inId",
+          "inning",
+          "kind",
+          "loc",
+          "locCell",
+          "mix",
+          "n",
+          "out",
+          "outId",
+          "outs",
+          "packId",
+          "paEnd",
+          "pcRaw",
+          "ph",
+          "pitcherId",
+          "pitchId",
+          "pitchName",
+          "play",
+          "pred",
+          "prob",
+          "quad",
+          "regs",
+          "res",
+          "result14",
+          "runs",
+          "seed",
+          "seq",
+          "shaken",
+          "shaken_off",
+          "sit",
+          "slot",
+          "source",
+          "strength",
+          "strikes",
+          "styleApplied",
+          "styledMix",
+          "them",
+          "thrown",
+          "thrownId",
+          "ts",
+          "type",
+          "updatedAt",
+          "us",
+          "v",
+          "v08",
+          "v14",
+          "wp"
+        ],
+        "gameKeys": [
+          "catcherId",
+          "completeness",
+          "createdAt",
+          "date",
+          "deviceId",
+          "endedAt",
+          "id",
+          "innings",
+          "inputs",
+          "level",
+          "lineup",
+          "logLoc",
+          "opponentId",
+          "packs",
+          "pitches",
+          "setup",
+          "staffIds",
+          "startedAt",
+          "status",
+          "statusLog",
+          "them",
+          "updatedAt",
+          "us"
+        ],
+        "gaps": {
+          "pitches": 150,
+          "no_cell": 20,
+          "in_play": 0,
+          "in_play_no_contact": 0
+        },
+        "packs": 1,
+        "learned": 11,
+        "pitchers": {
+          "n": 4,
+          "live": 4
+        },
+        "projections": [
+          {
+            "has_pitcher": true,
+            "n": 4,
+            "built": 4
+          }
+        ],
+        "outcome_findings": 2,
+        "peak_baselines": 2,
+        "opp_suggestions": 2
+      }
+    }
+  },
+  "serverPid": 39260,
+  "serverStopped": true,
+  "failureLines": [],
+  "samePrefix": {
+    "travel": 150,
+    "hs": 150,
+    "identicalLeadingPitches": 150
+  },
+  "hashesEnd": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged"
+}

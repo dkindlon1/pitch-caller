@@ -1886,3 +1886,28 @@ of the export entirely; games' staffIds and packs' staff entries keep his real i
 code). Fixed in wording; nothing re-run. Nits fixed: pc_lapse_plan's lines (64-83), case C was simulated, games'
 staffIds in pc_delete_minor, "about 60 s", the Projected and A4 seeds in the full sequence, the forced-reload probe.
 Left as is: OPEN_MINORS 70.
+
+# Demo world S2 (started 2026-12-22, Drew's go; branch feat/demo-world from b3d736f8)
+
+(Recorded word for word.)
+## Drew's rulings, Dec 22
+A1 to A19 are approved as written, with these conditions:
+- **A1:** option A (college and D1 on the V1.3 app). Fallback B is not approved. Say in the report exactly where the V1.3 label can be seen (data, team name or screen).
+- **A2, extra check:** every team that isn't lapsed has a game or an upload in the 7 days up to Dec 20.
+- **A4:** list every column and document key left out of the two-build comparison. Pitches, results, grades, counts and states stay compared. Nothing else may be added to the list without Drew.
+- **A5:** approved for local only. Direct updates touch seed rows by id only. Every trigger turned off is turned back on, and a check shows it. Turning triggers off on the dev project is not approved; that is asked again before S6.
+- **A9 (before S6):** mail rows are marked skipped before any dev load, and dev and the preview have no mail provider. Both, checked.
+- **A10:** the extra platform admin account is for the export only. Remove its admin right right after the export is made, and show that it is gone. On the dev project this is asked again before S6.
+- **A14:** where a player has a linked login, call the upload function as that player if it allows it, so the upload shows as his. If it doesn't allow it, say so.
+- **A15:** before building, show the 14U season dates and confirm that the 14U games after Nov 30 needed for A21 don't contradict the frozen recap. If they do, stop and report.
+- **A16:** the end pass runs after all uploads, and a check shows that upload-driven results (version suggestions, proposals) are there.
+- **A18:** do not adjust a planted jump until the detector fires. If it doesn't fire for R16-01, use a manual mark on him and report it.
+- **A17:** approved. A sparse audit page is accepted; don't pad it with invented actions.
+
+**A20: option (a).** The export link's expiry and the date inside the export file are the only two dates allowed after Dec 20.
+
+**A21: approved with a fix.**
+- At least 8 named no-story pitchers are scheduled to throw 20 or more pitches in the last 3 weeks (R14-02, R14-03, L06, R16-05, L07, R14-04 and two spares you name). The check fails if fewer than 6 qualify.
+- Of those judged, at most 1 may be outside two standard errors, and it is named. By chance alone about 1 correct build in 4 would otherwise fail with 6 pitchers. Never change a seed to get a pass.
+- Change when pitches are thrown, not totals or tiers.
+- **Same problem for the planted stories:** guarantee by schedule that each improver has enough pitches in both the first 3 and the last 3 weeks, and each non-landing slider enough sliders, to be judged. State the floor for each before building. If a total is too small for that, stop and report.

@@ -1,0 +1,1 @@
+[{"level":"hs","pitches":150,"no_cell":20,"in_play":25,"in_play_no_contact":8,"coach":0,"thrown_set":6},{"level":"travel","pitches":150,"no_cell":20,"in_play":25,"in_play_no_contact":8,"coach":0,"thrown_set":6}]
