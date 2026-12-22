@@ -6,7 +6,8 @@
  *
  * Left out of the comparison (A4, approved Dec 22; nothing else is left out):
  *   columns  synced_at, sync_xid, synced_by, built_at, created_at, updated_at, cache_key (database clock and sync stamps)
- *   document keys  createdAt, updatedAt, deletedAt, ts, startedAt, endedAt, at (the documents' clock keys)
+ *   document keys  createdAt, updatedAt, deletedAt, ts, startedAt, endedAt, at (the documents' clock keys; a deletedAt, and
+ *                  the deleted_at column, are compared as deleted or not, never as a time)
  * Ids are not compared as written: database-made ids (accounts, organizations, teams, invite tokens, report mail and job
  * row ids) and the app's own record ids (which hold the page clock, Date.now(), and random bytes: app/db.js uid) are each
  * replaced by a stable label made from what the row is (a pitcher by team and name, a game by team, date and order, an
@@ -89,13 +90,14 @@ if (process.argv[2] === "--compare") {
   const relabel = (s) => s.replace(re, (m) => L.get(m));
 
   // ------------------------------------------------------------------ every seed table
-  const clean = (x) => Array.isArray(x) ? x.map(clean) : x && typeof x === "object" && !(x instanceof Date) ? Object.fromEntries(Object.keys(x).filter((k) => !DROP_KEYS.has(k)).map((k) => [k, clean(x[k])])) : x;
+  // clock keys left out, except that a deletedAt is kept as deleted or not (a state)
+  const clean = (x) => Array.isArray(x) ? x.map(clean) : x && typeof x === "object" && !(x instanceof Date) ? Object.fromEntries(Object.keys(x).filter((k) => !DROP_KEYS.has(k) || k === "deletedAt").map((k) => (k === "deletedAt" ? ["deleted", !!x[k]] : [k, clean(x[k])]))) : x;
   const tables = await q(`select table_schema s, table_name t from information_schema.tables where table_type = 'BASE TABLE' and (table_schema = 'public' or (table_schema = 'auth' and table_name in ('users', 'identities', 'sessions', 'refresh_tokens', 'mfa_amr_claims', 'audit_log_entries'))) order by 1, 2`);
   const hasCol = async (s, t, c) => (await q("select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3", [s, t, c])).length > 0;
   const out = { label: LABEL, dropped: { columns: [...DROP_COLS], documentKeys: [...DROP_KEYS], auth: DROP_AUTH }, tables: {} };
   for (const { s, t } of tables) {
     let scope, arr;
-    if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "(x.payload ->> 'actor_id') = any($1)" : "x.user_id::text = any($1)"; }
+    if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "((x.payload ->> 'actor_id') = any($1) or (x.payload -> 'traits' ->> 'user_id') = any($1))" : "x.user_id::text = any($1)"; }
     else if (t === "organizations") { scope = "x.id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "program_id")) { scope = "x.program_id = any($1)"; arr = T; }
     else if (await hasCol(s, t, "org_id")) { scope = "x.org_id = any($1)"; arr = O; }
@@ -108,9 +110,10 @@ if (process.argv[2] === "--compare") {
       for (const [k, v] of Object.entries(j)) {
         if (DROP_COLS.has(k) || dropHere.has(k)) continue;
         if (k === "id" && typeof v !== "object" && !L.has(String(v))) continue;   // a database serial or uuid nothing else names
+        if (k === "deleted_at") { o.deleted = v !== null && v !== 0 && v !== "0"; continue; }   // the stamp is the page clock (real ms): compared as deleted or not
         o[k] = k === "doc" ? clean(v) : v;
       }
-      return relabel(canon(o));
+      return canon(JSON.parse(relabel(JSON.stringify(o))));   // labels first, then keys sorted (raw ids would set the order)
     }).sort();
     out.tables[`${s}.${t}`] = { rows: lines };
   }

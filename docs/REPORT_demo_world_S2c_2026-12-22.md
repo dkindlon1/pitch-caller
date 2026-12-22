@@ -1,6 +1,6 @@
 # Demo world S2c to S2e: report (Dec 22, 2026)
 
-Branch feat/demo-world, commit 99ba6ef9 (started at a4b9410b, after the rulings commit). Local Docker Supabase only;
+Branch feat/demo-world. Build A and the stop are commit 99ba6ef9; the review fixes and this report are in the commits after it (started at a4b9410b, after the rulings commit). Local Docker Supabase only;
 mail off; nothing pushed. Engine db308edf… and bundle 09a3ab6a… were unchanged at the start and the end of every run.
 
 ## Result: HOLD. Stopped in S2c, at the full build
@@ -16,11 +16,14 @@ report." The first full build (build A) shows two of them can't be met. A third 
 2. **R16-03 (Brady Klein) ended "full", not "early".** He threw 295 pitches (build A's plan gave him 205; WORLD.md's total is 150), with 175 PitchIQ-called
    fastballs. He was the last pitcher in two games that ran long (96 in R16-01, planned 64; 73 in the partly charted
    R16-09, planned 24). A last pitcher stays in until the limit, so he takes whatever the game runs over.
-3. **D5c fails: dates inside documents were missed.** 63 learned rows keep the real build time (Dec 22) inside their
-   documents, in served.at and profile.at: 126 values. The dating step moved only top-level document keys, and the first
-   version of check.js looked only there too, so it said PASS. Review 1 found it. Both are fixed now: check.js reads
-   every date-like value at any depth, and the dating step moves every real-time stamp at any depth. The dating fix has
-   **not been built**.
+3. **D5c fails: 137 seed values are still dated Dec 22, the real build time.** There are two gaps:
+   - 126 values in 63 learned rows sit inside the documents, in served.at and profile.at. The dating step moved only
+     top-level document keys, and the first check.js looked only there too, so it said PASS. Review 1 found this.
+   - 11 sign-up rows in the auth audit log name the user in payload.traits.user_id, not actor_id. The dating step and
+     check.js both picked rows by actor_id, so these were skipped. Review 2 found this.
+
+   Both gaps are fixed in check.js, and it now fails as it should. The dating step is fixed too, but that fix has **not
+   been built**.
 
 The A22 pass chance behind the plan (88.0%) assumed L05 throws about 45 sliders at 32%. Redone the same way with his
 measured 12% (about 17 sliders), it is **about 79%, under the 85% bar**. That is a rough figure (mine, not a script
@@ -35,7 +38,7 @@ the driver, and the app doesn't store them, so that line reads the build's own p
 
 | Check | Result | Output |
 |---|---|---|
-| D3 two builds match | **not run** | stopped before S2e. v14/seed/dump.js has run only against build A, twice; its two dumps matched (53 tables). A second build was not made |
+| D3 two builds match | **not run** | stopped before S2e. v14/seed/dump.js has only run against build A's database (29 tables with rows), which shows nothing about whether two builds match. Reviews fixed two ways it would have reported false differences |
 | D4 every game has events, a pack version, learned rows | PASS | 60 games, 0 without events; 60 packs; 251 learned rows, none missing |
 | D4 no event type the app never writes | PASS | pitch 8,066, play/correct 348, play/sub_pitcher 186 |
 | D4 engines | PASS | HS and travel: V1.4 1.4.0, bundle 09a3ab6a, 4,264 engine plus 119 coach's own; college: V1.3 1.3.5 only, 3,683 |
@@ -51,7 +54,7 @@ the driver, and the app doesn't store them, so that line reads the build's own p
 | D5b injured R16-04 | PASS | no game Oct 25 to Nov 7; games Oct 3, 11, 24, Nov 14, Dec 5, 19 |
 | D5b A21 no-story band | PASS | 8 judged, none outside two standard errors |
 | D5b tier counts (counted as projected_input.ts counts) | **FAIL** | R16-03 full, not early (busiest 175) |
-| D5c nothing after Dec 20 | **FAIL** | 126 values in 63 learned rows: doc.served.at and doc.profile.at, Dec 22 (the real build time). Every date, timestamp and bigint *_at column of every seed row was checked, and every date-like number or string at any depth of the documents |
+| D5c nothing after Dec 20 | **FAIL** | 137 values, dated Dec 22 (the real build time): 126 in 63 learned rows (doc.served.at, doc.profile.at) and 11 sign-up rows in auth.audit_log_entries. Every date, timestamp and bigint *_at column of every seed row was checked, and every date-like number or string at any depth of the documents |
 | D5c nothing before Aug 1 | PASS | none |
 
 Planted stories, zone % (strike % for information only):
@@ -100,7 +103,7 @@ All 135 report mail rows have the status no_provider, because mail is off. Uploa
   guardian_consents.consented_at 1; invites created_at 1 and used_at 1; members.added_at 1;
   minor_releases.released_at 1; minors.flagged_at 1; opp_suggestions created/updated_at 229;
   outcome_findings.built_at 246; peak_baselines.built_at 63; projections.built_at 38; report_mail.created_at 135;
-  player_links.linked_at 1; pitchers.doc top-level clock keys 1. Missed: nested stamps in 63 learned documents (see result 3).
+  player_links.linked_at 1; pitchers.doc top-level clock keys 1. Missed: nested stamps in 63 learned documents, and 11 sign-up audit rows (see result 3).
 - Triggers: the user triggers on catchers, events, games, guardian_consents, hitters, learned, minors, packs, pitchers
   and teams were turned off for these updates and turned back on. The check afterwards read every one as "O"
   (enabled); triggersBackOn true; no fallbacks.
@@ -165,9 +168,9 @@ L04 40%, **L05 12%**.
 - **A27.** Record the 8-pitch margin and the "called: no pitcher left" game end as approved, or say otherwise.
 - **A28, the D3 list (A4).** dump.js leaves out these columns: synced_at, sync_xid, synced_by, built_at, created_at,
   updated_at, cache_key. It leaves out these document keys: createdAt, updatedAt, deletedAt, ts, startedAt, endedAt,
-  at. It also leaves out the auth server's random sign-in secrets: auth.users encrypted_password and its token columns,
+  at. A deletedAt key and the deleted_at column are compared only as deleted or not; the stamp itself is left out. It also leaves out the auth server's random sign-in secrets: auth.users encrypted_password and its token columns,
   auth.sessions refresh_token_hmac_key, and auth.refresh_tokens token and parent. Ids are replaced by labels; an own id
-  nothing else names is left out. `at` and the auth secrets are new on the list, so they need your OK.
+  nothing else names is left out. `at`, deleted-as-yes-or-no and the auth secrets are new on the list, so they need your OK.
 
 ## Not verified
 
@@ -178,3 +181,4 @@ L04 40%, **L05 12%**.
   thrown, but does not apply its hitter-side rule. The app's own projections (D8) are S3.
 - Rest is judged with one Pitch Smart ladder for every team, not by age group.
 - Zone % uses located cells as stored; the dashboard's own numbers (D10b) are S3.
+- D5c's cutoff is midnight Eastern for every team. For Summit (Chicago), a value in the last hour of Dec 20 local time would give a false FAIL; it can't give a false PASS.

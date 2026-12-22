@@ -230,7 +230,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   const late = [], early = [], seen = [];
   for (const st of [...new Set(cols.map((r) => `${r.s}.${r.t}`))]) {
     const [s, t] = st.split("."); let scope, arr;
-    if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "(x.payload ->> 'actor_id') = any($1)" : "x.user_id::text = any($1)"; }
+    if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "((x.payload ->> 'actor_id') = any($1) or (x.payload -> 'traits' ->> 'user_id') = any($1))" : "x.user_id::text = any($1)"; }
     else if (t === "organizations") { scope = "x.id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "program_id")) { scope = "x.program_id = any($1)"; arr = T; }
     else if (await hasCol(s, t, "org_id")) { scope = "x.org_id = any($1)"; arr = O; }

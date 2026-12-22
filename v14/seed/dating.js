@@ -104,7 +104,7 @@ async function dateGames(db, { realStart, anchors, userAnchors, teams, orgs, use
       arr = users;
       if (t === "users") { scope = "x.id = any($1::uuid[])"; userCol = "x.id::text"; }
       else if (t === "mfa_amr_claims") { scope = "x.session_id in (select id from auth.sessions where user_id = any($1::uuid[]))"; userCol = "(select user_id::text from auth.sessions ss where ss.id = x.session_id)"; }
-      else if (t === "audit_log_entries") { scope = "(x.payload ->> 'actor_id') = any($1::text[])"; userCol = "x.payload ->> 'actor_id'"; }
+      else if (t === "audit_log_entries") { scope = "((x.payload ->> 'actor_id') = any($1::text[]) or (x.payload -> 'traits' ->> 'user_id') = any($1::text[]))"; userCol = "coalesce(nullif(x.payload ->> 'actor_id', '00000000-0000-0000-0000-000000000000'), x.payload -> 'traits' ->> 'user_id')"; }   // sign-up rows: actor 000..0, the user in traits
       else if (t === "refresh_tokens") { scope = "x.user_id = any($1::text[])"; userCol = "x.user_id::text"; }
       else { scope = "x.user_id = any($1::uuid[])"; userCol = "x.user_id::text"; }
     } else if (t === "organizations") { scope = "x.id = any($1::uuid[])"; arr = orgs; }
