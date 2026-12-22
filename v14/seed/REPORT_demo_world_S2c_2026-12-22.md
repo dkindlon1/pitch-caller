@@ -22,8 +22,8 @@ report." The first full build (build A) shows two of them can't be met. A third 
    - 11 sign-up rows in the auth audit log name the user in payload.traits.user_id, not actor_id. The dating step and
      check.js both picked rows by actor_id, so these were skipped. Review 2 found this.
 
-   Both gaps are fixed in check.js, and it now fails as it should. The dating step is fixed too, but that fix has **not
-   been built**.
+   Both gaps are fixed in check.js, and it now fails as it should. The dating step has code for both, not built. That
+   step is now stopped, with two other defects open (see Decided by the loop, Dating).
 
 The A22 pass chance behind the plan (88.0%) assumed L05 throws about 45 sliders at 32%. Redone the same way with his
 measured 12% (about 17 sliders), it is **about 79%, under the 85% bar**. That is a rough figure (mine, not a script
@@ -54,7 +54,7 @@ the driver, and the app doesn't store them, so that line reads the build's own p
 | D5b injured R16-04 | PASS | no game Oct 25 to Nov 7; games Oct 3, 11, 24, Nov 14, Dec 5, 19 |
 | D5b A21 no-story band | PASS | 8 judged, none outside two standard errors |
 | D5b tier counts (counted as projected_input.ts counts) | **FAIL** | R16-03 full, not early (busiest 175) |
-| D5c nothing after Dec 20 | **FAIL** | 137 values, dated Dec 22 (the real build time): 126 in 63 learned rows (doc.served.at, doc.profile.at) and 11 sign-up rows in auth.audit_log_entries. Every date, timestamp and bigint *_at column of every seed row was checked, and every date-like number or string at any depth of the documents |
+| D5c nothing after Dec 20 | **FAIL** | 137 values, dated Dec 22 (the real build time): 126 in 63 learned rows (doc.served.at, doc.profile.at) and 11 sign-up rows in auth.audit_log_entries. Every date, timestamp and bigint *_at column of every seed row was checked, and every date-like number or string at any depth of the `doc` columns |
 | D5c nothing before Aug 1 | PASS | none |
 
 Planted stories, zone % (strike % for information only):
