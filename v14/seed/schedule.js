@@ -19,12 +19,27 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const W = require("./world");
 
 const LIMIT = { LV: 105, R16: 95, R14: 95, NF: 110, SU: 110, PC: 105 };          // per-pitcher limit in one game (team rule)
-const EXPECT = { LV: 117, R16: 117, R14: 100, NF: 140, SU: 140, PC: 115 };       // expected pitches in a full game (S1 measured; pilot re-measures)
+// expected pitches in a full game, from S2c's pilot (v14/seed/out/build_pilot.json; S2b had LV 117, R16 117, R14 100,
+// college 140, PC 115 from S1). Pooled per inning, since one team's 3 to 5 pilot games vary about 20 pitches either way
+// and every HS and travel game uses the same numbers: HS and travel 1,662 pitches in 95 innings (17.5 an inning), college
+// 961 in 57 (16.9); times 7 innings (6 for 14U) or 9
+const PER_INN = { v14: 1662 / 95, v13: 961 / 57 };
+const EXPECT = { LV: Math.round(7 * PER_INN.v14), R16: Math.round(7 * PER_INN.v14), R14: Math.round(6 * PER_INN.v14), NF: Math.round(9 * PER_INN.v13), SU: Math.round(9 * PER_INN.v13), PC: Math.round(7 * PER_INN.v14) };
 const FLOOR = { improverFirst: 60, improverLast: 60, a21Last: 30, sliders: 30 };   // see the report: floors in planned pitches
 const ORDER_SLACK = { full: 4, null: 3, early: 2, ney: 0, new: -1 };              // who may finish a game (most room first)
 const dayN = (d) => Math.round(Date.parse(d + "T12:00:00Z") / 864e5);
 const phaseOf = (d) => (d <= W.WINDOW.first3End ? 0 : d >= W.WINDOW.last3Start ? 2 : 1);
-const EARLY_MAX = (p) => Math.floor(85 / ({ 2: 0.62, 3: 0.52, 4: 0.42 }[p.ars.length] || 0.5));   // the assumed fastball share, as check_schedule.js
+// the busiest pitch's share, measured by the pilot (v14/seed/mix_shares.json): per pitcher where he threw 40+ called
+// pitches, else by arsenal size (the largest of the first pitch, the slider and the even split of the rest)
+const MIX = JSON.parse(fs.readFileSync(path.join(__dirname, "mix_shares.json"), "utf8"));
+function busiestShare(p) {
+  const m = MIX.byPitcher[p.key];
+  if (m && m.n >= MIX.minPerPitcher) return Math.max(...Object.values(m.share));
+  const z = MIX.bySize[p.ars.length]; if (!z) return 0.5;
+  const sl = p.ars.some((x) => x.kind === "SL") && z.slider != null ? z.slider : 0, rest = (1 - z.first - sl) / (p.ars.length - 1 - (sl ? 1 : 0));
+  return Math.max(z.first, sl, rest);
+}
+const EARLY_MAX = (p) => Math.floor(85 / busiestShare(p));   // an early pitcher's band-safe ceiling: busiest pitch about 85
 const sum3 = (a) => a[0] + a[1] + a[2];
 const restDays = (n) => (n >= 66 ? 4 : n >= 51 ? 3 : n >= 36 ? 2 : n >= 21 ? 1 : 0);
 
@@ -70,8 +85,12 @@ function build() {
         .sort((a, b) => b.floor - a.floor || (a.p.tier === "full") - (b.p.tier === "full") || b.need - a.need || (a.p.key < b.p.key ? -1 : 1)); };
       const take = (cands, borrow) => { for (const c of cands) {
         if (sum >= g.expect) break;
-        let n = Math.min(c.avail, cap, Math.max(10, Math.round(Math.max(c.need, c.floor, c.avail / Math.max(1, Math.ceil(c.avail / cap))))));
-        if (!c.floor || c.p.tier === "full") n = Math.min(n, Math.max(8, g.expect - sum));
+        // S2c: a pitcher owed a floor in this phase spreads it over the phase's games left, keeping one game in hand
+        // (not his whole floor in one start, which a short game cuts)
+        const fl = floorLeft[c.p.key][k];
+        let n = fl > 0 ? Math.min(c.avail, cap, Math.max(10, Math.ceil(fl / Math.max(1, gamesLeft(c.p) - 1))))
+          : Math.min(c.avail, cap, Math.max(10, Math.round(Math.max(c.need, c.floor, c.avail / Math.max(1, Math.ceil(c.avail / cap))))));
+        n = Math.min(n, Math.max(8, g.expect - sum));   // S2c: a floor outing too stays inside the game's length (LV-12 was planned 151 of 122)
         if (n < 8) continue;
         plan.push({ key: c.p.key, planned: n, borrow }); sum += n;
       } };
@@ -97,9 +116,17 @@ function build() {
           if (big && sum > g.expect) { const cut = Math.min(sum - g.expect, big.planned - 8); big.planned -= cut; sum -= cut; } }
       }
       // the closer: the pitcher with the most room in his band finishes the game
-      const room = (x) => ORDER_SLACK[String(W.PITCHERS.find((p) => p.key === x.key).tier)] * 1000 + x.planned;
+      // S2c: a pitcher still owed a floor in this phase never finishes a game (the closer's count is what the game leaves)
+      // unless nobody else can; then a rested full-tier, college or early pitcher with no floor is added to finish it
+      const room = (x) => ORDER_SLACK[String(W.PITCHERS.find((p) => p.key === x.key).tier)] * 1000 + x.planned - (floorLeft[x.key][k] > 0 ? 100000 : 0);
+      if (!plan.some((x) => !x.oneBatter && !(floorLeft[x.key][k] > 0) && slack(W.PITCHERS.find((p) => p.key === x.key)))) {
+        const f = pitchers.filter((p) => slack(p) && ok(p) && !plan.some((x) => x.key === p.key) && !(floorLeft[p.key][k] > 0) && (p.tier !== "early" || EARLY_MAX(p) - used(p) >= 20))
+          .sort((a, b) => (b.tier !== "early") - (a.tier !== "early") || sum3(left[b.key]) - sum3(left[a.key]) || (a.key < b.key ? -1 : 1))[0];
+        if (f) { plan.push({ key: f.key, planned: 15 }); sum += 15; }
+      }
       const closer = plan.filter((x) => !x.oneBatter).sort((a, b) => room(b) - room(a))[0];
-      const rest = plan.filter((x) => x !== closer).sort((a, b) => b.planned - a.planned);
+      // order: pitchers owed a floor first (a short game cuts the last ones before the closer), then by planned pitches
+      const rest = plan.filter((x) => x !== closer).sort((a, b) => (floorLeft[b.key][k] > 0) - (floorLeft[a.key][k] > 0) || b.planned - a.planned);
       g.pitchers = closer ? [...rest.filter((x) => !x.oneBatter).slice(0, 1), ...rest.filter((x) => x.oneBatter), ...rest.filter((x) => !x.oneBatter).slice(1), closer] : rest;
       if (closer && g.pitchers.length > 1 && g.pitchers[0] === closer) g.pitchers = [...rest, closer];
       if (closer) closer.closer = true;
@@ -112,6 +139,43 @@ function build() {
       const lastOfPhase = !gs.some((x) => x.n > g.n && phaseOf(x.date) === k);
       if (lastOfPhase && k < 2) for (const p of pitchers) { if (left[p.key][k] > 0) { left[p.key][k + 1] += left[p.key][k]; left[p.key][k] = 0; } }
     }
+    // spares (S2c, from the pilot: games ran past the plan and closers past the team's limit): up to 2 per game, who come
+    // in only when the last planned pitcher reaches 8 under the limit (the driver changes pitchers there). Each spare's cap is what his rest allows (the same
+    // ladder as above, by the days to his next planned outing; his last planned outing's rest already over) and what his
+    // band allows (an early pitcher's band-safe ceiling; a "not enough yet" pitcher's busiest pitch kept to 42); never a
+    // "new", injured or bullpen-only pitcher, nor one in the game or in the other game of a doubleheader. The two with
+    // the largest caps are taken, the larger last (the last pitcher finishes the game whatever it takes)
+    const plannedAll = (p) => gs.reduce((a, x) => a + x.pitchers.filter((y) => y.key === p.key).reduce((b, y) => b + y.planned, 0), 0);
+    const capRest = (gap) => (gap >= 5 ? Infinity : gap === 4 ? 65 : gap === 3 ? 50 : gap === 2 ? 35 : gap === 1 ? 20 : 0);
+    for (const g of gs) {
+      const dn = dayN(g.date), cap0 = LIMIT[g.team] - 8;
+      const cand = [];
+      for (const p of pitchers) {
+        if (!(p.tier === "full" || p.tier === null || p.tier === "early" || p.tier === "ney") || p.bullpenOnly || g.pitchers.some((x) => x.key === p.key)) continue;
+        if (p.injured && g.date >= p.injured[0] && g.date <= p.injured[1]) continue;
+        const mine = gs.filter((x) => x !== g && x.pitchers.some((y) => y.key === p.key));
+        const prev = mine.filter((x) => dayN(x.date) < dn || (dayN(x.date) === dn)).sort((a, b) => dayN(b.date) - dayN(a.date))[0];
+        if (prev && (dayN(prev.date) === dn || dn - dayN(prev.date) <= restDays(prev.pitchers.find((y) => y.key === p.key).planned))) continue;
+        const next = mine.filter((x) => dayN(x.date) > dn).sort((a, b) => dayN(a.date) - dayN(b.date))[0];
+        const band = p.tier === "early" ? EARLY_MAX(p) - plannedAll(p) : p.tier === "ney" ? Math.floor(42 / busiestShare(p)) - plannedAll(p) : Infinity;
+        const cap = Math.min(cap0, next ? capRest(dayN(next.date) - dn) : Infinity, band);
+        if (cap >= 8) cand.push({ key: p.key, cap });
+      }
+      g.spares = cand.sort((a, b) => b.cap - a.cap || (a.key < b.key ? -1 : 1)).slice(0, 2).reverse();
+      // a game with too little room left (a doubleheader day, no spare free): the shortfall goes to a planned pitcher
+      // before the closer whose rest to his next outing, band and limit still allow it (the check reruns it all)
+      const c = g.pitchers.find((x) => x.closer);
+      const short = g.expect + 25 - (g.pitchers.reduce((a, x) => a + x.planned, 0) + (c ? Math.max(0, cap0 - c.planned) : 0) + g.spares.reduce((a, x) => a + x.cap, 0));
+      if (short > 0) {
+        const fit = g.pitchers.filter((x) => !x.closer && !x.oneBatter).find((x) => {
+          const p = W.PITCHERS.find((y) => y.key === x.key), n = x.planned + short;
+          const next = gs.filter((y) => y !== g && dayN(y.date) > dn && y.pitchers.some((z) => z.key === x.key)).sort((a, b) => dayN(a.date) - dayN(b.date))[0];
+          const band = p.tier === "early" ? EARLY_MAX(p) - plannedAll(p) : p.tier === "ney" ? Math.floor(42 / busiestShare(p)) - plannedAll(p) : Infinity;
+          return n <= cap0 && short <= band && (!next || dayN(next.date) - dn > restDays(n));
+        });
+        if (fit) { fit.planned += short; fit.toppedForRoom = short; }
+      }
+    }
     games.push(...gs);
   }
   games.sort((a, b) => (a.date + a.time + a.team < b.date + b.time + b.team ? -1 : 1));
@@ -121,7 +185,7 @@ function build() {
     g.gradeChanges = W.GRADE_CHANGES.filter(([t, d]) => t === g.team && d === g.date).map(([, , pitcher, pitch, box, value]) => ({ pitcher, pitch, box, value }));
     g.seed = 9001 + i * 7919;
   });
-  return { version: 1, window: W.WINDOW, limits: LIMIT, expect: EXPECT, floors: FLOOR, games };
+  return { version: 2, window: W.WINDOW, limits: LIMIT, expect: EXPECT, floors: FLOOR, mixSource: MIX.source, games };
 }
 
 if (require.main === module) {

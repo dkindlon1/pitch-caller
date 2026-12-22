@@ -1,0 +1,4827 @@
+{
+ "label": "A",
+ "pilot": false,
+ "runStart": "2026-12-22T22:05:26.405Z",
+ "hashesStart": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged",
+ "planSha256": "6ef347924a1ac623a94376ba606dee28479092cbb15d21927152b03087bb3fc1",
+ "games": [
+  {
+   "id": "NF-01",
+   "team": "NF",
+   "date": "2026-09-29",
+   "flags": {},
+   "pitches": 220,
+   "inning": 9,
+   "score": [
+    9,
+    7
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "N02",
+     "planned": 67,
+     "spare": false,
+     "n": 67,
+     "bf": 16
+    },
+    {
+     "key": "N03",
+     "planned": 13,
+     "spare": false,
+     "n": 18,
+     "bf": 4
+    },
+    {
+     "key": "N01",
+     "planned": 72,
+     "spare": false,
+     "n": 106,
+     "bf": 26
+    },
+    {
+     "key": "N07",
+     "planned": 0,
+     "spare": true,
+     "n": 29,
+     "bf": 7
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 16,
+    "cross": 14,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 9
+   },
+   "located": 0.8454545454545455,
+   "contact": 0.7352941176470589,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 18859
+  },
+  {
+   "id": "LV-01",
+   "team": "LV",
+   "date": "2026-09-29",
+   "flags": {},
+   "pitches": 118,
+   "inning": 7,
+   "score": [
+    10,
+    6
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L03",
+     "planned": 20,
+     "spare": false,
+     "n": 23,
+     "bf": 4
+    },
+    {
+     "key": "L04",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 5
+    },
+    {
+     "key": "L06",
+     "planned": 23,
+     "spare": false,
+     "n": 23,
+     "bf": 9
+    },
+    {
+     "key": "L07",
+     "planned": 19,
+     "spare": false,
+     "n": 20,
+     "bf": 6
+    },
+    {
+     "key": "L08",
+     "planned": 8,
+     "spare": false,
+     "n": 8,
+     "bf": 2
+    },
+    {
+     "key": "L05",
+     "planned": 38,
+     "spare": false,
+     "n": 22,
+     "bf": 7
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 1,
+    "shake": 4,
+    "cross": 1,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 10
+   },
+   "located": 0.788135593220339,
+   "contact": 0.75,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 39547
+  },
+  {
+   "id": "PC-01",
+   "team": "PC",
+   "date": "2026-09-30",
+   "flags": {},
+   "pitches": 116,
+   "inning": 7,
+   "score": [
+    6,
+    7
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "X02",
+     "planned": 48,
+     "spare": false,
+     "n": 49,
+     "bf": 16
+    },
+    {
+     "key": "X03",
+     "planned": 16,
+     "spare": false,
+     "n": 17,
+     "bf": 5
+    },
+    {
+     "key": "X01",
+     "planned": 58,
+     "spare": false,
+     "n": 50,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 6,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.853448275862069,
+   "contact": 0.8846153846153846,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 6,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 25848
+  },
+  {
+   "id": "R16-01",
+   "team": "R16",
+   "date": "2026-10-03",
+   "flags": {
+    "dh": 1
+   },
+   "pitches": 159,
+   "inning": 7,
+   "score": [
+    7,
+    10
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-02",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 6
+    },
+    {
+     "key": "R16-04",
+     "planned": 38,
+     "spare": false,
+     "n": 41,
+     "bf": 10
+    },
+    {
+     "key": "R16-03",
+     "planned": 64,
+     "spare": false,
+     "n": 96,
+     "bf": 30
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 1,
+    "shake": 7,
+    "cross": 3,
+    "overLimit": [
+     "R16-03"
+    ],
+    "noCallWhy": {},
+    "ourRuns": 7
+   },
+   "located": 0.8113207547169812,
+   "contact": 0.75,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 31873
+  },
+  {
+   "id": "NF-02",
+   "team": "NF",
+   "date": "2026-10-03",
+   "flags": {},
+   "pitches": 195,
+   "inning": 13,
+   "score": [
+    3,
+    4
+   ],
+   "ended": "walk-off (them)",
+   "outings": [
+    {
+     "key": "N05",
+     "planned": 50,
+     "spare": false,
+     "n": 51,
+     "bf": 13
+    },
+    {
+     "key": "N03",
+     "planned": 46,
+     "spare": false,
+     "n": 46,
+     "bf": 15
+    },
+    {
+     "key": "N04",
+     "planned": 56,
+     "spare": false,
+     "n": 98,
+     "bf": 25
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 10,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 3
+   },
+   "located": 0.841025641025641,
+   "contact": 0.8205128205128205,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 18915
+  },
+  {
+   "id": "R16-02",
+   "team": "R16",
+   "date": "2026-10-03",
+   "flags": {
+    "dh": 2
+   },
+   "pitches": 148,
+   "inning": 7,
+   "score": [
+    7,
+    8
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "R16-05",
+     "planned": 34,
+     "spare": false,
+     "n": 34,
+     "bf": 9
+    },
+    {
+     "key": "R16-06",
+     "planned": 25,
+     "spare": false,
+     "n": 26,
+     "bf": 7
+    },
+    {
+     "key": "R16-07",
+     "planned": 17,
+     "spare": false,
+     "n": 20,
+     "bf": 6
+    },
+    {
+     "key": "R16-08",
+     "planned": 11,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "R16-01",
+     "planned": 35,
+     "spare": false,
+     "n": 54,
+     "bf": 14
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 11,
+    "cross": 1,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 7
+   },
+   "located": 0.8783783783783784,
+   "contact": 0.76,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 30806
+  },
+  {
+   "id": "SU-01",
+   "team": "SU",
+   "date": "2026-10-04",
+   "flags": {},
+   "pitches": 148,
+   "inning": 9,
+   "score": [
+    7,
+    2
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "S01",
+     "planned": 25,
+     "spare": false,
+     "n": 25,
+     "bf": 6
+    },
+    {
+     "key": "S02",
+     "planned": 22,
+     "spare": false,
+     "n": 22,
+     "bf": 7
+    },
+    {
+     "key": "S03",
+     "planned": 18,
+     "spare": false,
+     "n": 20,
+     "bf": 5
+    },
+    {
+     "key": "S04",
+     "planned": 16,
+     "spare": false,
+     "n": 18,
+     "bf": 3
+    },
+    {
+     "key": "S05",
+     "planned": 13,
+     "spare": false,
+     "n": 16,
+     "bf": 5
+    },
+    {
+     "key": "S06",
+     "planned": 12,
+     "spare": false,
+     "n": 14,
+     "bf": 4
+    },
+    {
+     "key": "S07",
+     "planned": 9,
+     "spare": false,
+     "n": 12,
+     "bf": 3
+    },
+    {
+     "key": "S09",
+     "planned": 8,
+     "spare": false,
+     "n": 11,
+     "bf": 2
+    },
+    {
+     "key": "S08",
+     "planned": 33,
+     "spare": false,
+     "n": 10,
+     "bf": 4
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 8,
+    "cross": 6,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 7
+   },
+   "located": 0.8378378378378378,
+   "contact": 0.7727272727272727,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 18760
+  },
+  {
+   "id": "LV-02",
+   "team": "LV",
+   "date": "2026-10-05",
+   "flags": {},
+   "pitches": 139,
+   "inning": 7,
+   "score": [
+    5,
+    3
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "L03",
+     "planned": 20,
+     "spare": false,
+     "n": 24,
+     "bf": 6
+    },
+    {
+     "key": "L04",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 7
+    },
+    {
+     "key": "L09",
+     "planned": 12,
+     "spare": false,
+     "n": 13,
+     "bf": 3
+    },
+    {
+     "key": "L10",
+     "planned": 10,
+     "spare": false,
+     "n": 11,
+     "bf": 3
+    },
+    {
+     "key": "L08",
+     "planned": 8,
+     "spare": false,
+     "n": 8,
+     "bf": 2
+    },
+    {
+     "key": "L01",
+     "planned": 52,
+     "spare": false,
+     "n": 61,
+     "bf": 18
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 8,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.8776978417266187,
+   "contact": 0.8076923076923077,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 31204
+  },
+  {
+   "id": "PC-02",
+   "team": "PC",
+   "date": "2026-10-07",
+   "flags": {},
+   "pitches": 100,
+   "inning": 7,
+   "score": [
+    6,
+    0
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "X02",
+     "planned": 47,
+     "spare": false,
+     "n": 47,
+     "bf": 13
+    },
+    {
+     "key": "X04",
+     "planned": 18,
+     "spare": false,
+     "n": 20,
+     "bf": 6
+    },
+    {
+     "key": "X01",
+     "planned": 57,
+     "spare": false,
+     "n": 33,
+     "bf": 12
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 6,
+    "cross": 6,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.88,
+   "contact": 0.7272727272727273,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 6,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 25349
+  },
+  {
+   "id": "R14-01",
+   "team": "R14",
+   "date": "2026-10-10",
+   "flags": {
+    "dh": 1,
+    "innings": 6
+   },
+   "pitches": 113,
+   "inning": 6,
+   "score": [
+    4,
+    7
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-03",
+     "planned": 36,
+     "spare": false,
+     "n": 40,
+     "bf": 17
+    },
+    {
+     "key": "R14-04",
+     "planned": 13,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "R14-02",
+     "planned": 56,
+     "spare": false,
+     "n": 59,
+     "bf": 16
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 1,
+    "shake": 10,
+    "cross": 6,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 4
+   },
+   "located": 0.8495575221238938,
+   "contact": 0.84,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 32582
+  },
+  {
+   "id": "LV-03",
+   "team": "LV",
+   "date": "2026-10-10",
+   "flags": {},
+   "pitches": 146,
+   "inning": 7,
+   "score": [
+    8,
+    3
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L03",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 6
+    },
+    {
+     "key": "L04",
+     "planned": 20,
+     "spare": false,
+     "n": 21,
+     "bf": 5
+    },
+    {
+     "key": "L01",
+     "planned": 23,
+     "spare": false,
+     "n": 24,
+     "bf": 7
+    },
+    {
+     "key": "L02",
+     "planned": 59,
+     "spare": false,
+     "n": 79,
+     "bf": 19
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 9,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 8
+   },
+   "located": 0.8013698630136986,
+   "contact": 0.7222222222222222,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 29975
+  },
+  {
+   "id": "NF-03",
+   "team": "NF",
+   "date": "2026-10-10",
+   "flags": {},
+   "pitches": 145,
+   "inning": 9,
+   "score": [
+    5,
+    1
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "N07",
+     "planned": 44,
+     "spare": false,
+     "n": 46,
+     "bf": 11
+    },
+    {
+     "key": "N08",
+     "planned": 42,
+     "spare": false,
+     "n": 45,
+     "bf": 12
+    },
+    {
+     "key": "N09",
+     "planned": 19,
+     "spare": false,
+     "n": 22,
+     "bf": 4
+    },
+    {
+     "key": "N06",
+     "planned": 47,
+     "spare": false,
+     "n": 32,
+     "bf": 9
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 6,
+    "cross": 9,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.8413793103448276,
+   "contact": 0.7391304347826086,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12163
+  },
+  {
+   "id": "R14-02",
+   "team": "R14",
+   "date": "2026-10-10",
+   "flags": {
+    "dh": 2,
+    "innings": 6
+   },
+   "pitches": 105,
+   "inning": 6,
+   "score": [
+    2,
+    3
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-05",
+     "planned": 21,
+     "spare": false,
+     "n": 22,
+     "bf": 7
+    },
+    {
+     "key": "R14-06",
+     "planned": 15,
+     "spare": false,
+     "n": 17,
+     "bf": 5
+    },
+    {
+     "key": "R14-07",
+     "planned": 9,
+     "spare": false,
+     "n": 10,
+     "bf": 2
+    },
+    {
+     "key": "R14-01",
+     "planned": 60,
+     "spare": false,
+     "n": 56,
+     "bf": 16
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 5,
+    "cross": 1,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 2
+   },
+   "located": 0.8666666666666667,
+   "contact": 0.7333333333333333,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 32409
+  },
+  {
+   "id": "R16-03",
+   "team": "R16",
+   "date": "2026-10-11",
+   "flags": {},
+   "pitches": 173,
+   "inning": 7,
+   "score": [
+    6,
+    12
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-02",
+     "planned": 40,
+     "spare": false,
+     "n": 40,
+     "bf": 13
+    },
+    {
+     "key": "R16-04",
+     "planned": 13,
+     "spare": false,
+     "n": 18,
+     "bf": 5
+    },
+    {
+     "key": "R16-03",
+     "planned": 8,
+     "spare": false,
+     "n": 9,
+     "bf": 2
+    },
+    {
+     "key": "R16-01",
+     "planned": 63,
+     "spare": false,
+     "n": 90,
+     "bf": 20
+    },
+    {
+     "key": "R16-08",
+     "planned": 0,
+     "spare": true,
+     "n": 16,
+     "bf": 6
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 6,
+    "shake": 7,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8265895953757225,
+   "contact": 0.7916666666666666,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 26376
+  },
+  {
+   "id": "NF-04",
+   "team": "NF",
+   "date": "2026-10-13",
+   "flags": {},
+   "pitches": 121,
+   "inning": 9,
+   "score": [
+    11,
+    2
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N11",
+     "planned": 31,
+     "spare": false,
+     "n": 32,
+     "bf": 11
+    },
+    {
+     "key": "N12",
+     "planned": 26,
+     "spare": false,
+     "n": 26,
+     "bf": 8
+    },
+    {
+     "key": "N13",
+     "planned": 22,
+     "spare": false,
+     "n": 23,
+     "bf": 7
+    },
+    {
+     "key": "N09",
+     "planned": 20,
+     "spare": false,
+     "n": 23,
+     "bf": 6
+    },
+    {
+     "key": "N14",
+     "planned": 17,
+     "spare": false,
+     "n": 17,
+     "bf": 6
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 4,
+    "cross": 6,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 11
+   },
+   "located": 0.743801652892562,
+   "contact": 0.8387096774193549,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12561
+  },
+  {
+   "id": "PC-03",
+   "team": "PC",
+   "date": "2026-10-14",
+   "flags": {},
+   "pitches": 116,
+   "inning": 7,
+   "score": [
+    5,
+    8
+   ],
+   "ended": "walk-off (them)",
+   "outings": [
+    {
+     "key": "X05",
+     "planned": 30,
+     "spare": false,
+     "n": 33,
+     "bf": 11
+    },
+    {
+     "key": "X03",
+     "planned": 29,
+     "spare": false,
+     "n": 31,
+     "bf": 10
+    },
+    {
+     "key": "X04",
+     "planned": 22,
+     "spare": false,
+     "n": 26,
+     "bf": 7
+    },
+    {
+     "key": "X06",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 5
+    },
+    {
+     "key": "X02",
+     "planned": 21,
+     "spare": false,
+     "n": 4,
+     "bf": 2
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 9,
+    "cross": 6,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.9224137931034483,
+   "contact": 0.7777777777777778,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 6,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 24143
+  },
+  {
+   "id": "LV-04",
+   "team": "LV",
+   "date": "2026-10-15",
+   "flags": {},
+   "pitches": 110,
+   "inning": 7,
+   "score": [
+    12,
+    4
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "L02",
+     "planned": 54,
+     "spare": false,
+     "n": 54,
+     "bf": 16
+    },
+    {
+     "key": "L01",
+     "planned": 68,
+     "spare": false,
+     "n": 56,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 6,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 12
+   },
+   "located": 0.8272727272727273,
+   "contact": 0.6666666666666666,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 2,
+    "timedOut": false
+   },
+   "ms": 25359
+  },
+  {
+   "id": "R16-04",
+   "team": "R16",
+   "date": "2026-10-17",
+   "flags": {},
+   "pitches": 165,
+   "inning": 7,
+   "score": [
+    9,
+    4
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-03",
+     "planned": 47,
+     "spare": false,
+     "n": 52,
+     "bf": 15
+    },
+    {
+     "key": "R16-02",
+     "planned": 12,
+     "spare": false,
+     "n": 15,
+     "bf": 4
+    },
+    {
+     "key": "R16-01",
+     "planned": 63,
+     "spare": false,
+     "n": 92,
+     "bf": 21
+    },
+    {
+     "key": "R16-08",
+     "planned": 0,
+     "spare": true,
+     "n": 6,
+     "bf": 2
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 7,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 9
+   },
+   "located": 0.8363636363636363,
+   "contact": 0.6521739130434783,
+   "gradeChanges": [
+    {
+     "pitcher": "R16-05",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 5,
+     "before": 6,
+     "after": 5
+    }
+   ],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 27118
+  },
+  {
+   "id": "NF-05",
+   "team": "NF",
+   "date": "2026-10-17",
+   "flags": {},
+   "pitches": 129,
+   "inning": 9,
+   "score": [
+    10,
+    0
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N02",
+     "planned": 33,
+     "spare": false,
+     "n": 33,
+     "bf": 9
+    },
+    {
+     "key": "N15",
+     "planned": 13,
+     "spare": false,
+     "n": 15,
+     "bf": 4
+    },
+    {
+     "key": "N16",
+     "planned": 8,
+     "spare": false,
+     "n": 10,
+     "bf": 3
+    },
+    {
+     "key": "N01",
+     "planned": 98,
+     "spare": false,
+     "n": 71,
+     "bf": 18
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 0,
+    "shake": 10,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 10
+   },
+   "located": 0.8217054263565892,
+   "contact": 0.7368421052631579,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12589
+  },
+  {
+   "id": "R14-03",
+   "team": "R14",
+   "date": "2026-10-18",
+   "flags": {
+    "innings": 6
+   },
+   "pitches": 94,
+   "inning": 6,
+   "score": [
+    6,
+    4
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-02",
+     "planned": 34,
+     "spare": false,
+     "n": 35,
+     "bf": 9
+    },
+    {
+     "key": "R14-04",
+     "planned": 15,
+     "spare": false,
+     "n": 15,
+     "bf": 6
+    },
+    {
+     "key": "R14-01",
+     "planned": 56,
+     "spare": false,
+     "n": 44,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 6,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.7978723404255319,
+   "contact": 0.7916666666666666,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 24629
+  },
+  {
+   "id": "LV-05",
+   "team": "LV",
+   "date": "2026-10-20",
+   "flags": {
+    "offline": true
+   },
+   "pitches": 145,
+   "inning": 7,
+   "score": [
+    10,
+    11
+   ],
+   "ended": "walk-off (them)",
+   "outings": [
+    {
+     "key": "L03",
+     "planned": 55,
+     "spare": false,
+     "n": 55,
+     "bf": 16
+    },
+    {
+     "key": "L06",
+     "planned": 8,
+     "spare": false,
+     "n": 8,
+     "bf": 3
+    },
+    {
+     "key": "L05",
+     "planned": 63,
+     "spare": false,
+     "n": 82,
+     "bf": 23
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 5,
+    "cross": 10,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 10
+   },
+   "located": 0.8620689655172413,
+   "contact": 0.6206896551724138,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 27975
+  },
+  {
+   "id": "R14-04",
+   "team": "R14",
+   "date": "2026-10-24",
+   "flags": {
+    "innings": 6
+   },
+   "pitches": 129,
+   "inning": 6,
+   "score": [
+    5,
+    6
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-03",
+     "planned": 24,
+     "spare": false,
+     "n": 26,
+     "bf": 8
+    },
+    {
+     "key": "R14-08",
+     "planned": 4,
+     "spare": false,
+     "n": 4,
+     "bf": 1
+    },
+    {
+     "key": "R14-04",
+     "planned": 17,
+     "spare": false,
+     "n": 19,
+     "bf": 4
+    },
+    {
+     "key": "R14-05",
+     "planned": 14,
+     "spare": false,
+     "n": 15,
+     "bf": 5
+    },
+    {
+     "key": "R14-06",
+     "planned": 10,
+     "spare": false,
+     "n": 10,
+     "bf": 3
+    },
+    {
+     "key": "R14-01",
+     "planned": 36,
+     "spare": false,
+     "n": 55,
+     "bf": 14
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 9,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.8527131782945736,
+   "contact": 0.7083333333333334,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 26960
+  },
+  {
+   "id": "NF-06",
+   "team": "NF",
+   "date": "2026-10-24",
+   "flags": {},
+   "pitches": 173,
+   "inning": 9,
+   "score": [
+    0,
+    2
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N03",
+     "planned": 50,
+     "spare": false,
+     "n": 51,
+     "bf": 12
+    },
+    {
+     "key": "N05",
+     "planned": 13,
+     "spare": false,
+     "n": 18,
+     "bf": 3
+    },
+    {
+     "key": "N04",
+     "planned": 89,
+     "spare": false,
+     "n": 104,
+     "bf": 23
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 6,
+    "shake": 6,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 0
+   },
+   "located": 0.8670520231213873,
+   "contact": 0.7307692307692307,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 11241
+  },
+  {
+   "id": "R16-05",
+   "team": "R16",
+   "date": "2026-10-24",
+   "flags": {},
+   "pitches": 131,
+   "inning": 7,
+   "score": [
+    9,
+    13
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-02",
+     "planned": 38,
+     "spare": false,
+     "n": 38,
+     "bf": 18
+    },
+    {
+     "key": "R16-04",
+     "planned": 38,
+     "spare": false,
+     "n": 40,
+     "bf": 10
+    },
+    {
+     "key": "R16-05",
+     "planned": 16,
+     "spare": false,
+     "n": 18,
+     "bf": 5
+    },
+    {
+     "key": "R16-07",
+     "planned": 13,
+     "spare": false,
+     "n": 13,
+     "bf": 4
+    },
+    {
+     "key": "R16-08",
+     "planned": 8,
+     "spare": false,
+     "n": 11,
+     "bf": 3
+    },
+    {
+     "key": "R16-01",
+     "planned": 9,
+     "spare": false,
+     "n": 11,
+     "bf": 2
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 6,
+    "shake": 6,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 9
+   },
+   "located": 0.8244274809160306,
+   "contact": 0.7272727272727273,
+   "gradeChanges": [
+    {
+     "pitcher": "R16-02",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 6,
+     "before": 5,
+     "after": 6
+    }
+   ],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 27010
+  },
+  {
+   "id": "SU-02",
+   "team": "SU",
+   "date": "2026-10-25",
+   "flags": {},
+   "pitches": 138,
+   "inning": 9,
+   "score": [
+    5,
+    0
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "S02",
+     "planned": 65,
+     "spare": false,
+     "n": 67,
+     "bf": 16
+    },
+    {
+     "key": "S03",
+     "planned": 12,
+     "spare": false,
+     "n": 15,
+     "bf": 4
+    },
+    {
+     "key": "S01",
+     "planned": 75,
+     "spare": false,
+     "n": 56,
+     "bf": 16
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 6,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.855072463768116,
+   "contact": 0.7272727272727273,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 9953
+  },
+  {
+   "id": "LV-06",
+   "team": "LV",
+   "date": "2026-10-26",
+   "flags": {},
+   "pitches": 108,
+   "inning": 7,
+   "score": [
+    8,
+    3
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L06",
+     "planned": 24,
+     "spare": false,
+     "n": 27,
+     "bf": 9
+    },
+    {
+     "key": "L07",
+     "planned": 21,
+     "spare": false,
+     "n": 22,
+     "bf": 8
+    },
+    {
+     "key": "L09",
+     "planned": 20,
+     "spare": false,
+     "n": 24,
+     "bf": 5
+    },
+    {
+     "key": "L11",
+     "planned": 18,
+     "spare": false,
+     "n": 20,
+     "bf": 7
+    },
+    {
+     "key": "L10",
+     "planned": 16,
+     "spare": false,
+     "n": 15,
+     "bf": 6
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 6,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 8
+   },
+   "located": 0.8981481481481481,
+   "contact": 0.7272727272727273,
+   "gradeChanges": [
+    {
+     "pitcher": "L06",
+     "pitch": "Curveball",
+     "box": "confidence_grade",
+     "value": 5,
+     "before": 6,
+     "after": 5
+    }
+   ],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 24937
+  },
+  {
+   "id": "NF-07",
+   "team": "NF",
+   "date": "2026-10-27",
+   "flags": {},
+   "pitches": 119,
+   "inning": 9,
+   "score": [
+    3,
+    0
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N02",
+     "planned": 74,
+     "spare": false,
+     "n": 77,
+     "bf": 24
+    },
+    {
+     "key": "N07",
+     "planned": 8,
+     "spare": false,
+     "n": 15,
+     "bf": 3
+    },
+    {
+     "key": "N06",
+     "planned": 76,
+     "spare": false,
+     "n": 27,
+     "bf": 7
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 7,
+    "shake": 3,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 3
+   },
+   "located": 0.865546218487395,
+   "contact": 0.64,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 9658
+  },
+  {
+   "id": "R16-06",
+   "team": "R16",
+   "date": "2026-10-31",
+   "flags": {},
+   "pitches": 172,
+   "inning": 7,
+   "score": [
+    9,
+    8
+   ],
+   "ended": "walk-off",
+   "outings": [
+    {
+     "key": "R16-03",
+     "planned": 31,
+     "spare": false,
+     "n": 31,
+     "bf": 9
+    },
+    {
+     "key": "R16-07",
+     "planned": 10,
+     "spare": false,
+     "n": 10,
+     "bf": 2
+    },
+    {
+     "key": "R16-01",
+     "planned": 81,
+     "spare": false,
+     "n": 93,
+     "bf": 24
+    },
+    {
+     "key": "R16-08",
+     "planned": 0,
+     "spare": true,
+     "n": 38,
+     "bf": 9
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 1,
+    "shake": 8,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 9
+   },
+   "located": 0.8488372093023255,
+   "contact": 0.6842105263157895,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 29807
+  },
+  {
+   "id": "NF-08",
+   "team": "NF",
+   "date": "2026-10-31",
+   "flags": {},
+   "pitches": 145,
+   "inning": 9,
+   "score": [
+    9,
+    2
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "N08",
+     "planned": 67,
+     "spare": false,
+     "n": 69,
+     "bf": 18
+    },
+    {
+     "key": "N07",
+     "planned": 18,
+     "spare": false,
+     "n": 23,
+     "bf": 6
+    },
+    {
+     "key": "N05",
+     "planned": 67,
+     "spare": false,
+     "n": 53,
+     "bf": 12
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 7,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 9
+   },
+   "located": 0.8758620689655172,
+   "contact": 0.782608695652174,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 9824
+  },
+  {
+   "id": "LV-07",
+   "team": "LV",
+   "date": "2026-11-05",
+   "flags": {},
+   "pitches": 128,
+   "inning": 7,
+   "score": [
+    5,
+    3
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L02",
+     "planned": 40,
+     "spare": false,
+     "n": 41,
+     "bf": 10
+    },
+    {
+     "key": "L12",
+     "planned": 4,
+     "spare": false,
+     "n": 5,
+     "bf": 1
+    },
+    {
+     "key": "L01",
+     "planned": 78,
+     "spare": false,
+     "n": 82,
+     "bf": 22
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 3,
+    "cross": 6,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.8671875,
+   "contact": 0.8823529411764706,
+   "gradeChanges": [
+    {
+     "pitcher": "L03",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 7,
+     "before": 5,
+     "after": 7
+    }
+   ],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 28781
+  },
+  {
+   "id": "NF-09",
+   "team": "NF",
+   "date": "2026-11-07",
+   "flags": {},
+   "pitches": 169,
+   "inning": 9,
+   "score": [
+    6,
+    4
+   ],
+   "ended": "walk-off",
+   "outings": [
+    {
+     "key": "N10",
+     "planned": 58,
+     "spare": false,
+     "n": 61,
+     "bf": 14
+    },
+    {
+     "key": "N03",
+     "planned": 32,
+     "spare": false,
+     "n": 36,
+     "bf": 13
+    },
+    {
+     "key": "N09",
+     "planned": 62,
+     "spare": false,
+     "n": 72,
+     "bf": 19
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 6,
+    "cross": 9,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8461538461538461,
+   "contact": 0.8214285714285714,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12734
+  },
+  {
+   "id": "SU-03",
+   "team": "SU",
+   "date": "2026-11-08",
+   "flags": {},
+   "pitches": 182,
+   "inning": 9,
+   "score": [
+    10,
+    5
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "S03",
+     "planned": 43,
+     "spare": false,
+     "n": 44,
+     "bf": 12
+    },
+    {
+     "key": "S05",
+     "planned": 40,
+     "spare": false,
+     "n": 42,
+     "bf": 16
+    },
+    {
+     "key": "S06",
+     "planned": 21,
+     "spare": false,
+     "n": 24,
+     "bf": 5
+    },
+    {
+     "key": "S04",
+     "planned": 48,
+     "spare": false,
+     "n": 72,
+     "bf": 20
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 7,
+    "shake": 7,
+    "cross": 7,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 10
+   },
+   "located": 0.7967032967032966,
+   "contact": 0.7027027027027027,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12980
+  },
+  {
+   "id": "NF-10",
+   "team": "NF",
+   "date": "2026-11-10",
+   "flags": {},
+   "pitches": 136,
+   "inning": 9,
+   "score": [
+    7,
+    1
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N07",
+     "planned": 45,
+     "spare": false,
+     "n": 49,
+     "bf": 13
+    },
+    {
+     "key": "N12",
+     "planned": 42,
+     "spare": false,
+     "n": 45,
+     "bf": 11
+    },
+    {
+     "key": "N13",
+     "planned": 16,
+     "spare": false,
+     "n": 17,
+     "bf": 4
+    },
+    {
+     "key": "N11",
+     "planned": 49,
+     "spare": false,
+     "n": 25,
+     "bf": 9
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 7,
+    "shake": 7,
+    "cross": 7,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 7
+   },
+   "located": 0.875,
+   "contact": 0.7272727272727273,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 10300
+  },
+  {
+   "id": "LV-08",
+   "team": "LV",
+   "date": "2026-11-10",
+   "flags": {
+    "partial": 4
+   },
+   "pitches": 73,
+   "inning": 4,
+   "score": [
+    1,
+    2
+   ],
+   "ended": "partly charted",
+   "outings": [
+    {
+     "key": "L02",
+     "planned": 70,
+     "spare": false,
+     "n": 73,
+     "bf": 20
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 7,
+    "cross": 0,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 1
+   },
+   "located": 0.863013698630137,
+   "contact": 0.7777777777777778,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 1,
+    "timedOut": false
+   },
+   "ms": 25710
+  },
+  {
+   "id": "R14-05",
+   "team": "R14",
+   "date": "2026-11-14",
+   "flags": {
+    "innings": 6
+   },
+   "pitches": 79,
+   "inning": 6,
+   "score": [
+    1,
+    3
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-02",
+     "planned": 26,
+     "spare": false,
+     "n": 26,
+     "bf": 8
+    },
+    {
+     "key": "R14-09",
+     "planned": 4,
+     "spare": false,
+     "n": 3,
+     "bf": 1
+    },
+    {
+     "key": "R14-05",
+     "planned": 20,
+     "spare": false,
+     "n": 23,
+     "bf": 9
+    },
+    {
+     "key": "R14-06",
+     "planned": 15,
+     "spare": false,
+     "n": 16,
+     "bf": 6
+    },
+    {
+     "key": "R14-07",
+     "planned": 8,
+     "spare": false,
+     "n": 9,
+     "bf": 2
+    },
+    {
+     "key": "R14-01",
+     "planned": 39,
+     "spare": false,
+     "n": 2,
+     "bf": 1
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 0,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 1
+   },
+   "located": 0.9113924050632911,
+   "contact": 0.6818181818181818,
+   "gradeChanges": [
+    {
+     "pitcher": "R14-02",
+     "pitch": "Changeup",
+     "box": "confidence_grade",
+     "value": 7,
+     "before": 6,
+     "after": 7
+    }
+   ],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 27373
+  },
+  {
+   "id": "LV-09",
+   "team": "LV",
+   "date": "2026-11-14",
+   "flags": {},
+   "pitches": 118,
+   "inning": 7,
+   "score": [
+    5,
+    0
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L05",
+     "planned": 38,
+     "spare": false,
+     "n": 40,
+     "bf": 13
+    },
+    {
+     "key": "L09",
+     "planned": 8,
+     "spare": false,
+     "n": 12,
+     "bf": 2
+    },
+    {
+     "key": "L01",
+     "planned": 79,
+     "spare": false,
+     "n": 66,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 4,
+    "cross": 7,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.7966101694915254,
+   "contact": 0.7777777777777778,
+   "gradeChanges": [
+    {
+     "pitcher": "L04",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 7,
+     "before": 5,
+     "after": 7
+    }
+   ],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 27971
+  },
+  {
+   "id": "R16-07",
+   "team": "R16",
+   "date": "2026-11-14",
+   "flags": {},
+   "pitches": 149,
+   "inning": 7,
+   "score": [
+    4,
+    1
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-04",
+     "planned": 31,
+     "spare": false,
+     "n": 32,
+     "bf": 8
+    },
+    {
+     "key": "R16-09",
+     "planned": 4,
+     "spare": false,
+     "n": 7,
+     "bf": 1
+    },
+    {
+     "key": "R16-03",
+     "planned": 31,
+     "spare": false,
+     "n": 34,
+     "bf": 9
+    },
+    {
+     "key": "R16-01",
+     "planned": 56,
+     "spare": false,
+     "n": 76,
+     "bf": 19
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 7,
+    "shake": 8,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 4
+   },
+   "located": 0.8590604026845637,
+   "contact": 0.72,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 32378
+  },
+  {
+   "id": "NF-11",
+   "team": "NF",
+   "date": "2026-11-14",
+   "flags": {},
+   "pitches": 156,
+   "inning": 9,
+   "score": [
+    7,
+    2
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "N14",
+     "planned": 27,
+     "spare": false,
+     "n": 29,
+     "bf": 7
+    },
+    {
+     "key": "N13",
+     "planned": 20,
+     "spare": false,
+     "n": 20,
+     "bf": 7
+    },
+    {
+     "key": "N15",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 4
+    },
+    {
+     "key": "N01",
+     "planned": 18,
+     "spare": false,
+     "n": 18,
+     "bf": 5
+    },
+    {
+     "key": "N03",
+     "planned": 18,
+     "spare": false,
+     "n": 21,
+     "bf": 7
+    },
+    {
+     "key": "N16",
+     "planned": 13,
+     "spare": false,
+     "n": 17,
+     "bf": 5
+    },
+    {
+     "key": "N02",
+     "planned": 36,
+     "spare": false,
+     "n": 29,
+     "bf": 9
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 6,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 7
+   },
+   "located": 0.8589743589743589,
+   "contact": 0.8666666666666667,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 11423
+  },
+  {
+   "id": "LV-10",
+   "team": "LV",
+   "date": "2026-11-19",
+   "flags": {},
+   "pitches": 109,
+   "inning": 7,
+   "score": [
+    5,
+    7
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L01",
+     "planned": 33,
+     "spare": false,
+     "n": 36,
+     "bf": 9
+    },
+    {
+     "key": "L02",
+     "planned": 89,
+     "spare": false,
+     "n": 73,
+     "bf": 21
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 6,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.8256880733944955,
+   "contact": 0.65,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 2,
+    "timedOut": false
+   },
+   "ms": 29726
+  },
+  {
+   "id": "NF-12",
+   "team": "NF",
+   "date": "2026-11-21",
+   "flags": {},
+   "pitches": 185,
+   "inning": 9,
+   "score": [
+    6,
+    5
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N03",
+     "planned": 61,
+     "spare": false,
+     "n": 66,
+     "bf": 22
+    },
+    {
+     "key": "N04",
+     "planned": 19,
+     "spare": false,
+     "n": 21,
+     "bf": 5
+    },
+    {
+     "key": "N01",
+     "planned": 72,
+     "spare": false,
+     "n": 98,
+     "bf": 24
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 6,
+    "shake": 14,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8756756756756757,
+   "contact": 0.7037037037037037,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 14306
+  },
+  {
+   "id": "SU-04",
+   "team": "SU",
+   "date": "2026-11-22",
+   "flags": {},
+   "pitches": 160,
+   "inning": 9,
+   "score": [
+    15,
+    2
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "S02",
+     "planned": 35,
+     "spare": false,
+     "n": 36,
+     "bf": 8
+    },
+    {
+     "key": "S07",
+     "planned": 28,
+     "spare": false,
+     "n": 31,
+     "bf": 8
+    },
+    {
+     "key": "S06",
+     "planned": 14,
+     "spare": false,
+     "n": 15,
+     "bf": 5
+    },
+    {
+     "key": "S10",
+     "planned": 13,
+     "spare": false,
+     "n": 18,
+     "bf": 7
+    },
+    {
+     "key": "S09",
+     "planned": 12,
+     "spare": false,
+     "n": 12,
+     "bf": 2
+    },
+    {
+     "key": "S01",
+     "planned": 50,
+     "spare": false,
+     "n": 48,
+     "bf": 10
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 12,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 15
+   },
+   "located": 0.8625,
+   "contact": 0.7407407407407407,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 8982
+  },
+  {
+   "id": "NF-13",
+   "team": "NF",
+   "date": "2026-11-24",
+   "flags": {},
+   "pitches": 123,
+   "inning": 9,
+   "score": [
+    2,
+    3
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N06",
+     "planned": 47,
+     "spare": false,
+     "n": 49,
+     "bf": 18
+    },
+    {
+     "key": "N07",
+     "planned": 44,
+     "spare": false,
+     "n": 45,
+     "bf": 13
+    },
+    {
+     "key": "N08",
+     "planned": 11,
+     "spare": false,
+     "n": 13,
+     "bf": 3
+    },
+    {
+     "key": "N05",
+     "planned": 50,
+     "spare": false,
+     "n": 16,
+     "bf": 6
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 6,
+    "shake": 7,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 2
+   },
+   "located": 0.8536585365853658,
+   "contact": 0.7142857142857143,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 11584
+  },
+  {
+   "id": "LV-11",
+   "team": "LV",
+   "date": "2026-11-24",
+   "flags": {
+    "nextMorning": true
+   },
+   "pitches": 110,
+   "inning": 7,
+   "score": [
+    6,
+    5
+   ],
+   "ended": "walk-off",
+   "outings": [
+    {
+     "key": "L01",
+     "planned": 45,
+     "spare": false,
+     "n": 49,
+     "bf": 14
+    },
+    {
+     "key": "L13",
+     "planned": 4,
+     "spare": false,
+     "n": 3,
+     "bf": 1
+    },
+    {
+     "key": "L10",
+     "planned": 9,
+     "spare": false,
+     "n": 10,
+     "bf": 4
+    },
+    {
+     "key": "L02",
+     "planned": 64,
+     "spare": false,
+     "n": 48,
+     "bf": 12
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 0,
+    "shake": 9,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8272727272727273,
+   "contact": 0.65,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 32527
+  },
+  {
+   "id": "NF-14",
+   "team": "NF",
+   "date": "2026-12-01",
+   "flags": {},
+   "pitches": 149,
+   "inning": 9,
+   "score": [
+    6,
+    2
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N04",
+     "planned": 37,
+     "spare": false,
+     "n": 41,
+     "bf": 12
+    },
+    {
+     "key": "N10",
+     "planned": 36,
+     "spare": false,
+     "n": 38,
+     "bf": 10
+    },
+    {
+     "key": "N02",
+     "planned": 31,
+     "spare": false,
+     "n": 35,
+     "bf": 10
+    },
+    {
+     "key": "N08",
+     "planned": 9,
+     "spare": false,
+     "n": 12,
+     "bf": 3
+    },
+    {
+     "key": "N09",
+     "planned": 39,
+     "spare": false,
+     "n": 23,
+     "bf": 6
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 4,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8657718120805369,
+   "contact": 0.6666666666666666,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 11656
+  },
+  {
+   "id": "LV-12",
+   "team": "LV",
+   "date": "2026-12-01",
+   "flags": {},
+   "pitches": 128,
+   "inning": 7,
+   "score": [
+    7,
+    3
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "L04",
+     "planned": 20,
+     "spare": false,
+     "n": 23,
+     "bf": 6
+    },
+    {
+     "key": "L03",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 8
+    },
+    {
+     "key": "L06",
+     "planned": 10,
+     "spare": false,
+     "n": 11,
+     "bf": 2
+    },
+    {
+     "key": "L07",
+     "planned": 10,
+     "spare": false,
+     "n": 11,
+     "bf": 2
+    },
+    {
+     "key": "L08",
+     "planned": 10,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "L01",
+     "planned": 52,
+     "spare": false,
+     "n": 47,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 7,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 7
+   },
+   "located": 0.8828125,
+   "contact": 0.7368421052631579,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 30444
+  },
+  {
+   "id": "R16-08",
+   "team": "R16",
+   "date": "2026-12-05",
+   "flags": {
+    "dh": 1
+   },
+   "pitches": 145,
+   "inning": 7,
+   "score": [
+    10,
+    6
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-02",
+     "planned": 30,
+     "spare": false,
+     "n": 33,
+     "bf": 7
+    },
+    {
+     "key": "R16-06",
+     "planned": 15,
+     "spare": false,
+     "n": 16,
+     "bf": 5
+    },
+    {
+     "key": "R16-05",
+     "planned": 15,
+     "spare": false,
+     "n": 15,
+     "bf": 5
+    },
+    {
+     "key": "R16-04",
+     "planned": 13,
+     "spare": false,
+     "n": 15,
+     "bf": 6
+    },
+    {
+     "key": "R16-01",
+     "planned": 49,
+     "spare": false,
+     "n": 66,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 10,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 10
+   },
+   "located": 0.8620689655172413,
+   "contact": 0.6666666666666666,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 31109
+  },
+  {
+   "id": "NF-15",
+   "team": "NF",
+   "date": "2026-12-05",
+   "flags": {},
+   "pitches": 139,
+   "inning": 9,
+   "score": [
+    5,
+    0
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "N12",
+     "planned": 26,
+     "spare": false,
+     "n": 27,
+     "bf": 8
+    },
+    {
+     "key": "N08",
+     "planned": 22,
+     "spare": false,
+     "n": 23,
+     "bf": 7
+    },
+    {
+     "key": "N13",
+     "planned": 22,
+     "spare": false,
+     "n": 23,
+     "bf": 7
+    },
+    {
+     "key": "N14",
+     "planned": 17,
+     "spare": false,
+     "n": 21,
+     "bf": 4
+    },
+    {
+     "key": "N15",
+     "planned": 13,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "N01",
+     "planned": 13,
+     "spare": false,
+     "n": 14,
+     "bf": 4
+    },
+    {
+     "key": "N16",
+     "planned": 8,
+     "spare": false,
+     "n": 9,
+     "bf": 3
+    },
+    {
+     "key": "N11",
+     "planned": 31,
+     "spare": false,
+     "n": 8,
+     "bf": 2
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 8,
+    "shake": 13,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.8489208633093526,
+   "contact": 0.9230769230769231,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 11496
+  },
+  {
+   "id": "R16-09",
+   "team": "R16",
+   "date": "2026-12-05",
+   "flags": {
+    "dh": 2,
+    "partial": 3
+   },
+   "pitches": 73,
+   "inning": 3,
+   "score": [
+    5,
+    4
+   ],
+   "ended": "partly charted",
+   "outings": [
+    {
+     "key": "R16-03",
+     "planned": 24,
+     "spare": false,
+     "n": 73,
+     "bf": 20
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 1,
+    "shake": 7,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 5
+   },
+   "located": 0.7945205479452054,
+   "contact": 0.7142857142857143,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 1,
+    "timedOut": false
+   },
+   "ms": 25262
+  },
+  {
+   "id": "R14-06",
+   "team": "R14",
+   "date": "2026-12-06",
+   "flags": {
+    "innings": 6
+   },
+   "pitches": 85,
+   "inning": 6,
+   "score": [
+    1,
+    2
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-03",
+     "planned": 15,
+     "spare": false,
+     "n": 17,
+     "bf": 5
+    },
+    {
+     "key": "R14-02",
+     "planned": 15,
+     "spare": false,
+     "n": 16,
+     "bf": 6
+    },
+    {
+     "key": "R14-04",
+     "planned": 15,
+     "spare": false,
+     "n": 17,
+     "bf": 5
+    },
+    {
+     "key": "R14-01",
+     "planned": 60,
+     "spare": false,
+     "n": 35,
+     "bf": 12
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 0,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 1
+   },
+   "located": 0.8941176470588236,
+   "contact": 0.47368421052631576,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 25692
+  },
+  {
+   "id": "SU-05",
+   "team": "SU",
+   "date": "2026-12-06",
+   "flags": {},
+   "pitches": 199,
+   "inning": 10,
+   "score": [
+    3,
+    2
+   ],
+   "ended": "walk-off",
+   "outings": [
+    {
+     "key": "S04",
+     "planned": 32,
+     "spare": false,
+     "n": 37,
+     "bf": 7
+    },
+    {
+     "key": "S05",
+     "planned": 27,
+     "spare": false,
+     "n": 29,
+     "bf": 8
+    },
+    {
+     "key": "S06",
+     "planned": 23,
+     "spare": false,
+     "n": 26,
+     "bf": 9
+    },
+    {
+     "key": "S07",
+     "planned": 18,
+     "spare": false,
+     "n": 18,
+     "bf": 4
+    },
+    {
+     "key": "S09",
+     "planned": 10,
+     "spare": false,
+     "n": 13,
+     "bf": 4
+    },
+    {
+     "key": "S02",
+     "planned": 8,
+     "spare": false,
+     "n": 10,
+     "bf": 2
+    },
+    {
+     "key": "S03",
+     "planned": 37,
+     "spare": false,
+     "n": 66,
+     "bf": 14
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 12,
+    "shake": 14,
+    "cross": 10,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 3
+   },
+   "located": 0.8391959798994975,
+   "contact": 0.6785714285714286,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12262
+  },
+  {
+   "id": "LV-13",
+   "team": "LV",
+   "date": "2026-12-07",
+   "flags": {},
+   "pitches": 106,
+   "inning": 7,
+   "score": [
+    6,
+    1
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L04",
+     "planned": 20,
+     "spare": false,
+     "n": 20,
+     "bf": 9
+    },
+    {
+     "key": "L03",
+     "planned": 20,
+     "spare": false,
+     "n": 21,
+     "bf": 5
+    },
+    {
+     "key": "L06",
+     "planned": 10,
+     "spare": false,
+     "n": 10,
+     "bf": 4
+    },
+    {
+     "key": "L07",
+     "planned": 10,
+     "spare": false,
+     "n": 11,
+     "bf": 2
+    },
+    {
+     "key": "L08",
+     "planned": 10,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "L01",
+     "planned": 52,
+     "spare": false,
+     "n": 30,
+     "bf": 8
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 6,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8301886792452831,
+   "contact": 0.8421052631578947,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 30037
+  },
+  {
+   "id": "LV-14",
+   "team": "LV",
+   "date": "2026-12-12",
+   "flags": {},
+   "pitches": 99,
+   "inning": 7,
+   "score": [
+    8,
+    0
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "L04",
+     "planned": 20,
+     "spare": false,
+     "n": 22,
+     "bf": 5
+    },
+    {
+     "key": "L03",
+     "planned": 20,
+     "spare": false,
+     "n": 23,
+     "bf": 8
+    },
+    {
+     "key": "L06",
+     "planned": 10,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "L07",
+     "planned": 10,
+     "spare": false,
+     "n": 14,
+     "bf": 6
+    },
+    {
+     "key": "L08",
+     "planned": 10,
+     "spare": false,
+     "n": 12,
+     "bf": 3
+    },
+    {
+     "key": "L02",
+     "planned": 52,
+     "spare": false,
+     "n": 14,
+     "bf": 4
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 4,
+    "shake": 4,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 8
+   },
+   "located": 0.8282828282828283,
+   "contact": 0.9473684210526315,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 6,
+    "timedOut": false
+   },
+   "ms": 30979
+  },
+  {
+   "id": "NF-16",
+   "team": "NF",
+   "date": "2026-12-12",
+   "flags": {},
+   "pitches": 145,
+   "inning": 9,
+   "score": [
+    3,
+    0
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N02",
+     "planned": 54,
+     "spare": false,
+     "n": 54,
+     "bf": 12
+    },
+    {
+     "key": "N01",
+     "planned": 98,
+     "spare": false,
+     "n": 91,
+     "bf": 27
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 1,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 3
+   },
+   "located": 0.8137931034482758,
+   "contact": 0.7407407407407407,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 13571
+  },
+  {
+   "id": "R14-07",
+   "team": "R14",
+   "date": "2026-12-13",
+   "flags": {
+    "innings": 6
+   },
+   "pitches": 113,
+   "inning": 6,
+   "score": [
+    3,
+    4
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-03",
+     "planned": 15,
+     "spare": false,
+     "n": 16,
+     "bf": 4
+    },
+    {
+     "key": "R14-02",
+     "planned": 15,
+     "spare": false,
+     "n": 16,
+     "bf": 6
+    },
+    {
+     "key": "R14-04",
+     "planned": 15,
+     "spare": false,
+     "n": 20,
+     "bf": 5
+    },
+    {
+     "key": "R14-01",
+     "planned": 60,
+     "spare": false,
+     "n": 61,
+     "bf": 15
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 6,
+    "cross": 7,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 3
+   },
+   "located": 0.8584070796460177,
+   "contact": 0.7222222222222222,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 4,
+    "timedOut": false
+   },
+   "ms": 27961
+  },
+  {
+   "id": "NF-17",
+   "team": "NF",
+   "date": "2026-12-15",
+   "flags": {},
+   "pitches": 170,
+   "inning": 9,
+   "score": [
+    8,
+    4
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "N04",
+     "planned": 54,
+     "spare": false,
+     "n": 55,
+     "bf": 11
+    },
+    {
+     "key": "N03",
+     "planned": 98,
+     "spare": false,
+     "n": 104,
+     "bf": 31
+    },
+    {
+     "key": "N06",
+     "planned": 0,
+     "spare": true,
+     "n": 11,
+     "bf": 3
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 6,
+    "shake": 6,
+    "cross": 4,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 8
+   },
+   "located": 0.8,
+   "contact": 0.7666666666666667,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 15041
+  },
+  {
+   "id": "LV-15",
+   "team": "LV",
+   "date": "2026-12-17",
+   "flags": {},
+   "pitches": 138,
+   "inning": 7,
+   "score": [
+    11,
+    2
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "L01",
+     "planned": 39,
+     "spare": false,
+     "n": 39,
+     "bf": 9
+    },
+    {
+     "key": "L02",
+     "planned": 83,
+     "spare": false,
+     "n": 99,
+     "bf": 26
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 11,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 11
+   },
+   "located": 0.8913043478260869,
+   "contact": 0.8888888888888888,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 14,
+    "fresh": 2,
+    "timedOut": false
+   },
+   "ms": 33335
+  },
+  {
+   "id": "SU-06",
+   "team": "SU",
+   "date": "2026-12-18",
+   "flags": {},
+   "pitches": 116,
+   "inning": 9,
+   "score": [
+    0,
+    2
+   ],
+   "ended": "home team ahead",
+   "outings": [
+    {
+     "key": "S02",
+     "planned": 54,
+     "spare": false,
+     "n": 54,
+     "bf": 15
+    },
+    {
+     "key": "S01",
+     "planned": 98,
+     "spare": false,
+     "n": 62,
+     "bf": 18
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 3,
+    "cross": 3,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 0
+   },
+   "located": 0.8706896551724138,
+   "contact": 0.7142857142857143,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 9513
+  },
+  {
+   "id": "R16-10",
+   "team": "R16",
+   "date": "2026-12-19",
+   "flags": {},
+   "pitches": 134,
+   "inning": 7,
+   "score": [
+    6,
+    9
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "R16-02",
+     "planned": 30,
+     "spare": false,
+     "n": 30,
+     "bf": 9
+    },
+    {
+     "key": "R16-06",
+     "planned": 15,
+     "spare": false,
+     "n": 19,
+     "bf": 4
+    },
+    {
+     "key": "R16-05",
+     "planned": 15,
+     "spare": false,
+     "n": 17,
+     "bf": 6
+    },
+    {
+     "key": "R16-04",
+     "planned": 13,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "R16-01",
+     "planned": 49,
+     "spare": false,
+     "n": 54,
+     "bf": 17
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 5,
+    "shake": 5,
+    "cross": 5,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 6
+   },
+   "located": 0.8432835820895522,
+   "contact": 0.7391304347826086,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 5,
+    "timedOut": false
+   },
+   "ms": 31287
+  },
+  {
+   "id": "NF-18",
+   "team": "NF",
+   "date": "2026-12-19",
+   "flags": {},
+   "pitches": 121,
+   "inning": 9,
+   "score": [
+    9,
+    4
+   ],
+   "ended": "final",
+   "outings": [
+    {
+     "key": "N02",
+     "planned": 54,
+     "spare": false,
+     "n": 55,
+     "bf": 18
+    },
+    {
+     "key": "N01",
+     "planned": 98,
+     "spare": false,
+     "n": 66,
+     "bf": 22
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 3,
+    "shake": 7,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 9
+   },
+   "located": 0.8347107438016529,
+   "contact": 0.8387096774193549,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": null,
+   "ms": 12042
+  },
+  {
+   "id": "R14-08",
+   "team": "R14",
+   "date": "2026-12-19",
+   "flags": {
+    "innings": 6
+   },
+   "pitches": 109,
+   "inning": 6,
+   "score": [
+    2,
+    1
+   ],
+   "ended": "time limit",
+   "outings": [
+    {
+     "key": "R14-02",
+     "planned": 13,
+     "spare": false,
+     "n": 14,
+     "bf": 3
+    },
+    {
+     "key": "R14-03",
+     "planned": 8,
+     "spare": false,
+     "n": 9,
+     "bf": 2
+    },
+    {
+     "key": "R14-01",
+     "planned": 83,
+     "spare": false,
+     "n": 86,
+     "bf": 23
+    }
+   ],
+   "notes": {
+    "noCall": 0,
+    "coach": 2,
+    "shake": 2,
+    "cross": 2,
+    "overLimit": [],
+    "noCallWhy": {},
+    "ourRuns": 2
+   },
+   "located": 0.8348623853211009,
+   "contact": 0.625,
+   "gradeChanges": [],
+   "sync": {
+    "applied": 0,
+    "rejected": 0,
+    "error": null
+   },
+   "reports": [
+    200
+   ],
+   "projections": {
+    "rows": 9,
+    "fresh": 3,
+    "timedOut": false
+   },
+   "ms": 28083
+  }
+ ],
+ "teams": {
+  "LV": {
+   "signIn": {
+    "level": "hs",
+    "v14": true
+   },
+   "deletedSample": [
+    "Starter",
+    "Reliever"
+   ],
+   "pitchers": 14,
+   "opponents": 5,
+   "rosterSync": {
+    "applied": 66,
+    "rejected": 0
+   },
+   "pageErrors": 0,
+   "pageErrorText": [],
+   "reportsCalls": 20,
+   "reportsNot2xx": 0
+  },
+  "R16": {
+   "signIn": {
+    "level": "hs",
+    "v14": true
+   },
+   "deletedSample": [
+    "Reliever",
+    "Starter"
+   ],
+   "pitchers": 9,
+   "opponents": 5,
+   "rosterSync": {
+    "applied": 62,
+    "rejected": 0
+   },
+   "pageErrors": 0,
+   "pageErrorText": [],
+   "reportsCalls": 14,
+   "reportsNot2xx": 0
+  },
+  "R14": {
+   "signIn": {
+    "level": "hs",
+    "v14": true
+   },
+   "deletedSample": [
+    "Starter",
+    "Reliever"
+   ],
+   "pitchers": 9,
+   "opponents": 5,
+   "rosterSync": {
+    "applied": 57,
+    "rejected": 0
+   },
+   "pageErrors": 0,
+   "pageErrorText": [],
+   "reportsCalls": 12,
+   "reportsNot2xx": 0
+  },
+  "NF": {
+   "signIn": {
+    "level": "college_d3",
+    "v14": false
+   },
+   "deletedSample": [
+    "Starter",
+    "Reliever"
+   ],
+   "pitchers": 16,
+   "opponents": 5,
+   "rosterSync": {
+    "applied": 75,
+    "rejected": 0
+   },
+   "pageErrors": 0,
+   "pageErrorText": [],
+   "reportsCalls": 20,
+   "reportsNot2xx": 0
+  },
+  "SU": {
+   "signIn": {
+    "level": "college_d3",
+    "v14": false
+   },
+   "deletedSample": [
+    "Starter",
+    "Reliever"
+   ],
+   "pitchers": 10,
+   "opponents": 3,
+   "rosterSync": {
+    "applied": 43,
+    "rejected": 0
+   },
+   "pageErrors": 0,
+   "pageErrorText": [],
+   "reportsCalls": 8,
+   "reportsNot2xx": 0
+  },
+  "PC": {
+   "signIn": {
+    "level": "hs",
+    "v14": true
+   },
+   "deletedSample": [
+    "Starter",
+    "Reliever"
+   ],
+   "pitchers": 6,
+   "opponents": 2,
+   "rosterSync": {
+    "applied": 24,
+    "rejected": 0
+   },
+   "pageErrors": 0,
+   "pageErrorText": [],
+   "reportsCalls": 5,
+   "reportsNot2xx": 0
+  }
+ },
+ "steps": [
+  {
+   "name": "accounts",
+   "detail": {
+    "staff": 10,
+    "orgs": 5,
+    "teams": 6
+   }
+  },
+  {
+   "name": "dating: people (A5, before any game)",
+   "detail": [
+    "auth.users created_at, updated_at, email_confirmed_at: 10",
+    "auth.identities created_at, updated_at: 10",
+    "legal_acceptances.accepted_at: 20",
+    "organizations.created_at: 5",
+    "programs.created_at: 6",
+    "members.added_at: 11",
+    "invites.created_at, used_at: 5"
+   ]
+  },
+  {
+   "name": "iPad LV",
+   "detail": {
+    "signIn": {
+     "level": "hs",
+     "v14": true
+    },
+    "deletedSample": [
+     "Starter",
+     "Reliever"
+    ],
+    "pitchers": 14,
+    "opponents": 5,
+    "rosterSync": {
+     "applied": 66,
+     "rejected": 0
+    },
+    "pageErrors": 0,
+    "pageErrorText": [],
+    "reportsCalls": 20,
+    "reportsNot2xx": 0
+   }
+  },
+  {
+   "name": "iPad R16",
+   "detail": {
+    "signIn": {
+     "level": "hs",
+     "v14": true
+    },
+    "deletedSample": [
+     "Reliever",
+     "Starter"
+    ],
+    "pitchers": 9,
+    "opponents": 5,
+    "rosterSync": {
+     "applied": 62,
+     "rejected": 0
+    },
+    "pageErrors": 0,
+    "pageErrorText": [],
+    "reportsCalls": 14,
+    "reportsNot2xx": 0
+   }
+  },
+  {
+   "name": "iPad R14",
+   "detail": {
+    "signIn": {
+     "level": "hs",
+     "v14": true
+    },
+    "deletedSample": [
+     "Starter",
+     "Reliever"
+    ],
+    "pitchers": 9,
+    "opponents": 5,
+    "rosterSync": {
+     "applied": 57,
+     "rejected": 0
+    },
+    "pageErrors": 0,
+    "pageErrorText": [],
+    "reportsCalls": 12,
+    "reportsNot2xx": 0
+   }
+  },
+  {
+   "name": "iPad NF",
+   "detail": {
+    "signIn": {
+     "level": "college_d3",
+     "v14": false
+    },
+    "deletedSample": [
+     "Starter",
+     "Reliever"
+    ],
+    "pitchers": 16,
+    "opponents": 5,
+    "rosterSync": {
+     "applied": 75,
+     "rejected": 0
+    },
+    "pageErrors": 0,
+    "pageErrorText": [],
+    "reportsCalls": 20,
+    "reportsNot2xx": 0
+   }
+  },
+  {
+   "name": "iPad SU",
+   "detail": {
+    "signIn": {
+     "level": "college_d3",
+     "v14": false
+    },
+    "deletedSample": [
+     "Starter",
+     "Reliever"
+    ],
+    "pitchers": 10,
+    "opponents": 3,
+    "rosterSync": {
+     "applied": 43,
+     "rejected": 0
+    },
+    "pageErrors": 0,
+    "pageErrorText": [],
+    "reportsCalls": 8,
+    "reportsNot2xx": 0
+   }
+  },
+  {
+   "name": "iPad PC",
+   "detail": {
+    "signIn": {
+     "level": "hs",
+     "v14": true
+    },
+    "deletedSample": [
+     "Starter",
+     "Reliever"
+    ],
+    "pitchers": 6,
+    "opponents": 2,
+    "rosterSync": {
+     "applied": 24,
+     "rejected": 0
+    },
+    "pageErrors": 0,
+    "pageErrorText": [],
+    "reportsCalls": 5,
+    "reportsNot2xx": 0
+   }
+  },
+  {
+   "name": "A19 under-13 (R14-07): invited under 13 and held, parent consented and accepted, iPad re-sent",
+   "detail": {
+    "keysBefore": 16,
+    "keysHeld": 5,
+    "accepted": "joined",
+    "resync": {
+     "applied": 1,
+     "rejected": 0
+    },
+    "keysAfter": 16,
+    "fullAfter": true,
+    "fullAfterGames": true
+   }
+  },
+  {
+   "name": "dating: games and what they made (S2d)",
+   "detail": {
+    "set": [
+     "auth.audit_log_entries.created_at: 151",
+     "auth.identities.last_sign_in_at: 11",
+     "auth.mfa_amr_claims.created_at: 17",
+     "auth.mfa_amr_claims.updated_at: 17",
+     "auth.refresh_tokens.created_at: 84",
+     "auth.refresh_tokens.updated_at: 84",
+     "auth.sessions.created_at: 17",
+     "auth.sessions.updated_at: 17",
+     "auth.sessions.refreshed_at: 6",
+     "auth.users.last_sign_in_at: 11",
+     "auth.users.updated_at: 6",
+     "public.catchers.synced_at: 12",
+     "public.events.synced_at: 8600",
+     "public.games.synced_at: 60",
+     "public.grade_history.changed_at: 6",
+     "public.guardian_consents.consented_at: 1",
+     "public.hitters.synced_at: 208",
+     "public.invites.created_at: 1",
+     "public.invites.used_at: 1",
+     "public.learned.synced_at: 251",
+     "public.members.added_at: 1",
+     "public.minor_releases.released_at: 1",
+     "public.minors.flagged_at: 1",
+     "public.opp_suggestions.created_at: 229",
+     "public.opp_suggestions.updated_at: 229",
+     "public.outcome_findings.built_at: 246",
+     "public.packs.synced_at: 60",
+     "public.peak_baselines.built_at: 63",
+     "public.pitchers.synced_at: 76",
+     "public.pitchers.doc (top-level createdAt, updatedAt, deletedAt, ts, startedAt, endedAt where the server stamped the real time): 1",
+     "public.player_links.linked_at: 1",
+     "public.projections.built_at: 38",
+     "public.report_mail.created_at: 135",
+     "public.teams.synced_at: 31"
+    ],
+    "triggersTurnedOff": [
+     "public.catchers",
+     "public.events",
+     "public.games",
+     "public.guardian_consents",
+     "public.hitters",
+     "public.learned",
+     "public.minors",
+     "public.packs",
+     "public.pitchers",
+     "public.teams"
+    ],
+    "triggersBackOn": true,
+    "triggerState": [
+     "public.catchers.pc_stamp=O",
+     "public.events.pc_events_logging_cols=O",
+     "public.events.pc_events_v14_cols=O",
+     "public.events.pc_stamp=O",
+     "public.games.pc_stamp=O",
+     "public.guardian_consents.pc_child_data_consent_gone=O",
+     "public.guardian_consents.pc_consent_gone=O",
+     "public.guardian_consents.pc_perceived_consent_gone=O",
+     "public.guardian_consents.pc_pitch_versions_consent_gone=O",
+     "public.guardian_consents.pc_projections_consent_gone=O",
+     "public.hitters.pc_stamp=O",
+     "public.learned.pc_stamp=O",
+     "public.minors.pc_grade_history_held=O",
+     "public.minors.pc_perceived_held=O",
+     "public.minors.pc_pitch_versions_held=O",
+     "public.minors.pc_projections_held=O",
+     "public.packs.pc_stamp=O",
+     "public.pitchers.pc_grade_history=O",
+     "public.pitchers.pc_stamp=O",
+     "public.pitchers.pc_strike_confirm_guard=O",
+     "public.teams.pc_stamp=O"
+    ],
+    "fallbacks": 0
+   }
+  }
+ ],
+ "serverPid": 720,
+ "under13": {
+  "keysBefore": 16,
+  "keysHeld": 5,
+  "accepted": "joined",
+  "resync": {
+   "applied": 1,
+   "rejected": 0
+  },
+  "keysAfter": 16,
+  "fullAfter": true,
+  "fullAfterGames": true
+ },
+ "serverStopped": true,
+ "failureLines": [],
+ "ids": {
+  "people": {
+   "lv_head": {
+    "id": "9c9c704e-c963-4510-bf2e-8e0c5f73ee86",
+    "email": "seed-lv-head@example.test"
+   },
+   "lv_pitch": {
+    "id": "b13e3117-ca64-494f-9dd2-45a2ed562206",
+    "email": "seed-lv-pitch@example.test"
+   },
+   "rv_coach": {
+    "id": "11226812-6220-4684-993d-4442593514c9",
+    "email": "seed-rv-coach@example.test"
+   },
+   "nf_head": {
+    "id": "057b6ede-4751-4c83-b471-5211af34f2d1",
+    "email": "seed-nf-head@example.test"
+   },
+   "nf_pitch": {
+    "id": "156a905c-571f-4153-b6f6-c26133cec2b8",
+    "email": "seed-nf-pitch@example.test"
+   },
+   "nf_caller": {
+    "id": "dc552c7d-ef6a-46eb-b3a3-40c7cfdb0743",
+    "email": "seed-nf-caller@example.test"
+   },
+   "nf_viewer": {
+    "id": "93d6816e-caa9-4329-add3-391304ae1d8e",
+    "email": "seed-nf-viewer@example.test"
+   },
+   "su_head": {
+    "id": "6d8aed0d-95d8-4919-814d-6b7589079ce2",
+    "email": "seed-su-head@example.test"
+   },
+   "su_pitch": {
+    "id": "ce859eee-b884-45a9-b017-ca979aba99fd",
+    "email": "seed-su-pitch@example.test"
+   },
+   "pc_head": {
+    "id": "174615a9-21f3-4791-b311-484b5c5e8db1",
+    "email": "seed-pc-head@example.test"
+   },
+   "parent_r14_07": {
+    "id": "df23d93f-329b-4cc3-b9f4-cab9534571c0",
+    "email": "seed-parent-r14-07@example.test"
+   }
+  },
+  "orgs": {
+   "lakeview": "6d5ebec0-6018-431e-9ebe-885a2403292c",
+   "rivers": "492f177f-5e50-41e4-b67f-c349b2ca5a4b",
+   "northfield": "91380d73-e3bd-4920-9880-695c6b07accd",
+   "summit": "e33035c4-d271-4de0-92a6-495e1a033a96",
+   "lapsed": "15b57f7c-4251-4569-97b9-788c0a03908e"
+  },
+  "teams": {
+   "LV": "3c00bf67-f99e-48d3-a6c6-23f20b91462b",
+   "R16": "26a09975-f37e-4f6b-ae03-034f928450d9",
+   "R14": "ac5799b3-5049-469e-9994-bedf801e5881",
+   "NF": "0a8e3cee-7350-4fac-81b4-99ec79e3af50",
+   "SU": "8032f8fa-6e37-42df-9404-0d2c4a1e9501",
+   "PC": "9ae64dd8-a194-4925-af88-e97c13fb2767"
+  },
+  "pitchers": {
+   "LV": {
+    "L01": "pit_muixnq8x036p0y2k4l0k462v150o",
+    "L02": "pit_muixnq8y5i5o1o5e1u2e5t4o2p5t",
+    "L03": "pit_muixnq8y6x143a0o4g5h5f3i0x3v",
+    "L04": "pit_muixnq8y412j320z615f3u426v6c",
+    "L05": "pit_muixnq8y3n0q5f28181c482e031i",
+    "L06": "pit_muixnq8y3z48610m281d4r5n071p",
+    "L07": "pit_muixnq8y30455x05213v1q44222g",
+    "L08": "pit_muixnq8y2f5n6v6i2k174v5u5t0n",
+    "L09": "pit_muixnq8y2a4v2d242r5y1t2g225e",
+    "L10": "pit_muixnq8z4y1u5n5d4g1u6r3f103q",
+    "L11": "pit_muixnq8z024o0k0d6m1v1j5u5h3h",
+    "L12": "pit_muixnq8z584c0j390v1m2v12685l",
+    "L13": "pit_muixnq8z1p240o2u0e2a116n2j5d",
+    "L14": "pit_muixnq8z1c351p3p3s5o5h0p0u0t"
+   },
+   "R16": {
+    "R16-01": "pit_muonf45r3y3m4r1x5m6b5p2d086r",
+    "R16-02": "pit_muonf45r3x0f0o115i382y3f515p",
+    "R16-03": "pit_muonf45r5v2j040c0r5p142t1o1e",
+    "R16-04": "pit_muonf45r6z4q2w4s6i565b056n3m",
+    "R16-05": "pit_muonf45r4n2y1k2l3v540s4d4t6w",
+    "R16-06": "pit_muonf45s5k2z1i131y326b454s55",
+    "R16-07": "pit_muonf45s4e2z253u3k102u1w5z3d",
+    "R16-08": "pit_muonf45s4t4k671t0v1w0b6w2y41",
+    "R16-09": "pit_muonf45s6n503x722s4s6w69714d"
+   },
+   "R14": {
+    "R14-01": "pit_muyni2v7092x1d5o1y1a6p396k2d",
+    "R14-02": "pit_muyni2v76g4g5p3z5y2c3j0t452d",
+    "R14-03": "pit_muyni2v73h4r610n2a2f183m054u",
+    "R14-04": "pit_muyni2v83i6j3o656i5d0m565s0s",
+    "R14-05": "pit_muyni2v82g0n0z0d03393j2f141e",
+    "R14-06": "pit_muyni2v80x4j1u736y1e0c286c52",
+    "R14-07": "pit_muyni2v86w520w5b29186d5i2v0a",
+    "R14-08": "pit_muyni2v85l4x1w5e1v28082o4p5h",
+    "R14-09": "pit_muyni2v85o524k3x0624534o0c5w"
+   },
+   "NF": {
+    "N01": "pit_muixnplc6p6m4z2m3q6a335z2g5w",
+    "N02": "pit_muixnpld6o4q2e5e5l6s3u5q4m6d",
+    "N03": "pit_muixnpld612k3g0y0h6c1e201v3c",
+    "N04": "pit_muixnpld6k2m4d602r4771486p24",
+    "N05": "pit_muixnpld053x52361r4q6t4i5o1c",
+    "N06": "pit_muixnpld4b3m0d1s580f35625o0v",
+    "N07": "pit_muixnple2q4x0a3a5q0q6g6e135k",
+    "N08": "pit_muixnple2r0q0r6h2u2y1m4u1115",
+    "N09": "pit_muixnple254n5y6h6y5904520s3g",
+    "N10": "pit_muixnple0x346j4v4v1j695h2s49",
+    "N11": "pit_muixnple2a5068563w4o0h2v586r",
+    "N12": "pit_muixnple0z3b1b59720f4r1g4u2o",
+    "N13": "pit_muixnple5v6q5r21150y670a4x3t",
+    "N14": "pit_muixnple1k025m3a5f545x500q1n",
+    "N15": "pit_muixnplf1c09615n3f4r046l0l4z",
+    "N16": "pit_muixnplf3d1u6a1w4z3r1f4d0a4r"
+   },
+   "SU": {
+    "S01": "pit_muq504pl0l2i5y47731v64074t18",
+    "S02": "pit_muq504pl560q4u5514251q03443u",
+    "S03": "pit_muq504pl4r1s1g4h2y5s1z714d2l",
+    "S04": "pit_muq504pm04294w1u1f492g355a16",
+    "S05": "pit_muq504pm370n271v1330381z512d",
+    "S06": "pit_muq504pm210a1k2t41266x1u5i11",
+    "S07": "pit_muq504pm3i2c613z5n31530a4c0z",
+    "S08": "pit_muq504pm0i3d3f08620f1o235x4b",
+    "S09": "pit_muq504pm3h2h294b6k0x4u0n6p43",
+    "S10": "pit_muq504pn386z4g1g3p2o0w061o03"
+   },
+   "PC": {
+    "X01": "pit_mukd3k6l27551t1d4r2t6j6n165p",
+    "X02": "pit_mukd3k6l6c5n3t2v4x2y224n1f4a",
+    "X03": "pit_mukd3k6l2o1z1f0a6f2a5u723f4b",
+    "X04": "pit_mukd3k6l4a2y5m3o051q3i6z0i5i",
+    "X05": "pit_mukd3k6l17554924625b0q350243",
+    "X06": "pit_mukd3k6m2x4u2z5t6x4p1r3l375l"
+   }
+  }
+ },
+ "counts": [
+  {
+   "t": "games",
+   "n": "60"
+  },
+  {
+   "t": "events",
+   "n": "8600"
+  },
+  {
+   "t": "pitchers",
+   "n": "76"
+  },
+  {
+   "t": "packs",
+   "n": "60"
+  },
+  {
+   "t": "learned",
+   "n": "251"
+  },
+  {
+   "t": "report_mail",
+   "n": "135"
+  },
+  {
+   "t": "projections",
+   "n": "38"
+  },
+  {
+   "t": "outcome_findings",
+   "n": "246"
+  }
+ ],
+ "anchors": 129,
+ "dating": {
+  "set": [
+   "auth.audit_log_entries.created_at: 151",
+   "auth.identities.last_sign_in_at: 11",
+   "auth.mfa_amr_claims.created_at: 17",
+   "auth.mfa_amr_claims.updated_at: 17",
+   "auth.refresh_tokens.created_at: 84",
+   "auth.refresh_tokens.updated_at: 84",
+   "auth.sessions.created_at: 17",
+   "auth.sessions.updated_at: 17",
+   "auth.sessions.refreshed_at: 6",
+   "auth.users.last_sign_in_at: 11",
+   "auth.users.updated_at: 6",
+   "public.catchers.synced_at: 12",
+   "public.events.synced_at: 8600",
+   "public.games.synced_at: 60",
+   "public.grade_history.changed_at: 6",
+   "public.guardian_consents.consented_at: 1",
+   "public.hitters.synced_at: 208",
+   "public.invites.created_at: 1",
+   "public.invites.used_at: 1",
+   "public.learned.synced_at: 251",
+   "public.members.added_at: 1",
+   "public.minor_releases.released_at: 1",
+   "public.minors.flagged_at: 1",
+   "public.opp_suggestions.created_at: 229",
+   "public.opp_suggestions.updated_at: 229",
+   "public.outcome_findings.built_at: 246",
+   "public.packs.synced_at: 60",
+   "public.peak_baselines.built_at: 63",
+   "public.pitchers.synced_at: 76",
+   "public.pitchers.doc (top-level createdAt, updatedAt, deletedAt, ts, startedAt, endedAt where the server stamped the real time): 1",
+   "public.player_links.linked_at: 1",
+   "public.projections.built_at: 38",
+   "public.report_mail.created_at: 135",
+   "public.teams.synced_at: 31"
+  ],
+  "triggersTurnedOff": [
+   "public.catchers",
+   "public.events",
+   "public.games",
+   "public.guardian_consents",
+   "public.hitters",
+   "public.learned",
+   "public.minors",
+   "public.packs",
+   "public.pitchers",
+   "public.teams"
+  ],
+  "triggersBackOn": true,
+  "triggerState": [
+   "public.catchers.pc_stamp=O",
+   "public.events.pc_events_logging_cols=O",
+   "public.events.pc_events_v14_cols=O",
+   "public.events.pc_stamp=O",
+   "public.games.pc_stamp=O",
+   "public.guardian_consents.pc_child_data_consent_gone=O",
+   "public.guardian_consents.pc_consent_gone=O",
+   "public.guardian_consents.pc_perceived_consent_gone=O",
+   "public.guardian_consents.pc_pitch_versions_consent_gone=O",
+   "public.guardian_consents.pc_projections_consent_gone=O",
+   "public.hitters.pc_stamp=O",
+   "public.learned.pc_stamp=O",
+   "public.minors.pc_grade_history_held=O",
+   "public.minors.pc_perceived_held=O",
+   "public.minors.pc_pitch_versions_held=O",
+   "public.minors.pc_projections_held=O",
+   "public.packs.pc_stamp=O",
+   "public.pitchers.pc_grade_history=O",
+   "public.pitchers.pc_stamp=O",
+   "public.pitchers.pc_strike_confirm_guard=O",
+   "public.teams.pc_stamp=O"
+  ],
+  "fallbacks": 0
+ },
+ "hashesEnd": "same  engine     db308edfe375b4420271664559a3b2f85a865bca7d4cac1384b80d414ac48ca0\nsame  bundleOwn  09a3ab6a95e30123a7e323de9a7e12a1dbfc722982eabe0c1f8d47629014a25d\nsame  bundleFile cbe488ab24fe2c54afbda71333307fb031c3ed51033f46bb0f32b415e0dc7705\nengine and bundle unchanged",
+ "ms": 1405917
+}

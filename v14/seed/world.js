@@ -11,17 +11,18 @@
 
 const WINDOW = { start: "2026-09-28", end: "2026-12-20", first3End: "2026-10-18", last3Start: "2026-11-30", a2Start: "2026-12-14" };
 
-// one pitch: [name, kind, shape, velo, coach's 1-5 command (strike grade = twice it, PCV14Game prefill), 1-5 grade]
-const P = (name, kind, shape, velo, command, grade) => ({ name, kind, shape, velo, command, grade });
-const FB = (v, c = 3, g = 3) => P("Fastball", "FB", "ride", v, c, g);
-const SI = (v, c = 3, g = 3) => P("Sinker", "SI", "sink", v, c, g);
-const SL = (v, c = 3, g = 3, shape = "sweep") => P("Slider", "SL", shape, v, c, g);
-const CB = (v, c = 3, g = 3) => P("Curveball", "CB", "loopy", v, c, g);
-const CH = (v, c = 3, g = 3) => P("Changeup", "CH", "fade", v, c, g);
-const CT = (v, c = 3, g = 3) => P("Cutter", "CT", "tight", v, c, g);
-const SP = (v, c = 3, g = 3) => P("Splitter", "FS", "split", v, c, g);
-// the app's pitch types for each kind (PCDB.PITCH_TYPES keys)
-const TYPE = { FB: "Four-seam", SI: "Sinker", SL: "Slider", CB: "Curveball", CH: "Changeup", CT: "Cutter", FS: "Splitter" };
+// one pitch: [name, the app's pitch type, velo, coach's 1-5 command (strike grade = twice it, PCV14Game prefill), 1-5
+// grade]. Kind and shape are the app's own for that type (PCDB.PITCH_TYPES, app/db.js:218-223, copied here; S2c: the
+// S2b names "CT", "FS", "ride", "sink", "sweep", "loopy" were not the app's and made the outcome model throw on a cutter)
+const APP_TYPES = { "Four-seam": ["FB", "rides"], Sinker: ["SI", "run"], Cutter: ["FC", ""], Slider: ["SL", "tight"], Curveball: ["CB", ""], Changeup: ["CH", "fade"], Splitter: ["CH", "split"] };
+const P = (name, type, velo, command, grade) => ({ name, type, kind: APP_TYPES[type][0], shape: APP_TYPES[type][1], velo, command, grade });
+const FB = (v, c = 3, g = 3) => P("Fastball", "Four-seam", v, c, g);
+const SI = (v, c = 3, g = 3) => P("Sinker", "Sinker", v, c, g);
+const SL = (v, c = 3, g = 3) => P("Slider", "Slider", v, c, g);
+const CB = (v, c = 3, g = 3) => P("Curveball", "Curveball", v, c, g);
+const CH = (v, c = 3, g = 3) => P("Changeup", "Changeup", v, c, g);
+const CT = (v, c = 3, g = 3) => P("Cutter", "Cutter", v, c, g);
+const SP = (v, c = 3, g = 3) => P("Splitter", "Splitter", v, c, g);
 
 // true grades over time: { pitchName: [[date, command], ...] } interpolated by date; a pitch not listed plays at the
 // coach's own command (the coach's grades are right). Only the stories move a true grade.
@@ -85,7 +86,8 @@ const PITCHERS = [
   { key: "L01", team: "LV", name: "Evan Brooks", hand: "R", num: "12", tier: "full", total: 520, ars: [FB(84, 4, 4), SL(75, 3, 4), CH(77, 3, 3)], story: "suggestion dismissed (changeup, uploads; S3)" },
   { key: "L02", team: "LV", name: "Caleb Romero", hand: "R", num: "7", tier: "full", total: 430, ars: [FB(83, 3, 3), SL(74, 3, 4), CH(76, 3, 3)], story: "slider sweeper to gyro, manual mark (S3)", sliderVersions: true },
   { key: "L03", team: "LV", name: "Owen Mercer", hand: "L", num: "21", tier: "early", total: 175, ars: [FB(80, 2.5, 3), CB(68, 2.5, 3), CH(72, 2.5, 3)], story: "improves steadily", truthAll: IMPROVE(1.5, 5) },
-  { key: "L04", team: "LV", name: "Isaac Turner", hand: "R", num: "15", tier: "early", total: 160, ars: [FB(81, 2.5, 3), SL(72, 2.5, 3), CH(74, 2.5, 3)], story: "improves steadily", truthAll: IMPROVE(1.5, 5) },
+  { key: "L04", team: "LV", name: "Isaac Turner", hand: "R", num: "15", tier: "early", total: 130,   // S2c: 160 -> 130 (pilot: fastball 67% of called; keeps him "early")
+    ars: [FB(81, 2.5, 3), SL(72, 2.5, 3), CH(74, 2.5, 3)], story: "improves steadily", truthAll: IMPROVE(1.5, 5) },
   { key: "L05", team: "LV", name: "Mason Grady", hand: "R", num: "30", tier: "early", total: 140, ars: [FB(82, 3, 3), SL(73, 3, 3), CH(75, 3, 3)], story: "slider that does not land", truth: { Slider: [[WINDOW.start, 1], [WINDOW.end, 1]] } },
   { key: "L06", team: "LV", name: "Henry Vance", hand: "L", num: "33", tier: "ney", total: 85, ars: [FB(78), CB(66), CH(70), SL(70)], a21: true },
   { key: "L07", team: "LV", name: "Lucas Pratt", hand: "R", num: "9", tier: "ney", total: 70, ars: [FB(80), SL(71), CH(73)], a21: true },
@@ -109,7 +111,8 @@ const PITCHERS = [
   // Rivers 14U (9)
   { key: "R14-01", team: "R14", name: "Nate Simmons", hand: "R", num: "10", tier: "full", total: 300, ars: [FB(74, 3, 4), CB(61, 3, 4), CH(66, 3, 3)], story: "curveball suggestion left pending (uploads; S3)" },
   { key: "R14-02", team: "R14", name: "Sam Whitaker", hand: "R", num: "6", tier: "early", total: 150, ars: [FB(72), SL(63), CH(65)], a21: true },
-  { key: "R14-03", team: "R14", name: "Leo Barrett", hand: "L", num: "13", tier: "early", total: 110, ars: [FB(70), CB(59), CH(63)], a21: true },
+  { key: "R14-03", team: "R14", name: "Leo Barrett", hand: "L", num: "13", tier: "early", total: 95,   // S2c: 110 -> 95 (pilot: fastball 87%)
+    ars: [FB(70), CB(59), CH(63)], a21: true },
   { key: "R14-04", team: "R14", name: "Ben Ochoa", hand: "R", num: "17", tier: "ney", total: 75, ars: [FB(71), CB(60), CH(64), SL(62)], a21: true },
   { key: "R14-05", team: "R14", name: "Finn Gallagher", hand: "R", num: "20", tier: "ney", total: 55, ars: [FB(70), CH(63), CB(59)] },
   { key: "R14-06", team: "R14", name: "Max Duran", hand: "L", num: "23", tier: "ney", total: 40, ars: [FB(68), CB(58)] },
@@ -141,4 +144,4 @@ const GRADE_CHANGES = [
   ["R16", "2026-10-24", "R16-02", "Fastball", "strike_grade", 6], ["R14", "2026-11-14", "R14-02", "Changeup", "confidence_grade", 7],
 ];
 
-module.exports = { WINDOW, PROGRAMS, GAMES, OPP_HITTERS, PITCHERS, GRADE_CHANGES, TYPE };
+module.exports = { WINDOW, PROGRAMS, GAMES, OPP_HITTERS, PITCHERS, GRADE_CHANGES, APP_TYPES };

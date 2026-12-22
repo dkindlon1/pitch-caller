@@ -4,8 +4,9 @@
  * FAIL.
  *   node v14/seed/check_schedule.js
  *
- * Mix shares are ASSUMED until the pilot measures them (by arsenal size: 2 pitches FB 62%, 3 pitches 52%, 4 pitches
- * 42%; a slider 38%, 28% or 20% in a 2-, 3- or 4-pitch arsenal; about WORLD.md's own planned 40 of 140 and 45 of 150, 29% and 30%).
+ * Mix shares come from v14/seed/mix_shares.json (measured by the pilot, pilot.js) when it exists; otherwise ASSUMED
+ * (by arsenal size: 2 pitches FB 62%, 3 pitches 52%, 4 pitches 42%; a slider 38%, 28% or 20% in a 2-, 3- or 4-pitch
+ * arsenal).
  * Zone % standard errors take 85% of pitches as located (assumed, conservative: the trial game had 86.7%).
  * The story pass chances use the outcome model the driver draws results from (app/engine.js outcomeProbs, the V1.3
  * engine, as app/chart_driver.js does), averaged over the seven spots and nine counts with fixed weights: an
@@ -26,8 +27,18 @@ const apps = {}; for (const p of W.PITCHERS) apps[p.key] = [];
 for (const g of S.games) for (const x of g.pitchers) apps[x.key].push({ g, n: x.planned, closer: !!x.closer, oneBatter: !!x.oneBatter });
 const sum = (a) => a.reduce((s, x) => s + x, 0);
 const planned = (k, f = () => true) => sum(apps[k].filter((a) => f(a.g)).map((a) => a.n));
-const fbShare = (p) => ({ 2: 0.62, 3: 0.52, 4: 0.42 })[p.ars.length] || 0.5;
-const slShare = (p) => (p.ars.some((x) => x.kind === "SL") ? (p.ars.length === 2 ? 0.38 : p.ars.length === 3 ? 0.28 : 0.2) : 0);
+// mix shares: measured by the pilot (v14/seed/mix_shares.json, written by pilot.js) when that file exists, else assumed
+const MIX = fs.existsSync(path.join(__dirname, "mix_shares.json")) ? JSON.parse(fs.readFileSync(path.join(__dirname, "mix_shares.json"), "utf8")) : null;
+const shareOf = (p, i) => {   // share of arsenal pitch i in p's PitchIQ-called pitches
+  if (MIX && MIX.byPitcher && MIX.byPitcher[p.key] && MIX.byPitcher[p.key].n >= MIX.minPerPitcher) return MIX.byPitcher[p.key].share[p.ars[i].name] || 0;
+  if (MIX && MIX.bySize && MIX.bySize[p.ars.length]) { const m = MIX.bySize[p.ars.length]; return i === 0 ? m.first : p.ars[i].kind === "SL" && m.slider != null ? m.slider : (1 - m.first - (p.ars.some((x) => x.kind === "SL") && m.slider != null ? m.slider : 0)) / (p.ars.length - 1 - (p.ars.some((x) => x.kind === "SL") && m.slider != null ? 1 : 0)); }
+  const fb = ({ 2: 0.62, 3: 0.52, 4: 0.42 })[p.ars.length] || 0.5, sl = p.ars.some((x) => x.kind === "SL") ? (p.ars.length === 2 ? 0.38 : p.ars.length === 3 ? 0.28 : 0.2) : 0;
+  return i === 0 ? fb : p.ars[i].kind === "SL" ? sl : (1 - fb - sl) / (p.ars.length - 1 - (sl ? 1 : 0));
+};
+const fbShare = (p) => shareOf(p, 0);
+const slShare = (p) => { const i = p.ars.findIndex((x) => x.kind === "SL"); return i < 0 ? 0 : shareOf(p, i); };
+const busyShare = (p) => Math.max(...p.ars.map((_, i) => shareOf(p, i)));   // his most-thrown pitch (not always the fastball: pilot)
+console.log(`info  mix shares: ${MIX ? `MEASURED by the pilot (${MIX.source}; per pitcher where he threw ${MIX.minPerPitcher}+ called pitches, else by arsenal size)` : "ASSUMED (no pilot yet)"}`);
 
 // ---------------------------------------------------------------- 1. games
 const want = { LV: 15, R16: 10, R14: 8, NF: 18, SU: 6, PC: 3 };
@@ -40,13 +51,14 @@ const tiered = W.PITCHERS.filter((p) => p.tier);
 const count = (t, team) => tiered.filter((p) => p.tier === t && (team ? team(p) : p.team !== "PC")).length;
 line(count("full") === 4 && count("early") === 8 && count("ney") === 14 && count("new") === 6, "tier counts, the 32 HS and travel pitchers", `full ${count("full")}, early ${count("early")}, not enough yet ${count("ney")}, new ${count("new")} (want 4, 8, 14, 6)`);
 line(count("early", (p) => p.team === "PC") === 2 && count("ney", (p) => p.team === "PC") === 4, "tier counts, the lapsed team", `early ${count("early", (p) => p.team === "PC")}, not enough yet ${count("ney", (p) => p.team === "PC")} (want 2, 4)`);
-console.log("      pitcher  tier   world  planned  closer-games  exp. busiest (assumed share)  band            result");
+console.log(`      pitcher  tier   world  planned  closer-games  exp. busiest (${MIX ? "measured" : "assumed"} share)  band            result   (worst case: every spare cap he holds used)`);
+const spareCap = (k) => sum(S.games.flatMap((g) => (g.spares || []).filter((x) => x.key === k).map((x) => x.cap)));
 for (const p of tiered) {
-  const n = planned(p.key), busy = Math.round(n * fbShare(p));
+  const n = planned(p.key), busy = Math.round(n * busyShare(p));
   const band = { full: [115, Infinity], early: [55, 92], ney: [0, 42], new: [0, 9] }[p.tier];
   const v = p.tier === "new" ? n : busy, ok = v >= band[0] && v <= band[1] && (!p.bullpenOnly || apps[p.key].length === 0) && (p.tier !== "new" || apps[p.key].every((a) => a.oneBatter));
   if (!ok) fails++;
-  console.log(`      ${p.key.padEnd(7)}  ${p.tier.padEnd(5)}  ${String(p.total).padStart(5)}  ${String(n).padStart(7)}  ${String(apps[p.key].filter((a) => a.closer).length).padStart(12)}  ${String(p.tier === "new" ? `${n} total` : busy).padStart(28)}  ${(p.tier === "full" ? "FB >= 115" : p.tier === "new" ? "total <= 9, 1 batter" : `${band[0]} to ${band[1]}`).padEnd(15)} ${ok ? "PASS" : "FAIL"}`);
+  console.log(`      ${p.key.padEnd(7)}  ${p.tier.padEnd(5)}  ${String(p.total).padStart(5)}  ${String(n).padStart(7)}  ${String(apps[p.key].filter((a) => a.closer).length).padStart(12)}  ${String(p.tier === "new" ? `${n} total` : busy).padStart(28)}  ${(p.tier === "full" ? "FB >= 115" : p.tier === "new" ? "total <= 9, 1 batter" : `${band[0]} to ${band[1]}`).padEnd(15)} ${ok ? "PASS" : "FAIL"}${spareCap(p.key) ? `   (${Math.round((n + spareCap(p.key)) * busyShare(p))} with ${spareCap(p.key)} spare)` : ""}`);
 }
 line(tiered.filter((p) => p.tier === "ney" || p.tier === "new").every((p) => apps[p.key].every((a) => !a.closer)), "no 'not enough yet' or 'new' pitcher finishes a game (the closer takes the game's leftover)");
 info("planned totals by team", Object.entries(want).map(([t]) => `${t} ${sum(W.PITCHERS.filter((p) => p.team === t).map((p) => planned(p.key)))} (world ${sum(W.PITCHERS.filter((p) => p.team === t).map((p) => p.total))})`).join(", "));
@@ -58,8 +70,29 @@ for (const g of S.games) for (const x of g.pitchers) if (x.planned > S.limits[g.
 for (const [k, a] of Object.entries(apps)) { const s = a.slice().sort((x, y) => (x.g.date + x.g.time < y.g.date + y.g.time ? -1 : 1));
   for (let i = 1; i < s.length; i++) { const d = dn(s[i].g.date) - dn(s[i - 1].g.date); if (d === 0) dh.push(`${k} ${s[i].g.date}`); else if (d <= need(s[i - 1].n)) rest.push(`${k} ${s[i - 1].g.date} (${s[i - 1].n}) then ${s[i].g.date}`); } }
 line(!over.length, "every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110)", over.join("; ") || "none over");
-const short = S.games.filter((g) => { const pl = sum(g.pitchers.map((x) => x.planned)), c = g.pitchers.find((x) => x.closer); return Math.abs(pl - g.expect) > 10 || !c || c.planned + Math.max(0, g.expect - pl) > S.limits[g.team] - 12; });
-line(!short.length, "every game covered: planned pitches within 10 of its expected length, and its closer's planned share plus any shortfall at least 12 under the limit", short.map((g) => `${g.id} planned ${sum(g.pitchers.map((x) => x.planned))} of ${g.expect}`).join("; ") || "all covered");
+// covered: the planned pitches within 10 of the game's expected length, or short of it by no more than the closer's room
+// (to 8 under the limit, where the driver changes pitchers or, with nobody left, calls the game) plus the spares' caps, with 25 more (a long game) still inside
+const room = (g) => { const c = g.pitchers.find((x) => x.closer); return (c ? Math.max(0, S.limits[g.team] - 8 - c.planned) : 0) + sum((g.spares || []).map((x) => x.cap)); };
+const short = S.games.filter((g) => { const pl = sum(g.pitchers.map((x) => x.planned)), c = g.pitchers.find((x) => x.closer); return !c || pl - g.expect > 10 || g.expect + 25 - pl > room(g); });
+line(!short.length, "every game covered: planned pitches no more than 10 over its expected length, and the expected length plus 25 inside the planned pitches, the closer's room (to 8 under the limit) and the spares' caps", short.map((g) => `${g.id} planned ${sum(g.pitchers.map((x) => x.planned))} of ${g.expect}, room ${room(g)}`).join("; ") || "all covered");
+info("games short of their expected length (the closer or a spare takes the rest)", S.games.filter((g) => g.expect - sum(g.pitchers.map((x) => x.planned)) > 10).map((g) => `${g.id} ${sum(g.pitchers.map((x) => x.planned))}/${g.expect}`).join(", ") || "none");
+// spares: rested for their cap (their last planned outing's rest over; the rest a cap-long outing needs over before their
+// next planned one), not in the game, never "new", injured or bullpen-only; the cap inside the limit and his band
+const badSpare = [];
+for (const g of S.games) for (const x of g.spares || []) {
+  const p = byKey[x.key], d0 = dn(g.date), mine = apps[x.key].filter((a) => a.g !== g);
+  if (g.pitchers.some((y) => y.key === x.key)) badSpare.push(`${g.id} ${x.key} also planned`);
+  if (!["full", "early", "ney", null].includes(p.tier) || p.bullpenOnly) badSpare.push(`${g.id} ${x.key} tier ${p.tier}`);
+  if (p.injured && g.date >= p.injured[0] && g.date <= p.injured[1]) badSpare.push(`${g.id} ${x.key} injured`);
+  if (mine.some((a) => dn(a.g.date) <= d0 && d0 - dn(a.g.date) <= need(a.n))) badSpare.push(`${g.id} ${x.key} not rested from an earlier outing`);
+  if (mine.some((a) => dn(a.g.date) > d0 && dn(a.g.date) - d0 <= need(x.cap))) badSpare.push(`${g.id} ${x.key} cap ${x.cap} leaves too little rest before his next outing`);
+  if (x.cap > S.limits[g.team] - 8 || x.cap < 8) badSpare.push(`${g.id} ${x.key} cap ${x.cap}`);
+  const bandTop = p.tier === "early" ? 92 : p.tier === "ney" ? 42 : Infinity;
+  if (Math.round((planned(x.key) + x.cap) * busyShare(p)) > bandTop) badSpare.push(`${g.id} ${x.key} cap ${x.cap} would take him past his band`);
+}
+line(!badSpare.length, "spares: rested for their cap, not in the game, never new or bullpen-only, the cap inside the limit and his band", badSpare.join("; ") || `${sum(S.games.map((g) => (g.spares || []).length))} spares over ${S.games.length} games`);
+line(S.games.every((g) => !g.pitchers.some((x) => x.closer && byKey[x.key].tier === "ney")), "no 'not enough yet' pitcher is a planned closer (one may be a capped spare)");
+info("games with no spare", S.games.filter((g) => !(g.spares || []).length).map((g) => g.id).join(", ") || "none");
 line(!rest.length, "rest days by planned pitches (a closer may throw more; 66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1)", rest.join("; ") || "all rested");
 line(!dh.length, "nobody pitches twice on one day (doubleheaders)", dh.join("; ") || "none");
 
@@ -107,7 +140,7 @@ line(sIn.length > 0 && !sLate.some((g) => g.date >= "2026-09-28" && g.date <= "2
 // ---------------------------------------------------------------- 9. can the story checks pass? (D5b margins, outcome model)
 const QUADS = ["middle", "down-middle", "up-in", "up-away", "down-in", "down-away", "chase"], QW = [0.18, 0.18, 0.12, 0.14, 0.12, 0.14, 0.12];
 const COUNTS = [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [2, 2], [0, 2], [3, 2]];
-const pitch = (d, c) => E.Pitch({ type: W.TYPE[d.kind], name: d.name, kind: d.kind, shape: d.shape, velo: d.velo, grade: d.grade, command: c, feel: 0.7, conf: 0.7 });
+const pitch = (d, c) => E.Pitch({ type: d.type, name: d.name, kind: d.kind, shape: d.shape, velo: d.velo, grade: d.grade, command: c, feel: 0.7, conf: 0.7 });
 function rates(ars, i, c) {   // strike % and zone % of pitch i at true command c
   const a = ars.map((d, j) => pitch(d, j === i ? c : d.command)); let st = 0, zo = 0, t = 0;
   for (const [b, k] of COUNTS) { const s = E.Situation({ level: "hs", balls: b, strikes: k, outs: 1, bases: [false, false, false], inning: 3 });
@@ -118,34 +151,38 @@ function rates(ars, i, c) {   // strike % and zone % of pitch i at true command 
 }
 const interp = (pts, d) => { const x = Date.parse(d); if (x <= Date.parse(pts[0][0])) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= Date.parse(pts[i][0])) { const a = Date.parse(pts[i - 1][0]), b = Date.parse(pts[i][0]); return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (x - a) / (b - a); } return pts[pts.length - 1][1]; };
 const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
-const P = { cur: [], zone8: [], any: [], zoneSl5: [], zoneAny: [] };
-console.log("      story pass chances (normal approximation; outcome model as above; 'zone %' = landing cell heart or edge, of located pitches, 85% located):");
+// A22 (approved Dec 22): zone % as the dashboard computes it (landing cell inside the zone, of located pitches);
+// improvers last 3 weeks at least 8 points over the first 3; non-landing sliders at least 5 points under their
+// teammates' sliders (his own excluded); at most one of the five misses its margin, and that one still goes the right
+// way. pass[i] = P(margin met), dir[i] = P(right way); together = prod(pass) + sum_i (dir_i - pass_i) prod_{j!=i} pass_j
+const pass = [], dir = [], names5 = [];
+const shares = (p) => p.ars.map((_, i) => shareOf(p, i));
+console.log("      story pass chances under A22 (normal approximation; outcome model as above; zone % = landing cell heart or edge, of located pitches, 85% located; strike % for information):");
 for (const p of imp) {
+  const sh = shares(p);
   const ph = (which) => { const a = apps[p.key].filter((x) => phase(x.g.date) === which); const n = sum(a.map((x) => x.n));
-    let s = 0, z = 0; for (const x of a) { const c = interp(p.truthAll, x.g.date); const sh = p.ars.map((d, i) => (i === 0 ? fbShare(p) : d.kind === "SL" ? slShare(p) : (1 - fbShare(p) - slShare(p)) / (p.ars.length - 1 - (slShare(p) ? 1 : 0))));
-      p.ars.forEach((_, i) => { const r = rates(p.ars, i, c); s += x.n * sh[i] * r.strike; z += x.n * sh[i] * r.zone; }); }
+    let s = 0, z = 0; for (const x of a) { const c = interp(p.truthAll, x.g.date); p.ars.forEach((_, i) => { const r = rates(p.ars, i, c); s += x.n * sh[i] * r.strike; z += x.n * sh[i] * r.zone; }); }
     return { n, strike: s / n, zone: z / n }; };
-  const a = ph("first3"), b = ph("last3"), d = b.strike - a.strike, se = Math.sqrt(a.strike * (1 - a.strike) / a.n + b.strike * (1 - b.strike) / b.n);
+  const a = ph("first3"), b = ph("last3"), d = b.strike - a.strike;
   const dz = b.zone - a.zone, sez = Math.sqrt(a.zone * (1 - a.zone) / (0.85 * a.n) + b.zone * (1 - b.zone) / (0.85 * b.n));
-  P.cur.push(Phi((d - 0.08) / se)); P.zone8.push(Phi((dz - 0.08) / sez)); P.any.push(Phi(d / se)); P.zoneSl5.push(Phi((dz - 0.08) / sez)); P.zoneAny.push(Phi((dz - 0.08) / sez));
-  info(`improver ${p.key}`, `n ${a.n} / ${b.n}; true strike % ${(100 * a.strike).toFixed(1)} -> ${(100 * b.strike).toFixed(1)} (+${(100 * d).toFixed(1)}), SE ${(100 * se).toFixed(1)}; P(pass, D5b margin 8 points) ${(100 * Phi((d - 0.08) / se)).toFixed(0)}%; P(last beats first at all) ${(100 * Phi(d / se)).toFixed(0)}% | zone % ${(100 * a.zone).toFixed(1)} -> ${(100 * b.zone).toFixed(1)} (+${(100 * dz).toFixed(1)}), P(+8 points) ${(100 * Phi((dz - 0.08) / sez)).toFixed(0)}%`);
+  pass.push(Phi((dz - 0.08) / sez)); dir.push(Phi(dz / sez)); names5.push(p.key);
+  info(`improver ${p.key}`, `n ${a.n} / ${b.n} called pitches; zone % ${(100 * a.zone).toFixed(1)} -> ${(100 * b.zone).toFixed(1)} (+${(100 * dz).toFixed(1)}), SE ${(100 * sez).toFixed(1)}; P(+8 points) ${(100 * pass[pass.length - 1]).toFixed(1)}%, P(up at all) ${(100 * dir[dir.length - 1]).toFixed(1)}% | strike % ${(100 * a.strike).toFixed(1)} -> ${(100 * b.strike).toFixed(1)} (+${(100 * d).toFixed(1)}), information only`);
 }
 for (const p of nl) {
-  const i = p.ars.findIndex((x) => x.kind === "SL"), mine = rates(p.ars, i, 1), n = Math.round(planned(p.key) * slShare(p));
+  const i = p.ars.findIndex((x) => x.kind === "SL"), mineC = interp(p.truth.Slider, W.WINDOW.start), mine = rates(p.ars, i, mineC), n = Math.round(planned(p.key) * slShare(p));
   const mates = W.PITCHERS.filter((x) => x.team === p.team && x.key !== p.key && x.ars.some((y) => y.kind === "SL") && planned(x.key) > 0);
-  // the team's average read as his teammates' sliders (counting his own pulls it toward his and narrows the gap: the generous reading)
-  let w = 0, s = 0, z = 0; for (const m of mates) { const j = m.ars.findIndex((y) => y.kind === "SL"), c = m.truthAll ? 3.25 : m.ars[j].command, r = rates(m.ars, j, c), nn = planned(m.key) * slShare(m); w += nn; s += nn * r.strike; z += nn * r.zone; }
-  const team = s / w, tz = z / w, d = team - mine.strike, se = Math.sqrt(mine.strike * (1 - mine.strike) / n + team * (1 - team) / w), dz = tz - mine.zone, sez = Math.sqrt(mine.zone * (1 - mine.zone) / (0.85 * n) + tz * (1 - tz) / (0.85 * w));
-  P.cur.push(Phi((d - 0.10) / se)); P.zone8.push(Phi((dz - 0.10) / sez)); P.any.push(Phi(d / se)); P.zoneSl5.push(Phi((dz - 0.05) / sez)); P.zoneAny.push(Phi(dz / sez));
-  info(`non-landing slider ${p.key}`, `about ${n} sliders at true command 1: strike % ${(100 * mine.strike).toFixed(1)} vs teammates' sliders ${(100 * team).toFixed(1)} (about ${Math.round(w)}); expected gap ${(100 * d).toFixed(1)} points, SE ${(100 * se).toFixed(1)}; P(pass, D5b 10+ points under) ${(100 * Phi((d - 0.10) / se)).toFixed(0)}% | zone % gap ${(100 * dz).toFixed(1)}, P(10+) ${(100 * Phi((dz - 0.10) / sez)).toFixed(0)}%`);
+  // his teammates' sliders, his own excluded (A22); each teammate's slider at his true command on each game date
+  let w = 0, s = 0, z = 0;
+  for (const m of mates) { const j = m.ars.findIndex((y) => y.kind === "SL"), sh = shares(m)[j];
+    for (const x of apps[m.key]) { const c = m.truthAll ? interp(m.truthAll, x.g.date) : m.truth && m.truth.Slider ? interp(m.truth.Slider, x.g.date) : m.ars[j].command, r = rates(m.ars, j, c), nn = x.n * sh; w += nn; s += nn * r.strike; z += nn * r.zone; } }
+  const team = s / w, tz = z / w, d = team - mine.strike, dz = tz - mine.zone, sez = Math.sqrt(mine.zone * (1 - mine.zone) / (0.85 * n) + tz * (1 - tz) / (0.85 * w));
+  pass.push(Phi((dz - 0.05) / sez)); dir.push(Phi(dz / sez)); names5.push(p.key);
+  info(`non-landing slider ${p.key}`, `about ${n} sliders at true command ${mineC}: zone % ${(100 * mine.zone).toFixed(1)} vs teammates' sliders ${(100 * tz).toFixed(1)} (about ${Math.round(w)}); gap ${(100 * dz).toFixed(1)} points, SE ${(100 * sez).toFixed(1)}; P(5+ under) ${(100 * pass[pass.length - 1]).toFixed(1)}%, P(under at all) ${(100 * dir[dir.length - 1]).toFixed(1)}% | strike % ${(100 * mine.strike).toFixed(1)} vs ${(100 * team).toFixed(1)}, information only`);
 }
-// together: the chance that all five story checks pass in one correct build (independent pitchers), and that at most one
-// misses; for D5b as WORLD.md states it and for the alternatives in the report
-const all = (a) => a.reduce((x, y) => x * y, 1), atMostOne = (a) => all(a) + a.reduce((t, _, i) => t + (1 - a[i]) * all(a.filter((__, j) => j !== i)), 0);
-const pct = (x) => (100 * x).toFixed(0) + "%";
-info("alternatives (all five pass / at most one misses)", [["D5b as stated (strike %: improvers +8, sliders 10+ under)", P.cur], ["strike %, direction only (improvers last > first, sliders under the team)", P.any],
-  ["zone %, improvers +8, sliders 10+ under", P.zone8], ["zone %, improvers +8, sliders 5+ under", P.zoneSl5], ["zone %, improvers +8, sliders under the team at all", P.zoneAny]].map(([n, a]) => `${n}: ${pct(all(a))} / ${pct(atMostOne(a))}`).join("; "));
-line(all(P.cur) >= 0.9, "the planted-story checks (D5b as WORLD.md states them) all pass in a correct build at least 9 times in 10", `${pct(all(P.cur))} (improvers ${P.cur.slice(0, imp.length).map(pct).join(", ")}; sliders ${P.cur.slice(imp.length).map(pct).join(", ")}); no schedule within the tier totals reaches it: the outcome model moves strike % only about 17 points across the whole 1-5 command scale`);
+const prod = (a) => a.reduce((x, y) => x * y, 1), pct = (x) => (100 * x).toFixed(1) + "%";
+const together = prod(pass) + pass.reduce((t, _, i) => t + (dir[i] - pass[i]) * prod(pass.filter((__, j) => j !== i)), 0);
+info("A22 parts", `all five meet their margins ${pct(prod(pass))}; exactly one misses but goes the right way ${pct(together - prod(pass))}; ${names5.map((k, i) => `${k} ${pct(pass[i])} / ${pct(dir[i])}`).join(", ")} (margin / right way)`);
+line(together >= 0.85, "A22: the planted-story checks pass in a correct build at least 85% of the time (all five meet their margins, or exactly one misses and still goes the right way)", `${pct(together)} (pitchers treated as independent; an approximation)`);
 const imax = rates([W.PITCHERS[0].ars[0]], 0, 5).strike - rates([W.PITCHERS[0].ars[0]], 0, 1).strike;
 const fb0 = W.PITCHERS[0].ars[0], g1 = rates([Object.assign({}, fb0, { grade: 1 })], 0, 3), g5 = rates([Object.assign({}, fb0, { grade: 5 })], 0, 3);
 info("outcome model range", `a fastball's strike % moves ${(100 * imax).toFixed(1)} points from true command 1 to 5 (zone % ${(100 * (rates([fb0], 0, 5).zone - rates([fb0], 0, 1).zone)).toFixed(1)}); its 1-5 grade from 1 to 5 at command 3 moves strike % ${(100 * (g5.strike - g1.strike)).toFixed(1)} and zone % ${(100 * (g5.zone - g1.zone)).toFixed(1)}`);

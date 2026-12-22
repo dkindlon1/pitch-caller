@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "window": {
   "start": "2026-09-28",
   "end": "2026-12-20",
@@ -16,12 +16,12 @@
   "PC": 105
  },
  "expect": {
-  "LV": 117,
-  "R16": 117,
-  "R14": 100,
-  "NF": 140,
-  "SU": 140,
-  "PC": 115
+  "LV": 122,
+  "R16": 122,
+  "R14": 105,
+  "NF": 152,
+  "SU": 152,
+  "PC": 122
  },
  "floors": {
   "improverFirst": 60,
@@ -29,6 +29,7 @@
   "a21Last": 30,
   "sliders": 30
  },
+ "mixSource": "pilot 2026-12-22: 11 HS and travel games (Pinecrest and college left out) through 2026-10-18, PitchIQ-called pitches (source engine) by the pitch thrown",
  "games": [
   {
    "team": "NF",
@@ -41,7 +42,7 @@
    "home": true,
    "flags": {},
    "n": 1,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
      "key": "N02",
@@ -49,12 +50,22 @@
     },
     {
      "key": "N03",
-     "planned": 8
+     "planned": 13
     },
     {
      "key": "N01",
      "planned": 72,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N07",
+     "cap": 102
+    },
+    {
+     "key": "N06",
+     "cap": 102
     }
    ],
    "id": "NF-01",
@@ -72,16 +83,42 @@
    "home": true,
    "flags": {},
    "n": 1,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L04",
-     "planned": 60
+     "key": "L03",
+     "planned": 20
     },
     {
-     "key": "L03",
-     "planned": 60,
+     "key": "L04",
+     "planned": 20
+    },
+    {
+     "key": "L06",
+     "planned": 23
+    },
+    {
+     "key": "L07",
+     "planned": 19
+    },
+    {
+     "key": "L08",
+     "planned": 8
+    },
+    {
+     "key": "L05",
+     "planned": 38,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L02",
+     "cap": 97
+    },
+    {
+     "key": "L01",
+     "cap": 97
     }
    ],
    "id": "LV-01",
@@ -99,7 +136,7 @@
    "home": true,
    "flags": {},
    "n": 1,
-   "expect": 115,
+   "expect": 122,
    "pitchers": [
     {
      "key": "X02",
@@ -107,12 +144,22 @@
     },
     {
      "key": "X03",
-     "planned": 9
+     "planned": 16
     },
     {
      "key": "X01",
      "planned": 58,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "X05",
+     "cap": 60
+    },
+    {
+     "key": "X06",
+     "cap": 70
     }
    ],
    "id": "PC-01",
@@ -132,18 +179,24 @@
     "dh": 1
    },
    "n": 1,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "R16-03",
-     "planned": 45
+     "key": "R16-02",
+     "planned": 20
     },
     {
-     "key": "R16-02",
-     "planned": 72,
+     "key": "R16-04",
+     "planned": 40,
+     "toppedForRoom": 2
+    },
+    {
+     "key": "R16-03",
+     "planned": 64,
      "closer": true
     }
    ],
+   "spares": [],
    "id": "R16-01",
    "gradeChanges": [],
    "seed": 32758
@@ -159,20 +212,30 @@
    "home": false,
    "flags": {},
    "n": 2,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N03",
-     "planned": 53
+     "key": "N05",
+     "planned": 50
     },
     {
-     "key": "N05",
-     "planned": 31
+     "key": "N03",
+     "planned": 46
     },
     {
      "key": "N04",
      "planned": 56,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N07",
+     "cap": 102
+    },
+    {
+     "key": "N06",
+     "cap": 102
     }
    ],
    "id": "NF-02",
@@ -192,7 +255,7 @@
     "dh": 2
    },
    "n": 2,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "R16-05",
@@ -204,14 +267,19 @@
     },
     {
      "key": "R16-07",
-     "planned": 8
+     "planned": 17
     },
     {
-     "key": "R16-04",
-     "planned": 51,
+     "key": "R16-08",
+     "planned": 11
+    },
+    {
+     "key": "R16-01",
+     "planned": 35,
      "closer": true
     }
    ],
+   "spares": [],
    "id": "R16-02",
    "gradeChanges": [],
    "seed": 48596
@@ -227,10 +295,10 @@
    "home": true,
    "flags": {},
    "n": 1,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "S08",
+     "key": "S01",
      "planned": 25
     },
     {
@@ -258,9 +326,19 @@
      "planned": 9
     },
     {
-     "key": "S01",
-     "planned": 25,
+     "key": "S09",
+     "planned": 8
+    },
+    {
+     "key": "S08",
+     "planned": 33,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "S10",
+     "cap": 102
     }
    ],
    "id": "SU-01",
@@ -278,19 +356,15 @@
    "home": false,
    "flags": {},
    "n": 2,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L06",
-     "planned": 23
+     "key": "L03",
+     "planned": 20
     },
     {
-     "key": "L07",
-     "planned": 19
-    },
-    {
-     "key": "L08",
-     "planned": 16
+     "key": "L04",
+     "planned": 20
     },
     {
      "key": "L09",
@@ -298,12 +372,26 @@
     },
     {
      "key": "L10",
-     "planned": 9
+     "planned": 10
     },
     {
-     "key": "L05",
-     "planned": 38,
+     "key": "L08",
+     "planned": 8
+    },
+    {
+     "key": "L01",
+     "planned": 52,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L11",
+     "cap": 44
+    },
+    {
+     "key": "L02",
+     "cap": 97
     }
    ],
    "id": "LV-02",
@@ -321,7 +409,7 @@
    "home": false,
    "flags": {},
    "n": 2,
-   "expect": 115,
+   "expect": 122,
    "pitchers": [
     {
      "key": "X02",
@@ -329,12 +417,22 @@
     },
     {
      "key": "X04",
-     "planned": 11
+     "planned": 18
     },
     {
      "key": "X01",
      "planned": 57,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "X05",
+     "cap": 60
+    },
+    {
+     "key": "X06",
+     "cap": 70
     }
    ],
    "id": "PC-02",
@@ -355,15 +453,15 @@
     "innings": 6
    },
    "n": 1,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
      "key": "R14-03",
-     "planned": 41
+     "planned": 36
     },
     {
      "key": "R14-04",
-     "planned": 8
+     "planned": 13
     },
     {
      "key": "R14-02",
@@ -371,6 +469,7 @@
      "closer": true
     }
    ],
+   "spares": [],
    "id": "R14-01",
    "gradeChanges": [],
    "seed": 80272
@@ -386,16 +485,34 @@
    "home": true,
    "flags": {},
    "n": 3,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L02",
-     "planned": 45
+     "key": "L03",
+     "planned": 20
+    },
+    {
+     "key": "L04",
+     "planned": 20
     },
     {
      "key": "L01",
-     "planned": 72,
+     "planned": 23
+    },
+    {
+     "key": "L02",
+     "planned": 59,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L05",
+     "cap": 43
+    },
+    {
+     "key": "L11",
+     "cap": 44
     }
    ],
    "id": "LV-03",
@@ -413,7 +530,7 @@
    "home": true,
    "flags": {},
    "n": 3,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
      "key": "N07",
@@ -425,12 +542,22 @@
     },
     {
      "key": "N09",
-     "planned": 8
+     "planned": 19
     },
     {
      "key": "N06",
      "planned": 47,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N02",
+     "cap": 102
+    },
+    {
+     "key": "N01",
+     "cap": 102
     }
    ],
    "id": "NF-03",
@@ -451,7 +578,7 @@
     "innings": 6
    },
    "n": 2,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
      "key": "R14-05",
@@ -467,10 +594,11 @@
     },
     {
      "key": "R14-01",
-     "planned": 55,
+     "planned": 60,
      "closer": true
     }
    ],
+   "spares": [],
    "id": "R14-02",
    "gradeChanges": [],
    "seed": 104029
@@ -486,24 +614,34 @@
    "home": true,
    "flags": {},
    "n": 3,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
+     "key": "R16-02",
+     "planned": 40
+    },
+    {
+     "key": "R16-04",
+     "planned": 13
+    },
+    {
      "key": "R16-03",
-     "planned": 19
-    },
-    {
-     "key": "R16-08",
-     "planned": 11
-    },
-    {
-     "key": "R16-07",
-     "planned": 9
+     "planned": 8
     },
     {
      "key": "R16-01",
-     "planned": 78,
+     "planned": 63,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-08",
+     "cap": 43
+    },
+    {
+     "key": "R16-05",
+     "cap": 43
     }
    ],
    "id": "R16-03",
@@ -521,12 +659,8 @@
    "home": false,
    "flags": {},
    "n": 4,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
-    {
-     "key": "N09",
-     "planned": 31
-    },
     {
      "key": "N11",
      "planned": 31
@@ -537,12 +671,30 @@
     },
     {
      "key": "N13",
-     "planned": 16
+     "planned": 22
+    },
+    {
+     "key": "N09",
+     "planned": 20
+    },
+    {
+     "key": "N14",
+     "planned": 17
     },
     {
      "key": "N10",
      "planned": 36,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N04",
+     "cap": 102
+    },
+    {
+     "key": "N03",
+     "cap": 102
     }
    ],
    "id": "NF-04",
@@ -560,28 +712,34 @@
    "home": false,
    "flags": {},
    "n": 3,
-   "expect": 115,
+   "expect": 122,
    "pitchers": [
     {
      "key": "X05",
      "planned": 30
     },
     {
-     "key": "X04",
+     "key": "X03",
      "planned": 29
     },
     {
-     "key": "X03",
-     "planned": 21
+     "key": "X04",
+     "planned": 22
     },
     {
      "key": "X06",
      "planned": 20
     },
     {
-     "key": "X01",
-     "planned": 15,
+     "key": "X02",
+     "planned": 21,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "X01",
+     "cap": 12
     }
    ],
    "id": "PC-03",
@@ -599,16 +757,26 @@
    "home": false,
    "flags": {},
    "n": 4,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L01",
-     "planned": 44
+     "key": "L02",
+     "planned": 54
     },
     {
-     "key": "L02",
-     "planned": 73,
+     "key": "L01",
+     "planned": 68,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L05",
+     "cap": 43
+    },
+    {
+     "key": "L11",
+     "cap": 44
     }
    ],
    "id": "LV-04",
@@ -626,16 +794,30 @@
    "home": false,
    "flags": {},
    "n": 4,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "R16-03",
-     "planned": 34
+     "planned": 47
+    },
+    {
+     "key": "R16-02",
+     "planned": 12
     },
     {
      "key": "R16-01",
-     "planned": 83,
+     "planned": 63,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-08",
+     "cap": 43
+    },
+    {
+     "key": "R16-05",
+     "cap": 43
     }
    ],
    "id": "R16-04",
@@ -660,15 +842,11 @@
    "home": false,
    "flags": {},
    "n": 5,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N05",
-     "planned": 19
-    },
-    {
-     "key": "N14",
-     "planned": 17
+     "key": "N02",
+     "planned": 33
     },
     {
      "key": "N15",
@@ -680,8 +858,18 @@
     },
     {
      "key": "N01",
-     "planned": 83,
+     "planned": 98,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N04",
+     "cap": 102
+    },
+    {
+     "key": "N03",
+     "cap": 102
     }
    ],
    "id": "NF-05",
@@ -701,20 +889,30 @@
     "innings": 6
    },
    "n": 3,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
      "key": "R14-02",
-     "planned": 22
+     "planned": 34
     },
     {
      "key": "R14-04",
-     "planned": 20
+     "planned": 15
     },
     {
      "key": "R14-01",
-     "planned": 58,
+     "planned": 56,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R14-05",
+     "cap": 35
+    },
+    {
+     "key": "R14-07",
+     "cap": 45
     }
    ],
    "id": "R14-03",
@@ -734,16 +932,30 @@
     "offline": true
    },
    "n": 5,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "L03",
-     "planned": 54
+     "planned": 55
+    },
+    {
+     "key": "L06",
+     "planned": 8
     },
     {
      "key": "L05",
      "planned": 63,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L02",
+     "cap": 97
+    },
+    {
+     "key": "L01",
+     "cap": 97
     }
    ],
    "id": "LV-05",
@@ -763,11 +975,11 @@
     "innings": 6
    },
    "n": 4,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
      "key": "R14-03",
-     "planned": 28
+     "planned": 24
     },
     {
      "key": "R14-08",
@@ -779,10 +991,6 @@
      "planned": 17
     },
     {
-     "key": "R14-02",
-     "planned": 16
-    },
-    {
      "key": "R14-05",
      "planned": 14
     },
@@ -792,8 +1000,14 @@
     },
     {
      "key": "R14-01",
-     "planned": 11,
+     "planned": 36,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R14-07",
+     "cap": 45
     }
    ],
    "id": "R14-04",
@@ -811,16 +1025,30 @@
    "home": true,
    "flags": {},
    "n": 6,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N02",
-     "planned": 54
+     "key": "N03",
+     "planned": 50
     },
     {
-     "key": "N03",
-     "planned": 86,
+     "key": "N05",
+     "planned": 13
+    },
+    {
+     "key": "N04",
+     "planned": 89,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N08",
+     "cap": 102
+    },
+    {
+     "key": "N01",
+     "cap": 102
     }
    ],
    "id": "NF-06",
@@ -838,8 +1066,12 @@
    "home": true,
    "flags": {},
    "n": 5,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
+    {
+     "key": "R16-02",
+     "planned": 38
+    },
     {
      "key": "R16-04",
      "planned": 38
@@ -849,17 +1081,23 @@
      "planned": 16
     },
     {
-     "key": "R16-03",
-     "planned": 14
-    },
-    {
      "key": "R16-07",
-     "planned": 11
+     "planned": 13
     },
     {
-     "key": "R16-02",
-     "planned": 38,
+     "key": "R16-08",
+     "planned": 8
+    },
+    {
+     "key": "R16-01",
+     "planned": 9,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-06",
+     "cap": 35
     }
    ],
    "id": "R16-05",
@@ -884,16 +1122,30 @@
    "home": false,
    "flags": {},
    "n": 2,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
      "key": "S02",
      "planned": 65
     },
     {
+     "key": "S03",
+     "planned": 12
+    },
+    {
      "key": "S01",
      "planned": 75,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "S05",
+     "cap": 102
+    },
+    {
+     "key": "S04",
+     "cap": 102
     }
    ],
    "id": "SU-02",
@@ -911,11 +1163,11 @@
    "home": true,
    "flags": {},
    "n": 6,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "L06",
-     "planned": 32
+     "planned": 24
     },
     {
      "key": "L07",
@@ -927,12 +1179,30 @@
     },
     {
      "key": "L11",
-     "planned": 8
+     "planned": 18
+    },
+    {
+     "key": "L10",
+     "planned": 16
+    },
+    {
+     "key": "L08",
+     "planned": 14
     },
     {
      "key": "L04",
-     "planned": 40,
+     "planned": 9,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L02",
+     "cap": 97
+    },
+    {
+     "key": "L01",
+     "cap": 97
     }
    ],
    "id": "LV-06",
@@ -957,16 +1227,30 @@
    "home": false,
    "flags": {},
    "n": 7,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N05",
-     "planned": 51
+     "key": "N02",
+     "planned": 74
     },
     {
-     "key": "N04",
-     "planned": 89,
+     "key": "N07",
+     "planned": 8
+    },
+    {
+     "key": "N06",
+     "planned": 76,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N03",
+     "cap": 102
+    },
+    {
+     "key": "N01",
+     "cap": 102
     }
    ],
    "id": "NF-07",
@@ -984,24 +1268,30 @@
    "home": true,
    "flags": {},
    "n": 6,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "R16-03",
-     "planned": 38
+     "planned": 31
     },
     {
      "key": "R16-07",
      "planned": 10
     },
     {
+     "key": "R16-01",
+     "planned": 81,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
      "key": "R16-08",
-     "planned": 8
+     "cap": 43
     },
     {
-     "key": "R16-01",
-     "planned": 61,
-     "closer": true
+     "key": "R16-05",
+     "cap": 43
     }
    ],
    "id": "R16-06",
@@ -1019,16 +1309,30 @@
    "home": true,
    "flags": {},
    "n": 8,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N07",
-     "planned": 64
+     "key": "N08",
+     "planned": 67
     },
     {
-     "key": "N06",
-     "planned": 76,
+     "key": "N07",
+     "planned": 18
+    },
+    {
+     "key": "N05",
+     "planned": 67,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N03",
+     "cap": 102
+    },
+    {
+     "key": "N01",
+     "cap": 102
     }
    ],
    "id": "NF-08",
@@ -1046,11 +1350,11 @@
    "home": true,
    "flags": {},
    "n": 7,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L10",
-     "planned": 17
+     "key": "L02",
+     "planned": 40
     },
     {
      "key": "L12",
@@ -1058,17 +1362,19 @@
      "oneBatter": true
     },
     {
-     "key": "L08",
-     "planned": 14
+     "key": "L01",
+     "planned": 78,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L05",
+     "cap": 43
     },
     {
      "key": "L11",
-     "planned": 10
-    },
-    {
-     "key": "L01",
-     "planned": 72,
-     "closer": true
+     "cap": 44
     }
    ],
    "id": "LV-07",
@@ -1093,20 +1399,30 @@
    "home": true,
    "flags": {},
    "n": 9,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N09",
-     "planned": 62
-    },
-    {
      "key": "N10",
-     "planned": 11
+     "planned": 58
     },
     {
-     "key": "N08",
-     "planned": 67,
+     "key": "N03",
+     "planned": 32
+    },
+    {
+     "key": "N09",
+     "planned": 62,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N02",
+     "cap": 102
+    },
+    {
+     "key": "N01",
+     "cap": 102
     }
    ],
    "id": "NF-09",
@@ -1124,20 +1440,34 @@
    "home": true,
    "flags": {},
    "n": 3,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "S04",
-     "planned": 48
+     "key": "S03",
+     "planned": 43
     },
     {
      "key": "S05",
-     "planned": 37
+     "planned": 40
     },
     {
-     "key": "S03",
-     "planned": 55,
+     "key": "S06",
+     "planned": 21
+    },
+    {
+     "key": "S04",
+     "planned": 48,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "S02",
+     "cap": 102
+    },
+    {
+     "key": "S01",
+     "cap": 102
     }
    ],
    "id": "SU-03",
@@ -1155,20 +1485,34 @@
    "home": false,
    "flags": {},
    "n": 10,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
+     "key": "N07",
+     "planned": 45
+    },
+    {
+     "key": "N12",
+     "planned": 42
+    },
+    {
+     "key": "N13",
+     "planned": 16
+    },
+    {
      "key": "N11",
-     "planned": 49
-    },
-    {
-     "key": "N10",
-     "planned": 38
-    },
-    {
-     "key": "N02",
-     "planned": 53,
+     "planned": 49,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N05",
+     "cap": 102
+    },
+    {
+     "key": "N04",
+     "cap": 102
     }
    ],
    "id": "NF-10",
@@ -1188,16 +1532,22 @@
     "partial": 4
    },
    "n": 8,
-   "expect": 67,
+   "expect": 70,
    "pitchers": [
     {
-     "key": "L01",
-     "planned": 8
+     "key": "L02",
+     "planned": 70,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L11",
+     "cap": 44
     },
     {
-     "key": "L02",
-     "planned": 65,
-     "closer": true
+     "key": "L01",
+     "cap": 65
     }
    ],
    "id": "LV-08",
@@ -1217,7 +1567,7 @@
     "innings": 6
    },
    "n": 5,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
      "key": "R14-02",
@@ -1230,12 +1580,26 @@
     },
     {
      "key": "R14-05",
+     "planned": 20
+    },
+    {
+     "key": "R14-06",
+     "planned": 15
+    },
+    {
+     "key": "R14-07",
      "planned": 8
     },
     {
      "key": "R14-01",
-     "planned": 64,
+     "planned": 39,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R14-04",
+     "cap": 48
     }
    ],
    "id": "R14-05",
@@ -1260,16 +1624,30 @@
    "home": true,
    "flags": {},
    "n": 9,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L02",
-     "planned": 26
+     "key": "L05",
+     "planned": 38
+    },
+    {
+     "key": "L09",
+     "planned": 8
     },
     {
      "key": "L01",
-     "planned": 91,
+     "planned": 79,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L06",
+     "cap": 38
+    },
+    {
+     "key": "L11",
+     "cap": 44
     }
    ],
    "id": "LV-09",
@@ -1294,7 +1672,7 @@
    "home": false,
    "flags": {},
    "n": 7,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "R16-04",
@@ -1307,12 +1685,22 @@
     },
     {
      "key": "R16-03",
-     "planned": 13
+     "planned": 31
     },
     {
      "key": "R16-01",
-     "planned": 69,
+     "planned": 56,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-08",
+     "cap": 43
+    },
+    {
+     "key": "R16-05",
+     "cap": 43
     }
    ],
    "id": "R16-07",
@@ -1330,24 +1718,46 @@
    "home": true,
    "flags": {},
    "n": 11,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
+     "key": "N14",
+     "planned": 27
+    },
+    {
      "key": "N13",
-     "planned": 42
+     "planned": 20
+    },
+    {
+     "key": "N15",
+     "planned": 20
     },
     {
      "key": "N01",
-     "planned": 33
+     "planned": 18
     },
+    {
+     "key": "N03",
+     "planned": 18
+    },
+    {
+     "key": "N16",
+     "planned": 13
+    },
+    {
+     "key": "N02",
+     "planned": 36,
+     "closer": true
+    }
+   ],
+   "spares": [
     {
      "key": "N05",
-     "planned": 23
+     "cap": 102
     },
     {
-     "key": "N12",
-     "planned": 42,
-     "closer": true
+     "key": "N04",
+     "cap": 102
     }
    ],
    "id": "NF-11",
@@ -1365,16 +1775,26 @@
    "home": false,
    "flags": {},
    "n": 10,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L02",
-     "planned": 52
+     "key": "L01",
+     "planned": 33
     },
     {
-     "key": "L01",
-     "planned": 65,
+     "key": "L02",
+     "planned": 89,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L05",
+     "cap": 43
+    },
+    {
+     "key": "L11",
+     "cap": 44
     }
    ],
    "id": "LV-10",
@@ -1392,32 +1812,30 @@
    "home": false,
    "flags": {},
    "n": 12,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N14",
-     "planned": 27
-    },
-    {
-     "key": "N15",
-     "planned": 20
-    },
-    {
-     "key": "N16",
-     "planned": 13
-    },
-    {
      "key": "N03",
-     "planned": 12
+     "planned": 61
     },
     {
-     "key": "N10",
-     "planned": 9
+     "key": "N04",
+     "planned": 19
     },
     {
      "key": "N01",
-     "planned": 59,
+     "planned": 72,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N09",
+     "cap": 102
+    },
+    {
+     "key": "N02",
+     "cap": 102
     }
    ],
    "id": "NF-12",
@@ -1435,10 +1853,10 @@
    "home": false,
    "flags": {},
    "n": 4,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "S06",
+     "key": "S02",
      "planned": 35
     },
     {
@@ -1446,17 +1864,31 @@
      "planned": 28
     },
     {
-     "key": "S09",
-     "planned": 20
+     "key": "S06",
+     "planned": 14
     },
     {
      "key": "S10",
      "planned": 13
     },
     {
+     "key": "S09",
+     "planned": 12
+    },
+    {
      "key": "S01",
-     "planned": 44,
+     "planned": 50,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "S04",
+     "cap": 102
+    },
+    {
+     "key": "S03",
+     "cap": 102
     }
    ],
    "id": "SU-04",
@@ -1474,20 +1906,34 @@
    "home": true,
    "flags": {},
    "n": 13,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N03",
-     "planned": 61
+     "key": "N06",
+     "planned": 47
     },
     {
+     "key": "N07",
+     "planned": 44
+    },
+    {
+     "key": "N08",
+     "planned": 11
+    },
+    {
+     "key": "N05",
+     "planned": 50,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
      "key": "N04",
-     "planned": 12
+     "cap": 102
     },
     {
      "key": "N02",
-     "planned": 67,
-     "closer": true
+     "cap": 102
     }
    ],
    "id": "NF-13",
@@ -1507,11 +1953,11 @@
     "nextMorning": true
    },
    "n": 11,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "L05",
-     "planned": 36
+     "key": "L01",
+     "planned": 45
     },
     {
      "key": "L13",
@@ -1519,13 +1965,23 @@
      "oneBatter": true
     },
     {
-     "key": "L01",
-     "planned": 26
+     "key": "L10",
+     "planned": 9
     },
     {
      "key": "L02",
-     "planned": 51,
+     "planned": 64,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L05",
+     "cap": 43
+    },
+    {
+     "key": "L11",
+     "cap": 44
     }
    ],
    "id": "LV-11",
@@ -1543,20 +1999,38 @@
    "home": false,
    "flags": {},
    "n": 14,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N07",
-     "planned": 51
+     "key": "N04",
+     "planned": 37
     },
     {
-     "key": "N06",
-     "planned": 33
+     "key": "N10",
+     "planned": 36
     },
+    {
+     "key": "N02",
+     "planned": 31
+    },
+    {
+     "key": "N08",
+     "planned": 9
+    },
+    {
+     "key": "N09",
+     "planned": 39,
+     "closer": true
+    }
+   ],
+   "spares": [
     {
      "key": "N05",
-     "planned": 56,
-     "closer": true
+     "cap": 102
+    },
+    {
+     "key": "N03",
+     "cap": 102
     }
    ],
    "id": "NF-14",
@@ -1574,16 +2048,42 @@
    "home": false,
    "flags": {},
    "n": 12,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "L04",
-     "planned": 60
+     "planned": 20
     },
     {
      "key": "L03",
-     "planned": 61,
+     "planned": 20
+    },
+    {
+     "key": "L06",
+     "planned": 10
+    },
+    {
+     "key": "L07",
+     "planned": 10
+    },
+    {
+     "key": "L08",
+     "planned": 10
+    },
+    {
+     "key": "L01",
+     "planned": 52,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L11",
+     "cap": 44
+    },
+    {
+     "key": "L02",
+     "cap": 97
     }
    ],
    "id": "LV-12",
@@ -1603,20 +2103,38 @@
     "dh": 1
    },
    "n": 8,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
-     "key": "R16-06",
-     "planned": 35
-    },
-    {
-     "key": "R16-05",
+     "key": "R16-02",
      "planned": 30
     },
     {
-     "key": "R16-02",
-     "planned": 60,
+     "key": "R16-06",
+     "planned": 15
+    },
+    {
+     "key": "R16-05",
+     "planned": 15
+    },
+    {
+     "key": "R16-04",
+     "planned": 13
+    },
+    {
+     "key": "R16-01",
+     "planned": 49,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-07",
+     "cap": 22
+    },
+    {
+     "key": "R16-08",
+     "cap": 43
     }
    ],
    "id": "R16-08",
@@ -1634,24 +2152,50 @@
    "home": true,
    "flags": {},
    "n": 15,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
+     "key": "N12",
+     "planned": 26
+    },
+    {
      "key": "N08",
-     "planned": 42
+     "planned": 22
     },
     {
-     "key": "N09",
-     "planned": 39
+     "key": "N13",
+     "planned": 22
     },
     {
-     "key": "N10",
-     "planned": 15
+     "key": "N14",
+     "planned": 17
     },
     {
-     "key": "N04",
-     "planned": 44,
+     "key": "N15",
+     "planned": 13
+    },
+    {
+     "key": "N01",
+     "planned": 13
+    },
+    {
+     "key": "N16",
+     "planned": 8
+    },
+    {
+     "key": "N11",
+     "planned": 31,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N03",
+     "cap": 102
+    },
+    {
+     "key": "N02",
+     "cap": 102
     }
    ],
    "id": "NF-15",
@@ -1672,16 +2216,22 @@
     "partial": 3
    },
    "n": 9,
-   "expect": 50,
+   "expect": 52,
    "pitchers": [
     {
-     "key": "R16-04",
-     "planned": 8
+     "key": "R16-03",
+     "planned": 24,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-07",
+     "cap": 22
     },
     {
-     "key": "R16-01",
-     "planned": 49,
-     "closer": true
+     "key": "R16-08",
+     "cap": 43
     }
    ],
    "id": "R16-09",
@@ -1701,20 +2251,34 @@
     "innings": 6
    },
    "n": 6,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
+     "key": "R14-03",
+     "planned": 15
+    },
+    {
      "key": "R14-02",
-     "planned": 30
+     "planned": 15
     },
     {
      "key": "R14-04",
-     "planned": 30
+     "planned": 15
     },
     {
-     "key": "R14-03",
-     "planned": 41,
+     "key": "R14-01",
+     "planned": 60,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R14-05",
+     "cap": 35
+    },
+    {
+     "key": "R14-07",
+     "cap": 45
     }
    ],
    "id": "R14-06",
@@ -1732,24 +2296,46 @@
    "home": true,
    "flags": {},
    "n": 5,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
-    {
-     "key": "S03",
-     "planned": 37
-    },
     {
      "key": "S04",
      "planned": 32
     },
     {
      "key": "S05",
-     "planned": 28
+     "planned": 27
+    },
+    {
+     "key": "S06",
+     "planned": 23
+    },
+    {
+     "key": "S07",
+     "planned": 18
+    },
+    {
+     "key": "S09",
+     "planned": 10
     },
     {
      "key": "S02",
-     "planned": 43,
+     "planned": 8
+    },
+    {
+     "key": "S03",
+     "planned": 37,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "S08",
+     "cap": 102
+    },
+    {
+     "key": "S01",
+     "cap": 102
     }
    ],
    "id": "SU-05",
@@ -1767,32 +2353,42 @@
    "home": true,
    "flags": {},
    "n": 13,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
+     "key": "L04",
+     "planned": 20
+    },
+    {
+     "key": "L03",
+     "planned": 20
+    },
+    {
      "key": "L06",
-     "planned": 30
+     "planned": 10
     },
     {
      "key": "L07",
-     "planned": 30
+     "planned": 10
     },
     {
      "key": "L08",
-     "planned": 30
-    },
-    {
-     "key": "L09",
-     "planned": 12
-    },
-    {
-     "key": "L10",
-     "planned": 9
+     "planned": 10
     },
     {
      "key": "L01",
-     "planned": 8,
+     "planned": 52,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L11",
+     "cap": 44
+    },
+    {
+     "key": "L02",
+     "cap": 97
     }
    ],
    "id": "LV-13",
@@ -1810,16 +2406,42 @@
    "home": false,
    "flags": {},
    "n": 14,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
+     "key": "L04",
+     "planned": 20
+    },
+    {
+     "key": "L03",
+     "planned": 20
+    },
+    {
+     "key": "L06",
+     "planned": 10
+    },
+    {
+     "key": "L07",
+     "planned": 10
+    },
+    {
+     "key": "L08",
+     "planned": 10
+    },
+    {
      "key": "L02",
-     "planned": 49
+     "planned": 52,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L11",
+     "cap": 44
     },
     {
      "key": "L01",
-     "planned": 68,
-     "closer": true
+     "cap": 97
     }
    ],
    "id": "LV-14",
@@ -1837,36 +2459,26 @@
    "home": false,
    "flags": {},
    "n": 16,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N12",
-     "planned": 26
-    },
-    {
-     "key": "N13",
-     "planned": 22
-    },
-    {
-     "key": "N10",
-     "planned": 21
-    },
-    {
-     "key": "N14",
-     "planned": 17
-    },
-    {
-     "key": "N06",
-     "planned": 14
+     "key": "N02",
+     "planned": 54
     },
     {
      "key": "N01",
-     "planned": 9
+     "planned": 98,
+     "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N06",
+     "cap": 102
     },
     {
-     "key": "N11",
-     "planned": 31,
-     "closer": true
+     "key": "N05",
+     "cap": 102
     }
    ],
    "id": "NF-16",
@@ -1886,28 +2498,34 @@
     "innings": 6
    },
    "n": 7,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
-     "key": "R14-06",
-     "planned": 15
-    },
-    {
-     "key": "R14-07",
-     "planned": 15
-    },
-    {
-     "key": "R14-05",
-     "planned": 12
-    },
-    {
      "key": "R14-03",
-     "planned": 8
+     "planned": 15
+    },
+    {
+     "key": "R14-02",
+     "planned": 15
+    },
+    {
+     "key": "R14-04",
+     "planned": 15
     },
     {
      "key": "R14-01",
-     "planned": 57,
+     "planned": 60,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R14-05",
+     "cap": 35
+    },
+    {
+     "key": "R14-07",
+     "cap": 45
     }
    ],
    "id": "R14-07",
@@ -1925,24 +2543,26 @@
    "home": true,
    "flags": {},
    "n": 17,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N02",
-     "planned": 21
+     "key": "N04",
+     "planned": 54
     },
     {
-     "key": "N15",
-     "planned": 13
-    },
-    {
-     "key": "N16",
-     "planned": 8
-    },
-    {
-     "key": "N01",
+     "key": "N03",
      "planned": 98,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N06",
+     "cap": 102
+    },
+    {
+     "key": "N05",
+     "cap": 102
     }
    ],
    "id": "NF-17",
@@ -1960,16 +2580,26 @@
    "home": true,
    "flags": {},
    "n": 15,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
      "key": "L01",
-     "planned": 48
+     "planned": 39
     },
     {
      "key": "L02",
-     "planned": 69,
+     "planned": 83,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "L05",
+     "cap": 43
+    },
+    {
+     "key": "L11",
+     "cap": 44
     }
    ],
    "id": "LV-15",
@@ -1987,28 +2617,26 @@
    "home": false,
    "flags": {},
    "n": 6,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "S06",
-     "planned": 23
-    },
-    {
-     "key": "S07",
-     "planned": 18
-    },
-    {
-     "key": "S08",
-     "planned": 15
-    },
-    {
-     "key": "S09",
-     "planned": 10
+     "key": "S02",
+     "planned": 54
     },
     {
      "key": "S01",
-     "planned": 74,
+     "planned": 98,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "S04",
+     "cap": 102
+    },
+    {
+     "key": "S03",
+     "cap": 102
     }
    ],
    "id": "SU-06",
@@ -2026,16 +2654,38 @@
    "home": true,
    "flags": {},
    "n": 10,
-   "expect": 117,
+   "expect": 122,
    "pitchers": [
     {
+     "key": "R16-02",
+     "planned": 30
+    },
+    {
+     "key": "R16-06",
+     "planned": 15
+    },
+    {
+     "key": "R16-05",
+     "planned": 15
+    },
+    {
      "key": "R16-04",
-     "planned": 35
+     "planned": 13
     },
     {
      "key": "R16-01",
-     "planned": 82,
+     "planned": 49,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R16-07",
+     "cap": 22
+    },
+    {
+     "key": "R16-08",
+     "cap": 43
     }
    ],
    "id": "R16-10",
@@ -2053,16 +2703,26 @@
    "home": false,
    "flags": {},
    "n": 18,
-   "expect": 140,
+   "expect": 152,
    "pitchers": [
     {
-     "key": "N03",
-     "planned": 42
+     "key": "N02",
+     "planned": 54
     },
     {
-     "key": "N02",
+     "key": "N01",
      "planned": 98,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "N05",
+     "cap": 102
+    },
+    {
+     "key": "N04",
+     "cap": 102
     }
    ],
    "id": "NF-18",
@@ -2082,16 +2742,30 @@
     "innings": 6
    },
    "n": 8,
-   "expect": 100,
+   "expect": 105,
    "pitchers": [
     {
+     "key": "R14-02",
+     "planned": 13
+    },
+    {
      "key": "R14-03",
-     "planned": 44
+     "planned": 8
     },
     {
      "key": "R14-01",
-     "planned": 56,
+     "planned": 83,
      "closer": true
+    }
+   ],
+   "spares": [
+    {
+     "key": "R14-07",
+     "cap": 45
+    },
+    {
+     "key": "R14-04",
+     "cap": 48
     }
    ],
    "id": "R14-08",

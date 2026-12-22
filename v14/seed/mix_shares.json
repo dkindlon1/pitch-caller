@@ -1,0 +1,223 @@
+{
+ "source": "pilot 2026-12-22: 11 HS and travel games (Pinecrest and college left out) through 2026-10-18, PitchIQ-called pitches (source engine) by the pitch thrown",
+ "minPerPitcher": 40,
+ "bySize": {
+  "2": {
+   "n": 84,
+   "first": 0.6667,
+   "slider": 0.4516,
+   "sliderN": 31
+  },
+  "3": {
+   "n": 1124,
+   "first": 0.4653,
+   "slider": 0.3211,
+   "sliderN": 763
+  },
+  "4": {
+   "n": 88,
+   "first": 0.3409,
+   "slider": 0.1136,
+   "sliderN": 88
+  }
+ },
+ "byPitcher": {
+  "L04": {
+   "n": 61,
+   "share": {
+    "Fastball": 0.6721,
+    "Slider": 0.1148,
+    "Changeup": 0.2131
+   }
+  },
+  "L03": {
+   "n": 55,
+   "share": {
+    "Fastball": 0.5091,
+    "Curveball": 0.1273,
+    "Changeup": 0.3636
+   }
+  },
+  "R16-03": {
+   "n": 99,
+   "share": {
+    "Fastball": 0.404,
+    "Slider": 0.1818,
+    "Changeup": 0.4141
+   }
+  },
+  "R16-02": {
+   "n": 128,
+   "share": {
+    "Fastball": 0.5156,
+    "Curveball": 0.1953,
+    "Changeup": 0.2891
+   }
+  },
+  "R16-05": {
+   "n": 33,
+   "share": {
+    "Fastball": 0.1818,
+    "Curveball": 0.0909,
+    "Changeup": 0.6364,
+    "Slider": 0.0909
+   }
+  },
+  "R16-06": {
+   "n": 24,
+   "share": {
+    "Fastball": 0.6667,
+    "Curveball": 0.125,
+    "Changeup": 0.2083
+   }
+  },
+  "R16-07": {
+   "n": 18,
+   "share": {
+    "Fastball": 0.6111,
+    "Slider": 0.3889
+   }
+  },
+  "R16-04": {
+   "n": 76,
+   "share": {
+    "Fastball": 0.0526,
+    "Slider": 0.4737,
+    "Changeup": 0.4737
+   }
+  },
+  "L06": {
+   "n": 22,
+   "share": {
+    "Fastball": 0.5,
+    "Curveball": 0.3636,
+    "Changeup": 0,
+    "Slider": 0.1364
+   }
+  },
+  "L07": {
+   "n": 21,
+   "share": {
+    "Fastball": 0.4762,
+    "Slider": 0.0952,
+    "Changeup": 0.4286
+   }
+  },
+  "L08": {
+   "n": 16,
+   "share": {
+    "Fastball": 0.25,
+    "Curveball": 0.125,
+    "Changeup": 0.625
+   }
+  },
+  "L09": {
+   "n": 13,
+   "share": {
+    "Fastball": 0.4615,
+    "Slider": 0.5385
+   }
+  },
+  "L10": {
+   "n": 9,
+   "share": {
+    "Fastball": 0.2222,
+    "Changeup": 0.7778
+   }
+  },
+  "L05": {
+   "n": 34,
+   "share": {
+    "Fastball": 0.1765,
+    "Slider": 0.3235,
+    "Changeup": 0.5
+   }
+  },
+  "R14-03": {
+   "n": 45,
+   "share": {
+    "Fastball": 0.8667,
+    "Curveball": 0.0667,
+    "Changeup": 0.0667
+   }
+  },
+  "R14-04": {
+   "n": 33,
+   "share": {
+    "Fastball": 0.3939,
+    "Curveball": 0.3636,
+    "Changeup": 0.1212,
+    "Slider": 0.1212
+   }
+  },
+  "R14-02": {
+   "n": 77,
+   "share": {
+    "Fastball": 0.3117,
+    "Slider": 0.5325,
+    "Changeup": 0.1558
+   }
+  },
+  "L02": {
+   "n": 119,
+   "share": {
+    "Fastball": 0.3529,
+    "Slider": 0.3782,
+    "Changeup": 0.2689
+   }
+  },
+  "L01": {
+   "n": 90,
+   "share": {
+    "Fastball": 0.6556,
+    "Slider": 0.2778,
+    "Changeup": 0.0667
+   }
+  },
+  "R14-05": {
+   "n": 20,
+   "share": {
+    "Fastball": 0.65,
+    "Changeup": 0.2,
+    "Curveball": 0.15
+   }
+  },
+  "R14-06": {
+   "n": 19,
+   "share": {
+    "Fastball": 1,
+    "Curveball": 0
+   }
+  },
+  "R14-07": {
+   "n": 9,
+   "share": {
+    "Fastball": 0.5556,
+    "Changeup": 0.4444
+   }
+  },
+  "R14-01": {
+   "n": 73,
+   "share": {
+    "Fastball": 0.7945,
+    "Curveball": 0.137,
+    "Changeup": 0.0685
+   }
+  },
+  "R16-08": {
+   "n": 16,
+   "share": {
+    "Fastball": 0.8125,
+    "Changeup": 0.1875
+   }
+  },
+  "R16-01": {
+   "n": 186,
+   "share": {
+    "Fastball": 0.3925,
+    "Slider": 0.3226,
+    "Changeup": 0.2849
+   }
+  }
+ }
+}

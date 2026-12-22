@@ -1,0 +1,94 @@
+info  mix shares: MEASURED by the pilot (pilot 2026-12-22: 11 HS and travel games (Pinecrest and college left out) through 2026-10-18, PitchIQ-called pitches (source engine) by the pitch thrown; per pitcher where he threw 40+ called pitches, else by arsenal size)
+PASS  games LV: 15 (want 15)
+PASS  games R16: 10 (want 10)
+PASS  games R14: 8 (want 8)
+PASS  games NF: 18 (want 18)
+PASS  games SU: 6 (want 6)
+PASS  games PC: 3 (want 3)
+PASS  games in all: 60
+PASS  every game inside Sep 28 to Dec 20
+PASS  tier counts, the 32 HS and travel pitchers: full 4, early 8, not enough yet 14, new 6 (want 4, 8, 14, 6)
+PASS  tier counts, the lapsed team: early 2, not enough yet 4 (want 2, 4)
+      pitcher  tier   world  planned  closer-games  exp. busiest (measured share)  band            result   (worst case: every spare cap he holds used)
+      L01      full     520      521             6                           342  FB >= 115       PASS   (639 with 453 spare)
+      L02      full     430      511             6                           193  FB >= 115       PASS   (413 with 582 spare)
+      L03      early    175      175             0                            89  55 to 92        PASS
+      L04      early    130      129             1                            87  55 to 92        PASS
+      L05      early    140      139             2                            65  55 to 92        PASS   (185 with 258 spare)
+      L06      ney       85       85             0                            29  0 to 42         PASS   (42 with 38 spare)
+      L07      ney       70       70             0                            33  0 to 42         PASS
+      L08      ney       60       60             0                            28  0 to 42         PASS
+      L09      ney       45       40             0                            27  0 to 42         PASS
+      L10      ney       35       35             0                            23  0 to 42         PASS
+      L11      ney       25       18             0                            12  0 to 42         PASS   (364 with 528 spare)
+      L12      new        4        4             0                       4 total  total <= 9, 1 batter PASS
+      L13      new        4        4             0                       4 total  total <= 9, 1 batter PASS
+      L14      new        0        0             0                       0 total  total <= 9, 1 batter PASS
+      R16-01   full     380      405             8                           159  FB >= 115       PASS
+      R16-02   early    170      170             0                            88  55 to 92        PASS
+      R16-03   early    150      205             2                            85  55 to 92        PASS
+      R16-04   early    120      148             0                            70  55 to 92        PASS
+      R16-05   ney       80       80             0                            27  0 to 42         PASS   (86 with 172 spare)
+      R16-06   ney       60       55             0                            26  0 to 42         PASS   (42 with 35 spare)
+      R16-07   ney       40       40             0                            27  0 to 42         PASS   (71 with 66 spare)
+      R16-08   ney       25       19             0                            13  0 to 42         PASS   (213 with 301 spare)
+      R16-09   new        4        4             0                       4 total  total <= 9, 1 batter PASS
+      R14-01   full     300      394             7                           313  FB >= 115       PASS
+      R14-02   early    150      159             1                            85  55 to 92        PASS
+      R14-03   early     95       98             0                            85  55 to 92        PASS
+      R14-04   ney       75       75             0                            26  0 to 42         PASS   (58 with 96 spare)
+      R14-05   ney       55       55             0                            26  0 to 42         PASS   (74 with 105 spare)
+      R14-06   ney       40       40             0                            27  0 to 42         PASS
+      R14-07   ney       25       17             0                            11  0 to 42         PASS   (161 with 225 spare)
+      R14-08   new        4        4             0                       4 total  total <= 9, 1 batter PASS
+      R14-09   new        4        4             0                       4 total  total <= 9, 1 batter PASS
+      X01      early    115      115             2                            77  55 to 92        PASS   (85 with 12 spare)
+      X02      early     95      116             1                            77  55 to 92        PASS
+      X03      ney       45       45             0                            21  0 to 42         PASS
+      X04      ney       40       40             0                            19  0 to 42         PASS
+      X05      ney       30       30             0                            14  0 to 42         PASS   (70 with 120 spare)
+      X06      ney       20       20             0                             9  0 to 42         PASS   (74 with 140 spare)
+PASS  no 'not enough yet' or 'new' pitcher finishes a game (the closer takes the game's leftover)
+info  planned totals by team: LV 1791 (world 1723), R16 1126 (world 1029), R14 846 (world 748), NF 2742 (world 2270), SU 919 (world 780), PC 366 (world 345)
+PASS  every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110): none over
+PASS  every game covered: planned pitches no more than 10 over its expected length, and the expected length plus 25 inside the planned pitches, the closer's room (to 8 under the limit) and the spares' caps: all covered
+info  games short of their expected length (the closer or a spare takes the rest): R16-09 24/52
+PASS  spares: rested for their cap, not in the game, never new or bullpen-only, the cap inside the limit and his band: 107 spares over 60 games
+PASS  no 'not enough yet' pitcher is a planned closer (one may be a capped spare)
+info  games with no spare: R16-01, R16-02, R14-01, R14-02
+PASS  rest days by planned pitches (a closer may throw more; 66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1): all rested
+PASS  nobody pitches twice on one day (doubleheaders): none
+PASS  A2: LV has a game Dec 14 to 20: 2026-12-17
+PASS  A2: R16 has a game Dec 14 to 20: 2026-12-19
+PASS  A2: R14 has a game Dec 14 to 20: 2026-12-19
+PASS  A2: NF has a game Dec 14 to 20: 2026-12-15, 2026-12-19
+PASS  A2: SU has a game Dec 14 to 20: 2026-12-18
+PASS  A21: 8 named no-story pitchers (6 Drew named, 2 spares): spares L08, R16-06
+PASS  A21: all 8 scheduled for 20+ pitches in the last 3 weeks (D5b itself fails under 6 once the games exist): R14-02 43 of 159, R14-03 38 of 98, L06 30 of 85, R16-05 30 of 80, L07 30 of 70, R14-04 30 of 75, L08 30 of 60, R16-06 30 of 55 -> 8 qualify
+PASS  A21: none of them has a story (true grades equal the coach's all window)
+PASS  improver L03: floor 60 pitches in the first 3 weeks and 60 in the last 3: planned 60 and 60
+PASS  improver L04: floor 60 pitches in the first 3 weeks and 60 in the last 3: planned 60 and 60
+PASS  improver R16-02: floor 60 pitches in the first 3 weeks and 60 in the last 3: planned 72 and 60
+PASS  non-landing slider L05: floor 30 sliders (WORLD.md section 5): planned 139 pitches, about 45 sliders at the assumed share
+PASS  non-landing slider R16-03: floor 30 sliders (WORLD.md section 5): planned 205 pitches, about 37 sliders at the assumed share
+PASS  injured R16-04: no appearance 2026-10-25 to 2026-11-07 (14 days), used before and after: 3 before, 3 after, 1 team game(s) missed
+info  slider versions L02: game dates 2026-10-10, 2026-10-15, 2026-11-05, 2026-11-10, 2026-11-19, 2026-11-24, 2026-12-12, 2026-12-17; planned 511; about 193 sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)
+info  slider versions R16-01: game dates 2026-10-03, 2026-10-11, 2026-10-17, 2026-10-24, 2026-10-31, 2026-11-14, 2026-12-05, 2026-12-19; planned 405; about 131 sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)
+PASS  2 partly charted games: LV-08 (4 innings), R16-09 (3 innings)
+PASS  1 offline game (to be synced the next day, S2c), not the team's last game: LV-05
+PASS  1 game ended the next morning, not on Dec 20: LV-11
+PASS  doubleheaders: 16U twice, 14U once: R162026-10-03, R142026-10-10, R162026-12-05
+PASS  6 grade changes (placed on that team's game days by construction), none on R14-07: R16-04 R16-05 Fastball strike_grade=5; R16-05 R16-02 Fastball strike_grade=6; LV-06 L06 Curveball confidence_grade=5; LV-07 L03 Fastball strike_grade=7; R14-05 R14-02 Changeup confidence_grade=7; LV-09 L04 Fastball strike_grade=7
+PASS  L14 bullpen-only: no game appearance
+PASS  A15: 14U season Sep 28 to Oct 25 (frozen recap) has games (the 14U games after Nov 30 that A21 needs are listed; they lie after its end by their dates): in the season: 2026-10-10, 2026-10-10, 2026-10-18, 2026-10-24; after Nov 30: 2026-12-06, 2026-12-13, 2026-12-19; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)
+      story pass chances under A22 (normal approximation; outcome model as above; zone % = landing cell heart or edge, of located pitches, 85% located; strike % for information):
+info  improver L03: n 60 / 60 called pitches; zone % 32.9 -> 59.5 (+26.7), SE 9.5; P(+8 points) 97.5%, P(up at all) 99.7% | strike % 45.4 -> 57.6 (+12.2), information only
+info  improver L04: n 60 / 60 called pitches; zone % 33.8 -> 60.3 (+26.5), SE 9.5; P(+8 points) 97.4%, P(up at all) 99.7% | strike % 46.3 -> 58.5 (+12.2), information only
+info  improver R16-02: n 72 / 60 called pitches; zone % 34.7 -> 60.4 (+25.7), SE 9.2; P(+8 points) 97.3%, P(up at all) 99.7% | strike % 46.4 -> 57.6 (+11.2), information only
+info  non-landing slider L05: about 45 sliders at true command 1: zone % 27.0 vs teammates' sliders 40.7 (about 405); gap 13.8 points, SE 7.6; P(5+ under) 87.4%, P(under at all) 96.4% | strike % 42.8 vs 49.4, information only
+info  non-landing slider R16-03: about 37 sliders at true command 1: zone % 27.0 vs teammates' sliders 40.6 (about 228); gap 13.7 points, SE 8.7; P(5+ under) 84.1%, P(under at all) 94.2% | strike % 42.8 vs 49.2, information only
+info  A22 parts: all five meet their margins 67.9%; exactly one misses but goes the right way 20.1%; L03 97.5% / 99.7%, L04 97.4% / 99.7%, R16-02 97.3% / 99.7%, L05 87.4% / 96.4%, R16-03 84.1% / 94.2% (margin / right way)
+PASS  A22: the planted-story checks pass in a correct build at least 85% of the time (all five meet their margins, or exactly one misses and still goes the right way): 88.0% (pitchers treated as independent; an approximation)
+info  outcome model range: a fastball's strike % moves 17.1 points from true command 1 to 5 (zone % 34.3); its 1-5 grade from 1 to 5 at command 3 moves strike % 0.0 and zone % 0.0
+
+all checks passed

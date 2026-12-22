@@ -1,0 +1,3 @@
+# local only: seed account password, build logs too big to keep
+.local/
+out/build_*.log
