@@ -118,3 +118,20 @@ A1 to A19 are approved as written, with these conditions:
 - Of those judged, at most 1 may be outside two standard errors, and it is named. By chance alone about 1 correct build in 4 would otherwise fail with 6 pitchers. Never change a seed to get a pass.
 - Change when pitches are thrown, not totals or tiers.
 - **Same problem for the planted stories:** guarantee by schedule that each improver has enough pitches in both the first 3 and the last 3 weeks, and each non-landing slider enough sliders, to be judged. State the floor for each before building. If a total is too small for that, stop and report.
+
+### Drew's rulings on A22 to A24 (Dec 22)
+
+Recorded word for word.
+
+**A22: approved with conditions.** This replaces the strike % wording in D5b for improvers and non-landing sliders.
+- Zone % as the dashboard computes it (located pitches only). The independent script computes it with its own code.
+- Improvers: last 3 weeks at least 8 points over the first 3. Non-landing sliders: at least 5 points under their teammates' sliders, his own excluded.
+- At most one of the five may miss its margin, and it is named. The one that misses must still go the right way (improver up, slider under his teammates'), or D5b fails.
+- The planted true grades are checked exactly for all five, with no allowance.
+- A story that misses is not presented as a story in the walkthrough.
+- Strike % is printed next to zone % for all five, for information only.
+- D10b also checks zone % against raw rows for the pitchers it covers.
+- Never change a seed to get a pass.
+- Before building, print the pass chance under these exact rules. This replaces check_schedule.js's 9-in-10 line: under 85%, stop.
+
+**A23: approved.** **A24: approved.**

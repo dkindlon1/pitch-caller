@@ -32,6 +32,19 @@ A19 approved as written, with conditions; A20 option (a); A21 approved with a fi
   pitches are thrown changes, not totals or tiers. The improvers and non-landing sliders get a floor by schedule
   (pitches in the first and last 3 weeks; sliders), stated before building (S2b).
 
+**Drew's rulings on A22 to A24, Dec 22 (word for word in v14/loop/SUMMARY.md and the spec).** A22 approved with
+conditions; A23 and A24 approved. What they change here:
+- A22: D5b judges the improvers and the non-landing sliders on **zone %** as the dashboard computes it (landing cell
+  inside the zone, of located pitches), recomputed by the independent script with its own code: improvers last 3 weeks
+  at least 8 points over the first 3; non-landing sliders at least 5 points under their teammates' sliders (his own
+  excluded). At most one of the five may miss its margin, named, and it must still go the right way, or D5b fails. The
+  planted true grades are checked exactly for all five. A story that misses is not shown as a story in the walkthrough.
+  Strike % is printed next to zone % for information. D10b also checks zone % against raw rows. Seeds are never
+  changed for a pass. The pass chance under these rules is printed before building (check_schedule.js); under 85%, stop.
+- A23: Rivers: no game the day after a doubleheader; 14U games end after 6 innings (time limit).
+- A24: planned totals move from section 3's numbers where game length needs it (new pitchers one batter, about 4; the
+  lapsed team 115, 95, 45, 40, 30, 20; the pitcher with the most room in his band takes each game's leftover).
+
 ## 1. Window and shape
 
 - Window: the 12 weeks ending Dec 20, 2026 (Sep 28 to Dec 20). Dated as a busy season whatever the weather; no "fall
@@ -147,8 +160,8 @@ projections still run; so the lock comes after the last job run (the end pass, i
 | slider sweeper to gyro, upload suggestion | R16-01 (16U, full) | 110 sliders in games (55 / 55); **at least 4 upload days with 5+ sliders each** (2 before to set his norm, 1 with the jump, 1 to confirm; A0) | 6 upload days planned (3 before, 3 after, 8 to 12 sliders each). The suggestion is computed when the page loads and is not stored while pending (D7's "pending" state is seen on the screen, not in a table); A0 measured 40% catch on a 6-in side-break jump, and this jump is larger, so it may still miss (spec: allowed). If shown, the coach accepts it, which stores a "suggested" pitch_versions row, so he has two versions to compare (D7; dash_history.ts:170-178 builds versions from pitch_versions only) **[A18]**. If it misses, the coach marks it by hand instead and S3 reports the miss |
 | one other suggestion dismissed | L01 (changeup) | **6 upload days with 5+ changeups**: 2 before, then a jump that lasts (the jump day and the next upload day with 5 or more of the pitch both moved the same way by as much; dash_history.ts:117-124) | dismissed through the app ("Not a change", pitch_versions status dismissed). The spec allows a miss only for the slider suggestion, so a miss here leaves D7 without its dismissed state: D7 then fails and S3 stops and reports (rule A); pitch_versions would have 2 rows (L02's manual mark and R16-01's). A larger, lasting jump makes a miss less likely. (`pc_pitch_version_dismiss` takes any day, so a dismissed row can also be made by hand; that would not show the detector working) |
 | one suggestion left pending (D7) **[A18]** | R14-01 (14U, full; curveball) | 6 upload days with 5+ curveballs, 2 before and a lasting jump | shown on the page, not acted on (not stored while pending); if the detector misses, D7 has no pending state and fails, so S3 stops and reports (rule A) |
-| three improve steadily | L03, L04, R16-02 (early) | about 40+ pitches in the first 3 weeks and 40+ in the last 3 | the driver's true command grade rises game by game; D5b checks strike % last 3 weeks minus first 3 weeks against a stated margin (proposed: 8 points or more) |
-| two sliders that do not land | L05 (40 sliders), R16-03 (45 sliders) | 30+ sliders each | low true command on the slider; D5b: 10+ points under the team's slider average |
+| three improve steadily | L03, L04, R16-02 (early) | about 40+ pitches in the first 3 weeks and 40+ in the last 3 | the driver's true command grade rises game by game; D5b checks **zone %** last 3 weeks minus first 3 weeks: 8 points or more (A22, approved; strike % printed for information) |
+| two sliders that do not land | L05 (40 sliders), R16-03 (45 sliders) | 30+ sliders each | low true command on the slider; D5b: **zone %** 5+ points under his teammates' sliders, his own excluded (A22, approved) |
 | one injured for two weeks | R16-04 | regular use before and after | no appearance for 14 days |
 | at least six with no story | 22 of the 32 (every pitcher above marked "none") | – | D5b: within a stated band of their own average (proposed, [A21]: checked only on the no-story pitchers with 20 or more pitches in the last 3 weeks; strike % there within two standard errors of their own whole-window rate, about 15 points at 40 pitches; the others are reported, not judged) |
 
@@ -263,6 +276,9 @@ touches in that step and later ones (D3 to D5 and D5c are S2; D5b, D6 and D7 S3;
 | A18 | R16-01's upload suggestion is accepted (so both planted slider pitchers have two versions to compare, D7), and the "pending" state comes from a third planted jump left alone (R14-01's curveball) | D7 needs both planted slider pitchers with two versions, and a pending suggestion is not a version | D7 checks: pitch_versions has the suggested row; the pending state is read from the page (not a table) | S3 |
 | A21 | D5b's "stays within a stated band of their own average" is judged only on the no-story pitchers with 20 or more pitches in the last 3 weeks (strike % there within two standard errors of their own whole-window rate, about 15 points at 40 pitches); the rest are reported, not judged. **Approved Dec 22 with a fix:** 8+ named pitchers scheduled for 20+ (fails under 6); at most 1 outside two standard errors, named; schedule changes only when pitches are thrown | the pitchers with few pitches (6 have 0 to 8 game pitches; the "not enough yet" ones have about 5 to 25 per window) can't meet any fixed band by chance alone | D5b | S3 |
 | A20 | The lapse export carries two dates after Dec 20 that the build can't fully set back: the download link's expiry (exports.link_expires_at, 30 days after it is made; a plain column, lapse.sql:24) and the date written inside the export file itself ("Made <date>", web/lib/exports.ts:66, 87; web/lib/export_files.ts:52, 92; text inside a stored zip that no update reaches). The export is made after the main dating step, so the rows it copies carry their set-back dates; a short dating pass after it sets the export's own dates (exports.created_at, its storage.objects row, admin_audit.at). **Drew's pick, Dec 22: option (a), both listed as the only two exceptions to D5c** | the spec's check allows no exception | D5c's after-S4 run; D10's export check | S4 |
+| A22 | D5b judges improvers and non-landing sliders on zone % (improvers +8 points, sliders 5+ under teammates' sliders, at most one of the five misses, named, going the right way). **Approved Dec 22 with conditions** (above) | S2b: strike % can't carry these stories in the outcome model | D5b (S3); D10b also checks zone % (S4); check_schedule.js prints the pass chance under these rules (stop under 85%) | S2c |
+| A23 | Rivers: no game the day after a doubleheader; 14U games end after 6 innings. **Approved Dec 22** | S2b: rest rules and the tier totals can't cover a third game in two days | A2's spacing; D5c per-week counts | S2c |
+| A24 | Planned totals move where game length needs it (new pitchers one batter; lapsed team; the pitcher with the most room in his band takes each game's leftover). **Approved Dec 22** | S2b: the totals are targets; the tiers are what the spec asks for | D5b tier recount (S3); D8 (S4) | S2c |
 ## Decided by the loop (flagged)
 
 - The counts the spec leaves open: invites 3 pending / 2 accepted late / 2 cancelled, about 6 grade changes, 6 proposals,

@@ -1942,3 +1942,20 @@ Reviews (check_schedule.js and the report's numbers):
   gives 43 to 50% per slider (16U lower than Lakeview); feel and confidence at 0.7 listed as an approximation. One
   more look on that wording follows.
 - One more look on 10a2a864's wording: CLEAN.
+
+# Demo world S2 continued: S2c to S2e (started 2026-12-22, Drew's go; branch feat/demo-world at 5f502a0a, had not moved)
+
+## Drew's rulings on A22 to A24 (Dec 22, 2026; recorded word for word)
+
+**A22: approved with conditions.** This replaces the strike % wording in D5b for improvers and non-landing sliders.
+- Zone % as the dashboard computes it (located pitches only). The independent script computes it with its own code.
+- Improvers: last 3 weeks at least 8 points over the first 3. Non-landing sliders: at least 5 points under their teammates' sliders, his own excluded.
+- At most one of the five may miss its margin, and it is named. The one that misses must still go the right way (improver up, slider under his teammates'), or D5b fails.
+- The planted true grades are checked exactly for all five, with no allowance.
+- A story that misses is not presented as a story in the walkthrough.
+- Strike % is printed next to zone % for all five, for information only.
+- D10b also checks zone % against raw rows for the pitchers it covers.
+- Never change a seed to get a pass.
+- Before building, print the pass chance under these exact rules. This replaces check_schedule.js's 9-in-10 line: under 85%, stop.
+
+**A23: approved.** **A24: approved.**
