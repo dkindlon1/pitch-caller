@@ -563,16 +563,16 @@
    "expect": 115,
    "pitchers": [
     {
-     "key": "X03",
-     "planned": 36
-    },
-    {
      "key": "X05",
      "planned": 30
     },
     {
      "key": "X04",
      "planned": 29
+    },
+    {
+     "key": "X03",
+     "planned": 21
     },
     {
      "key": "X06",

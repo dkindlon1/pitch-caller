@@ -57,7 +57,7 @@ for (const g of S.games) for (const x of g.pitchers) if (x.planned > S.limits[g.
 for (const [k, a] of Object.entries(apps)) { const s = a.slice().sort((x, y) => (x.g.date + x.g.time < y.g.date + y.g.time ? -1 : 1));
   for (let i = 1; i < s.length; i++) { const d = dn(s[i].g.date) - dn(s[i - 1].g.date); if (d === 0) dh.push(`${k} ${s[i].g.date}`); else if (d <= need(s[i - 1].n)) rest.push(`${k} ${s[i - 1].g.date} (${s[i - 1].n}) then ${s[i].g.date}`); } }
 line(!over.length, "every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110)", over.join("; ") || "none over");
-const short = S.games.filter((g) => { const pl = sum(g.pitchers.map((x) => x.planned)), c = g.pitchers.find((x) => x.closer); return pl < g.expect - 10 || !c || c.planned + Math.max(0, g.expect - pl) > S.limits[g.team] - 12; });
+const short = S.games.filter((g) => { const pl = sum(g.pitchers.map((x) => x.planned)), c = g.pitchers.find((x) => x.closer); return Math.abs(pl - g.expect) > 10 || !c || c.planned + Math.max(0, g.expect - pl) > S.limits[g.team] - 12; });
 line(!short.length, "every game covered: planned pitches within 10 of its expected length, and its closer's planned share plus any shortfall at least 12 under the limit", short.map((g) => `${g.id} planned ${sum(g.pitchers.map((x) => x.planned))} of ${g.expect}`).join("; ") || "all covered");
 line(!rest.length, "rest days (66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1)", rest.join("; ") || "all rested");
 line(!dh.length, "nobody pitches twice on one day (doubleheaders)", dh.join("; ") || "none");
@@ -90,17 +90,17 @@ for (const p of W.PITCHERS.filter((x) => x.sliderVersions)) {
 // ---------------------------------------------------------------- 7. habits
 const f = (k) => S.games.filter((g) => g.flags[k]);
 line(f("partial").length === 2, "2 partly charted games", f("partial").map((g) => `${g.id} (${g.flags.partial} innings)`).join(", "));
-const off = f("offline"); line(off.length === 1 && S.games.some((g) => g.team === off[0].team && g.date > off[0].date), "1 offline game, synced the next day, not the team's last game", off.map((g) => g.id).join(", "));
+const off = f("offline"); line(off.length === 1 && S.games.some((g) => g.team === off[0].team && g.date > off[0].date), "1 offline game (to be synced the next day, S2c), not the team's last game", off.map((g) => g.id).join(", "));
 const nm = f("nextMorning"); line(nm.length === 1 && nm[0].date < S.window.end, "1 game ended the next morning, not on Dec 20", nm.map((g) => g.id).join(", "));
 const dhDays = new Set(S.games.filter((g) => g.flags.dh).map((g) => g.team + g.date));
 line(dhDays.size === 3 && [...dhDays].filter((x) => x.startsWith("R16")).length === 2 && [...dhDays].filter((x) => x.startsWith("R14")).length === 1, "doubleheaders: 16U twice, 14U once", [...dhDays].join(", "));
 const gc = S.games.flatMap((g) => g.gradeChanges.map((c) => `${g.id} ${c.pitcher} ${c.pitch} ${c.box}=${c.value}`));
-line(gc.length === 6 && gc.every((x) => !/R14-07/.test(x)), "6 grade changes, each before one of that team's games, none on R14-07", gc.join("; "));
+line(gc.length === 6 && gc.every((x) => !/R14-07/.test(x)), "6 grade changes (placed on that team's game days by construction), none on R14-07", gc.join("; "));
 line(apps.L14.length === 0, "L14 bullpen-only: no game appearance");
 
 // ---------------------------------------------------------------- 8. A15
 const r14 = S.games.filter((g) => g.team === "R14"), sIn = r14.filter((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), sLate = r14.filter((g) => g.date >= S.window.last3Start);
-line(sIn.length > 0 && !sLate.some((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), "A15: 14U season Sep 28 to Oct 25 (frozen recap); every 14U game after Nov 30 is outside it",
+line(sIn.length > 0 && !sLate.some((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), "A15: 14U season Sep 28 to Oct 25 (frozen recap) has games; the 14U games after Nov 30 (A21) lie after its end",
   `in the season: ${sIn.map((g) => g.date).join(", ")}; after Nov 30: ${sLate.map((g) => g.date).join(", ")}; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)`);
 
 // ---------------------------------------------------------------- 9. can the story checks pass? (D5b margins, outcome model)
@@ -132,7 +132,7 @@ for (const p of imp) {
 for (const p of nl) {
   const i = p.ars.findIndex((x) => x.kind === "SL"), mine = rates(p.ars, i, 1), n = Math.round(planned(p.key) * slShare(p));
   const mates = W.PITCHERS.filter((x) => x.team === p.team && x.key !== p.key && x.ars.some((y) => y.kind === "SL") && planned(x.key) > 0);
-  // the team's average read as his teammates' sliders (counting his own would widen the gap by about 1 to 2 points)
+  // the team's average read as his teammates' sliders (counting his own pulls it toward his and narrows the gap: the generous reading)
   let w = 0, s = 0, z = 0; for (const m of mates) { const j = m.ars.findIndex((y) => y.kind === "SL"), c = m.truthAll ? 3.25 : m.ars[j].command, r = rates(m.ars, j, c), nn = planned(m.key) * slShare(m); w += nn; s += nn * r.strike; z += nn * r.zone; }
   const team = s / w, tz = z / w, d = team - mine.strike, se = Math.sqrt(mine.strike * (1 - mine.strike) / n + team * (1 - team) / w), dz = tz - mine.zone, sez = Math.sqrt(mine.zone * (1 - mine.zone) / (0.85 * n) + tz * (1 - tz) / (0.85 * w));
   P.cur.push(Phi((d - 0.10) / se)); P.zone8.push(Phi((dz - 0.10) / sez)); P.any.push(Phi(d / se)); P.zoneSl5.push(Phi((dz - 0.05) / sez)); P.zoneAny.push(Phi(dz / sez));

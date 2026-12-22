@@ -91,7 +91,10 @@ function build() {
       // every game needs a pitcher with room in his band to finish it; if none was picked, the rested one with the most left
       if (!plan.some((x) => !x.oneBatter && slack(W.PITCHERS.find((p) => p.key === x.key)))) {
         const s = pitchers.filter((p) => slack(p) && ok(p) && !plan.some((x) => x.key === p.key)).sort((a, b) => sum3(left[b.key]) - sum3(left[a.key]) || (a.key < b.key ? -1 : 1))[0];
-        if (s) { plan.push({ key: s.key, planned: 15 }); sum += 15; }
+        if (s) { plan.push({ key: s.key, planned: 15 }); sum += 15;
+          // his 15 come out of the biggest planned outing that has no floor to keep, so the game isn't over-planned
+          const big = plan.filter((x) => x.key !== s.key && !x.oneBatter && !floorLeft[x.key][k]).sort((a, b) => b.planned - a.planned)[0];
+          if (big && sum > g.expect) { const cut = Math.min(sum - g.expect, big.planned - 8); big.planned -= cut; sum -= cut; } }
       }
       // the closer: the pitcher with the most room in his band finishes the game
       const room = (x) => ORDER_SLACK[String(W.PITCHERS.find((p) => p.key === x.key).tier)] * 1000 + x.planned;

@@ -43,12 +43,12 @@ PASS  tier counts, the lapsed team: early 2, not enough yet 4 (want 2, 4)
       R14-09   new        4        4             0                       4 total  total <= 9, 1 batter PASS
       X01      early    115      130             3                            81  55 to 92        PASS
       X02      early     95       95             0                            59  55 to 92        PASS
-      X03      ney       45       45             0                            23  0 to 42         PASS
+      X03      ney       45       30             0                            16  0 to 42         PASS
       X04      ney       40       40             0                            21  0 to 42         PASS
       X05      ney       30       30             0                            16  0 to 42         PASS
       X06      ney       20       20             0                            10  0 to 42         PASS
 PASS  no 'not enough yet' or 'new' pitcher finishes a game (the closer takes the game's leftover)
-info  planned totals by team: LV 1724 (world 1753), R16 1119 (world 1029), R14 815 (world 763), NF 2528 (world 2270), SU 840 (world 780), PC 360 (world 345)
+info  planned totals by team: LV 1724 (world 1753), R16 1119 (world 1029), R14 815 (world 763), NF 2528 (world 2270), SU 840 (world 780), PC 345 (world 345)
 PASS  every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110): none over
 PASS  every game covered: planned pitches within 10 of its expected length, and its closer's planned share plus any shortfall at least 12 under the limit: all covered
 PASS  rest days (66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1): all rested
@@ -70,12 +70,12 @@ PASS  injured R16-04: no appearance 2026-10-25 to 2026-11-07 (14 days), used bef
 info  slider versions L02: game dates 2026-10-10, 2026-10-15, 2026-11-10, 2026-11-14, 2026-11-19, 2026-11-24, 2026-12-12, 2026-12-17; planned 430; about 120 sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)
 info  slider versions R16-01: game dates 2026-10-11, 2026-10-17, 2026-10-31, 2026-11-14, 2026-12-05, 2026-12-19; planned 422; about 118 sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)
 PASS  2 partly charted games: LV-08 (4 innings), R16-09 (3 innings)
-PASS  1 offline game, synced the next day, not the team's last game: LV-05
+PASS  1 offline game (to be synced the next day, S2c), not the team's last game: LV-05
 PASS  1 game ended the next morning, not on Dec 20: LV-11
 PASS  doubleheaders: 16U twice, 14U once: R162026-10-03, R142026-10-10, R162026-12-05
-PASS  6 grade changes, each before one of that team's games, none on R14-07: R16-04 R16-05 Fastball strike_grade=5; R16-05 R16-02 Fastball strike_grade=6; LV-06 L06 Curveball confidence_grade=5; LV-07 L03 Fastball strike_grade=7; R14-05 R14-02 Changeup confidence_grade=7; LV-09 L04 Fastball strike_grade=7
+PASS  6 grade changes (placed on that team's game days by construction), none on R14-07: R16-04 R16-05 Fastball strike_grade=5; R16-05 R16-02 Fastball strike_grade=6; LV-06 L06 Curveball confidence_grade=5; LV-07 L03 Fastball strike_grade=7; R14-05 R14-02 Changeup confidence_grade=7; LV-09 L04 Fastball strike_grade=7
 PASS  L14 bullpen-only: no game appearance
-PASS  A15: 14U season Sep 28 to Oct 25 (frozen recap); every 14U game after Nov 30 is outside it: in the season: 2026-10-10, 2026-10-10, 2026-10-18, 2026-10-24; after Nov 30: 2026-12-06, 2026-12-13, 2026-12-19; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)
+PASS  A15: 14U season Sep 28 to Oct 25 (frozen recap) has games; the 14U games after Nov 30 (A21) lie after its end: in the season: 2026-10-10, 2026-10-10, 2026-10-18, 2026-10-24; after Nov 30: 2026-12-06, 2026-12-13, 2026-12-19; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)
       story pass chances (normal approximation; outcome model as above; 'zone %' = landing cell heart or edge, of located pitches, 85% located):
 info  improver L03: n 60 / 61; true strike % 44.1 -> 56.5 (+12.4), SE 9.0; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%
 info  improver L04: n 60 / 60; true strike % 44.8 -> 57.2 (+12.5), SE 9.1; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%

@@ -1925,3 +1925,8 @@ Reviews (check_schedule.js and the report's numbers):
   review; "1,000 pitches" should be about 700 to 850. All fixed. Nits fixed: slider wording, the trial's fastball rate
   saved (57.0% on 79, s2a_rates.txt), slider floor from the schedule file, A21 label, A15 test, slider share in the
   improver mix, team-average reading stated, the grade claim computed. Output unchanged otherwise.
+- Review 2 on 0910d8ec: NOT CLEAN. Blockers: the coverage check tested only the short side (PC-03 planned 15 over);
+  "counting his own sliders widens the gap" was backwards (it narrows it by about 0.6 to 1.2 points; the check's
+  reading is the generous one); the totals wording (early pitchers also take leftovers). Fixed: coverage is two-sided
+  and the fallback closer's 15 come out of the biggest unfloored outing (Pinecrest 360 -> 345, total 7,386 -> 7,371);
+  wording fixed; labels for A15, grade changes and the offline game no longer claim what isn't tested.

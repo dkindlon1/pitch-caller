@@ -21,8 +21,8 @@ schedule inside the tier totals can make those story checks pass reliably**, so 
   8-point margin, with a standard error of about 9. Each passes about 68% of the time. Being 95% sure would take
   roughly 700 to 850 pitches on each side.
 - **Non-landing sliders** (L05, R16-03): at true command 1 the slider's strike % is 42.9 against about 49.5 for the
-  teammates' sliders (the team's average read as his teammates' sliders; counting his own widens the gap by
-  about 1 to 2 points). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
+  teammates' sliders (the team's average read as his teammates' sliders; counting his own pulls the average toward
+  his and narrows the gap by about 0.6 to 1.2 points, so this is the generous reading). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
   passes about 34% of the time, and more sliders only lower it (the expected gap is under the margin).
 - **All five together pass in about 4% of correct builds** (at most one misses: 23%). The 8-point margin was the loop's
   own proposal in S1 (WORLD.md section 5), made without checking it against the outcome model; the 10 points is in the
@@ -51,9 +51,9 @@ PASS  games LV 15, R16 10, R14 8, NF 18, SU 6, PC 3; 60 in all; every game insid
 PASS  tier counts: full 4, early 8, not enough yet 14, new 6; the lapsed team 2 early, 4 not enough yet
       every tiered pitcher inside his band at the assumed mix (all 38 PASS; table in the output file)
 PASS  no 'not enough yet' or 'new' pitcher finishes a game
-info  planned totals by team: LV 1724 (world 1753), R16 1119 (world 1029), R14 815 (world 763), NF 2528 (world 2270), SU 840 (world 780), PC 360 (world 345)
+info  planned totals by team: LV 1724 (world 1753), R16 1119 (world 1029), R14 815 (world 763), NF 2528 (world 2270), SU 840 (world 780), PC 345 (world 345)
 PASS  every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110)
-PASS  every game covered: planned pitches within 10 of its expected length, closer under the limit
+PASS  every game covered: planned pitches within 10 of its expected length either way, closer under the limit
 PASS  rest days (66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1); nobody pitches twice on one day
 PASS  A2: LV Dec 17; R16 Dec 19; R14 Dec 19; NF Dec 15, 19; SU Dec 18
 PASS  A21: 8 named (6 Drew named, spares L08 and R16-06); scheduled 20+ in the last 3 weeks:
@@ -63,7 +63,7 @@ PASS  non-landing sliders: L05 about 38, R16-03 about 46 sliders at the assumed 
 PASS  injured R16-04: none Oct 25 to Nov 7, 2 games before, 3 after, 1 team game missed
 PASS  2 partly charted (LV-08, R16-09), 1 offline (LV-05), 1 ended next morning (LV-11), doubleheaders 16U twice,
       14U once, 6 grade changes (none on R14-07), L14 no game
-PASS  A15: 14U season Sep 28 to Oct 25; its games in it Oct 10 (2), Oct 18, Oct 24; after Nov 30: Dec 6, 13, 19
+PASS  A15: 14U season Sep 28 to Oct 25 has games; its games in it Oct 10 (2), Oct 18, Oct 24; after Nov 30: Dec 6, 13, 19
 info  alternatives (all five pass / at most one misses): D5b as stated 4% / 23%; strike %, direction only 48% / 86%;
       zone %, improvers +8, sliders 10+ under 43% / 87%; zone %, improvers +8, sliders 5+ under 69% / 96%;
       zone %, improvers +8, sliders under the team at all 85% / 99%
@@ -83,7 +83,7 @@ A21 needs (Dec 6, 13, 19) fall outside it. A frozen recap takes only games dated
 Not run: S2c to S2e were not started (the stop above). No generator, no world build, no dating step, no D3 comparison.
 Games, pitches and pitchers per program are **planned only**: Lakeview 15 games, 1,724 pitches, 13 of 14 pitchers
 (L14 is bullpen-only); Rivers 18, 1,934, 18 of 18; Northfield 18, 2,528, 16 of 16; Summit 6, 840, 10 of 10; Pinecrest
-(lapsed) 3, 360, 6 of 6; 7,386 in all, inside the spec's 6,000 to 8,000. No gap rates were measured beyond the trial game.
+(lapsed) 3, 345, 6 of 6; 7,371 in all, inside the spec's 6,000 to 8,000. No gap rates were measured beyond the trial game.
 
 ## Decided by the loop (flagged)
 
@@ -95,9 +95,12 @@ Games, pitches and pitchers per program are **planned only**: Lakeview 15 games,
   couldn't cover it under rest rules without a "not enough yet" pitcher finishing it. 16U plays 7 innings; 14U
   tournament games end after 6 under a time limit.
 - "New" pitchers face one batter once (planned 4) instead of WORLD.md's 8, 4, 6, 7, 3. The lapsed team's totals moved
-  to 115, 95, 45, 40, 30, 20 so its two early pitchers' busiest pitch can reach 50 in 3 games.
-- Planned totals by team differ from WORLD.md (above), because full games run longer than the tier totals add up to;
-  full-tier and college pitchers take the difference. Tiers unchanged.
+  to 115, 95, 45, 40, 30, 20 so its two early pitchers' busiest pitch can reach the check's 55 in 3 games (X01 is
+  planned 130: he finishes all three games).
+- Planned totals by team differ from WORLD.md (above). Each game is planned to its expected length; the pitcher with the
+  most room in his band finishes it (full-tier, college or early), so some early pitchers go past their WORLD.md totals
+  up to a band-safe ceiling (R14-03 110 to 162, R16-04 120 to 163) and some pitchers stay under (L01 502 of 520).
+  Tiers unchanged.
 - Floors: improvers 60 pitches in each of the first and last 3 weeks; A21 pitchers 30 in the last 3; non-landing
   sliders 30 sliders (WORLD.md's number).
 - The 6 grade changes (pitchers and dates in world.js), the game dates, opponents and hitters per opponent, arsenals,
@@ -109,7 +112,7 @@ Games, pitches and pitchers per program are **planned only**: Lakeview 15 games,
 |---|---|---|---|
 | A22 | Judge the improvers and the non-landing sliders on **zone %** (landing cell inside the zone, of located pitches; the dashboard's own zone %, web/lib/dash_now.ts:111, which is the driver's heart and edge cells) instead of strike %: improvers +8 points last 3 weeks over first 3; non-landing sliders 5+ points under the teammates' sliders; at most one of the five may miss, and it is named | strike % can't carry these stories in this outcome model (above); true command moves zone % about 34 points across the scale, twice as much, and coaches see zone % on the dashboard | D5b (S3). Chance a correct build passes: 96% (all five 69%). Other choices with their numbers are in the "alternatives" line: zone % with sliders under the team at all 85% / 99%; strike %, direction only 48% / 86%; as stated 4% / 23% |
 | A23 | Rivers: no game the day after a doubleheader (WORLD.md's "2 or 3 games a weekend" becomes doubleheader Saturdays plus single weekend games); 14U games end after 6 innings (time limit) | rest rules and the tier totals can't cover a third game in two days | A2's spacing; D5c per-week counts |
-| A24 | Planned totals move from WORLD.md where game length needs it: new pitchers one batter (about 4), the lapsed team as above, full-tier and college pitchers take each game's leftover | the totals are targets; the tiers are what the spec asks for | D5b tier recount (S3); D8 (S4) |
+| A24 | Planned totals move from WORLD.md where game length needs it: new pitchers one batter (about 4), the lapsed team as above, the pitcher with the most room in his band (full-tier, college or early) takes each game's leftover, early ones only up to a band-safe ceiling | the totals are targets; the tiers are what the spec asks for | D5b tier recount (S3); D8 (S4) |
 
 ## Go or hold for S3
 
