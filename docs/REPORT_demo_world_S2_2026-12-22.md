@@ -23,8 +23,8 @@ schedule inside the tier totals can make those story checks pass reliably**, so 
 - **Non-landing sliders** (L05, R16-03): at true command 1 the slider's strike % is 42.9 against about 49.5 for the
   teammates' sliders (the team's average read as his teammates' sliders; counting his own pulls the average toward
   his and narrows the gap by about 0.6 to 1.2 points, so this is the generous reading; if the spec's
-  "their team's average" means the team's strike % over all pitches, Lakeview's is about 53% and the gap about 10, so
-  each passes about half the time: still short). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
+  "their team's average" means the team's strike % over all pitches, Lakeview's is about 52 to 53% and the gap 9 to 10,
+  16U's about 52% and the gap about 9, so each passes 43 to 50% of the time: still short). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
   passes about 34% of the time, and more sliders only lower it (the expected gap is under the margin).
 - **All five together pass in about 4% of correct builds** (at most one misses: 23%). The 8-point margin was the loop's
   own proposal in S1 (WORLD.md section 5), made without checking it against the outcome model; the 10 points is in the
@@ -126,7 +126,7 @@ then A23 and A24. After that S2 can go on from S2c with the same schedule code.
 
 - The mix shares: assumed, not measured. A pilot build is the first step of S2c.
 - The pass chances use a normal approximation, the outcome model averaged over seven spots and nine counts with fixed
-  weights, the assumed slider share, 85% located, L04's slider at a flat 3.25 in Lakeview's average, and the five pitchers treated as independent (L04 is in
+  weights, the assumed slider share, 85% located, feel and confidence fixed at 0.7 in the model's pitch, L04's slider at a flat 3.25 in Lakeview's average, and the five pitchers treated as independent (L04 is in
   L05's team average). They are estimates, not measured on built games.
 - That the coaches' confirmed grades (which the engine reads) won't shift the improvers' and sliders' pitch counts
   between phases: the engine calls fewer of a pitch the coach grades low.

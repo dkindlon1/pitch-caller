@@ -1938,3 +1938,6 @@ Reviews (check_schedule.js and the report's numbers):
   label says "planned", slider share wording, the R14-07 grade test matches the pitcher only.
 - Review 5 on fa03eea7: CLEAN (clean 1 of the new run). Wording nits fixed afterwards: the other reading of "their
   team's average" (gap about 10, about half), the trial script's wrong gap key noted, the trial-rates note, grammar.
+- Review 6 on 3d525cd0: CLEAN (clean 2 in a row: reviews 5 and 6). Wording fixed afterwards: the all-pitches reading
+  gives 43 to 50% per slider (16U lower than Lakeview); feel and confidence at 0.7 listed as an approximation. One
+  more look on that wording follows.
