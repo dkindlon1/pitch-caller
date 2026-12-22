@@ -1,6 +1,6 @@
 # Demo world S2c to S2e: report (Dec 22, 2026)
 
-Branch feat/demo-world. Build A and the stop are commit 99ba6ef9; the review fixes and this report are in the commits after it (started at a4b9410b, after the rulings commit). Local Docker Supabase only;
+Branch feat/demo-world. Build A and the stop are commit 99ba6ef9; the review fixes and this report are in the commits after it (the job started from a4b9410b, the rulings commit). Local Docker Supabase only;
 mail off; nothing pushed. Engine db308edf… and bundle 09a3ab6a… were unchanged at the start and the end of every run.
 
 ## Result: HOLD. Stopped in S2c, at the full build
@@ -123,8 +123,7 @@ All 135 report mail rows have the status no_provider, because mail is off. Uploa
 failure lines, and every game's report run returned 200. It took 1,406 s.
 
 Habits: 233 coach's own pitches (2.9%), 252 cross-ups (3.1%), 413 pitches after a shake-off (5.1%). There were 3
-doubleheader days, 2 games synced the next day (offline: Lakeview Oct 20 and Nov 24) and 1 game ended the next
-morning (Lakeview Nov 24).
+doubleheader days, 2 games synced the next day (Lakeview Oct 20, played offline; Lakeview Nov 24, finished the next morning).
 
 The A19 under-13 steps (R14-07) ran: invited as under 13 and held (5 record keys of 16), then the parent consented and
 accepted (16 of 16).
@@ -146,7 +145,10 @@ L04 40%, **L05 12%**.
   c055e27c…). R16-01 had no spare free on a doubleheader day, so R16-04 got 2 more planned pitches (38 to 40) to keep
   room. **None of this is built yet**: build A ran on the earlier plan 6ef34792…
 - **Dating**: a row stamped at real time t gets anchor date + (t − anchor real time), from the last clock set before
-  it. After build A the gap is floored to whole minutes, so that two builds can match; that change is not built yet.
+  it. After build A, the gap is floored to whole minutes, with a 2-second grace for the few milliseconds between the
+  database's clock and Node's. Review 3 found that build A's sign-in stamps sit up to 5 ms before their anchors. This
+  makes a two-build match likely, not certain: a write that lands right on a whole minute after an anchor can still
+  fall either side. Not built yet.
 - **Driver**:
   - Our runs are entered through the app's own "Us +" score correction.
   - Real end-of-game rules: home team ahead, walk-off, extra innings, 14U time limit after 6.
@@ -180,5 +182,9 @@ L04 40%, **L05 12%**.
 - The tier check approximates projected_input.ts. It counts engine pitches with a count and an intent, by the pitch
   thrown, but does not apply its hitter-side rule. The app's own projections (D8) are S3.
 - Rest is judged with one Pitch Smart ladder for every team, not by age group.
+- dump.js skips auth one_time_tokens, mfa_factors and flow_state, and public.waitlist. All are empty for the seed users.
+  Two sessions of one user in the same minute could swap labels and show a false difference.
+- D5c and the dating step walk only `doc` columns. Review 3 scanned the other json columns of seed rows once and found
+  no dates in them.
 - Zone % uses located cells as stored; the dashboard's own numbers (D10b) are S3.
 - D5c's cutoff is midnight Eastern for every team. For Summit (Chicago), a value in the last hour of Dec 20 local time would give a false FAIL; it can't give a false PASS.

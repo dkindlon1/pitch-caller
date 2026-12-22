@@ -60,7 +60,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   const packs = await q("select id, program_id, doc from public.packs where program_id = any($1) and deleted_at is null", [T]);
   const packIds = new Set(packs.map((p) => p.id));
   const learned = await q("select id, program_id, doc from public.learned where program_id = any($1) and deleted_at is null", [T]);
-  const learnedFor = new Set(learned.map((l) => { const m = /^(?:p2?|h):(.+)$/.exec(l.id); return m ? m[1] : l.doc && (l.doc.pitcherId || l.doc.hitterId); }));
+  const learnedFor = new Set(learned.map((l) => { const m = /^(?:p2?|h2?|v2):(.+)$/.exec(l.id); return m ? m[1] : l.doc && (l.doc.pitcherId || l.doc.hitterId); }));
   const byGame = new Map(games.map((g) => [g.id, []])); for (const e of pitches) if (byGame.has(e.doc.gameId)) byGame.get(e.doc.gameId).push(e);
   const noEv = [], noPack = [], badPack = [], noLearnP = [], noLearnH = [];
   for (const g of games) {
@@ -225,7 +225,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   // ------------------------------------------------------------------ D5c: dates
   console.log("\n== D5c: dates");
   const cols = await q(`select table_schema s, table_name t, column_name c, data_type d from information_schema.columns where (table_schema = 'public' or (table_schema = 'auth' and table_name in ('users', 'identities', 'sessions', 'refresh_tokens', 'audit_log_entries', 'mfa_amr_claims', 'one_time_tokens')))
-    and (data_type in ('timestamp with time zone', 'timestamp without time zone', 'date') or (data_type = 'bigint' and column_name like '%\_at') or column_name = 'doc') order by 1, 2, 3`);
+    and (data_type in ('timestamp with time zone', 'timestamp without time zone', 'date') or (data_type = 'bigint' and column_name like '%\\_at') or column_name = 'doc') order by 1, 2, 3`);
   const hasCol = async (s, t, c) => (await q("select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3", [s, t, c])).length > 0;
   const late = [], early = [], seen = [];
   for (const st of [...new Set(cols.map((r) => `${r.s}.${r.t}`))]) {
@@ -262,7 +262,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     }
   }
   info("date values read (seed rows, non-null)", seen.join(", "));
-  line(!late.length, "nothing dated after Dec 20 (every date, timestamp and bigint *_at column of every seed row, and every date-like number or string at any depth of their documents); A20's two exceptions are S4's export, not built yet", late.length ? `${late.length}: ${late.slice(0, 8).join("; ")}` : "none");
+  line(!late.length, "nothing dated after Dec 20 (every date, timestamp and bigint *_at column of every seed row, and every date-like number or string at any depth of their doc columns; other json columns were scanned once by review 3 and hold no dates); A20's two exceptions are S4's export, not built yet", late.length ? `${late.length}: ${late.slice(0, 8).join("; ")}` : "none");
   line(!early.length, "nothing dated before Aug 1, 2026 (a missed date would show the epoch or the like)", early.length ? `${early.length}: ${early.slice(0, 5).join("; ")}` : "none");
   // per-week counts
   const weeks = []; for (let d = Date.parse("2026-08-24T00:00:00Z"); d <= Date.parse("2026-12-14T00:00:00Z"); d += 7 * 864e5) weeks.push(new Date(d).toISOString().slice(0, 10));
