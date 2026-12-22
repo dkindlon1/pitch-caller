@@ -19,7 +19,7 @@ schedule inside the tier totals can make those story checks pass reliably**, so 
 - **Improvers** (L03, L04, R16-02; early tier, 160 to 175 game pitches): even with true command rising from 1.5 to 5
   and 60 pitches in each of the first and last 3 weeks, the expected gain is about 12 strike points against D5b's
   8-point margin, with a standard error of about 9. Each passes about 68 to 69% of the time. Being 95% sure would take
-  roughly 700 to 850 pitches on each side.
+  roughly 650 to 850 pitches on each side.
 - **Non-landing sliders** (L05, R16-03): at true command 1 the slider's strike % is 42.9 against about 49.5 for the
   teammates' sliders (the team's average read as his teammates' sliders; counting his own pulls the average toward
   his and narrows the gap by about 0.6 to 1.2 points, so this is the generous reading). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
@@ -54,7 +54,7 @@ PASS  no 'not enough yet' or 'new' pitcher finishes a game
 info  planned totals by team: LV 1724 (world 1753), R16 1119 (world 1029), R14 815 (world 763), NF 2528 (world 2270), SU 840 (world 780), PC 345 (world 345)
 PASS  every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110)
 PASS  every game covered: planned pitches within 10 of its expected length either way, closer under the limit
-PASS  rest days (66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1); nobody pitches twice on one day
+PASS  rest days by planned pitches (66+: 4 days; 51-65: 3; 36-50: 2; 21-35: 1); nobody pitches twice on one day
 PASS  A2: LV Dec 17; R16 Dec 19; R14 Dec 19; NF Dec 15, 19; SU Dec 18
 PASS  A21: 8 named (6 Drew named, spares L08 and R16-06); scheduled 20+ in the last 3 weeks:
       R14-02 30, R14-03 93, L06 30, R16-05 30, L07 30, R14-04 30, L08 30, R16-06 35 -> 8 qualify; none has a story
@@ -123,8 +123,7 @@ then A23 and A24. After that S2 can go on from S2c with the same schedule code.
 
 - The mix shares: assumed, not measured. A pilot build is the first step of S2c.
 - The pass chances use a normal approximation, the outcome model averaged over seven spots and nine counts with fixed
-  weights, the assumed slider share, 85% located, the improver's other pitches held at the coach's command (about 0.2
-  points), L04's slider at a flat 3.25 in Lakeview's average, and the five pitchers treated as independent (L04 is in
+  weights, the assumed slider share, 85% located, L04's slider at a flat 3.25 in Lakeview's average, and the five pitchers treated as independent (L04 is in
   L05's team average). They are estimates, not measured on built games.
 - That the coaches' confirmed grades (which the engine reads) won't shift the improvers' and sliders' pitch counts
   between phases: the engine calls fewer of a pitch the coach grades low.

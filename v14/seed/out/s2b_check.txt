@@ -51,7 +51,7 @@ PASS  no 'not enough yet' or 'new' pitcher finishes a game (the closer takes the
 info  planned totals by team: LV 1724 (world 1753), R16 1119 (world 1029), R14 815 (world 763), NF 2528 (world 2270), SU 840 (world 780), PC 345 (world 345)
 PASS  every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110): none over
 PASS  every game covered: planned pitches within 10 of its expected length, and its closer's planned share plus any shortfall at least 12 under the limit: all covered
-PASS  rest days (66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1): all rested
+PASS  rest days by planned pitches (a closer may throw more; 66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1): all rested
 PASS  nobody pitches twice on one day (doubleheaders): none
 PASS  A2: LV has a game Dec 14 to 20: 2026-12-17
 PASS  A2: R16 has a game Dec 14 to 20: 2026-12-19

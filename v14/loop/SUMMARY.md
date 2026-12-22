@@ -1932,3 +1932,7 @@ Reviews (check_schedule.js and the report's numbers):
   wording fixed; labels for A15, grade changes and the offline game no longer claim what isn't tested.
 - Review 3 on 31af0094: CLEAN (clean 1). Nits fixed afterwards, wording only (A15 label, share list and 85% located
   in the header, world.js comment 55, the report's "outside docs/" sentence, "68 to 69%", approximations listed).
+- Review 4 on 12a29e80: NOT CLEAN. Blocker: the report listed "the improver's other pitches held at the coach's
+  command (about 0.2 points)" as an approximation; it costs exactly 0 (a pitch's rates don't depend on the others'
+  command), so it was dropped. Nits fixed: "650 to 850 pitches" (recomputed 670 to 833 by the reviewers), rest-day
+  label says "planned", slider share wording, the R14-07 grade test matches the pitcher only.

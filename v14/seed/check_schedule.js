@@ -5,7 +5,7 @@
  *   node v14/seed/check_schedule.js
  *
  * Mix shares are ASSUMED until the pilot measures them (by arsenal size: 2 pitches FB 62%, 3 pitches 52%, 4 pitches
- * 42%; a slider 38%, 28% or 20% in a 2-, 3- or 4-pitch arsenal; 28% is WORLD.md's own planned 40 of 140 and 45 of 150).
+ * 42%; a slider 38%, 28% or 20% in a 2-, 3- or 4-pitch arsenal; about WORLD.md's own planned 40 of 140 and 45 of 150, 29% and 30%).
  * Zone % standard errors take 85% of pitches as located (assumed, conservative: the trial game had 86.7%).
  * The story pass chances use the outcome model the driver draws results from (app/engine.js outcomeProbs, the V1.3
  * engine, as app/chart_driver.js does), averaged over the seven spots and nine counts with fixed weights: an
@@ -60,7 +60,7 @@ for (const [k, a] of Object.entries(apps)) { const s = a.slice().sort((x, y) => 
 line(!over.length, "every planned outing at least 12 under the team's limit (LV, Pinecrest 105; Rivers 95; college 110)", over.join("; ") || "none over");
 const short = S.games.filter((g) => { const pl = sum(g.pitchers.map((x) => x.planned)), c = g.pitchers.find((x) => x.closer); return Math.abs(pl - g.expect) > 10 || !c || c.planned + Math.max(0, g.expect - pl) > S.limits[g.team] - 12; });
 line(!short.length, "every game covered: planned pitches within 10 of its expected length, and its closer's planned share plus any shortfall at least 12 under the limit", short.map((g) => `${g.id} planned ${sum(g.pitchers.map((x) => x.planned))} of ${g.expect}`).join("; ") || "all covered");
-line(!rest.length, "rest days (66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1)", rest.join("; ") || "all rested");
+line(!rest.length, "rest days by planned pitches (a closer may throw more; 66+ pitches: 4 days; 51-65: 3; 36-50: 2; 21-35: 1)", rest.join("; ") || "all rested");
 line(!dh.length, "nobody pitches twice on one day (doubleheaders)", dh.join("; ") || "none");
 
 // ---------------------------------------------------------------- 4. A2's recent-activity check
@@ -96,7 +96,7 @@ const nm = f("nextMorning"); line(nm.length === 1 && nm[0].date < S.window.end, 
 const dhDays = new Set(S.games.filter((g) => g.flags.dh).map((g) => g.team + g.date));
 line(dhDays.size === 3 && [...dhDays].filter((x) => x.startsWith("R16")).length === 2 && [...dhDays].filter((x) => x.startsWith("R14")).length === 1, "doubleheaders: 16U twice, 14U once", [...dhDays].join(", "));
 const gc = S.games.flatMap((g) => g.gradeChanges.map((c) => `${g.id} ${c.pitcher} ${c.pitch} ${c.box}=${c.value}`));
-line(gc.length === 6 && gc.every((x) => !/R14-07/.test(x)), "6 grade changes (placed on that team's game days by construction), none on R14-07", gc.join("; "));
+line(gc.length === 6 && S.games.every((g) => g.gradeChanges.every((c) => c.pitcher !== "R14-07")), "6 grade changes (placed on that team's game days by construction), none on R14-07", gc.join("; "));
 line(apps.L14.length === 0, "L14 bullpen-only: no game appearance");
 
 // ---------------------------------------------------------------- 8. A15
