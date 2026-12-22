@@ -75,7 +75,7 @@ PASS  1 game ended the next morning, not on Dec 20: LV-11
 PASS  doubleheaders: 16U twice, 14U once: R162026-10-03, R142026-10-10, R162026-12-05
 PASS  6 grade changes (placed on that team's game days by construction), none on R14-07: R16-04 R16-05 Fastball strike_grade=5; R16-05 R16-02 Fastball strike_grade=6; LV-06 L06 Curveball confidence_grade=5; LV-07 L03 Fastball strike_grade=7; R14-05 R14-02 Changeup confidence_grade=7; LV-09 L04 Fastball strike_grade=7
 PASS  L14 bullpen-only: no game appearance
-PASS  A15: 14U season Sep 28 to Oct 25 (frozen recap) has games; the 14U games after Nov 30 (A21) lie after its end: in the season: 2026-10-10, 2026-10-10, 2026-10-18, 2026-10-24; after Nov 30: 2026-12-06, 2026-12-13, 2026-12-19; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)
+PASS  A15: 14U season Sep 28 to Oct 25 (frozen recap) has games (the 14U games after Nov 30 that A21 needs are listed; they lie after its end by their dates): in the season: 2026-10-10, 2026-10-10, 2026-10-18, 2026-10-24; after Nov 30: 2026-12-06, 2026-12-13, 2026-12-19; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)
       story pass chances (normal approximation; outcome model as above; 'zone %' = landing cell heart or edge, of located pitches, 85% located):
 info  improver L03: n 60 / 61; true strike % 44.1 -> 56.5 (+12.4), SE 9.0; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%
 info  improver L04: n 60 / 60; true strike % 44.8 -> 57.2 (+12.5), SE 9.1; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%

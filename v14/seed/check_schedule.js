@@ -5,7 +5,8 @@
  *   node v14/seed/check_schedule.js
  *
  * Mix shares are ASSUMED until the pilot measures them (by arsenal size: 2 pitches FB 62%, 3 pitches 52%, 4 pitches
- * 42%; a slider in a 3-pitch arsenal 28%, WORLD.md's own planned 40 of 140 and 45 of 150).
+ * 42%; a slider 38%, 28% or 20% in a 2-, 3- or 4-pitch arsenal; 28% is WORLD.md's own planned 40 of 140 and 45 of 150).
+ * Zone % standard errors take 85% of pitches as located (assumed, conservative: the trial game had 86.7%).
  * The story pass chances use the outcome model the driver draws results from (app/engine.js outcomeProbs, the V1.3
  * engine, as app/chart_driver.js does), averaged over the seven spots and nine counts with fixed weights: an
  * approximation of a real game, stated as such.
@@ -100,7 +101,7 @@ line(apps.L14.length === 0, "L14 bullpen-only: no game appearance");
 
 // ---------------------------------------------------------------- 8. A15
 const r14 = S.games.filter((g) => g.team === "R14"), sIn = r14.filter((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), sLate = r14.filter((g) => g.date >= S.window.last3Start);
-line(sIn.length > 0 && !sLate.some((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), "A15: 14U season Sep 28 to Oct 25 (frozen recap) has games; the 14U games after Nov 30 (A21) lie after its end",
+line(sIn.length > 0 && !sLate.some((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), "A15: 14U season Sep 28 to Oct 25 (frozen recap) has games (the 14U games after Nov 30 that A21 needs are listed; they lie after its end by their dates)",
   `in the season: ${sIn.map((g) => g.date).join(", ")}; after Nov 30: ${sLate.map((g) => g.date).join(", ")}; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)`);
 
 // ---------------------------------------------------------------- 9. can the story checks pass? (D5b margins, outcome model)

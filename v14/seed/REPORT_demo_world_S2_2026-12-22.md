@@ -3,7 +3,7 @@
 Branch feat/demo-world, started at b3d736f8 (had not moved). Local Docker database only, mail off, nothing pushed.
 Engine db308edf… and bundle 09a3ab6a… unchanged at the start and end (`node v14/analytics/a1/hashes.js`: "engine and
 bundle unchanged" both times; end copy in v14/seed/out/s2b_hashes_end.txt). No file outside v14/seed/ and docs/ changed
-except the two the prompt names (v14/loop/SUMMARY.md, the spec's new "Approved amendments (Dec 22)" section).
+except v14/loop/SUMMARY.md, as the prompt says; in docs/ the spec only gained its "Approved amendments (Dec 22)" section.
 
 ## Why it stopped
 
@@ -18,7 +18,7 @@ schedule inside the tier totals can make those story checks pass reliably**, so 
   pitches, against about 54% in the model, inside the noise; v14/seed/spikes/out/s2a_rates.txt.)
 - **Improvers** (L03, L04, R16-02; early tier, 160 to 175 game pitches): even with true command rising from 1.5 to 5
   and 60 pitches in each of the first and last 3 weeks, the expected gain is about 12 strike points against D5b's
-  8-point margin, with a standard error of about 9. Each passes about 68% of the time. Being 95% sure would take
+  8-point margin, with a standard error of about 9. Each passes about 68 to 69% of the time. Being 95% sure would take
   roughly 700 to 850 pitches on each side.
 - **Non-landing sliders** (L05, R16-03): at true command 1 the slider's strike % is 42.9 against about 49.5 for the
   teammates' sliders (the team's average read as his teammates' sliders; counting his own pulls the average toward
@@ -123,7 +123,9 @@ then A23 and A24. After that S2 can go on from S2c with the same schedule code.
 
 - The mix shares: assumed, not measured. A pilot build is the first step of S2c.
 - The pass chances use a normal approximation, the outcome model averaged over seven spots and nine counts with fixed
-  weights, and the assumed slider share. They are estimates, not measured on built games.
+  weights, the assumed slider share, 85% located, the improver's other pitches held at the coach's command (about 0.2
+  points), L04's slider at a flat 3.25 in Lakeview's average, and the five pitchers treated as independent (L04 is in
+  L05's team average). They are estimates, not measured on built games.
 - That the coaches' confirmed grades (which the engine reads) won't shift the improvers' and sliders' pitch counts
   between phases: the engine calls fewer of a pitch the coach grades low.
 - The V1.4 coach-pick driver (A8), V1.3 college games in the new driver, determinism with the page clock pinned, the

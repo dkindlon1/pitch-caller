@@ -129,7 +129,7 @@ const SU_TOTALS = [150, 130, 110, 95, 80, 70, 55, 40, 30, 20];
 NF_NAMES.forEach((n, i) => PITCHERS.push({ key: `N${String(i + 1).padStart(2, "0")}`, team: "NF", name: n, hand: i % 4 === 1 ? "L" : "R", num: String(40 + i), tier: null, total: NF_TOTALS[i], ars: COLLEGE_ARS[i % 5](88 - (i % 6)) }));
 SU_NAMES.forEach((n, i) => PITCHERS.push({ key: `S${String(i + 1).padStart(2, "0")}`, team: "SU", name: n, hand: i % 3 === 2 ? "L" : "R", num: String(10 + i * 3), tier: null, total: SU_TOTALS[i], ars: COLLEGE_ARS[(i + 2) % 5](91 - (i % 5)) }));
 // Pinecrest (lapsed, 6): 2 early, 4 not enough yet (A10)
-// (totals moved from WORLD.md's about 90 / 70 / 60 / 50 / 35 / 25 so the two early ones' busiest pitch reaches 50 in 3 games;
+// (totals moved from WORLD.md's about 90 / 70 / 60 / 50 / 35 / 25 so the two early ones' busiest pitch reaches the check's 55 in 3 games;
 // the early two throw two pitches; decided by the loop, flagged)
 [["X01", "Shane Holt", "R", "early", 115], ["X02", "Kurt Mendez", "L", "early", 95], ["X03", "Dale Ruiz", "R", "ney", 45], ["X04", "Troy Banks", "R", "ney", 40], ["X05", "Vince Lowry", "L", "ney", 30], ["X06", "Wade Pierce", "R", "ney", 20]]
   .forEach(([key, name, hand, tier, total], i) => PITCHERS.push({ key, team: "PC", name, hand, num: String(5 + i * 4), tier, total, ars: i < 2 ? [FB(81), SL(71)] : [FB(79), CB(66), CH(71)] }));

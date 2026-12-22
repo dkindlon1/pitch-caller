@@ -1930,3 +1930,5 @@ Reviews (check_schedule.js and the report's numbers):
   reading is the generous one); the totals wording (early pitchers also take leftovers). Fixed: coverage is two-sided
   and the fallback closer's 15 come out of the biggest unfloored outing (Pinecrest 360 -> 345, total 7,386 -> 7,371);
   wording fixed; labels for A15, grade changes and the offline game no longer claim what isn't tested.
+- Review 3 on 31af0094: CLEAN (clean 1). Nits fixed afterwards, wording only (A15 label, share list and 85% located
+  in the header, world.js comment 55, the report's "outside docs/" sentence, "68 to 69%", approximations listed).
