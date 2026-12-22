@@ -13,7 +13,7 @@
  *   a row stamped at real time t gets fake = anchor.fake + (t - anchor.real) floored to whole minutes, from the last
  *   anchor at or before t (the iPads' own clocks run on in real time the same way; whole minutes so two builds agree). Rows stamped before the first anchor (sign-ins while the
  *   accounts were made) use their own account's anchor (real creation time -> sign-up date). The same rule moves a
- *   document's top-level date keys (createdAt, updatedAt, deletedAt, ts, startedAt, endedAt) where the server stamped
+ *   document's numbers, at any depth, that are real-time stamps of this build (createdAt, served.at, statusLog[].at ...) where the server stamped
  *   them with the real time (the under-13 player's re-sent record, A19). Dates the iPads wrote (their faked clocks) are
  *   all before the real start and are left alone.
  *   Tables with triggers that would overwrite the change (pc_stamp sets synced_at to now() on every write; others watch
@@ -124,8 +124,12 @@ async function dateGames(db, { realStart, anchors, userAnchors, teams, orgs, use
         if (d >= start) (changes[c] = changes[c] || []).push([r.k, map(d, r.u)]);
       }
       if (isDoc && r.doc) {
-        const nd = { ...r.doc }; let ch = false;
-        for (const k of DOC_KEYS) if (typeof nd[k] === "number" && nd[k] >= start.getTime()) { nd[k] = map(new Date(nd[k]), null).getTime(); ch = true; }
+        // any number at any depth that is a real-time stamp of this build (milliseconds from the build's start to now):
+        // top-level clock keys and nested ones alike (learned rows' served.at and profile.at, games' statusLog[].at)
+        let ch = false; const hi = Date.now() + 60000;
+        const walk = (x) => { if (Array.isArray(x)) return x.map(walk); if (x && typeof x === "object") { const o = {}; for (const k of Object.keys(x)) o[k] = walk(x[k]); return o; }
+          if (typeof x === "number" && x >= start.getTime() && x <= hi) { ch = true; return map(new Date(x), null).getTime(); } return x; };
+        const nd = walk(r.doc);
         if (ch) docChanges.push([r.k, nd]);
       }
     }
@@ -141,7 +145,7 @@ async function dateGames(db, { realStart, anchors, userAnchors, teams, orgs, use
       }
       if (docChanges.length) {
         const r = await db.query(`update ${s}.${t} x set doc = v.d from (select unnest($1::text[]) k, unnest($2::jsonb[]) d) v where row(${pk.map((p) => "x." + p).join(", ")})::text = v.k`, [docChanges.map((x) => x[0]), docChanges.map((x) => JSON.stringify(x[1]))]);
-        set.push([`${st}.doc (top-level ${DOC_KEYS.join(", ")} where the server stamped the real time)`, r.rowCount]);
+        set.push([`${st}.doc (every number, at any depth, that is a real-time stamp of this build)`, r.rowCount]);
       }
       if (off) await db.query(`alter table ${s}.${t} enable trigger user`);
       await db.query("commit");

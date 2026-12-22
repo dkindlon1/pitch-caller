@@ -15,7 +15,9 @@
  *   4 days, 51-65 3, 36-50 2, 21-35 1; the per-game limit is each pitcher record's own pitch cap (pitchCap).
  */
 "use strict";
-const { Client } = require("pg");
+const { Client, types } = require("pg");
+types.setTypeParser(1114, (v) => new Date(v.replace(" ", "T") + "Z"));   // timestamp without time zone: read as UTC, not local time
+types.setTypeParser(1082, (v) => v);                                      // date: kept as its text
 const { execFileSync } = require("child_process");
 const path = require("path");
 
@@ -25,7 +27,7 @@ const CUTOFF = new Date("2026-12-21T05:00:00Z");   // midnight starting Dec 21, 
 const EARLIEST = new Date("2026-08-01T00:00:00Z");
 const V14_ENGINE = "1.4.0", V14_BUNDLE = "09a3ab6a", V13_ENGINE = "1.3.5";
 const REST = (n) => (n >= 66 ? 4 : n >= 51 ? 3 : n >= 36 ? 2 : n >= 21 ? 1 : 0);
-const DOC_CLOCK = ["createdAt", "updatedAt", "deletedAt", "ts", "startedAt", "endedAt"];
+const MS_LO = 1e12, MS_HI = 1e13;   // a number in a document read as milliseconds since 1970 (years 2001 to 2286)
 
 let fails = 0;
 const line = (ok, name, detail) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail !== undefined && detail !== "" ? ": " + detail : ""}`); };
@@ -85,7 +87,10 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
 
   // ------------------------------------------------------------------ D5: the messiness, measured
   console.log("\n== D5: messiness");
-  const located = (e) => Array.isArray(e.doc.locCell) && e.doc.locCell.length === 2;
+  // web/lib/report_outcomes.ts landedCell: whole numbers on the 5x5 grid, or one of the four way-out cells (WAY_CELLS)
+  const WAY = ["-1,2", "2,-1", "2,5", "5,2"];
+  const located = (e) => { const l = e.doc.locCell; if (!Array.isArray(l) || l.length < 2) return false; const r = Number(l[0]), c = Number(l[1]);
+    return Number.isInteger(r) && Number.isInteger(c) && ((r >= 0 && r <= 4 && c >= 0 && c <= 4) || WAY.includes(`${r},${c}`)); };
   const noCell = pitches.filter((e) => !located(e)).length, bip = pitches.filter((e) => e.doc.res === "play"), noCon = bip.filter((e) => !e.doc.contact).length;
   line(noCell / pitches.length >= 0.12 && noCell / pitches.length <= 0.18, "landing-cell gap 12 to 18% of pitches", `${noCell} of ${pitches.length} (${pct(noCell, pitches.length)})`);
   line(noCon / bip.length >= 0.22 && noCon / bip.length <= 0.28, "contact gap 22 to 28% of balls in play (A3)", `${noCon} of ${bip.length} (${pct(noCon, bip.length)})`);
@@ -220,7 +225,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   // ------------------------------------------------------------------ D5c: dates
   console.log("\n== D5c: dates");
   const cols = await q(`select table_schema s, table_name t, column_name c, data_type d from information_schema.columns where (table_schema = 'public' or (table_schema = 'auth' and table_name in ('users', 'identities', 'sessions', 'refresh_tokens', 'audit_log_entries', 'mfa_amr_claims', 'one_time_tokens')))
-    and data_type in ('timestamp with time zone', 'timestamp without time zone', 'date') order by 1, 2, 3`);
+    and (data_type in ('timestamp with time zone', 'timestamp without time zone', 'date') or (data_type = 'bigint' and column_name like '%\_at') or column_name = 'doc') order by 1, 2, 3`);
   const hasCol = async (s, t, c) => (await q("select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3", [s, t, c])).length > 0;
   const late = [], early = [], seen = [];
   for (const st of [...new Set(cols.map((r) => `${r.s}.${r.t}`))]) {
@@ -231,26 +236,37 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     else if (await hasCol(s, t, "org_id")) { scope = "x.org_id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "user_id")) { scope = "x.user_id = any($1)"; arr = U; }
     else continue;
-    const dc = cols.filter((r) => r.s === s && r.t === t);
-    const rows = await q(`select ${dc.map((r) => `x.${r.c}`).join(", ")} from ${s}.${t} x where ${scope}`, [arr]);
+    const dc = cols.filter((r) => r.s === s && r.t === t && r.c !== "doc");
+    if (!dc.length && !cols.some((r) => r.s === s && r.t === t && r.c === "doc")) continue;
+    const rows = dc.length ? await q(`select ${dc.map((r) => `x.${r.c}`).join(", ")} from ${s}.${t} x where ${scope}`, [arr]) : [];
     let n = 0;
     for (const r of rows) for (const c of dc) { const v = r[c.c]; if (v === null || v === undefined) continue; n++;
-      const d = c.d === "date" ? new Date((typeof v === "string" ? v : v.toISOString().slice(0, 10)) + "T12:00:00Z") : c.d === "timestamp without time zone" ? new Date((v instanceof Date ? v.toISOString() : v).replace(/Z?$/, "Z")) : new Date(v);
+      if (c.d === "bigint" && Number(v) === 0) continue;   // 0 = not deleted / never
+      const d = c.d === "date" ? new Date(v + "T12:00:00Z") : c.d === "bigint" ? new Date(Number(v)) : new Date(v);
       if (c.d === "date" ? d.toISOString().slice(0, 10) > "2026-12-20" : d >= CUTOFF) late.push(`${st}.${c.c} ${d.toISOString()}`); else if (d < EARLIEST) early.push(`${st}.${c.c} ${d.toISOString()}`); }
     if (n) seen.push(`${st} ${n}`);
     if (s === "public" && (await hasCol(s, t, "doc"))) {
       const docs = await q(`select x.doc from ${s}.${t} x where ${scope}`, [arr]);
-      for (const { doc } of docs) { if (!doc) continue;
-        for (const k of DOC_CLOCK) if (typeof doc[k] === "number") { if (doc[k] >= CUTOFF.getTime()) late.push(`${st}.doc.${k} ${new Date(doc[k]).toISOString()}`); else if (doc[k] < EARLIEST.getTime()) early.push(`${st}.doc.${k} ${new Date(doc[k]).toISOString()}`); }
-        if (typeof doc.date === "string" && doc.date > "2026-12-20") late.push(`${st}.doc.date ${doc.date}`); }
+      // the whole document, at any depth: every number that reads as milliseconds since 1970, and every string that starts
+      // with a date (YYYY-MM-DD)
+      let dn = 0;
+      const walk = (x, at) => {
+        if (Array.isArray(x)) return x.forEach((y, i) => walk(y, `${at}[]`));
+        if (x && typeof x === "object") return Object.keys(x).forEach((k) => walk(x[k], `${at}.${k}`));
+        if (typeof x === "number" && x >= MS_LO && x < MS_HI) { dn++; if (x >= CUTOFF.getTime()) late.push(`${st}${at} ${new Date(x).toISOString()}`); else if (x < EARLIEST.getTime()) early.push(`${st}${at} ${new Date(x).toISOString()}`); }
+        else if (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x)) { dn++; const d = x.length > 10 ? new Date(x) : null;
+          if (d && !isNaN(d) ? d >= CUTOFF : x.slice(0, 10) > "2026-12-20") late.push(`${st}${at} ${x}`); else if (x.slice(0, 10) < "2026-08-01") early.push(`${st}${at} ${x}`); }
+      };
+      for (const { doc } of docs) if (doc) walk(doc, ".doc");
+      if (dn) seen.push(`${st}.doc ${dn}`);
     }
   }
   info("date values read (seed rows, non-null)", seen.join(", "));
-  line(!late.length, "nothing dated after Dec 20 (every date and timestamp column of every seed row, and documents' top-level clock keys and date); A20's two exceptions are S4's export, not built yet", late.length ? `${late.length}: ${late.slice(0, 8).join("; ")}` : "none");
+  line(!late.length, "nothing dated after Dec 20 (every date, timestamp and bigint *_at column of every seed row, and every date-like number or string at any depth of their documents); A20's two exceptions are S4's export, not built yet", late.length ? `${late.length}: ${late.slice(0, 8).join("; ")}` : "none");
   line(!early.length, "nothing dated before Aug 1, 2026 (a missed date would show the epoch or the like)", early.length ? `${early.length}: ${early.slice(0, 5).join("; ")}` : "none");
   // per-week counts
   const weeks = []; for (let d = Date.parse("2026-08-24T00:00:00Z"); d <= Date.parse("2026-12-14T00:00:00Z"); d += 7 * 864e5) weeks.push(new Date(d).toISOString().slice(0, 10));
-  const wk = (d) => { const s = (typeof d === "string" ? d : new Date(d).toISOString()).slice(0, 10); let w = null; for (const x of weeks) if (x <= s) w = x; return w || "before"; };
+  const wk = (d) => { const s = typeof d === "string" ? d.slice(0, 10) : localDate(new Date(d).getTime(), "America/New_York"); let w = null; for (const x of weeks) if (x <= s) w = x; return w || "before"; };
   const count = (list) => { const m = {}; for (const x of list) { const w = wk(x); m[w] = (m[w] || 0) + 1; } return m; };
   const invUsed = (await q("select used_at from public.invites where program_id = any($1) and used_at is not null", [T])).map((r) => r.used_at);
   const audit = [...(await q("select changed_at d from public.grade_history where program_id = any($1)", [T])).map((r) => r.d), ...(await q("select at d from public.admin_audit where org_id = any($1)", [O])).map((r) => r.d)];

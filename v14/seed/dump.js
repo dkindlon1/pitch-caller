@@ -13,6 +13,8 @@
  * event by its game and running number, and so on); a row whose own id has no label (a database serial or uuid nothing
  * else names) keeps everything but that id. Every other column and key is compared: pitches, results, grades, counts,
  * states, and every other date (which the dating step sets).
+ * Auth tables (users, identities, sessions, refresh_tokens, mfa_amr_claims, audit_log_entries) are compared too, less
+ * the random sign-in secrets in DROP_AUTH; sessions are labelled by user and order of creation.
  */
 "use strict";
 const { Client } = require("pg");
@@ -22,6 +24,9 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const ROOT = path.join(__dirname, "../.."), LOCAL = path.join(__dirname, ".local");
 const DROP_COLS = new Set(["synced_at", "sync_xid", "synced_by", "built_at", "created_at", "updated_at", "cache_key"]);
 const DROP_KEYS = new Set(["createdAt", "updatedAt", "deletedAt", "ts", "startedAt", "endedAt", "at"]);
+// sign-in secrets the auth server makes at random each build (and never to be printed): left out, listed here
+const DROP_AUTH = { "auth.users": ["encrypted_password", "confirmation_token", "recovery_token", "email_change_token_new", "email_change_token_current", "phone_change_token", "reauthentication_token"],
+  "auth.sessions": ["refresh_token_hmac_key"], "auth.refresh_tokens": ["token", "parent"] };
 const canon = (x) => Array.isArray(x) ? `[${x.map(canon).join(",")}]` : x && typeof x === "object" && !(x instanceof Date) ? `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${canon(x[k])}`).join(",")}}` : JSON.stringify(x);
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 16);
 
@@ -36,9 +41,10 @@ if (process.argv[2] === "--compare") {
     console.log(`${t.padEnd(30)} ${`${x.rows.length} ${hx}`.padStart(26)} ${`${y.rows.length} ${hy}`.padStart(26)}  ${ok ? "same" : "DIFFERENT"}`);
     if (!ok) { const sx = new Set(x.rows), sy = new Set(y.rows); const ox = x.rows.filter((r) => !sy.has(r)).slice(0, 2), oy = y.rows.filter((r) => !sx.has(r)).slice(0, 2); for (const r of ox) console.log(`    only ${A}: ${r.slice(0, 400)}`); for (const r of oy) console.log(`    only ${B}: ${r.slice(0, 400)}`); }
   }
-  console.log(`plan hash: ${a.planSha256 || "-"} vs ${b.planSha256 || "-"} ${a.planSha256 && a.planSha256 === b.planSha256 ? "same" : "DIFFERENT"}`);
+  const planOk = !!a.planSha256 && a.planSha256 === b.planSha256;
+  console.log(`plan hash: ${a.planSha256 || "-"} vs ${b.planSha256 || "-"} ${planOk ? "same" : "DIFFERENT (or missing)"}`);
   console.log(`${same} tables the same, ${diff} different`);
-  process.exit(diff || a.planSha256 !== b.planSha256 ? 1 : 0);
+  process.exit(diff || !planOk ? 1 : 0);
 }
 
 (async () => {
@@ -71,6 +77,11 @@ if (process.argv[2] === "--compare") {
   const packs = await q("select id, program_id, doc from public.packs where program_id = any($1) order by program_id, (doc->>'at')::bigint", [T]);
   const pn = {}; for (const p of packs) { pn[p.program_id] = (pn[p.program_id] || 0) + 1; L.set(p.id, `pack ${tn[p.program_id]} #${pn[p.program_id]}`); }
   for (const r of await q("select token, program_id, role, email, pitcher_id from public.invites where program_id = any($1)", [T])) L.set(r.token, `invite ${tn[r.program_id]}/${r.role}/${r.email || ""}/${L.get(r.pitcher_id) || ""}`);
+  for (const r of await q("select held_id, program_id, pitcher_id from public.minors where program_id = any($1)", [T])) L.set(r.held_id, `held ${L.get(r.pitcher_id) || r.pitcher_id}`);   // 'held_' || gen_random_uuid()
+  // auth: identities by user and provider; sessions by user and order of creation (ties broken by what else they hold)
+  for (const r of await q("select id, user_id, provider from auth.identities where user_id = any($1)", [U])) L.set(r.id, `identity ${L.get(r.user_id)}/${r.provider}`);
+  const ses = await q("select id, user_id from auth.sessions where user_id = any($1) order by user_id, created_at, refreshed_at nulls first, not_after nulls first, aal, user_agent", [U]);
+  const sn = {}; for (const r of ses) { const k = L.get(r.user_id); sn[k] = (sn[k] || 0) + 1; L.set(r.id, `session ${k} #${sn[k]}`); }
   // device ids on every record, not only games
   for (const t of ["pitchers", "teams", "hitters", "catchers", "events", "packs", "learned"]) for (const r of await q(`select program_id, doc->>'deviceId' d from public.${t} where program_id = any($1) and doc ? 'deviceId'`, [T])) if (r.d && !L.has(r.d)) L.set(r.d, `device ${tn[r.program_id]}`);
   const keys = [...L.keys()].filter((k) => k && k.length >= 8).sort((a, b) => b.length - a.length);
@@ -79,23 +90,23 @@ if (process.argv[2] === "--compare") {
 
   // ------------------------------------------------------------------ every seed table
   const clean = (x) => Array.isArray(x) ? x.map(clean) : x && typeof x === "object" && !(x instanceof Date) ? Object.fromEntries(Object.keys(x).filter((k) => !DROP_KEYS.has(k)).map((k) => [k, clean(x[k])])) : x;
-  const tables = await q(`select table_schema s, table_name t from information_schema.tables where table_type = 'BASE TABLE' and (table_schema = 'public' or (table_schema = 'auth' and table_name in ('users', 'identities'))) order by 1, 2`);
+  const tables = await q(`select table_schema s, table_name t from information_schema.tables where table_type = 'BASE TABLE' and (table_schema = 'public' or (table_schema = 'auth' and table_name in ('users', 'identities', 'sessions', 'refresh_tokens', 'mfa_amr_claims', 'audit_log_entries'))) order by 1, 2`);
   const hasCol = async (s, t, c) => (await q("select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3", [s, t, c])).length > 0;
-  const out = { label: LABEL, dropped: { columns: [...DROP_COLS], documentKeys: [...DROP_KEYS] }, tables: {} };
+  const out = { label: LABEL, dropped: { columns: [...DROP_COLS], documentKeys: [...DROP_KEYS], auth: DROP_AUTH }, tables: {} };
   for (const { s, t } of tables) {
     let scope, arr;
-    if (s === "auth") { scope = t === "users" ? "x.id = any($1)" : "x.user_id = any($1)"; arr = U; }
+    if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "(x.payload ->> 'actor_id') = any($1)" : "x.user_id::text = any($1)"; }
     else if (t === "organizations") { scope = "x.id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "program_id")) { scope = "x.program_id = any($1)"; arr = T; }
     else if (await hasCol(s, t, "org_id")) { scope = "x.org_id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "user_id")) { scope = "x.user_id = any($1)"; arr = U; }
     else continue;
     let rows = await q(`select to_jsonb(x) j from ${s}.${t} x where ${scope}`, [arr]);
-    if (s === "auth") rows = rows.map((r) => ({ j: t === "users" ? { id: r.j.id, email: r.j.email, email_confirmed_at: r.j.email_confirmed_at, raw_user_meta_data: r.j.raw_user_meta_data, role: r.j.role } : { user_id: r.j.user_id, provider: r.j.provider, created_at: r.j.created_at } }));
+    const dropHere = new Set(DROP_AUTH[`${s}.${t}`] || []);
     const lines = rows.map(({ j }) => {
       const o = {};
       for (const [k, v] of Object.entries(j)) {
-        if (DROP_COLS.has(k)) continue;
+        if (DROP_COLS.has(k) || dropHere.has(k)) continue;
         if (k === "id" && typeof v !== "object" && !L.has(String(v))) continue;   // a database serial or uuid nothing else names
         o[k] = k === "doc" ? clean(v) : v;
       }
@@ -111,5 +122,5 @@ if (process.argv[2] === "--compare") {
   let total = 0;
   for (const [k, v] of Object.entries(out.tables)) { if (v.rows.length) console.log(`${k.padEnd(30)} ${String(v.rows.length).padStart(6)} rows  ${sha(v.rows.join("\n"))}`); total += v.rows.length; }
   console.log(`${total} rows in ${Object.values(out.tables).filter((v) => v.rows.length).length} tables; plan ${out.planSha256 || "-"}`);
-  console.log(`left out (A4): columns ${[...DROP_COLS].join(", ")}; document keys ${[...DROP_KEYS].join(", ")}; ids replaced by labels`);
+  console.log(`left out (A4): columns ${[...DROP_COLS].join(", ")}; document keys ${[...DROP_KEYS].join(", ")}; auth secrets ${Object.entries(DROP_AUTH).map(([k, v]) => `${k} ${v.join(", ")}`).join("; ")}; ids replaced by labels (an own id nothing names is left out)`);
 })().catch((e) => { console.error(e); process.exit(2); });
