@@ -1,0 +1,2102 @@
+{
+ "version": 1,
+ "window": {
+  "start": "2026-09-28",
+  "end": "2026-12-20",
+  "first3End": "2026-10-18",
+  "last3Start": "2026-11-30",
+  "a2Start": "2026-12-14"
+ },
+ "limits": {
+  "LV": 105,
+  "R16": 95,
+  "R14": 95,
+  "NF": 110,
+  "SU": 110,
+  "PC": 105
+ },
+ "expect": {
+  "LV": 117,
+  "R16": 117,
+  "R14": 100,
+  "NF": 140,
+  "SU": 140,
+  "PC": 115
+ },
+ "floors": {
+  "improverFirst": 60,
+  "improverLast": 60,
+  "a21Last": 30,
+  "sliderPitches": 45
+ },
+ "games": [
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-09-29",
+   "time": "15:00",
+   "opp": "Hartwell",
+   "home": true,
+   "flags": {},
+   "n": 1,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N02",
+     "planned": 67
+    },
+    {
+     "key": "N03",
+     "planned": 8
+    },
+    {
+     "key": "N01",
+     "planned": 72,
+     "closer": true
+    }
+   ],
+   "id": "NF-01",
+   "gradeChanges": [],
+   "seed": 9001
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-09-29",
+   "time": "16:30",
+   "opp": "Brookfield",
+   "home": true,
+   "flags": {},
+   "n": 1,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L04",
+     "planned": 60
+    },
+    {
+     "key": "L03",
+     "planned": 60,
+     "closer": true
+    }
+   ],
+   "id": "LV-01",
+   "gradeChanges": [],
+   "seed": 16920
+  },
+  {
+   "team": "PC",
+   "program": "lapsed",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-09-30",
+   "time": "16:30",
+   "opp": "Elm Grove",
+   "home": true,
+   "flags": {},
+   "n": 1,
+   "expect": 115,
+   "pitchers": [
+    {
+     "key": "X02",
+     "planned": 48
+    },
+    {
+     "key": "X03",
+     "planned": 9
+    },
+    {
+     "key": "X01",
+     "planned": 58,
+     "closer": true
+    }
+   ],
+   "id": "PC-01",
+   "gradeChanges": [],
+   "seed": 24839
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-03",
+   "time": "09:00",
+   "opp": "Valley Storm 16U",
+   "home": true,
+   "flags": {
+    "dh": 1
+   },
+   "n": 1,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-03",
+     "planned": 45
+    },
+    {
+     "key": "R16-02",
+     "planned": 72,
+     "closer": true
+    }
+   ],
+   "id": "R16-01",
+   "gradeChanges": [],
+   "seed": 32758
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-03",
+   "time": "12:00",
+   "opp": "St. Ambrose",
+   "home": false,
+   "flags": {},
+   "n": 2,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N03",
+     "planned": 53
+    },
+    {
+     "key": "N05",
+     "planned": 31
+    },
+    {
+     "key": "N04",
+     "planned": 56,
+     "closer": true
+    }
+   ],
+   "id": "NF-02",
+   "gradeChanges": [],
+   "seed": 40677
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-03",
+   "time": "13:30",
+   "opp": "Bayside 16U",
+   "home": false,
+   "flags": {
+    "dh": 2
+   },
+   "n": 2,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-05",
+     "planned": 34
+    },
+    {
+     "key": "R16-06",
+     "planned": 25
+    },
+    {
+     "key": "R16-07",
+     "planned": 8
+    },
+    {
+     "key": "R16-04",
+     "planned": 51,
+     "closer": true
+    }
+   ],
+   "id": "R16-02",
+   "gradeChanges": [],
+   "seed": 48596
+  },
+  {
+   "team": "SU",
+   "program": "summit",
+   "level": "college_d1",
+   "engine": "v13",
+   "date": "2026-10-04",
+   "time": "13:00",
+   "opp": "Plainsview",
+   "home": true,
+   "flags": {},
+   "n": 1,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "S08",
+     "planned": 25
+    },
+    {
+     "key": "S02",
+     "planned": 22
+    },
+    {
+     "key": "S03",
+     "planned": 18
+    },
+    {
+     "key": "S04",
+     "planned": 16
+    },
+    {
+     "key": "S05",
+     "planned": 13
+    },
+    {
+     "key": "S06",
+     "planned": 12
+    },
+    {
+     "key": "S07",
+     "planned": 9
+    },
+    {
+     "key": "S01",
+     "planned": 25,
+     "closer": true
+    }
+   ],
+   "id": "SU-01",
+   "gradeChanges": [],
+   "seed": 56515
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-05",
+   "time": "16:30",
+   "opp": "Carver Tech",
+   "home": false,
+   "flags": {},
+   "n": 2,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L06",
+     "planned": 23
+    },
+    {
+     "key": "L07",
+     "planned": 19
+    },
+    {
+     "key": "L08",
+     "planned": 16
+    },
+    {
+     "key": "L09",
+     "planned": 12
+    },
+    {
+     "key": "L10",
+     "planned": 9
+    },
+    {
+     "key": "L05",
+     "planned": 38,
+     "closer": true
+    }
+   ],
+   "id": "LV-02",
+   "gradeChanges": [],
+   "seed": 64434
+  },
+  {
+   "team": "PC",
+   "program": "lapsed",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-07",
+   "time": "16:30",
+   "opp": "Fairhaven",
+   "home": false,
+   "flags": {},
+   "n": 2,
+   "expect": 115,
+   "pitchers": [
+    {
+     "key": "X02",
+     "planned": 47
+    },
+    {
+     "key": "X04",
+     "planned": 11
+    },
+    {
+     "key": "X01",
+     "planned": 57,
+     "closer": true
+    }
+   ],
+   "id": "PC-02",
+   "gradeChanges": [],
+   "seed": 72353
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-10",
+   "time": "09:00",
+   "opp": "Valley Storm 14U",
+   "home": true,
+   "flags": {
+    "dh": 1,
+    "innings": 6
+   },
+   "n": 1,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-03",
+     "planned": 41
+    },
+    {
+     "key": "R14-04",
+     "planned": 8
+    },
+    {
+     "key": "R14-02",
+     "planned": 56,
+     "closer": true
+    }
+   ],
+   "id": "R14-01",
+   "gradeChanges": [],
+   "seed": 80272
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-10",
+   "time": "11:00",
+   "opp": "Westlake",
+   "home": true,
+   "flags": {},
+   "n": 3,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L02",
+     "planned": 45
+    },
+    {
+     "key": "L01",
+     "planned": 72,
+     "closer": true
+    }
+   ],
+   "id": "LV-03",
+   "gradeChanges": [],
+   "seed": 88191
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-10",
+   "time": "12:00",
+   "opp": "Kinley",
+   "home": true,
+   "flags": {},
+   "n": 3,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N07",
+     "planned": 44
+    },
+    {
+     "key": "N08",
+     "planned": 42
+    },
+    {
+     "key": "N09",
+     "planned": 8
+    },
+    {
+     "key": "N06",
+     "planned": 47,
+     "closer": true
+    }
+   ],
+   "id": "NF-03",
+   "gradeChanges": [],
+   "seed": 96110
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-10",
+   "time": "13:00",
+   "opp": "Bayside 14U",
+   "home": false,
+   "flags": {
+    "dh": 2,
+    "innings": 6
+   },
+   "n": 2,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-05",
+     "planned": 21
+    },
+    {
+     "key": "R14-06",
+     "planned": 15
+    },
+    {
+     "key": "R14-07",
+     "planned": 9
+    },
+    {
+     "key": "R14-01",
+     "planned": 55,
+     "closer": true
+    }
+   ],
+   "id": "R14-02",
+   "gradeChanges": [],
+   "seed": 104029
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-11",
+   "time": "10:00",
+   "opp": "Metro Elite 16U",
+   "home": true,
+   "flags": {},
+   "n": 3,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-03",
+     "planned": 19
+    },
+    {
+     "key": "R16-08",
+     "planned": 11
+    },
+    {
+     "key": "R16-07",
+     "planned": 9
+    },
+    {
+     "key": "R16-01",
+     "planned": 78,
+     "closer": true
+    }
+   ],
+   "id": "R16-03",
+   "gradeChanges": [],
+   "seed": 111948
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-13",
+   "time": "15:00",
+   "opp": "Oberlin Falls",
+   "home": false,
+   "flags": {},
+   "n": 4,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N09",
+     "planned": 31
+    },
+    {
+     "key": "N11",
+     "planned": 31
+    },
+    {
+     "key": "N12",
+     "planned": 26
+    },
+    {
+     "key": "N13",
+     "planned": 16
+    },
+    {
+     "key": "N10",
+     "planned": 36,
+     "closer": true
+    }
+   ],
+   "id": "NF-04",
+   "gradeChanges": [],
+   "seed": 119867
+  },
+  {
+   "team": "PC",
+   "program": "lapsed",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-14",
+   "time": "16:30",
+   "opp": "Elm Grove",
+   "home": false,
+   "flags": {},
+   "n": 3,
+   "expect": 115,
+   "pitchers": [
+    {
+     "key": "X03",
+     "planned": 36
+    },
+    {
+     "key": "X05",
+     "planned": 30
+    },
+    {
+     "key": "X04",
+     "planned": 29
+    },
+    {
+     "key": "X06",
+     "planned": 20
+    },
+    {
+     "key": "X01",
+     "planned": 15,
+     "closer": true
+    }
+   ],
+   "id": "PC-03",
+   "gradeChanges": [],
+   "seed": 127786
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-15",
+   "time": "16:30",
+   "opp": "Hollis",
+   "home": false,
+   "flags": {},
+   "n": 4,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L01",
+     "planned": 44
+    },
+    {
+     "key": "L02",
+     "planned": 73,
+     "closer": true
+    }
+   ],
+   "id": "LV-04",
+   "gradeChanges": [],
+   "seed": 135705
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-17",
+   "time": "09:00",
+   "opp": "Lakes Thunder 16U",
+   "home": false,
+   "flags": {},
+   "n": 4,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-03",
+     "planned": 34
+    },
+    {
+     "key": "R16-01",
+     "planned": 83,
+     "closer": true
+    }
+   ],
+   "id": "R16-04",
+   "gradeChanges": [
+    {
+     "pitcher": "R16-05",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 5
+    }
+   ],
+   "seed": 143624
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-17",
+   "time": "12:00",
+   "opp": "Hartwell",
+   "home": false,
+   "flags": {},
+   "n": 5,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N05",
+     "planned": 19
+    },
+    {
+     "key": "N14",
+     "planned": 17
+    },
+    {
+     "key": "N15",
+     "planned": 13
+    },
+    {
+     "key": "N16",
+     "planned": 8
+    },
+    {
+     "key": "N01",
+     "planned": 83,
+     "closer": true
+    }
+   ],
+   "id": "NF-05",
+   "gradeChanges": [],
+   "seed": 151543
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-18",
+   "time": "10:00",
+   "opp": "Metro Elite 14U",
+   "home": true,
+   "flags": {
+    "innings": 6
+   },
+   "n": 3,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-02",
+     "planned": 22
+    },
+    {
+     "key": "R14-04",
+     "planned": 20
+    },
+    {
+     "key": "R14-01",
+     "planned": 58,
+     "closer": true
+    }
+   ],
+   "id": "R14-03",
+   "gradeChanges": [],
+   "seed": 159462
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-20",
+   "time": "16:30",
+   "opp": "Brookfield",
+   "home": false,
+   "flags": {
+    "offline": true
+   },
+   "n": 5,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L03",
+     "planned": 54
+    },
+    {
+     "key": "L05",
+     "planned": 63,
+     "closer": true
+    }
+   ],
+   "id": "LV-05",
+   "gradeChanges": [],
+   "seed": 167381
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-24",
+   "time": "11:00",
+   "opp": "Lakes Thunder 14U",
+   "home": false,
+   "flags": {
+    "innings": 6
+   },
+   "n": 4,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-03",
+     "planned": 28
+    },
+    {
+     "key": "R14-08",
+     "planned": 4,
+     "oneBatter": true
+    },
+    {
+     "key": "R14-04",
+     "planned": 17
+    },
+    {
+     "key": "R14-02",
+     "planned": 16
+    },
+    {
+     "key": "R14-05",
+     "planned": 14
+    },
+    {
+     "key": "R14-06",
+     "planned": 10
+    },
+    {
+     "key": "R14-01",
+     "planned": 11,
+     "closer": true
+    }
+   ],
+   "id": "R14-04",
+   "gradeChanges": [],
+   "seed": 175300
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-24",
+   "time": "12:00",
+   "opp": "Merritt",
+   "home": true,
+   "flags": {},
+   "n": 6,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N02",
+     "planned": 54
+    },
+    {
+     "key": "N03",
+     "planned": 86,
+     "closer": true
+    }
+   ],
+   "id": "NF-06",
+   "gradeChanges": [],
+   "seed": 183219
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-24",
+   "time": "12:00",
+   "opp": "Valley Storm 16U",
+   "home": true,
+   "flags": {},
+   "n": 5,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-04",
+     "planned": 38
+    },
+    {
+     "key": "R16-05",
+     "planned": 16
+    },
+    {
+     "key": "R16-03",
+     "planned": 14
+    },
+    {
+     "key": "R16-07",
+     "planned": 11
+    },
+    {
+     "key": "R16-02",
+     "planned": 38,
+     "closer": true
+    }
+   ],
+   "id": "R16-05",
+   "gradeChanges": [
+    {
+     "pitcher": "R16-02",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 6
+    }
+   ],
+   "seed": 191138
+  },
+  {
+   "team": "SU",
+   "program": "summit",
+   "level": "college_d1",
+   "engine": "v13",
+   "date": "2026-10-25",
+   "time": "13:00",
+   "opp": "Red River",
+   "home": false,
+   "flags": {},
+   "n": 2,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "S02",
+     "planned": 65
+    },
+    {
+     "key": "S01",
+     "planned": 75,
+     "closer": true
+    }
+   ],
+   "id": "SU-02",
+   "gradeChanges": [],
+   "seed": 199057
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-10-26",
+   "time": "16:30",
+   "opp": "Granite Falls",
+   "home": true,
+   "flags": {},
+   "n": 6,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L06",
+     "planned": 32
+    },
+    {
+     "key": "L07",
+     "planned": 21
+    },
+    {
+     "key": "L09",
+     "planned": 20
+    },
+    {
+     "key": "L11",
+     "planned": 8
+    },
+    {
+     "key": "L04",
+     "planned": 40,
+     "closer": true
+    }
+   ],
+   "id": "LV-06",
+   "gradeChanges": [
+    {
+     "pitcher": "L06",
+     "pitch": "Curveball",
+     "box": "confidence_grade",
+     "value": 5
+    }
+   ],
+   "seed": 206976
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-27",
+   "time": "15:00",
+   "opp": "Kinley",
+   "home": false,
+   "flags": {},
+   "n": 7,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N05",
+     "planned": 51
+    },
+    {
+     "key": "N04",
+     "planned": 89,
+     "closer": true
+    }
+   ],
+   "id": "NF-07",
+   "gradeChanges": [],
+   "seed": 214895
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-10-31",
+   "time": "09:00",
+   "opp": "Bayside 16U",
+   "home": true,
+   "flags": {},
+   "n": 6,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-03",
+     "planned": 38
+    },
+    {
+     "key": "R16-07",
+     "planned": 10
+    },
+    {
+     "key": "R16-08",
+     "planned": 8
+    },
+    {
+     "key": "R16-01",
+     "planned": 61,
+     "closer": true
+    }
+   ],
+   "id": "R16-06",
+   "gradeChanges": [],
+   "seed": 222814
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-10-31",
+   "time": "12:00",
+   "opp": "St. Ambrose",
+   "home": true,
+   "flags": {},
+   "n": 8,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N07",
+     "planned": 64
+    },
+    {
+     "key": "N06",
+     "planned": 76,
+     "closer": true
+    }
+   ],
+   "id": "NF-08",
+   "gradeChanges": [],
+   "seed": 230733
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-11-05",
+   "time": "16:00",
+   "opp": "Carver Tech",
+   "home": true,
+   "flags": {},
+   "n": 7,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L10",
+     "planned": 17
+    },
+    {
+     "key": "L12",
+     "planned": 4,
+     "oneBatter": true
+    },
+    {
+     "key": "L08",
+     "planned": 14
+    },
+    {
+     "key": "L11",
+     "planned": 10
+    },
+    {
+     "key": "L01",
+     "planned": 72,
+     "closer": true
+    }
+   ],
+   "id": "LV-07",
+   "gradeChanges": [
+    {
+     "pitcher": "L03",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 7
+    }
+   ],
+   "seed": 238652
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-11-07",
+   "time": "12:00",
+   "opp": "Oberlin Falls",
+   "home": true,
+   "flags": {},
+   "n": 9,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N09",
+     "planned": 62
+    },
+    {
+     "key": "N10",
+     "planned": 11
+    },
+    {
+     "key": "N08",
+     "planned": 67,
+     "closer": true
+    }
+   ],
+   "id": "NF-09",
+   "gradeChanges": [],
+   "seed": 246571
+  },
+  {
+   "team": "SU",
+   "program": "summit",
+   "level": "college_d1",
+   "engine": "v13",
+   "date": "2026-11-08",
+   "time": "13:00",
+   "opp": "Cedar State",
+   "home": true,
+   "flags": {},
+   "n": 3,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "S04",
+     "planned": 48
+    },
+    {
+     "key": "S05",
+     "planned": 37
+    },
+    {
+     "key": "S03",
+     "planned": 55,
+     "closer": true
+    }
+   ],
+   "id": "SU-03",
+   "gradeChanges": [],
+   "seed": 254490
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-11-10",
+   "time": "14:30",
+   "opp": "Merritt",
+   "home": false,
+   "flags": {},
+   "n": 10,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N11",
+     "planned": 49
+    },
+    {
+     "key": "N10",
+     "planned": 38
+    },
+    {
+     "key": "N02",
+     "planned": 53,
+     "closer": true
+    }
+   ],
+   "id": "NF-10",
+   "gradeChanges": [],
+   "seed": 262409
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-11-10",
+   "time": "16:00",
+   "opp": "Westlake",
+   "home": false,
+   "flags": {
+    "partial": 4
+   },
+   "n": 8,
+   "expect": 67,
+   "pitchers": [
+    {
+     "key": "L01",
+     "planned": 8
+    },
+    {
+     "key": "L02",
+     "planned": 65,
+     "closer": true
+    }
+   ],
+   "id": "LV-08",
+   "gradeChanges": [],
+   "seed": 270328
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-11-14",
+   "time": "10:00",
+   "opp": "North Shore 14U",
+   "home": true,
+   "flags": {
+    "innings": 6
+   },
+   "n": 5,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-02",
+     "planned": 26
+    },
+    {
+     "key": "R14-09",
+     "planned": 4,
+     "oneBatter": true
+    },
+    {
+     "key": "R14-05",
+     "planned": 8
+    },
+    {
+     "key": "R14-01",
+     "planned": 64,
+     "closer": true
+    }
+   ],
+   "id": "R14-05",
+   "gradeChanges": [
+    {
+     "pitcher": "R14-02",
+     "pitch": "Changeup",
+     "box": "confidence_grade",
+     "value": 7
+    }
+   ],
+   "seed": 278247
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-11-14",
+   "time": "11:00",
+   "opp": "Hollis",
+   "home": true,
+   "flags": {},
+   "n": 9,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L02",
+     "planned": 26
+    },
+    {
+     "key": "L01",
+     "planned": 91,
+     "closer": true
+    }
+   ],
+   "id": "LV-09",
+   "gradeChanges": [
+    {
+     "pitcher": "L04",
+     "pitch": "Fastball",
+     "box": "strike_grade",
+     "value": 7
+    }
+   ],
+   "seed": 286166
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-11-14",
+   "time": "11:00",
+   "opp": "North Shore 16U",
+   "home": false,
+   "flags": {},
+   "n": 7,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-04",
+     "planned": 31
+    },
+    {
+     "key": "R16-09",
+     "planned": 4,
+     "oneBatter": true
+    },
+    {
+     "key": "R16-03",
+     "planned": 13
+    },
+    {
+     "key": "R16-01",
+     "planned": 69,
+     "closer": true
+    }
+   ],
+   "id": "R16-07",
+   "gradeChanges": [],
+   "seed": 294085
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-11-14",
+   "time": "12:00",
+   "opp": "Hartwell",
+   "home": true,
+   "flags": {},
+   "n": 11,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N13",
+     "planned": 42
+    },
+    {
+     "key": "N01",
+     "planned": 33
+    },
+    {
+     "key": "N05",
+     "planned": 23
+    },
+    {
+     "key": "N12",
+     "planned": 42,
+     "closer": true
+    }
+   ],
+   "id": "NF-11",
+   "gradeChanges": [],
+   "seed": 302004
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-11-19",
+   "time": "16:00",
+   "opp": "Granite Falls",
+   "home": false,
+   "flags": {},
+   "n": 10,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L02",
+     "planned": 52
+    },
+    {
+     "key": "L01",
+     "planned": 65,
+     "closer": true
+    }
+   ],
+   "id": "LV-10",
+   "gradeChanges": [],
+   "seed": 309923
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-11-21",
+   "time": "12:00",
+   "opp": "Kinley",
+   "home": false,
+   "flags": {},
+   "n": 12,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N14",
+     "planned": 27
+    },
+    {
+     "key": "N15",
+     "planned": 20
+    },
+    {
+     "key": "N16",
+     "planned": 13
+    },
+    {
+     "key": "N03",
+     "planned": 12
+    },
+    {
+     "key": "N10",
+     "planned": 9
+    },
+    {
+     "key": "N01",
+     "planned": 59,
+     "closer": true
+    }
+   ],
+   "id": "NF-12",
+   "gradeChanges": [],
+   "seed": 317842
+  },
+  {
+   "team": "SU",
+   "program": "summit",
+   "level": "college_d1",
+   "engine": "v13",
+   "date": "2026-11-22",
+   "time": "13:00",
+   "opp": "Plainsview",
+   "home": false,
+   "flags": {},
+   "n": 4,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "S06",
+     "planned": 35
+    },
+    {
+     "key": "S07",
+     "planned": 28
+    },
+    {
+     "key": "S09",
+     "planned": 20
+    },
+    {
+     "key": "S10",
+     "planned": 13
+    },
+    {
+     "key": "S01",
+     "planned": 44,
+     "closer": true
+    }
+   ],
+   "id": "SU-04",
+   "gradeChanges": [],
+   "seed": 325761
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-11-24",
+   "time": "14:30",
+   "opp": "St. Ambrose",
+   "home": true,
+   "flags": {},
+   "n": 13,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N03",
+     "planned": 61
+    },
+    {
+     "key": "N04",
+     "planned": 12
+    },
+    {
+     "key": "N02",
+     "planned": 67,
+     "closer": true
+    }
+   ],
+   "id": "NF-13",
+   "gradeChanges": [],
+   "seed": 333680
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-11-24",
+   "time": "16:00",
+   "opp": "Brookfield",
+   "home": true,
+   "flags": {
+    "nextMorning": true
+   },
+   "n": 11,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L05",
+     "planned": 36
+    },
+    {
+     "key": "L13",
+     "planned": 4,
+     "oneBatter": true
+    },
+    {
+     "key": "L01",
+     "planned": 26
+    },
+    {
+     "key": "L02",
+     "planned": 51,
+     "closer": true
+    }
+   ],
+   "id": "LV-11",
+   "gradeChanges": [],
+   "seed": 341599
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-12-01",
+   "time": "14:30",
+   "opp": "Oberlin Falls",
+   "home": false,
+   "flags": {},
+   "n": 14,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N07",
+     "planned": 51
+    },
+    {
+     "key": "N06",
+     "planned": 33
+    },
+    {
+     "key": "N05",
+     "planned": 56,
+     "closer": true
+    }
+   ],
+   "id": "NF-14",
+   "gradeChanges": [],
+   "seed": 349518
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-12-01",
+   "time": "16:00",
+   "opp": "Carver Tech",
+   "home": false,
+   "flags": {},
+   "n": 12,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L04",
+     "planned": 60
+    },
+    {
+     "key": "L03",
+     "planned": 61,
+     "closer": true
+    }
+   ],
+   "id": "LV-12",
+   "gradeChanges": [],
+   "seed": 357437
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-12-05",
+   "time": "09:00",
+   "opp": "Metro Elite 16U",
+   "home": false,
+   "flags": {
+    "dh": 1
+   },
+   "n": 8,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-06",
+     "planned": 35
+    },
+    {
+     "key": "R16-05",
+     "planned": 30
+    },
+    {
+     "key": "R16-02",
+     "planned": 60,
+     "closer": true
+    }
+   ],
+   "id": "R16-08",
+   "gradeChanges": [],
+   "seed": 365356
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-12-05",
+   "time": "12:00",
+   "opp": "Merritt",
+   "home": true,
+   "flags": {},
+   "n": 15,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N08",
+     "planned": 42
+    },
+    {
+     "key": "N09",
+     "planned": 39
+    },
+    {
+     "key": "N10",
+     "planned": 15
+    },
+    {
+     "key": "N04",
+     "planned": 44,
+     "closer": true
+    }
+   ],
+   "id": "NF-15",
+   "gradeChanges": [],
+   "seed": 373275
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-12-05",
+   "time": "13:30",
+   "opp": "Lakes Thunder 16U",
+   "home": true,
+   "flags": {
+    "dh": 2,
+    "partial": 3
+   },
+   "n": 9,
+   "expect": 50,
+   "pitchers": [
+    {
+     "key": "R16-04",
+     "planned": 8
+    },
+    {
+     "key": "R16-01",
+     "planned": 49,
+     "closer": true
+    }
+   ],
+   "id": "R16-09",
+   "gradeChanges": [],
+   "seed": 381194
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-12-06",
+   "time": "10:00",
+   "opp": "Valley Storm 14U",
+   "home": false,
+   "flags": {
+    "innings": 6
+   },
+   "n": 6,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-02",
+     "planned": 30
+    },
+    {
+     "key": "R14-04",
+     "planned": 30
+    },
+    {
+     "key": "R14-03",
+     "planned": 41,
+     "closer": true
+    }
+   ],
+   "id": "R14-06",
+   "gradeChanges": [],
+   "seed": 389113
+  },
+  {
+   "team": "SU",
+   "program": "summit",
+   "level": "college_d1",
+   "engine": "v13",
+   "date": "2026-12-06",
+   "time": "13:00",
+   "opp": "Red River",
+   "home": true,
+   "flags": {},
+   "n": 5,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "S03",
+     "planned": 37
+    },
+    {
+     "key": "S04",
+     "planned": 32
+    },
+    {
+     "key": "S05",
+     "planned": 28
+    },
+    {
+     "key": "S02",
+     "planned": 43,
+     "closer": true
+    }
+   ],
+   "id": "SU-05",
+   "gradeChanges": [],
+   "seed": 397032
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-12-07",
+   "time": "16:00",
+   "opp": "Westlake",
+   "home": true,
+   "flags": {},
+   "n": 13,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L06",
+     "planned": 30
+    },
+    {
+     "key": "L07",
+     "planned": 30
+    },
+    {
+     "key": "L08",
+     "planned": 30
+    },
+    {
+     "key": "L09",
+     "planned": 12
+    },
+    {
+     "key": "L10",
+     "planned": 9
+    },
+    {
+     "key": "L01",
+     "planned": 8,
+     "closer": true
+    }
+   ],
+   "id": "LV-13",
+   "gradeChanges": [],
+   "seed": 404951
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-12-12",
+   "time": "11:00",
+   "opp": "Hollis",
+   "home": false,
+   "flags": {},
+   "n": 14,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L02",
+     "planned": 49
+    },
+    {
+     "key": "L01",
+     "planned": 68,
+     "closer": true
+    }
+   ],
+   "id": "LV-14",
+   "gradeChanges": [],
+   "seed": 412870
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-12-12",
+   "time": "12:00",
+   "opp": "Hartwell",
+   "home": false,
+   "flags": {},
+   "n": 16,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N12",
+     "planned": 26
+    },
+    {
+     "key": "N13",
+     "planned": 22
+    },
+    {
+     "key": "N10",
+     "planned": 21
+    },
+    {
+     "key": "N14",
+     "planned": 17
+    },
+    {
+     "key": "N06",
+     "planned": 14
+    },
+    {
+     "key": "N01",
+     "planned": 9
+    },
+    {
+     "key": "N11",
+     "planned": 31,
+     "closer": true
+    }
+   ],
+   "id": "NF-16",
+   "gradeChanges": [],
+   "seed": 420789
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-12-13",
+   "time": "12:00",
+   "opp": "Metro Elite 14U",
+   "home": true,
+   "flags": {
+    "innings": 6
+   },
+   "n": 7,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-06",
+     "planned": 15
+    },
+    {
+     "key": "R14-07",
+     "planned": 15
+    },
+    {
+     "key": "R14-05",
+     "planned": 12
+    },
+    {
+     "key": "R14-03",
+     "planned": 8
+    },
+    {
+     "key": "R14-01",
+     "planned": 57,
+     "closer": true
+    }
+   ],
+   "id": "R14-07",
+   "gradeChanges": [],
+   "seed": 428708
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-12-15",
+   "time": "14:30",
+   "opp": "Kinley",
+   "home": true,
+   "flags": {},
+   "n": 17,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N02",
+     "planned": 21
+    },
+    {
+     "key": "N15",
+     "planned": 13
+    },
+    {
+     "key": "N16",
+     "planned": 8
+    },
+    {
+     "key": "N01",
+     "planned": 98,
+     "closer": true
+    }
+   ],
+   "id": "NF-17",
+   "gradeChanges": [],
+   "seed": 436627
+  },
+  {
+   "team": "LV",
+   "program": "lakeview",
+   "level": "hs",
+   "engine": "v14",
+   "date": "2026-12-17",
+   "time": "16:00",
+   "opp": "Granite Falls",
+   "home": true,
+   "flags": {},
+   "n": 15,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "L01",
+     "planned": 48
+    },
+    {
+     "key": "L02",
+     "planned": 69,
+     "closer": true
+    }
+   ],
+   "id": "LV-15",
+   "gradeChanges": [],
+   "seed": 444546
+  },
+  {
+   "team": "SU",
+   "program": "summit",
+   "level": "college_d1",
+   "engine": "v13",
+   "date": "2026-12-18",
+   "time": "13:00",
+   "opp": "Cedar State",
+   "home": false,
+   "flags": {},
+   "n": 6,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "S06",
+     "planned": 23
+    },
+    {
+     "key": "S07",
+     "planned": 18
+    },
+    {
+     "key": "S08",
+     "planned": 15
+    },
+    {
+     "key": "S09",
+     "planned": 10
+    },
+    {
+     "key": "S01",
+     "planned": 74,
+     "closer": true
+    }
+   ],
+   "id": "SU-06",
+   "gradeChanges": [],
+   "seed": 452465
+  },
+  {
+   "team": "R16",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-12-19",
+   "time": "10:00",
+   "opp": "North Shore 16U",
+   "home": true,
+   "flags": {},
+   "n": 10,
+   "expect": 117,
+   "pitchers": [
+    {
+     "key": "R16-04",
+     "planned": 35
+    },
+    {
+     "key": "R16-01",
+     "planned": 82,
+     "closer": true
+    }
+   ],
+   "id": "R16-10",
+   "gradeChanges": [],
+   "seed": 460384
+  },
+  {
+   "team": "NF",
+   "program": "northfield",
+   "level": "college_d3",
+   "engine": "v13",
+   "date": "2026-12-19",
+   "time": "12:00",
+   "opp": "St. Ambrose",
+   "home": false,
+   "flags": {},
+   "n": 18,
+   "expect": 140,
+   "pitchers": [
+    {
+     "key": "N03",
+     "planned": 42
+    },
+    {
+     "key": "N02",
+     "planned": 98,
+     "closer": true
+    }
+   ],
+   "id": "NF-18",
+   "gradeChanges": [],
+   "seed": 468303
+  },
+  {
+   "team": "R14",
+   "program": "rivers",
+   "level": "travel",
+   "engine": "v14",
+   "date": "2026-12-19",
+   "time": "15:00",
+   "opp": "Bayside 14U",
+   "home": false,
+   "flags": {
+    "innings": 6
+   },
+   "n": 8,
+   "expect": 100,
+   "pitchers": [
+    {
+     "key": "R14-03",
+     "planned": 44
+    },
+    {
+     "key": "R14-01",
+     "planned": 56,
+     "closer": true
+    }
+   ],
+   "id": "R14-08",
+   "gradeChanges": [],
+   "seed": 476222
+  }
+ ]
+}

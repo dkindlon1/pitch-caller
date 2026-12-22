@@ -1,0 +1,6 @@
+northfield 18 games 2528 planned pitches 16 pitchers used of 16
+lakeview 15 games 1724 planned pitches 13 pitchers used of 14
+lapsed 3 games 360 planned pitches 6 pitchers used of 6
+rivers 18 games 1934 planned pitches 18 pitchers used of 18
+summit 6 games 840 planned pitches 10 pitchers used of 10
+total planned 7386

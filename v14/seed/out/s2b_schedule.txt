@@ -1,0 +1,1 @@
+schedule.json: 60 games, sha256 7349ce689c3c3bb2ee1427b4bc14cc216bb0dda65954c1f2b804b25cba094c41
