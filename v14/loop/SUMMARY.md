@@ -1959,3 +1959,18 @@ Reviews (check_schedule.js and the report's numbers):
 - Before building, print the pass chance under these exact rules. This replaces check_schedule.js's 9-in-10 line: under 85%, stop.
 
 **A23: approved.** **A24: approved.**
+
+## S2c to S2e result (Dec 22): HOLD, stopped in S2c
+
+- Pilot shares measured and the schedule updated once (check_schedule passes, A22 88.0%).
+- Full build A ran: 60 games, 8,066 pitches, 0 no-calls (99ba6ef9).
+- The independent check on build A fails four lines:
+  - L05 threw 17 sliders against a floor of 30. The engine calls his slider about 12% of the time, so the floor and
+    his "early" tier can't both hold.
+  - R16-03 ended "full", not "early": the last pitcher runs over plan.
+  - D5c: 137 values are still dated Dec 22 (nested learned stamps and sign-up audit rows; found in review).
+  - One outing went 96/95, under the old margin.
+- The dating step stopped after two failed fixes. Its open defects: refreshed_at read 5 hours late, and the parent's
+  terms acceptance comes after the consent.
+- D3 not run. Two clean reviews in a row not reached (5 reviews).
+- Proposed A25 to A28. Report: docs/REPORT_demo_world_S2c_2026-12-22.md.

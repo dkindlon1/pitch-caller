@@ -152,7 +152,13 @@ L04 40%, **L05 12%**.
   - The second fix reads each anchor's time *before* its step and drops the grace.
   - A match is likely, not certain: a write that lands right on a whole minute after an anchor can still fall either
     side.
-  - This is the dating step's second fix. If it fails a review, I stop on that deliverable. Not built yet.
+  - **The second fix failed review 5, so the dating step is stopped** (the two-failed-fixes rule). Two defects are open
+    and not fixed:
+    1. auth.sessions.refreshed_at (a timestamp without time zone) is read as local time, so it maps 5 hours late. In
+       build A, all 6 refreshed sessions are wrongly dated Dec 20, 00:44 to 01:00 UTC. That is still before the
+       cutoff, so D5c doesn't catch it. D3 would show auth.sessions as different.
+    2. With A19 at 09:30 ET, the parent's terms acceptance (sign-up + 2 min) comes after the consent and the membership.
+  - Not built.
 - The A19 step's clock is now Oct 8, 09:30 ET, the parent's sign-up minute. Before, it was 10:00 ET, which dated the
   parent's sign-up before the invite.
 - **Driver**:
@@ -180,11 +186,19 @@ L04 40%, **L05 12%**.
   auth.sessions refresh_token_hmac_key, and auth.refresh_tokens token and parent. Ids are replaced by labels; an own id
   nothing else names is left out. `at`, deleted-as-yes-or-no and the auth secrets are new on the list, so they need your OK.
 
+## Reviews
+
+The rule is two clean reviews in a row on the check scripts and the report's numbers. That was **not reached**: five
+reviews ran, and none was clean.
+- Reviews 1 to 3 found defects in check.js, dump.js and the report; all are fixed.
+- Reviews 4 and 5 found defects in the dating step. The second set is open, as above.
+- Review 5 found no defect in check.js, dump.js or the report's numbers, but a clean review has to cover everything.
+
 ## Not verified
 
 - D3 (two fresh builds matching): not run. dump.js has only been run against one database.
 - The current code has not been built: 8-pitch margin, room top-up, whole-minute dating and nested-stamp dating.
-- The reviews: see below.
+- The reviews: two clean in a row not reached (see Reviews).
 - The tier check approximates projected_input.ts. It counts engine pitches with a count and an intent, by the pitch
   thrown, but does not apply its hitter-side rule. The app's own projections (D8) are S3.
 - Rest is judged with one Pitch Smart ladder for every team, not by age group.
