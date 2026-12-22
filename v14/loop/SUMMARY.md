@@ -1941,3 +1941,4 @@ Reviews (check_schedule.js and the report's numbers):
 - Review 6 on 3d525cd0: CLEAN (clean 2 in a row: reviews 5 and 6). Wording fixed afterwards: the all-pitches reading
   gives 43 to 50% per slider (16U lower than Lakeview); feel and confidence at 0.7 listed as an approximation. One
   more look on that wording follows.
+- One more look on 10a2a864's wording: CLEAN.
