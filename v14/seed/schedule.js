@@ -25,7 +25,7 @@ const LIMIT = { LV: 105, R16: 95, R14: 95, NF: 110, SU: 110, PC: 105 };         
 // 961 in 57 (16.9); times 7 innings (6 for 14U) or 9
 const PER_INN = { v14: 1662 / 95, v13: 961 / 57 };
 const EXPECT = { LV: Math.round(7 * PER_INN.v14), R16: Math.round(7 * PER_INN.v14), R14: Math.round(6 * PER_INN.v14), NF: Math.round(9 * PER_INN.v13), SU: Math.round(9 * PER_INN.v13), PC: Math.round(7 * PER_INN.v14) };
-const FLOOR = { improverFirst: 60, improverLast: 60, a21Last: 30, sliders: 30 };   // see the report: floors in planned pitches
+const FLOOR = { improverFirst: 60, improverLast: 60, a21Last: 30, sliders: 30, slidersByPitcher: { L05: 12 } };   // see the report: floors in planned pitches; A25 (Drew, Dec 22): L05's slider floor is 12 (a check floor; it plans nothing)
 const ORDER_SLACK = { full: 4, null: 3, early: 2, ney: 0, new: -1 };              // who may finish a game (most room first)
 const dayN = (d) => Math.round(Date.parse(d + "T12:00:00Z") / 864e5);
 const phaseOf = (d) => (d <= W.WINDOW.first3End ? 0 : d >= W.WINDOW.last3Start ? 2 : 1);

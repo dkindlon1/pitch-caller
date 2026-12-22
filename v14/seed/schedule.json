@@ -27,7 +27,10 @@
   "improverFirst": 60,
   "improverLast": 60,
   "a21Last": 30,
-  "sliders": 30
+  "sliders": 30,
+  "slidersByPitcher": {
+   "L05": 12
+  }
  },
  "mixSource": "pilot 2026-12-22: 11 HS and travel games (Pinecrest and college left out) through 2026-10-18, PitchIQ-called pitches (source engine) by the pitch thrown",
  "games": [

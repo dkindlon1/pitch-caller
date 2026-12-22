@@ -71,6 +71,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     for (const pid of new Set(es.map((e) => e.doc.pitcherId))) if (!learnedFor.has(pid)) noLearnP.push(`${teamName[g.program_id]} ${g.doc.date} ${pName[pid]}`);
     for (const hid of new Set(es.map((e) => e.doc.hitterId).filter(Boolean))) if (!learnedFor.has(hid)) noLearnH.push(`${teamName[g.program_id]} ${g.doc.date} ${hid}`);
   }
+  line(pitches.length >= 6000 && pitches.length <= 8300, "charted pitches 6,000 to 8,300 (spec's 6,000 to 8,000; up to 8,300 accepted, Drew Dec 22)", `${pitches.length}`);
   line(games.length > 0 && !noEv.length, "every game has pitch events", `${games.length} games; ${noEv.length} without`);
   line(!noPack.length && !badPack.length, "every game has a pack version (game record's packs >= 1) and every pitch names a stored pack", `${packs.length} packs; ${noPack.length} games without a version, ${badPack.length} with a pitch naming a missing pack`);
   line(!noLearnP.length && !noLearnH.length, "every pitcher who pitched in a game, and every named hitter he faced, has a learned row", `${learned.length} learned rows; missing: ${[...noLearnP, ...noLearnH].slice(0, 6).join("; ") || "none"}`);
@@ -169,14 +170,16 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     const mine = rate(of(pid).filter((e) => thrownName(e) === "Slider"));
     const mates = rate(pitches.filter((e) => e.program_id === team && e.doc.pitcherId !== pid && dashRow(e) && thrownName(e) === "Slider"));
     const d = mates.zone - mine.zone;
-    five.push({ nm, kind: "slider", margin: d >= 5, right: d > 0, text: `${nm}: slider zone % ${f1(mine.zone)} (${mine.loc} located of ${mine.n} sliders), teammates' sliders ${f1(mates.zone)} (${mates.loc} of ${mates.n}), ${f1(d)} points under (needs 5); strike % ${f1(mine.strike)} vs ${f1(mates.strike)} (information)` });
+    five.push({ nm, kind: "slider", margin: d >= 5, right: d > 0, text: `${nm} (slider count ${of(pid).filter((e) => thrownName(e) === "Slider").length} of ${of(pid).length} pitches; A25): slider zone % ${f1(mine.zone)} (${mine.loc} located of ${mine.n} sliders), teammates' sliders ${f1(mates.zone)} (${mates.loc} of ${mates.n}), ${f1(d)} points under (needs 5); strike % ${f1(mine.strike)} vs ${f1(mates.strike)} (information)` });
   }
   // the floors set before building (WORLD.md section 1, S2b; the prompt of Dec 22): improvers 60 game pitches in each
-  // window, the two sliders 30 sliders thrown, all game pitches (not only PitchIQ-called)
+  // window, the two sliders 30 sliders thrown (A25, Drew Dec 22: Mason Grady's floor is 12), all game pitches (not only
+  // PitchIQ-called)
+  const SL_FLOOR = { "Mason Grady": 12, "Brady Klein": 30 };
   { const fl = [];
     for (const nm of STORY.improvers) { const es = pitches.filter((e) => e.doc.pitcherId === pidOf(nm)), a = es.filter((e) => inW(e, FIRST3)).length, b = es.filter((e) => inW(e, LAST3)).length; fl.push({ ok: a >= 60 && b >= 60, t: `${nm} ${a} and ${b} (needs 60 and 60)` }); }
-    for (const nm of STORY.sliders) { const es = pitches.filter((e) => e.doc.pitcherId === pidOf(nm)), sl = es.filter((e) => thrownName(e) === "Slider").length; fl.push({ ok: sl >= 30, t: `${nm} ${sl} sliders of ${es.length} pitches (${pct(sl, es.length)}; needs 30)` }); }
-    line(fl.every((x) => x.ok), "floors: improvers 60 game pitches in the first 3 weeks and 60 in the last 3; non-landing sliders 30 sliders", fl.map((x) => (x.ok ? "" : "SHORT ") + x.t).join("; ")); }
+    for (const nm of STORY.sliders) { const es = pitches.filter((e) => e.doc.pitcherId === pidOf(nm)), sl = es.filter((e) => thrownName(e) === "Slider").length; fl.push({ ok: sl >= SL_FLOOR[nm], t: `${nm} ${sl} sliders of ${es.length} pitches (${pct(sl, es.length)}; needs ${SL_FLOOR[nm]})` }); }
+    line(fl.every((x) => x.ok), "floors: improvers 60 game pitches in the first 3 weeks and 60 in the last 3; non-landing sliders 30 sliders (Mason Grady 12, A25)", fl.map((x) => (x.ok ? "" : "SHORT ") + x.t).join("; ")); }
   for (const x of five) console.log(`      ${x.margin ? "meets" : x.right ? "MISSES its margin, right way" : "MISSES, WRONG WAY"}  ${x.text}`);
   const miss = five.filter((x) => !x.margin), wrong = five.filter((x) => !x.right);
   line(miss.length <= 1 && !wrong.length, "A22: the five stories on zone % (at most one misses its margin, named, and it still goes the right way)", miss.length ? `misses: ${miss.map((x) => x.nm).join(", ")}${wrong.length ? "; wrong way: " + wrong.map((x) => x.nm).join(", ") : ""} (a story that misses is not presented as a story)` : "all five meet their margins");
@@ -214,13 +217,19 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   // pitch thrown); "new" by game pitches stored. full: one pitch 100+; early: busiest 50 to 99; not enough yet: every pitch
   // under 50 and 10+ game pitches; new: under 10 (WORLD.md section 3, A12)
   { const INT = new Set(["strike", "chase_up", "chase_down", "chase_away"]);   // projected_input.ts:13
-    const res2 = []; let ok = 0;
+    const res2 = [], landed = { full: [], early: [], ney: [], new: [] }, planned = {}; let ok = 0;
     for (const [tier, names] of Object.entries(TIER)) for (const nm of names) { const r = named(nm); if (r.length !== 1) { res2.push(`${nm}: ${r.length} records`); continue; }
       const all = pitches.filter((e) => e.doc.pitcherId === r[0].id), by = {};
       for (const e of all) if (e.doc.source === "engine" && e.doc.aim && INT.has(String(e.doc.aim.intent)) && dashRow(e)) by[thrownName(e)] = (by[thrownName(e)] || 0) + 1;
       const busy = Math.max(0, ...Object.values(by)), got = all.length < 10 ? "new" : busy >= 100 ? "full" : busy >= 50 ? "early" : "ney";
-      if (got === tier) ok++; else res2.push(`${nm} wants ${tier}, has ${got} (busiest ${busy}, ${all.length} game pitches)`); }
-    line(!res2.length, "tier counts: full 4, early 8, not enough yet 14, new 6 (counted as projected_input.ts counts)", res2.length ? res2.join("; ") : `${ok} of 32 in their tier`); }
+      landed[got].push(nm); planned[nm] = tier;
+      if (got === tier) ok++; else res2.push(`${nm} planned ${tier}, landed ${got} (busiest ${busy}, ${all.length} game pitches)`); }
+    // A26 not approved; instead (Drew, Dec 22): "full" may be 3 to 5 and "early" 7 to 9; "not enough yet" and "new" stay
+    // exact (the same 14 and the same 6 pitchers as planned); anyone outside his planned tier is named
+    const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+    const tierOk = landed.full.length >= 3 && landed.full.length <= 5 && landed.early.length >= 7 && landed.early.length <= 9 && same(landed.ney, TIER.ney) && same(landed.new, TIER.new) && !res2.some((x) => / records$/.test(x));
+    line(tierOk, "tier counts (Drew, Dec 22): full 3 to 5, early 7 to 9, not enough yet the planned 14, new the planned 6 (counted as projected_input.ts counts)",
+      `full ${landed.full.length}, early ${landed.early.length}, not enough yet ${landed.ney.length}, new ${landed.new.length}; ${ok} of 32 in their planned tier; outside it: ${res2.join("; ") || "none"}`); }
 
   // ------------------------------------------------------------------ D5c: dates
   console.log("\n== D5c: dates");
@@ -264,6 +273,56 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   info("date values read (seed rows, non-null)", seen.join(", "));
   line(!late.length, "nothing dated after Dec 20 (every date, timestamp and bigint *_at column of every seed row, and every date-like number or string at any depth of their doc columns; other json columns were scanned once by review 3 and hold no dates); A20's two exceptions are S4's export, not built yet", late.length ? `${late.length}: ${late.slice(0, 8).join("; ")}` : "none");
   line(!early.length, "nothing dated before Aug 1, 2026 (a missed date would show the epoch or the like)", early.length ? `${early.length}: ${early.slice(0, 5).join("; ")}` : "none");
+  // timestamps without a time zone (Drew's ruling of Dec 22, dating defect 1): every such column of public and auth, read
+  // as UTC (the type parser above). A seed row's value must lie inside its own row's created_at .. updated_at (timestamps
+  // with a zone), one minute either side; a row with neither has its value from its account's sign-up to the cutoff.
+  // A table with such a column and no way to find its seed rows fails the line (not judged is not passed).
+  { const nz = await q(`select c.table_schema s, c.table_name t, c.column_name c from information_schema.columns c join information_schema.tables x on x.table_schema = c.table_schema and x.table_name = c.table_name
+      where x.table_type = 'BASE TABLE' and c.table_schema in ('public', 'auth') and c.data_type = 'timestamp without time zone' order by 1, 2, 3`);
+    const signup = Object.fromEntries(users.map((u) => [String(u.id), new Date(u.created_at).getTime()]));
+    const bad = [], told = [], unjudged = [];
+    for (const st of [...new Set(nz.map((r) => `${r.s}.${r.t}`))]) {
+      const [s, t] = st.split("."), nc = nz.filter((r) => r.s === s && r.t === t).map((r) => r.c);
+      const userCol = s === "auth" && t === "users" ? "id" : (await hasCol(s, t, "user_id")) ? "user_id" : null;
+      if (!userCol && !(await hasCol(s, t, "program_id"))) { unjudged.push(`${st} (${nc.join(", ")}): no user_id or program_id`); continue; }
+      const zc = (await q("select column_name c from information_schema.columns where table_schema = $1 and table_name = $2 and column_name in ('created_at', 'updated_at') and data_type = 'timestamp with time zone'", [s, t])).map((r) => r.c);
+      const rows = await q(`select ${userCol ? `x.${userCol}::text u` : "null u"}, ${[...nc, ...zc].map((c) => `x.${c}`).join(", ")} from ${s}.${t} x where ${userCol ? `x.${userCol}::text = any($1)` : "x.program_id = any($1)"}`, [userCol ? U.map(String) : T]);
+      let n = 0;
+      for (const r of rows) for (const c of nc) { const v = r[c]; if (!v) continue; n++; const x = new Date(v).getTime();
+        const z = zc.map((k) => r[k]).filter(Boolean).map((d) => new Date(d).getTime());
+        const lo = z.length ? Math.min(...z) - 60000 : (signup[r.u] || EARLIEST.getTime()), hi = z.length ? Math.max(...z) + 60000 : CUTOFF.getTime() - 1;
+        if (x < lo || x > hi) bad.push(`${st}.${c} ${new Date(x).toISOString()} outside ${new Date(lo).toISOString()} .. ${new Date(hi).toISOString()}`); }
+      told.push(`${st} ${nc.join(", ")}: ${n} seed values`);
+    }
+    line(!bad.length && !unjudged.length, "timestamps without a time zone (every such column of public and auth), read as UTC, lie inside their row's created_at .. updated_at (one minute either side; no such pair: sign-up to the cutoff)",
+      `${told.join("; ")}${unjudged.length ? "; NOT JUDGED: " + unjudged.join("; ") : ""}${bad.length ? `; ${bad.length} outside: ${bad.slice(0, 6).join("; ")}` : ""}`); }
+  // order for every invited person (Drew's ruling of Dec 22, dating defect 2): invite, then sign-up, then terms
+  // acceptance (every legal row of his), then consent (under 18: an under-13 invite or one that needs approval, or any
+  // consent he gave for that player), then membership. No step earlier than the one before it (the same minute is fine).
+  { const inv = await q("select i.program_id, i.email, i.role, i.under13, i.needs_approval, i.pitcher_id, i.created_at, i.used_at from public.invites i where i.program_id = any($1) and i.used_at is not null order by i.created_at", [T]);
+    const bad = [], ok = [];
+    for (const i of inv) {
+      const u = users.find((x) => x.email.toLowerCase() === String(i.email || "").toLowerCase());
+      const who = `${i.email} (${i.role}${i.under13 ? ", under 13" : ""} on ${teamName[i.program_id]})`;
+      if (!u) { bad.push(`${who}: invite used but no account`); continue; }
+      const legalAt = (await q("select doc, accepted_at from public.legal_acceptances where user_id = $1 order by accepted_at", [u.id]));
+      const cons = await q("select consented_at from public.guardian_consents where guardian_user_id = $1 and program_id = $2 and pitcher_id is not distinct from $3", [u.id, i.program_id, i.pitcher_id]);
+      const mem = await q("select added_at from public.members where user_id = $1 and program_id = $2", [u.id, i.program_id]);
+      const needConsent = !!(i.under13 || i.needs_approval) || cons.length > 0;
+      const t = (d) => new Date(d).getTime(), iso = (d) => new Date(d).toISOString().slice(0, 16) + "Z";
+      const steps = [["invite", [i.created_at]], ["sign-up", [u.created_at]], ["terms", legalAt.map((r) => r.accepted_at)]];
+      if (needConsent) steps.push(["consent", cons.map((r) => r.consented_at)]);
+      steps.push(["membership", mem.map((r) => r.added_at)]);
+      const why = [];
+      for (const [nm, ds] of steps) if (!ds.length) why.push(`no ${nm}`);
+      for (let k = 1; k < steps.length; k++) { const prevMax = Math.max(...steps[k - 1][1].map(t)), curMin = Math.min(...steps[k][1].map(t));
+        if (steps[k - 1][1].length && steps[k][1].length && curMin < prevMax) why.push(`${steps[k][0]} ${iso(curMin)} before ${steps[k - 1][0]} ${iso(prevMax)}`); }
+      const text = `${who}: ${steps.map(([nm, ds]) => `${nm} ${ds.length ? ds.map(iso).join("/") : "-"}`).join(" -> ")}`;
+      if (why.length) bad.push(`${text} [${why.join("; ")}]`); else ok.push(text);
+    }
+    line(inv.length > 0 && !bad.length, "order for every invited person: invite, sign-up, terms acceptance, consent (under 18), membership; no step earlier than the one before it",
+      `${inv.length} used invites; ${bad.length ? `${bad.length} out of order: ${bad.join("; ")}` : "all in order"}`);
+    for (const x of ok) console.log(`      in order  ${x}`); }
   // per-week counts
   const weeks = []; for (let d = Date.parse("2026-08-24T00:00:00Z"); d <= Date.parse("2026-12-14T00:00:00Z"); d += 7 * 864e5) weeks.push(new Date(d).toISOString().slice(0, 10));
   const wk = (d) => { const s = typeof d === "string" ? d.slice(0, 10) : localDate(new Date(d).getTime(), "America/New_York"); let w = null; for (const x of weeks) if (x <= s) w = x; return w || "before"; };

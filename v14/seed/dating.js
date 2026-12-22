@@ -114,10 +114,13 @@ async function dateGames(db, { realStart, anchors, userAnchors, teams, orgs, use
     else if (await has(s, t, "org_id")) { scope = "x.org_id = any($1::uuid[])"; arr = orgs; }
     else if (await has(s, t, "user_id")) { scope = "x.user_id = any($1::uuid[])"; arr = users; userCol = "x.user_id::text"; }
     else continue;   // holds no seed row (waitlist and the like)
+    // a timestamp without a time zone holds a UTC wall time (the auth server writes UTC): read it as UTC here (the client
+    // would read it as local time, 5 hours late; dating defect 1 of S2c) and write it back as UTC below
+    const naive = (c) => cols.find((r) => r.s === s && r.t === t && r.c === c).d === "timestamp without time zone";
     const pk = await pkOf(s, t); if (!pk.length) throw new Error(`${st}: no primary key`);
     const isDoc = s === "public" && (await has(s, t, "doc")) && (await has(s, t, "synced_at"));
     const args = [arr];
-    const rows = await q(`select row(${pk.map((c) => "x." + c).join(", ")})::text k, ${userCol || "null"} u, ${dcols.map((c) => `x.${c}`).join(", ")}${isDoc ? ", x.doc" : ""} from ${s}.${t} x where ${scope}`, args);
+    const rows = await q(`select row(${pk.map((c) => "x." + c).join(", ")})::text k, ${userCol || "null"} u, ${dcols.map((c) => (naive(c) ? `(x.${c} at time zone 'UTC') ${c}` : `x.${c}`)).join(", ")}${isDoc ? ", x.doc" : ""} from ${s}.${t} x where ${scope}`, args);
     const changes = {}; const docChanges = [];
     for (const r of rows) {
       for (const c of dcols) {

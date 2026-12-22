@@ -111,7 +111,8 @@ line(a21.every((x) => !byKey[x.k].story && !byKey[x.k].truth && !byKey[x.k].trut
 const imp = W.PITCHERS.filter((p) => p.truthAll), nl = W.PITCHERS.filter((p) => p.truth && p.truth.Slider);
 for (const p of imp) { const f = planned(p.key, (g) => phase(g.date) === "first3"), l = planned(p.key, (g) => phase(g.date) === "last3");
   line(f >= S.floors.improverFirst && l >= S.floors.improverLast, `improver ${p.key}: floor ${S.floors.improverFirst} pitches in the first 3 weeks and ${S.floors.improverLast} in the last 3`, `planned ${f} and ${l}`); }
-for (const p of nl) { const n = Math.round(planned(p.key) * slShare(p)); line(n >= S.floors.sliders, `non-landing slider ${p.key}: floor ${S.floors.sliders} sliders (WORLD.md section 5)`, `planned ${planned(p.key)} pitches, about ${n} sliders at the assumed share`); }
+const slFloor = (k) => ((S.floors.slidersByPitcher || {})[k] !== undefined ? S.floors.slidersByPitcher[k] : S.floors.sliders);   // A25: L05 12, others 30
+for (const p of nl) { const n = Math.round(planned(p.key) * slShare(p)); line(n >= slFloor(p.key), `non-landing slider ${p.key}: floor ${slFloor(p.key)} sliders (WORLD.md section 5; A25)`, `planned ${planned(p.key)} pitches, about ${n} sliders at the assumed share`); }
 for (const p of W.PITCHERS.filter((x) => x.injured)) {
   const a = apps[p.key], inside = a.filter((x) => x.g.date >= p.injured[0] && x.g.date <= p.injured[1]), before = a.filter((x) => x.g.date < p.injured[0]), after = a.filter((x) => x.g.date > p.injured[1]);
   const teamGamesInside = S.games.filter((g) => g.team === p.team && g.date >= p.injured[0] && g.date <= p.injured[1]).length;
@@ -182,7 +183,9 @@ for (const p of nl) {
 const prod = (a) => a.reduce((x, y) => x * y, 1), pct = (x) => (100 * x).toFixed(1) + "%";
 const together = prod(pass) + pass.reduce((t, _, i) => t + (dir[i] - pass[i]) * prod(pass.filter((__, j) => j !== i)), 0);
 info("A22 parts", `all five meet their margins ${pct(prod(pass))}; exactly one misses but goes the right way ${pct(together - prod(pass))}; ${names5.map((k, i) => `${k} ${pct(pass[i])} / ${pct(dir[i])}`).join(", ")} (margin / right way)`);
-line(together >= 0.85, "A22: the planted-story checks pass in a correct build at least 85% of the time (all five meet their margins, or exactly one misses and still goes the right way)", `${pct(together)} (pitchers treated as independent; an approximation)`);
+// the 85% pass-chance line is removed (Drew, Dec 22: it gated on a prediction; D5b on the built data is the check); the
+// chances above are printed for information only
+info("A22 pass chance (information only, not a gate)", `${pct(together)} (pitchers treated as independent; an approximation)`);
 const imax = rates([W.PITCHERS[0].ars[0]], 0, 5).strike - rates([W.PITCHERS[0].ars[0]], 0, 1).strike;
 const fb0 = W.PITCHERS[0].ars[0], g1 = rates([Object.assign({}, fb0, { grade: 1 })], 0, 3), g5 = rates([Object.assign({}, fb0, { grade: 5 })], 0, 3);
 info("outcome model range", `a fastball's strike % moves ${(100 * imax).toFixed(1)} points from true command 1 to 5 (zone % ${(100 * (rates([fb0], 0, 5).zone - rates([fb0], 0, 1).zone)).toFixed(1)}); its 1-5 grade from 1 to 5 at command 3 moves strike % ${(100 * (g5.strike - g1.strike)).toFixed(1)} and zone % ${(100 * (g5.zone - g1.zone)).toFixed(1)}`);

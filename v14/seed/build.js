@@ -151,6 +151,9 @@ function hittersFor(opp, i) { const n = W.OPP_HITTERS[opp]; return Array.from({ 
       { const real = Date.now(); people.parent_r14_07 = { id: await st.user(pe, "Seed Parent Kara Lang"), email: pe, program: "rivers", real }; } await legal(people.parent_r14_07.id);
       if (dating) userAnchors[people.parent_r14_07.id] = { real: people.parent_r14_07.real, fake: +dating.SIGNUPS.parent_r14_07 };
       if (dating && !PILOT) await dating.datePeople(st.db, { people: { parent_r14_07: people.parent_r14_07 }, orgId: {}, teamId: {} });
+      // the parent reads and consents 5 minutes after signing up (sign-up 09:30, terms 09:32 in dating.js), then joins:
+      // invite, sign-up, terms, consent, membership in that order (dating defect 2 of S2c: all at 09:30 put terms last)
+      await clock(pads.R14.page, at("2026-10-08", "09:35", "America/New_York"));
       await st.rpc(pe, "pc_record_guardian_consent", { tok, method: "web_checkbox_v1" });
       const acc = await st.rpc(pe, "pc_accept_invite", { tok });
       // the iPad's next sync sends its kept full record once per release (app/sync.js)

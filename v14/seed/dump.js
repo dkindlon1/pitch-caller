@@ -16,6 +16,12 @@
  * states, and every other date (which the dating step sets).
  * Auth tables (users, identities, sessions, refresh_tokens, mfa_amr_claims, audit_log_entries) are compared too, less
  * the random sign-in secrets in DROP_AUTH; sessions are labelled by user and order of creation.
+ * Dated columns (Drew, Dec 22): every timestamp column still compared (with or without a time zone; without one it holds
+ * UTC) is compared as its calendar date in the team's time zone (the row's team; an organization's teams; an account's
+ * teams by membership; America/New_York when none), not the exact time. Date columns are compared as written.
+ * A28 (approved Dec 22, on one condition): a column or document key is left out only where its value is a date, a time,
+ * an id or a random secret. The dump checks every left-out value against that (A28 line, PASS or FAIL; exit 1 on FAIL)
+ * and never prints a secret: a value that fails is shown only for non-secret items, cut to 60 characters.
  */
 "use strict";
 const { Client } = require("pg");
@@ -59,6 +65,24 @@ if (process.argv[2] === "--compare") {
   const users = await q("select id, email from auth.users where email like '%@example.test'");
   const T = teams.map((t) => t.id), O = orgs.map((o) => o.id), U = users.map((u) => u.id);
   const tn = Object.fromEntries(teams.map((t) => [t.id, t.name]));
+  // time zones for calendar dates: team, organization (its teams'), account (its teams' by membership)
+  const NY = "America/New_York";
+  const teamTz = Object.fromEntries((await q("select p.id, p.org_id, p.timezone from public.programs p where p.id = any($1) order by p.id", [T])).map((r) => [r.id, r.timezone || NY]));
+  const orgTz = {}; for (const r of await q("select id, org_id, timezone from public.programs where id = any($1) order by name", [T])) if (!orgTz[r.org_id]) orgTz[r.org_id] = r.timezone || NY;
+  const userTz = {}; for (const r of await q("select m.user_id::text u, p.timezone from public.members m join public.programs p on p.id = m.program_id where m.user_id = any($1) order by p.name", [U])) if (!userTz[r.u]) userTz[r.u] = r.timezone || NY;
+  const calDate = (v, tz, naive) => { const d = new Date(naive && !/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? v + "Z" : v); if (isNaN(d)) return v;
+    return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d); };
+  const colType = {}; for (const r of await q("select table_schema s, table_name t, column_name c, data_type d from information_schema.columns where table_schema in ('public', 'auth')")) colType[`${r.s}.${r.t}.${r.c}`] = r.d;
+  // A28: what each left-out value is; anything else fails
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const isTime = (v) => (typeof v === "number" && (v === 0 || (v >= 1e12 && v < 1e13))) || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([zZ]|[+-]\d{2}(:?\d{2})?)?)?$/.test(v) && !isNaN(new Date(v.length > 10 && !/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? v + "Z" : v)));
+  const KIND = {   // per left-out column: the kind its values must be
+    synced_at: ["time", isTime], created_at: ["time", isTime], updated_at: ["time", isTime], built_at: ["time", isTime],
+    sync_xid: ["id (transaction id)", (v) => Number.isInteger(Number(v)) && String(v) !== "" && Number(v) >= 0],
+    synced_by: ["id (account)", (v) => typeof v === "string" && UUID.test(v)],
+    cache_key: ["id (cache key: bundle hash and a hash of the inputs, web/lib/projected_job.ts cacheKey)", (v) => typeof v === "string" && /^[0-9a-f]{64}:[0-9a-f]{32}$/.test(v)] };
+  const SECRET = (v) => typeof v === "string" && (v === "" || /^[A-Za-z0-9+/=_\-.$]{8,}$/.test(v));
+  const a28 = {}; const note = (item, kind, ok, v, secret) => { const r = (a28[item] = a28[item] || { kind, n: 0, bad: 0, ex: [] }); r.n++; if (!ok) { r.bad++; if (!secret && r.ex.length < 3) r.ex.push(String(JSON.stringify(v)).slice(0, 60)); } };
 
   // ------------------------------------------------------------------ labels for ids
   const L = new Map();
@@ -91,7 +115,9 @@ if (process.argv[2] === "--compare") {
 
   // ------------------------------------------------------------------ every seed table
   // clock keys left out, except that a deletedAt is kept as deleted or not (a state)
-  const clean = (x) => Array.isArray(x) ? x.map(clean) : x && typeof x === "object" && !(x instanceof Date) ? Object.fromEntries(Object.keys(x).filter((k) => !DROP_KEYS.has(k) || k === "deletedAt").map((k) => (k === "deletedAt" ? ["deleted", !!x[k]] : [k, clean(x[k])]))) : x;
+  const clean = (x) => Array.isArray(x) ? x.map(clean) : x && typeof x === "object" && !(x instanceof Date) ? Object.fromEntries(Object.keys(x).filter((k) => {
+    if (DROP_KEYS.has(k)) note(`document key ${k}`, "time (or none)", x[k] === null || x[k] === undefined || isTime(x[k]), x[k]);
+    return !DROP_KEYS.has(k) || k === "deletedAt"; }).map((k) => (k === "deletedAt" ? ["deleted", !!x[k]] : [k, clean(x[k])]))) : x;
   const tables = await q(`select table_schema s, table_name t from information_schema.tables where table_type = 'BASE TABLE' and (table_schema = 'public' or (table_schema = 'auth' and table_name in ('users', 'identities', 'sessions', 'refresh_tokens', 'mfa_amr_claims', 'audit_log_entries'))) order by 1, 2`);
   const hasCol = async (s, t, c) => (await q("select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3", [s, t, c])).length > 0;
   const out = { label: LABEL, dropped: { columns: [...DROP_COLS], documentKeys: [...DROP_KEYS], auth: DROP_AUTH }, tables: {} };
@@ -107,10 +133,18 @@ if (process.argv[2] === "--compare") {
     const dropHere = new Set(DROP_AUTH[`${s}.${t}`] || []);
     const lines = rows.map(({ j }) => {
       const o = {};
+      const tz = j.program_id ? teamTz[j.program_id] || NY : t === "organizations" ? orgTz[j.id] || NY : j.org_id ? orgTz[j.org_id] || NY
+        : s === "auth" ? userTz[String(t === "users" ? j.id : j.user_id || (j.payload && (j.payload.actor_id !== "00000000-0000-0000-0000-000000000000" ? j.payload.actor_id : j.payload.traits && j.payload.traits.user_id)))] || NY
+        : j.user_id ? userTz[String(j.user_id)] || NY : NY;
       for (const [k, v] of Object.entries(j)) {
-        if (DROP_COLS.has(k) || dropHere.has(k)) continue;
-        if (k === "id" && typeof v !== "object" && !L.has(String(v))) continue;   // a database serial or uuid nothing else names
-        if (k === "deleted_at") { o.deleted = v !== null && v !== 0 && v !== "0"; continue; }   // the stamp is the page clock (real ms): compared as deleted or not
+        if (DROP_COLS.has(k)) { if (v !== null) { const [kind, ok] = KIND[k]; note(`column ${k}`, kind, ok(v), v); } continue; }
+        if (dropHere.has(k)) { if (v !== null) note(`${s}.${t}.${k}`, "random secret", SECRET(v), v, true); continue; }
+        // an own id: kept when it holds a labelled id (a learned row's "p:<pitcher>", "h2:<hitter>"; compared after
+        // relabelling); left out only when nothing names it (a database serial or uuid), checked to be one
+        if (k === "id" && typeof v !== "object" && !L.has(String(v)) && relabel(String(v)) === String(v)) { note("column id (own id nothing else names)", "id", Number.isInteger(Number(v)) || UUID.test(String(v)), v); continue; }
+        if (k === "deleted_at") { if (v !== null) note("column deleted_at (compared as deleted or not)", "time", isTime(typeof v === "string" && /^\d+$/.test(v) ? Number(v) : v), v); o.deleted = v !== null && v !== 0 && v !== "0"; continue; }   // the stamp is the page clock (real ms): compared as deleted or not
+        const ty = colType[`${s}.${t}.${k}`];
+        if (v !== null && (ty === "timestamp with time zone" || ty === "timestamp without time zone")) { o[k] = calDate(v, tz, ty === "timestamp without time zone"); continue; }   // Drew, Dec 22: the calendar date in the team's time zone
         o[k] = k === "doc" ? clean(v) : v;
       }
       return canon(JSON.parse(relabel(JSON.stringify(o))));   // labels first, then keys sorted (raw ids would set the order)
@@ -125,5 +159,13 @@ if (process.argv[2] === "--compare") {
   let total = 0;
   for (const [k, v] of Object.entries(out.tables)) { if (v.rows.length) console.log(`${k.padEnd(30)} ${String(v.rows.length).padStart(6)} rows  ${sha(v.rows.join("\n"))}`); total += v.rows.length; }
   console.log(`${total} rows in ${Object.values(out.tables).filter((v) => v.rows.length).length} tables; plan ${out.planSha256 || "-"}`);
+  // A28's condition, checked on every left-out value of this database
+  let a28bad = 0;
+  for (const [item, r] of Object.entries(a28).sort()) { a28bad += r.bad; console.log(`A28  ${r.bad ? "FAIL" : "ok  "}  ${item.padEnd(52)} ${String(r.n).padStart(6)} values, kind ${r.kind}${r.bad ? `; ${r.bad} not: ${r.ex.join(", ") || "(secret, not shown)"}` : ""}`); }
+  console.log(`${a28bad ? "FAIL" : "PASS"}  A28: every left-out column and document key holds only dates, times, ids or random secrets (${Object.keys(a28).length} items checked${a28bad ? `; ${a28bad} values not` : ""})`);
+  out.a28 = { pass: !a28bad, items: Object.fromEntries(Object.entries(a28).map(([k, r]) => [k, { kind: r.kind, n: r.n, bad: r.bad }])) };
+  fs.writeFileSync(path.join(LOCAL, `dump_${LABEL}.json`), JSON.stringify(out) + "\n");
+  console.log(`dated columns compared as the calendar date in the team's time zone (Drew, Dec 22)`);
+  if (a28bad) process.exitCode = 1;
   console.log(`left out (A4): columns ${[...DROP_COLS].join(", ")}; document keys ${[...DROP_KEYS].join(", ")}; auth secrets ${Object.entries(DROP_AUTH).map(([k, v]) => `${k} ${v.join(", ")}`).join("; ")}; ids replaced by labels (an own id nothing names is left out)`);
 })().catch((e) => { console.error(e); process.exit(2); });
