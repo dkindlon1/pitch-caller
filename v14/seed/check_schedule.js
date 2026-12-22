@@ -82,7 +82,7 @@ for (const p of nl) { const n = Math.round(planned(p.key) * slShare(p)); line(n 
 for (const p of W.PITCHERS.filter((x) => x.injured)) {
   const a = apps[p.key], inside = a.filter((x) => x.g.date >= p.injured[0] && x.g.date <= p.injured[1]), before = a.filter((x) => x.g.date < p.injured[0]), after = a.filter((x) => x.g.date > p.injured[1]);
   const teamGamesInside = S.games.filter((g) => g.team === p.team && g.date >= p.injured[0] && g.date <= p.injured[1]).length;
-  line(!inside.length && before.length && after.length && teamGamesInside > 0, `injured ${p.key}: no appearance ${p.injured[0]} to ${p.injured[1]} (14 days), used before and after`, `${before.length} before, ${after.length} after, ${teamGamesInside} team games missed`);
+  line(!inside.length && before.length && after.length && teamGamesInside > 0, `injured ${p.key}: no appearance ${p.injured[0]} to ${p.injured[1]} (14 days), used before and after`, `${before.length} before, ${after.length} after, ${teamGamesInside} team game(s) missed`);
 }
 for (const p of W.PITCHERS.filter((x) => x.sliderVersions)) {
   const a = apps[p.key].map((x) => x.g.date).sort(); info(`slider versions ${p.key}`, `game dates ${a.join(", ")}; planned ${planned(p.key)}; about ${Math.round(planned(p.key) * slShare(p))} sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)`);

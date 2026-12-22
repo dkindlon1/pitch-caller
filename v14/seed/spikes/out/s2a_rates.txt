@@ -1,2 +1,2 @@
-[{"note":"note: the local database still held only the two S2a trial games (identical calls) when this ran"}]
+[{"note":"note: the local database still held only the two S2a trial games (identical calls); the query reads the travel game only"}]
 [{"thrown":"Fastball","n":79,"strike_pct":"57.0"},{"thrown":"Curveball","n":41,"strike_pct":"46.3"},{"thrown":"Slider","n":16,"strike_pct":"43.8"},{"thrown":"Changeup","n":14,"strike_pct":"42.9"}]

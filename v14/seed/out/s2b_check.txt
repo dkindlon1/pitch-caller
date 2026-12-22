@@ -66,7 +66,7 @@ PASS  improver L04: floor 60 pitches in the first 3 weeks and 60 in the last 3: 
 PASS  improver R16-02: floor 60 pitches in the first 3 weeks and 60 in the last 3: planned 72 and 60
 PASS  non-landing slider L05: floor 30 sliders (WORLD.md section 5): planned 137 pitches, about 38 sliders at the assumed share
 PASS  non-landing slider R16-03: floor 30 sliders (WORLD.md section 5): planned 163 pitches, about 46 sliders at the assumed share
-PASS  injured R16-04: no appearance 2026-10-25 to 2026-11-07 (14 days), used before and after: 2 before, 3 after, 1 team games missed
+PASS  injured R16-04: no appearance 2026-10-25 to 2026-11-07 (14 days), used before and after: 2 before, 3 after, 1 team game(s) missed
 info  slider versions L02: game dates 2026-10-10, 2026-10-15, 2026-11-10, 2026-11-14, 2026-11-19, 2026-11-24, 2026-12-12, 2026-12-17; planned 430; about 120 sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)
 info  slider versions R16-01: game dates 2026-10-11, 2026-10-17, 2026-10-31, 2026-11-14, 2026-12-05, 2026-12-19; planned 422; about 118 sliders at the assumed share (the mark date is set in S3 between his game dates, 55 / 55 planned)
 PASS  2 partly charted games: LV-08 (4 innings), R16-09 (3 innings)

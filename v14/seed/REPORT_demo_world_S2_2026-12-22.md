@@ -22,7 +22,9 @@ schedule inside the tier totals can make those story checks pass reliably**, so 
   roughly 650 to 850 pitches on each side.
 - **Non-landing sliders** (L05, R16-03): at true command 1 the slider's strike % is 42.9 against about 49.5 for the
   teammates' sliders (the team's average read as his teammates' sliders; counting his own pulls the average toward
-  his and narrows the gap by about 0.6 to 1.2 points, so this is the generous reading). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
+  his and narrows the gap by about 0.6 to 1.2 points, so this is the generous reading; if the spec's
+  "their team's average" means the team's strike % over all pitches, Lakeview's is about 53% and the gap about 10, so
+  each passes about half the time: still short). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
   passes about 34% of the time, and more sliders only lower it (the expected gap is under the margin).
 - **All five together pass in about 4% of correct builds** (at most one misses: 23%). The 8-point margin was the loop's
   own proposal in S1 (WORLD.md section 5), made without checking it against the outcome model; the 10 points is in the
@@ -38,7 +40,8 @@ WORLD.md updated (header list; A1, A20, A21 rows). One Rivers travel game charte
   call answered 200 three times. Projections built for all 4 pitchers. 0 page errors, 0 server failure lines.
 - The same sign-in trap as college: the iPad's level stays "hs" after signing in to a travel team, so the build sets
   "travel" itself.
-- Gaps on that game: no landing cell 13.3%, no contact on 8 of 25 balls in play, coach calls 0 (the old driver's pick
+- Gaps on that game (s2a_gaps.txt; the trial script's own gap line in s2a.txt read the wrong key and says 0 balls in
+  play): no landing cell 13.3%, no contact on 8 of 25 balls in play, coach calls 0 (the old driver's pick
   does nothing on V1.4, as S1 found; A8's new driver was not built).
 
 **S2b.** New files: v14/seed/world.js (the fixed world: teams, game dates, staff, 64 pitchers with tiers, arsenals,

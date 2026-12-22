@@ -1936,3 +1936,5 @@ Reviews (check_schedule.js and the report's numbers):
   command (about 0.2 points)" as an approximation; it costs exactly 0 (a pitch's rates don't depend on the others'
   command), so it was dropped. Nits fixed: "650 to 850 pitches" (recomputed 670 to 833 by the reviewers), rest-day
   label says "planned", slider share wording, the R14-07 grade test matches the pitcher only.
+- Review 5 on fa03eea7: CLEAN (clean 1 of the new run). Wording nits fixed afterwards: the other reading of "their
+  team's average" (gap about 10, about half), the trial script's wrong gap key noted, the trial-rates note, grammar.
