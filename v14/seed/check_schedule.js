@@ -70,14 +70,14 @@ const named = ["R14-02", "R14-03", "L06", "R16-05", "L07", "R14-04"], spares = W
 const a21 = [...named, ...spares].map((k) => ({ k, last3: planned(k, (g) => phase(g.date) === "last3"), all: planned(k) }));
 const q = a21.filter((x) => x.last3 >= 20).length;
 line(spares.length === 2 && W.PITCHERS.filter((p) => p.a21).length === 8, "A21: 8 named no-story pitchers (6 Drew named, 2 spares)", `spares ${spares.join(", ")}`);
-line(q >= 8, "A21: scheduled for 20+ pitches in the last 3 weeks (fails under 6)", a21.map((x) => `${x.k} ${x.last3} of ${x.all}`).join(", ") + ` -> ${q} qualify`);
+line(q >= 8, "A21: all 8 scheduled for 20+ pitches in the last 3 weeks (D5b itself fails under 6 once the games exist)", a21.map((x) => `${x.k} ${x.last3} of ${x.all}`).join(", ") + ` -> ${q} qualify`);
 line(a21.every((x) => !byKey[x.k].story && !byKey[x.k].truth && !byKey[x.k].truthAll), "A21: none of them has a story (true grades equal the coach's all window)");
 
 // ---------------------------------------------------------------- 6. stories
 const imp = W.PITCHERS.filter((p) => p.truthAll), nl = W.PITCHERS.filter((p) => p.truth && p.truth.Slider);
 for (const p of imp) { const f = planned(p.key, (g) => phase(g.date) === "first3"), l = planned(p.key, (g) => phase(g.date) === "last3");
   line(f >= S.floors.improverFirst && l >= S.floors.improverLast, `improver ${p.key}: floor ${S.floors.improverFirst} pitches in the first 3 weeks and ${S.floors.improverLast} in the last 3`, `planned ${f} and ${l}`); }
-for (const p of nl) { const n = Math.round(planned(p.key) * slShare(p)); line(n >= 30, `non-landing slider ${p.key}: floor 30 sliders (WORLD.md section 5)`, `planned ${planned(p.key)} pitches, about ${n} sliders at the assumed share`); }
+for (const p of nl) { const n = Math.round(planned(p.key) * slShare(p)); line(n >= S.floors.sliders, `non-landing slider ${p.key}: floor ${S.floors.sliders} sliders (WORLD.md section 5)`, `planned ${planned(p.key)} pitches, about ${n} sliders at the assumed share`); }
 for (const p of W.PITCHERS.filter((x) => x.injured)) {
   const a = apps[p.key], inside = a.filter((x) => x.g.date >= p.injured[0] && x.g.date <= p.injured[1]), before = a.filter((x) => x.g.date < p.injured[0]), after = a.filter((x) => x.g.date > p.injured[1]);
   const teamGamesInside = S.games.filter((g) => g.team === p.team && g.date >= p.injured[0] && g.date <= p.injured[1]).length;
@@ -100,7 +100,7 @@ line(apps.L14.length === 0, "L14 bullpen-only: no game appearance");
 
 // ---------------------------------------------------------------- 8. A15
 const r14 = S.games.filter((g) => g.team === "R14"), sIn = r14.filter((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), sLate = r14.filter((g) => g.date >= S.window.last3Start);
-line(sLate.every((g) => g.date > "2026-10-25") && sIn.length > 0, "A15: 14U season Sep 28 to Oct 25 (frozen recap); every 14U game after Nov 30 is outside it",
+line(sIn.length > 0 && !sLate.some((g) => g.date >= "2026-09-28" && g.date <= "2026-10-25"), "A15: 14U season Sep 28 to Oct 25 (frozen recap); every 14U game after Nov 30 is outside it",
   `in the season: ${sIn.map((g) => g.date).join(", ")}; after Nov 30: ${sLate.map((g) => g.date).join(", ")}; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)`);
 
 // ---------------------------------------------------------------- 9. can the story checks pass? (D5b margins, outcome model)
@@ -121,7 +121,7 @@ const P = { cur: [], zone8: [], any: [], zoneSl5: [], zoneAny: [] };
 console.log("      story pass chances (normal approximation; outcome model as above; 'zone %' = landing cell heart or edge, of located pitches, 85% located):");
 for (const p of imp) {
   const ph = (which) => { const a = apps[p.key].filter((x) => phase(x.g.date) === which); const n = sum(a.map((x) => x.n));
-    let s = 0, z = 0; for (const x of a) { const c = interp(p.truthAll, x.g.date); const sh = p.ars.map((_, i) => (i === 0 ? fbShare(p) : (1 - fbShare(p)) / (p.ars.length - 1)));
+    let s = 0, z = 0; for (const x of a) { const c = interp(p.truthAll, x.g.date); const sh = p.ars.map((d, i) => (i === 0 ? fbShare(p) : d.kind === "SL" ? slShare(p) : (1 - fbShare(p) - slShare(p)) / (p.ars.length - 1 - (slShare(p) ? 1 : 0))));
       p.ars.forEach((_, i) => { const r = rates(p.ars, i, c); s += x.n * sh[i] * r.strike; z += x.n * sh[i] * r.zone; }); }
     return { n, strike: s / n, zone: z / n }; };
   const a = ph("first3"), b = ph("last3"), d = b.strike - a.strike, se = Math.sqrt(a.strike * (1 - a.strike) / a.n + b.strike * (1 - b.strike) / b.n);
@@ -132,6 +132,7 @@ for (const p of imp) {
 for (const p of nl) {
   const i = p.ars.findIndex((x) => x.kind === "SL"), mine = rates(p.ars, i, 1), n = Math.round(planned(p.key) * slShare(p));
   const mates = W.PITCHERS.filter((x) => x.team === p.team && x.key !== p.key && x.ars.some((y) => y.kind === "SL") && planned(x.key) > 0);
+  // the team's average read as his teammates' sliders (counting his own would widen the gap by about 1 to 2 points)
   let w = 0, s = 0, z = 0; for (const m of mates) { const j = m.ars.findIndex((y) => y.kind === "SL"), c = m.truthAll ? 3.25 : m.ars[j].command, r = rates(m.ars, j, c), nn = planned(m.key) * slShare(m); w += nn; s += nn * r.strike; z += nn * r.zone; }
   const team = s / w, tz = z / w, d = team - mine.strike, se = Math.sqrt(mine.strike * (1 - mine.strike) / n + team * (1 - team) / w), dz = tz - mine.zone, sez = Math.sqrt(mine.zone * (1 - mine.zone) / (0.85 * n) + tz * (1 - tz) / (0.85 * w));
   P.cur.push(Phi((d - 0.10) / se)); P.zone8.push(Phi((dz - 0.10) / sez)); P.any.push(Phi(d / se)); P.zoneSl5.push(Phi((dz - 0.05) / sez)); P.zoneAny.push(Phi(dz / sez));
@@ -145,7 +146,8 @@ info("alternatives (all five pass / at most one misses)", [["D5b as stated (stri
   ["zone %, improvers +8, sliders 10+ under", P.zone8], ["zone %, improvers +8, sliders 5+ under", P.zoneSl5], ["zone %, improvers +8, sliders under the team at all", P.zoneAny]].map(([n, a]) => `${n}: ${pct(all(a))} / ${pct(atMostOne(a))}`).join("; "));
 line(all(P.cur) >= 0.9, "the planted-story checks (D5b as WORLD.md states them) all pass in a correct build at least 9 times in 10", `${pct(all(P.cur))} (improvers ${P.cur.slice(0, imp.length).map(pct).join(", ")}; sliders ${P.cur.slice(imp.length).map(pct).join(", ")}); no schedule within the tier totals reaches it: the outcome model moves strike % only about 17 points across the whole 1-5 command scale`);
 const imax = rates([W.PITCHERS[0].ars[0]], 0, 5).strike - rates([W.PITCHERS[0].ars[0]], 0, 1).strike;
-info("outcome model range", `a fastball's strike % moves ${(100 * imax).toFixed(1)} points from true command 1 to 5 (zone % ${(100 * (rates([W.PITCHERS[0].ars[0]], 0, 5).zone - rates([W.PITCHERS[0].ars[0]], 0, 1).zone)).toFixed(1)}); the 1-5 grade moves neither`);
+const fb0 = W.PITCHERS[0].ars[0], g1 = rates([Object.assign({}, fb0, { grade: 1 })], 0, 3), g5 = rates([Object.assign({}, fb0, { grade: 5 })], 0, 3);
+info("outcome model range", `a fastball's strike % moves ${(100 * imax).toFixed(1)} points from true command 1 to 5 (zone % ${(100 * (rates([fb0], 0, 5).zone - rates([fb0], 0, 1).zone)).toFixed(1)}); its 1-5 grade from 1 to 5 at command 3 moves strike % ${(100 * (g5.strike - g1.strike)).toFixed(1)} and zone % ${(100 * (g5.zone - g1.zone)).toFixed(1)}`);
 
 console.log(fails ? `\n${fails} check(s) FAILED` : "\nall checks passed");
 process.exit(fails ? 1 : 0);

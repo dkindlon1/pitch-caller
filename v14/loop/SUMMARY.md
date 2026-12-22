@@ -1911,3 +1911,17 @@ A1 to A19 are approved as written, with these conditions:
 - Of those judged, at most 1 may be outside two standard errors, and it is named. By chance alone about 1 correct build in 4 would otherwise fail with 6 pitchers. Never change a seed to get a pass.
 - Change when pitches are thrown, not totals or tiers.
 - **Same problem for the planted stories:** guarantee by schedule that each improver has enough pitches in both the first 3 and the last 3 weeks, and each non-landing slider enough sliders, to be judged. State the floor for each before building. If a total is too small for that, stop and report.
+
+## S2 results (Dec 22): STOPPED at S2b
+
+S2a done (6bbe9186): rulings recorded; one Rivers travel game charted (stores identically to HS but for the level).
+S2b STOPPED (8528cae9): world.js, schedule.js, check_schedule.js. Every mechanical schedule check passes; the planted
+stories (D5b as stated) pass together in about 4% of correct builds in the outcome model the driver uses (true command
+1 to 5 moves strike % about 17 points). Stopped as A21's fix says. Proposed A22 (zone %), A23 (Rivers spacing), A24
+(totals). Report docs/REPORT_demo_world_S2_2026-12-22.md. S2c to S2e not run.
+
+Reviews (check_schedule.js and the report's numbers):
+- Review 1 on 8528cae9: NOT CLEAN. Blockers: injured R16-04 "1 after" should be 3; a review claim made before any
+  review; "1,000 pitches" should be about 700 to 850. All fixed. Nits fixed: slider wording, the trial's fastball rate
+  saved (57.0% on 79, s2a_rates.txt), slider floor from the schedule file, A21 label, A15 test, slider share in the
+  improver mix, team-average reading stated, the grade claim computed. Output unchanged otherwise.

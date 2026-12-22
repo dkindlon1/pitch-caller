@@ -59,7 +59,7 @@ PASS  A2: R14 has a game Dec 14 to 20: 2026-12-19
 PASS  A2: NF has a game Dec 14 to 20: 2026-12-15, 2026-12-19
 PASS  A2: SU has a game Dec 14 to 20: 2026-12-18
 PASS  A21: 8 named no-story pitchers (6 Drew named, 2 spares): spares L08, R16-06
-PASS  A21: scheduled for 20+ pitches in the last 3 weeks (fails under 6): R14-02 30 of 150, R14-03 93 of 162, L06 30 of 85, R16-05 30 of 80, L07 30 of 70, R14-04 30 of 75, L08 30 of 60, R16-06 35 of 60 -> 8 qualify
+PASS  A21: all 8 scheduled for 20+ pitches in the last 3 weeks (D5b itself fails under 6 once the games exist): R14-02 30 of 150, R14-03 93 of 162, L06 30 of 85, R16-05 30 of 80, L07 30 of 70, R14-04 30 of 75, L08 30 of 60, R16-06 35 of 60 -> 8 qualify
 PASS  A21: none of them has a story (true grades equal the coach's all window)
 PASS  improver L03: floor 60 pitches in the first 3 weeks and 60 in the last 3: planned 60 and 61
 PASS  improver L04: floor 60 pitches in the first 3 weeks and 60 in the last 3: planned 60 and 60
@@ -78,13 +78,13 @@ PASS  L14 bullpen-only: no game appearance
 PASS  A15: 14U season Sep 28 to Oct 25 (frozen recap); every 14U game after Nov 30 is outside it: in the season: 2026-10-10, 2026-10-10, 2026-10-18, 2026-10-24; after Nov 30: 2026-12-06, 2026-12-13, 2026-12-19; a frozen recap takes only games dated inside its season (web/lib/report_jobs.ts:174-176)
       story pass chances (normal approximation; outcome model as above; 'zone %' = landing cell heart or edge, of located pitches, 85% located):
 info  improver L03: n 60 / 61; true strike % 44.1 -> 56.5 (+12.4), SE 9.0; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%
-info  improver L04: n 60 / 60; true strike % 44.7 -> 57.3 (+12.6), SE 9.1; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%
+info  improver L04: n 60 / 60; true strike % 44.8 -> 57.2 (+12.5), SE 9.1; P(pass, D5b margin 8 points) 69%; P(last beats first at all) 92% | zone % 31.1 -> 58.0 (+27.0), P(+8 points) 98%
 info  improver R16-02: n 72 / 60; true strike % 44.9 -> 56.9 (+12.0), SE 8.7; P(pass, D5b margin 8 points) 68%; P(last beats first at all) 92% | zone % 32.3 -> 59.2 (+26.9), P(+8 points) 98%
 info  non-landing slider L05: about 38 sliders at true command 1: strike % 42.9 vs teammates' sliders 49.6 (about 361); expected gap 6.7 points, SE 8.5; P(pass, D5b 10+ points under) 35% | zone % gap 14.0, P(10+) 69%
 info  non-landing slider R16-03: about 46 sliders at true command 1: strike % 42.9 vs teammates' sliders 49.4 (about 194); expected gap 6.4 points, SE 8.1; P(pass, D5b 10+ points under) 33% | zone % gap 13.7, P(10+) 67%
 info  alternatives (all five pass / at most one misses): D5b as stated (strike %: improvers +8, sliders 10+ under): 4% / 23%; strike %, direction only (improvers last > first, sliders under the team): 48% / 86%; zone %, improvers +8, sliders 10+ under: 43% / 87%; zone %, improvers +8, sliders 5+ under: 69% / 96%; zone %, improvers +8, sliders under the team at all: 85% / 99%
 FAIL  the planted-story checks (D5b as WORLD.md states them) all pass in a correct build at least 9 times in 10: 4% (improvers 69%, 69%, 68%; sliders 35%, 33%); no schedule within the tier totals reaches it: the outcome model moves strike % only about 17 points across the whole 1-5 command scale
-info  outcome model range: a fastball's strike % moves 17.1 points from true command 1 to 5 (zone % 34.3); the 1-5 grade moves neither
+info  outcome model range: a fastball's strike % moves 17.1 points from true command 1 to 5 (zone % 34.3); its 1-5 grade from 1 to 5 at command 3 moves strike % 0.0 and zone % 0.0
 
 1 check(s) FAILED
 exit 1

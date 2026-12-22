@@ -20,7 +20,7 @@ const W = require("./world");
 
 const LIMIT = { LV: 105, R16: 95, R14: 95, NF: 110, SU: 110, PC: 105 };          // per-pitcher limit in one game (team rule)
 const EXPECT = { LV: 117, R16: 117, R14: 100, NF: 140, SU: 140, PC: 115 };       // expected pitches in a full game (S1 measured; pilot re-measures)
-const FLOOR = { improverFirst: 60, improverLast: 60, a21Last: 30, sliderPitches: 45 };   // see the report: floors in planned pitches
+const FLOOR = { improverFirst: 60, improverLast: 60, a21Last: 30, sliders: 30 };   // see the report: floors in planned pitches
 const ORDER_SLACK = { full: 4, null: 3, early: 2, ney: 0, new: -1 };              // who may finish a game (most room first)
 const dayN = (d) => Math.round(Date.parse(d + "T12:00:00Z") / 864e5);
 const phaseOf = (d) => (d <= W.WINDOW.first3End ? 0 : d >= W.WINDOW.last3Start ? 2 : 1);

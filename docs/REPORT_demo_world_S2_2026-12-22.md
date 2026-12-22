@@ -14,15 +14,16 @@ schedule inside the tier totals can make those story checks pass reliably**, so 
 - The driver draws each pitch's result from the V1.3 engine's outcome model with the pitcher's true grades (as
   app/chart_driver.js does). In that model, moving a pitch's true command across the whole 1 to 5 scale moves its
   strike % by only about 17 points for a fastball (43% to 60%) and 13 for a slider (43% to 56%). The 1 to 5 "grade"
-  doesn't move it at all. (Checked against the 150 pitches of the S2a trial game: fastball at command about 3, 57.7%
-  strike, in line with the model.)
+  doesn't move it at all. (Checked against the S2a trial game: its fastballs, true command 2.8, were 57.0% strikes on 79
+  pitches, against about 54% in the model, inside the noise; v14/seed/spikes/out/s2a_rates.txt.)
 - **Improvers** (L03, L04, R16-02; early tier, 160 to 175 game pitches): even with true command rising from 1.5 to 5
   and 60 pitches in each of the first and last 3 weeks, the expected gain is about 12 strike points against D5b's
   8-point margin, with a standard error of about 9. Each passes about 68% of the time. Being 95% sure would take
-  roughly 1,000 pitches on each side.
+  roughly 700 to 850 pitches on each side.
 - **Non-landing sliders** (L05, R16-03): at true command 1 the slider's strike % is 42.9 against about 49.5 for the
-  teammates' sliders. That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
-  passes about 34% of the time, however many sliders he throws.
+  teammates' sliders (the team's average read as his teammates' sliders; counting his own widens the gap by
+  about 1 to 2 points). That expected gap of about 6.5 points is already under the spec's own "10+ points under". Each
+  passes about 34% of the time, and more sliders only lower it (the expected gap is under the margin).
 - **All five together pass in about 4% of correct builds** (at most one misses: 23%). The 8-point margin was the loop's
   own proposal in S1 (WORLD.md section 5), made without checking it against the outcome model; the 10 points is in the
   spec's D5b.
@@ -59,7 +60,7 @@ PASS  A21: 8 named (6 Drew named, spares L08 and R16-06); scheduled 20+ in the l
       R14-02 30, R14-03 93, L06 30, R16-05 30, L07 30, R14-04 30, L08 30, R16-06 35 -> 8 qualify; none has a story
 PASS  improvers: L03 60 and 61, L04 60 and 60, R16-02 72 and 60 (floor 60 in the first and last 3 weeks)
 PASS  non-landing sliders: L05 about 38, R16-03 about 46 sliders at the assumed share (floor 30)
-PASS  injured R16-04: none Oct 25 to Nov 7, 2 games before, 1 after, 1 team game missed
+PASS  injured R16-04: none Oct 25 to Nov 7, 2 games before, 3 after, 1 team game missed
 PASS  2 partly charted (LV-08, R16-09), 1 offline (LV-05), 1 ended next morning (LV-11), doubleheaders 16U twice,
       14U once, 6 grade changes (none on R14-07), L14 no game
 PASS  A15: 14U season Sep 28 to Oct 25; its games in it Oct 10 (2), Oct 18, Oct 24; after Nov 30: Dec 6, 13, 19
@@ -124,4 +125,4 @@ then A23 and A24. After that S2 can go on from S2c with the same schedule code.
   between phases: the engine calls fewer of a pitch the coach grades low.
 - The V1.4 coach-pick driver (A8), V1.3 college games in the new driver, determinism with the page clock pinned, the
   under-13 steps, the dating step: none started.
-- review status: see v14/loop/SUMMARY.md (two clean reviews in a row on check_schedule.js and this report's numbers).
+- Reviews of check_schedule.js and this report's numbers: recorded in v14/loop/SUMMARY.md.
