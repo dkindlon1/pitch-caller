@@ -781,10 +781,10 @@ const now = () => Date.now();
     check(await one("head", "select public.pc_my_outings($1) r", [tA]) === null && await one("xhead", "select public.pc_my_outings($1) r", [tA]) === null,
       "a coach (not a player here) and another team's coach get nothing from it");
     // what the engine learned
-    await push("head", tA, "learned", [{ id: "p:p1", updatedAt: now(), pitcherId: "p1", at: 123, learner: "2.0", pitches: { pt1: { n: 40, talent: 3.4, evidence: { games: ["og1"], hitters: ["h-secret"] } } } },
-      { id: "p:p2", updatedAt: now(), pitcherId: "p2", pitches: { pt1: { n: 9 } } }]);
+    await push("head", tA, "learned", [{ id: "v2:p1", updatedAt: now(), pitcherId: "p1", served: { learner: "2.0" }, profile: { at: 123, pitches: { pt1: { n: 40, talent: { grade: 3.4 }, evidence: { games: ["og1"], hitters: ["h-secret"] } } } } },
+      { id: "v2:p2", updatedAt: now(), pitcherId: "p2", profile: { pitches: { pt1: { n: 9 } } } }]);
     const lp = await one("pl1", "select public.pc_my_learned($1, 'p1') r", [tA]);
-    check(lp && lp.pitches.pt1.n === 40 && lp.pitches.pt1.talent === 3.4 && !("evidence" in lp.pitches.pt1), `what the engine learned about him, without the evidence (${JSON.stringify(lp)})`);
+    check(lp && lp.pitches.pt1.n === 40 && lp.pitches.pt1.talent.grade === 3.4 && !("evidence" in lp.pitches.pt1), `what the engine learned about him, without the evidence (${JSON.stringify(lp)})`);
     check(await one("pl1", "select public.pc_my_learned($1, 'p2') r", [tA]) === null, "not a teammate's");
     // a child's history goes with his data
     await su.query("insert into public.pitchers (program_id, id, doc) values ($1, 'p30', $2)", [tA, { id: "p30", updatedAt: 1000, teamId: "ours", name: "Kid", pitches: [{ id: "pt1", grade: 3 }] }]);

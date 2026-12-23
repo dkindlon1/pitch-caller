@@ -429,6 +429,29 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(JSON.stringify(rcCells) === JSON.stringify(sFx.shown.map((c) => `${c.pitch}|${c.variable}|${c.bucket}|${c.metric}|${c.k}/${c.n}|${c.base.toFixed(4)}`)),
       `the recap's outcome findings match the shared code on the season's raw events (${sFx.shown.length} shown)`);
     check(sFx.tested > 0 && rc.text.includes(`${sFx.tested} situations checked`), `and the recap says ${sFx.tested} situations checked, as the shared code does`);
+    // go-live fix 3: what the engine learned, from the record this app wrote after game 2 and synced
+    const lr = (await http("GET", `/rest/v1/learned?program_id=eq.${team}&id=eq.${encodeURIComponent("v2:" + pids[0])}&select=doc`, { token }))[0];
+    const prof = (lr && lr.doc.profile && lr.doc.profile.pitches) || {}, nm = Object.fromEntries(srvP.find((r) => r.id === pids[0]).doc.pitches.map((d) => [d.id, d.name]));
+    check(Object.values(prof).some((x) => x.n > 0), "the app's learned record for Cole Ramsey is on the server");
+    const cellsIn = (p, label) => p.locator(`table[aria-label="${label}"] tbody tr`).evaluateAll((trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent.trim())));
+    const ids3 = Object.keys(prof).filter((id) => nm[id]);
+    const same = (rows3) => ids3.length > 0 && rows3.length === ids3.length && ids3.every((id) => { const x = prof[id], c = rows3.find((r) => r[0] === nm[id]);
+      return !!c && parseInt(c[1], 10) === x.n && c[2].endsWith("→ " + x.talent.grade.toFixed(1)) && c[3].endsWith("→ " + x.talent.command.toFixed(1)); });
+    await dv(`/app/t/${team}/roster/${pids[0]}/stats`);
+    const cc = await cellsIn(pp, "Learned values and grades");
+    check(same(cc), `the coach's stats page shows what it learned, pitch by pitch (${cc.map((r) => r.join(" ")).join("; ") || "nothing"})`);
+    if (db) {   // and the player's own page, through pc_my_learned
+      const u3 = await http("POST", "/auth/v1/admin/users", { key: SECRET, body: { email: "cole@test.local", password: PASS, email_confirm: true } });
+      await db.query("insert into public.members (program_id, user_id, role) values ($1, $2, 'player')", [team, u3.id]);
+      await db.query("insert into public.player_links (program_id, user_id, pitcher_id) values ($1, $2, $3)", [team, u3.id, pids[0]]);
+      const pc = await browser.newContext({ viewport: { width: 1280, height: 900 } }), pl = await pc.newPage();
+      await pl.goto(SITE + "/login"); await pl.getByLabel(/email/i).first().fill("cole@test.local"); await pl.getByLabel(/password/i).first().fill(PASS);
+      await pl.getByRole("button", { name: /sign in|log in/i }).first().click(); await pl.waitForURL(/\/app/, { timeout: 15000 }).catch(() => {});
+      await pl.goto(SITE + `/app/me/${team}/${pids[0]}/learned`); await pl.waitForLoadState("networkidle").catch(() => {});
+      const mine3 = await cellsIn(pl, "What the engine learned");
+      check(same(mine3), `the player's own page shows the same (${mine3.map((r) => r.join(" ")).join("; ") || "nothing"})`);
+      await pc.close();
+    }
     await sb.close();
 
     check(!errs.length, "no page errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));

@@ -3,6 +3,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { pitchesOf } from "@/lib/upload_data";
 import { byCountAndPitch, byPitch, bySide, combine, fmt, fromEvents, fromUploads, line, movement, outingLog, sample, usage, veloTrend, type Line, type Rate, type StatRow } from "@/lib/stats";
 import { myLearned } from "@/lib/player";
+import { learnedId, learnedOf } from "@/lib/learned";
 import type { UploadAccess } from "./access";
 
 // A pitcher's stats (spec: "Player stats"): game pitches called in PitchIQ plus TrackMan game files, labeled by source,
@@ -41,7 +42,7 @@ export async function StatsPanel({ a, sp }: { a: UploadAccess; sp: SP }) {
   const [{ data: ev }, ups, learned] = await Promise.all([
     sb.rpc("pc_pitch_rows", { p: t, pitcher: pid }),
     pitchesOf(t, pid),
-    a.asPlayer ? myLearned(t, pid) : sb.from("learned").select("doc").eq("program_id", t).eq("id", `p:${pid}`).is("deleted_at", null).maybeSingle().then((r) => (r.data ? r.data.doc : null)),
+    a.asPlayer ? myLearned(t, pid) : sb.from("learned").select("doc").eq("program_id", t).eq("id", learnedId(pid)).is("deleted_at", null).maybeSingle().then((r) => learnedOf(r.data && r.data.doc)),
   ]);
   const name = (type: string) => (a.pitcher.pitches || []).find((x) => x.type === type)?.name;
   const piq = fromEvents((ev || []) as never[]);
@@ -121,7 +122,7 @@ export async function StatsPanel({ a, sp }: { a: UploadAccess; sp: SP }) {
         <div className="tbl-scroll" tabIndex={0}><table className="data-tbl" aria-label="Learned values and grades">
           <thead><tr><th>Pitch</th><th className="num">Pitches</th><th className="num">Stuff: grade → read</th><th className="num">Command: grade → read</th></tr></thead>
           <tbody>{(a.pitcher.pitches || []).filter((d) => lp[d.id] || lp[d.name]).map((d) => {
-            const x = lp[d.id] || lp[d.name], r = (x.talent || x.fit || {}) as { grade?: number; command?: number };
+            const x = lp[d.id] || lp[d.name], r = (x.talent || {}) as { grade?: number; command?: number };
             const f = (v: unknown) => (typeof v === "number" ? v.toFixed(1) : "–");
             return <tr key={d.id}><td>{d.name}</td><td className="num mono">{typeof x.n === "number" ? x.n : "–"}</td>
               <td className="num mono">{d.grade === "" ? "–" : d.grade} → <b>{f(r.grade)}</b></td><td className="num mono">{d.command === "" ? "–" : d.command} → <b>{f(r.command)}</b></td></tr>;

@@ -56,8 +56,8 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     .map(([res, pitchName, kind], i) => ({ id: `ev_${i}`, createdAt: t0, updatedAt: t0, type: "pitch", gameId: "gm_1", pitcherId: P1, hitterId: "hit_x", res, pitchName, kind }));
   evs.push({ id: "ev_p2", createdAt: t0, updatedAt: t0, type: "pitch", gameId: "gm_1", pitcherId: P2, res: "ball", pitchName: "Fastball", kind: "FB" });
   await rpc("coach", "pc_push", { p: team, tbl: "events", rows: evs });
-  await rpc("coach", "pc_push", { p: team, tbl: "learned", rows: [{ id: `p:${P1}`, createdAt: t0, updatedAt: t0, pitcherId: P1, at: t0, learner: "2.1",
-    pitches: { pt_fb1: { n: 3, games: 1, entered: { grade: 3, command: 3 }, talent: { grade: 3.1, command: 2.8 }, strike_rate: 0.61, evidence: { hitters: ["hit_x"] } } } }] });
+  await rpc("coach", "pc_push", { p: team, tbl: "learned", rows: [{ id: `v2:${P1}`, createdAt: t0, updatedAt: t0, pitcherId: P1, at: t0, served: { learner: "2.1" }, profile: { at: t0,
+    pitches: { pt_fb1: { n: 3, games: 1, entered: { grade: 3, command: 3 }, talent: { grade: 3.1, command: 2.8 }, strike_rate: 0.61, evidence: { hitters: ["hit_x"] } } } } }] });
   for (const [who, pid] of [["kid", P1], ["kid2", P2]]) {
     const tok = await rpc("coach", "pc_invite", { p: team, member_role: "player", pitcher: pid, invite_email: null, under13: false });
     await rpc(who, "pc_accept_invite", { tok });

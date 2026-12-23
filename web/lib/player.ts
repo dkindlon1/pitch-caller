@@ -12,7 +12,7 @@ import type { Rule } from "./pitch_rules";
 export type Outing = { pitcher_id: string; game_id: string; date: string; pitches: number; strikes: number; by_pitch: Record<string, { n: number; strikes: number }> };
 export type GradeChange = { id: number; pitch_id: string; pitch_name: string | null; field: "grade" | "command" | "strike_grade" | "confidence_grade"; old_value: number | null; new_value: number | null;
   by_role: string | null; changed_by: string | null; changed_at: string; reverted_at: string | null };
-export type Learned = { at?: number; learner?: string; pitches: Record<string, Record<string, unknown>> } | null;
+import type { Learned } from "./learned";
 
 // the team, for one of its players: signed out goes to sign-in, anyone else gets a 404
 export async function playerTeam(teamId: string) {

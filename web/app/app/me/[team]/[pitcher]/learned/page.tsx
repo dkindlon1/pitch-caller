@@ -30,7 +30,7 @@ async function Body({ params }: { params: Params }) {
   if (!p) notFound();
   const rows = Object.entries(L?.pitches || {}).map(([k, v]) => {
     const d = (p.pitches || []).find((x) => x.id === k || x.name === k);
-    return { key: k, name: d ? d.name : k, n: num(v.n) ?? 0, games: num(v.games), entered: pair(v.entered), read: pair(v.talent ?? v.fit), strike: num(v.strike_rate) };
+    return { key: k, name: d ? d.name : k, n: num(v.n) ?? 0, games: num(v.games), entered: pair(v.entered), read: pair(v.talent), strike: num(v.strike_rate) };
   }).sort((a, b) => b.n - a.n);
   return (
     <>

@@ -191,7 +191,7 @@ const wpick = (items, w) => { let r = rnd() * w.reduce((a, b) => a + b, 0); for 
   // what the engine learned about his pitches (the learned page)
   const learnedPitches = {};
   for (const p of P.brooks.pitches) learnedPitches[p.id] = { n: 40 + p.grade * 7, games: 2, entered: { grade: p.grade, command: p.command }, talent: { grade: +(p.grade + 0.2).toFixed(1), command: +(p.command - 0.3).toFixed(1) }, strike_rate: 0.58, evidence: { hitters: [hitters[0][0].id] } };
-  await push("coach", tV, "learned", [{ id: `p:${P.brooks.id}`, pitcherId: P.brooks.id, at: t0, learner: "2.1", pitches: learnedPitches }]);
+  await push("coach", tV, "learned", [{ id: `v2:${P.brooks.id}`, pitcherId: P.brooks.id, at: t0, served: { learner: "2.1" }, profile: { at: t0, pitches: learnedPitches } }]);
 
   // ---------------------------------------------------------------- the player portal: one claimed pitcher, one invite link, one parent's email waiting
   await rpc("player", "pc_accept_invite", { tok: await invite("coach", tV, "player", { pitcher: P.brooks.id }) });
