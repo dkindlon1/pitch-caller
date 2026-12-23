@@ -32,6 +32,9 @@ async function owned(f: FormData): Promise<{ org: string; info: Info }> {
   return { org, info: data as Info };
 }
 
+// paid in another tab, and Stripe's word for it hasn't landed here yet: the page waits for it instead of charging again
+const checkoutError = (e: unknown) => ({ no_teams: "error=no_teams", already_paid: "checkout=done" } as Record<string, string>)[(e as Error).message] || "error=stripe";
+
 // ---------------------------------------------------------------- signing up
 export async function createOrganization(f: FormData) {
   if (!(await getUser())) redirect("/login?next=/app/new");
@@ -52,7 +55,7 @@ export async function createOrganization(f: FormData) {
   }
   if (!billingConfigured()) back(org as string, "error=not_configured");
   let url: string;
-  try { url = await checkoutUrl(org as string, await origin()); } catch { return back(org as string, "error=stripe"); }
+  try { url = await checkoutUrl(org as string, await origin()); } catch (e) { return back(org as string, checkoutError(e)); }
   redirect(url);
 }
 
@@ -61,7 +64,7 @@ export async function startCheckout(f: FormData) {
   const { org, info } = await owned(f);
   if (info.live) back(org, "error=live");
   let url: string;
-  try { url = await checkoutUrl(org, await origin()); } catch (e) { return back(org, `error=${(e as Error).message === "no_teams" ? "no_teams" : "stripe"}`); }
+  try { url = await checkoutUrl(org, await origin()); } catch (e) { return back(org, checkoutError(e)); }
   redirect(url);
 }
 

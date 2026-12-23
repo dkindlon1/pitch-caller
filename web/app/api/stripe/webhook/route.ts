@@ -26,6 +26,8 @@ export async function POST(request: Request) {
   if (!action) return reply({ result: "ignored" });
   try {
     const result = await applyEvent(event, action);
+    // one Checkout at a time should make this impossible (lib/billing.ts); if it happens anyway, someone needs a refund
+    if (result === "second_subscription") await alertOwner("second_subscription", { org: action.org, event: event.id });
     // a lapse: build and email everyone's exports once Stripe has its answer (spec: "Billing and lockout"). Running it
     // again for the same lapse only fills gaps, so a failure here is retried from the admin page.
     if (result === "applied" && action.status === "locked") {

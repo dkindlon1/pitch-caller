@@ -28,9 +28,11 @@ const YEAR = 365 * 86400;
 
 function start({ port, webhookUrl, secret }) {
   const signer = new Stripe("sk_test_signer").webhooks;
-  const S = { sessions: {}, customers: {}, subs: {}, calls: [], deliveries: [], events: {}, decline: new Set() };
+  const S = { sessions: {}, customers: {}, subs: {}, calls: [], deliveries: [], events: {}, decline: new Set(), invoices: [], hold: false, held: [], noPrice: false };
+  const PRICE = 29900;   // cents, per team per year
 
   async function send(type, object, created = nowS()) {
+    if (S.hold) { S.held.push([type, object]); return { result: "held" }; }   // a slow webhook
     const event = { id: rid("evt"), object: "event", api_version: "2026-09-30.endive", created, type, livemode: false, data: { object } };
     S.events[event.id] = event;
     return deliver(event);
@@ -44,20 +46,30 @@ function start({ port, webhookUrl, secret }) {
     S.deliveries.push(d);
     return d;
   }
-  const invoice = (sub, reason) => ({ id: rid("in"), object: "invoice", customer: sub.customer, billing_reason: reason, status: "paid",
-    parent: { type: "subscription_details", subscription_details: { subscription: sub.id, metadata: { ...sub.metadata } } } });
+  // a code that counts once (a coupon with duration "once") comes off the first invoice and is then gone from the subscription
+  const invoice = (sub, reason) => {
+    const free = reason === "subscription_create" && sub.code === "FRIEND100";
+    const i = { id: rid("in"), object: "invoice", customer: sub.customer, billing_reason: reason, status: "paid", amount_paid: free ? 0 : PRICE * sub.items[0].quantity,
+      parent: { type: "subscription_details", subscription_details: { subscription: sub.id, metadata: { ...sub.metadata } } } };
+    S.invoices.push(i); return i;
+  };
   const subObj = (sub) => JSON.parse(JSON.stringify({ ...sub, object: "subscription", items: { object: "list", data: sub.items } }));
 
-  async function pay(sessionId, card) {
+  const sessObj = (cs) => ({ id: cs.id, object: "checkout.session", mode: cs.mode, status: cs.status, payment_status: cs.payment_status || "unpaid", customer: cs.customer || null, subscription: cs.subscription || null,
+    client_reference_id: cs.client_reference_id, metadata: cs.metadata, url: cs.status === "open" ? `http://localhost:${port}/pay/${cs.id}` : null,
+    line_items: { object: "list", data: cs.line_items.map((l) => ({ id: "li_1", object: "item", quantity: +l.quantity, price: { id: l.price, object: "price" } })) } });
+
+  async function pay(sessionId, card, code) {
     const cs = S.sessions[sessionId];
+    if (cs.status !== "open") return { closed: true };
     if (card !== "4242") return { declined: true };
     const customer = cs.customer || rid("cus");
     S.customers[customer] = { id: customer, email: cs.customer_email };
     const sub = { id: rid("sub"), customer, status: "active", metadata: { ...(cs.subscription_data && cs.subscription_data.metadata) },
       items: [{ id: rid("si"), object: "subscription_item", quantity: +cs.line_items[0].quantity, price: { id: cs.line_items[0].price }, current_period_end: nowS() + YEAR }],
-      discounts: cs.discounts || [] };
+      discounts: cs.discounts || [], code };
     S.subs[sub.id] = sub;
-    Object.assign(cs, { status: "complete", payment_status: "paid", customer, subscription: sub.id });
+    Object.assign(cs, { status: "complete", payment_status: code === "FRIEND100" ? "no_payment_required" : "paid", customer, subscription: sub.id });
     await send("customer.subscription.created", subObj(sub));
     await send("checkout.session.completed", { ...cs, object: "checkout.session", url: null });
     await send("invoice.paid", invoice(sub, "subscription_create"));
@@ -76,11 +88,23 @@ function start({ port, webhookUrl, secret }) {
       if (req.method === "POST" && p === "/v1/checkout/sessions") {
         const id = rid("cs_test");
         S.sessions[id] = { id, ...form, status: "open" };
-        return json(200, { id, object: "checkout.session", url: `http://localhost:${port}/pay/${id}`, ...form });
+        return json(200, sessObj(S.sessions[id]));
+      }
+      const c = p.match(/^\/v1\/checkout\/sessions\/(cs_test_\w+)(\/expire)?$/);
+      if (c) {
+        const cs = S.sessions[c[1]];
+        if (!cs) return json(404, { error: { type: "invalid_request_error", message: "No such checkout session" } });
+        if (!c[2]) return json(200, sessObj(cs));
+        if (cs.status !== "open") return json(400, { error: { type: "invalid_request_error", message: `Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ${cs.status}.` } });
+        cs.status = "expired"; return json(200, sessObj(cs));
       }
       if (req.method === "POST" && p === "/v1/billing_portal/sessions") {
         if (!S.customers[form.customer]) return json(404, { error: { type: "invalid_request_error", message: "No such customer" } });
         return json(200, { id: rid("bps"), object: "billing_portal.session", url: `http://localhost:${port}/portal/${form.customer}?return=${encodeURIComponent(form.return_url)}` });
+      }
+      if (req.method === "GET" && /^\/v1\/prices\/\w+$/.test(p)) {
+        if (S.noPrice) return json(500, { error: { type: "api_error", message: "down" } });
+        return json(200, { id: p.split("/").pop(), object: "price", active: true, currency: "usd", unit_amount: PRICE, billing_scheme: "per_unit", type: "recurring", recurring: { interval: "year", interval_count: 1 } });
       }
       let m = p.match(/^\/v1\/subscriptions\/(sub_\w+)$/);
       if (m) {
@@ -102,10 +126,11 @@ function start({ port, webhookUrl, secret }) {
       // ------------------------------------------------ the pages a person sees
       m = p.match(/^\/pay\/(cs_test_\w+)$/);
       if (m && S.sessions[m[1]]) {
-        if (req.method === "GET") return html(200, `<h1>Pay PitchIQ</h1><form method=post action="/pay/${m[1]}?card=4242"><button>Pay with 4242</button></form>
+        if (req.method === "GET") return html(200, `<h1>Pay PitchIQ</h1><form method=post action="/pay/${m[1]}?card=4242">${S.sessions[m[1]].allow_promotion_codes === "true" ? "<label>Promotion code <input name=code></label>" : ""}<button>Pay with 4242</button></form>
           <form method=post action="/pay/${m[1]}?card=0341"><button>Pay with a card that declines</button></form>`);
-        const r = await pay(m[1], u.searchParams.get("card"));
+        const r = await pay(m[1], u.searchParams.get("card"), form.code || "");
         if (r.declined) return html(402, "<p role=alert>Your card was declined.</p>");
+        if (r.closed) return html(410, "<p role=alert>This Checkout is no longer open.</p>");
         res.writeHead(303, { location: r.url }); return res.end();
       }
       m = p.match(/^\/portal\/(cus_\w+)$/);
@@ -135,6 +160,7 @@ function start({ port, webhookUrl, secret }) {
       return json(500, { error: { type: "api_error", message: String(e && e.stack || e) } });
     }
   });
+  S.send = send;
   return new Promise((resolve) => server.listen(port, "localhost", () => resolve({ S, server, close: () => new Promise((r) => server.close(r)) })));
 }
 

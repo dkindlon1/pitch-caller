@@ -41,12 +41,39 @@ export const applyEvent = (e: Pick<Stripe.Event, "id" | "type" | "created">, a: 
 
 export const billingIds = (org: string) => serviceRpc<BillingIds>("pc_billing_ids", { org });
 
-// Checkout for the organization's teams (active and waiting).
+// Checkout for the organization's teams (active and waiting). Only one is ever open for an organization (go-live fix 5):
+// a second click, or a second tab, gets the same one back while it still says the right thing (same price, same number of
+// teams), and otherwise the old one is closed before a new one opens. Stripe refuses to close one that was just paid, so
+// a paid Checkout can never be followed by another: that answers "already_paid".
+const ENDED = new Set(["canceled", "unpaid", "incomplete_expired"]);
+
+async function stillOpen(s: Stripe, id: string, ids: BillingIds, price: string): Promise<string | null> {
+  const cs = await s.checkout.sessions.retrieve(id, { expand: ["line_items"] });
+  if (cs.status === "complete") {
+    const sub = typeof cs.subscription === "string" ? cs.subscription : cs.subscription?.id;
+    // paid, and that subscription is over: he's coming back, so a new Checkout is right
+    if (sub && ENDED.has((await s.subscriptions.retrieve(sub)).status)) return null;
+    throw new Error("already_paid");
+  }
+  if (cs.status !== "open") return null;
+  const line = cs.line_items?.data[0];
+  if (cs.url && line?.quantity === ids.seats && line.price?.id === price && (typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null) === ids.customer) return cs.url;
+  await close(s, id);
+  return null;
+}
+async function close(s: Stripe, id: string) {
+  try { await s.checkout.sessions.expire(id); }
+  catch (e) { if ((await s.checkout.sessions.retrieve(id)).status === "complete") throw new Error("already_paid"); throw e; }
+}
+
 export async function checkoutUrl(org: string, origin: string): Promise<string> {
   const s = stripe(), price = process.env.STRIPE_PRICE_ID;
   if (!s || !price) throw new Error("not_configured");
   const ids = await billingIds(org);
   if (!ids.seats) throw new Error("no_teams");
+  const was = await serviceRpc<string | null>("pc_checkout_open", { org });
+  const open = was ? await stillOpen(s, was, ids, price) : null;
+  if (open) return open;
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price, quantity: ids.seats }],
@@ -60,7 +87,15 @@ export async function checkoutUrl(org: string, origin: string): Promise<string> 
     cancel_url: `${origin}/app/billing?org=${org}&checkout=cancelled`,
   });
   if (!session.url) throw new Error("no_url");
-  return session.url;
+  let kept: string | null;
+  try { kept = await serviceRpc<string | null>("pc_checkout_keep", { org, was, fresh: session.id }); }
+  catch (e) { await close(s, session.id); throw e; }   // not written down: it must not stay open
+  if (kept === session.id) return session.url;
+  // two clicks at once: the other one's Checkout was kept, so this one closes and both go to the same page
+  await close(s, session.id);
+  const theirs = kept ? await stillOpen(s, kept, ids, price) : null;
+  if (!theirs) throw new Error("try_again");
+  return theirs;
 }
 
 // Stripe's billing portal: the card, invoices and cancelling. Its configuration (STRIPE_PORTAL_CONFIG, set up in the

@@ -40,13 +40,13 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
   };
   const PASS = "test-pass-1234";
   const UID = {};
-  for (const n of ["drew", "coach", "player"]) UID[n] = (await http("POST", "/auth/v1/admin/users", { key: SECRET, body: { email: `${n}@test.local`, password: PASS, email_confirm: true } })).id;
+  for (const n of ["drew", "coach", "player", "pat"]) UID[n] = (await http("POST", "/auth/v1/admin/users", { key: SECRET, body: { email: `${n}@test.local`, password: PASS, email_confirm: true } })).id;
 
   const F = await fake.start({ port: FAKE_PORT, webhookUrl: `${SITE}/api/stripe/webhook`, secret: WHSEC });
   const M = await fakeMail.start({ port: MAIL_PORT });
   const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], {
     cwd: WEB, env: { ...process.env, SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET, NODE_ENV: "production",
-      STRIPE_SECRET_KEY: "sk_test_fake_e2e", STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_PRICE_ID: "price_team_year", STRIPE_COUPON_ID: "first_year", STRIPE_FAKE_API: FAKE,
+      STRIPE_SECRET_KEY: "sk_test_fake_e2e", STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_PRICE_ID: "price_team_year", STRIPE_COUPON_ID: "first_year" /* removed: must do nothing */, ALERT_EMAIL: "alerts@test.local", STRIPE_FAKE_API: FAKE,
       RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>" },
     stdio: ["ignore", "pipe", "pipe"] });
   let webLog = ""; web.stdout.on("data", (d) => (webLog += d)); web.stderr.on("data", (d) => (webLog += d));
@@ -102,9 +102,9 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     let org = await orgRow();
     check(drew.url().startsWith(FAKE + "/pay/") && cs, "Continue goes to Checkout");
     check(cs && cs.body.mode === "subscription" && cs.body.line_items[0].price === "price_team_year" && cs.body.line_items[0].quantity === "2"
-      && cs.body.client_reference_id === org.id && cs.body.subscription_data.metadata.org_id === org.id && cs.body.discounts[0].coupon === "first_year"
+      && cs.body.client_reference_id === org.id && cs.body.subscription_data.metadata.org_id === org.id && !cs.body.discounts && cs.body.allow_promotion_codes === "true"
       && cs.body.customer_email === "drew@test.local" && cs.version === "2026-09-30.endive",
-      `one yearly price, two teams, the first-year coupon, the owner's email, the pinned API version (${cs && JSON.stringify({ ...cs.body, success_url: undefined, cancel_url: undefined })}, ${cs && cs.version})`);
+      `one yearly price, two teams, a box for a code and no discount of its own, the owner's email, the pinned API version (${cs && JSON.stringify({ ...cs.body, success_url: undefined, cancel_url: undefined })}, ${cs && cs.version})`);
     check(org.billing_status === "pending" && await teamsOf(org.id) === "Varsity:pending JV:pending", "before paying: saved, nothing switched on");
     await drew.getByRole("button", { name: "Pay with 4242" }).click();
     await drew.waitForURL((u) => u.href.startsWith(SITE + "/app/billing"), { timeout: 15000 }).catch(() => {}); await settle(drew);
@@ -192,12 +192,13 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     org = await orgRow();
     check(failed.result === "applied" && org.billing_status === "locked" && !(await active("Varsity")) && !(await active("Freshman")), "locked: no team syncs");
     // Varsity: Drew (owner, head) and the coach get the team file, the player his own; Freshman and Summer: Drew. JV was removed.
+    const mail = () => M.inbox.filter((m) => m.to[0] !== "alerts@test.local");   // the coaches' and players' own mail; alerts to the owner are checked in section 7
     const exps = async () => (await db.query("select e.*, u.email from public.exports e join auth.users u on u.id = e.user_id where e.org_id = $1 order by e.created_at", [org.id])).rows;
     check(await until(async () => (await exps()).filter((e) => e.email_status !== "pending").length === 5), "the exports are built and recorded for everyone");
     let ex = await exps();
     const byWho = ex.map((e) => `${e.email.split("@")[0]}:${e.team_name}:${e.kind}`).sort().join(" ");
     check(byWho === "coach:Varsity:coach drew:Freshman:coach drew:Summer:coach drew:Varsity:coach player:Varsity:player", `one per coach per team and one per linked player (${byWho})`);
-    check(ex.every((e) => e.email_status === "sent") && M.inbox.length === 5 && M.inbox.every((m) => m.from === "PitchIQ <data@test.local>"), `each one emailed (${M.inbox.length} in the test inbox)`);
+    check(ex.every((e) => e.email_status === "sent") && mail().length === 5 && mail().every((m) => m.from === "PitchIQ <data@test.local>"), `each one emailed (${mail().length} in the test inbox)`);
     const pmail = M.inbox.find((m) => m.to[0] === "player@test.local");
     const plink = pmail && (pmail.text.match(/Download it: (\S+)/) || [])[1];
     check(pmail && /Your PitchIQ data: Varsity/.test(pmail.subject) && /until /.test(pmail.text) && /12 months/.test(pmail.text) && plink && /\/storage\/v1\/object\/sign\/exports\//.test(plink),
@@ -242,14 +243,14 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(/isn't yours/.test(await text(pl, /isn't yours/)), "another person's export id gets nothing");
     const replay = await tclock(`/test/replay?event=${failed.id}`);
     await wait(1500);
-    check(replay.result === "duplicate" && (await exps()).length === 5 && M.inbox.length === 5, "the same failure again sends nothing twice");
+    check(replay.result === "duplicate" && (await exps()).length === 5 && mail().length === 5, "the same failure again sends nothing twice");
     // an email that failed: the super admin sends again, and only that one goes out
     await db.query("update public.exports set email_status = 'failed' where kind = 'player' and org_id = $1", [org.id]);
     await db.query("insert into public.platform_admins (user_id, note) values ($1, 'test')", [UID.drew]);
     await goto(drew, `/admin/org/${org.id}`);
     check(/Lapse exports/.test(await text(drew, /Lapse exports/)) && (await drew.getByRole("table", { name: "Lapse exports" }).locator("tbody tr").count()) === 1, "the admin page shows the lapse and its emails");
     await submit(drew, "Send the exports again", "Send the exports again", (u) => /ok=resent/.test(u.search));
-    const resent = M.inbox.slice(5);
+    const resent = mail().slice(5);
     check(/ok=resent/.test(drew.url()) && resent.length === 1 && resent[0].to[0] === "player@test.local" && (await exps()).every((e) => e.email_status === "sent") && (await exps()).length === 5,
       `"Send the exports again" retries just the failed email, with a fresh link (${resent.map((m) => m.to[0]).join(", ")})`);
     const audit = (await db.query("select action from public.admin_audit where org_id = $1 order by id", [org.id])).rows.map((r) => r.action);
@@ -271,18 +272,18 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(retry.result === "applied" && (await orgRow()).billing_status === "active" && await active("Varsity") && await teamsOf(org.id) === "Varsity:active JV:removed Freshman:active Summer:active",
       "Stripe's retry is paid: unlocked, and the removed team stays removed (A5)");
 
-    console.log("6. Cancelled, and coming back (full price: the coupon is the first year's)");
+    console.log("6. Cancelled, and coming back");
     const cancel = await tclock(`/test/cancel?sub=${org.stripe_subscription_id}`);
     org = await orgRow();
     check(cancel.result === "applied" && org.billing_status === "locked" && org.subscription_status === "canceled", "cancelled: locked");
-    check(await until(async () => (await exps()).length === 10 && M.inbox.length === 11), `a new lapse sends everyone their data again (${(await exps()).length} exports, ${M.inbox.length} emails)`);
+    check(await until(async () => (await exps()).length === 10 && mail().length === 11), `a new lapse sends everyone their data again (${(await exps()).length} exports, ${mail().length} emails)`);
     await goto(drew, `/app/billing?org=${org.id}`);
     check(/the subscription ended/.test(await text(drew, /ended/)), "the page says the subscription ended and the data is kept");
     const nCalls = F.S.calls.length;
     await submit(drew, "Pay", "Pay again", (u) => u.href.startsWith(FAKE + "/pay/"));
     const cs2 = F.S.calls.slice(nCalls).find((c) => c.path === "/v1/checkout/sessions");
     check(cs2 && cs2.body.customer === org.stripe_customer_id && !cs2.body.discounts && !cs2.body.customer_email && cs2.body.line_items[0].quantity === "3",
-      `Checkout again: his customer, three teams, no coupon (${cs2 && JSON.stringify({ customer: cs2.body.customer, q: cs2.body.line_items[0].quantity, discounts: cs2.body.discounts })})`);
+      `Checkout again: his customer, three teams, no discount (${cs2 && JSON.stringify({ customer: cs2.body.customer, q: cs2.body.line_items[0].quantity, discounts: cs2.body.discounts })})`);
     const oldSub = org.stripe_subscription_id;
     await drew.getByRole("button", { name: "Pay with 4242" }).click();
     await drew.waitForURL((u) => u.href.startsWith(SITE + "/app/billing"), { timeout: 15000 }).catch(() => {});
@@ -291,7 +292,64 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     const ghost = await tclock(`/test/renew?sub=${oldSub}&fail=1`);
     check(ghost.result === "other_subscription" && (await orgRow()).billing_status === "active", "the old subscription's events don't count any more");
 
-    console.log("7. Only the owner");
+    console.log("7. The price, one Checkout at a time, and a code from Stripe (go-live fixes 5, 6 and 7)");
+    const pat = await fresh();
+    await signIn(pat, "pat");
+    await goto(pat, "/app/new");
+    const agp = pat.getByRole("form", { name: "Agree to the Terms" });
+    await agp.getByRole("checkbox").check(); await agp.getByRole("button", { name: "Agree" }).click();
+    const nfp = pat.getByRole("form", { name: "New organization" }); await nfp.waitFor({ timeout: 10000 }).catch(() => {});
+    const tn = await text(pat, /Continue to payment/);
+    check(/\$299 per team per year/.test(tn) && !/discount/i.test(tn), `sign-up shows Stripe's price before Checkout, and no discount line (${(tn.match(/\$[^.\n]*/) || ["no price"])[0]})`);
+    await nfp.getByLabel("Organization name").fill("Pat Baseball"); await nfp.getByLabel("Level").selectOption("travel"); await nfp.getByLabel(/Teams, one per line/).fill("14U");
+    await nfp.getByRole("button", { name: "Continue to payment" }).click(); await pat.waitForURL((u) => u.href.startsWith(FAKE + "/pay/"), { timeout: 15000 }).catch(() => {});
+    const first = pat.url(), patOrg = async () => (await db.query("select * from public.organizations where name = 'Pat Baseball'")).rows[0];
+    let po = await patOrg();
+    const made = () => F.S.calls.filter((c) => c.path === "/v1/checkout/sessions" && c.method === "POST" && c.body.client_reference_id === po.id);
+    const openNow = () => Object.values(F.S.sessions).filter((x) => x.client_reference_id === po.id && x.status === "open");
+    check(made()[0].body.allow_promotion_codes === "true" && !made()[0].body.discounts && made()[0].body.payment_method_collection === "always", "Checkout takes a code, applies none by itself, and always takes a card (for the renewal)");
+    const tab2 = await pat.context().newPage(); await goto(tab2, `/app/billing?org=${po.id}`);
+    const tb = await text(tab2, /Pay and switch on/);
+    check(/\$299 per team per year/.test(tb) && /1 team: \$299 today/.test(tb), `the billing page shows the price and today's total (${(tb.match(/\$[^\n]*/) || ["no price"])[0]})`);
+    await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/"));
+    check(tab2.url() === first && openNow().length === 1, `a second tab gets the same Checkout, not another one (${openNow().length} open)`);
+    await goto(tab2, `/app/billing?org=${po.id}`);
+    await tab2.getByRole("form", { name: "Add a team" }).getByLabel("Add a team").fill("16U"); await submit(tab2, "Add a team", "Add team", (u) => /ok=team_waiting/.test(u.search));
+    check(/2 teams: \$598 today/.test(await text(tab2, /2 teams:/)), "with a second team, today's total is $598");
+    await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/"));
+    check(tab2.url() !== first && openNow().length === 1 && +openNow()[0].line_items[0].quantity === 2, "a team added since: a new Checkout for two, and the old one is closed");
+    await pat.getByRole("button", { name: "Pay with 4242" }).click(); await settle(pat);
+    check(/no longer open/.test(await pat.locator("body").innerText()), "so the first tab can't be paid any more");
+    // two clicks at the same moment, from two tabs, with nothing open
+    for (const x of openNow()) x.status = "expired";
+    const [ta, tc] = [await pat.context().newPage(), await pat.context().newPage()];
+    await goto(ta, `/app/billing?org=${po.id}`); await goto(tc, `/app/billing?org=${po.id}`);
+    await Promise.all([ta, tc].map((p) => submit(p, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/"))));
+    check(openNow().length === 1 && ta.url() === tc.url(), `two clicks at once end on one Checkout (${openNow().length} open)`);
+    // a full-price code made in Stripe; Stripe's word is held back, as when a webhook is slow
+    F.S.hold = true;
+    await ta.getByLabel("Promotion code").fill("FRIEND100"); await ta.getByRole("button", { name: "Pay with 4242" }).click();
+    await ta.waitForURL((u) => u.href.startsWith(SITE + "/app/billing"), { timeout: 15000 }).catch(() => {});
+    const before2 = made().length;
+    await goto(tab2, `/app/billing?org=${po.id}`); await submit(tab2, "Pay", "Pay and switch on", (u) => /checkout=done/.test(u.search) || u.href.startsWith(FAKE + "/pay/"));
+    check(/checkout=done/.test(tab2.url()) && made().length === before2 && openNow().length === 0, "paid but not confirmed yet: another tab waits for it and can't pay twice");
+    F.S.hold = false; for (const [ty, o] of F.S.held.splice(0)) await F.S.send(ty, o);
+    po = await patOrg();
+    const paidSession = Object.values(F.S.sessions).find((x) => x.client_reference_id === po.id && x.status === "complete");
+    check(paidSession && paidSession.payment_status === "no_payment_required" && po.billing_status === "active" && await teamsOf(po.id) === "14U:active 16U:active" && /Active/.test(await text(ta, /Active/)), `a 100% code switches the teams on (${paidSession && paidSession.payment_status}, ${po.billing_status})`);
+    const nMail = M.inbox.length;
+    const dbl = { id: "sub_double", object: "subscription", customer: po.stripe_customer_id, status: "active", metadata: { org_id: po.id }, items: { object: "list", data: [{ id: "si_x", quantity: 2, current_period_end: 2000000000 }] } };
+    const sec = await F.S.send("customer.subscription.created", dbl); await F.S.send("customer.subscription.created", dbl);
+    const al = M.inbox.slice(nMail).filter((m) => m.to[0] === "alerts@test.local");
+    check(sec.result === "second_subscription" && al.length === 1 && /paying twice/.test(al[0].subject) && al[0].text.includes(po.id) && !/Pat/.test(al[0].text), `a second subscription, however it got there, is emailed to the owner once (${al.map((m) => m.subject).join(" | ")})`);
+    check((await patOrg()).stripe_subscription_id === po.stripe_subscription_id, "and doesn't take over the first");
+    // the first renewal: a code for the first year only is used up, so the card on file is charged the full price
+    const ren = await tclock(`/test/renew?sub=${po.stripe_subscription_id}`), inv = F.S.invoices.at(-1);
+    check(ren.result === "applied" && inv.amount_paid === 59800 && (await patOrg()).billing_status === "active", `its first renewal charges the full price, $${inv.amount_paid / 100} for two teams (a code that counts once)`);
+    F.S.noPrice = true;
+    await goto(pat, `/app/billing?org=${po.id}`); check(/Active/.test(await text(pat, /Active/)), "Stripe not answering about the price doesn't break the billing page"); F.S.noPrice = false;
+
+    console.log("8. Only the owner");
     const coach = await fresh();
     await signIn(coach, "coach");
     await goto(coach, `/app/billing?org=${org.id}`);
