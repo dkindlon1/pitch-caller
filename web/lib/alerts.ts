@@ -1,7 +1,7 @@
 import "server-only";
-import { alertKey, alertMail, type Problem } from "./alert_text";
-import { deliver } from "./mailer";
-import { serviceRpc } from "./supabase/admin";
+import { alertKey, alertMail, type Problem } from "./alert_text.ts";
+import { deliver } from "./mailer.ts";
+import { serviceRpc } from "./supabase/admin.ts";
 
 // Emails PitchIQ's owner when something fails on its own, where nobody would see it (go-live fix 10). The address is the
 // ALERT_EMAIL setting; without it (or an email service) the server log is all there is. At most one email per problem

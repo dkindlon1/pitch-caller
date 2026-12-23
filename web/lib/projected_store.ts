@@ -5,7 +5,7 @@ import { arsenalOf, projRowsOf, type PitcherPitch } from "./projected_input.ts";
 import { projectedLevel, stepFor, type Stored } from "./projected_job.ts";
 import { project } from "./projected.ts";
 import type { Bundle } from "./projected_tables.ts";
-import { alertOwner, errorDetail } from "@/lib/alerts";
+import { alertOwner, errorDetail } from "./alerts.ts";
 
 // Projected v1 (A3c): the background job. Run ONLY by app/api/projections/run/route.ts (checked by
 // dash_fetch.test.ts). That route is called over HTTP, never imported, by the two trigger files Drew approved

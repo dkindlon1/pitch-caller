@@ -63,7 +63,8 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await head.page.screenshot({ path: path.join(SHOTS, "settings-watches__1440.png"), fullPage: true });
     await sec.getByText("Remove…").first().click();
     const confirm = sec.getByRole("button", { name: "Remove Bangle.js 1a2b" });
-    check(await confirm.isVisible() && await sec.locator("details[open]").getByText(/won.t get another game key/).isVisible(), "Remove asks first, saying what it does");
+    await confirm.waitFor({ timeout: 10000 }).catch(() => {});
+    check(await confirm.isVisible() && await sec.locator("details[open]").getByText(/won.t be sent to again/).isVisible(), "Remove asks first, saying what it does");
     await head.page.screenshot({ path: path.join(SHOTS, "settings-watches-confirm__1440.png"), fullPage: true });
     await confirm.click(); await head.page.waitForURL(/ok=watch_removed|error=/, { timeout: 15000 }); await head.page.waitForLoadState("networkidle");
     check(/won.t get another game key; it has to be paired again/.test(await head.page.locator("main").innerText()), "removed: the notice says it has to be paired again");

@@ -74,7 +74,7 @@ const FAKE_BT = `
       return new Promise((res, rej) => setTimeout(() => { busy = false; if (!w.connected) return rej(new Error("disconnected")); fn(); res(); }, 15)); };
     // Build 4: writes are binary (the game key, sealed frames); the watch app gets one character per byte, as from E.toString
     const rx = { writeValueWithResponse: (b) => op(() => { const t = String.fromCharCode.apply(null, new Uint8Array(b.buffer ? b.buffer.slice(b.byteOffset || 0, (b.byteOffset || 0) + b.byteLength) : b)); w.writes.push(t); w.core.onWrite(t); }) };
-    const tx = { addEventListener: (e, f) => { listener = f; }, startNotifications: () => op(() => { w.notifying = true; }), stopNotifications: () => op(() => { w.notifying = false; }) };
+    const tx = { addEventListener: (e, f) => { listener = f; }, startNotifications: () => op(() => { w.notifying = true; setTimeout(() => listener && listener({ target: { value: new DataView(enc.encode("B80,1").buffer) } }), 10); /* as the real app: battery, and that it is paired */ }), stopNotifications: () => op(() => { w.notifying = false; }) };
     const svc = { getCharacteristic: async (u) => (u === RX ? rx : tx) };
     w.device = { id: "id-" + name, name, addEventListener: (e, f) => { if (e === "gattserverdisconnected") disc.push(f); },
       gatt: { connect: () => new Promise((r) => setTimeout(() => { w.connected = true; w.core.onConnect(); r({ getPrimaryService: async (u) => { if (u !== SVC) throw new Error("no"); return svc; } }); }, 20)),

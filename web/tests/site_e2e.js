@@ -49,6 +49,7 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
     const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
     const frames = [], sheets = []; page.on("request", (r) => { const m = /\/media\/film\/watch\/(wide|tall)\/(\d{4})\.webp/.exec(r.url()); if (m) frames.push(m[1]); const l = /\/media\/film\/watch\/(wide|tall)-lo-\d\.webp/.exec(r.url()); if (l) sheets.push(l[1]); });
     await page.goto(URL_, { waitUntil: "networkidle" }); await wait(1500);
+    await page.waitForFunction(() => !!window.__lenis, null, { timeout: 15000 }).catch(() => {});   // it loads after the first paint, later on a busy computer
     check(await page.evaluate(() => !!window.__lenis), "Lenis is the smooth-scroll engine");
     check((await page.locator("h1").innerText()).replace(/\s+/g, " ") === "Every pitch called. Every call explained.", "the headline is the promise");
     const count = await page.evaluate(() => fetch("/media/film/watch/wide/0150.webp").then((r) => r.ok));

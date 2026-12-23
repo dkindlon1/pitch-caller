@@ -324,7 +324,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await pat.getByRole("button", { name: "Pay with 4242" }).click(); await settle(pat);
     check(/no longer open/.test(await pat.locator("body").innerText()), "so the first tab can't be paid any more");
     // the kept Checkout was made with other Stripe keys (test keys, then live): Stripe doesn't know it, and he can still pay
-    await db.query("update private.open_checkouts set session_id = 'cs_other_keys' where org_id = $1", [po.id]);
+    await db.query("update private.open_checkouts set session_id = 'cs_test_otherkeys' where org_id = $1", [po.id]);
     await goto(tab2, `/app/billing?org=${po.id}`); await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/") || /error=/.test(u.search));
     check(tab2.url().startsWith(FAKE + "/pay/"), "a kept Checkout Stripe doesn't know doesn't lock him out of paying");
     // two clicks at the same moment, from two tabs, with nothing open
