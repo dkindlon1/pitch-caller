@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import type Stripe from "stripe";
 import { applyEvent, stripe } from "@/lib/billing";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runLapse } from "@/lib/exports";
 import { normalize } from "@/lib/stripe_events";
 
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
     if (!sig) throw new Error("no signature");
     event = s.webhooks.constructEvent(body, sig, secret);
   } catch {
+    if (sig) await alertOwner("stripe_signature");   // most likely the wrong STRIPE_WEBHOOK_SECRET: every payment would fail
     return reply({ error: "bad_signature" }, 400);
   }
   const action = normalize(event);
@@ -30,12 +32,13 @@ export async function POST(request: Request) {
       const site = process.env.SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
       after(async () => {
         try { console.log("lapse exports", event.id, JSON.stringify(await runLapse(action, site))); }
-        catch (e) { console.error("lapse exports failed", event.id, (e as Error).message); }
+        catch (e) { console.error("lapse exports failed", event.id, (e as Error).message); await alertOwner("exports", { event: event.id, ...errorDetail(e) }); }
       });
     }
     return reply({ result });
   } catch (e) {
     console.error("stripe webhook", event.id, event.type, (e as Error).message);
+    await alertOwner("stripe_webhook", { event: event.id, ...errorDetail(e) });
     return reply({ error: "not_applied" }, 500);
   }
 }

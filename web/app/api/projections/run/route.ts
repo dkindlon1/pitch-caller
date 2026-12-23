@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { storeAllProjections, storeProjectionsSafely } from "@/lib/projected_store";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 
 // Projected v1 (A3c): the only place the projection job runs (lib/projected_store.ts). It is called over HTTP, never
 // imported, by the two trigger files (Drew's fifth set, ruling 4), so none of A0's 36 fenced files reaches a Projected
@@ -26,7 +27,7 @@ function cronAuthorized(request: Request) {
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET) return reply({ error: "not_configured" }, 503);
   if (!cronAuthorized(request)) return reply({ error: "unauthorized" }, 401);
-  after(async () => { try { await storeAllProjections(); } catch (e) { console.error("projections run failed", (e as Error).message); } });
+  after(async () => { try { await storeAllProjections(); } catch (e) { console.error("projections run failed", (e as Error).message); await alertOwner("projections_run", errorDetail(e)); } });
   return reply({ started: "all" }, 202);
 }
 

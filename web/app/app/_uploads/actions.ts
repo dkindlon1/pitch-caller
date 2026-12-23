@@ -6,6 +6,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { refreshProposals, teamToday } from "@/lib/upload_data";
 import type { UploadPitch } from "@/lib/uploads";
 import { uploadAccess } from "./access";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 
 // Uploads, review and proposals, for the pitcher and for a coach with review_uploads. Every change goes through the
 // database's own checks (pc_upload_*), then the pitcher's proposals are worked out again from all his uploads.
@@ -32,8 +33,8 @@ async function kickProjections(team: string, pitcher: string) {
     try {
       const res = await fetch(`${site}/api/projections/run`, { method: "POST", cache: "no-store",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ team, pitcher }) });
-      if (!res.ok) console.error("projections trigger refused", res.status);
-    } catch (e) { console.error("projections trigger failed", (e as Error).message); }
+      if (!res.ok) { console.error("projections trigger refused", res.status); await alertOwner("projections_run", { code: res.status }); }
+    } catch (e) { console.error("projections trigger failed", (e as Error).message); await alertOwner("projections_run", errorDetail(e)); }
   });
 }
 

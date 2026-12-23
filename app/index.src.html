@@ -417,7 +417,7 @@ function makeCall() {
     shakenPA = G().pa.shaken || [];   // v1.0 #6 / D2: pitches shaken off this at-bat, any spot (paTable sets up G().pa)
     r = E.callV08(ars, s, { exclude: shakenPA, tab });
   } catch (e) {
-    console.error("PitchIQ engine: no call", e);
+    console.error("PitchIQ engine: no call", e); reportProblem("engine", e);
     G().call = null; engineDown = engineKey(); pickMode = true; pickSel = { pitch: null, quad: null };
     toast("No engine call for this pitch. Give your own sign below and record the pitch.");
     return;
@@ -467,6 +467,7 @@ let v14Pick = { pitch: null, aim: "" }, v14InfoOpen = false;
 const v14Hash = (t) => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return `${t.length}:${x.toString(16)}`; };
 function v14Fail(err) {
   const g = G();
+  if (!err.code || err.code === "engine") reportProblem("engine", err);
   g.call = null; g.v14err = { code: err.code || "engine", title: err.title || "No call for this pitch", message: err.message || "Enter the pitch manually. The engine tries again on the next one." };
   engineDown = engineKey(); pickMode = true; v14Pick = { pitch: null, aim: "" };
 }
@@ -936,7 +937,7 @@ function watchCard() {
   return h("div", { id: "watch-card", class: "wcard" },
     s.devices.length ? h("ul", { class: "wlist" }, s.devices.map((d) => h("li", {},
       h("span", { class: "dot", style: { background: d.state === "ok" ? "var(--pos, #3ccf7e)" : d.state === "connecting" || d.state === "new" ? "var(--warn)" : "var(--neg)" } }),
-      h("b", {}, d.name), h("span", { class: "muted" }, WSTATE[d.state] || d.state, d.battery !== null ? ` · ${d.battery}%` : "", s.game && d.state === "ok" ? (d.keyed ? " · game key ✓" : " · sending the game key…") : ""),
+      h("b", {}, d.name), h("span", { class: "muted" }, WSTATE[d.state] || d.state, d.battery !== null ? ` · ${d.battery}%` : "", d.state === "ok" ? (d.paired === true ? " · paired" : " · not paired") : "", s.game && d.state === "ok" ? (d.keyed ? " · game key ✓" : " · sending the game key…") : ""),
       h("span", { class: "wrole", role: "group", "aria-label": `${d.name} is the` }, ["pitcher", "catcher"].map((r) =>
         h("button", { class: "btn pill small", "aria-pressed": String(d.role === r), on: { click: () => { WATCH.setRole(d.name, r); render(); } } }, r === "pitcher" ? "Pitcher" : "Catcher"))),
       h("span", { class: "row-acts" },

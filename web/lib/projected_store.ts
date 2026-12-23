@@ -5,6 +5,7 @@ import { arsenalOf, projRowsOf, type PitcherPitch } from "./projected_input.ts";
 import { projectedLevel, stepFor, type Stored } from "./projected_job.ts";
 import { project } from "./projected.ts";
 import type { Bundle } from "./projected_tables.ts";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 
 // Projected v1 (A3c): the background job. Run ONLY by app/api/projections/run/route.ts (checked by
 // dash_fetch.test.ts). That route is called over HTTP, never imported, by the two trigger files Drew approved
@@ -112,6 +113,7 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
         body: JSON.stringify({ failed_at: new Date().toISOString(), fail_reason: "write failed" }) }).catch(() => undefined);
     }
   }
+  if (out.failed) await alertOwner("projections_run", { team: teamId, failed: out.failed });
   return out;
 }
 
@@ -125,7 +127,7 @@ export async function storeAllProjections(): Promise<ProjRun[]> {
   for (const [i, t] of teams.entries()) {
     if (Date.now() - t0 > BUDGET_MS) { console.error("projections cron: out of time; not reached:", teams.slice(i).map((x) => x.id).join(",")); break; }
     try { out.push(await storeProjections(t.id)); }
-    catch (e) { console.error("projections failed", t.id, (e as Error).message); }
+    catch (e) { console.error("projections failed", t.id, (e as Error).message); await alertOwner("projections_run", { team: t.id, ...errorDetail(e) }); }
   }
   return out;
 }
@@ -133,5 +135,5 @@ export async function storeAllProjections(): Promise<ProjRun[]> {
 /** for the route: never throws (a failed job never breaks the reports run, an upload, or the dashboard) */
 export async function storeProjectionsSafely(teamId: string, onlyPitcher?: string): Promise<ProjRun | { team: string; error: string }> {
   try { return await storeProjections(teamId, onlyPitcher); }
-  catch (e) { console.error("projections failed", (e as Error).message); return { team: teamId, error: "failed" }; }
+  catch (e) { console.error("projections failed", (e as Error).message); await alertOwner("projections_run", { team: teamId, ...errorDetail(e) }); return { team: teamId, error: "failed" }; }
 }

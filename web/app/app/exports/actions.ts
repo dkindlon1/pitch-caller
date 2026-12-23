@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { getServerSupabase, getUser } from "@/lib/supabase/server";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 import { signedUrl } from "@/lib/exports";
 
 // A fresh 10-minute link to one of his own exports. Row-level security decides whether it's his: another person's id
@@ -14,6 +15,6 @@ export async function downloadExport(form: FormData) {
   const { data } = await sb.from("exports").select("path").eq("id", id).maybeSingle();
   if (!data) redirect("/app/exports?error=missing");
   let url: string;
-  try { url = await signedUrl(data.path, 600); } catch { redirect("/app/exports?error=failed"); }
+  try { url = await signedUrl(data.path, 600); } catch (e) { await alertOwner("exports", errorDetail(e)); redirect("/app/exports?error=failed"); }
   redirect(url);
 }

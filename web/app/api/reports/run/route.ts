@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runReports } from "@/lib/report_jobs";
 
 // Builds and emails the outing reports and final recaps that are due (lib/report_jobs.ts).
@@ -21,8 +22,8 @@ function kickProjections(base: string, auth: string, body?: Record<string, unkno
     try {
       const res = await fetch(`${base}/api/projections/run`, { method: body ? "POST" : "GET", cache: "no-store",
         headers: { authorization: auth, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
-      if (!res.ok) console.error("projections trigger refused", res.status);
-    } catch (e) { console.error("projections trigger failed", (e as Error).message); }
+      if (!res.ok) { console.error("projections trigger refused", res.status); await alertOwner("projections_run", { code: res.status }); }
+    } catch (e) { console.error("projections trigger failed", (e as Error).message); await alertOwner("projections_run", errorDetail(e)); }
   });
 }
 
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
   if (!cronAuthorized(request)) return reply({ error: "unauthorized" }, 401);
   kickProjections(site(request), `Bearer ${process.env.CRON_SECRET}`);
   try { return reply(await runReports(site(request))); }
-  catch (e) { console.error("reports run failed", (e as Error).message); return reply({ error: "failed" }, 500); }
+  catch (e) { console.error("reports run failed", (e as Error).message); await alertOwner("reports_run", errorDetail(e)); return reply({ error: "failed" }, 500); }
 }
 
 export async function POST(request: Request) {
@@ -56,5 +57,5 @@ export async function POST(request: Request) {
   if (!teams.some((t) => t.team_id === team && t.role && t.active)) return reply({ error: "forbidden" }, 403);
   kickProjections(site(request), `Bearer ${token}`, { team });
   try { return reply(await runReports(site(request), team)); }
-  catch (e) { console.error("reports run failed", (e as Error).message); return reply({ error: "failed" }, 500); }
+  catch (e) { console.error("reports run failed", (e as Error).message); await alertOwner("reports_run", errorDetail(e)); return reply({ error: "failed" }, 500); }
 }

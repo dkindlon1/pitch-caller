@@ -6,7 +6,7 @@
 const http = require("http"), crypto = require("crypto");
 
 function start({ port }) {
-  const inbox = [];
+  const inbox = [], ctl = { refuse: null };   // ctl.refuse(mail): true = the service refuses this one (500)
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d));
@@ -18,11 +18,12 @@ function start({ port }) {
       let m;
       try { m = JSON.parse(body); } catch { return json(422, { message: "bad JSON" }); }
       if (!m.from || !Array.isArray(m.to) || !m.to.length || !m.subject || !(m.html || m.text)) return json(422, { message: "missing fields" });
+      if (ctl.refuse && ctl.refuse(m)) return json(500, { message: `refused ${m.to[0]}` });
       const id = crypto.randomUUID();
       inbox.push({ id, ...m, at: Date.now() });
       json(200, { id });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ inbox, close: () => new Promise((r) => server.close(r)) })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ inbox, ctl, close: () => new Promise((r) => server.close(r)) })));
 }
 module.exports = { start };

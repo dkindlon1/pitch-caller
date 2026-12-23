@@ -1213,6 +1213,41 @@ function prepNotice() {
   return null;
 }
 
+// ---------------------------------------------------------------- telling PitchIQ about an error (go-live fix 10, Dec 23)
+// On the site's build only: the kind of error, its class, a place in the code and the app's version. Never its words,
+// which could hold a player's name. Kept on the device until there's a signal; each kind at most once an hour.
+const PROBLEMS_KEY = "pc_problems";
+const problemsKept = () => { try { return JSON.parse(localStorage.getItem(PROBLEMS_KEY) || "{}") || {}; } catch (e) { return {}; } };
+function reportProblem(kind, e, at) {
+  if (typeof window === "undefined" || !window.PC_CONFIG_URL) return;
+  try {
+    const kept = problemsKept(), had = kept[kind];
+    if (had && Date.now() - had.when < 3600000) return;
+    const inStack = /:(\d+):(\d+)/.exec((e && e.stack) || "");
+    kept[kind] = { when: Date.now(), type: (e && e.name) || "Error", at: at || (inStack ? `${inStack[1]}:${inStack[2]}` : null), app: APP_VERSION, sent: false };
+    localStorage.setItem(PROBLEMS_KEY, JSON.stringify(kept));
+    sendProblems();
+  } catch (x) { console.warn("problem report", x); }
+}
+async function sendProblems() {
+  if (typeof window === "undefined" || !window.PC_CONFIG_URL || navigator.onLine === false) return;
+  const kept = problemsKept();
+  for (const kind of Object.keys(kept)) {
+    const p = kept[kind]; if (!p || p.sent) continue;
+    try {
+      const r = await fetch("/api/app-error", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, type: p.type, at: p.at, app: p.app }) });
+      if (r.ok || r.status === 400) { const now = problemsKept(); if (now[kind]) { now[kind].sent = true; localStorage.setItem(PROBLEMS_KEY, JSON.stringify(now)); } }
+    } catch (x) { /* no signal after all: the next one */ }
+  }
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("error", (ev) => { if (ev.error) reportProblem("crash", ev.error, `${ev.lineno}:${ev.colno}`); });
+  // a request that failed for want of a signal isn't an error in the app
+  window.addEventListener("unhandledrejection", (ev) => { const e = ev.reason; if (e instanceof Error && e.name !== "AbortError" && !/fetch|network|load failed/i.test(e.message)) reportProblem("crash", e); });
+  window.addEventListener("online", sendProblems);
+  window.addEventListener("load", sendProblems);
+}
+
 // ---------------------------------------------------------------- starting a game (go-live fix 1, Dec 23)
 // A game starts only for a signed-in member of a paid-up team who may call games. It's checked once, right before the
 // game starts; the start is kept with the game (G().started), and from then on payment never matters for that game: not

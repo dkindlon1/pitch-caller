@@ -9,6 +9,7 @@ import { PITCH_TYPES, newHitter, newPitch, newPitcher, parseHitters, parseRoster
 import PCRules from "@/lib/pitch_rules";
 import { formBoxes, idOk, rowOf, v14Level } from "@/lib/grades14";
 import { runReports } from "@/lib/report_jobs";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 
 // Every action checks the user again and writes through the server's own rules (pc_push and the pc_ functions), then
 // goes back to the page with a code for a fixed message (never text from the URL).
@@ -252,7 +253,7 @@ export async function markSeasonOver(f: FormData) {
   if (error) back(c.team, "/settings", `error=${/already ended today/.test(error.message) ? "season_today" : /only a coach/.test(error.message) ? "not_allowed" : "season"}`);
   const h = await headers();
   const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
-  await runReports(site, c.team).catch((e) => console.error("final recaps failed", (e as Error).message));
+  await runReports(site, c.team).catch(async (e) => { console.error("final recaps failed", (e as Error).message); await alertOwner("reports_run", { team: c.team, ...errorDetail(e) }); });
   back(c.team, "/settings", "ok=season");
 }
 

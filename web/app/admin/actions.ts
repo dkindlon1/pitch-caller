@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runLapse } from "@/lib/exports";
 import { adminOnly } from "./lib";
 
@@ -25,6 +26,6 @@ export async function resendExports(f: FormData) {
   const h = await headers();
   const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
   let ok = true;
-  try { await runLapse({ org }, site); } catch (e) { ok = false; console.error("resend exports", org, (e as Error).message); }
+  try { await runLapse({ org }, site); } catch (e) { ok = false; console.error("resend exports", org, (e as Error).message); await alertOwner("exports", { org, ...errorDetail(e) }); }
   redirect(`/admin/org/${org}?${ok ? "ok=resent" : "error=resend"}`);
 }

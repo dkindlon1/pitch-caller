@@ -12540,7 +12540,7 @@ function makeCall() {
     shakenPA = G().pa.shaken || [];   // v1.0 #6 / D2: pitches shaken off this at-bat, any spot (paTable sets up G().pa)
     r = E.callV08(ars, s, { exclude: shakenPA, tab });
   } catch (e) {
-    console.error("PitchIQ engine: no call", e);
+    console.error("PitchIQ engine: no call", e); reportProblem("engine", e);
     G().call = null; engineDown = engineKey(); pickMode = true; pickSel = { pitch: null, quad: null };
     toast("No engine call for this pitch. Give your own sign below and record the pitch.");
     return;
@@ -12590,6 +12590,7 @@ let v14Pick = { pitch: null, aim: "" }, v14InfoOpen = false;
 const v14Hash = (t) => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return `${t.length}:${x.toString(16)}`; };
 function v14Fail(err) {
   const g = G();
+  if (!err.code || err.code === "engine") reportProblem("engine", err);
   g.call = null; g.v14err = { code: err.code || "engine", title: err.title || "No call for this pitch", message: err.message || "Enter the pitch manually. The engine tries again on the next one." };
   engineDown = engineKey(); pickMode = true; v14Pick = { pitch: null, aim: "" };
 }
@@ -13059,7 +13060,7 @@ function watchCard() {
   return h("div", { id: "watch-card", class: "wcard" },
     s.devices.length ? h("ul", { class: "wlist" }, s.devices.map((d) => h("li", {},
       h("span", { class: "dot", style: { background: d.state === "ok" ? "var(--pos, #3ccf7e)" : d.state === "connecting" || d.state === "new" ? "var(--warn)" : "var(--neg)" } }),
-      h("b", {}, d.name), h("span", { class: "muted" }, WSTATE[d.state] || d.state, d.battery !== null ? ` · ${d.battery}%` : "", s.game && d.state === "ok" ? (d.keyed ? " · game key ✓" : " · sending the game key…") : ""),
+      h("b", {}, d.name), h("span", { class: "muted" }, WSTATE[d.state] || d.state, d.battery !== null ? ` · ${d.battery}%` : "", d.state === "ok" ? (d.paired === true ? " · paired" : " · not paired") : "", s.game && d.state === "ok" ? (d.keyed ? " · game key ✓" : " · sending the game key…") : ""),
       h("span", { class: "wrole", role: "group", "aria-label": `${d.name} is the` }, ["pitcher", "catcher"].map((r) =>
         h("button", { class: "btn pill small", "aria-pressed": String(d.role === r), on: { click: () => { WATCH.setRole(d.name, r); render(); } } }, r === "pitcher" ? "Pitcher" : "Catcher"))),
       h("span", { class: "row-acts" },
@@ -15513,6 +15514,41 @@ function prepNotice() {
   if (typeof window !== "undefined" && window.PC_UPDATE_WAITING && (G().dbId || G().started)) return h("p", { class: "pstat note", role: "status" }, "An update is ready. It installs after this game.");
   if (SYNC.cfg && SYNC.cfg.programId && !(prepToday() && PREP.ready)) return h("p", { class: "pstat watch", role: "status", id: "prep-notice" }, "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).");
   return null;
+}
+
+// ---------------------------------------------------------------- telling PitchIQ about an error (go-live fix 10, Dec 23)
+// On the site's build only: the kind of error, its class, a place in the code and the app's version. Never its words,
+// which could hold a player's name. Kept on the device until there's a signal; each kind at most once an hour.
+const PROBLEMS_KEY = "pc_problems";
+const problemsKept = () => { try { return JSON.parse(localStorage.getItem(PROBLEMS_KEY) || "{}") || {}; } catch (e) { return {}; } };
+function reportProblem(kind, e, at) {
+  if (typeof window === "undefined" || !window.PC_CONFIG_URL) return;
+  try {
+    const kept = problemsKept(), had = kept[kind];
+    if (had && Date.now() - had.when < 3600000) return;
+    const inStack = /:(\d+):(\d+)/.exec((e && e.stack) || "");
+    kept[kind] = { when: Date.now(), type: (e && e.name) || "Error", at: at || (inStack ? `${inStack[1]}:${inStack[2]}` : null), app: APP_VERSION, sent: false };
+    localStorage.setItem(PROBLEMS_KEY, JSON.stringify(kept));
+    sendProblems();
+  } catch (x) { console.warn("problem report", x); }
+}
+async function sendProblems() {
+  if (typeof window === "undefined" || !window.PC_CONFIG_URL || navigator.onLine === false) return;
+  const kept = problemsKept();
+  for (const kind of Object.keys(kept)) {
+    const p = kept[kind]; if (!p || p.sent) continue;
+    try {
+      const r = await fetch("/api/app-error", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, type: p.type, at: p.at, app: p.app }) });
+      if (r.ok || r.status === 400) { const now = problemsKept(); if (now[kind]) { now[kind].sent = true; localStorage.setItem(PROBLEMS_KEY, JSON.stringify(now)); } }
+    } catch (x) { /* no signal after all: the next one */ }
+  }
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("error", (ev) => { if (ev.error) reportProblem("crash", ev.error, `${ev.lineno}:${ev.colno}`); });
+  // a request that failed for want of a signal isn't an error in the app
+  window.addEventListener("unhandledrejection", (ev) => { const e = ev.reason; if (e instanceof Error && e.name !== "AbortError" && !/fetch|network|load failed/i.test(e.message)) reportProblem("crash", e); });
+  window.addEventListener("online", sendProblems);
+  window.addEventListener("load", sendProblems);
 }
 
 // ---------------------------------------------------------------- starting a game (go-live fix 1, Dec 23)

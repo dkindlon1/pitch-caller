@@ -120,6 +120,10 @@ jobs:
         run: scripts/run-check.sh start_check_e2e node web/tests/start_check_e2e.js
       - name: A V1.4 game end to end, then what the engine learned from it on the coach and player pages
         run: scripts/run-check.sh v14_game_e2e node web/tests/v14_game_e2e.js
+      - name: Go-live fix 10, a failure on the server or in the game app emails the owner once an hour, and the plain error pages
+        run: scripts/run-check.sh alerts_e2e node web/tests/alerts_e2e.js
+      - name: Go-live fix 11, a new coach follows the quick start on the real screens
+        run: scripts/run-check.sh quick_start_e2e node web/tests/quick_start_e2e.js
       - name: Coach portal end to end (Plan 3a)
         run: scripts/run-check.sh portal_e2e node web/tests/portal_e2e.js
       - name: Billing end to end (Plan 2, against a fake Stripe)

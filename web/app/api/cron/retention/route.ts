@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { alertOwner, errorDetail } from "@/lib/alerts";
 import { removeExports } from "@/lib/exports";
 import { serviceRpc } from "@/lib/supabase/admin";
 
@@ -35,6 +36,7 @@ export async function GET(request: Request) {
     return reply({ deleted: true, cutoff: done.cutoff, orgs: done.orgs.length, teams: done.teams, exports: done.exports, files: due.paths.length + extra.length });
   } catch (e) {
     console.error("retention sweep failed", (e as Error).message);
+    await alertOwner("retention_run", errorDetail(e));
     return reply({ error: "failed" }, 500);
   }
 }
