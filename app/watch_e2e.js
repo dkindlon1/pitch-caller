@@ -30,7 +30,7 @@ const FAKE_BT = `
   window.__watches = [];
   function makeWatch(name) {
     const w = { name, writes: [], raw: [], buzzes: [], overlaps: 0, connected: false, notifying: false, view: null, bonded: true };
-    let busy = false, listener = null; const disc = [];
+    let busy = false, listener = null; const disc = []; window.__say = (t) => listener({ target: { value: new DataView(enc.encode(t).buffer) } });   // the newest watch says something
     w.core = PQCore({ draw: (v) => { w.view = v; }, buzz: (k) => w.buzzes.push(k), light: () => {}, now: () => Date.now(), secure: () => w.connected && w.bonded,
       notify: (t) => { if (w.connected && w.notifying && listener) setTimeout(() => listener({ target: { value: new DataView(enc.encode(t).buffer) } }), 10); } });
     const op = (fn) => { if (busy) { w.overlaps++; return Promise.reject(new Error("GATT operation already in progress.")); } busy = true;
@@ -45,7 +45,7 @@ const FAKE_BT = `
       }
       return String.fromCharCode.apply(null, bytes);
     };
-    const rx = { writeValueWithResponse: (b) => op(() => { const bytes = new Uint8Array(b.buffer ? b.buffer.slice(b.byteOffset || 0, (b.byteOffset || 0) + b.byteLength) : b); const t = String.fromCharCode.apply(null, bytes); w.raw.push(t); w.writes.push(desc(bytes)); w.core.onWrite(t); }) };
+    const rx = { writeValueWithResponse: (b) => op(() => { const bytes = new Uint8Array(b.buffer ? b.buffer.slice(b.byteOffset || 0, (b.byteOffset || 0) + b.byteLength) : b); const t = String.fromCharCode.apply(null, bytes); w.raw.push(t); w.writes.push(desc(bytes)); w.core.onWrite(t); if (!w.told) { w.told = true; if (w.notifying && listener) setTimeout(() => listener({ target: { value: new DataView(enc.encode("B80," + (window.__open ? 0 : 1)).buffer) } }), 10); } }) };
     const tx = { addEventListener: (e, f) => { listener = f; }, startNotifications: () => op(() => { w.notifying = true; }), stopNotifications: () => op(() => { w.notifying = false; }) };
     const svc = { getCharacteristic: async (u) => (u === RX ? rx : tx) };
     w.device = { id: "id-" + name, name, addEventListener: (e, f) => { if (e === "gattserverdisconnected") disc.push(f); },
@@ -131,7 +131,20 @@ const FAKE_BT = `
   await page.getByRole("button", { name: "Game" }).first().click(); await page.waitForTimeout(300);
   let s0 = await screen();
   check(!(await watch()).view.sign, "before Accept: nothing on the watch");
-  check((await acceptBtn()).text === "Accept" && /Watch ready/.test(await pill()), `Accept button and "${await pill()}"`);
+  check((await acceptBtn()).text === "Accept" && /pairing not confirmed, practice only/.test(await pill()), `Accept button, and until the watch has said it's paired: "${await pill()}"`);
+  await page.waitForTimeout(3300);   // the first heartbeat: the watch answers with its battery and whether it's paired
+  check(/Watch ready/.test(await pill()), `once it has: "${await pill()}"`);
+  // go-live fix 9: an open link is said on the Game screen and in Setup, and Setup promises no code or encryption it can't keep
+  const setPaired = (v) => page.evaluate((x) => { const d = WATCH.summary().devices[0]; window.__say(x); return d.name; }, v);
+  await setPaired("B80,0"); await page.waitForTimeout(100);
+  check(/Watch not paired: practice only/.test(await pill()) && await page.evaluate(() => document.getElementById("watch-pill").className.includes("change")), `an unpaired watch: "${await pill()}" in the warning colour`);
+  await page.getByRole("button", { name: "Setup" }).first().click(); await page.waitForTimeout(200);
+  const openCard = await page.locator("#watch-card").innerText();
+  check(/Not paired: Bangle\.js a1b2\. The link is open and not encrypted: anyone in Bluetooth range can read the calls or send a false one\. Practice only, never a game\./.test(openCard), "Setup says the same, in full");
+  check(!/6-digit|paired, encrypted link/i.test(openCard) && /encrypted only if the watch is paired/.test(openCard), "and doesn't promise a code or an encrypted link");
+  await setPaired("B80,1"); await page.waitForTimeout(100);
+  check(await page.locator("#watch-open").count() === 0, "a paired watch: no warning");
+  await page.getByRole("button", { name: "Game" }).first().click(); await page.waitForTimeout(300);
   await page.getByRole("button", { name: "Accept" }).click(); await page.waitForTimeout(300);
   let w = await watch();
   check(w.view.sign === s0.sign && (w.view.words || []).join(" ") === words(s0.quad, s0.kind), `watch: ${w.view.sign} / ${(w.view.words || []).join(" ") || "(sign alone)"} for ${s0.pitch}, ${s0.quad}`);

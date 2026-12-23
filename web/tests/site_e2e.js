@@ -21,7 +21,7 @@ const GL = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swifts
 
 async function startWeb() {
   // no RESEND_API_KEY or CONTACT_TO: the form must say it can't send rather than pretend
-  const env = Object.assign({}, process.env, { PORT: String(WEB_PORT), RESEND_API_KEY: "", CONTACT_TO: "" });
+  const env = Object.assign({}, process.env, { PORT: String(WEB_PORT), RESEND_API_KEY: "", CONTACT_TO: "", K_SERVICE: "site-test", VERCEL: "" });   // K_SERVICE: as on Firebase (Cloud Run)
   const p = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(WEB_PORT), "-H", "127.0.0.1"], { cwd: WEB, env, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; p.stdout.on("data", (d) => (log += d)); p.stderr.on("data", (d) => (log += d));
   for (let i = 0; i < 120; i++) {
@@ -165,6 +165,19 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
     const hit = banned.filter((w) => text.includes(w));
     check(hit.length === 0, `none of the off-limits claims or filler words are on the page${hit.length ? ` (found: ${hit.join(", ")})` : ""}`);
     check(/illustration/.test(text) && /prototype/.test(text), "the watch is labelled an illustration and a prototype");
+    // go-live fix 2: high school and travel only; the demo says what it is
+    const demo = "this demo runs an earlier version of the engine, on college numbers", meta = await page.evaluate(() => [document.title, ...[...document.querySelectorAll("meta[content]")].map((m) => m.content)].join(" | ").toLowerCase());
+    check(text.includes(demo) && /its calls will differ/.test(text) && !/real engine/.test(text), "the demo's caption says it's an earlier engine on college numbers, and that the app's calls differ");
+    const plain = text.split("on college numbers").join("");
+    check(!/college|ncaa|\bpro\b/.test(plain), `no college or pro anywhere else on the page (${(plain.match(/.{0,40}(college|ncaa|\bpro\b).{0,20}/) || ["none"])[0]})`);
+    check(!/college|ncaa/.test(meta) && /high school and travel/.test(meta), "nor in the page's title and description");
+    const lv = await page.locator("#c-level option").allInnerTexts();
+    check(lv.join().includes("High school") && lv.join().includes("Travel ball") && !/College|Pro/.test(lv.join()), `the contact form's levels: ${lv.join(", ")}`);
+    for (const p of ["terms", "privacy", "login"]) { const r = await (await fetch(URL_ + p)).text(); check(!/college|NCAA/i.test(r), `/${p}: no college in the page or its title`); }
+    // go-live fix 9: the watch is coming soon wherever it reads as something you get
+    const near = async (sel) => /coming soon/i.test(await page.locator(sel).first().innerText().catch(() => "") || await page.locator(sel).first().textContent().catch(() => ""));
+    const soon = []; for (const [n, sel] of [["the film's opening", ".pq-msg.is-1"], ["the film's end", ".pq-explain"], ["the film's note", ".pq-illus"], ["Two wrists", "#wrists .pq-sec-head"], ["the footer link", "footer a[href='#wrists']"], ["the footer note", "footer .pq-foot-row"]]) if (!(await near(sel))) soon.push(n);
+    check(!soon.length, `the watch says "coming soon" everywhere it's offered (missing: ${soon.join(", ") || "nowhere"})`);
     check(await page.locator("#five, #reads, #dugout, .mk-in, canvas.mk-ab").count() === 0, "Five reads, Inside the call and the 3D field are gone");
     check(errors.length === 0, `no page errors${errors.length ? `: ${errors[0]}` : ""}`);
 
@@ -219,6 +232,12 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
     check((await page.locator(".pq-form-problem").innerText()) === "This site can't send messages yet.", "with no email provider it says so instead of faking a send");
     const hp = await fetch(URL_ + "api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ website: "x" }) });
     check(hp.status === 200, "the hidden field turns bots away quietly");
+    // go-live fix 8: behind Google's load balancer the visitor's own address is second from the right; whatever he puts in front of it is his
+    const post = (xff) => fetch(URL_ + "api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": xff, "x-vercel-forwarded-for": xff.split(",")[0], "x-real-ip": xff.split(",")[0] },
+      body: JSON.stringify({ name: "Sam Ortiz", email: "sam@school.edu", role: "Head coach", level: "High school", message: "We have six pitchers and want help." }) }).then((r) => r.status);
+    const st = []; for (let i = 0; i < 6; i++) st.push(await post(`10.9.${i}.1, 203.0.113.9, 34.8.0.1`));
+    check(st.slice(0, 5).every((x) => x === 503) && st[5] === 429, `a visitor who fakes a new address each time still gets five an hour (${st.join(" ")})`);
+    check(await post("10.9.0.1, 203.0.113.77, 34.8.0.1") === 503, "someone else isn't held back by him");
     const bad = await fetch(URL_ + "api/contact", { method: "POST", body: "{{{" });
     check(bad.status === 400, "a broken request gets a 400");
   } finally {

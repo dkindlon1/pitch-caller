@@ -16,7 +16,9 @@
  * gets it back. Message numbers count up through the game across every watch and connection (never per connection: a
  * number is part of the encryption's counter block and must not repeat under one key).
  * Back from the watch (notifications, only while "Delivery receipt" is on):
- *   A<n>   receipt for message n        B<pct>   battery        K<id>   game key received
+ *   A<n>   receipt for message n        B<pct>[,1|0]   battery, and whether the link is paired and encrypted
+ *   K<id>  game key received
+ * A watch counts as paired only once it says so itself; until then, and with the receipt off, the app says it isn't.
  *
  * Rules (plan rev 2 review items 1-4, 10, 12, 13; security plan 2):
  *   - message numbers count up for the whole game; a reload makes a new game key (the watch takes the new key and
@@ -266,8 +268,10 @@
       } else if (text === "P") {
         if (game && game.mode === "pairing") { d.keyed = true; changed(); }
       } else if (text[0] === "B") {
-        const b = +text.slice(1);
-        if (b >= 0 && b <= 100) { d.battery = b; changed(); }
+        const [b, p] = text.slice(1).split(",");
+        if (+b >= 0 && +b <= 100) d.battery = +b;
+        d.paired = p === "1" ? true : p === "0" ? false : null;   // an older watch app doesn't say: not known, so not trusted
+        changed();
       }
     }
 
@@ -276,7 +280,7 @@
       d.conn = (d.conn || 0) + 1;
       const conn = d.conn;
       if (d.want) clearWantTimers(d.want);
-      d.state = "connecting"; d.writing = false; d.ops = []; d.want = null; changed();
+      d.state = "connecting"; d.writing = false; d.ops = []; d.want = null; d.paired = null; changed();
       const server = await d.device.gatt.connect();
       let svc;
       try { svc = await server.getPrimaryService(SVC); }
@@ -318,7 +322,7 @@
     }
     function onDisconnect(d) {
       if (d.state === "closed" || d.reT) return;   // closed, or a reconnect is already scheduled
-      d.state = "lost"; d.writing = false; d.ops = []; d.conn = (d.conn || 0) + 1;
+      d.state = "lost"; d.paired = null; d.writing = false; d.ops = []; d.conn = (d.conn || 0) + 1;
       if (d.want) clearWantTimers(d.want);
       changed();
       const ms = BACKOFF_MS[Math.min(d.backoff, BACKOFF_MS.length - 1)];
@@ -333,7 +337,7 @@
       let d = devs.find((x) => x.device === device || (device.id && x.device.id === device.id));
       if (d) return d;
       if (devs.length >= MAX_WATCHES) throw new Error(`Up to ${MAX_WATCHES} watches.`);
-      d = { device, name: device.name || "Watch", state: "new", battery: null, keyed: false, want: null, writing: false, hbDue: false, ops: [], backoff: 0, reT: null, conn: 0 };
+      d = { device, name: device.name || "Watch", state: "new", battery: null, paired: null, keyed: false, want: null, writing: false, hbDue: false, ops: [], backoff: 0, reT: null, conn: 0 };
       device.addEventListener("gattserverdisconnected", () => onDisconnect(d));
       devs.push(d);
       if (device.id && !settings.ids.includes(device.id)) { settings.ids.push(device.id); saveSettings(); }
@@ -473,7 +477,7 @@
       const list = devs.map((d) => {
         const w = d.want, isCall = !!(accepted && w && w.kind === "call");
         const delivered = d.state === "ok" && !!w && (settings.receipt ? w.acked : w.done >= 1);
-        return { name: d.name, id: d.device.id, role: roleOf(d), state: d.state, battery: d.battery, keyed: !!(game && d.keyed), delivered: isCall && delivered, missing: isCall && d.state === "ok" && !!w.missing,
+        return { name: d.name, id: d.device.id, role: roleOf(d), state: d.state, battery: d.battery, paired: d.paired, keyed: !!(game && d.keyed), delivered: isCall && delivered, missing: isCall && d.state === "ok" && !!w.missing,
           latency: isCall && w.latency !== null ? w.latency : null };
       });
       return { supported: !!bt, receipt: settings.receipt, mode: settings.mode, accepted: !!accepted, used: settings.ids.length > 0 || devs.length > 0, game: !!game, devices: list };
@@ -484,10 +488,13 @@
       if (!live.length) return null;
       const down = live.filter((d) => d.state !== "ok");
       if (down.length) return { tone: "change", text: down.length === live.length ? "No link to the watch" + (live.length > 1 ? "es" : "") + ": give the sign" : `No link to ${down[0].name}: give the sign` };
+      // an open link can be read, or sent a false call, by anyone in range: said on every line, not once
+      const open = live.filter((d) => d.paired !== true), some = live.length > 1 && open.length === 1 ? open[0].name : live.length > 1 ? "Watches" : "Watch";
+      if (!s.accepted && open.length) return { tone: "change", text: open.some((d) => d.paired === false) ? `${some} not paired: practice only` : `${some}: pairing not confirmed, practice only` };
       if (!s.accepted) return { tone: "", text: live.length > 1 ? "Both watches ready" : "Watch ready" };
       const miss = live.filter((d) => d.missing);
       if (miss.length) return { tone: "change", text: `Not on ${miss.map((d) => d.name).join(" or ")}: give the sign` };
-      if (live.every((d) => d.delivered)) return { tone: "ok", text: s.receipt ? (live.length > 1 ? "On both watches ✓" : "On the watch ✓") : "Sent (no receipt)" };
+      if (live.every((d) => d.delivered)) return { tone: open.length ? "watch" : "ok", text: (s.receipt ? (live.length > 1 ? "On both watches ✓" : "On the watch ✓") : "Sent (no receipt)") + (open.length ? " · not paired" : "") };
       return { tone: "watch", text: "Sending…" };
     }
 

@@ -71,6 +71,7 @@ function fakeWatch(T, name, o = {}) {
       if (t[0] === "A" && w.dropAcks > 0) { w.dropAcks--; return; }
       T.setTimeout(() => { if (w.connected && w.notifying && tx.listener) tx.listener({ target: { value: new DataView(enc.encode(t).buffer) } }); }, 15);
     } });
+  w.say = (t) => { if (w.connected && w.notifying) T.setTimeout(() => { if (w.connected && w.notifying && tx.listener) tx.listener({ target: { value: new DataView(enc.encode(t).buffer) } }); }, 15); };
   let busy = false;
   const op = (fn, ms = 20) => {
     if (busy) { w.overlaps++; return Promise.reject(new Error("GATT operation already in progress.")); }
@@ -79,7 +80,7 @@ function fakeWatch(T, name, o = {}) {
   };
   const rx = { writeValueWithResponse: (bytes) => {
     if (w.failWrites) return Promise.reject(new Error("GATT Error: write failed"));
-    return op(() => { const b = new Uint8Array(bytes); w.raw.push(b); w.writes.push(desc(w.core, b)); if (b.length > 20) w.tooLong = true; if (w.blackhole) return; w.core.onWrite(bin(b)); if (w.core.view().sign) w.shown.push(w.core.st.lastN + ":" + w.core.view().sign); }, o.writeMs || 20); } };
+    return op(() => { const b = new Uint8Array(bytes); w.raw.push(b); w.writes.push(desc(w.core, b)); if (b.length > 20) w.tooLong = true; if (w.blackhole) return; w.core.onWrite(bin(b)); if (!w.told && !o.oldApp) { w.told = true; w.say(`B80,${w.bonded && !o.open ? 1 : 0}`); } if (w.core.view().sign) w.shown.push(w.core.st.lastN + ":" + w.core.view().sign); }, o.writeMs || 20); } };
   const tx = { listener: null, addEventListener: (ev, f) => { tx.listener = f; },
     startNotifications: () => op(() => { w.notifying = true; }), stopNotifications: () => op(() => { w.notifying = false; }) };
   const svc = { getCharacteristic: async (u) => (u === W.RX ? rx : u === W.TX ? tx : Promise.reject(new Error("no such characteristic"))) };
@@ -88,7 +89,7 @@ function fakeWatch(T, name, o = {}) {
     id: "id-" + name, name,
     addEventListener: (ev, f) => { if (ev === "gattserverdisconnected") listeners.disc.push(f); },
     gatt: {
-      connect: () => new Promise((res, rej) => T.setTimeout(() => { if (!w.inRange) return rej(new Error("out of range")); w.connected = true; busy = false; if (!w.silentConnect) w.core.onConnect(); res(server); }, 30)),
+      connect: () => new Promise((res, rej) => T.setTimeout(() => { if (!w.inRange) return rej(new Error("out of range")); w.connected = true; w.told = false; busy = false; if (!w.silentConnect) w.core.onConnect(); res(server); }, 30)),
       disconnect: () => { if (w.connected) { w.connected = false; w.notifying = false; w.core.onDisconnect(); listeners.disc.forEach((f) => f()); } },
     },
   };
@@ -233,7 +234,7 @@ const memFull = () => mem({ "pitchiq.watch": JSON.stringify({ mode: "full" }) })
     check(!a.notifying, "no notifications subscribed: nothing comes back from the watch");
     L.accept({ gid: "g", id: 1, pitchNo: 0, sign: 3, quad: "up-in", kind: "SL" }); await advance(800);
     check(a.writes.filter((t) => /^C\d+,3,HI,0$/.test(t)).length >= 3 && a.buzzes.length === 1, "written 3 times (plus heartbeat repeats), buzzed once");
-    check(L.line().text === "Sent (no receipt)", `line: "${L.line().text}"`);
+    check(L.line().text === "Sent (no receipt) · not paired", `line: "${L.line().text}"`);
     L.setReceipt(true); await advance(300);
     check(a.notifying && a.overlaps === 0, "turned back on: notifications start through the same queue");
   }
@@ -588,6 +589,25 @@ const memFull = () => mem({ "pitchiq.watch": JSON.stringify({ mode: "full" }) })
     check(a.core.replay() === false, "a bare X (a call taken back) forgets it");
     a.core.onWrite("C4,4,M,0");
     check(a.view.sign === "4" && a.view.type === null, "a plain call without the type number (the old form) still shows, with no type");
+  }
+
+  console.log("12. An unpaired watch is said to be one (go-live fix 9)");
+  {
+    const { T, advance } = clock();
+    const cases = [["open, as with pairing \"none\"", { open: true }, false, "Watch not paired: practice only"], ["paired", {}, true, "Watch ready"],
+      ["an older watch app that doesn't say", { oldApp: true }, null, "Watch: pairing not confirmed, practice only"]];
+    for (const [what, o, paired, line] of cases) {
+      const a = fakeWatch(T, "Bangle.js a1", o), L = W.create({ bluetooth: fakeBluetooth([a]), timers: T, storage: mem() });
+      const p = L.connect(); await advance(200); await p; await advance(3200);
+      check(L.summary().devices[0].paired === paired && L.line().text === line, `${what}: "${L.line().text}"`);
+      L.accept({ gid: "p", id: 1, pitchNo: 0, inning: 1, ab: "1|0", sign: 1, quad: "middle", kind: "FB" }); await advance(300);
+      check(/not paired/.test(L.line().text) === (paired !== true) && (L.line().tone === "ok") === (paired === true), `and with a call on it: "${L.line().text}"`);
+    }
+    const a = fakeWatch(T, "Bangle.js a1"), b = fakeWatch(T, "Bangle.js b2", { open: true }), L = W.create({ bluetooth: fakeBluetooth([a, b]), timers: T, storage: mem() });
+    let p = L.connect(); await advance(200); await p; p = L.connect(); await advance(200); await p; await advance(3200);
+    check(L.line().text === "Bangle.js b2 not paired: practice only", `one of two: "${L.line().text}"`);
+    a.drop(); b.drop(); await advance(60);
+    check(L.summary().devices.every((d) => d.paired === null), "a dropped link forgets it: the next one has to say so again");
   }
 
   console.log(fails ? `\n${fails} FAILED` : "\nall passed");

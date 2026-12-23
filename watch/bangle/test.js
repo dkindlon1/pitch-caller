@@ -108,6 +108,7 @@ function firmware(o = {}) {
     check(open.security && !open.security.passkey && !orx.security && open.whitelist === false && !open.texts().some((t) => /^Pair /.test(t)), "\"none\" (desk and bullpen only): no passkey, no write security, no whitelist, no pair code");
     open.write("P"); open.write("C1,7,HO,0");
     check(open.texts()[0] === "7", "\"none\": a call over a plain, unbonded link shows");
+    check(open.notifies().includes("B87,0"), `and the watch says it isn't paired (${open.notifies().filter((t) => t[0] === "B").join()}), so the coach's app warns`);   // go-live fix 9
     const def = firmware({ storage: {} });
     check(def.security && /^\d{6}$/.test(def.security.passkey) && def.security.mitm === 1, "no pitchiq.json: the passkey stays the default");
   }
@@ -208,7 +209,7 @@ function firmware(o = {}) {
     fw.handlers.connect(); fw.sendKey();
     const m1 = fw.call(1, 5, "LO");
     check(fw.buzz.join() === "450" && fw.lcd === 1, "new call: one long buzz, backlight on");
-    check(fw.notifies().includes("A1") && fw.notifies().includes("B87"), "receipt A1, and the battery once the coach's app is listening");
+    check(fw.notifies().includes("A1") && fw.notifies().includes("B87,1"), "receipt A1, and the battery once the coach's app is listening");
     fw.writeBytes(m1);
     check(fw.buzz.length === 1 && fw.notifies().slice(-1)[0] === "A1", "the same message again: receipt only, no buzz");
     fw.call(2, 1, "HI", true); await fw.advance(300);

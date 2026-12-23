@@ -70,7 +70,7 @@ export default function Home() {
                   <li><a href="#top">The call</a></li>
                   <li><a href="#pg">Try the engine</a></li>
                   <li><a href="#at-bat">The at-bat</a></li>
-                  <li><a href="#wrists">Two wrists</a></li>
+                  <li><a href="#wrists">Two wrists (coming soon)</a></li>
                 </ul>
               </div>
               <div>
@@ -93,7 +93,7 @@ export default function Home() {
           </div>
           <div className="pq-foot-row">
             <span>© 2026 PitchIQ</span>
-            <span>The watch shown on this page is an illustration and a prototype.</span>
+            <span>The watch shown on this page is an illustration and a prototype, coming soon.</span>
           </div>
         </div>
       </footer>

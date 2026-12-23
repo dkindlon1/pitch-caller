@@ -934,6 +934,7 @@ function watchCard() {
   if (!watchCard.at || Date.now() - watchCard.at > 30000) { watchCard.at = Date.now(); watchListRefresh(); }
   const soakOn = /[?&]watchsoak\b/.test(location.search);   // dev only, and only on a device already opted in
   const act = (fn) => async () => { try { await fn(); } catch (e) { if (!/cancel/i.test(e.message || "")) toast(e.message); } render(); };
+  const openWatches = s.devices.filter((d) => d.state === "ok" && d.paired !== true);
   return h("div", { id: "watch-card", class: "wcard" },
     s.devices.length ? h("ul", { class: "wlist" }, s.devices.map((d) => h("li", {},
       h("span", { class: "dot", style: { background: d.state === "ok" ? "var(--pos, #3ccf7e)" : d.state === "connecting" || d.state === "new" ? "var(--warn)" : "var(--neg)" } }),
@@ -943,13 +944,14 @@ function watchCard() {
       h("span", { class: "row-acts" },
         d.state !== "ok" ? h("button", { class: "btn pill", on: { click: act(() => WATCH.reconnect(d.name)) } }, "Reconnect") : null,
         h("button", { class: "btn text", on: { click: () => { WATCH.forget(d.name); render(); } } }, "Forget"))))) :
-      h("p", { class: "muted" }, "No watch yet. Open the PitchIQ app on the watch, then connect it here. The first time, the watch shows a 6-digit pair code: type it when Chrome asks. After that the two are paired and nothing else can send to the watch."),
+      h("p", { class: "muted" }, "No watch yet. The watch is a prototype, for practice. Open the PitchIQ app on the watch, then connect it here. Pairing with a code doesn't work yet in Chrome on Windows, so there the watch connects without it: the link is open, and anyone in Bluetooth range can read the calls or send one. This page says whether a watch is paired once it's connected."),
+    openWatches.length ? h("p", { class: "pstat change", role: "alert", id: "watch-open" }, `Not paired: ${openWatches.map((d) => d.name).join(" and ")}. ${openWatches.some((d) => d.paired === false) ? "The link is open and not encrypted" : "The watch hasn't said it's paired, so take the link as open"}: anyone in Bluetooth range can read the calls or send a false one. Practice only, never a game.`) : null,
     s.devices.length < 2 ? h("div", { class: "row-acts" }, h("button", { class: "btn primary pill", on: { click: act(() => WATCH.connect()) } }, s.devices.length ? "Connect a second watch" : "Connect a watch")) : null,
     // pairing-only is the default since the Nov 30 desk test (the Bangle.js 2's AES is too slow for full encryption:
     // docs/PLAN_watch_security_2026-11-18.md 6); full encryption stays for a watch with fast AES
     h("div", { class: "choices wreceipt", role: "group", "aria-label": "Message security" },
-      [["pairing", "Pairing only", "Calls go over the paired, encrypted link; old messages are refused. The default, and the one the Bangle.js 2 is fast enough for."],
-       ["full", "Full encryption", "Every call is also encrypted with this game's key. Too slow on the Bangle.js 2 (seconds per call); for a watch with fast encryption."]]
+      [["pairing", "Pairing only", "Calls go over Bluetooth as they are. They're encrypted only if the watch is paired; an unpaired link is open. Old messages are refused. The default, and the one the Bangle.js 2 is fast enough for."],
+       ["full", "Full encryption", "Every call is also encrypted with this game's key. On an unpaired watch the key goes out in the open too, so it doesn't help there. Too slow on the Bangle.js 2 (seconds per call)."]]
         .map(([v, t, d]) => h("button", { class: "choice", "aria-pressed": String(s.mode === v), on: { click: () => { WATCH.setMode(v); render(); } } }, h("b", {}, t), h("span", {}, d)))),
     h("div", { class: "choices wreceipt", role: "group", "aria-label": "Delivery receipt" },
       [[true, "Delivery receipt on", "Each watch confirms every call, and the Game screen says which one missed it. For bullpens and practice."],
@@ -976,7 +978,7 @@ function watchesRow(row) {
       h("i", { "aria-hidden": "true" }), "Use watches on this device"),
     h("p", { class: "note" }, on ? "On for this device. The game app opens with watches from now on, from Game Day on the website too."
       : "Off. Turn it on to connect a watch; the game app then opens with watches on this device, from Game Day on the website too."));
-  return row("Watches", "Wristbands for the pitcher and the catcher (Bangle.js 2, prototype). Accept on the Game screen sends the call: the sign, the pitch type and where, in words. Works in Chrome on a computer or an Android device.",
+  return row("Watches", "Wristbands for the pitcher and the catcher (Bangle.js 2, a prototype for practice). Accept on the Game screen sends the call: the sign, the pitch type and where, in words. Works in Chrome on a computer or an Android device.",
     sw, on ? watchCard() : null);
 }
 function watchSoakPanel() {

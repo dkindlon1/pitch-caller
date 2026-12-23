@@ -36,7 +36,7 @@ const FAKE_BT = `
     const op = (fn) => { if (busy) { w.overlaps++; return Promise.reject(new Error("GATT operation already in progress.")); } busy = true;
       return new Promise((res, rej) => setTimeout(() => { busy = false; if (!w.connected) return rej(new Error("disconnected")); fn(); res(); }, 15)); };
     const rx = { writeValueWithResponse: (b) => op(() => { const bytes = new Uint8Array(b.buffer ? b.buffer.slice(b.byteOffset || 0, (b.byteOffset || 0) + b.byteLength) : b);
-      const t = String.fromCharCode.apply(null, bytes); w.raw.push(t); w.core.onWrite(t); }) };
+      const t = String.fromCharCode.apply(null, bytes); w.raw.push(t); w.core.onWrite(t); if (!w.told) { w.told = true; if (w.notifying && listener) setTimeout(() => listener({ target: { value: new DataView(enc.encode("B80,1").buffer) } }), 10); } }) };
     const tx = { addEventListener: (e, f) => { listener = f; }, startNotifications: () => op(() => { w.notifying = true; }), stopNotifications: () => op(() => { w.notifying = false; }) };
     const svc = { getCharacteristic: async (u) => (u === RX ? rx : tx) };
     w.device = { id: "id-" + name, name, addEventListener: (e, f) => { if (e === "gattserverdisconnected") disc.push(f); },

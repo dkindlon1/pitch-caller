@@ -44,6 +44,9 @@ Set it from the IDE console with Programmable on, then `load("pitchiq.app.js")`:
 | `"justworks"` | no code; LE Secure Connections encryption, bond + whitelist; no protection against an active attacker at the moment of pairing | **Fails** the same way in Chrome, and Windows Settings won't pair it either |
 | `"none"` | no pairing: anyone in range can connect and send a call | **Works** (calls in 89-219 ms). Desk and bullpen only, never a game. Anyone listening on Bluetooth can also read the call (sign, pitch type, spot) |
 
+The watch tells the coach's app which one it is (`B<battery>,1` paired and encrypted, `B<battery>,0` open). The app warns in
+Setup and on the Game screen unless it says 1. A watch still running an older upload doesn't say, and gets the warning too.
+
 Not tried yet: Chrome's `chrome://flags` "Web Bluetooth confirm pairing support" on Windows, another OS (Android, macOS),
 or the native iPad wrapper, where the OS handles pairing itself.
 

@@ -83,7 +83,7 @@ export function TwoWrists({ calls }: { calls: Spot[] }) {
       <div className="pq-wrap">
         <div className="pq-sec-head">
           <h2 id="tw-h">Two wrists. One call.</h2>
-          <p>You accept the call. The pitcher and the catcher both get it, and both feel it.</p>
+          <p><b>Coming soon.</b> You accept the call. The pitcher and the catcher both get it, and both feel it.</p>
         </div>
         <div className="pq-tw-stage">
           <figure className="pq-tw-watch is-p"><Watch pitch={c.pitch} words={c.words} /><figcaption className="who">Pitcher</figcaption></figure>
@@ -102,7 +102,7 @@ export function TwoWrists({ calls }: { calls: Spot[] }) {
           <li className={sent > 1 ? "is-on" : ""}><span className="glyph" aria-hidden="true"><i /><i /></span><b>Two short</b><span>The call changed. Look again.</span></li>
           <li><span className="glyph" aria-hidden="true"><i className="off" /></span><b>No link</b><span>The watch says so, and the coach gives the sign.</span></li>
         </ul>
-        <p className="pq-fine pq-tw-fine">Illustration. The watch is a prototype, and the real one shows the catcher&rsquo;s sign number with the spot.</p>
+        <p className="pq-fine pq-tw-fine">Illustration. The watch is a prototype, coming soon, and the real one shows the catcher&rsquo;s sign number with the spot.</p>
         <p className="pq-sr" role="status" aria-live="polite">{say}</p>
       </div>
     </section>

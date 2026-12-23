@@ -49,7 +49,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
       <Seasons team={team} active={t.active} />
       <section className="shell-form rows watches" aria-labelledby="h-watches">
         <h2 id="h-watches">Watches</h2>
-        <p className="shell-note small">Watches paired from the game app (Setup, Watches). Each one paired once with the code it shows; every game sends it a fresh key. Remove a lost or stolen watch here: no device on the team will send it another key.</p>
+        <p className="shell-note small">Watches connected from the game app (Setup, Watches). They’re prototypes for practice. The game app says when a watch isn’t paired: that link is open, so anyone nearby can read the calls or send a false one. Remove a lost or stolen watch here: no device on the team will send to it again.</p>
         {watches.length ? (
           <ul className="watch-list">
             {watches.map((w) => (
@@ -60,7 +60,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
                     <summary className="shell-btn">Remove…</summary>
                     <form action={removeWatch}>
                       <input type="hidden" name="team" value={team} /><input type="hidden" name="watch" value={w.watch_id} />
-                      <p className="shell-note small">{w.name} won&apos;t get another game key. A game it&apos;s in now keeps working until it ends or the watch restarts.</p>
+                      <p className="shell-note small">{w.name} won&apos;t be sent to again. A game it&apos;s in now keeps working until it ends or the watch restarts.</p>
                       <button type="submit" className="shell-btn danger">Remove {w.name}</button>
                     </form>
                   </details>
@@ -68,7 +68,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
               </li>
             ))}
           </ul>
-        ) : <p className="shell-note">No watches yet. Pair one from the game app on a laptop (Chrome): Setup, Watches.</p>}
+        ) : <p className="shell-note">No watches yet. The watch is a prototype, coming soon.</p>}
       </section>
     </>
   );

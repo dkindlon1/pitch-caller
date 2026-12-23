@@ -351,12 +351,14 @@ if (typeof Bangle !== "undefined") {
   var pqDrawV = function (v) { if (!PQ_JW && !PQ_NONE && !pqBonded()) v.pair = PQ_PAIR; pqDraw(v); };
   var PQ = PQCore({ draw: pqDrawV, buzz: pqBuzz, light: function () { Bangle.setLCDPower(1); }, notify: pqNotify, now: function () { return Date.now(); }, secure: pqSecure });
   global.PQ_CORE = PQ;
+  // battery, and whether this link is really paired and encrypted: B<pct>,<1 paired | 0 open>. The coach's app warns on anything but a 1
+  var pqStatus = function () { pqNotify("B" + E.getBattery() + "," + (!PQ_NONE && pqSecure() ? 1 : 0)); };
   var svc = {};
   svc[PQ_SVC] = {};
   var pqNeedBattery = false;
   svc[PQ_SVC][PQ_RX] = { value: "", maxLen: 20, writable: true, onWrite: function (evt) {
     PQ.onWrite(E.toString(evt.data));
-    if (pqNeedBattery) { pqNeedBattery = false; pqNotify("B" + E.getBattery()); }   // the coach's app is subscribed by its first write
+    if (pqNeedBattery) { pqNeedBattery = false; pqStatus(); }   // the coach's app is subscribed by its first write
   } };
   if (!PQ_NONE) svc[PQ_SVC][PQ_RX].security = { write: PQ_JW ? { encrypted: true } : { encrypted: true, mitm: true } };
   svc[PQ_SVC][PQ_TX] = { value: "", maxLen: 20, readable: true, notify: true };
@@ -368,7 +370,7 @@ if (typeof Bangle !== "undefined") {
     pqNeedBattery = true;
     try { NRF.setConnectionInterval(20); } catch (e) {}   // a steady 20 ms link instead of the slow idle rate: calls arrive fast
     if (pqBattery) clearInterval(pqBattery);
-    pqBattery = setInterval(function () { pqNotify("B" + E.getBattery()); }, 60000);
+    pqBattery = setInterval(pqStatus, 60000);
   });
   NRF.on("disconnect", function () { if (pqBattery) clearInterval(pqBattery); pqBattery = null; PQ.onDisconnect(); });
   // a press shows the last call again (job H5; a stray press only repeats what was called); hold 3 s to leave the app

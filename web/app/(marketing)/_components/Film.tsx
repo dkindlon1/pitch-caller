@@ -335,7 +335,7 @@ export function Film({ story, frames }: { story: Weighed; frames: { wide: number
 
         <div className="pq-msg is-1">
           <h1 id="hero-h">Every pitch called.<br />Every call explained.</h1>
-          <p>PitchIQ weighs your pitcher, the hitter and the count, then sends the call to two wrists.</p>
+          <p>PitchIQ weighs your pitcher, the hitter and the count, then gives you the call and the reason. Watches for the pitcher and the catcher are coming soon.</p>
         </div>
         <div className="pq-msg is-2"><h2>It starts with<br className="w" /> the situation.</h2><p>The count, the outs, who&rsquo;s on, and how much the next pitch is worth.</p></div>
         <div className="pq-msg is-3 is-low"><h2>Then your pitcher.<br className="w" /> Then the hitter.</h2><p>What each pitch is doing today, which side he hits from, and what he just saw.</p></div>
@@ -370,12 +370,12 @@ export function Film({ story, frames }: { story: Weighed; frames: { wide: number
         <div className="pq-callname"><h2>Fastball, outside.</h2></div>
         <div className="pq-landed pq-glass is-won" aria-hidden="true"><i />Call landed</div>
         <div className="pq-explain">
-          <p className="big">On the pitcher&rsquo;s wrist and the catcher&rsquo;s.</p>
+          <p className="big">Coming soon: on the pitcher&rsquo;s wrist and the catcher&rsquo;s.</p>
           <p>Fastball, outside is <span data-story-pct>{pct(top)}</span>% of the mix here, not 100%. The engine mixes on purpose, so a hitter can&rsquo;t sit on one pitch.</p>
         </div>
 
         <div className="pq-rail" aria-hidden="true"><div className="track"><b /></div><div className="lab"><span>Inputs</span><span>Decision</span><span>Call</span></div></div>
-        <p className="pq-illus pq-fine">Illustration: the PitchIQ watch app on a generic smartwatch. The watch is a prototype.</p>
+        <p className="pq-illus pq-fine">Illustration: the PitchIQ watch app on a generic smartwatch. The watch is a prototype, coming soon.</p>
 
         <div className="pq-pglight" aria-hidden="true" />
         <div className="pq-foot-fade" aria-hidden="true" />
