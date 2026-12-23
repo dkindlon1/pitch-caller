@@ -73,6 +73,22 @@ jobs:
       - name: Public site end to end (3D hero, live call, contact form)
         run: scripts/run-check.sh site_e2e node web/tests/site_e2e.js
 
+  firebase-bundle:
+    name: Firebase bundle has every public file (${{ matrix.adapter }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Google's build tool: the version Firebase used on Dec 23, 2026, and the newest one, whatever it is today
+        adapter: ["14.0.21", latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build as Firebase does; fails if a file of web/public is missing from .next/standalone/public
+        env:
+          ADAPTER: ${{ matrix.adapter }}
+        run: scripts/run-check.sh firebase_bundle scripts/apphosting/build.sh
+
   web-shell:
     name: Web shell, offline game and coach portal on a real local Supabase
     runs-on: ubuntu-24.04

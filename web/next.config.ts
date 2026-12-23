@@ -20,6 +20,9 @@ function allowedOrigins(): string[] {
 const nextConfig: NextConfig = {
   outputFileTracingRoot: root,
   turbopack: { root },
+  // Every file of public/ goes into the bundle Firebase serves. Google's build tool 14.0.21 skips its own copy when Next has
+  // already put a few of them there, and the game app was a 404 (scripts/apphosting/check_public.mjs checks it).
+  outputFileTracingIncludes: { "/*": ["./public/**/*"] },
   cacheComponents: true,
   partialPrefetching: true,
   // The stylesheet is small and most visitors are new, so it ships inside the HTML instead of blocking on a request.

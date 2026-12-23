@@ -13,7 +13,9 @@ ARG SITE_URL
 ENV SITE_URL=$SITE_URL
 # as Google's builder does: FRAMEWORK_VERSION is the installed Next.js
 RUN FRAMEWORK_VERSION=$(node -p "require('next/package.json').version") NODE_ENV=production /adapter/node_modules/.bin/apphosting-adapter-nextjs-build
-RUN cat .apphosting/bundle.yaml && test -f .next/standalone/.next/routes-manifest.json && test -f .next/standalone/public/app/game/index.html
+RUN cat .apphosting/bundle.yaml && test -f .next/standalone/.next/routes-manifest.json
+COPY scripts/apphosting/check_public.mjs /check_public.mjs
+RUN node /check_public.mjs /repo/web
 
 FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends socat && rm -rf /var/lib/apt/lists/*

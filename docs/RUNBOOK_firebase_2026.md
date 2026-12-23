@@ -111,8 +111,7 @@ firebase apphosting:secrets:grantaccess SITE_URL,SUPABASE_URL,SUPABASE_PUBLISHAB
    ([environments](https://firebase.google.com/docs/app-hosting/multiple-environments)).
 2. Compare the address on the backend's page with `SITE_URL`. If it differs, set `SITE_URL` again.
 3. **Create rollout**, branch `feat/golive-fixes` ([rollouts](https://firebase.google.com/docs/app-hosting/rollouts)).
-4. If the build stops with **"app/dist/pitch-caller.html isn't here"**, stop and tell Claude. It's the open question at the
-   top of Job 3's list, and the fix is known.
+4. Run the smoke test (1.10). Do that after every rollout.
 
 Logs, for the build and the running site: the backend's **Logs** tab
 ([logging](https://firebase.google.com/docs/app-hosting/logging)).
@@ -164,6 +163,31 @@ Wi-Fi off mid-game, end the game, and check the report. Every link in every emai
 
 ---
 
+### 1.10 After every rollout: the smoke test, and the build tool's version
+**The smoke test.** When the rollout is live, on a computer with this repository (at the commit you rolled out) and Node 22:
+
+```
+node scripts/apphosting/smoke.mjs https://THE-ADDRESS
+```
+
+It opens the home page, sign-in, Terms, Privacy, and the game app with all its files and settings. Anything but a 200
+fails, a redirect too. It must end with **"all 13 smoke checks passed"** (the number grows if the game app gets more files).
+It only reads, so it's safe on production. If it fails, don't send people to that version: on production, go to Part 3.
+
+**The build tool's version.** Google picks the version of `@apphosting/adapter-nextjs` that builds the site, and it can change
+without notice. Version 14.0.21 left most of `web/public` out, the game app included, until `web/next.config.ts` listed the
+folder. To read the version: the backend's **Rollouts** tab, open the rollout's build log (**Logs** tab,
+[logging](https://firebase.google.com/docs/app-hosting/logging)), and search it for
+`nextjs adaptor` (Google spells it with an **o** there). You'll find one of these, from
+[Google's build steps](https://github.com/GoogleCloudPlatform/buildpacks/blob/main/pkg/nodejs/nextjs.go):
+- `Installing nextjs adaptor 14.0.21`
+- `nextjs adaptor cache hit: "14.0.21", "14.0.21", skipping installation.`
+
+If it isn't the `ADAPTER` in `scripts/apphosting/build.sh`, tell Claude: that line and the version in
+`.github/workflows/ci.yml` should match it. CI also builds with the newest version on every push.
+
+---
+
 ## Part 2. The switch (production)
 
 Pick a quiet day with no games. You need the domain, the lawyer's Terms and the rest of
@@ -194,6 +218,7 @@ Repeat 1.1 steps 3 and 4, then 1.3 and 1.4 with `--project PRODUCTION_PROJECT_ID
 4. Supabase, pitchiq-prod, **Authentication > URL Configuration**: add the Firebase address and your domain, each with `/**`.
 
 ### 2.3 Try it on its Firebase address
+Run the smoke test (1.10) on the Firebase address first.
 Sign in, open a team, start and end a test game. It's the real database: use a test team, and delete it after.
 
 ### 2.4 Stripe, without missing an event
@@ -213,7 +238,7 @@ The new endpoint can keep the Firebase address for good; it works the same after
    downtime") ([custom domain](https://firebase.google.com/docs/app-hosting/custom-domain)). Add the records it asks for to
    prove you own it. Stop before the last step.
 3. Set `SITE_URL` to `https://` your domain. Create a rollout of the same commit, wait until it's live. From here to step 4,
-   sign in only on the domain, not on the Firebase address.
+   sign in only on the domain, not on the Firebase address. Run the smoke test (1.10) on the Firebase address.
 4. Do the last step: point the domain at Firebase, and remove Vercel's records and any AAAA record. It can take minutes to
    a day. Meanwhile some visitors get Vercel and some Firebase; both work, on the same database.
 
@@ -231,7 +256,7 @@ If nothing went wrong: Stripe, disable the **old** (Vercel) endpoint. Then ask C
 Vercel parts of the code. Raise the DNS TTL again.
 
 ### Every release after that
-CI green on `main`; Promote dry run, then apply, if there are migrations; then Firebase **Create rollout** with that commit.
+CI green on `main`; Promote dry run, then apply, if there are migrations; then Firebase **Create rollout** with that commit; then the smoke test (1.10) on your domain.
 
 ---
 
@@ -246,6 +271,8 @@ first if that release had migrations. Two ways:
   address and the old Stripe secret, so sign-in, links and payments could fail on your domain. Press **Create rollout** and
   pick the good commit: it's built again with today's secrets, in a few minutes.
 
+Either way, run the smoke test (1.10) afterwards.
+
 **Firebase itself is the problem, within the week.** Vercel still has the last version from before the switch.
 1. DNS: put Vercel's records back.
 2. Vercel, **Settings > Cron Jobs**: enable them again.
@@ -259,13 +286,8 @@ first if that release had migrations. Two ways:
 
 ## For Claude, at the start of Job 3, in this order
 
-1. **Is the whole repository there during the build?** The build in `web/` reads `../app/dist/pitch-caller.html`. Google's
-   docs don't say ([monorepos](https://firebase.google.com/docs/app-hosting/monorepos) covers only Nx and Turborepo). Its
-   [open-source build steps](https://github.com/GoogleCloudPlatform/buildpacks/tree/f7ed854fb19336692c7efcb7074dc4917e72b43d/pkg/firebase)
-   start from the whole checkout but make `web` the build folder when there's no nx.json or turbo.json, and don't show
-   whether `app/` is still beside it. The first staging build answers it. **If it isn't there:** commit a copy of that
-   one file (5.5 MB) inside `web/`, have `web/scripts/game-shell.mjs` read the copy, have `app/build.py` write it, and
-   have CI fail when the two differ.
+1. **Is the whole repository there during the build? Yes** (answered on staging, Dec 23, 2026). With the root directory
+   `web`, the build still sees `app/dist` beside it, so nothing has to be copied into `web/`.
 2. **What does x-forwarded-for look like?** Not documented. Send a request with a made-up x-forwarded-for and log only how
    many addresses arrive and which position holds the real one; set `TRUSTED_PROXIES` from that (`web/lib/client_ip.ts`).
    Until then the contact form's and waitlist's limits could count the wrong address.
