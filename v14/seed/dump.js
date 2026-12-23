@@ -49,9 +49,11 @@ if (process.argv[2] === "--compare") {
     if (!ok) { const sx = new Set(x.rows), sy = new Set(y.rows); const ox = x.rows.filter((r) => !sy.has(r)).slice(0, 2), oy = y.rows.filter((r) => !sx.has(r)).slice(0, 2); for (const r of ox) console.log(`    only ${A}: ${r.slice(0, 400)}`); for (const r of oy) console.log(`    only ${B}: ${r.slice(0, 400)}`); }
   }
   const planOk = !!a.planSha256 && a.planSha256 === b.planSha256;
+  const a28ok = !!(a.a28 && a.a28.pass && b.a28 && b.a28.pass);   // review 1: a dump that failed A28 can't compare clean
+  console.log(`A28 in both dumps: ${a28ok ? "pass" : "FAIL (or missing)"}`);
   console.log(`plan hash: ${a.planSha256 || "-"} vs ${b.planSha256 || "-"} ${planOk ? "same" : "DIFFERENT (or missing)"}`);
   console.log(`${same} tables the same, ${diff} different`);
-  process.exit(diff || !planOk ? 1 : 0);
+  process.exit(diff || !planOk || !a28ok ? 1 : 0);
 }
 
 (async () => {
@@ -109,6 +111,15 @@ if (process.argv[2] === "--compare") {
   const sn = {}; for (const r of ses) { const k = L.get(r.user_id); sn[k] = (sn[k] || 0) + 1; L.set(r.id, `session ${k} #${sn[k]}`); }
   // device ids on every record, not only games
   for (const t of ["pitchers", "teams", "hitters", "catchers", "events", "packs", "learned"]) for (const r of await q(`select program_id, doc->>'deviceId' d from public.${t} where program_id = any($1) and doc ? 'deviceId'`, [T])) if (r.d && !L.has(r.d)) L.set(r.d, `device ${tn[r.program_id]}`);
+  // review 1: rows S3 and S4 add (none in an S2 build): seasons, uploads, recap share tokens (the public link's secret:
+  // labelled, so a token is never written to a dump or printed), purge stand-ins
+  for (const r of await q("select id, program_id, name, start_date::text sd from public.seasons where program_id = any($1)", [T])) L.set(r.id, `season ${tn[r.program_id]}/${r.name}/${r.sd}`);
+  { const un = {}; for (const r of await q("select id, program_id, pitcher_id, session_date::text sd, file_name from public.uploads where program_id = any($1) order by program_id, pitcher_id, session_date, file_name, n_pitches, id", [T])) {
+    const k = `${tn[r.program_id]}/${L.get(r.pitcher_id) || r.pitcher_id}/${r.sd}`; un[k] = (un[k] || 0) + 1; L.set(r.id, `upload ${k} #${un[k]}`); } }
+  { const sh = {}; for (const r of await q("select token, program_id, pitcher_id, season_id from public.recap_shares where program_id = any($1) order by program_id, pitcher_id, season_id nulls first, created_at", [T])) {
+    const k = `${tn[r.program_id]}/${L.get(r.pitcher_id) || r.pitcher_id}/${r.season_id ? L.get(r.season_id) || "season ?" : "current"}`; sh[k] = (sh[k] || 0) + 1; L.set(r.token, `share ${k} #${sh[k]}`); } }
+  for (const r of await q("select program_id, pitcher_id, stand_in from public.purged where program_id = any($1)", [T])) if (r.stand_in) L.set(r.stand_in, `stand-in ${tn[r.program_id]}/${L.get(r.pitcher_id) || r.pitcher_id}`);
+  if (!orgs.length || !teams.length) throw new Error("no seed found (no organization named 'Seed: ...' with teams): nothing to dump");
   const keys = [...L.keys()].filter((k) => k && k.length >= 8).sort((a, b) => b.length - a.length);
   const re = new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
   const relabel = (s) => s.replace(re, (m) => L.get(m));
@@ -126,10 +137,11 @@ if (process.argv[2] === "--compare") {
     if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "((x.payload ->> 'actor_id') = any($1) or (x.payload -> 'traits' ->> 'user_id') = any($1))" : "x.user_id::text = any($1)"; }
     else if (t === "organizations") { scope = "x.id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "program_id")) { scope = "x.program_id = any($1)"; arr = T; }
+    else if (t === "admin_audit") { scope = "(x.org_id = any($1) or x.admin_id = any($2))"; arr = O; }   // review 1: rows with no org, by the seed admin
     else if (await hasCol(s, t, "org_id")) { scope = "x.org_id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "user_id")) { scope = "x.user_id = any($1)"; arr = U; }
     else continue;
-    let rows = await q(`select to_jsonb(x) j from ${s}.${t} x where ${scope}`, [arr]);
+    let rows = await q(`select to_jsonb(x) j from ${s}.${t} x where ${scope}`, /\$2/.test(scope) ? [arr, U] : [arr]);
     const dropHere = new Set(DROP_AUTH[`${s}.${t}`] || []);
     const lines = rows.map(({ j }) => {
       const o = {};

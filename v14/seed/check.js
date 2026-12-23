@@ -220,7 +220,12 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     const res2 = [], landed = { full: [], early: [], ney: [], new: [] }, planned = {}; let ok = 0;
     for (const [tier, names] of Object.entries(TIER)) for (const nm of names) { const r = named(nm); if (r.length !== 1) { res2.push(`${nm}: ${r.length} records`); continue; }
       const all = pitches.filter((e) => e.doc.pitcherId === r[0].id), by = {};
-      for (const e of all) if (e.doc.source === "engine" && e.doc.aim && INT.has(String(e.doc.aim.intent)) && dashRow(e)) by[thrownName(e)] = (by[thrownName(e)] || 0) + 1;
+      // review 1: as projRowsOf, also a known hitter side (sit.same_side, or the hitter's bats with the pitcher's hand:
+      // report_outcomes.ts hitterSide) and one of its six results
+      const hand = r[0].doc.hand, ph = (e) => (e.doc.ph === "L" || e.doc.ph === "R" ? e.doc.ph : hand);
+      const sideKnown = (e) => typeof (e.doc.sit && e.doc.sit.same_side) === "boolean" || ((e.doc.bs === "L" || e.doc.bs === "R") && (ph(e) === "L" || ph(e) === "R"));
+      const RES6 = new Set(["ball", "hbp", "cstrike", "whiff", "foul", "play"]);
+      for (const e of all) if (e.doc.source === "engine" && e.doc.aim && INT.has(String(e.doc.aim.intent)) && dashRow(e) && sideKnown(e) && RES6.has(String(e.doc.res))) by[thrownName(e)] = (by[thrownName(e)] || 0) + 1;
       const busy = Math.max(0, ...Object.values(by)), got = all.length < 10 ? "new" : busy >= 100 ? "full" : busy >= 50 ? "early" : "ney";
       landed[got].push(nm); planned[nm] = tier;
       if (got === tier) ok++; else res2.push(`${nm} planned ${tier}, landed ${got} (busiest ${busy}, ${all.length} game pitches)`); }
@@ -237,28 +242,39 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
     and (data_type in ('timestamp with time zone', 'timestamp without time zone', 'date') or (data_type = 'bigint' and column_name like '%\\_at') or column_name = 'doc') order by 1, 2, 3`);
   const hasCol = async (s, t, c) => (await q("select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3", [s, t, c])).length > 0;
   const late = [], early = [], seen = [];
+  // review 1: Summit is on Chicago time; its Dec 20 runs to 06:00 UTC on Dec 21
+  const zoneOf = Object.fromEntries([...teams.map((x) => [String(x.id), x.timezone || "America/New_York"]), ...orgs.map((o) => [String(o.id), (teams.find((x) => x.org === o.name) || {}).timezone || "America/New_York"])]);
+  const midnight = (tz) => { const g = Date.parse("2026-12-21T00:00:00Z"); const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(g)).map((x) => [x.type, x.value]));
+    return new Date(g - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - g)); };
+  const cutoffFor = (id) => (id && zoneOf[id] ? midnight(zoneOf[id]) : CUTOFF);
   for (const st of [...new Set(cols.map((r) => `${r.s}.${r.t}`))]) {
     const [s, t] = st.split("."); let scope, arr;
     if (s === "auth") { arr = U.map(String); scope = t === "users" ? "x.id::text = any($1)" : t === "mfa_amr_claims" ? "x.session_id in (select id from auth.sessions where user_id::text = any($1))" : t === "audit_log_entries" ? "((x.payload ->> 'actor_id') = any($1) or (x.payload -> 'traits' ->> 'user_id') = any($1))" : "x.user_id::text = any($1)"; }
     else if (t === "organizations") { scope = "x.id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "program_id")) { scope = "x.program_id = any($1)"; arr = T; }
+    else if (t === "admin_audit") { scope = "(x.org_id = any($1) or x.admin_id = any($2))"; arr = O; }   // review 1: rows with no org (list_orgs, view_audit) are found by the seed admin
     else if (await hasCol(s, t, "org_id")) { scope = "x.org_id = any($1)"; arr = O; }
     else if (await hasCol(s, t, "user_id")) { scope = "x.user_id = any($1)"; arr = U; }
     else continue;
+    const args = /\$2/.test(scope) ? [arr, U] : [arr];
+    // the cutoff is midnight starting Dec 21 in the row's team's time zone (an organization's: its teams'; accounts and
+    // anything else: Eastern, the earliest of the seed's zones)
+    const tzSel = (await hasCol(s, t, "program_id")) && s === "public" ? "x.program_id::text" : t === "organizations" ? "x.id::text" : (s === "public" && (await hasCol(s, t, "org_id"))) ? "x.org_id::text" : "null";
     const dc = cols.filter((r) => r.s === s && r.t === t && r.c !== "doc");
     if (!dc.length && !cols.some((r) => r.s === s && r.t === t && r.c === "doc")) continue;
-    const rows = dc.length ? await q(`select ${dc.map((r) => `x.${r.c}`).join(", ")} from ${s}.${t} x where ${scope}`, [arr]) : [];
+    const rows = dc.length ? await q(`select ${tzSel} __z, ${dc.map((r) => `x.${r.c}`).join(", ")} from ${s}.${t} x where ${scope}`, args) : [];
     let n = 0;
-    for (const r of rows) for (const c of dc) { const v = r[c.c]; if (v === null || v === undefined) continue; n++;
+    for (const r of rows) for (const c of dc) { const v = r[c.c]; if (v === null || v === undefined) continue; n++; const CUTOFF = cutoffFor(r.__z);
       if (c.d === "bigint" && Number(v) === 0) continue;   // 0 = not deleted / never
       const d = c.d === "date" ? new Date(v + "T12:00:00Z") : c.d === "bigint" ? new Date(Number(v)) : new Date(v);
       if (c.d === "date" ? d.toISOString().slice(0, 10) > "2026-12-20" : d >= CUTOFF) late.push(`${st}.${c.c} ${d.toISOString()}`); else if (d < EARLIEST) early.push(`${st}.${c.c} ${d.toISOString()}`); }
     if (n) seen.push(`${st} ${n}`);
     if (s === "public" && (await hasCol(s, t, "doc"))) {
-      const docs = await q(`select x.doc from ${s}.${t} x where ${scope}`, [arr]);
+      const docs = await q(`select ${tzSel} __z, x.doc from ${s}.${t} x where ${scope}`, args);
       // the whole document, at any depth: every number that reads as milliseconds since 1970, and every string that starts
       // with a date (YYYY-MM-DD)
       let dn = 0;
+      let CUTOFF;
       const walk = (x, at) => {
         if (Array.isArray(x)) return x.forEach((y, i) => walk(y, `${at}[]`));
         if (x && typeof x === "object") return Object.keys(x).forEach((k) => walk(x[k], `${at}.${k}`));
@@ -266,7 +282,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
         else if (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x)) { dn++; const d = x.length > 10 ? new Date(x) : null;
           if (d && !isNaN(d) ? d >= CUTOFF : x.slice(0, 10) > "2026-12-20") late.push(`${st}${at} ${x}`); else if (x.slice(0, 10) < "2026-08-01") early.push(`${st}${at} ${x}`); }
       };
-      for (const { doc } of docs) if (doc) walk(doc, ".doc");
+      for (const { __z, doc } of docs) if (doc) { CUTOFF = cutoffFor(__z); walk(doc, ".doc"); }
       if (dn) seen.push(`${st}.doc ${dn}`);
     }
   }
@@ -291,10 +307,14 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
       for (const r of rows) for (const c of nc) { const v = r[c]; if (!v) continue; n++; const x = new Date(v).getTime();
         const z = zc.map((k) => r[k]).filter(Boolean).map((d) => new Date(d).getTime());
         const lo = z.length ? Math.min(...z) - 60000 : (signup[r.u] || EARLIEST.getTime()), hi = z.length ? Math.max(...z) + 60000 : CUTOFF.getTime() - 1;
-        if (x < lo || x > hi) bad.push(`${st}.${c} ${new Date(x).toISOString()} outside ${new Date(lo).toISOString()} .. ${new Date(hi).toISOString()}`); }
+        if (x < lo || x > hi) bad.push(`${st}.${c} ${new Date(x).toISOString()} outside ${new Date(lo).toISOString()} .. ${new Date(hi).toISOString()}`);
+        // review 1: a value shifted EARLY by a time zone still falls inside a long span. The auth server stamps a session's
+        // refreshed_at and updated_at in the same write (equal to the second in build A of Dec 22), so refreshed_at must sit
+        // within a minute of updated_at, which catches a shift either way
+        else if (st === "auth.sessions" && c === "refreshed_at" && r.updated_at && Math.abs(x - new Date(r.updated_at).getTime()) > 60000) bad.push(`${st}.${c} ${new Date(x).toISOString()} is ${((x - new Date(r.updated_at).getTime()) / 3600000).toFixed(2)} h from its updated_at`); }
       told.push(`${st} ${nc.join(", ")}: ${n} seed values`);
     }
-    line(!bad.length && !unjudged.length, "timestamps without a time zone (every such column of public and auth), read as UTC, lie inside their row's created_at .. updated_at (one minute either side; no such pair: sign-up to the cutoff)",
+    line(!bad.length && !unjudged.length, "timestamps without a time zone (every such column of public and auth), read as UTC, lie inside their row's created_at .. updated_at (one minute either side; no such pair: sign-up to the cutoff); a session's refreshed_at within a minute of its updated_at",
       `${told.join("; ")}${unjudged.length ? "; NOT JUDGED: " + unjudged.join("; ") : ""}${bad.length ? `; ${bad.length} outside: ${bad.slice(0, 6).join("; ")}` : ""}`); }
   // order for every invited person (Drew's ruling of Dec 22, dating defect 2): invite, then sign-up, then terms
   // acceptance (every legal row of his), then consent (under 18: an under-13 invite or one that needs approval, or any
@@ -328,7 +348,7 @@ const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "n/a");
   const wk = (d) => { const s = typeof d === "string" ? d.slice(0, 10) : localDate(new Date(d).getTime(), "America/New_York"); let w = null; for (const x of weeks) if (x <= s) w = x; return w || "before"; };
   const count = (list) => { const m = {}; for (const x of list) { const w = wk(x); m[w] = (m[w] || 0) + 1; } return m; };
   const invUsed = (await q("select used_at from public.invites where program_id = any($1) and used_at is not null", [T])).map((r) => r.used_at);
-  const audit = [...(await q("select changed_at d from public.grade_history where program_id = any($1)", [T])).map((r) => r.d), ...(await q("select at d from public.admin_audit where org_id = any($1)", [O])).map((r) => r.d)];
+  const audit = [...(await q("select changed_at d from public.grade_history where program_id = any($1)", [T])).map((r) => r.d), ...(await q("select at d from public.admin_audit where org_id = any($1) or admin_id = any($2)", [O, U])).map((r) => r.d)];
   const uploads = (await q("select created_at from public.uploads where program_id = any($1)", [T])).map((r) => r.created_at);
   const mail = await q("select created_at, status from public.report_mail where program_id = any($1)", [T]);
   const series = { games: count(games.map((g) => g.doc.date)), uploads: count(uploads), "invites used": count(invUsed), "sign-ups": count(users.map((u) => u.created_at)), "audit entries": count(audit),

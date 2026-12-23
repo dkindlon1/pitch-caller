@@ -111,6 +111,7 @@ async function dateGames(db, { realStart, anchors, userAnchors, teams, orgs, use
       else { scope = "x.user_id = any($1::uuid[])"; userCol = "x.user_id::text"; }
     } else if (t === "organizations") { scope = "x.id = any($1::uuid[])"; arr = orgs; }
     else if (await has(s, t, "program_id")) { scope = "x.program_id = any($1::uuid[])"; arr = teams; if (await has(s, t, "user_id")) userCol = "x.user_id::text"; }
+    else if (t === "admin_audit") { scope = "(x.org_id = any($1::uuid[]) or x.admin_id = any($2::uuid[]))"; arr = orgs; }   // rows with no org, by the seed admin (S4)
     else if (await has(s, t, "org_id")) { scope = "x.org_id = any($1::uuid[])"; arr = orgs; }
     else if (await has(s, t, "user_id")) { scope = "x.user_id = any($1::uuid[])"; arr = users; userCol = "x.user_id::text"; }
     else continue;   // holds no seed row (waitlist and the like)
@@ -119,7 +120,7 @@ async function dateGames(db, { realStart, anchors, userAnchors, teams, orgs, use
     const naive = (c) => cols.find((r) => r.s === s && r.t === t && r.c === c).d === "timestamp without time zone";
     const pk = await pkOf(s, t); if (!pk.length) throw new Error(`${st}: no primary key`);
     const isDoc = s === "public" && (await has(s, t, "doc")) && (await has(s, t, "synced_at"));
-    const args = [arr];
+    const args = /\$2/.test(scope) ? [arr, users] : [arr];
     const rows = await q(`select row(${pk.map((c) => "x." + c).join(", ")})::text k, ${userCol || "null"} u, ${dcols.map((c) => (naive(c) ? `(x.${c} at time zone 'UTC') ${c}` : `x.${c}`)).join(", ")}${isDoc ? ", x.doc" : ""} from ${s}.${t} x where ${scope}`, args);
     const changes = {}; const docChanges = [];
     for (const r of rows) {
