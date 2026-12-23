@@ -87,7 +87,7 @@ jobs:
       - name: Build as Firebase does; fails if a file of web/public is missing from .next/standalone/public
         env:
           ADAPTER: ${{ matrix.adapter }}
-        run: scripts/run-check.sh firebase_bundle scripts/apphosting/build.sh
+        run: scripts/apphosting/build.sh   # not through run-check.sh: Docker puts its own prefix before each "ok" line
 
   web-shell:
     name: Web shell, offline game and coach portal on a real local Supabase
