@@ -46,7 +46,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
           <option value="">Not on the staff (I just pay)</option>
         </select></label>
         <button type="submit" className="shell-btn primary">Continue to payment</button>
-        <p className="shell-note small">Payment is by Stripe Checkout.{process.env.STRIPE_COUPON_ID ? " Your first year is discounted." : ""}</p>
+        <p className="shell-note small">Payment is by card, on Stripe&apos;s page. If we gave you a code, enter it there.</p>
       </form>
     </>
   );

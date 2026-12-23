@@ -22,8 +22,9 @@ export default function Terms() {
       </p>
       <h2>Teams and billing</h2>
       <p>
-        An organization (a school, club or program) pays for each of its teams once a year, by card, through Stripe. The first year may be
-        discounted. The subscription renews each year until the owner cancels it in the billing portal; it then ends with the paid year.
+        An organization (a school, club or program) pays for each of its teams once a year, by card, through Stripe. The price is
+        shown before paying. If we give you a discount code, it lasts as long as the checkout page says, and after that you pay the full
+        price. The subscription renews each year until the owner cancels it in the billing portal; it then ends with the paid year.
         A team removed partway through the year stays usable until the paid year ends, and that year isn&apos;t refunded.
       </p>
       <p>

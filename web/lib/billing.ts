@@ -4,7 +4,8 @@ import { serviceRpc } from "./supabase/admin";
 import type { BillingAction } from "./stripe_events";
 
 // Stripe for PitchIQ (Plan 2). One product, a yearly price per team (STRIPE_PRICE_ID), one subscription per
-// organization whose quantity is its paid team count, and a first-year coupon (STRIPE_COUPON_ID, duration "once").
+// organization whose quantity is its paid team count. No discount in the code (go-live fix 7): Checkout has a box for a
+// code, and the codes are made in Stripe, one coach at a time.
 // The API version is pinned (A5). Every state change comes back through the webhook; the calls here only ask Stripe.
 export const API_VERSION = "2026-09-30.endive" as const;
 
@@ -29,14 +30,12 @@ export const applyEvent = (e: Pick<Stripe.Event, "id" | "type" | "created">, a: 
 
 export const billingIds = (org: string) => serviceRpc<BillingIds>("pc_billing_ids", { org });
 
-// Checkout for the organization's teams (active and waiting). The coupon is for the first year only: an organization
-// that already had a subscription pays full price when it comes back.
+// Checkout for the organization's teams (active and waiting).
 export async function checkoutUrl(org: string, origin: string): Promise<string> {
   const s = stripe(), price = process.env.STRIPE_PRICE_ID;
   if (!s || !price) throw new Error("not_configured");
   const ids = await billingIds(org);
   if (!ids.seats) throw new Error("no_teams");
-  const coupon = process.env.STRIPE_COUPON_ID;
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price, quantity: ids.seats }],
@@ -44,7 +43,8 @@ export async function checkoutUrl(org: string, origin: string): Promise<string> 
     metadata: { org_id: org, quantity: String(ids.seats) },
     subscription_data: { metadata: { org_id: org } },
     ...(ids.customer ? { customer: ids.customer } : ids.owner_email ? { customer_email: ids.owner_email } : {}),
-    ...(coupon && !ids.subscription ? { discounts: [{ coupon }] } : {}),
+    allow_promotion_codes: true,
+    payment_method_collection: "always",   // also when a code makes today's total $0: the renewal needs a card
     success_url: `${origin}/app/billing?org=${org}&checkout=done`,
     cancel_url: `${origin}/app/billing?org=${org}&checkout=cancelled`,
   });

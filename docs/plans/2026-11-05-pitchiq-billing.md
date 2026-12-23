@@ -36,7 +36,7 @@ applied once, in order.
   portal. A12.
 - **The billing portal** is for the card, invoices and cancelling. Its configuration must not allow quantity changes
   (A5): set in the Stripe dashboard, passed as `STRIPE_PORTAL_CONFIG`.
-- **The first-year coupon** (`STRIPE_COUPON_ID`, duration `once`) goes on an organization's first Checkout only.
+- **Discounts** (Dec 23, 2026: replaces the first-year coupon): none in the code. Checkout has a box for a code; codes are made in Stripe, per coach.
 - **Tested without Stripe.** `web/tests/fake_stripe.js` answers the five API calls the website makes, serves a Checkout
   page, and signs its webhooks with the real library's test signer, so the website verifies them as it would Stripe's.
   It's only used with a `sk_test_` key and `STRIPE_FAKE_API` set. The same flows against Stripe's test mode (card
@@ -66,7 +66,7 @@ applied once, in order.
 ## Drew's Stripe setup (test mode first)
 
 1. A product "PitchIQ Team" with one yearly price per team (the amount is Drew's call) → `STRIPE_PRICE_ID`.
-2. A coupon for the first year, duration "once" → `STRIPE_COUPON_ID`.
+2. (Dec 23, 2026: no coupon setting any more. For a discount, make a coupon and a promotion code for it in Stripe.)
 3. A webhook endpoint `https://<site>/api/stripe/webhook`, API version `2026-09-30.endive`, events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `invoice.payment_failed`,
    `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → its signing
@@ -74,7 +74,7 @@ applied once, in order.
 4. A billing portal configuration: update the card, invoice history, cancel at the end of the period; no plan or
    quantity changes → `STRIPE_PORTAL_CONFIG`.
 5. Retries: Smart Retries on; after the last retry fails, cancel the subscription.
-6. In Vercel: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `STRIPE_COUPON_ID`, `STRIPE_PORTAL_CONFIG`,
+6. In Vercel: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `STRIPE_PORTAL_CONFIG`,
    `SITE_URL`. Drew types the keys in; they never go in the repo or a chat.
    **Status, Nov 6 (test mode, Stripe sandbox "Frigate Cooling Company"):** steps 1–5 are done and read back from
    Stripe:
