@@ -161,8 +161,6 @@ tested here with two servers at once and a stand-in for Resend, not with Resend 
 Sign up, pay with card `4242 4242 4242 4242`, invite a coach and open the link, start a game on an iPad, turn the iPad's
 Wi-Fi off mid-game, end the game, and check the report. Every link in every email must start with the staging address.
 
----
-
 ### 1.10 After every rollout: the smoke test, and the build tool's version
 **The smoke test.** When the rollout is live, on a computer with this repository (at the commit you rolled out) and Node 22:
 
