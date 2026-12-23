@@ -26,6 +26,7 @@ async function playGame(opts) {
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const z = r === 0 || r === 4 || c === 0 || c === 4 ? "off" : r === 2 && c === 2 ? "heart" : "edge"; if (z !== "heart") RING[z].push([r, c]); }
   const landCell = (z, t) => { const cs = RING[z]; return pickW(cs, cs.map(([r, c]) => 1 / (1 + (r - t[0]) ** 2 + (c - t[1]) ** 2))).slice(); };
   let pitches = 0, changed = false;
+  if (typeof startGame === "function") await startGame();   // go-live fix 1: the site's build starts each game once (older builds have no such step)
   while (G().inning <= o.innings && pitches < o.maxPitches) {
     const g = G();
     if (g.inningOver) { if (g.inning >= o.innings) break; startNextInning(); continue; }

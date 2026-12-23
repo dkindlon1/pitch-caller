@@ -116,6 +116,8 @@ jobs:
         run: scripts/run-check.sh shell_e2e node web/tests/shell_e2e.js
       - name: Offline game end to end (D12, the installed game app)
         run: scripts/run-check.sh offline_game_e2e node web/tests/offline_game_e2e.js
+      - name: Starting a game needs a paid-up team (go-live fix 1)
+        run: scripts/run-check.sh start_check_e2e node web/tests/start_check_e2e.js
       - name: Coach portal end to end (Plan 3a)
         run: scripts/run-check.sh portal_e2e node web/tests/portal_e2e.js
       - name: Billing end to end (Plan 2, against a fake Stripe)

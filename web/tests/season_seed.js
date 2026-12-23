@@ -163,6 +163,7 @@ const GAMES = [
         useOpponent(ids.opponents[g.opp].id);
         S.game = newGame(); S.view = "live"; G().pitcher = 0; save(); render();
       }, { g, ids, i });
+      if (g.offline) { await pg.evaluate(() => startGame()); await ctx.setOffline(true); }   // go-live fix 1: started with a signal, then charted without one
       const r = await pg.evaluate(playGame, Object.assign({ seed: 9001 + i * 7919, truth: TRUTH, innings: g.pen ? 7 : 6, maxPitches: 150 }, g));
       const game = await pg.evaluate(async (date) => { const gs = (await DB.D.all("games")).filter((x) => x.date === date).sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0)); return gs[0] && { id: gs[0].id, date: gs[0].date, pitches: gs[0].pitches, status: gs[0].status }; }, g.date);
       return { ...r, game };
@@ -175,7 +176,6 @@ const GAMES = [
         await page.evaluate(() => syncNow(true)); await wait(300);
         log(`  the offline game ${offlinePending.game.id} synced before game ${i + 1}`);
       }
-      if (g.offline) await ctx.setOffline(true);
       const r = await playOne(page, g, i);
       if (g.offline) {
         const s0 = await page.evaluate(() => syncNow(true));
@@ -195,7 +195,7 @@ const GAMES = [
     const gi = GAMES.findIndex((g) => g.oldApp);
     {
       const oldDist = execFileSync("git", ["show", "8ee2fdc:app/dist/pitch-caller.html"], { cwd: ROOT, maxBuffer: 64 << 20 }).toString();
-      const newDist = fs.readFileSync(path.join(ROOT, "app/dist/pitch-caller.html"), "utf8");
+      const newDist = fs.readFileSync(path.join(ROOT, "app/dist/pitch-caller.html"), "utf8").replace(/\/\*PC_TEST_ONLY\{\*\/[\s\S]*?\/\*\}PC_TEST_ONLY\*\//, "false");   // as web/scripts/game-shell.mjs serves it
       const shell = await (await fetch(SITE + "/app/game/")).text();
       if (!shell.includes(newDist)) throw new Error("the served game app isn't this build's app/dist (run npm run build in web/)");
       const oldShell = shell.split(newDist).join(oldDist);

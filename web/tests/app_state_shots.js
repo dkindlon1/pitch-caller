@@ -93,7 +93,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     console.log("2. offline-in-game");
     await ctx.setOffline(true);
     await page.reload(); await ready();
-    await page.evaluate(() => { S.view = "live"; G().call = null; save(); render(); });
+    await page.evaluate(() => { S.view = "live"; G().call = null; save(); render(); return startGame(); });
     for (let i = 0; i < 3; i++) { await page.keyboard.press(["c", "b", "c"][i]); await page.waitForTimeout(150); }
     await page.waitForTimeout(600);
     await shoot(page, "offline-in-game");

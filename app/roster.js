@@ -51,6 +51,7 @@ async function boot() {
     DB.ready = true;
     await flushQueued();
     await syncSetup().catch((e) => console.warn("sync setup", e));
+    SYNC.checked = true;   // the start screen waits for this before it says "sign in"
     await loadPrep().catch(() => {});
     await loadV14Cache().catch((e) => console.warn("V1.4 history", e));   // H2: summaries kept on this device
     await openFromPortal().catch((e) => { PORTAL.msg = syncMessage(e); console.warn("open from the website", e); });
@@ -289,6 +290,7 @@ const queue = () => { S.queue = S.queue || { games: [], events: [], packs: [] };
 function ensureGameRecord() {
   const g = G();
   if (g.dbId) return g.dbId;
+  if (!gameStarted()) return null;
   g.dbId = PCDB.uid("gam");
   const rec = PCDB.moveGame({ id: g.dbId, date: todayT(), level: S.setup.level, inputs: S.setup.inputs, logLoc: !!S.setup.logLoc, opponentId: S.setup.opponentId || null,
     catcherId: S.setup.catcherId || null, staffIds: (S.setup.staffIds || []).slice(), lineup: S.setup.lineup.map((b) => ({ hitterId: b.hitterId || null, name: b.name, hand: b.hand })),
@@ -360,6 +362,7 @@ function logEvent(ev) {
 // a play between pitches (D0): a pitching change, a pinch hitter, a catcher change, a Correct edit, and later steals and
 // pickoffs. Logged with the game state after it, so the state can be rebuilt; the learner never reads plays.
 function logPlay(play, detail = {}) {
+  if (!gameStarted()) return null;
   const g = G();
   if (!PCDB.PLAY_KINDS.includes(play)) throw new Error("unknown play " + play);
   ensureGameRecord();
@@ -1154,7 +1157,15 @@ async function prepGame() {
     if (SYNC.sync && SYNC.authSession) {
       const r = navigator.onLine === false ? null : await syncNow(true);
       add(r && !r.locked && !r.error, !r ? "Couldn't reach the server: connect to Wi-Fi and try again" : r.locked ? "The team isn't switched on (billing): nothing synced" : r.error ? "Some changes didn't go up; they'll go next time" : "Synced with the team", true);
-    } else add(true, "Not signed in to a team: this iPad calls with its own data");
+    } else if (START_CHECK_OFF) add(true, "Not signed in to a team: this iPad calls with its own data");
+    // the start check, made now so today's game can start with no signal
+    let pass = prepToday() ? PREP.pass || null : null;   // tapped again with no signal: this morning's still counts
+    if (!START_CHECK_OFF) {
+      const r = await askServerToStart();
+      if (r.ok) pass = { team: SYNC.cfg.programId, user: SYNC.authSession.userId, at: Date.now() };
+      else if (r.code !== "signal") pass = null;
+      add(r.ok, r.ok ? "Your team is paid up: today's games can start with no signal" : r.code === "signal" ? "Couldn't check your team: connect to Wi-Fi and try again" : r.text, true);
+    }
     const offline = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
     add(offline, offline ? "The app opens with no signal" : "Open the app once more with a signal (or add it to the home screen) so it opens offline", true);
     let kept = null; try { kept = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : null; } catch (e) {}
@@ -1174,7 +1185,8 @@ async function prepGame() {
       const hs = await refreshV14History().catch((e) => { console.warn("V1.4 history", e); return null; });
       add(hs, hs ? `Pitch history for the V1.4 calls: ${hs.pitchers} pitcher${hs.pitchers === 1 ? "" : "s"}, ${hs.hitters} hitter${hs.hitters === 1 ? "" : "s"}${hs.failed && hs.failed.length ? ` (${hs.failed.length} couldn't be read and go without one)` : ""}` : "Pitch history for the V1.4 calls isn't ready: the calls go on without it");
     }
-    PREP = { id: "prep", at: Date.now(), date: todayT(), checks, ready: checks.every((c) => c.ok || !c.must) };
+    const ready = checks.every((c) => c.ok || !c.must), had = prepToday() ? PREP.pass || null : null;
+    PREP = { id: "prep", at: Date.now(), date: todayT(), checks, ready, pass: ready ? pass : pass ? had : null };
     await DB.D.put("meta", PREP);
     toast(PREP.ready ? "Ready to call this game offline." : "Not ready yet: see what's missing in Setup.");
   } finally { PREP_BUSY = false; render(); }
@@ -1196,9 +1208,85 @@ function prepNotice() {
     return h("p", { class: "pstat note", role: "status", id: "planned-notice" }, `Today's game${opp ? ` ${plan.setup && plan.setup.home === false ? "at" : "vs"} ${opp.name}` : ""} is set up.`, " ",
       h("button", { class: "btn pill", on: { click: () => startPlanned(plan).catch((e) => { PORTAL.msg = e.message; render(); }) } }, "Start it"));
   }
-  if (typeof window !== "undefined" && window.PC_UPDATE_WAITING && G().dbId) return h("p", { class: "pstat note", role: "status" }, "An update is ready. It installs after this game.");
+  if (typeof window !== "undefined" && window.PC_UPDATE_WAITING && (G().dbId || G().started)) return h("p", { class: "pstat note", role: "status" }, "An update is ready. It installs after this game.");
   if (SYNC.cfg && SYNC.cfg.programId && !(prepToday() && PREP.ready)) return h("p", { class: "pstat watch", role: "status", id: "prep-notice" }, "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).");
   return null;
+}
+
+// ---------------------------------------------------------------- starting a game (go-live fix 1, Dec 23)
+// A game starts only for a signed-in member of a paid-up team who may call games. It's checked once, right before the
+// game starts; the start is kept with the game (G().started), and from then on payment never matters for that game: not
+// offline, not after a reload, not in later innings. With no signal, a "Get ready for offline" that succeeded earlier
+// the same day (same team, same account) counts as the check.
+// The app's own tests open the test build straight from disk or a local server and skip the check. The site's build
+// (web/scripts/game-shell.mjs) replaces the marked expression with false, and stops if it can't.
+const START_CHECK_OFF = /*PC_TEST_ONLY{*/typeof location === "undefined" || /^(file|about):$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)/*}PC_TEST_ONLY*/;
+const START = { busy: false, no: null };
+const gameStarted = () => START_CHECK_OFF || !!(G().dbId || G().started);
+const START_MSG = {
+  signin: () => "Sign in to start a game.",
+  team: () => "Pick your team to start a game.",
+  member: () => `This account isn't on ${(SYNC.cfg && SYNC.cfg.programName) || "this team"}'s staff.`,
+  role: () => `Your role on ${(SYNC.cfg && SYNC.cfg.programName) || "this team"} can't call games. Ask the head coach to change it.`,
+  locked: () => `${(SYNC.cfg && SYNC.cfg.programName) || "This team"} isn't paid up, so a new game can't start. The team's owner can pay on the billing page. Everything on this iPad is kept.`,
+  signal: () => "The app needs a signal once to start. Connect to Wi-Fi or turn on a hotspot, then tap Start again. After the start it works with no signal.",
+};
+const startNo = (code) => ({ ok: false, code, text: START_MSG[code]() });
+// what the server says now: { ok } or { ok: false, code, text }. "signal" means it couldn't be asked.
+async function askServerToStart() {
+  if (!SYNC.authSession || !SYNC.auth) return startNo("signin");
+  if (!SYNC.cfg || !SYNC.cfg.programId) return startNo("team");
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return startNo("signal");
+  let teams;
+  try { teams = await Promise.race([programTransport().myTeams(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 10000))]); }
+  catch (e) {
+    if (e.status === 401 || /refresh token|JWT expired|invalid jwt/i.test(e.message)) { await SYNC.auth.signOut().catch(() => {}); SYNC.authSession = null; return startNo("signin"); }
+    return startNo("signal");
+  }
+  const t = (teams || []).find((x) => x.team_id === SYNC.cfg.programId && x.role);
+  if (!t) return startNo("member");
+  if (!(t.perms && t.perms.call_games)) return startNo("role");
+  return t.active ? { ok: true } : startNo("locked");
+}
+// a "no" from the server ends the day's offline pass: going offline afterwards doesn't bring it back
+async function dropPrepPass() { if (PREP && PREP.pass) { PREP.pass = null; if (DB.D) await DB.D.put("meta", PREP).catch(() => {}); } }
+async function mayStart() {
+  if (START_CHECK_OFF) return { ok: true };
+  const r = await askServerToStart();
+  if (r.ok) return { ok: true, by: "server" };
+  if (r.code === "signal") {
+    const p = prepToday() && PREP.pass;
+    return p && p.team === SYNC.cfg.programId && p.user === SYNC.authSession.userId ? { ok: true, by: "prep" } : r;
+  }
+  if (r.code !== "signin" && r.code !== "team") await dropPrepPass();
+  return r;
+}
+const startMark = (r) => ({ at: Date.now(), team: (SYNC.cfg && SYNC.cfg.programId) || null, by: r.by || "test" });
+async function startGame() {
+  if (START.busy || gameStarted()) return;
+  START.busy = true; START.no = null; render();
+  try {
+    const g = G(), r = await mayStart();
+    if (g !== G()) return;   // another game took its place meanwhile
+    if (r.ok) { g.started = startMark(r); if (!g.call && !g.inningOver) makeCall(); } else START.no = r;
+  } finally { START.busy = false; save(); render(); }
+}
+// the Game screen before a game has started: sign in, pick the team, what's missing, then Start
+function startView() {
+  const c = SYNC.cfg || {}, main = (title, sub, ...kids) => h("main", {}, prepNotice(),
+    h("div", { class: "head" }, h("div", {}, h("h1", {}, title), h("p", { class: "sub" }, sub))), h("section", { class: "panel glass", id: "start-panel", "aria-label": title }, ...kids));
+  if (DB.failed) return main("Reload to start a game", "The app couldn't open its storage on this device.");
+  if (!DB.ready || !SYNC.checked) return main("Opening…", "Getting your team and roster from this device.");
+  if (!SYNC.auth) return main("Connect once to set up", "The app needs a signal once to start. Connect to Wi-Fi or turn on a hotspot, then try again.", h("button", { class: "btn primary", on: { click: () => syncSetup().catch(() => {}).then(render) } }, "Try again"));
+  if (!SYNC.authSession) return main("Sign in to start a game", "Calls are for coaches on a PitchIQ team. Signing in needs a signal.", ...syncPanel());
+  if (!c.programId) return main("Pick your team", "The game and its pitches belong to a team.", ...syncPanel());
+  const blk = v14Blockers(); if (blk.length) return blockedView(blk);
+  const no = START.no;
+  return main("Ready for a game?", `${c.programName || "Your team"}. ${pitcherDef().name || "Your pitcher"} starts on the mound.`,
+    no ? h("p", { class: "pstat change", role: "alert", id: "start-no" }, no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", target: "_blank", rel: "noopener" }, "Open billing") : null) : null,
+    h("div", { class: "row-acts" }, h("button", { class: "btn primary", id: "start-game", disabled: START.busy ? true : null, on: { click: () => startGame() } }, START.busy ? "Checking…" : "Start the game"),
+      h("button", { class: "btn", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup")),
+    h("p", { class: "note" }, "The team is checked once, now. After that the game keeps going with no signal."));
 }
 
 // ---------------------------------------------------------------- sync with Supabase (build step 2)
@@ -1252,7 +1340,7 @@ async function syncConfig(patch) {
 function syncTriggers() {
   if (SYNC.triggers || typeof window === "undefined" || !window.addEventListener) return;
   SYNC.triggers = true;
-  const quietSync = () => { if (SYNC.sync && SYNC.authSession && !G().dbId) syncNow(true); };
+  const quietSync = () => { if (SYNC.sync && SYNC.authSession && !G().dbId && !G().started) syncNow(true); };
   window.addEventListener("online", quietSync);
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") quietSync(); });
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then((ok) => { SYNC.persisted = ok; }).catch(() => {}); } catch (e) {}
@@ -1655,6 +1743,9 @@ async function startPlanned(rec) {
   // V1.4 (H3): college and pro are turned off for now
   if (rec.level && !V13_TEST && typeof PCV14Game !== "undefined" && !PCV14Game.isOn(rec.level))
     throw new Error(`This game is planned at the ${LEVELS[rec.level] || rec.level} level. ${PCV14Game.MSG.level}`);
+  const may1 = await mayStart();   // the same check as Start the game, before anything on this device changes
+  if (!may1.ok) { START.no = may1; S.view = "live"; throw new Error(may1.text); }
+  if (G().dbId) throw new Error("A game is in progress on this device. End it before starting another one here.");
   if (rec.level) st.level = rec.level;
   st.inputs = [1, 2, 3, 4].includes(+rec.inputs) ? +rec.inputs : st.inputs;
   st.logLoc = !!rec.logLoc; st.radar = !!rec.radar;
@@ -1670,7 +1761,7 @@ async function startPlanned(rec) {
   S.game = newGame(); S.sample = false; undo = [];
   G().pitcher = 0;
   // start the game on the planned record itself (ensureGameRecord sees dbId and makes no new one)
-  G().dbId = rec.id;
+  G().dbId = rec.id; G().started = startMark(may1); START.no = null;
   const live = PCDB.moveGame(Object.assign(rec, { startedAt: Date.now(), deviceId: DB.deviceId || null }), rec.status === "planned" ? "live" : rec.status);
   await dbPut("games", live);
   makePack("start");

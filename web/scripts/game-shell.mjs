@@ -7,7 +7,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../../app/dist/pitch-caller.html"), "utf8");
+const built = readFileSync(join(here, "../../app/dist/pitch-caller.html"), "utf8");
+// The start check (app/roster.js, START_CHECK_OFF): the test build has a marked way past it for the app's own tests. The
+// page the site serves must not: the marked expression becomes false here, and the build stops if that didn't happen.
+const app = built.replace(/\/\*PC_TEST_ONLY\{\*\/[\s\S]*?\/\*\}PC_TEST_ONLY\*\//g, "false");
+if (built.split("PC_TEST_ONLY{").length !== 2 || app.includes("PC_TEST_ONLY") || app.split("const START_CHECK_OFF = false;").length !== 2)
+  throw new Error("game shell: the test-only start switch wasn't removed exactly once; not building");
 const out = join(here, "../public/app/game");
 
 // The page registers the worker and decides when a new version may take over: never during a live game (spec A6).
@@ -19,7 +24,7 @@ window.PC_CONFIG_URL = "/app/game/config.json";
   var reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", function () { if (reloading) return; reloading = true; location.reload(); });
   navigator.serviceWorker.register("/app/game/sw.js", { scope: "/app/game/" }).then(function (reg) {
-    function live() { try { return typeof G === "function" && !!G().dbId; } catch (e) { return false; } }
+    function live() { try { return typeof G === "function" && !!(G().dbId || G().started); } catch (e) { return false; } }
     function apply() {
       var w = reg.waiting;
       if (!w || !navigator.serviceWorker.controller) return;

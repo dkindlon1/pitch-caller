@@ -98,6 +98,8 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await page.reload(); await ready();
     check(await page.evaluate(() => navigator.onLine === false && !!navigator.serviceWorker.controller), "with no signal the app reloads from the service worker");
     await page.evaluate(() => { S.view = "live"; G().call = null; save(); render(); });
+    await page.locator("#start-game").click(); await page.waitForFunction(() => gameStarted() && !START.busy, null, { timeout: 15000 });
+    check(await page.evaluate(() => !!G().call && G().started.by === "prep"), "Start the game works with no signal, on the strength of today's prep");
     let pitches = 0;
     for (let guard = 0; guard < 120 && !(await page.evaluate(() => !!G().inningOver)); guard++) {
       await page.keyboard.press(["c", "b", "c", "c"][guard % 4]); await page.waitForTimeout(70); pitches++;

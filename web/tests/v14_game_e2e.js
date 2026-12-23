@@ -92,7 +92,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.locator(".tabs button", { hasText: name }).click(); await page.waitForTimeout(250); };
   // GS1: the coach's choices are in the Coach tray (opened for the choice, closed after it)
   const inTray = async (fn) => { await page.locator(".gs-coach").click(); await page.waitForTimeout(150); await fn(); await page.waitForTimeout(200); await page.locator("#gs-tray .gs-x").click(); await page.waitForTimeout(150); };
-  const live = async () => { await page.evaluate(() => { S.view = "live"; save(); render(); }); await page.waitForTimeout(150); };
+  const live = async () => { await page.evaluate(() => { S.view = "live"; save(); render(); }); await page.waitForTimeout(150);
+    if (await page.locator("#start-game").count()) { await page.locator("#start-game").click(); await page.waitForFunction(() => gameStarted() && !START.busy, null, { timeout: 15000 }); await page.waitForTimeout(150); } };   // go-live fix 1: each game is started once
 
   // ------------------------------------------------------------------------------------ the field, counted here
   // Each pitch goes in with the on-screen result buttons (the in-play result with its button); this test keeps its own count and line, and
