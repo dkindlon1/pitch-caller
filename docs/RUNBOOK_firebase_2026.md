@@ -173,7 +173,7 @@ Pick a quiet day with no games. You need the domain, the lawyer's Terms and the 
    ([secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)). Name
    `SUPABASE_PROD_DB_URL`; value: pitchiq-prod's session-pooler connection string. Today it's kept in the "production"
    environment, which stops working when the repository goes private. After the first good run, delete the old one there.
-2. Vercel, **Settings > Domains/Production**: turn **Auto-assign Custom Production Domains** off, so merging doesn't put
+2. Vercel, the project's **Settings**, look for the production branch settings: turn **Auto-assign Custom Production Domains** off, so merging doesn't put
    the new site live before the database is ready.
 3. Merge the branch to `main`. Wait for a green CI run; on main it includes the long engine suites.
 4. **Migrations, run 1.** GitHub, **Actions > Promote migrations to prod > Run workflow**, on `main`, action **dry run**.

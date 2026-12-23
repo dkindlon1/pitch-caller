@@ -1028,6 +1028,7 @@ const now = () => Date.now();
     check(c3 === 0 && c4 === null, `left by a stopped server: taken over once, as the same email (${c3}, ${c4})`);
     await at("sending", "11 minutes", "24 hours");
     check((await claim()) === null, "a day old: nobody sends it on a guess");
+    await su.query("update public.organizations set billing_changed_at = now() - interval '29 days' where id = $1", [org1]);
     const u = await one("service", "select public.pc_unfinished() r");
     check(u.unsure === 1 && u.orgs.includes(org1) && (await su.query("select email_status s from public.exports where id = $1", [e1])).rows[0].s === "unsure", "the daily job marks it unsure, once, and lists the locked organization");
     check((await one("service", "select public.pc_unfinished() r")).unsure === 0 && (await claim()) === null && (await claim(true)) === 1, "only a person asking for it sends it again, as a new email");
