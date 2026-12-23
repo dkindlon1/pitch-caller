@@ -161,7 +161,7 @@ function start({ port, webhookUrl, secret }) {
     }
   });
   S.send = send;
-  return new Promise((resolve) => server.listen(port, "localhost", () => resolve({ S, server, close: () => new Promise((r) => server.close(r)) })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ S, server, close: () => new Promise((r) => server.close(r)) })));
 }
 
 module.exports = { start, parseForm };

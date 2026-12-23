@@ -148,3 +148,15 @@ test("cardAxis: one axis per card, 0 up to the next round number above the large
     assert.ok(e.every((x) => x >= a.lo - 1e-9 && x <= a.hi + 1e-9) && a.ticks[0] === a.lo && a.ticks[a.ticks.length - 1] === a.hi && a.ticks.includes(0) && a.ticks.length <= 6, JSON.stringify([e, a]));
   }
 });
+
+test("in turns: the same numbers as in one go, and the server gets a turn all the way through (Firebase: one server answers everyone)", async () => {
+  const { project, projectInTurns } = await import("./projected.ts"), { stepInTurns } = await import("./projected_job.ts");
+  const whole = project(B, ARS, rows(400)); assert.ok(whole.levers.some((l) => l.ranges), "it computes something");
+  let worst = 0, last = Date.now(), turns = 0;
+  const tick = setInterval(() => { const n = Date.now(); worst = Math.max(worst, n - last); last = n; turns++; }, 1);
+  const t0 = Date.now(), s = await stepInTurns(B, ARS, rows(400), null), took = Date.now() - t0; clearInterval(tick);
+  assert.deepEqual(s, stepFor(B, ARS, rows(400), null)); assert.deepEqual(await projectInTurns(B, ARS, rows(400)), whole);
+  assert.ok(turns >= 5 && worst < took / 2, `took ${took} ms, longest wait ${worst} ms, ${turns} turns`);
+  assert.deepEqual(await stepInTurns(B, ARS, rows(60), { cache_key: cacheKey(B, ARS, rows(60)), data: fake("old")(), built_at: "x" }), { kind: "skip" });
+  assert.equal((await stepInTurns(B, ARS, rows(60), null, () => { throw new Error("boom"); })).kind, "fail");
+});

@@ -11,4 +11,7 @@ What must be done before real coaches sign up. Each needs Drew.
    repo is public: never write the address in the code, a doc or a commit. Without it, and an email key, failures reach
    only the server log.
 4. **Database before site.** Apply the pending migrations before the new site is served: without `pc_checkout_open`
-   every payment attempt fails.
+   every payment attempt fails, and without `pc_export_claim` and `pc_unfinished` (20261223040000) no
+   export or report email goes out.
+5. **The Promote workflow's secret.** Add `SUPABASE_PROD_DB_URL` as a *repository* secret on GitHub
+   (docs/RUNBOOK_firebase_2026.md, 2.1). The one in the "production" environment stops working when the repo goes private.

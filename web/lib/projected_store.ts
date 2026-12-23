@@ -2,8 +2,7 @@ import "server-only";
 import bundleJson from "./engine_v14_bundle.json" with { type: "json" };
 import type { Ev } from "./report_data.ts";
 import { arsenalOf, projRowsOf, type PitcherPitch } from "./projected_input.ts";
-import { projectedLevel, stepFor, type Stored } from "./projected_job.ts";
-import { project } from "./projected.ts";
+import { projectedLevel, stepInTurns, type Compute, type Step, type Stored } from "./projected_job.ts";
 import type { Bundle } from "./projected_tables.ts";
 import { alertOwner, errorDetail } from "./alerts.ts";
 
@@ -52,7 +51,7 @@ async function restAll<T>(path: string): Promise<T[]> {
 export type ProjRun = { team: string; skipped_level: boolean; pitchers: number; written: number; unchanged: number; failed: number; removed: number };
 
 /** one team (optionally one pitcher). Never throws for one pitcher's failure: that pitcher's row records it. */
-export async function storeProjections(teamId: string, onlyPitcher?: string, run: typeof project = project): Promise<ProjRun> {   // run: tests only
+export async function storeProjections(teamId: string, onlyPitcher?: string, run?: Compute): Promise<ProjRun> {   // run: tests only
   const out: ProjRun = { team: teamId, skipped_level: false, pitchers: 0, written: 0, unchanged: 0, failed: 0, removed: 0 };
   const [team] = await rest<{ id: string; level: string | null }[]>(`programs?id=eq.${teamId}&select=id,level`);
   if (!team || !projectedLevel(team.level)) { out.skipped_level = true; return out; }
@@ -89,12 +88,12 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
     if ((held.has(p.id) && !ok.has(p.id)) || gone.has(p.id)) continue;
     out.pitchers++;
     const prev = have.get(p.id) || null;
-    let step: ReturnType<typeof stepFor>;
+    let step: Step;
     try {   // a malformed pitcher record (his pitches not a list, say) fails him alone, recorded on his row (review 4)
       const raw = p.doc?.pitches ?? [];
       if (!Array.isArray(raw)) throw new Error("his pitches are not a list");   // never computed as if he had none
       const list = raw;
-      step = stepFor(B(), arsenalOf(list), projRowsOf(byPitcher.get(p.id) || [], list, p.doc?.hand).rows, prev, run);
+      step = await stepInTurns(B(), arsenalOf(list), projRowsOf(byPitcher.get(p.id) || [], list, p.doc?.hand).rows, prev, run);
     } catch (e) {
       console.error("projection input failed", p.id, (e as Error).message);
       step = { kind: "fail", cache_key: prev?.cache_key || "unknown", reason: "bad pitcher record" };

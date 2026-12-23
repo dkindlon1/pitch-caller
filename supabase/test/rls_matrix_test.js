@@ -1016,6 +1016,24 @@ const now = () => Date.now();
     for (const who of ["owner", "head", "pl1", "anon"]) check(!!(await as(who, "select public.pc_admin_exports($1, true)", [org1])).error, `${who} can't`);
     await one("service", "select public.pc_export_emailed($1, 'sent') r", [e1]);
     check((await su.query("select email_status, emailed_at from public.exports where id = $1", [e1])).rows[0].emailed_at !== null, "the email is recorded as sent");
+    // Firebase readiness: one run at a time may send an export's email; one a stopped server left is taken over, but
+    // never once the email service has forgotten its key; what's left unfinished is listed for the daily jobs
+    const claim = (again = false, who = "service") => one(who, "select public.pc_export_claim($1, $2) r", [e1, again]);
+    const at = (st, claimed, key) => su.query("update public.exports set email_status = $2, claimed_at = now() - $3::interval, key_at = now() - $4::interval, attempt = 0 where id = $1", [e1, st, claimed, key]);
+    for (const who of ["owner", "head", "pl1", "admin", "anon"]) check(!!(await as(who, "select public.pc_export_claim($1)", [e1])).error && !!(await as(who, "select public.pc_unfinished()")).error, `${who} can't claim an email or list unfinished work`);
+    check((await claim()) === null, "a sent email can't be claimed again");
+    await at("pending", "0", "0"); const c1 = await claim(), c2 = await claim();
+    check(c1 === 0 && c2 === null, `two runs: only the first gets it (${c1}, ${c2})`);
+    await at("sending", "11 minutes", "11 minutes"); const c3 = await claim(), c4 = await claim();
+    check(c3 === 0 && c4 === null, `left by a stopped server: taken over once, as the same email (${c3}, ${c4})`);
+    await at("sending", "11 minutes", "24 hours");
+    check((await claim()) === null, "a day old: nobody sends it on a guess");
+    const u = await one("service", "select public.pc_unfinished() r");
+    check(u.unsure === 1 && u.orgs.includes(org1) && (await su.query("select email_status s from public.exports where id = $1", [e1])).rows[0].s === "unsure", "the daily job marks it unsure, once, and lists the locked organization");
+    check((await one("service", "select public.pc_unfinished() r")).unsure === 0 && (await claim()) === null && (await claim(true)) === 1, "only a person asking for it sends it again, as a new email");
+    await one("service", "select public.pc_export_emailed($1, 'failed') r", [e1]);
+    check((await claim()) === 2, "refused by the email service: the next try is a new email");
+    await one("service", "select public.pc_export_emailed($1, 'sent') r", [e1]);
     await su.query("update public.organizations set billing_status = 'active' where id = $1", [org1]);
     check(!!(await as("admin", "select public.pc_admin_exports($1, true)", [org1])).error, "not once it's paid up again");
   }

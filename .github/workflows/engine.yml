@@ -1,0 +1,73 @@
+name: Engine and app
+
+# The long engine suites (over an hour, more than two thirds of a push's minutes). A private repository on GitHub's free
+# plan gets about 2,000 minutes a month, so they run:
+#   - on main, every time (ci.yml calls this file);
+#   - on any other branch, when a file they read has changed (the list below);
+#   - on request: Actions -> Engine and app -> Run workflow (GitHub shows that once this file is on main).
+# Changes are read against the branch's previous push: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    # everything but the website, the database, the docs and the scripts, then the few files of theirs the suites read:
+    # web/lib/ci_paths.test.ts checks this list against the suites
+    paths:
+      - "**"
+      - "!web/**"
+      - "!supabase/**"
+      - "!docs/**"
+      - "!scripts/**"
+      - "!.github/**"
+      - "!**/*.md"
+      - "web/lib/engine*"
+      - "web/lib/peak*"
+      - "web/lib/demo*"
+      - "web/lib/opp_model.ts"
+      - "supabase/migrations/**"
+      - "supabase/gen_v11_kinds_sql.py"
+      - "scripts/test-app.sh"
+      - "scripts/run-check.sh"
+      - ".github/workflows/engine.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine-and-app:
+    name: Engine, parity, build and app checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150       # v1.1: the full suite ran about 50 minutes; v1.2.3: about 72 minutes on a 2-core box and past 90 on CI (read-through, goldens, whole app games)
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # v1.1: tests_v11.py compares against the real v1.0 engine (git archive of its commit)
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: scripts/test-app.sh
+
+  v14-scoreboard:
+    name: V1.4 scoreboard (report only until the V1.4 candidate lands)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    continue-on-error: true     # V1.3 is the baseline and fails G1/P/G5 on purpose; this becomes must-pass with the V1.4 candidate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: python3 v14/gates.py --quick --label ci
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: v14-scoreboard, path: v14/results/ }

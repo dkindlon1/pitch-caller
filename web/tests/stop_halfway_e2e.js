@@ -33,13 +33,15 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
     await w.ready(); return w; };
   let web = await start(), web2 = null;
   const restart = async () => { web.kill(); await web.gone(); web = await start(); };
-  const cron = (p, site = SITE) => fetch(site + p, { headers: { authorization: `Bearer ${CRON}` } }).then((r) => r.status);
+  // a killed server leaves dead connections in this process's pool: a call that fails on one is made again
+  const again = async (fn) => { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 4) throw e; await wait(200); } };
+  const cron = (p, site = SITE) => again(() => fetch(site + p, { headers: { authorization: `Bearer ${CRON}` } })).then((r) => r.status);
   const daily = async (site = SITE) => [await cron("/api/cron/retention", site), await cron("/api/reports/run", site)];
   const mails = () => M.inbox.filter((m) => m.to[0] !== OWNER);
   const count = () => { const c = {}; for (const m of mails()) { const k = `${m.to[0]} | ${m.subject}`; c[k] = (c[k] || 0) + 1; } return c; };
   const once = () => Object.values(count()).every((n) => n === 1);
-  const lapse = async (created) => (await (await fetch(`http://localhost:${FAKE_PORT}/test/send`, { method: "POST", body: JSON.stringify({ type: "invoice.payment_failed", created,
-    object: { id: "in_x", object: "invoice", customer: "cus_half", billing_reason: "subscription_cycle", status: "open", parent: { type: "subscription_details", subscription_details: { subscription: "sub_half", metadata: { org_id: org } } } } }) })).json()).result;
+  const lapse = (created) => again(async () => { const r = (await (await fetch(`http://localhost:${FAKE_PORT}/test/send`, { method: "POST", body: JSON.stringify({ type: "invoice.payment_failed", created,
+    object: { id: "in_x", object: "invoice", customer: "cus_half", billing_reason: "subscription_cycle", status: "open", parent: { type: "subscription_details", subscription_details: { subscription: "sub_half", metadata: { org_id: org } } } } }) })).json()).result; if (r !== "applied") throw new Error(`Stripe's event: ${r}`); return r; });
   const unlock = () => q("update public.organizations set billing_status = 'active', billing_changed_at = null where id = $1", [org]);
   const exps = () => q("select e.*, u.email from public.exports e join auth.users u on u.id = e.user_id where e.org_id = $1", [org]);
   // hold everything that touches one table, while fn runs
@@ -70,8 +72,9 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
     for (const [what, how] of [["the email service had taken it", "hang"], ["the email service never got it", "drop"]]) {
       await unlock(); await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
       let hit = 0; M.ctl[how] = () => ++hit === 2;   // the second person's
-      await lapse(at += 1); await until(() => hit >= 2, 20000); await wait(300); web.kill(); await web.gone(); M.ctl[how] = null;
+      await lapse(at += 1); const there = await until(() => hit >= 2, 40000); await wait(300); web.kill(); await web.gone(); M.ctl[how] = null;
       const cut = (await exps()).filter((e) => e.email_status !== "sent");
+      if (!there) check(false, `${what}: the second email was never tried, so nothing was stopped halfway`);
       web = await start(); await daily();
       check(mails().length <= cut.length + 2, `${what}: a run straight afterwards leaves the unfinished one alone or finishes it once (${mails().length} emails)`);
       await later(); await daily(); ex = await exps();
@@ -83,7 +86,7 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
     for (const [i, [what, how]] of [["the email service had taken it", "hang"], ["the email service never got it", "drop"]].entries()) {
       M.inbox.length = 0; M.keys.clear(); const g = `gam_halfway00000000000000${i}`; await game(g, "pit_sim14");
       let hit = 0; M.ctl[how] = () => ++hit === 1;
-      cron("/api/reports/run").catch(() => {}); await until(() => hit >= 1, 30000); await wait(300); web.kill(); await web.gone(); M.ctl[how] = null;
+      fetch(SITE + "/api/reports/run", { headers: { authorization: `Bearer ${CRON}`, connection: "close" } }).catch(() => {}); await until(() => hit >= 1, 30000); await wait(300); web.kill(); await web.gone(); M.ctl[how] = null;
       web = await start(); await later(); await daily();
       const rows = await reportMails(g);
       check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `${what}: the daily job finishes it, the pitcher and the coach get one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
@@ -95,11 +98,19 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
     await until(() => proj("pit_sim14")); await wait(2000);
     await q("delete from public.projections where program_id = $1", [T]);
     await held("public.projections", async () => {
-      const r = await fetch(SITE + "/api/reports/run", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ team: T }) });
+      const r = await again(() => fetch(SITE + "/api/reports/run", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ team: T }) }));
       check(r.status === 200, "End game's sync has its answer"); await wait(1500); web.kill(); await web.gone(); });
     check(!(await proj("pit_sim14")), "(the server stopped: nothing was stored)");
     web = await start(); await cron("/api/reports/run");
     check(await until(() => proj("pit_sim14")) && await until(() => proj("pit_sim51")), "the daily job stores every pitcher's");
+
+    // one server answers everyone on Firebase: the job must not hold it (it did, for 17 seconds, on 2 CPUs)
+    const n = async () => (await q("select count(*)::int n from public.projections where program_id = $1", [T]))[0].n;
+    let stored = 0; for (let same = 0; same < 16; await wait(250)) { const k = await n(); same = k === stored ? same + 1 : 0; stored = k; }   // the run above has finished
+    await q("delete from public.projections where program_id = $1", [T]); await cron("/api/projections/run");
+    let slow = 0, asked = 0; const all = async () => (await n()) >= stored;
+    while (!(await all()) && asked < 400) { const t = Date.now(); await again(() => fetch(SITE + "/login")).then((r) => r.text()); slow = Math.max(slow, Date.now() - t); asked++; }
+    check(await all() && slow < 3000, `people get their pages while it computes (${asked} asked for, the slowest ${slow} ms)`);
 
     console.log("5. An upload's review saved, then the server stops");
     await wait(2000); await q("delete from public.projections where program_id = $1 and pitcher_id = 'pit_sim14'", [T]);

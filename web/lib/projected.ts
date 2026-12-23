@@ -159,6 +159,19 @@ export type RawLever = { lever: LeverKey; pitch: number; point: Record<MetricKey
 
 /** The projection for one pitcher. `arsenal`: his pitches with recorded grades; `rows`: his logged game pitches. */
 export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], opts: ProjectOpts = {}): Projection & { raw?: RawLever[] } {
+  const steps = projectSteps(B, arsenal, rowsIn, opts);
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
+}
+/** The same steps in the same order, so the same numbers, but the server gets a turn every few milliseconds. It takes
+ *  seconds per pitcher, and on Firebase the server doing it is also the one answering everybody's pages. */
+export async function projectInTurns(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], opts: ProjectOpts = {}): Promise<Projection & { raw?: RawLever[] }> {
+  const steps = projectSteps(B, arsenal, rowsIn, opts);
+  for (let t = Date.now(); ;) {
+    const s = steps.next(); if (s.done) return s.value;
+    if (Date.now() - t >= 15) { await new Promise((r) => setImmediate(r)); t = Date.now(); }
+  }
+}
+function* projectSteps(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], opts: ProjectOpts): Generator<void, Projection & { raw?: RawLever[] }> {
   const R = opts.resamples ?? RESAMPLES, W = opts.widen ?? widenAt;
   const pitches = arsenal.filter((p) => HS_KIND[p.kind]);
   const rows = usable(pitches, rowsIn), pas = pasOf(rows);
@@ -182,6 +195,7 @@ export function project(B: Bundle, arsenal: ArsenalPitch[], rowsIn: ProjRow[], o
     const r = mulberry(opts.seed ?? SEED);
     const veloSd = (VELO.hi - VELO.lo) / 2 / Z80;
     for (let b = 0; b < R; b++) {
+      yield;
       const sample = pas.map(() => pas[Math.floor(r() * pas.length)]);
       const g: Grades = recGrades.map((x) => ({ strike_grade: x.strike_grade === null ? null : Math.min(10, Math.max(1, x.strike_grade + normal(r))),
         confidence_grade: x.confidence_grade === null ? null : Math.min(10, Math.max(1, x.confidence_grade + normal(r))) }));

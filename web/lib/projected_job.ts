@@ -7,7 +7,7 @@
 // nothing, and a change to his pitches, his grades or those constants recomputes him. A change to the projection's code
 // beyond those constants needs MODEL_VERSION bumped (projected.ts); the frozen engine tables come in through the bundle hash.
 import { createHash } from "node:crypto";
-import { EARLY_UNTIL, MEASURED_COVERAGE, MIN, MODEL_VERSION, N_MAX, RESAMPLES, SEED, VELO, WIDEN_CURVE, project, usable, type ArsenalPitch, type ProjRow, type Projection } from "./projected.ts";
+import { EARLY_UNTIL, MEASURED_COVERAGE, MIN, MODEL_VERSION, N_MAX, RESAMPLES, SEED, VELO, WIDEN_CURVE, project, projectInTurns, usable, type ArsenalPitch, type ProjRow, type Projection } from "./projected.ts";
 import type { Bundle } from "./projected_tables.ts";
 
 // the level rule and the cache reader live with the dashboard's reader (projected_view.ts, which imports no computation)
@@ -33,11 +33,24 @@ export type Step =
 /** one pitcher: compute unless the cache holds this exact key; a failure never loses the last good result */
 export function stepFor(B: Bundle & { hash?: string }, arsenal: ArsenalPitch[], rows: ProjRow[], stored: Stored,
   run: typeof project = project): Step {
+  const due = keyFor(B, arsenal, rows, stored);
+  if (typeof due !== "string") return due;
+  try { return { kind: "write", cache_key: due, data: run(B, arsenal, rows) }; }
+  catch (e) { return { kind: "fail", cache_key: due, reason: short(e) }; }
+}
+/** the same, for a computation that lets the server answer others meanwhile (projected.ts projectInTurns) */
+export async function stepInTurns(B: Bundle & { hash?: string }, arsenal: ArsenalPitch[], rows: ProjRow[], stored: Stored, run: Compute = projectInTurns): Promise<Step> {
+  const due = keyFor(B, arsenal, rows, stored);
+  if (typeof due !== "string") return due;
+  try { return { kind: "write", cache_key: due, data: await run(B, arsenal, rows) }; }
+  catch (e) { return { kind: "fail", cache_key: due, reason: short(e) }; }
+}
+export type Compute = (B: Bundle, arsenal: ArsenalPitch[], rows: ProjRow[]) => Projection | Promise<Projection>;
+/** his key, or the step when there's nothing to compute */
+function keyFor(B: Bundle & { hash?: string }, arsenal: ArsenalPitch[], rows: ProjRow[], stored: Stored): string | Step {
   let key: string;
   try { key = cacheKey(B, arsenal, rows); } catch (e) { return { kind: "fail", cache_key: stored?.cache_key || "unknown", reason: short(e) }; }
-  if (stored && stored.cache_key === key && stored.data && !stored.failed_at) return { kind: "skip" };
-  try { return { kind: "write", cache_key: key, data: run(B, arsenal, rows) }; }
-  catch (e) { return { kind: "fail", cache_key: key, reason: short(e) }; }
+  return stored && stored.cache_key === key && stored.data && !stored.failed_at ? { kind: "skip" } : key;
 }
 const short = (e: unknown) => String((e as Error)?.message || e).slice(0, 200);
 

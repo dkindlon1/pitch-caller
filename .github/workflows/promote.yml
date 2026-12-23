@@ -1,13 +1,37 @@
 name: Promote migrations to prod
 
-# Prod changes only through this workflow. It runs when Drew starts it by hand, and it waits for approval
-# on the "production" environment (Settings -> Environments -> production -> Required reviewers).
+# The production database changes only through this workflow, in two separate runs that Drew starts by hand:
+#   1. "dry run": lists what would be applied and applies nothing. Its summary gives the number for the second run.
+#   2. "apply": takes that number and the word PROMOTE. It applies exactly the list that dry run showed, or nothing, and
+#      then checks row-level security.
+# It doesn't use a GitHub environment: on the free plan a private repository loses those, their secrets and their
+# approval step (https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments,
+# read Dec 23, 2026). The connection string is a repository secret instead, and the second run is the approval.
 on:
   workflow_dispatch:
     inputs:
-      confirm:
-        description: Type PROMOTE to apply pending migrations to the prod database
+      action:
+        description: Start with a dry run. Apply only after reading one.
+        type: choice
+        options: [dry run, apply]
+        default: dry run
         required: true
+      include_all:
+        description: "Dry run only: also take a pending file dated before the last one applied"
+        type: boolean
+        default: false
+      dry_run_id:
+        description: "Apply only: the number the dry run's summary gives"
+        type: string
+        default: ""
+      confirm:
+        description: "Apply only: type PROMOTE"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read      # to read the dry run's list
 
 concurrency:
   group: promote-prod
@@ -15,30 +39,61 @@ concurrency:
 
 jobs:
   promote:
-    if: github.ref == 'refs/heads/main' && inputs.confirm == 'PROMOTE'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment: production
     env:
-      # Session-pooler connection string for pitchiq-prod, stored as an environment secret. Never committed.
+      # Session-pooler connection string for pitchiq-prod: a repository secret (Settings -> Secrets and variables -> Actions)
       DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
-      SUPABASE_CLI: npx -y supabase@2.122.1
+      ACTION: ${{ inputs.action }}
+      INCLUDE_ALL: ${{ inputs.include_all }}
+      DRY_RUN_ID: ${{ inputs.dry_run_id }}
+      CONFIRM: ${{ inputs.confirm }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Check the secret is set
-        run: test -n "$DB_URL" || { echo "::error::SUPABASE_PROD_DB_URL is not set on the production environment"; exit 1; }
-      - name: Dry run (what would be applied)
+      - name: Check the secret and the form
         run: |
-          $SUPABASE_CLI db push --dry-run --db-url "$DB_URL" | tee dry-run.txt
-          { echo "### Pending migrations"; echo '```'; cat dry-run.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Apply
-        run: $SUPABASE_CLI db push --db-url "$DB_URL" --yes
-      - name: Up to date afterwards
-        # The CLI prints plain text on GitHub's runners and JSON elsewhere, so accept either form.
+          stop() { echo "::error::$1"; exit 1; }
+          test -n "$DB_URL" || stop "SUPABASE_PROD_DB_URL is not set as a repository secret"
+          if [ "$ACTION" = "apply" ]; then
+            [ "$CONFIRM" = "PROMOTE" ] || stop "To apply, type PROMOTE in the confirm box"
+            [[ "$DRY_RUN_ID" =~ ^[0-9]+$ ]] || stop "To apply, give the number from the dry run's summary"
+            [ "$INCLUDE_ALL" = "false" ] || stop "include_all belongs to the dry run; the apply takes it from there"
+          else
+            [ -z "$DRY_RUN_ID$CONFIRM" ] || stop "Those boxes are for the apply. Pick apply, or empty them"
+          fi
+
+      - name: Dry run (applies nothing)
+        if: inputs.action == 'dry run'
         run: |
-          $SUPABASE_CLI db push --dry-run --db-url "$DB_URL" 2>&1 | tee after.txt
-          grep -q -E '"upToDate":true|Remote database is up to date' after.txt
-      - name: Row-level security on every public table
-        run: psql "$DB_URL" -f scripts/check-rls.sql
+          set -o pipefail
+          args=(); [ "$INCLUDE_ALL" = "true" ] && args=(--include-all)
+          scripts/release/promote.sh plan promote-plan.txt "${args[@]}" | tee shown.txt
+          {
+            echo "### Dry run: nothing was applied"; echo '```'; cat shown.txt; echo '```'
+            if [ "$(wc -l < promote-plan.txt)" -gt 2 ]; then
+              echo "To apply exactly this list: Run workflow again, pick **apply**, dry_run_id **$GITHUB_RUN_ID**, confirm **PROMOTE**. The list is kept for 3 days."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the list for the apply
+        if: inputs.action == 'dry run'
+        uses: actions/upload-artifact@v4
+        with: { name: promote-plan, path: promote-plan.txt, retention-days: 3, if-no-files-found: error }
+
+      - name: Fetch that dry run's list
+        if: inputs.action == 'apply'
+        run: |
+          got="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DRY_RUN_ID" -q '[.path, .head_branch, .event, .conclusion] | join(" ")')"
+          if [ "$got" != ".github/workflows/promote.yml main workflow_dispatch success" ]; then
+            echo "::error::Run $DRY_RUN_ID is not a finished dry run of this workflow on main ($got)"; exit 1
+          fi
+          gh run download "$DRY_RUN_ID" -R "$GITHUB_REPOSITORY" -n promote-plan
+      - name: Apply exactly that list, then check row-level security
+        if: inputs.action == 'apply'
+        run: |
+          set -o pipefail
+          scripts/release/promote.sh apply promote-plan.txt | tee shown.txt
+          { echo "### Applied"; echo '```'; cat shown.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

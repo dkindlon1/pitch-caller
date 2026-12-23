@@ -41,6 +41,9 @@ MERGE"). Main itself is unchanged: the merge reaches it with the pull request in
    For the local checks (2.5 and 3.6), make a clean folder now, in Git Bash:
    `git -C C:/dev/pitch-caller worktree add C:/dev/pc-release main`. It shares the repo's settings
    (`core.autocrlf false`, so files keep their exact bytes; a fresh Windows clone would change them).
+   **(Dec 23, 2026: sections 2.5 and 4 below describe an older Promote workflow. The one on feat/golive-fixes replaces
+   it: two runs, dry run then apply. Use docs/RUNBOOK_firebase_2026.md 2.1. The two files 2.5 names are only on
+   feat/v14-app now.)**
 5. **The Promote workflow change, on GitHub.** The whole new file is `scripts/release/promote.yml` on the branch
    `feat/v14-app` (the change alone is `scripts/release/promote_include_all_dry_run.patch`). On GitHub, open that file
    on `feat/v14-app` and press **Copy raw file** (don't copy it from a terminal: a long file gets cut). Then open

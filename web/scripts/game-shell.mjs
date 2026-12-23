@@ -1,13 +1,15 @@
 // Builds the installable game app at /app/game/ from the tested single-file build (app/dist/pitch-caller.html):
 // the page itself, wrapped with its manifest and the service worker glue, and the service worker, whose cache name is
 // the page's content hash so every new build is a new version. Run before `next build` (npm run build does).
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const built = readFileSync(join(here, "../../app/dist/pitch-caller.html"), "utf8");
+const source = join(here, "../../app/dist/pitch-caller.html");
+if (!existsSync(source)) throw new Error("game shell: app/dist/pitch-caller.html isn't here. The build needs the whole repository, not just web/ (docs/RUNBOOK_firebase_2026.md, the first check of Job 3)");
+const built = readFileSync(source, "utf8");
 // The start check (app/roster.js, START_CHECK_OFF): the test build has a marked way past it for the app's own tests. The
 // page the site serves must not: the marked expression becomes false here, and the build stops if that didn't happen.
 const app = built.replace(/\/\*PC_TEST_ONLY\{\*\/[\s\S]*?\/\*\}PC_TEST_ONLY\*\//g, "false");
