@@ -1,6 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { serviceRpc } from "./supabase/admin";
+import type { TeamPrice } from "./price";
 import type { BillingAction } from "./stripe_events";
 
 // Stripe for PitchIQ (Plan 2). One product, a yearly price per team (STRIPE_PRICE_ID), one subscription per
@@ -24,6 +25,16 @@ export function stripe(): Stripe | null {
 }
 
 export const billingConfigured = () => !!(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID && process.env.STRIPE_WEBHOOK_SECRET);
+
+/** the yearly price per team, as Stripe has it now; null when Stripe doesn't answer or it isn't a plain yearly price */
+export async function teamPrice(): Promise<TeamPrice | null> {
+  const s = stripe(), id = process.env.STRIPE_PRICE_ID;
+  if (!s || !id) return null;
+  try {
+    const p = await s.prices.retrieve(id, {}, { maxNetworkRetries: 0, timeout: 4000 });
+    return p.unit_amount !== null && p.recurring?.interval === "year" && p.recurring.interval_count === 1 ? { cents: p.unit_amount, currency: p.currency } : null;
+  } catch (e) { console.error("stripe price", (e as Error).message); return null; }
+}
 
 export const applyEvent = (e: Pick<Stripe.Event, "id" | "type" | "created">, a: BillingAction) =>
   serviceRpc<string>("pc_billing_event", { event_id: e.id, event_type: e.type, event_created: new Date(e.created * 1000).toISOString(), a });

@@ -7,6 +7,8 @@ import { hasAccepted } from "@/lib/legal";
 import { AgreeForm } from "../agree-form";
 import { Shell } from "../../shell";
 import { createOrganization } from "../billing/actions";
+import { teamPrice } from "@/lib/billing";
+import { perTeam } from "@/lib/price";
 import { D2_ENABLED } from "@/lib/levels";
 
 export const metadata: Metadata = { title: "Start your organization · PitchIQ", robots: { index: false } };
@@ -30,10 +32,11 @@ async function Body({ searchParams }: { searchParams: Search }) {
   const e = ERROR[String(sp.error || "")];
   // paying for a team means agreeing to the Terms (D15): an account made before them agrees here first
   if (!(await hasAccepted(await getServerSupabase()))) return <>{e ? <p className="shell-alert" role="alert">{e}</p> : null}<AgreeForm next="/app/new" /></>;
+  const price = await teamPrice();
   return (
     <>
       {e ? <p className="shell-alert" role="alert">{e}</p> : null}
-      <p className="shell-note">A school, club or program. You pay per team, yearly, by card. Add coaches and players once it&apos;s on.</p>
+      <p className="shell-note">A school, club or program. {price ? <><b>{perTeam(price)}</b>, by card. </> : <>You pay per team, yearly, by card. Stripe&apos;s page shows the price before you pay. </>}Add coaches and players once it&apos;s on.</p>
       <form action={createOrganization} className="shell-form" aria-label="New organization">
         <label>Organization name<input name="name" required maxLength={120} placeholder="Lakeside High Baseball" /></label>
         <label>Level<select name="level" defaultValue="hs">

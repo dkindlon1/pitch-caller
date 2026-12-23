@@ -6,6 +6,8 @@ import { getServerSupabase, getUser } from "@/lib/supabase/server";
 import { Shell } from "../../shell";
 import { addTeam, keepTeam, openPortal, payWaiting, removeTeam, startCheckout } from "./actions";
 import { Activating } from "./activating";
+import { teamPrice } from "@/lib/billing";
+import { perTeam, todayTotal } from "@/lib/price";
 
 export const metadata: Metadata = { title: "Billing · PitchIQ", robots: { index: false } };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -57,6 +59,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
   const returned = one(sp.checkout) === "done";
   const waiting = b.teams.filter((t) => t.status === "pending");
   const hidden = <input type="hidden" name="org" value={org} />;
+  const price = await teamPrice(), paying = b.teams.filter((t) => t.status !== "ending").length;   // from Stripe, never typed in here
   return (
     <>
       {orgs.length > 1 ? <nav className="org-switch" aria-label="Organization">{orgs.map((x) => <Link key={x.id} href={`/app/billing?org=${x.id}`} aria-current={x.id === org ? "page" : undefined}>{x.name}</Link>)}</nav> : null}
@@ -77,10 +80,11 @@ async function Body({ searchParams }: { searchParams: Search }) {
           <p><span className="pill-warn">Not paid yet</span> Your teams switch on once you pay.</p>
         )}
         <div className="btn-row">
-          {!b.live ? <form action={startCheckout} aria-label="Pay">{hidden}<button type="submit" className="shell-btn primary">{b.has_subscription ? "Pay again" : "Pay and switch on"} ({b.teams.filter((t) => t.status !== "ending").length} team{b.teams.filter((t) => t.status !== "ending").length === 1 ? "" : "s"})</button></form> : null}
+          {!b.live ? <form action={startCheckout} aria-label="Pay">{hidden}<button type="submit" className="shell-btn primary">{b.has_subscription ? "Pay again" : "Pay and switch on"} ({paying} team{paying === 1 ? "" : "s"})</button></form> : null}
           {b.has_customer ? <form action={openPortal} aria-label="Card and invoices">{hidden}<button type="submit" className="shell-btn">Card and invoices</button></form> : null}
         </div>
-        <p className="shell-note small">Charged yearly per team, by card, through Stripe. Stripe emails each invoice and receipt.</p>
+        <p className="shell-note">{price ? <><b>{perTeam(price)}</b>.{!b.live && paying ? ` ${todayTotal(price, paying)}.` : ""}</> : "Charged yearly per team. Stripe’s page shows the price before you pay."}</p>
+        <p className="shell-note small">By card, through Stripe.{b.live ? "" : " If we gave you a code, enter it on Stripe’s page."} Stripe emails each invoice and receipt.</p>
         </div>
       </section>
 
