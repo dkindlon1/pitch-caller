@@ -21,7 +21,7 @@ const STEPS: { title: string; body: ReactNode }[] = [
     <p>Do it for every pitcher on today’s staff, until it says <b>Every strike grade is confirmed</b>. A game can’t start before that.</p></> },
   { title: "Get ready for offline", body: <>
     <p>On game day, while you’re on Wi-Fi, open <b>Setup</b>. Pick <b>High school</b> or <b>Travel ball</b>, then <b>Home</b> or <b>Away</b>. Fill in their lineup if you have it: which side each hitter bats is enough.</p>
-    <p>Tap <b>Get ready for offline</b> and wait for <b>Ready as of</b> with the time. A line with a ! says what’s missing: fix it and tap again.</p></> },
+    <p>Tap <b>Get ready for offline</b> and wait for <b>Ready as of</b> with the time. If it says Not ready, the lines with a ! say what’s missing: fix them and tap again.</p></> },
   { title: "Start a game", body: <>
     <p>Open <b>Game</b> and tap <b>Start the game</b>. If you got ready today, this works with no signal.</p>
     <p>The call is on the screen. After each pitch tap what happened: <b>Ball</b>, <b>Called strike</b>, <b>Swinging strike</b>, <b>Foul</b> or <b>In play</b>. The next call comes up by itself.</p></> },

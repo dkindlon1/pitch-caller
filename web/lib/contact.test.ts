@@ -27,4 +27,6 @@ test("five messages an hour per address, then no", () => {
   for (let n = 0; n < 5; n++) assert.ok(allow("x", t + n));
   assert.equal(allow("x", t + 10), false);
   assert.ok(allow("x", t + 3_600_100));
+  for (let n = 0; n < 30; n++) assert.ok(allow("unknown", t + n));   // no address: everyone shares one count
+  assert.equal(allow("unknown", t + 40), false);
 });

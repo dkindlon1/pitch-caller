@@ -76,7 +76,7 @@ async function boot() {
     } finally { DB.warm = true; } }, 50);
   } catch (e) {
     DB.warm = true;   // nothing to learn without the database
-    DB.failed = e; console.warn("Database unavailable, running without it:", e && e.message);
+    DB.failed = e; if (!e || e.code !== "blocked") reportProblem("crash", e); console.warn("Database unavailable, running without it:", e && e.message);
     toast(e && e.code === "blocked" ? e.message : "The database couldn't open, so pitches are kept on this page only. Reload to try again.");
     render();
   }
@@ -1150,6 +1150,8 @@ function pitchingLogPanel() {
 let PREP = null;
 async function loadPrep() { if (DB.ready) PREP = await DB.D.get("meta", "prep"); }
 const prepToday = () => !!(PREP && PREP.date === todayT());
+// ready, and the team was checked then: the day's games can start with no signal
+const prepOk = () => !!(prepToday() && PREP.ready && (START_CHECK_OFF || PREP.pass));
 async function prepGame() {
   const checks = [], add = (ok, text, must) => checks.push({ ok: !!ok, text, must: !!must });
   PREP_BUSY = true; render();
@@ -1195,7 +1197,7 @@ let PREP_BUSY = false;
 function prepPanel() {
   const when = PREP && PREP.at ? new Date(PREP.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null;
   return [h("div", { class: "row-acts" }, h("button", { class: "btn primary", id: "prep-game", disabled: PREP_BUSY ? true : null, on: { click: () => prepGame() } }, PREP_BUSY ? "Getting ready…" : "Get ready for offline")),
-    PREP ? h("p", { class: prepToday() && PREP.ready ? "note" : "pstat watch" }, prepToday() ? `${PREP.ready ? "Ready" : "Not ready"} as of ${when} today.` : `Last ready ${new Date(PREP.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}: get ready again for today's game.`) : null,
+    PREP ? h("p", { class: prepOk() ? "note" : "pstat watch" }, prepToday() ? `${prepOk() ? "Ready" : "Not ready"} as of ${when} today.` : `Last ready ${new Date(PREP.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}: get ready again for today's game.`) : null,
     PREP ? h("ul", { class: "warns", "aria-label": "Offline checks", style: { color: "inherit" } }, PREP.checks.map((c) => h("li", { style: c.ok ? null : { color: "var(--warn)" } }, `${c.ok ? "✓" : "!"} ${c.text}`))) : null];
 }
 // the Game screen's one line about it: not ready today (when the iPad is on a team), or an update waiting for the game to end
@@ -1206,10 +1208,10 @@ function prepNotice() {
   if (plan) {
     const opp = plan.opponentId && DB.teams.get(plan.opponentId);
     return h("p", { class: "pstat note", role: "status", id: "planned-notice" }, `Today's game${opp ? ` ${plan.setup && plan.setup.home === false ? "at" : "vs"} ${opp.name}` : ""} is set up.`, " ",
-      h("button", { class: "btn pill", on: { click: () => startPlanned(plan).catch((e) => { PORTAL.msg = e.message; render(); }) } }, "Start it"));
+      h("button", { class: "btn pill", disabled: START.busy ? true : null, on: { click: () => startPlanned(plan).catch((e) => { PORTAL.msg = e.message; render(); }) } }, "Start it"));
   }
   if (typeof window !== "undefined" && window.PC_UPDATE_WAITING && (G().dbId || G().started)) return h("p", { class: "pstat note", role: "status" }, "An update is ready. It installs after this game.");
-  if (SYNC.cfg && SYNC.cfg.programId && !(prepToday() && PREP.ready)) return h("p", { class: "pstat watch", role: "status", id: "prep-notice" }, "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).");
+  if (SYNC.cfg && SYNC.cfg.programId && !prepOk()) return h("p", { class: "pstat watch", role: "status", id: "prep-notice" }, "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).");
   return null;
 }
 
@@ -1308,6 +1310,7 @@ async function startGame() {
 }
 // the Game screen before a game has started: sign in, pick the team, what's missing, then Start
 function startView() {
+  if (START.no && PORTAL.msg === START.no.text) PORTAL.msg = null;   // said once, below, with the way to fix it
   const c = SYNC.cfg || {}, main = (title, sub, ...kids) => h("main", {}, prepNotice(),
     h("div", { class: "head" }, h("div", {}, h("h1", {}, title), h("p", { class: "sub" }, sub))), h("section", { class: "panel glass", id: "start-panel", "aria-label": title }, ...kids));
   if (DB.failed) return main("Reload to start a game", "The app couldn't open its storage on this device.");
@@ -1778,7 +1781,9 @@ async function startPlanned(rec) {
   // V1.4 (H3): college and pro are turned off for now
   if (rec.level && !V13_TEST && typeof PCV14Game !== "undefined" && !PCV14Game.isOn(rec.level))
     throw new Error(`This game is planned at the ${LEVELS[rec.level] || rec.level} level. ${PCV14Game.MSG.level}`);
-  const may1 = await mayStart();   // the same check as Start the game, before anything on this device changes
+  if (START.busy) return;   // tapped twice while the team is being checked
+  START.busy = true; START.no = null; render();
+  let may1; try { may1 = await mayStart(); } finally { START.busy = false; }   // the same check as Start the game, before anything on this device changes
   if (!may1.ok) { START.no = may1; S.view = "live"; throw new Error(may1.text); }
   if (G().dbId) throw new Error("A game is in progress on this device. End it before starting another one here.");
   if (rec.level) st.level = rec.level;

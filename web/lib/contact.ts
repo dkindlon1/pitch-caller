@@ -40,11 +40,12 @@ export function contactMail(c: Contact, to: string) {
   };
 }
 
-// a small per-address limit so the form can't be used to flood the inbox: 5 messages an hour
+// a small per-address limit so the form can't be used to flood the inbox: 5 messages an hour (30 in all when the host
+// gives no address to trust, since then everyone shares one count)
 const seen = new Map<string, number[]>();
 export function allow(key: string, now = Date.now()): boolean {
   const hour = 3_600_000, list = (seen.get(key) || []).filter((t) => now - t < hour);
-  if (list.length >= 5) { seen.set(key, list); return false; }
+  if (list.length >= (key === "unknown" ? 30 : 5)) { seen.set(key, list); return false; }
   list.push(now);
   seen.set(key, list);
   return true;

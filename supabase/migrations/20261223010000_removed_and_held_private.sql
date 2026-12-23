@@ -26,7 +26,7 @@ revoke all on function private.pc_strip_ids(jsonb, text[]) from public, anon, au
 create or replace function public.pc_export_rows(p uuid, pitcher text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  r jsonb := '{}'::jsonb; t text; got jsonb;
+  r jsonb := '{}'::jsonb; t text; got jsonb; whole text;
   hidden text[] := coalesce((select array_agg(x) from (select m.pitcher_id as x from public.minors m where m.program_id = p
                              union select m.held_id from public.minors m where m.program_id = p
                              union select z.pitcher_id from public.purged z where z.program_id = p
@@ -51,9 +51,10 @@ begin
                         where program_id = $1 and deleted_at is null and pitcher_id = $2$q$, t) into got using p, pitcher;
     end if;
     -- only the records that name a hidden pitcher are rewritten
-    if exists (select 1 from unnest(hidden) h where position(h in got::text) > 0) then
-      select coalesce(jsonb_agg(case when exists (select 1 from unnest(hidden) h where position(h in e::text) > 0) then private.pc_strip_ids(e, hidden) else e end order by i), '[]'::jsonb)
-      into got from jsonb_array_elements(got) with ordinality a(e, i);
+    whole := got::text;
+    if exists (select 1 from unnest(hidden) h where position(h in whole) > 0) then
+      select coalesce(jsonb_agg(case when exists (select 1 from unnest(hidden) h where position(h in x) > 0) then private.pc_strip_ids(e, hidden) else e end order by i), '[]'::jsonb)
+      into got from (select e, i, e::text as x from jsonb_array_elements(got) with ordinality a(e, i) offset 0) b;   -- offset 0: each record turned into text once
     end if;
     r := r || jsonb_build_object(t, got);
   end loop;

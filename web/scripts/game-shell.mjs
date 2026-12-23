@@ -18,7 +18,6 @@ const out = join(here, "../public/app/game");
 // The page registers the worker and decides when a new version may take over: never during a live game (spec A6).
 const glue = `<script>
 if (location.pathname === "/app/game") location.replace("/app/game/" + location.search + location.hash);   // inside the worker's scope
-window.PC_CONFIG_URL = "/app/game/config.json";
 (function () {
   if (!("serviceWorker" in navigator)) return;
   var reloading = false;
@@ -60,6 +59,7 @@ const page = `<!doctype html>
 <title>PitchIQ Game</title>
 </head>
 <body>
+<script>window.PC_CONFIG_URL = "/app/game/config.json";</script>
 ${app}
 ${glue}
 </body>

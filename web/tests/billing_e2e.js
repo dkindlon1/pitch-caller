@@ -279,6 +279,9 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(await until(async () => (await exps()).length === 10 && mail().length === 11), `a new lapse sends everyone their data again (${(await exps()).length} exports, ${mail().length} emails)`);
     await goto(drew, `/app/billing?org=${org.id}`);
     check(/the subscription ended/.test(await text(drew, /ended/)), "the page says the subscription ended and the data is kept");
+    await goto(drew, `/app/billing?org=${org.id}&checkout=done`);
+    check(/Stripe is confirming it/.test(await text(drew, /confirming it/)) && !/subscription ended/.test(await text(drew, /confirming it/)), "back from paying again, before Stripe's word lands: it says so, not that he's locked");
+    await goto(drew, `/app/billing?org=${org.id}`);
     const nCalls = F.S.calls.length;
     await submit(drew, "Pay", "Pay again", (u) => u.href.startsWith(FAKE + "/pay/"));
     const cs2 = F.S.calls.slice(nCalls).find((c) => c.path === "/v1/checkout/sessions");
@@ -320,6 +323,10 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(tab2.url() !== first && openNow().length === 1 && +openNow()[0].line_items[0].quantity === 2, "a team added since: a new Checkout for two, and the old one is closed");
     await pat.getByRole("button", { name: "Pay with 4242" }).click(); await settle(pat);
     check(/no longer open/.test(await pat.locator("body").innerText()), "so the first tab can't be paid any more");
+    // the kept Checkout was made with other Stripe keys (test keys, then live): Stripe doesn't know it, and he can still pay
+    await db.query("update private.open_checkouts set session_id = 'cs_other_keys' where org_id = $1", [po.id]);
+    await goto(tab2, `/app/billing?org=${po.id}`); await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/") || /error=/.test(u.search));
+    check(tab2.url().startsWith(FAKE + "/pay/"), "a kept Checkout Stripe doesn't know doesn't lock him out of paying");
     // two clicks at the same moment, from two tabs, with nothing open
     for (const x of openNow()) x.status = "expired";
     const [ta, tc] = [await pat.context().newPage(), await pat.context().newPage()];

@@ -23,8 +23,13 @@ export async function alertOwner(problem: Problem, detail: Record<string, unknow
       if (now - (own.get(key) ?? -HOUR) < HOUR) return;
       own.set(key, now);
     }
-    const s = await deliver(alertMail(problem, detail, held, new Date(now), to));
-    if (s.status !== "sent") console.error("alert email not sent", problem);
+    const mail = alertMail(problem, detail, held, new Date(now), to);
+    if ((await deliver(mail)).status === "sent") return;
+    await new Promise((r) => setTimeout(r, 1500));   // the email service may only be busy: once more
+    if ((await deliver(mail)).status === "sent") return;
+    console.error("alert email not sent", problem);
+    own.delete(key);   // the hour starts at an email that went out: the next failure tries again
+    await serviceRpc("pc_alert_undo", { what: key });
   } catch { console.error("alert failed", problem); }
 }
 

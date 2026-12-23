@@ -93,7 +93,7 @@ function start({ port, webhookUrl, secret }) {
       const c = p.match(/^\/v1\/checkout\/sessions\/(cs_test_\w+)(\/expire)?$/);
       if (c) {
         const cs = S.sessions[c[1]];
-        if (!cs) return json(404, { error: { type: "invalid_request_error", message: "No such checkout session" } });
+        if (!cs) return json(404, { error: { type: "invalid_request_error", code: "resource_missing", message: "No such checkout session" } });
         if (!c[2]) return json(200, sessObj(cs));
         if (cs.status !== "open") return json(400, { error: { type: "invalid_request_error", message: `Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ${cs.status}.` } });
         cs.status = "expired"; return json(200, sessObj(cs));

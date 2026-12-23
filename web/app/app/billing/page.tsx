@@ -72,10 +72,10 @@ async function Body({ searchParams }: { searchParams: Search }) {
         <h2 id="org-h" className="shell-h2">{b.name}</h2>
         {b.status === "active" ? (
           <p><span className="pill-ok">Active</span> {b.quantity ? `${b.quantity} team${b.quantity === 1 ? "" : "s"}` : ""}{b.period_ends_at ? `, paid through ${day(b.period_ends_at)}` : ""}</p>
+        ) : returned && !b.live ? (
+          <Activating />
         ) : b.status === "locked" ? (
           <p className="shell-alert" role="alert">Locked: {b.live ? "the last payment didn't go through. Open Card and invoices, update the card and pay the open invoice; every team switches back on as soon as it's paid." : "the subscription ended. Pay again to switch your teams back on: their data is kept for 12 months."}</p>
-        ) : returned ? (
-          <Activating />
         ) : (
           <p><span className="pill-warn">Not paid yet</span> Your teams switch on once you pay.</p>
         )}

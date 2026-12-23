@@ -9,6 +9,7 @@ import { normalize } from "@/lib/stripe_events";
 // once, in one transaction with its effect (pc_billing_event). A database failure answers 500 so Stripe sends it again.
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
+let refusedAt = 0;
 export async function POST(request: Request) {
   const s = stripe(), secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!s || !secret) return reply({ error: "not_configured" }, 503);
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
     if (!sig) throw new Error("no signature");
     event = s.webhooks.constructEvent(body, sig, secret);
   } catch {
-    if (sig) await alertOwner("stripe_signature");   // most likely the wrong STRIPE_WEBHOOK_SECRET: every payment would fail
+    // anyone can post here, so this server asks about it at most once a minute
+    if (sig && Date.now() - refusedAt >= 60_000) { refusedAt = Date.now(); await alertOwner("stripe_signature"); }   // most likely the wrong STRIPE_WEBHOOK_SECRET: every payment would fail
     return reply({ error: "bad_signature" }, 400);
   }
   const action = normalize(event);

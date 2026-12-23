@@ -48,7 +48,9 @@ export const billingIds = (org: string) => serviceRpc<BillingIds>("pc_billing_id
 const ENDED = new Set(["canceled", "unpaid", "incomplete_expired"]);
 
 async function stillOpen(s: Stripe, id: string, ids: BillingIds, price: string): Promise<string | null> {
-  const cs = await s.checkout.sessions.retrieve(id, { expand: ["line_items"] });
+  let cs: Stripe.Checkout.Session;
+  try { cs = await s.checkout.sessions.retrieve(id, { expand: ["line_items"] }); }
+  catch (e) { if ((e as { code?: string }).code === "resource_missing") return null; throw e; }   // made with other keys (test, then live): nobody can pay it here
   if (cs.status === "complete") {
     const sub = typeof cs.subscription === "string" ? cs.subscription : cs.subscription?.id;
     // paid, and that subscription is over: he's coming back, so a new Checkout is right

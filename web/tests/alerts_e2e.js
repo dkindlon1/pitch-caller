@@ -81,6 +81,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     check(alerts().length === n, "an error with no signal waits on the iPad");
     await one("back on the network, the iPad's error is reported", /game app reported/i, () => ctx.setOffline(false), { times: 1 });
     await one("an engine failure in the app", /couldn't make a call/i, () => g.evaluate(() => { v14Fail({ code: "engine" }); v14Fail({}); }), { times: 1 });
+    // the app breaking before anything is on the screen (its first draw throws), and its storage not opening
+    for (const [what, how] of [["the app breaking as it opens", () => { const get = document.getElementById; document.getElementById = function (id) { if (id === "app") throw new TypeError("first draw"); return get.call(this, id); }; }],
+      ["the app's storage not opening", () => { IDBFactory.prototype.open = () => { throw new Error("no storage"); }; }]]) {
+      const c2 = await browser.newContext({ serviceWorkers: "block" }), g2 = await c2.newPage(); await g2.addInitScript(how);
+      const asked = g2.waitForRequest((r) => r.url().endsWith("/api/app-error"), { timeout: 8000 }).then((r) => r.postDataJSON(), () => null);
+      await g2.goto(SITE + "/app/game/"); const b = await asked; check(b && b.kind === "crash" && !/first draw|no storage/.test(JSON.stringify(b)), `${what} is reported (${JSON.stringify(b)})`); await c2.close();
+    }
     await g.evaluate(() => v14Fail({ code: "grades" })); await wait(600);
     check(alerts().length === n, "a call the coach has to fix (missing grades) isn't an error");
     const junk = await fetch(SITE + "/api/app-error", { method: "POST", body: JSON.stringify({ kind: "constructor", type: NAME }) });
@@ -96,9 +103,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const again = await one("an hour later the same problem is emailed again", /email didn't go out/i, contact, { times: 1 });
       check(again && /1 more time since/.test(again.text), "and says how many were kept back");
       M.ctl.refuse = null;
-      await db.query("delete from private.alerts");
+      // the alert's own email doesn't go out (twice): the next failure is emailed at once, not an hour later, and counts the lost one
+      await db.query("delete from private.alerts"); M.ctl.refuse = (m) => m.to[0] === OWNER;
+      await broken("alter table public.projections rename to projections_off", "alter table public.projections_off rename to projections", async () => {
+        await cron("/api/projections/run"); await wait(4500); M.ctl.refuse = null;
+        const next = await one("an alert the email service refused isn't lost for an hour", /projection run/i, async () => { await cron("/api/projections/run"); await wait(1500); }, { times: 1 });
+        check(next && /[1-9]\d* more times? since/.test(next.text), "and the one that got lost is counted in it");
+      });
+      await wait(1500); n = alerts().length; await db.query("delete from private.alerts");
       [off, on] = fnOff("pc_alert_due(text)", "pc_alert_due");
-      await broken(off, on, () => one("with the hourly check itself down, this server keeps count", /refused/i, () => fetch(SITE + "/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": "t=1,v1=bad" }, body: "{}" })));
+      M.ctl.refuse = (m) => m.to[0] !== OWNER;
+      await broken(off, on, () => one("with the hourly check itself down, this server keeps count", /email didn't go out/i, contact)); M.ctl.refuse = null;
       const anon = await fetch(S.API_URL + "/rest/v1/rpc/pc_alert_due", { method: "POST", headers: { apikey: S.PUBLISHABLE_KEY, authorization: `Bearer ${token}`, "content-type": "application/json" }, body: '{"what":"email"}' });
       check(anon.status === 403 || anon.status === 401 || anon.status === 404, `a signed-in coach can't use the hourly check (${anon.status})`);
     } else check(false, "the hourly limit exists");

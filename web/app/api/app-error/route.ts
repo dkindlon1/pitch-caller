@@ -1,4 +1,5 @@
 import { alertOwner } from "@/lib/alerts";
+import { cleanDetail } from "@/lib/alert_text";
 
 // The game app says it hit an error (app/roster.js reportProblem). It sends no names and no error text: only which kind,
 // the error's class, a place in the code and the app's version, and lib/alert_text.ts drops anything else. Open to
@@ -16,8 +17,9 @@ export async function POST(request: Request) {
   const now = Date.now();
   if (now - (asked.get(problem) ?? 0) >= 60_000) {
     asked.set(problem, now);
-    console.error("game app reported", problem);
-    await alertOwner(problem, { type: b.type, at: b.at, app: b.app });
+    const detail = { type: b.type, at: b.at, app: b.app };
+    console.error("game app reported", problem, JSON.stringify(cleanDetail(detail)));
+    await alertOwner(problem, detail);
   }
   return new Response(null, { status: 204 });
 }

@@ -23,3 +23,11 @@ begin
 end $$;
 revoke all on function public.pc_alert_due(text) from public, anon, authenticated;
 grant execute on function public.pc_alert_due(text) to service_role;
+
+-- The email for this problem didn't go out: free the hour again, so the next failure is emailed, and count this one.
+create function public.pc_alert_undo(what text) returns void
+language sql security definer set search_path = '' as $$
+  update private.alerts set sent_at = now() - interval '1 hour', held = held + 1 where problem = what
+$$;
+revoke all on function public.pc_alert_undo(text) from public, anon, authenticated;
+grant execute on function public.pc_alert_undo(text) to service_role;
