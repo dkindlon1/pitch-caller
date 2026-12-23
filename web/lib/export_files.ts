@@ -53,7 +53,7 @@ export function readme(d: ExportData, who: Who): string {
     "",
     who.kind === "player"
       ? "This is your own data: your pitcher record, every game pitch logged for you, your sessions, uploads and grade history."
-      : "This is the team's data. Players under 13 aren't included: their data goes only to their parent.",
+      : "This is the team's data. Players under 13 aren't included: their data goes only to their parent. Nor are pitchers removed from the team.",
     "",
     "Files (CSV, one row per record; nested values are JSON):",
   ];
