@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runLapse } from "@/lib/exports";
 import { adminOnly } from "./lib";
+import { siteOrigin } from "@/lib/site";
 
 // Support: hand an organization to one of its coaches when its owner can't (pc_admin_transfer_owner, logged with
 // the reason).
@@ -23,9 +24,8 @@ export async function resendExports(f: FormData) {
   const { sb } = await adminOnly(`/admin/org/${org}`);
   const { error } = await sb.rpc("pc_admin_exports", { org, resend: true });
   if (error) redirect(`/admin/org/${org}?error=${/locked/.test(error.message) ? "not_locked" : "resend"}`);
-  const h = await headers();
-  const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const site = siteOrigin(await headers());
   let ok = true;
-  try { await runLapse({ org }, site); } catch (e) { ok = false; console.error("resend exports", org, (e as Error).message); await alertOwner("exports", { org, ...errorDetail(e) }); }
+  try { await runLapse({ org }, site, true); } catch (e) { ok = false; console.error("resend exports", org, (e as Error).message); await alertOwner("exports", { org, ...errorDetail(e) }); }
   redirect(`/admin/org/${org}?${ok ? "ok=resent" : "error=resend"}`);
 }

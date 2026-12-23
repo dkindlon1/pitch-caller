@@ -6,8 +6,8 @@ import { deliver, hasProvider, type Mail, type Sent } from "./mailer";
 // The site's emails: what each one says, and sending it (lib/mailer.ts). One that fails tells PitchIQ's owner too.
 export { hasProvider, type Mail, type Sent };
 
-export async function sendMail(m: Mail): Promise<Sent> {
-  const r = await deliver(m);
+export async function sendMail(m: Mail, idem?: string): Promise<Sent> {
+  const r = await deliver(m, idem);
   if (r.status === "failed") await alertOwner("email", { code: /^\d{3}/.exec(r.error || "")?.[0] });
   return r;
 }

@@ -5,6 +5,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { pitchersOf, teamFor, ROLE, TOGGLES, PRESET_PERMS, OWNER_ONLY } from "@/lib/team";
 import { approveInvite, cancelInvite, inviteStaff, removeMember, setMember } from "../actions";
 import { Notice, one, type Search } from "../ui";
+import { siteOrigin } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Staff · PitchIQ", robots: { index: false } };
 type Params = Promise<{ team: string }>;
@@ -23,7 +24,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
   if (!staffOk && !rosterOk) return <p className="shell-note">The staff list is for coaches who manage the staff or the roster.</p>;
   const sb = await getServerSupabase();
   const [list, pitchers] = [((await sb.rpc("pc_staff", { p: team })).data || []) as Staff[], await pitchersOf(team)];
-  const h = await headers(), origin = `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const origin = siteOrigin(await headers());
   const pname = (id: string) => { const p = pitchers.find((x) => x.id === id); return p ? p.name || "an unnamed pitcher" : "a player"; };
   const coaches = list.filter((s) => !s.pending && s.role !== "player"), players = list.filter((s) => !s.pending && s.role === "player"), pending = list.filter((s) => s.pending);
   const invite = one(sp.invite);

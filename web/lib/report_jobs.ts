@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { gameReportsMail, hasProvider, outingMail, recapMail, sendMail, shareRequestMail, type OutingLine } from "./email";
 import { buildRecap, line, pitchesOf, type Ev, type GameMeta } from "./report_data.ts";
 import { suggest, type HitterState, type Prior } from "./opp_suggest.ts";
@@ -18,6 +19,8 @@ import PCPeak from "./peak";
 // Each email is written to report_mail before it's sent, under a unique key, so two runs at once never send it twice.
 // One recorded as "no_provider" (no email provider set up when it was due) is sent by the first run after a provider is:
 // that run takes the row over in one conditional update, so only one run can, and a sent email is never sent again.
+// So is one still "sending" ten minutes later: the server stopped with it. It goes out under the same key, which the email
+// service refuses if the first one had gone (lib/mailer.ts); after 23 hours nobody can tell, and pc_unfinished sets it aside.
 // Nothing about a report is stored except the frozen recap: the pages build the rest from the events every time.
 // Who gets them: the team's coaches (any staff role) and the pitcher's own account (a young player's parent account).
 // Never a catcher, an opponent, or anyone off the team. Games with no pitcher record (sample staff) send nothing.
@@ -52,27 +55,34 @@ const q = encodeURIComponent;
 type GameRow = { id: string; doc: { date?: string; status?: string; dupOf?: string; pitches?: number; endedAt?: number; opponentId?: string | null; level?: string } };
 type Person = { user_id: string; email: string; role: string; pitcher_id: string | null; joined: number };
 type MailKey = { kind: string; ref: string; pitcher_id: string; email: string };
+type MailRow = MailKey & { status: string; claimed_at: string | null; key_at: string | null };
+const STUCK_MS = 10 * 60e3, SURE_MS = 23 * 3600e3;   // as in pc_export_claim
+const owedStill = (d: MailRow) => {
+  const since = (t: string | null) => Date.now() - Date.parse(t || "");
+  return hasProvider() && (d.status === "no_provider" || (d.status === "sending" && since(d.claimed_at) > STUCK_MS && since(d.key_at) < SURE_MS));
+};
 
 const keyOf = (team: string, m: MailKey) => `program_id=eq.${team}&kind=eq.${q(m.kind)}&ref=eq.${q(m.ref)}&pitcher_id=eq.${q(m.pitcher_id)}&email=eq.${q(m.email)}`;
-// claim one email: true when this run wrote the row, or (a provider now set up) took over a "no_provider" one, so this
-// run sends it. The takeover is one UPDATE ... WHERE status = 'no_provider': two runs at once, only one gets the row.
+// claim one email: true when this run wrote the row, or took over one still owed (above), so this run sends it. The
+// takeover is one UPDATE ... WHERE on the row as it was: two runs at once, only one gets it.
 async function claim(team: string, m: MailKey, userId: string | null): Promise<boolean> {
   const rows = await rest<{ id: number }[]>("report_mail?on_conflict=program_id,kind,ref,pitcher_id,email", {
     method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify([{ program_id: team, kind: m.kind, ref: m.ref, pitcher_id: m.pitcher_id, email: m.email, user_id: userId, status: "sending" }]) });
   if (rows.length === 1) return true;
   if (!hasProvider()) return false;
-  const retry = await rest<{ id: number }[]>(`report_mail?${keyOf(team, m)}&status=eq.no_provider`, {
-    method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ status: "sending", error: null }) });
-  return retry.length === 1;
+  const now = new Date().toISOString(), ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+  const take = async (where: string, set: Record<string, unknown>) => (await rest<{ id: number }[]>(`report_mail?${keyOf(team, m)}&${where}`, {
+    method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ status: "sending", error: null, claimed_at: now, ...set }) })).length === 1;
+  return (await take("status=eq.no_provider", { key_at: now })) || take(`status=eq.sending&claimed_at=lt.${ago(STUCK_MS)}&key_at=gt.${ago(SURE_MS)}`, {});
 }
 async function settle(team: string, m: MailKey, status: string, error?: string) {
   await rest(`report_mail?${keyOf(team, m)}`, { method: "PATCH", body: JSON.stringify({ status, error: error || null }) });
 }
 async function send(team: string, m: MailKey, userId: string | null, make: () => Parameters<typeof sendMail>[0]): Promise<boolean> {
   if (!(await claim(team, m, userId))) return false;
-  const r = await sendMail(make());
-  await settle(team, m, r.status, r.error);
+  const r = await sendMail(make(), `pitchiq-report-${createHash("sha256").update(JSON.stringify([team, m.kind, m.ref, m.pitcher_id, m.email])).digest("hex")}`);
+  if (!r.unsure) await settle(team, m, r.status, r.error);   // else it stays claimed: a later run settles it, under the same key
   return r.status === "sent";
 }
 
@@ -80,17 +90,21 @@ export type RunResult = { teams: number; outingMails: number; summaryMails: numb
 
 export async function runReports(site: string, only?: string): Promise<RunResult> {
   const out: RunResult = { teams: 0, outingMails: 0, summaryMails: 0, recapMails: 0, waiting: [], frozen: 0, suggestions: 0, outcomes: 0 };
+  let failed: unknown;
   const teams = only ? await rest<{ id: string; name: string; level: string | null }[]>(`programs?id=eq.${only}&select=id,name,level`)
     : await rest<{ id: string; name: string; level: string | null }[]>("programs?status=in.(active,ending)&select=id,name,level");
   for (const t of teams) {
-    const people = await withJoined(t.id, await rpc<Omit<Person, "joined">[]>("pc_report_people", { p: t.id }));
-    if (!people.length) continue;   // a team that isn't switched on gets nothing
-    out.teams++;
-    await outingReports(site, t, people, out);
-    await finalRecaps(site, t, people, out);
-    out.suggestions += await opponentSuggestions(t.id);
-    out.outcomes += await storeOutcomes(t.id);
+    try {
+      const people = await withJoined(t.id, await rpc<Omit<Person, "joined">[]>("pc_report_people", { p: t.id }));
+      if (!people.length) continue;   // a team that isn't switched on gets nothing
+      out.teams++;
+      await outingReports(site, t, people, out);
+      await finalRecaps(site, t, people, out);
+      out.suggestions += await opponentSuggestions(t.id);
+      out.outcomes += await storeOutcomes(t.id);
+    } catch (e) { console.error("reports failed", t.id, (e as Error).message); failed ??= e; }   // the teams after it still get theirs
   }
+  if (failed) throw failed;
   return out;
 }
 
@@ -129,8 +143,8 @@ async function outingReports(site: string, t: { id: string; name: string; level:
   const games = (await restAll<GameRow>(`games?program_id=eq.${t.id}&deleted_at=is.null&select=id,doc`))
     .filter((g) => g.doc?.status === "final" && !g.doc.dupOf && /^\d{4}-\d{2}-\d{2}$/.test(String(g.doc.date)) && !old.has(g.id));
   if (!games.length) return;
-  // emails already handled; a "no_provider" one is still owed once a provider is set up
-  const done = await restAll<MailKey>(`report_mail?program_id=eq.${t.id}&kind=in.(outing,game_summary)${hasProvider() ? "&status=neq.no_provider" : ""}&select=kind,ref,pitcher_id,email`);
+  // emails already handled, less the ones still owed
+  const done = (await restAll<MailRow>(`report_mail?program_id=eq.${t.id}&kind=in.(outing,game_summary)&select=kind,ref,pitcher_id,email,status,claimed_at,key_at&order=id`)).filter((d) => !owedStill(d));
   const coaches = people.filter((p) => p.role !== "player");
   let meta: Awaited<ReturnType<typeof teamMeta>> | null = null;
   for (const g of games) {
@@ -190,7 +204,7 @@ export async function finalRecaps(site: string, t: { id: string; name: string; l
       // coaches and the pitcher from the games list)
       const recap = buildRecap(evs.filter((e) => e.pitcherId === pid), metas, { id: pid, name: doc?.name || "Pitcher", hand: doc?.hand || null, pitches: doc?.pitches || [] },
         { name: s.name, start: s.start_date, end: s.end_date, final: true }, "public", t.level);
-      await rest("recap_versions", { method: "POST", headers: { prefer: "return=minimal" },
+      await rest("recap_versions?on_conflict=season_id,pitcher_id,version", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=minimal" },   // two runs at once: the first one's stays
         body: JSON.stringify({ program_id: t.id, season_id: s.id, pitcher_id: pid, version: 1, data: recap }) });
       out.frozen++;
       built.push({ pid, name: doc?.name || "Pitcher" });

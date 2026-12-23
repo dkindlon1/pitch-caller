@@ -1,0 +1,139 @@
+/*
+ * Firebase readiness 6 and 7: work the site does after its answer (Next's after()) is lost if the server stops, so a
+ * daily job has to pick each piece up; and Vercel's and Google's daily jobs may both run on the same day. Each part
+ * starts real work, kills the server in the middle of it (no warning, the worst case), starts it again and runs the daily
+ * jobs as the scheduler would. The fake email service keeps every email it accepted, so "once" is counted there.
+ * Needs the built site and the local Supabase; it seeds the local database itself (web/tests/dash_seed.js, TEST DATA).
+ *   node web/tests/stop_halfway_e2e.js          (SITE_IMAGE=... runs it against the Firebase bundle, see serve.js)
+ */
+const { chromium } = require("playwright");
+const { Client } = require("pg");
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
+const fake = require("./fake_stripe"), fakeMail = require("./fake_resend"), { serve } = require("./serve");
+const ROOT = path.join(__dirname, "../.."), PORT = 3241, PORT2 = 3242, SITE = `http://localhost:${PORT}`, SITE2 = `http://localhost:${PORT2}`;
+const FAKE_PORT = 12141, MAIL_PORT = 12142, WHSEC = "whsec_test_halfway", CRON = "cron-secret-for-tests", OWNER = "owner-alerts@test.local";
+let fails = 0, checks = 0;
+const check = (ok, msg) => { checks++; console.log((ok ? "  ok   " : "  FAIL ") + msg); if (!ok) fails++; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(250)) if (await fn()) return true; return false; };
+
+(async () => {
+  execFileSync(process.execPath, [path.join(__dirname, "dash_seed.js")], { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] });
+  const S = JSON.parse(execFileSync("npx", ["-y", "supabase@2.122.1", "status", "-o", "json"], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString());
+  if (!/127\.0\.0\.1|localhost/.test(S.API_URL)) throw new Error("refusing to run against a non-local Supabase: " + S.API_URL);
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "screens/dash_seed.json"), "utf8")), T = seed.team;
+  const db = new Client({ connectionString: S.DB_URL }), lock = new Client({ connectionString: S.DB_URL }); await db.connect(); await lock.connect();
+  const q = async (sql, a) => (await db.query(sql, a)).rows;
+  const org = (await q("select org_id from public.programs where id = $1", [T]))[0].org_id;
+  await q("update public.organizations set billing_status = 'active', stripe_customer_id = 'cus_half', stripe_subscription_id = 'sub_half' where id = $1", [org]);
+  const F = await fake.start({ port: FAKE_PORT, webhookUrl: `${SITE}/api/stripe/webhook`, secret: WHSEC }), M = await fakeMail.start({ port: MAIL_PORT });
+  const start = async (port = PORT) => { const w = serve(port, { SUPABASE_URL: S.API_URL, SUPABASE_PUBLISHABLE_KEY: S.PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY: S.SECRET_KEY, SITE_URL: `http://localhost:${port}`, CRON_SECRET: CRON,
+    STRIPE_SECRET_KEY: "sk_test_fake_e2e", STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_PRICE_ID: "price_team_year", STRIPE_FAKE_API: `http://localhost:${FAKE_PORT}`,
+    RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>", ALERT_EMAIL: OWNER }, { stdio: "ignore" });
+    await w.ready(); return w; };
+  let web = await start(), web2 = null;
+  const restart = async () => { web.kill(); await web.gone(); web = await start(); };
+  const cron = (p, site = SITE) => fetch(site + p, { headers: { authorization: `Bearer ${CRON}` } }).then((r) => r.status);
+  const daily = async (site = SITE) => [await cron("/api/cron/retention", site), await cron("/api/reports/run", site)];
+  const mails = () => M.inbox.filter((m) => m.to[0] !== OWNER);
+  const count = () => { const c = {}; for (const m of mails()) { const k = `${m.to[0]} | ${m.subject}`; c[k] = (c[k] || 0) + 1; } return c; };
+  const once = () => Object.values(count()).every((n) => n === 1);
+  const lapse = async (created) => (await (await fetch(`http://localhost:${FAKE_PORT}/test/send`, { method: "POST", body: JSON.stringify({ type: "invoice.payment_failed", created,
+    object: { id: "in_x", object: "invoice", customer: "cus_half", billing_reason: "subscription_cycle", status: "open", parent: { type: "subscription_details", subscription_details: { subscription: "sub_half", metadata: { org_id: org } } } } }) })).json()).result;
+  const unlock = () => q("update public.organizations set billing_status = 'active', billing_changed_at = null where id = $1", [org]);
+  const exps = () => q("select e.*, u.email from public.exports e join auth.users u on u.id = e.user_id where e.org_id = $1", [org]);
+  // hold everything that touches one table, while fn runs
+  const held = async (table, fn) => { await lock.query("begin"); await lock.query(`lock table ${table} in access exclusive mode`); try { return await fn(); } finally { await lock.query("rollback"); } };
+  // the time an unfinished email waits before a later run takes it over has passed
+  const people = 3;   // the coach, and the two pitchers with accounts
+  const later = async () => { for (const t of ["exports", "report_mail"]) await q(`update public.${t} set claimed_at = claimed_at - interval '11 minutes' where ${t === "exports" ? "email_status" : "status"} = 'sending'`).catch(() => {}); };
+  const nowS = () => Math.floor(Date.now() / 1000);
+  // a finished game, just now, thrown by one pitcher: its emails are owed to the coach (and the pitcher, if he has an account)
+  const game = async (id, pid) => {
+    await q("insert into public.games (program_id, id, doc) select $1, $2::text, (doc - 'deletedAt') || jsonb_build_object('id', $2::text, 'date', to_char(now(), 'YYYY-MM-DD'), 'status', 'final', 'endedAt', $3::bigint, 'pitches', 3) from public.games where program_id = $1 order by id limit 1", [T, id, Date.now() + 1000]);
+    await q("insert into public.events (program_id, id, doc) select $1, $2 || '_' || e.id, e.doc || jsonb_build_object('id', $2 || '_' || e.id, 'gameId', $2::text) from (select * from public.events where program_id = $1 and pitcher_id = $3 and type = 'pitch' order by id limit 3) e", [T, id, pid]);
+  };
+  const reportMails = (id) => q("select * from public.report_mail where program_id = $1 and ref = $2 order by email", [T, id]);
+
+  try {
+    console.log("1. A lapse: the server stops before any export is built");
+    let at = nowS() - 60;
+    await held("public.exports", async () => { check(await lapse(at) === "applied", "Stripe has its answer"); await wait(1500); web.kill(); await web.gone(); });
+    check((await exps()).length === 0 && mails().length === 0, "(the server stopped: nothing was built or sent)");
+    web = await start();
+    let st = await daily(); let ex = await exps();
+    check(st.every((s) => s === 200) && ex.length === people && ex.every((e) => e.email_status === "sent"), `the daily jobs (${st}) build and send all of them (${ex.length} exports: ${[...new Set(ex.map((e) => e.email_status))]})`);
+    check(mails().length === ex.length && once(), `one email each (${mails().length})`);
+    await daily(); check(mails().length === ex.length, "the next day's jobs send nothing more");
+
+    console.log("2. A lapse: the server stops while an email is on its way");
+    for (const [what, how] of [["the email service had taken it", "hang"], ["the email service never got it", "drop"]]) {
+      await unlock(); await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
+      let hit = 0; M.ctl[how] = () => ++hit === 2;   // the second person's
+      await lapse(at += 1); await until(() => hit >= 2, 20000); await wait(300); web.kill(); await web.gone(); M.ctl[how] = null;
+      const cut = (await exps()).filter((e) => e.email_status !== "sent");
+      web = await start(); await daily();
+      check(mails().length <= cut.length + 2, `${what}: a run straight afterwards leaves the unfinished one alone or finishes it once (${mails().length} emails)`);
+      await later(); await daily(); ex = await exps();
+      check(ex.length === people && ex.every((e) => e.email_status === "sent") && mails().length === ex.length && once(), `${what}: a later daily job finishes it, one email each (${ex.length} exports ${[...new Set(ex.map((e) => e.email_status))]}, ${mails().length} emails)`);
+    }
+    await unlock();
+
+    console.log("3. Outing reports: the server stops while an email is on its way");
+    for (const [i, [what, how]] of [["the email service had taken it", "hang"], ["the email service never got it", "drop"]].entries()) {
+      M.inbox.length = 0; M.keys.clear(); const g = `gam_halfway00000000000000${i}`; await game(g, "pit_sim14");
+      let hit = 0; M.ctl[how] = () => ++hit === 1;
+      cron("/api/reports/run").catch(() => {}); await until(() => hit >= 1, 30000); await wait(300); web.kill(); await web.gone(); M.ctl[how] = null;
+      web = await start(); await later(); await daily();
+      const rows = await reportMails(g);
+      check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `${what}: the daily job finishes it, the pitcher and the coach get one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
+    }
+
+    console.log("4. Projections: the server stops halfway");
+    const proj = async (p) => (await q("select 1 from public.projections where program_id = $1 and pitcher_id = $2", [T, p])).length === 1;
+    const token = (await (await fetch(`${S.API_URL}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: S.PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ email: "coach@test.local", password: seed.pass }) })).json()).access_token;
+    await until(() => proj("pit_sim14")); await wait(2000);
+    await q("delete from public.projections where program_id = $1", [T]);
+    await held("public.projections", async () => {
+      const r = await fetch(SITE + "/api/reports/run", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ team: T }) });
+      check(r.status === 200, "End game's sync has its answer"); await wait(1500); web.kill(); await web.gone(); });
+    check(!(await proj("pit_sim14")), "(the server stopped: nothing was stored)");
+    web = await start(); await cron("/api/reports/run");
+    check(await until(() => proj("pit_sim14")) && await until(() => proj("pit_sim51")), "the daily job stores every pitcher's");
+
+    console.log("5. An upload's review saved, then the server stops");
+    await wait(2000); await q("delete from public.projections where program_id = $1 and pitcher_id = 'pit_sim14'", [T]);
+    const up = (await q("select id from public.uploads where program_id = $1 and pitcher_id = 'pit_sim14' order by created_at limit 1", [T]))[0].id;
+    const b = await chromium.launch(), page = await (await b.newContext()).newPage();
+    await page.goto(SITE + "/login"); await page.getByLabel("Email").first().fill("player@test.local"); await page.getByLabel("Password").first().fill(seed.pass);
+    await page.getByRole("button", { name: "Sign in" }).click(); await page.waitForURL(/\/app/, { timeout: 30000 });
+    await page.goto(`${SITE}/app/me/${T}/pit_sim14/uploads/${up}`, { waitUntil: "networkidle" });
+    await held("public.projections", async () => { await page.locator('form[aria-label="Review pitches"] button[type="submit"]').click(); await wait(4000); web.kill(); await web.gone(); });
+    await b.close(); check(!(await proj("pit_sim14")), "(the server stopped: his projection wasn't stored)");
+    web = await start(); await cron("/api/reports/run");
+    check(await until(() => proj("pit_sim14")), "the daily job stores it");
+
+    console.log("6. Vercel's and Google's daily jobs on the same day, at the same moment");
+    web2 = await start(PORT2); M.inbox.length = 0; M.keys.clear();
+    await q("delete from public.exports where org_id = $1", [org]);
+    await game("gam_halfway000000000000009", "pit_sim14");
+    let both = await Promise.all([daily(SITE), daily(SITE2)]);
+    const rep = await reportMails("gam_halfway000000000000009");
+    check(both.flat().every((s) => s === 200) && rep.length === 2 && rep.every((r) => r.status === "sent") && mails().length === 2 && once(), `reports: both hosts' jobs answer 200 (${both.flat()}), one email each (${mails().length} for ${rep.length})`);
+    M.inbox.length = 0;
+    await held("public.exports", async () => { await lapse(at += 1); await wait(1000); web.kill(); await web.gone(); });   // a lapse nobody finished
+    web = await start(); both = await Promise.all([daily(SITE), daily(SITE2)]); ex = await exps();
+    check(both.flat().every((s) => s === 200) && ex.length === people && ex.every((e) => e.email_status === "sent") && mails().length === ex.length && once(), `a lapse's exports: the same (${both.flat()}; ${mails().length} emails for ${ex.length} exports)`);
+    await q("update public.exports set email_status = 'failed' where org_id = $1", [org]); M.inbox.length = 0;   // emails that failed, retried by both at once
+    await q("update public.exports set attempt = attempt + 1 where org_id = $1", [org]).catch(() => {});
+    await Promise.all([daily(SITE), daily(SITE2)]);
+    check(mails().length === ex.length && once(), `failed emails, retried by both hosts at once, go out once each (${mails().length} for ${ex.length})`);
+    // an email nobody can be sure about any more (Resend remembers a key for 24 hours) is never sent on a guess
+    M.inbox.length = 0; await q("update public.exports set email_status = 'sending', claimed_at = now() - interval '25 hours', key_at = now() - interval '25 hours' where org_id = $1", [org]).catch(() => {});
+    await daily(); ex = await exps();
+    check(mails().length === 0 && ex.every((e) => e.email_status === "unsure") && M.inbox.some((m) => m.to[0] === OWNER), `a day-old unfinished email isn't sent again on a guess; the owner is told (${[...new Set(ex.map((e) => e.email_status))]})`);
+  } catch (e) { fails++; console.error(e); }
+  finally { web.kill(); if (web2) web2.kill(); await F.close(); await M.close(); await lock.end(); await db.end(); }
+  console.log(fails ? `\n${fails} of ${checks} stop-halfway check(s) FAILED` : `\nall ${checks} stop-halfway checks passed`);
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

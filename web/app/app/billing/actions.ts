@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getServerSupabase, getUser } from "@/lib/supabase/server";
 import { billingConfigured, billingIds, checkoutUrl, portalUrl, setQuantity } from "@/lib/billing";
 import { levelOffered } from "@/lib/levels";
+import { siteOrigin } from "@/lib/site";
 
 // The owner's billing actions. Each checks ownership as the signed-in user (pc_billing_info raises for anyone else),
 // asks Stripe, and goes back to the page with a code for a fixed message. Stripe's answer reaches the database only
@@ -14,11 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PRESETS = new Set(["head", "pitching", "caller", "viewer"]);
 const back = (org: string, q: string): never => redirect(`/app/billing?org=${org}${q ? "&" + q : ""}`);
 
-async function origin() {
-  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
-}
+const origin = async () => siteOrigin(await headers());
 
 type Info = { status: string; live: boolean; has_customer: boolean; teams: { id: string; status: string }[] };
 async function owned(f: FormData): Promise<{ org: string; info: Info }> {

@@ -7,7 +7,7 @@
  */
 const { chromium } = require("playwright");
 const { Client } = require("pg");
-const path = require("path"), crypto = require("crypto"), { spawn, execFileSync } = require("child_process");
+const path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process"), { serve } = require("./serve");
 const fake = require("./fake_stripe"), fakeMail = require("./fake_resend");
 const ROOT = path.join(__dirname, "../.."), WEB = path.join(__dirname, ".."), PORT = 3232, SITE = `http://localhost:${PORT}`;
 const FAKE_PORT = 12131, MAIL_PORT = 12132, WHSEC = "whsec_test_alerts", CRON = "cron-secret-for-tests", OWNER = "owner-alerts@test.local", PASS = "test-pass-1234";
@@ -33,12 +33,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   if (hasAlerts) await db.query("delete from private.alerts");
 
   const F = await fake.start({ port: FAKE_PORT, webhookUrl: `${SITE}/api/stripe/webhook`, secret: WHSEC }), M = await fakeMail.start({ port: MAIL_PORT });
-  const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], { cwd: WEB, stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, SUPABASE_URL: S.API_URL, SUPABASE_PUBLISHABLE_KEY: S.PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY: S.SECRET_KEY, NODE_ENV: "production", SITE_URL: SITE, CRON_SECRET: CRON,
+  const web = serve(PORT, { SUPABASE_URL: S.API_URL, SUPABASE_PUBLISHABLE_KEY: S.PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY: S.SECRET_KEY, SITE_URL: SITE, CRON_SECRET: CRON,
       STRIPE_SECRET_KEY: "sk_test_fake_e2e", STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_PRICE_ID: "price_team_year", STRIPE_FAKE_API: `http://localhost:${FAKE_PORT}`,
-      RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>", CONTACT_TO: "contact@test.local", ALERT_EMAIL: OWNER } });
+      RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>", CONTACT_TO: "contact@test.local", ALERT_EMAIL: OWNER });
   let webLog = ""; web.stdout.on("data", (d) => (webLog += d)); web.stderr.on("data", (d) => (webLog += d));
-  for (let i = 0; i < 60; i++) { try { if ((await fetch(SITE + "/login")).ok) break; } catch {} await wait(500); }
+  await web.ready();
   const alerts = () => M.inbox.filter((m) => m.to[0] === OWNER);
   const got = async (n) => { for (let i = 0; i < 40 && alerts().length < n; i++) await wait(250); await wait(400); return alerts(); };
   // one part broken while fn runs, then put back

@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { gamesOf, myTeams } from "@/lib/team";
 import { abilities } from "@/lib/nav";
+import { goTo } from "@/lib/site";
 
 // Start (or resume) a planned game on this device. The game app is a separate page with its own sign-in, so this
 // hands it one: a single-use sign-in link made for this account on the server (Supabase's magic link, never emailed),
@@ -10,9 +11,9 @@ import { abilities } from "@/lib/nav";
 // Whether the game may open on this device (one device per game) is the game app's check, against the record it pulls.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ team: string; game: string }> }) {
   const { team, game } = await params;
-  const back = (q: string) => NextResponse.redirect(new URL(`/app/t/${team}/games/${game}?${q}`, req.url), 303);
+  const back = (q: string) => goTo(`/app/t/${team}/games/${game}?${q}`);
   const user = await getUser();
-  if (!user) return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(`/app/t/${team}/games/${game}`)}`, req.url), 303);
+  if (!user) return goTo(`/login?next=${encodeURIComponent(`/app/t/${team}/games/${game}`)}`);
   if (!/^[0-9a-f-]{36}$/.test(team) || !/^[a-z]{3}_[0-9a-z]{10,40}$/.test(game)) return back("error=missing");
   const t = (await myTeams()).find((x) => x.team_id === team);
   if (!t || !abilities(t).callGames) return back("error=not_allowed");
@@ -36,8 +37,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ team
   }
   // without a hand-off (no server key on this deployment) the game app asks for the password itself
   const q = new URLSearchParams({ game, team, name: t.team_name });
-  const to = new URL(`/app/game/?${q}${hand ? `#pq=${hand}` : ""}`, req.url);
-  const res = NextResponse.redirect(to, 303);
+  const res = goTo(`/app/game/?${q}${hand ? `#pq=${hand}` : ""}`);
   res.headers.set("Cache-Control", "no-store");
   res.headers.set("Referrer-Policy", "no-referrer");
   return res;

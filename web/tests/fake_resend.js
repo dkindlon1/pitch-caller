@@ -1,12 +1,16 @@
 /*
  * A stand-in for Resend's send API (POST /emails), for the end-to-end tests: it checks the request the way Resend
  * would (a bearer key, a from, one or more to, a subject and a body), keeps each email, and answers with an id.
- * GET /emails lists what it got.
+ * GET /emails lists what it got. An Idempotency-Key works as Resend documents it
+ * (https://resend.com/docs/dashboard/emails/idempotency-keys): the same key and the same email answers as before without
+ * sending; the same key with a different email is refused, 409 invalid_idempotent_request.
  */
 const http = require("http"), crypto = require("crypto");
 
 function start({ port }) {
-  const inbox = [], ctl = { refuse: null };   // ctl.refuse(mail): true = the service refuses this one (500)
+  // ctl.refuse(mail): true = the service refuses this one (500). ctl.hang: it takes it and never answers.
+  // ctl.drop: it never answers and never takes it.
+  const inbox = [], keys = new Map(), ctl = { refuse: null, hang: null, drop: null };
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d));
@@ -19,11 +23,16 @@ function start({ port }) {
       try { m = JSON.parse(body); } catch { return json(422, { message: "bad JSON" }); }
       if (!m.from || !Array.isArray(m.to) || !m.to.length || !m.subject || !(m.html || m.text)) return json(422, { message: "missing fields" });
       if (ctl.refuse && ctl.refuse(m)) return json(500, { message: `refused ${m.to[0]}` });
+      if (ctl.drop && ctl.drop(m)) return;
+      const key = req.headers["idempotency-key"], had = key && keys.get(key);
+      if (had) return had.body === body ? json(200, { id: had.id }) : json(409, { statusCode: 409, name: "invalid_idempotent_request", message: "Same idempotency key used with a different request payload." });
       const id = crypto.randomUUID();
-      inbox.push({ id, ...m, at: Date.now() });
+      if (key) keys.set(key, { body, id });
+      inbox.push({ id, key: key || null, ...m, at: Date.now() });
+      if (ctl.hang && ctl.hang(m)) return;
       json(200, { id });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ inbox, ctl, close: () => new Promise((r) => server.close(r)) })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ inbox, keys, ctl, close: () => new Promise((r) => { server.close(r); server.closeAllConnections(); }) })));
 }
 module.exports = { start };

@@ -4,6 +4,7 @@ import { applyEvent, stripe } from "@/lib/billing";
 import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runLapse } from "@/lib/exports";
 import { normalize } from "@/lib/stripe_events";
+import { siteOrigin } from "@/lib/site";
 
 // Stripe's webhook (spec: "Billing and lockout", A5). The signature is checked on the raw body; each event is applied
 // once, in one transaction with its effect (pc_billing_event). A database failure answers 500 so Stripe sends it again.
@@ -31,9 +32,9 @@ export async function POST(request: Request) {
     // one Checkout at a time should make this impossible (lib/billing.ts); if it happens anyway, someone needs a refund
     if (result === "second_subscription") await alertOwner("second_subscription", { org: action.org, event: event.id });
     // a lapse: build and email everyone's exports once Stripe has its answer (spec: "Billing and lockout"). Running it
-    // again for the same lapse only fills gaps, so a failure here is retried from the admin page.
+    // again for the same lapse only fills gaps: the daily jobs do (lib/unfinished.ts), in case this fails or the server stops.
     if (result === "applied" && action.status === "locked") {
-      const site = process.env.SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
+      const site = siteOrigin(request.headers);
       after(async () => {
         try { console.log("lapse exports", event.id, JSON.stringify(await runLapse(action, site))); }
         catch (e) { console.error("lapse exports failed", event.id, (e as Error).message); await alertOwner("exports", { event: event.id, ...errorDetail(e) }); }

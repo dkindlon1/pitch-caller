@@ -8,7 +8,7 @@
  */
 const { chromium } = require("playwright");
 const { Client } = require("pg");
-const path = require("path"), fs = require("fs"), { spawn, execFileSync } = require("child_process");
+const path = require("path"), fs = require("fs"), { execFileSync } = require("child_process"), { serve } = require("./serve");
 const fake = require("./fake_stripe");
 const fakeMail = require("./fake_resend");
 const { unzipSync, strFromU8 } = require("fflate");
@@ -44,13 +44,11 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
 
   const F = await fake.start({ port: FAKE_PORT, webhookUrl: `${SITE}/api/stripe/webhook`, secret: WHSEC });
   const M = await fakeMail.start({ port: MAIL_PORT });
-  const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], {
-    cwd: WEB, env: { ...process.env, SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET, NODE_ENV: "production",
+  const web = serve(PORT, { SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET,
       STRIPE_SECRET_KEY: "sk_test_fake_e2e", STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_PRICE_ID: "price_team_year", STRIPE_COUPON_ID: "first_year" /* removed: must do nothing */, ALERT_EMAIL: "alerts@test.local", STRIPE_FAKE_API: FAKE,
-      RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>" },
-    stdio: ["ignore", "pipe", "pipe"] });
+      RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>" });
   let webLog = ""; web.stdout.on("data", (d) => (webLog += d)); web.stderr.on("data", (d) => (webLog += d));
-  for (let i = 0; i < 60; i++) { try { if ((await fetch(SITE + "/login")).ok) break; } catch {} await wait(500); }
+  await web.ready();
 
   const browser = await chromium.launch();
   const errs = [];

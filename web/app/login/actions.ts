@@ -5,6 +5,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { AGE_COOKIE, ageAnswer, safeNext } from "@/lib/age";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { serviceRpc } from "@/lib/supabase/admin";
+import { siteOrigin } from "@/lib/site";
 
 const back = (next: string, q: string) => redirect(`/login?next=${encodeURIComponent(next)}&${q}`);
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -22,8 +23,7 @@ export async function signIn(form: FormData) {
 
 // where the confirmation email's link comes back to: /auth/confirm on this site (SITE_URL, else the address in use)
 async function confirmUrl(next: string) {
-  const h = await headers();
-  const origin = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const origin = siteOrigin(await headers());
   return `${origin}/auth/confirm?next=${encodeURIComponent(next)}`;
 }
 

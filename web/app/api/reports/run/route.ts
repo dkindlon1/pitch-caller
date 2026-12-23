@@ -2,19 +2,20 @@ import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runReports } from "@/lib/report_jobs";
+import { siteOrigin } from "@/lib/site";
 
 // Builds and emails the outing reports and final recaps that are due (lib/report_jobs.ts).
 // - POST from the game app right after a sync sends something up (app/roster.js reportsReady), with the signed-in
 //   coach's own access token: only a member of that team can start it, and it runs for that team only.
-// - GET from Vercel's daily cron with "Authorization: Bearer $CRON_SECRET": every team, so a report the app's call
-//   missed (a closed tab, a dropped connection) still goes out.
-// Running twice is safe: each email is claimed in report_mail before it's sent.
+// - GET from the host's daily scheduler with "Authorization: Bearer $CRON_SECRET": every team, so a report the app's call
+//   missed (a closed tab, a dropped connection, a server that stopped) still goes out; and it calls the other
+//   daily job (/api/cron/retention, over HTTP, never imported) for the lapse exports a stopped server left unfinished.
+// Running twice is safe, also on two hosts at once: each email is claimed in report_mail before it's sent.
 // Projected v1 (A3c): both also start the projection job, by calling /api/projections/run over HTTP after this answer
 // (never by importing it: Drew's rulings 6 and fifth-set 4; dash_fetch.test.ts). It runs whether or not the reports
 // run succeeds, and its own failure never touches this one.
 export const maxDuration = 300;
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
-const site = (request: Request) => process.env.SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
 
 // the projection job's trigger: an HTTP call to its own route, after this response (next/server after()); never throws
 function kickProjections(base: string, auth: string, body?: Record<string, unknown>) {
@@ -37,8 +38,10 @@ function cronAuthorized(request: Request) {
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET) return reply({ error: "not_configured" }, 503);
   if (!cronAuthorized(request)) return reply({ error: "unauthorized" }, 401);
-  kickProjections(site(request), `Bearer ${process.env.CRON_SECRET}`);
-  try { return reply(await runReports(site(request))); }
+  kickProjections(siteOrigin(request.headers), `Bearer ${process.env.CRON_SECRET}`);
+  const site = siteOrigin(request.headers);
+  const left = fetch(`${site}/api/cron/retention`, { cache: "no-store", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }).then((r) => r.ok, () => false);   // it tells the owner itself
+  try { const done = await runReports(site), finished = await left; return reply({ ...done, finished }, finished ? 200 : 500); }
   catch (e) { console.error("reports run failed", (e as Error).message); await alertOwner("reports_run", errorDetail(e)); return reply({ error: "failed" }, 500); }
 }
 
@@ -55,7 +58,7 @@ export async function POST(request: Request) {
   if (!res.ok) return reply({ error: "unauthorized" }, 401);
   const teams = (await res.json().catch(() => [])) as { team_id: string; role: string | null; active: boolean }[];
   if (!teams.some((t) => t.team_id === team && t.role && t.active)) return reply({ error: "forbidden" }, 403);
-  kickProjections(site(request), `Bearer ${token}`, { team });
-  try { return reply(await runReports(site(request), team)); }
+  kickProjections(siteOrigin(request.headers), `Bearer ${token}`, { team });
+  try { return reply(await runReports(siteOrigin(request.headers), team)); }
   catch (e) { console.error("reports run failed", (e as Error).message); await alertOwner("reports_run", errorDetail(e)); return reply({ error: "failed" }, 500); }
 }

@@ -8,7 +8,7 @@
  */
 const { chromium } = require("playwright");
 const { Client } = require("pg");
-const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { serve } = require("./serve");
 const ROOT = path.join(__dirname, "../.."), WEB = path.join(__dirname, ".."), PORT = 3231, SITE = `http://localhost:${PORT}`;
 let fails = 0;
 const check = (ok, msg) => { console.log((ok ? "  ok   " : "  FAIL ") + msg); if (!ok) fails++; };
@@ -38,9 +38,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   };
   const served = async (gid) => +(await db.query("select count(*) n from public.events where program_id = $1 and game_id = $2 and type = 'pitch'", [team, gid])).rows[0].n;
 
-  const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], {
-    cwd: WEB, env: { ...process.env, SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET, NODE_ENV: "production" }, stdio: ["ignore", "ignore", "pipe"] });
-  for (let i = 0; i < 60; i++) { try { if ((await fetch(SITE + "/login")).ok) break; } catch {} await wait(500); }
+  const web = serve(PORT, { SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET }, { stdio: ["ignore", "ignore", "pipe"] });
+  await web.ready();
   const browser = await chromium.launch(), errs = [];
   const device = async () => {
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "allow" });

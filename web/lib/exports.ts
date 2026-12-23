@@ -5,7 +5,9 @@ import { serviceRpc } from "./supabase/admin";
 
 // A lapse's exports (Plan 2b, D7; spec: "Billing and lockout"). When an organization locks, every coach gets the team's
 // data and every player his own: built here with the server key, kept in the private "exports" bucket, and emailed as a
-// 30-day signed link. Safe to run again for the same lapse: it only fills in who hasn't had theirs (pc_export_sent).
+// 30-day signed link. Safe to run again for the same lapse, also by two servers at once: it only fills in who hasn't had
+// theirs, and each email is claimed by one run (pc_export_claim). The daily jobs run it for every recent lapse
+// (lib/unfinished.ts), since a server that stops takes the webhook's own run with it.
 type Person = { user_id: string; email: string };
 type Plan = { org: string; name: string; lapse_at: string; teams: { id: string; name: string; coaches: Person[]; players: (Person & { pitcher_id: string; name: string })[] }[] } | null;
 type SentRow = { id: string; program_id: string; kind: "player" | "coach"; pitcher_id: string | null; user_id: string; path: string; email_status: string };
@@ -54,7 +56,8 @@ const stampOf = (iso: string) => new Date(iso).toISOString().replace(/[-:T]/g, "
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 100) || "x";
 const day = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-export async function runLapse(a: Record<string, unknown>, site: string): Promise<LapseResult> {
+// again: a person asked for it (the admin page), so an email nobody could be sure about goes out too
+export async function runLapse(a: Record<string, unknown>, site: string, again = false): Promise<LapseResult> {
   const plan = await serviceRpc<Plan>("pc_lapse_plan", { a });
   const out: LapseResult = { org: plan?.org || null, files: 0, recorded: 0, emails: {} };
   if (!plan) return out;
@@ -65,20 +68,23 @@ export async function runLapse(a: Record<string, unknown>, site: string): Promis
   const now = new Date(), expires = new Date(now.getTime() + LINK_DAYS * 86400000), stamp = stampOf(plan.lapse_at);
   const generated = now.toISOString().slice(0, 10);
 
-  const mail = async (id: string, p: Person, kind: "player" | "coach", team: { name: string }, pitcher: { name: string } | null, link: string) => {
-    const r = await sendMail(lapseMail({ to: p.email, kind, team: team.name, org: plan.name, pitcher: pitcher?.name, link, expires: day(expires), site }));
+  const mail = async (id: string, p: Person, kind: "player" | "coach", team: { name: string }, pitcher: { name: string } | null, link: () => Promise<string>) => {
+    const attempt = await serviceRpc<number | null>("pc_export_claim", { export_id: id, again });
+    if (attempt === null) return;   // sent, or another run has it
+    const r = await sendMail(lapseMail({ to: p.email, kind, team: team.name, org: plan.name, pitcher: pitcher?.name, link: await link(), expires: day(expires), site }), `pitchiq-export-${id}-${attempt}`);
     out.emails[r.status] = (out.emails[r.status] || 0) + 1;
+    if (r.unsure) return;   // it stays claimed: a later run settles it, under the same key
     await serviceRpc("pc_export_emailed", { export_id: id, st: r.status });
     if (r.status === "failed") console.error("lapse email failed", plan.org, kind, r.error);
   };
 
-  // build one file, then record and email it to each person who hasn't had it; an email that failed earlier (or went
-  // nowhere because no email service was set up) is tried again with a fresh link
+  // build one file, then record and email it to each person who hasn't had it; an email that isn't out yet (it failed, no
+  // email service was set up, or the server stopped) is tried again with a fresh link
   const deliver = async (team: { id: string; name: string }, kind: "player" | "coach", to: Person[], pitcher: { id: string; name: string } | null) => {
     if (process.env.RESEND_API_KEY) {
       for (const p of to) {
         const x = doneRow(team.id, kind, pitcher?.id || null, p.user_id);
-        if (x && (x.email_status === "failed" || x.email_status === "no_provider")) await mail(x.id, p, kind, team, pitcher, await signedUrl(x.path, LINK_DAYS * 86400));
+        if (x && x.email_status !== "sent") await mail(x.id, p, kind, team, pitcher, () => signedUrl(x.path, LINK_DAYS * 86400));
       }
     }
     const waiting = to.filter((p) => !done(team.id, kind, pitcher?.id || null, p.user_id));
@@ -95,7 +101,7 @@ export async function runLapse(a: Record<string, unknown>, site: string): Promis
         team_name: team.name, pitcher_name: pitcher?.name ?? null, path, rows, bytes: zip.byteLength, link_expires_at: expires.toISOString() } });
       if (!id) continue;   // another run got there first
       out.recorded++;
-      await mail(id, p, kind, team, pitcher, link);
+      await mail(id, p, kind, team, pitcher, async () => link);
     }
   };
 

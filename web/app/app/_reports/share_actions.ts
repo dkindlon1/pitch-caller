@@ -3,14 +3,14 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { askParent } from "@/lib/report_jobs";
+import { siteOrigin } from "@/lib/site";
 
 // A pitcher's public recap link (PLAN_reports_recap 4): made, changed and turned off as the signed-in player through
 // the database's own functions, which check he's that pitcher. Under 18, the link stays off until his parent's account
 // approves it; making it emails the parent.
 const ID = /^[0-9a-f-]{36}$/, TOK = /^[0-9a-f]{64}$/, PID = /^[\w-]{1,200}$/;
 async function site() {
-  const h = await headers();
-  return process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  return siteOrigin(await headers());
 }
 const back = (team: string, pitcher: string, season: string) => `/app/me/${team}/${pitcher}/recap${season ? `/${season}` : ""}`;
 

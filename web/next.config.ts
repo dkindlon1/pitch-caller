@@ -1,11 +1,30 @@
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 
+// This folder is the whole app: without it Next takes the repository as the root (two lock files), and Firebase's build
+// tool looks for .next/standalone/.next/routes-manifest.json and doesn't find it. Next is always run from here.
+const root = resolve(process.cwd());
+
+// Server Actions (sign-in, billing, invites) are refused unless the browser's address matches the one the request arrived
+// with. Behind Firebase the two differ (the server has an internal name), so SITE_URL's own address counts too: that one
+// and no other. Fixed when the site is built, so a new SITE_URL needs a new build.
+function allowedOrigins(): string[] {
+  const site = (process.env.SITE_URL || "").trim();
+  if (!site) return [];
+  let host = "";
+  try { host = new URL(site).host; } catch {}
+  if (!/^https?:\/\//.test(site) || !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) throw new Error("SITE_URL must be the site's full address, like https://pitchiq.example");
+  return [host];
+}
+
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: root,
+  turbopack: { root },
   cacheComponents: true,
   partialPrefetching: true,
   // The stylesheet is small and most visitors are new, so it ships inside the HTML instead of blocking on a request.
   // uploads send up to 5000 normalized pitches in one Server Action (Vercel allows 4.5 MB per request)
-  experimental: { inlineCss: true, serverActions: { bodySizeLimit: "4mb" } },
+  experimental: { inlineCss: true, serverActions: { bodySizeLimit: "4mb", allowedOrigins: allowedOrigins() } },
   // The game app lives at /app/game/ with the trailing slash: its service worker's scope is /app/game/, and a path
   // without the slash would fall outside it (and outside offline use).
   skipTrailingSlashRedirect: true,

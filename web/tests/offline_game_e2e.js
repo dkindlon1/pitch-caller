@@ -7,7 +7,7 @@
  */
 const { chromium } = require("playwright");
 const { Client } = require("pg");
-const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { serve } = require("./serve");
 
 const ROOT = path.join(__dirname, "../.."), WEB = path.join(__dirname, ".."), PORT = 3197, SITE = `http://localhost:${PORT}`;
 const SW = path.join(WEB, "public/app/game/sw.js");
@@ -44,10 +44,9 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
   await db.query("update public.programs set status = 'active' where id = $1", [team]);
 
   const swOriginal = fs.readFileSync(SW, "utf8");
-  const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], {
-    cwd: WEB, env: { ...process.env, SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET, NODE_ENV: "production" }, stdio: ["ignore", "pipe", "pipe"] });
+  const web = serve(PORT, { SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET });
   let webLog = ""; web.stdout.on("data", (d) => (webLog += d)); web.stderr.on("data", (d) => (webLog += d));
-  for (let i = 0; i < 60; i++) { try { if ((await fetch(SITE + "/login")).ok) break; } catch {} await wait(500); }
+  await web.ready();
 
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "allow" });
@@ -121,7 +120,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
 
     console.log("5. An update published mid-game waits for the game to end");
     await page.evaluate(() => { window.__sameLoad = true; });
-    fs.writeFileSync(SW, swOriginal + "\n// a new version\n");
+    web.putPublic("app/game/sw.js", swOriginal + "\n// a new version\n");
     await page.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration("/app/game/"); await reg.update(); });
     await page.waitForFunction(async () => { const reg = await navigator.serviceWorker.getRegistration("/app/game/"); return !!reg.waiting; }, null, { timeout: 15000 }).catch(() => {});
     await page.evaluate(() => window.PC_APPLY_UPDATE && window.PC_APPLY_UPDATE()); await page.waitForTimeout(800);

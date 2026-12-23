@@ -118,18 +118,18 @@ export async function storeProjections(teamId: string, onlyPitcher?: string, run
 }
 
 /** the daily cron: every active HS/travel team, one after another (each pitcher still skips when his key is unchanged) */
-// It stops starting new teams after BUDGET_MS so a slow day leaves time for the team it is on (a team started late can still be cut off at 300 s: each pitcher is one write, and the next run redoes any it didn't reach); the teams it didn't
-// reach are logged by id and get their run from their next End game sync or upload, or the next day's cron (review 2).
+// It stops starting new teams after BUDGET_MS so a slow day leaves time for the team it is on (a team started late can still be cut off at 300 s: each pitcher is one write, and the next run redoes any it didn't reach). next is the first team it
+// didn't reach: the route starts another run from there, so every team gets its turn however many there are.
 const BUDGET_MS = 240_000;
-export async function storeAllProjections(): Promise<ProjRun[]> {
-  const teams = await restAll<{ id: string }>("programs?status=in.(active,ending)&level=in.(hs,travel)&select=id&order=id");
+export async function storeAllProjections(from?: string, budget = BUDGET_MS): Promise<{ runs: ProjRun[]; next: string | null }> {
+  const teams = await restAll<{ id: string }>(`programs?status=in.(active,ending)&level=in.(hs,travel)${from ? `&id=gte.${from}` : ""}&select=id&order=id`);
   const out: ProjRun[] = [], t0 = Date.now();
   for (const [i, t] of teams.entries()) {
-    if (Date.now() - t0 > BUDGET_MS) { console.error("projections cron: out of time; not reached:", teams.slice(i).map((x) => x.id).join(",")); break; }
+    if (i && Date.now() - t0 >= budget) { console.log(`projections: ${teams.length - i} team(s) left for the next run`); return { runs: out, next: t.id }; }
     try { out.push(await storeProjections(t.id)); }
     catch (e) { console.error("projections failed", t.id, (e as Error).message); await alertOwner("projections_run", { team: t.id, ...errorDetail(e) }); }
   }
-  return out;
+  return { runs: out, next: null };
 }
 
 /** for the route: never throws (a failed job never breaks the reports run, an upload, or the dashboard) */

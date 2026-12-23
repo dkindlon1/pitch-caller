@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { storeAllProjections, storeProjectionsSafely } from "@/lib/projected_store";
 import { alertOwner, errorDetail } from "@/lib/alerts";
+import { siteOrigin } from "@/lib/site";
 
 // Projected v1 (A3c): the only place the projection job runs (lib/projected_store.ts). It is called over HTTP, never
 // imported, by the two trigger files (Drew's fifth set, ruling 4), so none of A0's 36 fenced files reaches a Projected
@@ -10,7 +11,7 @@ import { alertOwner, errorDetail } from "@/lib/alerts";
 //   app/app/_uploads/actions.ts after an upload changes, each with the signed-in person's own access token: only an active
 //   member of that team can start it, and it runs for that team (an upload: that pitcher) only.
 // - GET from the reports route's daily cron, with "Authorization: Bearer $CRON_SECRET": every HS/travel team it reaches
-//   within its time budget (lib/projected_store.ts storeAllProjections logs any it didn't).
+//   within its time budget; for the rest it calls itself again (?from=the first team left; storeAllProjections).
 // It answers at once (202) and computes after the answer (next/server after()), so a trigger never waits for it. Nothing
 // is computed on a page load: the dashboard only reads the cache (public.projections). A run with nothing new skips every
 // pitcher (cache key unchanged); a failed run keeps the last good result.
@@ -27,7 +28,11 @@ function cronAuthorized(request: Request) {
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET) return reply({ error: "not_configured" }, 503);
   if (!cronAuthorized(request)) return reply({ error: "unauthorized" }, 401);
-  after(async () => { try { await storeAllProjections(); } catch (e) { console.error("projections run failed", (e as Error).message); await alertOwner("projections_run", errorDetail(e)); } });
+  const q = new URL(request.url).searchParams.get("from"), from = q && /^[0-9a-f-]{36}$/.test(q) ? q : undefined, site = siteOrigin(request.headers);
+  after(async () => { try {
+    const { next } = await storeAllProjections(from);
+    if (next) { const r = await fetch(`${site}/api/projections/run?from=${next}`, { cache: "no-store", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }); if (!r.ok) throw new Error(`the next run answered ${r.status}`); }
+  } catch (e) { console.error("projections run failed", (e as Error).message); await alertOwner("projections_run", errorDetail(e)); } });
   return reply({ started: "all" }, 202);
 }
 

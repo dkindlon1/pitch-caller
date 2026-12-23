@@ -10,6 +10,7 @@ import PCRules from "@/lib/pitch_rules";
 import { formBoxes, idOk, rowOf, v14Level } from "@/lib/grades14";
 import { runReports } from "@/lib/report_jobs";
 import { alertOwner, errorDetail } from "@/lib/alerts";
+import { siteOrigin } from "@/lib/site";
 
 // Every action checks the user again and writes through the server's own rules (pc_push and the pc_ functions), then
 // goes back to the page with a code for a fixed message (never text from the URL).
@@ -21,8 +22,7 @@ const ok = (r: { applied: number; rejected: unknown[]; error?: string }) => !r.e
 // it himself when there's no email service yet
 async function mailInvite(c: Awaited<ReturnType<typeof ctx>>, token: string, email: string | null, o: { role: string; pitcher?: string | null; forParent?: boolean }) {
   if (!email || !/^[0-9a-f]{64}$/.test(token)) return "";
-  const h = await headers();
-  const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const site = siteOrigin(await headers());
   const r = await sendMail(inviteMail({ to: email, team: c.row.team_name, role: o.role, pitcher: o.pitcher, forParent: o.forParent, link: `${site}/join/${token}`, by: c.user.email }));
   if (r.status === "failed") console.error("invite email failed", r.error);
   return `&mailed=${r.status}`;
@@ -251,8 +251,7 @@ export async function markSeasonOver(f: FormData) {
   const sb = await getServerSupabase();
   const { error } = await sb.rpc("pc_mark_season_over", { p: c.team, season_name: name });
   if (error) back(c.team, "/settings", `error=${/already ended today/.test(error.message) ? "season_today" : /only a coach/.test(error.message) ? "not_allowed" : "season"}`);
-  const h = await headers();
-  const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const site = siteOrigin(await headers());
   await runReports(site, c.team).catch(async (e) => { console.error("final recaps failed", (e as Error).message); await alertOwner("reports_run", { team: c.team, ...errorDetail(e) }); });
   back(c.team, "/settings", "ok=season");
 }

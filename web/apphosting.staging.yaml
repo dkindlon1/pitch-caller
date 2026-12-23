@@ -1,0 +1,9 @@
+# Firebase App Hosting: staging. Used when the backend's Environment name is "staging"; it changes only what's here and
+# takes the rest from apphosting.yaml (https://firebase.google.com/docs/app-hosting/multiple-environments).
+# The secrets have the same names in the staging project, with staging's own values: the dev database, Stripe's test keys.
+runConfig:
+  cpu: 2
+  memoryMiB: 1024
+  cpuAlwaysAllocated: true
+  minInstances: 0
+  maxInstances: 2

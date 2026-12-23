@@ -1,0 +1,74 @@
+# Firebase App Hosting: production, and what staging shares (apphosting.staging.yaml changes a few lines of it).
+# The format: https://firebase.google.com/docs/app-hosting/configure (read Dec 23, 2026)
+# This repository is public. Every address, key and password is the NAME of a secret in that Firebase project's own Secret
+# Manager, never the value; so staging and production can't get each other's. docs/RUNBOOK_firebase_2026.md says what goes
+# in each one. A value is fixed when the site is built: after changing a secret, start a new rollout.
+runConfig:
+  # The projections job fails on Firebase's defaults (1 CPU, 512 MiB).
+  cpu: 2
+  memoryMiB: 1024
+  # Work goes on after an answer has been sent (exports, projections). Without this it gets no CPU.
+  cpuAlwaysAllocated: true
+  minInstances: 0
+  # A ceiling on the bill, not a target.
+  maxInstances: 4
+  concurrency: 80
+
+env:
+  # The site's own address, https and the domain, with no slash at the end. Needed while building too: the share images,
+  # the sitemap and the addresses sign-in accepts are fixed then.
+  - variable: SITE_URL
+    secret: SITE_URL
+    availability: [BUILD, RUNTIME]
+
+  # Supabase (Project Settings -> API keys)
+  - variable: SUPABASE_URL
+    secret: SUPABASE_URL
+    availability: [RUNTIME]
+  - variable: SUPABASE_PUBLISHABLE_KEY
+    secret: SUPABASE_PUBLISHABLE_KEY
+    availability: [RUNTIME]
+  - variable: SUPABASE_SERVICE_ROLE_KEY
+    secret: SUPABASE_SERVICE_ROLE_KEY
+    availability: [RUNTIME]
+
+  # Stripe
+  - variable: STRIPE_SECRET_KEY
+    secret: STRIPE_SECRET_KEY
+    availability: [RUNTIME]
+  - variable: STRIPE_WEBHOOK_SECRET
+    secret: STRIPE_WEBHOOK_SECRET
+    availability: [RUNTIME]
+  - variable: STRIPE_PRICE_ID
+    secret: STRIPE_PRICE_ID
+    availability: [RUNTIME]
+  - variable: STRIPE_PORTAL_CONFIG
+    secret: STRIPE_PORTAL_CONFIG
+    availability: [RUNTIME]
+
+  # Email (Resend): the key, the sender, where the contact form goes, where PitchIQ's own error emails go
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability: [RUNTIME]
+  - variable: EMAIL_FROM
+    secret: EMAIL_FROM
+    availability: [RUNTIME]
+  - variable: CONTACT_TO
+    secret: CONTACT_TO
+    availability: [RUNTIME]
+  - variable: ALERT_EMAIL
+    secret: ALERT_EMAIL
+    availability: [RUNTIME]
+
+  # The daily jobs: Cloud Scheduler sends this word with each call
+  - variable: CRON_SECRET
+    secret: CRON_SECRET
+    availability: [RUNTIME]
+  # The 12-month clean-up only reports until this is "on" (Drew's decision)
+  - variable: RETENTION_DELETE
+    value: "off"
+    availability: [RUNTIME]
+  # How many addresses Google adds after the visitor's own in x-forwarded-for (web/lib/client_ip.ts). Checked on staging.
+  - variable: TRUSTED_PROXIES
+    value: "1"
+    availability: [RUNTIME]

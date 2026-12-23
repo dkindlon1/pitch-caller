@@ -8,7 +8,7 @@
 const { chromium } = require("playwright");
 const fakeMail = require("./fake_resend");
 const { Client } = require("pg");
-const path = require("path"), { spawn, execFileSync } = require("child_process");
+const path = require("path"), { execFileSync } = require("child_process"), { serve } = require("./serve");
 
 const ROOT = path.join(__dirname, "../.."), WEB = path.join(__dirname, ".."), PORT = 3198, SITE = `http://localhost:${PORT}`;
 const CLI = ["-y", "supabase@2.122.1"];
@@ -51,11 +51,10 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     { id: "p_teen", updatedAt: 1000, teamId: "ours", name: "Teen arm", number: "8", hand: "L", pitches: [] }]);
 
   const M = await fakeMail.start({ port: 12114 });
-  const web = spawn(process.execPath, [path.join(WEB, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "localhost"], {
-    cwd: WEB, env: { ...process.env, SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET, NODE_ENV: "production",
-      RESEND_API_KEY: "re_test_fake_shell", RESEND_FAKE_API: "http://127.0.0.1:12114" }, stdio: ["ignore", "pipe", "pipe"] });
+  const web = serve(PORT, { SUPABASE_URL: API, SUPABASE_PUBLISHABLE_KEY: PUB, SUPABASE_SERVICE_ROLE_KEY: SECRET,
+      RESEND_API_KEY: "re_test_fake_shell", RESEND_FAKE_API: "http://127.0.0.1:12114" });
   let webLog = ""; web.stdout.on("data", (d) => (webLog += d)); web.stderr.on("data", (d) => (webLog += d));
-  for (let i = 0; i < 60; i++) { try { if ((await fetch(SITE + "/login")).ok) break; } catch {} await wait(500); }
+  await web.ready();
 
   const browser = await chromium.launch();
   const errs = [];

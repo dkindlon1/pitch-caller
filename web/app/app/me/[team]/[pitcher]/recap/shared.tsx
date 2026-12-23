@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { SharePanel, type ShareRow } from "@/app/app/_reports/share";
+import { siteOrigin } from "@/lib/site";
 
 // The share panel's data for one recap: his live link (if any), whether it's live yet, whether he's under 18.
 export async function ShareFor({ team, pitcher, season }: { team: string; pitcher: string; season: string }) {
@@ -12,7 +13,6 @@ export async function ShareFor({ team, pitcher, season }: { team: string; pitche
   const live = share ? !!(await sb.rpc("pc_public_recap", { tok: share.token })).data : false;
   // under 18: marked by a coach, or a young player who joined through a parent (the link's approval says so too)
   const minor = !!(minors || []).length || (!!share && !live && !share.paused);
-  const h = await headers();
-  const site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const site = siteOrigin(await headers());
   return <SharePanel team={team} pitcher={pitcher} season={season} share={share} live={live} minor={minor} site={site} />;
 }

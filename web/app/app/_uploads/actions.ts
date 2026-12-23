@@ -7,6 +7,7 @@ import { refreshProposals, teamToday } from "@/lib/upload_data";
 import type { UploadPitch } from "@/lib/uploads";
 import { uploadAccess } from "./access";
 import { alertOwner, errorDetail } from "@/lib/alerts";
+import { siteOrigin } from "@/lib/site";
 
 // Uploads, review and proposals, for the pitcher and for a coach with review_uploads. Every change goes through the
 // database's own checks (pc_upload_*), then the pitcher's proposals are worked out again from all his uploads.
@@ -25,8 +26,7 @@ async function kickProjections(team: string, pitcher: string) {
   try {
     const sb = await getServerSupabase();
     token = (await sb.auth.getSession()).data.session?.access_token;
-    const h = await headers();
-    site = process.env.SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+    site = siteOrigin(await headers());
   } catch (e) { console.error("projections trigger failed", (e as Error).message); return; }
   if (!token) return;
   after(async () => {

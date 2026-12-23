@@ -8,6 +8,7 @@ import { signOf } from "@/lib/docs";
 import { v11Pitch } from "@/lib/engine_server";
 import { addPitchers, cancelInvite, invitePlayer, removePitcher } from "../actions";
 import { Notice, one, type Search } from "../ui";
+import { siteOrigin } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Roster · PitchIQ", robots: { index: false } };
 type Params = Promise<{ team: string }>;
@@ -25,7 +26,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
   const roster = manage("manage_roster");
   let staff: Staff[] = [];
   if (roster) { const sb = await getServerSupabase(); staff = ((await sb.rpc("pc_staff", { p: team })).data || []) as Staff[]; }
-  const h = await headers(), origin = `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
+  const origin = siteOrigin(await headers());
   const invite = one(sp.invite), forPid = one(sp.for);
   const linked = (pid: string) => staff.find((s) => !s.pending && s.role === "player" && s.pitcher_ids.includes(pid));
   const pending = (pid: string) => staff.find((s) => s.pending && s.role === "player" && s.pitcher_ids.includes(pid));
