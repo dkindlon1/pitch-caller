@@ -17,7 +17,9 @@ stop() { echo "::error::$1"; exit 1; }
 # the pending files, in order, as "<sha256>  <name>" lines. The CLI prints plain text or JSON depending on where it runs;
 # the names are in both.
 pending() {
-  local out names n
+  local out names n odd
+  odd="$(ls supabase/migrations | grep -vE '^[0-9]{14}_[A-Za-z0-9_]+\.sql$' || true)"   # one this can't list, the CLI might still apply
+  if [ -n "$odd" ]; then echo "a file in supabase/migrations has a name this script can't check: $odd" >&2; return 1; fi
   if ! out="$(push --dry-run "$@")"; then echo "$out" >&2; return 1; fi
   names="$(grep -oE '[0-9]{14}_[A-Za-z0-9_]+\.sql' <<<"$out" | sort -u || true)"
   if [ -z "$names" ]; then

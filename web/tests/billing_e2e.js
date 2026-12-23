@@ -243,7 +243,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await wait(1500);
     check(replay.result === "duplicate" && (await exps()).length === 5 && mail().length === 5, "the same failure again sends nothing twice");
     // an email that failed: the super admin sends again, and only that one goes out
-    await db.query("update public.exports set email_status = 'failed' where kind = 'player' and org_id = $1", [org.id]);
+    await db.query("select public.pc_export_emailed(id, 'failed') from public.exports where kind = 'player' and org_id = $1", [org.id]);
     await db.query("insert into public.platform_admins (user_id, note) values ($1, 'test')", [UID.drew]);
     await goto(drew, `/admin/org/${org.id}`);
     check(/Lapse exports/.test(await text(drew, /Lapse exports/)) && (await drew.getByRole("table", { name: "Lapse exports" }).locator("tbody tr").count()) === 1, "the admin page shows the lapse and its emails");

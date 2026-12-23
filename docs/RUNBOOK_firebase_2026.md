@@ -155,7 +155,8 @@ emails, projections. The reports job calls the retention job too, so there are t
 **If both hosts run them on the same day** (or the same minute), no email goes out twice. Before sending, a server claims
 that email in the shared database; the other host sees the claim and skips it. Every email also carries a fixed key, and
 Resend refuses a second one with that key for 24 hours. If nobody can tell whether an old email went out, it isn't sent
-again: you get an alert instead. This was tested here with two servers at once.
+again: you get an alert instead. An email Resend was too busy for, or broke on, is tried again by the next job. This was
+tested here with two servers at once and a stand-in for Resend, not with Resend itself.
 
 ### 1.9 Try it, before Part 2
 Sign up, pay with card `4242 4242 4242 4242`, invite a coach and open the link, start a game on an iPad, turn the iPad's
@@ -184,7 +185,7 @@ Pick a quiet day with no games. You need the domain, the lawyer's Terms and the 
 6. Vercel: promote the deployment of that same `main` commit, and turn auto-assign back on. Vercel is now current.
 
 ### 2.2 The production backend
-Repeat 1.1 step 3 and 4, 1.3 and 1.4 in `pitchiq-production`, with production's values and live branch `main`. Then:
+Repeat 1.1 steps 3 and 4, then 1.3 and 1.4 with `--project PRODUCTION_PROJECT_ID` in every command, with production's values and live branch `main`. Then:
 1. **Settings > Deployment: automatic rollouts off.** From then on, nothing goes live until you press Create rollout.
 2. **Settings > Environment > Environment name**: `production`. (There's no file for that name on purpose: production is
    `apphosting.yaml` alone.)
@@ -217,8 +218,9 @@ The new endpoint can keep the Firebase address for good; it works the same after
    a day. Meanwhile some visitors get Vercel and some Firebase; both work, on the same database.
 
 ### 2.6 Hand over the daily jobs, the same day
-1. Create production's two jobs with 1.8, in `pitchiq-production`, with `SITE` = your domain. Run each once and look for a
-   200 in the logs.
+1. In the command window: `gcloud config set project PRODUCTION_PROJECT_ID`, then `gcloud config get project` to see that it
+   took: staging's jobs have the same names. Then create production's two jobs with 1.8, with `SITE` = your domain. Run each
+   once and look for a 200 in production's logs.
 2. Vercel, the project, **Settings > Cron Jobs > Disable Cron Jobs**. No redeploy needed
    ([cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs)).
 3. Vercel, **Settings > Git > Disconnect**: later pushes no longer deploy there
@@ -235,14 +237,20 @@ CI green on `main`; Promote dry run, then apply, if there are migrations; then F
 
 ## Part 3. Rollback
 
-**A bad version, Firebase itself fine.** The backend's **Rollouts** tab, History, the three dots on the last good one,
-**Roll back to this build** ([rollouts](https://firebase.google.com/docs/app-hosting/rollouts)). It brings back that build
-with the secrets it was built with. The database doesn't go back, so check with Claude first if that release had migrations.
+**A bad version, Firebase itself fine.** The backend's **Rollouts** tab
+([rollouts](https://firebase.google.com/docs/app-hosting/rollouts)). The database doesn't go back, so check with Claude
+first if that release had migrations. Two ways:
+- **The last good build was made after 2.5 step 3** (the domain was already in `SITE_URL`), and no secret has changed since:
+  History, the three dots, **Roll back to this build**. It's instant, and brings back the secrets it was built with.
+- **Otherwise** (any build from the day of the switch, before 2.5 step 3): don't use that button. Those builds have the old
+  address and the old Stripe secret, so sign-in, links and payments could fail on your domain. Press **Create rollout** and
+  pick the good commit: it's built again with today's secrets, in a few minutes.
 
 **Firebase itself is the problem, within the week.** Vercel still has the last version from before the switch.
 1. DNS: put Vercel's records back.
 2. Vercel, **Settings > Cron Jobs**: enable them again.
-3. Google: `gcloud scheduler jobs pause pitchiq-retention --location=us-east4`, and the same for `pitchiq-reports`.
+3. Google: `gcloud scheduler jobs pause pitchiq-retention --location=us-east4 --project PRODUCTION_PROJECT_ID`, and the same
+   for `pitchiq-reports`. Staging's jobs have the same names, so don't leave out `--project`.
 4. Stripe: leave both endpoints on. If you had disabled the old one, enable it, and resend what it missed: Stripe
    doesn't resend by itself what happened while an endpoint was off, but its dashboard can, for 15 days.
 5. If you released anything since the switch, Vercel is older than the database. Ask Claude before step 1.

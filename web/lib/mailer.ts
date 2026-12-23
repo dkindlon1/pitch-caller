@@ -8,7 +8,9 @@ import "server-only";
 // unfinished can't send it twice; a changed body under the same key (a fresh link) is refused with 409, which says the
 // first one went out.
 export type Mail = { to: string; subject: string; text: string; html: string };
-export type Sent = { status: "sent" | "failed" | "no_provider"; id?: string; error?: string; unsure?: boolean };   // unsure: failed, but it may have gone out
+export type Sent = { status: "sent" | "failed" | "no_provider"; id?: string; error?: string; unsure?: boolean; retry?: boolean };
+// unsure: failed, but it may have gone out (no answer, or the service itself broke), so only the same key may try it again.
+// retry: it certainly didn't go out, and trying later can work (too many at once, or the service couldn't be reached)
 
 /** Whether a provider is configured: emails recorded as "no_provider" are retried only once one is. */
 export const hasProvider = () => !!process.env.RESEND_API_KEY;
@@ -30,9 +32,10 @@ export async function deliver(m: Mail, idem?: string): Promise<Sent> {
     });
     const json = (await res.json().catch(() => null)) as { id?: string; name?: string; message?: string } | null;
     if (idem && res.status === 409 && json?.name === "invalid_idempotent_request") return { status: "sent" };
-    if (!res.ok) return { status: "failed", error: `${res.status} ${json?.message || ""}`.trim(), unsure: res.status === 409 };   // 409: another run is sending it now
+    if (!res.ok) return { status: "failed", error: `${res.status} ${json?.message || ""}`.trim(), unsure: res.status === 409 || res.status >= 500, retry: res.status === 429 };   // 409: another run is sending it now
     return { status: "sent", id: json?.id };
   } catch (e) {
-    return { status: "failed", error: (e as Error).message, unsure: !NOT_SENT.has(((e as Error).cause as { code?: string } | undefined)?.code || "") };
+    const not = NOT_SENT.has(((e as Error).cause as { code?: string } | undefined)?.code || "");
+    return { status: "failed", error: (e as Error).message, unsure: !not, retry: not };
   }
 }

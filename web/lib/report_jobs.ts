@@ -66,12 +66,13 @@ const keyOf = (team: string, m: MailKey) => `program_id=eq.${team}&kind=eq.${q(m
 // claim one email: true when this run wrote the row, or took over one still owed (above), so this run sends it. The
 // takeover is one UPDATE ... WHERE on the row as it was: two runs at once, only one gets it.
 async function claim(team: string, m: MailKey, userId: string | null): Promise<boolean> {
+  const now = new Date().toISOString();
   const rows = await rest<{ id: number }[]>("report_mail?on_conflict=program_id,kind,ref,pitcher_id,email", {
     method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=representation" },
-    body: JSON.stringify([{ program_id: team, kind: m.kind, ref: m.ref, pitcher_id: m.pitcher_id, email: m.email, user_id: userId, status: "sending" }]) });
+    body: JSON.stringify([{ program_id: team, kind: m.kind, ref: m.ref, pitcher_id: m.pitcher_id, email: m.email, user_id: userId, status: "sending", claimed_at: now, key_at: now }]) });
   if (rows.length === 1) return true;
   if (!hasProvider()) return false;
-  const now = new Date().toISOString(), ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+  const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   const take = async (where: string, set: Record<string, unknown>) => (await rest<{ id: number }[]>(`report_mail?${keyOf(team, m)}&${where}`, {
     method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ status: "sending", error: null, claimed_at: now, ...set }) })).length === 1;
   return (await take("status=eq.no_provider", { key_at: now })) || take(`status=eq.sending&claimed_at=lt.${ago(STUCK_MS)}&key_at=gt.${ago(SURE_MS)}`, {});
@@ -82,7 +83,7 @@ async function settle(team: string, m: MailKey, status: string, error?: string) 
 async function send(team: string, m: MailKey, userId: string | null, make: () => Parameters<typeof sendMail>[0]): Promise<boolean> {
   if (!(await claim(team, m, userId))) return false;
   const r = await sendMail(make(), `pitchiq-report-${createHash("sha256").update(JSON.stringify([team, m.kind, m.ref, m.pitcher_id, m.email])).digest("hex")}`);
-  if (!r.unsure) await settle(team, m, r.status, r.error);   // else it stays claimed: a later run settles it, under the same key
+  if (!r.unsure && !r.retry) await settle(team, m, r.status, r.error);   // else it stays claimed: a later run tries again, under the same key
   return r.status === "sent";
 }
 

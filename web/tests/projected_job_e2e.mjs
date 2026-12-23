@@ -24,7 +24,7 @@ const seed = JSON.parse(fs.readFileSync(path.join(here, "screens/dash_seed.json"
 const S = JSON.parse(execFileSync("npx", ["-y", "supabase@2.122.1", "status", "-o", "json"], { cwd: path.join(here, "../.."), shell: process.platform === "win32", stdio: ["ignore", "pipe", "ignore"] }).toString());
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(S.API_URL) || !/@(127\.0\.0\.1|localhost)[:/]/.test(S.DB_URL)) throw new Error("local Supabase only");
 process.env.SUPABASE_URL = S.API_URL; process.env.SUPABASE_SERVICE_ROLE_KEY = S.SECRET_KEY;
-const { storeProjections } = await import("../lib/projected_store.ts");
+const { storeProjections, storeAllProjections } = await import("../lib/projected_store.ts");
 const bundle = JSON.parse(fs.readFileSync(path.join(here, "../lib/engine_v14_bundle.json"), "utf8"));
 
 let pass = 0, fail = 0;
@@ -153,6 +153,17 @@ await db.query(`update public.pitchers set doc = doc || jsonb_build_object($$del
 const rd = await storeProjections(T);
 check(rd.removed === 1 && !(await rows()).some((x) => x.pitcher_id === "pit_sim53"), "a pitcher off the roster: his row is deleted, he is not computed");
 await db.query("update public.pitchers set doc = doc - 'deletedAt' where program_id = $1 and id = 'pit_sim53'", [T]);
+
+console.log("6b. More teams than one run has time for: the next run starts where this one stopped");
+{
+  const org = (await db.query("select org_id from public.programs where id = $1", [T])).rows[0].org_id;
+  const extra = (await db.query("insert into public.programs (org_id, name, level, status) select $1, 'Budget ' || g, 'hs', 'active' from generate_series(1, 2) g returning id", [org])).rows.map((x) => x.id);
+  const want = (await db.query("select id from public.programs where status in ('active', 'ending') and level in ('hs', 'travel') order by id")).rows.map((x) => x.id);
+  const got = []; let next, runs = 0;
+  do { const r = await storeAllProjections(next, 0); got.push(...r.runs.map((x) => x.team)); next = r.next; runs++; } while (next && runs < 20);   // no time at all: one team a run
+  check(want.length >= 3 && got.join() === want.join() && runs === want.length, `every team once, in order (${got.length} teams in ${runs} runs)`);
+  await db.query("delete from public.programs where id = any($1)", [extra]);
+}
 
 console.log("7. Only the job writes the cache");
 const w1 = await coach.from("projections").update({ cache_key: "hacked" }).eq("program_id", T).select();

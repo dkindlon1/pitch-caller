@@ -18,7 +18,7 @@ export async function finishUnfinished(site: string): Promise<{ lapses: number; 
   };
   let u: Unfinished = { orgs: [], mails: [], unsure: 0 };
   await part("exports", {}, async () => { u = await serviceRpc<Unfinished>("pc_unfinished", {}); });
-  if (u.unsure) await alertOwner("email_unsure", { failed: u.unsure });
+  if (u.unsure) { await alertOwner("email_unsure", { failed: u.unsure }); await part("exports", {}, () => serviceRpc("pc_unfinished", { mark: true })); }
   for (const org of u.orgs) await part("exports", { org }, async () => { const r = await runLapse({ org }, site); if (r.files || Object.keys(r.emails).length) { out.lapses++; console.log("lapse exports finished", org, JSON.stringify(r)); } });
   for (const m of u.mails.filter((x) => x.kind === "share_request")) await part("reports_run", { team: m.team }, () => askParent(site, m.team, m.pitcher, m.ref));
   for (const team of new Set(u.mails.filter((x) => x.kind !== "share_request").map((x) => x.team))) await part("reports_run", { team }, () => runReports(site, team));

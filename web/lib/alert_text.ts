@@ -9,7 +9,7 @@ export const PROBLEMS = {
   projections_run: ["The projection run failed", "Some projections weren't updated. The last good ones still show. The next run tries again."],
   retention_run: ["The 12-month clean-up failed", "Nothing was half-deleted: it tries again tomorrow."],
   email: ["An email didn't go out", "The email service refused or didn't answer. The email could be an invite, a report, a data export or a contact message."],
-  email_unsure: ["An email may not have gone out", "The server stopped while sending it, and too long ago to find out whether it went. It isn't sent again on a guess. For a data export, the admin page for the organization can send it again; the person can also download it from the site."],
+  email_unsure: ["An email may not have gone out", "The server stopped or the email service broke while it was being sent, too long ago now to find out whether it went. It isn't sent again on a guess. For a data export, the admin page for the organization can send it again; the person can also download it from the site. A report or recap is on the site for the coach and the pitcher as always."],
   app_crash: ["The game app reported an error", "An iPad's game app hit an error in its own code. The coach may have seen something not work."],
   app_engine: ["The game app couldn't make a call", "The engine failed on a pitch and the coach was asked to enter it by hand."],
 } as const;

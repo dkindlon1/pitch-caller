@@ -12,7 +12,8 @@ on:
   push:
     branches-ignore: [main]
     # everything but the website, the database, the docs and the scripts, then the few files of theirs the suites read:
-    # web/lib/ci_paths.test.ts checks this list against the suites
+    # web/lib/ci_paths.test.ts checks this list on the files known today; a suite that starts reading a new
+    # place outside the engine and app needs it added in both
     paths:
       - "**"
       - "!web/**"
@@ -35,7 +36,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: engine-${{ github.ref }}
+  group: engine-${{ github.ref }}-${{ github.event_name }}   # a run started by hand never cancels the one CI waits for
   cancel-in-progress: true
 
 jobs:

@@ -8,9 +8,10 @@
 const http = require("http"), crypto = require("crypto");
 
 function start({ port }) {
-  // ctl.refuse(mail): true = the service refuses this one (500). ctl.hang: it takes it and never answers.
+  // ctl.refuse(mail): true = the service refuses this one (422). ctl.busy: too many at once (429). ctl.broke: it takes it, then answers 502.
+  // ctl.hang: it takes it and never answers.
   // ctl.drop: it never answers and never takes it.
-  const inbox = [], keys = new Map(), ctl = { refuse: null, hang: null, drop: null };
+  const inbox = [], keys = new Map(), ctl = { refuse: null, busy: null, broke: null, hang: null, drop: null };
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d));
@@ -22,7 +23,8 @@ function start({ port }) {
       let m;
       try { m = JSON.parse(body); } catch { return json(422, { message: "bad JSON" }); }
       if (!m.from || !Array.isArray(m.to) || !m.to.length || !m.subject || !(m.html || m.text)) return json(422, { message: "missing fields" });
-      if (ctl.refuse && ctl.refuse(m)) return json(500, { message: `refused ${m.to[0]}` });
+      if (ctl.refuse && ctl.refuse(m)) return json(422, { message: `refused ${m.to[0]}` });
+      if (ctl.busy && ctl.busy(m)) return json(429, { name: "rate_limit_exceeded", message: "Too many requests" });
       if (ctl.drop && ctl.drop(m)) return;
       const key = req.headers["idempotency-key"], had = key && keys.get(key);
       if (had) return had.body === body ? json(200, { id: had.id }) : json(409, { statusCode: 409, name: "invalid_idempotent_request", message: "Same idempotency key used with a different request payload." });
@@ -30,6 +32,7 @@ function start({ port }) {
       if (key) keys.set(key, { body, id });
       inbox.push({ id, key: key || null, ...m, at: Date.now() });
       if (ctl.hang && ctl.hang(m)) return;
+      if (ctl.broke && ctl.broke(m)) return json(502, { message: "bad gateway" });
       json(200, { id });
     });
   });

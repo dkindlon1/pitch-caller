@@ -92,6 +92,18 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
       check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `${what}: the daily job finishes it, the pitcher and the coach get one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
     }
 
+    console.log("3b. The email service itself has a bad moment");
+    for (const [i, how, what] of [[2, "broke", "it took each email, then answered 502"], [3, "busy", "too many at once (429)"]]) {
+      M.inbox.length = 0; M.keys.clear(); const g = `gam_halfway00000000000000${i}`; await game(g, "pit_sim14");
+      M.ctl[how] = (m) => m.to[0] !== OWNER; await cron("/api/reports/run"); M.ctl[how] = null;
+      await later(); await cron("/api/reports/run"); const rows = await reportMails(g);
+      check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `reports, ${what}: the next run finishes them, one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
+    }
+    await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
+    M.ctl.broke = (m) => m.to[0] !== OWNER; await lapse(nowS()); await until(async () => (await exps()).length === people && mails().length === people, 40000); await wait(800); M.ctl.broke = null;
+    await later(); await daily(); { const ex = await exps(); check(ex.length === people && ex.every((e) => e.email_status === "sent") && mails().length === people && once(), `exports, the same 502: finished, one email each (${ex.map((e) => e.email_status)}, ${mails().length} emails)`); }
+    await unlock();
+
     console.log("4. Projections: the server stops halfway");
     const proj = async (p) => (await q("select 1 from public.projections where program_id = $1 and pitcher_id = $2", [T, p])).length === 1;
     const token = (await (await fetch(`${S.API_URL}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: S.PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ email: "coach@test.local", password: seed.pass }) })).json()).access_token;
