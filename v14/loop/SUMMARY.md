@@ -1993,3 +1993,13 @@ Recorded word for word.
   2. Order check for every invited person: invite, then sign-up, then terms acceptance, then consent (under 18), then membership. No step earlier than the one before it.
 
 Change to the stop rule, for this job only: if a D3, D4, D5, D5b or D5c check fails, don't stop there. Finish every step that can still run, then report all failures together. Stop at once only for: a changed engine or bundle hash, anything touching the network or a hosted project, or a secret printed.
+
+## S2 finish result (Dec 22): HOLD for S3
+- Dating fixes (one attempt, each check written first and failing on the old build A): timestamps without a time zone
+  read as UTC; the parent consents at 09:35, after terms. Both pass in the two new builds.
+- Build A (8,170 pitches): every check passes except tiers (Carter Hale not enough yet -> early; ney 13).
+- Build B (8,139 pitches): every check passes.
+- D3 FAIL: 45 tables the same, 8 game tables differ. First difference NF-02 pitch 3 (V1.3 engine Splitter vs Slider).
+  Game play is not repeatable; cause not verified; not fixed (outside this job).
+- Reviews: 1 found defects (fixed), 2 and 3 clean (two in a row).
+- Report: docs/REPORT_demo_world_S2_final_2026-12-22.md.
