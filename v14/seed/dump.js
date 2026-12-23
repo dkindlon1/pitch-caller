@@ -8,12 +8,12 @@
  *   columns  synced_at, sync_xid, synced_by, built_at, created_at, updated_at, cache_key (database clock and sync stamps)
  *   document keys  createdAt, updatedAt, deletedAt, ts, startedAt, endedAt, at (the documents' clock keys; a deletedAt, and
  *                  the deleted_at column, are compared as deleted or not, never as a time)
- * Ids are not compared as written: database-made ids (accounts, organizations, teams, invite tokens, report mail and job
- * row ids) and the app's own record ids (which hold the page clock, Date.now(), and random bytes: app/db.js uid) are each
+ * Ids are not compared as written: database-made ids (accounts, organizations, teams, invite tokens; report mail and job
+ * rows' own ids are left out, as below) and the app's own record ids (which hold the page clock, Date.now(), and random bytes: app/db.js uid) are each
  * replaced by a stable label made from what the row is (a pitcher by team and name, a game by team, date and order, an
  * event by its game and running number, and so on); a row whose own id has no label (a database serial or uuid nothing
  * else names) keeps everything but that id. Every other column and key is compared: pitches, results, grades, counts,
- * states, and every other date (which the dating step sets).
+ * states, and every other date (which the dating step sets; timestamps as calendar dates, below).
  * Auth tables (users, identities, sessions, refresh_tokens, mfa_amr_claims, audit_log_entries) are compared too, less
  * the random sign-in secrets in DROP_AUTH; sessions are labelled by user and order of creation.
  * Dated columns (Drew, Dec 22): every timestamp column still compared (with or without a time zone; without one it holds

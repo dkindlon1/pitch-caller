@@ -1,0 +1,89 @@
+table                                                 S2A                        S2B  result
+auth.audit_log_entries               162 ed9be3d6433b38b4       162 ed9be3d6433b38b4  same
+auth.identities                       11 8ed74d94ad0acb7e        11 8ed74d94ad0acb7e  same
+auth.mfa_amr_claims                   17 78982628457e2582        17 78982628457e2582  same
+auth.refresh_tokens                   84 feb6b2d1a644641c        84 feb6b2d1a644641c  same
+auth.sessions                         17 9ad80768ceceaea1        17 9ad80768ceceaea1  same
+auth.users                            11 0982332614a9f3b0        11 0982332614a9f3b0  same
+public.admin_audit                     0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.catchers                       12 2e6968465c5aafb8        12 2e6968465c5aafb8  same
+public.checkins                        0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.deletion_log                    0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.events                       8707 cb6924e5db7f53db      8679 af84fe662e581e6c  DIFFERENT
+    only S2A: {"deleted":false,"doc":{"afterPitch":10,"balls":0,"bases":[false,false,false],"batter":3,"catcherId":"catcher Seed: Rivers 16U/Catcher R16 B","deviceId":"device Seed: Rivers 16U","field":"us","from":0,"gameId":"game Seed: Rivers 16U 2026-10-24 #1","hitterId":"hitter Seed: Rivers 16U/doc-team Seed: Rivers 16U/Valley Storm 16U/4/Sato","id":"event game Seed: Rivers 16U 2026-10-24 #1 seq 11","inning":
+    only S2A: {"deleted":false,"doc":{"afterPitch":10,"balls":0,"bases":[false,false,false],"batter":3,"catcherId":"catcher Seed: Rivers 16U/Catcher R16 B","deviceId":"device Seed: Rivers 16U","field":"us","from":1,"gameId":"game Seed: Rivers 16U 2026-10-24 #1","hitterId":"hitter Seed: Rivers 16U/doc-team Seed: Rivers 16U/Valley Storm 16U/4/Sato","id":"event game Seed: Rivers 16U 2026-10-24 #1 seq 12","inning":
+    only S2B: {"deleted":false,"doc":{"afterPitch":10,"balls":0,"bases":[false,false,false],"batter":3,"catcherId":"catcher Seed: Northfield Baseball/Catcher NF A","deviceId":"device Seed: Northfield Baseball","field":"us","from":3,"gameId":"game Seed: Northfield Baseball 2026-11-10 #1","hitterId":"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Merritt/4/Castillo","id":"event game Seed: Nor
+    only S2B: {"deleted":false,"doc":{"afterPitch":101,"balls":0,"bases":[false,false,false],"batter":27,"catcherId":"catcher Seed: Northfield Baseball/Catcher NF A","deviceId":"device Seed: Northfield Baseball","field":"us","from":3,"gameId":"game Seed: Northfield Baseball 2026-12-01 #1","hitterId":"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Oberlin Falls/1/Ng","id":"event game Seed: N
+public.exports                         0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.games                          60 85b0ed865096a4b0        60 babb06c2687f0d2d  DIFFERENT
+    only S2A: {"deleted":false,"doc":{"catcherId":"catcher Seed: Northfield Baseball/Catcher NF A","completeness":{"contact":0.6086956521739131,"engineCalls":0.9224806201550387,"located":0.8837209302325582,"pitches":129},"date":"2026-11-21","deviceId":"device Seed: Northfield Baseball","id":"game Seed: Northfield Baseball 2026-11-21 #1","innings":9,"inputs":2,"level":"college_d3","lineup":[{"hand":"R","hitterId
+    only S2A: {"deleted":false,"doc":{"catcherId":"catcher Seed: Northfield Baseball/Catcher NF A","completeness":{"contact":0.7083333333333334,"engineCalls":0.9236641221374046,"located":0.8549618320610687,"pitches":131},"date":"2026-12-19","deviceId":"device Seed: Northfield Baseball","id":"game Seed: Northfield Baseball 2026-12-19 #1","innings":9,"inputs":2,"level":"college_d3","lineup":[{"hand":"L","hitterId
+    only S2B: {"deleted":false,"doc":{"catcherId":"catcher Seed: Northfield Baseball/Catcher NF A","completeness":{"contact":0.6666666666666666,"engineCalls":0.9357142857142857,"located":0.8357142857142857,"pitches":140},"date":"2026-10-24","deviceId":"device Seed: Northfield Baseball","id":"game Seed: Northfield Baseball 2026-10-24 #1","innings":9,"inputs":2,"level":"college_d3","lineup":[{"hand":"S","hitterId
+    only S2B: {"deleted":false,"doc":{"catcherId":"catcher Seed: Northfield Baseball/Catcher NF A","completeness":{"contact":0.7,"engineCalls":0.9276315789473685,"located":0.8092105263157895,"pitches":152},"date":"2026-10-31","deviceId":"device Seed: Northfield Baseball","id":"game Seed: Northfield Baseball 2026-10-31 #1","innings":9,"inputs":2,"level":"college_d3","lineup":[{"hand":"L","hitterId":"hitter Seed:
+public.grade_history                   6 030d22b34d90a94c         6 030d22b34d90a94c  same
+public.guardian_consents               1 cc93155491f82f8d         1 cc93155491f82f8d  same
+public.hitters                       208 704ad9d36bff8cee       208 704ad9d36bff8cee  same
+public.invites                         6 5288815a0b63d31c         6 5288815a0b63d31c  same
+public.learned                       251 8eac2e641e3b1eea       251 d5f0c03714434995  DIFFERENT
+    only S2A: {"deleted":false,"doc":{"damage":{"CB|chase":[-0.329,0.9],"CH|chase":[0.632,0.9],"CH|down-middle":[-0.2,0.9],"CH|middle":[0.043,5.4],"FB":[0.21,3.5],"FB|middle":[0.21,3.5],"OS":[0.016,9.7],"SL|middle":[-0.106,1.7]},"games":2,"grades":{"c":{"coach":3,"est":3.23,"flag":false,"n":16,"served":3.23},"d":{"coach":3,"est":2.86,"flag":false,"n":39,"served":2.86},"w":{"coach":3,"est":2.52,"flag":false,"n":
+    only S2A: {"deleted":false,"doc":{"damage":{"CB|chase":[0.099,0.9],"CB|down-away":[0.154,1],"CB|down-middle":[0.135,1],"CB|middle":[0.209,2.7],"CH|down-away":[-0.343,6.4],"CH|down-middle":[-0.172,1.8],"FB":[0.282,7.4],"FB|chase":[-0.372,0.9],"FB|down-away":[0.747,2.8],"FB|down-middle":[-0.28,1.8],"FB|middle":[0.419,2],"OS":[-0.097,16.5],"SL|down-away":[0.078,1.8],"SL|middle":[-0.204,0.9]},"games":4,"grades"
+    only S2B: {"deleted":false,"doc":{"damage":{"CB|chase":[-0.329,0.9],"CH|down-middle":[-0.2,0.9],"FB":[0.075,5.3],"FB|middle":[0.075,5.3],"OS":[-0.185,3.4],"SL|middle":[-0.106,1.7]},"games":2,"grades":{"c":{"coach":3,"est":3.2,"flag":false,"n":11,"served":3.2},"d":{"coach":3,"est":3.04,"flag":false,"n":32,"served":3.04},"w":{"coach":3,"est":2.2,"flag":false,"n":6,"served":2.2}},"hitterId":"hitter Seed: River
+    only S2B: {"deleted":false,"doc":{"damage":{"CB|chase":[0.12,1],"CB|middle":[0.256,2.8],"CH|down-away":[0.117,6.2],"CH|middle":[-0.44,1.9],"FB":[-0.062,10.4],"FB|chase":[0.203,1],"FB|down-away":[-0.062,4.7],"FB|down-middle":[-0.129,3.8],"FB|middle":[-0.062,0.9],"OS":[-0.01,20.8],"SL|chase":[0.122,2.6],"SL|down-away":[0.061,1.8],"SL|down-middle":[-0.295,0.9],"SL|middle":[-0.306,3.6]},"games":3,"grades":{"c":
+public.legal_acceptances              22 8c0ec4508b2dc0cf        22 8c0ec4508b2dc0cf  same
+public.members                        12 2370c2ce255b281e        12 2370c2ce255b281e  same
+public.minor_guardians                 0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.minor_releases                  1 171fc0f948fb1217         1 171fc0f948fb1217  same
+public.minors                          1 46db9f05f7133a83         1 46db9f05f7133a83  same
+public.opp_fields                      0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.opp_merges                      0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.opp_suggestions               225 33379d2890ad69b2       219 a40e4f598f81f9d7  DIFFERENT
+    only S2A: {"decided_at":null,"decided_by":null,"decided_n":null,"evidence":{"bip":10,"hard":2},"hitter_id":"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Hartwell/5/Pryor","key":"power","kind":"rating","n":10,"program_id":"team Seed: Northfield Baseball","status":"pending","text":"Power 2? 2 of 10 balls in play hit hard.","value":"2"}
+    only S2A: {"decided_at":null,"decided_by":null,"decided_n":null,"evidence":{"bip":10,"hard":2},"hitter_id":"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/St. Ambrose/1/Novak","key":"power","kind":"rating","n":10,"program_id":"team Seed: Northfield Baseball","status":"pending","text":"Power 2? 2 of 10 balls in play hit hard.","value":"2"}
+    only S2B: {"decided_at":null,"decided_by":null,"decided_n":null,"evidence":{"bip":10,"hard":0},"hitter_id":"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Oberlin Falls/1/Ng","key":"power","kind":"rating","n":10,"program_id":"team Seed: Northfield Baseball","status":"pending","text":"Power 1? 0 of 10 balls in play hit hard.","value":"1"}
+    only S2B: {"decided_at":null,"decided_by":null,"decided_n":null,"evidence":{"bip":10,"hard":2},"hitter_id":"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Hartwell/9/Bennett","key":"power","kind":"rating","n":10,"program_id":"team Seed: Northfield Baseball","status":"pending","text":"Power 2? 2 of 10 balls in play hit hard.","value":"2"}
+public.organizations                   5 4b84b3147399ea65         5 4b84b3147399ea65  same
+public.outcome_findings              246 b0347de0447cda5e       245 20ea0962d04d8558  DIFFERENT
+    only S2A: {"data":{"archetype":"Changeup for whiffs","drift":[],"findings":{"shown":[],"tested":25},"priorOutings":6},"game_id":"game Seed: Northfield Baseball 2026-12-19 #1","pitcher_id":"pitcher Seed: Northfield Baseball/Adam Kerr","program_id":"team Seed: Northfield Baseball"}
+    only S2A: {"data":{"archetype":"Changeup for whiffs","drift":[],"findings":{"shown":[],"tested":7},"priorOutings":2},"game_id":"game Seed: Northfield Baseball 2026-12-05 #1","pitcher_id":"pitcher Seed: Northfield Baseball/Liam Shea","program_id":"team Seed: Northfield Baseball"}
+    only S2B: {"data":{"archetype":"Changeup for whiffs","drift":[],"findings":{"shown":[],"tested":31},"priorOutings":3},"game_id":"game Seed: Summit Baseball 2026-12-18 #1","pitcher_id":"pitcher Seed: Summit Baseball/Aaron Tate","program_id":"team Seed: Summit Baseball"}
+    only S2B: {"data":{"archetype":"Curveball for whiffs","drift":[],"findings":{"shown":[],"tested":12},"priorOutings":4},"game_id":"game Seed: Northfield Baseball 2026-12-01 #1","pitcher_id":"pitcher Seed: Northfield Baseball/Blake Huff","program_id":"team Seed: Northfield Baseball"}
+public.packs                          60 1b57400e1b846c3a        60 387cc398f884c212  DIFFERENT
+    only S2A: {"deleted":false,"doc":{"catcher":{"block":3,"id":"catcher Seed: Northfield Baseball/Catcher NF A"},"gameId":"game Seed: Northfield Baseball 2026-10-13 #1","hitters":{"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Oberlin Falls/1/Ng":{"bats":"R","crowd":false,"damage":null,"grades":null,"learnedGrades":null,"name":"Ng"},"hitter Seed: Northfield Baseball/doc-team Seed: Northfi
+    only S2A: {"deleted":false,"doc":{"catcher":{"block":3,"id":"catcher Seed: Northfield Baseball/Catcher NF A"},"gameId":"game Seed: Northfield Baseball 2026-10-24 #1","hitters":{"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Merritt/1/Diaz":{"bats":"S","crowd":false,"damage":null,"grades":null,"learnedGrades":null,"name":"Diaz"},"hitter Seed: Northfield Baseball/doc-team Seed: Northfiel
+    only S2B: {"deleted":false,"doc":{"catcher":{"block":3,"id":"catcher Seed: Northfield Baseball/Catcher NF A"},"gameId":"game Seed: Northfield Baseball 2026-10-13 #1","hitters":{"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Oberlin Falls/1/Ng":{"bats":"R","crowd":false,"damage":null,"grades":null,"learnedGrades":null,"name":"Ng"},"hitter Seed: Northfield Baseball/doc-team Seed: Northfi
+    only S2B: {"deleted":false,"doc":{"catcher":{"block":3,"id":"catcher Seed: Northfield Baseball/Catcher NF A"},"gameId":"game Seed: Northfield Baseball 2026-10-24 #1","hitters":{"hitter Seed: Northfield Baseball/doc-team Seed: Northfield Baseball/Merritt/1/Diaz":{"bats":"S","crowd":false,"damage":null,"grades":null,"learnedGrades":null,"name":"Diaz"},"hitter Seed: Northfield Baseball/doc-team Seed: Northfiel
+public.peak_baselines                 63 4f225abf37abb28f        63 cd8e8754282e23e7  DIFFERENT
+    only S2A: {"data":{"archetype":"Changeup for whiffs","outings":3,"pitches":{"pitch Seed: Northfield Baseball/Liam Shea/Changeup":{"key":"pitch Seed: Northfield Baseball/Liam Shea/Changeup","kind":"CH","metrics":{"hard":{"n":4,"p":0.2973684210526316,"prior":0.31,"raw":4,"se":0.10486594028701005},"strike":{"n":36,"p":0.5627450980392157,"prior":0.58,"raw":36,"se":0.0694605336768127},"whiff":{"n":15,"p":0.35,"p
+    only S2A: {"data":{"archetype":"Changeup for whiffs","outings":7,"pitches":{"pitch Seed: Northfield Baseball/Adam Kerr/Changeup":{"key":"pitch Seed: Northfield Baseball/Adam Kerr/Changeup","kind":"CH","metrics":{"hard":{"n":4.4399999999999995,"p":0.23919753086419757,"prior":0.31,"raw":5,"se":0.09675338598850257},"strike":{"n":68.39999999999996,"p":0.4923261390887294,"prior":0.58,"raw":81,"se":0.054743911311
+    only S2B: {"data":{"archetype":"Changeup for whiffs","outings":4,"pitches":{"pitch Seed: Summit Baseball/Aaron Tate/Changeup":{"key":"pitch Seed: Summit Baseball/Aaron Tate/Changeup","kind":"CH","metrics":{"hard":{"n":7,"p":0.3022727272727273,"prior":0.31,"raw":7,"se":0.0979108884324356},"strike":{"n":39,"p":0.587037037037037,"prior":0.58,"raw":39,"se":0.0670025641001637},"whiff":{"n":17,"p":0.328125,"prior
+    only S2B: {"data":{"archetype":"Curveball for whiffs","outings":7,"pitches":{"pitch Seed: Northfield Baseball/Blake Huff/Changeup":{"key":"pitch Seed: Northfield Baseball/Blake Huff/Changeup","kind":"CH","metrics":{"hard":{"n":16.560000000000002,"p":0.3032319391634981,"prior":0.31,"raw":18,"se":0.08182068136135313},"strike":{"n":71.16,"p":0.6181522748375117,"prior":0.58,"raw":81,"se":0.052340756406736744},"
+public.perceived_shapes                0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.perceived_slots                 0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.pitch_versions                  0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.pitchers                       76 b556efb92d8d92ec        76 b556efb92d8d92ec  same
+public.platform_admins                 0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.player_links                    1 990e2928e052faa3         1 990e2928e052faa3  same
+public.programs                        6 48b33640c8e70b35         6 48b33640c8e70b35  same
+public.projections                    38 697c3fd5f8fd11b8        38 d9c2a85c7db78229  DIFFERENT
+    only S2A: {"data":{"biggest":null,"levers":[{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"command","min":50,"n":1,"pitch":"Fastball","pitch_id":"pitch Seed: Rivers 16U/Reid Collins/Fastball","ranges":null,"status":"not enough yet","top":null},{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"missing_bats","min":100,"n":1,"pitch":"Fastball","pitch_id":"pitc
+    only S2A: {"data":{"biggest":null,"levers":[{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"command","min":50,"n":14,"pitch":"Fastball","pitch_id":"pitch Seed: Rivers 16U/Aiden Cross/Fastball","ranges":null,"status":"not enough yet","top":null},{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"missing_bats","min":100,"n":14,"pitch":"Fastball","pitch_id":"pit
+    only S2B: {"data":{"biggest":null,"levers":[{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"command","min":50,"n":13,"pitch":"Fastball","pitch_id":"pitch Seed: Rivers 16U/Aiden Cross/Fastball","ranges":null,"status":"not enough yet","top":null},{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"missing_bats","min":100,"n":13,"pitch":"Fastball","pitch_id":"pit
+    only S2B: {"data":{"biggest":null,"levers":[{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"command","min":50,"n":21,"pitch":"Fastball","pitch_id":"pitch Seed: Rivers 16U/Jace Monroe/Fastball","ranges":null,"status":"not enough yet","top":null},{"counts":null,"coverage":null,"evidence":"measured","kind":"FB","lever":"missing_bats","min":100,"n":21,"pitch":"Fastball","pitch_id":"pit
+public.proposals                       0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.purged                          0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.readings                        0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.recap_shares                    0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.recap_versions                  0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.report_backfill                 0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.report_mail                   135 579d9bdfadee5795       135 579d9bdfadee5795  same
+public.report_notes                    0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.seasons                         0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.sessions                        0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.team_watches                    0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.teams                          31 3f57014a8b8b630a        31 3f57014a8b8b630a  same
+public.upload_pitches                  0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.upload_templates                0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+public.uploads                         0 e3b0c44298fc1c14         0 e3b0c44298fc1c14  same
+A28 in both dumps: pass
+plan hash: a4b1387c30aa22ec2d44982df2bb31012f82c654c749361137079459a8342b1c vs a4b1387c30aa22ec2d44982df2bb31012f82c654c749361137079459a8342b1c same
+45 tables the same, 8 different

@@ -1,0 +1,88 @@
+(node:37940) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info  seed found: 5 organizations, 6 teams (Lakeview Varsity hs, Northfield Baseball college_d3, Pinecrest Varsity hs, Rivers 14U travel, Rivers 16U travel, Summit Baseball college_d1), 11 accounts
+
+== D4: games and pitches through the real path
+PASS  charted pitches 6,000 to 8,300 (spec's 6,000 to 8,000; up to 8,300 accepted, Drew Dec 22): 8139
+PASS  every game has pitch events: 60 games; 0 without
+PASS  every game has a pack version (game record's packs >= 1) and every pitch names a stored pack: 60 packs; 0 games without a version, 0 with a pitch naming a missing pack
+PASS  every pitcher who pitched in a game, and every named hitter he faced, has a learned row: 251 learned rows; missing: none
+PASS  no event type the app never writes: pitch 8139, play/correct 355, play/sub_pitcher 185
+info  pitches by engine: college | v14 - | bundle - | source - | V1.3 1.3.5: 3833; HS/travel | v14 1.4.0 | bundle 09a3ab6a | source engine | V1.3 1.3.5: 4197; HS/travel | v14 1.4.0 | bundle 09a3ab6a | source manual | V1.3 1.3.5: 109
+PASS  HS and travel pitches: frozen V1.4 engine 1.4.0, bundle 09a3ab6a…, source engine or manual: 0 not
+PASS  college pitches: V1.3 engine 1.3.5, no V1.4 (A1): 0 not
+info  written another way (from the build, not read here): auth.users and auth.identities (admin API), legal_acceptances (direct insert), organizations.billing_status and programs.status (direct update, as every existing seed); every column the dating step sets (its own list); everything else by the app's own functions or the game app's sync
+
+== D5: messiness
+PASS  landing-cell gap 12 to 18% of pitches: 1245 of 8139 (15.3%)
+PASS  contact gap 22 to 28% of balls in play (A3): 370 of 1436 (25.8%)
+PASS  2 or more partly charted games (charting stopped 3 or more innings before the scheduled end): Lakeview Varsity 2026-11-10 (4 of 7), Rivers 16U 2026-12-05 (3 of 7)
+info  games ended before their scheduled innings, all: Rivers 14U 2026-10-10 6/7, Rivers 14U 2026-10-10 6/7, Rivers 16U 2026-10-17 6/7, Rivers 14U 2026-10-18 6/7, Rivers 14U 2026-10-24 6/7, Lakeview Varsity 2026-11-10 4/7, Rivers 14U 2026-11-14 6/7, Rivers 16U 2026-11-14 6/7, Lakeview Varsity 2026-11-19 6/7, Rivers 16U 2026-12-05 3/7, Rivers 14U 2026-12-06 6/7, Rivers 14U 2026-12-13 6/7, Rivers 14U 2026-12-19 6/7
+info  gaps by team: Northfield Baseball: cell 15.6%, contact 25.0%; Summit Baseball: cell 14.0%, contact 25.0%; Rivers 14U: cell 14.4%, contact 29.4%; Lakeview Varsity: cell 15.5%, contact 24.3%; Pinecrest Varsity: cell 11.4%, contact 19.7%; Rivers 16U: cell 16.7%, contact 29.1%
+info  habits: coach's own pitches 195 (2.4%); cross-ups 275 (3.4%); pitches that came after a shake-off (shaken or shaken_off non-empty) 436 (5.4%); our runs entered as score corrections 355; pitching changes 185
+info  doubleheaders (two games one day): Rivers 16U 2026-10-03, Rivers 14U 2026-10-10, Rivers 16U 2026-12-05
+info  games whose pitches all synced on a later day (offline): Lakeview Varsity 2026-10-20, Lakeview Varsity 2026-11-24
+info  games ended on a later day: Lakeview Varsity 2026-11-24 (ended 2026-11-25)
+PASS  every outing within the pitcher's own pitch cap (the team's per-game limit): 245 outings, none over
+PASS  nobody pitches in both games of a doubleheader: none
+PASS  rest days (Pitch Smart, by pitches actually thrown): all rested
+PASS  A2: Lakeview Varsity has a game Dec 14 to 20 (uploads come in S3): 2026-12-17
+PASS  A2: Northfield Baseball has a game Dec 14 to 20 (uploads come in S3): 2026-12-15, 2026-12-19
+PASS  A2: Rivers 14U has a game Dec 14 to 20 (uploads come in S3): 2026-12-19
+PASS  A2: Rivers 16U has a game Dec 14 to 20 (uploads come in S3): 2026-12-19
+PASS  A2: Summit Baseball has a game Dec 14 to 20 (uploads come in S3): 2026-12-18
+      team                 games  pitches  pitchers  strike % range (pitchers with 30+)  zone % range (30+ located)
+      Lakeview Varsity        15     1775        13  38.9 to 61.0 (10)                     41.9 to 57.9 (10)
+      Northfield Baseball     18     2912        16  52.5 to 63.8 (16)                     39.0 to 69.6 (16)
+      Pinecrest Varsity        3      332         6  55.4 to 69.7 (5)                      48.8 to 69.0 (5)
+      Rivers 14U               8      827         9  53.0 to 73.3 (6)                      51.0 to 70.4 (6)
+      Rivers 16U              10     1372         9  42.9 to 75.0 (8)                      44.5 to 55.3 (7)
+      Summit Baseball          6      921        10  53.3 to 65.4 (8)                      36.9 to 65.5 (7)
+
+== D5b: planted stories (WORLD.md section 5; A21 and A22 as approved Dec 22)
+PASS  floors: improvers 60 game pitches in the first 3 weeks and 60 in the last 3; non-landing sliders 30 sliders (Mason Grady 12, A25): Owen Mercer 69 and 66 (needs 60 and 60); Isaac Turner 65 and 65 (needs 60 and 60); Tyler Quinn 78 and 69 (needs 60 and 60); Mason Grady 17 sliders of 144 pitches (11.8%; needs 12); Brady Klein 53 sliders of 269 pitches (19.7%; needs 30)
+      meets  Owen Mercer: zone % first 3 weeks 38.5 (52 located of 69), last 3 60.0 (55 of 66), +21.5 points (needs +8); strike % 49.3 -> 68.2 (information)
+      meets  Isaac Turner: zone % first 3 weeks 31.5 (54 located of 65), last 3 61.8 (55 of 65), +30.3 points (needs +8); strike % 35.4 -> 63.1 (information)
+      meets  Tyler Quinn: zone % first 3 weeks 34.4 (61 located of 78), last 3 58.1 (62 of 69), +23.6 points (needs +8); strike % 39.7 -> 53.6 (information)
+      meets  Mason Grady (slider count 17 of 144 pitches; A25): slider zone % 25.0 (12 located of 17 sliders), teammates' sliders 35.8 (307 of 370), 10.8 points under (needs 5); strike % 23.5 vs 45.7 (information)
+      meets  Brady Klein (slider count 53 of 269 pitches; A25): slider zone % 27.1 (48 located of 53 sliders), teammates' sliders 36.2 (218 of 256), 9.2 points under (needs 5); strike % 32.1 vs 47.7 (information)
+PASS  A22: the five stories on zone % (at most one misses its margin, named, and it still goes the right way): all five meet their margins
+PASS  A22: planted true grades exact for all five, every pitch (build log; one log row per stored pitch): Owen Mercer 190, Isaac Turner 130, Tyler Quinn 189, Mason Grady 144, Brady Klein 269
+PASS  injured: Logan Reyes has no appearance 2026-10-25 to 2026-11-07 (14 days), and appears before and after: appearances 2026-10-03, 2026-10-11, 2026-10-24, 2026-11-14, 2026-12-05, 2026-12-19
+PASS  A21: no-story pitchers with 20+ pitches in the last 3 weeks: at least 6 judged, at most 1 outside two standard errors (named): 8 judged; outside: none; Henry Vance 48.6 vs 52.7 (n 35, 2 SE 16.9); Lucas Pratt 58.3 vs 57.7 (n 36, 2 SE 16.5); Noah Fields 45.0 vs 48.2 (n 40, 2 SE 15.8); Carter Hale 41.2 vs 50.0 (n 34, 2 SE 17.1); Aiden Cross 45.7 vs 43.3 (n 35, 2 SE 16.8); Sam Whitaker 60.9 vs 53.0 (n 46, 2 SE 14.7); Leo Barrett 61.9 vs 57.4 (n 42, 2 SE 15.3); Ben Ochoa 51.4 vs 58.8 (n 37, 2 SE 16.2)
+info  A21: no-story pitchers reported, not judged: Wyatt Doyle 0 in the last 3 weeks; Jack Hensley 0 in the last 3 weeks; Ryan Cobb 0 in the last 3 weeks; Dylan Shore 0 in the last 3 weeks; Cole Avery 0 in the last 3 weeks; Eli Navarro 0 in the last 3 weeks; Miles Ford 2 in the last 3 weeks; Jace Monroe 0 in the last 3 weeks; Reid Collins 0 in the last 3 weeks; Finn Gallagher 0 in the last 3 weeks; Max Duran 0 in the last 3 weeks; Theo Lang 0 in the last 3 weeks; Jonah Petty 0 in the last 3 weeks; Ezra Mills 0 in the last 3 weeks
+PASS  tier counts (Drew, Dec 22): full 3 to 5, early 7 to 9, not enough yet the planned 14, new the planned 6 (counted as projected_input.ts counts): full 5, early 7, not enough yet 14, new 6; 31 of 32 in their planned tier; outside it: Brady Klein planned early, landed full (busiest 125, 269 game pitches)
+
+== D5c: dates
+info  date values read (seed rows, non-null): auth.audit_log_entries 162, auth.identities 33, auth.mfa_amr_claims 34, auth.refresh_tokens 168, auth.sessions 40, auth.users 55, public.catchers 24, public.catchers.doc 24, public.events 17358, public.events.doc 26037, public.games 120, public.games.doc 420, public.grade_history 6, public.guardian_consents 1, public.hitters 416, public.hitters.doc 416, public.invites 12, public.learned 502, public.learned.doc 936, public.legal_acceptances 22, public.members 12, public.minor_releases 1, public.minors 1, public.opp_suggestions 438, public.organizations 5, public.outcome_findings 245, public.packs 120, public.packs.doc 180, public.peak_baselines 63, public.pitchers 164, public.pitchers.doc 164, public.player_links 1, public.programs 6, public.projections 38, public.report_mail 135, public.teams 62, public.teams.doc 62
+PASS  nothing dated after Dec 20 (every date, timestamp and bigint *_at column of every seed row, and every date-like number or string at any depth of their doc columns; other json columns were scanned once by review 3 and hold no dates); A20's two exceptions are S4's export, not built yet: none
+PASS  nothing dated before Aug 1, 2026 (a missed date would show the epoch or the like): none
+PASS  timestamps without a time zone (every such column of public and auth), read as UTC, lie inside their row's created_at .. updated_at (one minute either side; no such pair: sign-up to the cutoff); a session's refreshed_at within a minute of its updated_at: auth.one_time_tokens created_at, updated_at: 0 seed values; auth.sessions refreshed_at: 6 seed values
+PASS  order for every invited person: invite, sign-up, terms acceptance, consent (under 18), membership; no step earlier than the one before it: 6 used invites; all in order
+      in order  seed-lv-pitch@example.test (pitching on Lakeview Varsity): invite 2026-09-07T23:20Z -> sign-up 2026-09-09T23:20Z -> terms 2026-09-09T23:22Z/2026-09-09T23:22Z -> membership 2026-09-09T23:25Z
+      in order  seed-nf-pitch@example.test (pitching on Northfield Baseball): invite 2026-09-09T15:10Z -> sign-up 2026-09-11T15:10Z -> terms 2026-09-11T15:12Z/2026-09-11T15:12Z -> membership 2026-09-11T15:15Z
+      in order  seed-nf-caller@example.test (caller on Northfield Baseball): invite 2026-09-12T20:45Z -> sign-up 2026-09-14T20:45Z -> terms 2026-09-14T20:47Z/2026-09-14T20:47Z -> membership 2026-09-14T20:50Z
+      in order  seed-nf-viewer@example.test (viewer on Northfield Baseball): invite 2026-09-15T01:30Z -> sign-up 2026-09-17T01:30Z -> terms 2026-09-17T01:32Z/2026-09-17T01:32Z -> membership 2026-09-17T01:35Z
+      in order  seed-su-pitch@example.test (pitching on Summit Baseball): invite 2026-09-17T18:15Z -> sign-up 2026-09-19T18:15Z -> terms 2026-09-19T18:17Z/2026-09-19T18:17Z -> membership 2026-09-19T18:20Z
+      in order  seed-parent-r14-07@example.test (player, under 13 on Rivers 14U): invite 2026-10-08T13:30Z -> sign-up 2026-10-08T13:30Z -> terms 2026-10-08T13:32Z/2026-10-08T13:32Z -> consent 2026-10-08T13:35Z -> membership 2026-10-08T13:35Z
+      week of                  games          uploads     invites used         sign-ups    audit entries report mail rows
+      before                       0                0                0                0                0                0
+      2026-08-24                   0                0                0                2                0                0
+      2026-08-31                   0                0                0                3                0                0
+      2026-09-07                   0                0                2                2                0                0
+      2026-09-14                   0                0                3                3                0                0
+      2026-09-28                   7                0                0                0                0               15
+      2026-10-05                   7                0                1                1                0               12
+      2026-10-12                   6                0                0                0                1               13
+      2026-10-19                   5                0                0                0                1               10
+      2026-10-26                   4                0                0                0                1               11
+      2026-11-02                   3                0                0                0                1                8
+      2026-11-09                   6                0                0                0                2               14
+      2026-11-16                   3                0                0                0                0                8
+      2026-11-23                   2                0                0                0                0                6
+      2026-11-30                   7                0                0                0                0               15
+      2026-12-07                   4                0                0                0                0                9
+      2026-12-14                   6                0                0                0                0               14
+info  report mail rows by status: no_provider 135
+
+all checks passed

@@ -1,0 +1,60 @@
+(node:23540) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+auth.audit_log_entries            162 rows  ed9be3d6433b38b4
+auth.identities                    11 rows  8ed74d94ad0acb7e
+auth.mfa_amr_claims                17 rows  78982628457e2582
+auth.refresh_tokens                84 rows  feb6b2d1a644641c
+auth.sessions                      17 rows  9ad80768ceceaea1
+auth.users                         11 rows  0982332614a9f3b0
+public.catchers                    12 rows  2e6968465c5aafb8
+public.events                    8679 rows  af84fe662e581e6c
+public.games                       60 rows  babb06c2687f0d2d
+public.grade_history                6 rows  030d22b34d90a94c
+public.guardian_consents            1 rows  cc93155491f82f8d
+public.hitters                    208 rows  704ad9d36bff8cee
+public.invites                      6 rows  5288815a0b63d31c
+public.learned                    251 rows  d5f0c03714434995
+public.legal_acceptances           22 rows  8c0ec4508b2dc0cf
+public.members                     12 rows  2370c2ce255b281e
+public.minor_releases               1 rows  171fc0f948fb1217
+public.minors                       1 rows  46db9f05f7133a83
+public.opp_suggestions            219 rows  a40e4f598f81f9d7
+public.organizations                5 rows  4b84b3147399ea65
+public.outcome_findings           245 rows  20ea0962d04d8558
+public.packs                       60 rows  387cc398f884c212
+public.peak_baselines              63 rows  cd8e8754282e23e7
+public.pitchers                    76 rows  b556efb92d8d92ec
+public.player_links                 1 rows  990e2928e052faa3
+public.programs                     6 rows  48b33640c8e70b35
+public.projections                 38 rows  d9c2a85c7db78229
+public.report_mail                135 rows  579d9bdfadee5795
+public.teams                       31 rows  3f57014a8b8b630a
+10440 rows in 29 tables; plan a4b1387c30aa22ec2d44982df2bb31012f82c654c749361137079459a8342b1c
+A28  ok    auth.refresh_tokens.parent                               67 values, kind random secret
+A28  ok    auth.refresh_tokens.token                                84 values, kind random secret
+A28  ok    auth.users.confirmation_token                            11 values, kind random secret
+A28  ok    auth.users.email_change_token_current                    11 values, kind random secret
+A28  ok    auth.users.email_change_token_new                        11 values, kind random secret
+A28  ok    auth.users.encrypted_password                            11 values, kind random secret
+A28  ok    auth.users.phone_change_token                            11 values, kind random secret
+A28  ok    auth.users.reauthentication_token                        11 values, kind random secret
+A28  ok    auth.users.recovery_token                                11 values, kind random secret
+A28  ok    column built_at                                         346 values, kind time
+A28  ok    column cache_key                                         38 values, kind id (cache key: bundle hash and a hash of the inputs, web/lib/projected_job.ts cacheKey)
+A28  ok    column created_at                                       673 values, kind time
+A28  ok    column deleted_at (compared as deleted or not)           12 values, kind time
+A28  ok    column id (own id nothing else names)                   624 values, kind id
+A28  ok    column sync_xid                                        9377 values, kind id (transaction id)
+A28  ok    column synced_at                                       9377 values, kind time
+A28  ok    column synced_by                                       9377 values, kind id (account)
+A28  ok    column updated_at                                      9736 values, kind time
+A28  ok    document key at                                         369 values, kind time (or none)
+A28  ok    document key createdAt                                 9377 values, kind time (or none)
+A28  ok    document key deletedAt                                   12 values, kind time (or none)
+A28  ok    document key endedAt                                     60 values, kind time (or none)
+A28  ok    document key startedAt                                   60 values, kind time (or none)
+A28  ok    document key ts                                        8924 values, kind time (or none)
+A28  ok    document key updatedAt                                 9377 values, kind time (or none)
+PASS  A28: every left-out column and document key holds only dates, times, ids or random secrets (25 items checked)
+dated columns compared as the calendar date in the team's time zone (Drew, Dec 22)
+left out (A4): columns synced_at, sync_xid, synced_by, built_at, created_at, updated_at, cache_key; document keys createdAt, updatedAt, deletedAt, ts, startedAt, endedAt, at; auth secrets auth.users encrypted_password, confirmation_token, recovery_token, email_change_token_new, email_change_token_current, phone_change_token, reauthentication_token; auth.sessions refresh_token_hmac_key; auth.refresh_tokens token, parent; ids replaced by labels (an own id nothing names is left out)
