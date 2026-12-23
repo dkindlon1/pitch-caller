@@ -118,14 +118,16 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
 
     // one server answers everyone on Firebase: the job must not hold it (it did, for 17 seconds, on 2 CPUs)
     const n = async () => (await q("select count(*)::int n from public.projections where program_id = $1", [T]))[0].n;
-    let stored = 0; for (let same = 0; same < 16; await wait(250)) { const k = await n(); same = k === stored ? same + 1 : 0; stored = k; }   // the run above has finished
+    const stored = (await q(`select count(*)::int n from public.pitchers p where p.program_id = $1 and p.deleted_at is null and not exists (select 1 from public.purged x where x.program_id = p.program_id and x.pitcher_id = p.id)
+      and (not exists (select 1 from public.minors m where m.program_id = p.program_id and m.pitcher_id = p.id) or exists (select 1 from public.guardian_consents c where c.program_id = p.program_id and c.pitcher_id = p.id))`, [T]))[0].n;
+    await restart();   // so nothing from the run above is still going
     await q("delete from public.projections where program_id = $1", [T]); await cron("/api/projections/run");
-    let slow = 0, asked = 0; const all = async () => (await n()) >= stored;
-    while (!(await all()) && asked < 400) { const t = Date.now(); await again(() => fetch(SITE + "/login")).then((r) => r.text()); slow = Math.max(slow, Date.now() - t); asked++; }
-    check(await all() && slow < 3000, `people get their pages while it computes (${asked} asked for, the slowest ${slow} ms)`);
+    let slow = 0, asked = 0; const began = Date.now(), all = async () => (await n()) >= stored;
+    while (!(await all()) && asked < 400 && Date.now() - began < 90000) { const t = Date.now(); await again(() => fetch(SITE + "/login")).then((r) => r.text()); slow = Math.max(slow, Date.now() - t); asked++; }
+    check(await all() && slow < 3000, `people get their pages while it computes ${stored} pitchers' (${asked} asked for, the slowest ${slow} ms)`);
 
     console.log("5. An upload's review saved, then the server stops");
-    await wait(2000); await q("delete from public.projections where program_id = $1 and pitcher_id = 'pit_sim14'", [T]);
+    await restart(); await q("delete from public.projections where program_id = $1 and pitcher_id = 'pit_sim14'", [T]);
     const up = (await q("select id from public.uploads where program_id = $1 and pitcher_id = 'pit_sim14' order by created_at limit 1", [T]))[0].id;
     const b = await chromium.launch(), page = await (await b.newContext()).newPage();
     await page.goto(SITE + "/login"); await page.getByLabel("Email").first().fill("player@test.local"); await page.getByLabel("Password").first().fill(seed.pass);
