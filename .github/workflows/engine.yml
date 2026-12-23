@@ -26,7 +26,7 @@ on:
       - "web/lib/peak*"
       - "web/lib/demo*"
       - "web/lib/opp_model.ts"
-      - "supabase/migrations/**"
+      - "supabase/migrations/20261115000000_v11_kinds.sql"   # the one generated from engine.py
       - "supabase/gen_v11_kinds_sql.py"
       - "scripts/test-app.sh"
       - "scripts/run-check.sh"
