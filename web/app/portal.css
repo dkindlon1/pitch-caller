@@ -848,3 +848,7 @@ html:has(.pq) body { background: #0c0b0e; }
   .pq-dock .dock-more-btn:focus-visible { outline: 2px solid var(--glow-hi); outline-offset: -2px; }
   .pq-dock .dock-more-btn .dot { right: 16px; }
 }
+
+/* the quick start's steps (go-live fix 11) */
+.pq-steps { list-style: none; margin: 20px 0; padding: 0; display: grid; gap: 14px; }
+.pq-steps p { margin: 8px 0 0; line-height: 1.5; }

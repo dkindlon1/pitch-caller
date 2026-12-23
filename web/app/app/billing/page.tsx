@@ -79,6 +79,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
         ) : (
           <p><span className="pill-warn">Not paid yet</span> Your teams switch on once you pay.</p>
         )}
+        {b.status === "active" ? <p>Next: <Link href="/app/start">the quick start</Link>, from the iPad’s home screen to your first game.</p> : null}
         <div className="btn-row">
           {!b.live ? <form action={startCheckout} aria-label="Pay">{hidden}<button type="submit" className="shell-btn primary">{b.has_subscription ? "Pay again" : "Pay and switch on"} ({paying} team{paying === 1 ? "" : "s"})</button></form> : null}
           {b.has_customer ? <form action={openPortal} aria-label="Card and invoices">{hidden}<button type="submit" className="shell-btn">Card and invoices</button></form> : null}

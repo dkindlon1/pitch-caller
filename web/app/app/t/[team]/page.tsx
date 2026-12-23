@@ -71,6 +71,7 @@ async function HomeBody({ params }: { params: Params }) {
     <>
       <div className="pq-head">
         <div><h1 className="pq-h1">{t.team_name}</h1><p>{t.org_name}{t.level ? `, ${levelName(t.level)}` : ""}</p></div>
+        {a.callGames ? <p className="small"><Link href="/app/start">Quick start</Link>: set up the iPad and call your first game</p> : null}
       </div>
       <div className="pq-launch">
         <div className="pq-col">

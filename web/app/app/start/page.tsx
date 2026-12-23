@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Shell } from "../../shell";
+
+export const metadata: Metadata = { title: "Quick start · PitchIQ", robots: { index: false } };
+
+// One page a new coach can follow alone (go-live fix 11). Every name in bold is a button, a field or a line on the real
+// screen: tests/quick_start_e2e.js reads them from this page and follows them in the game app, so a renamed button fails there.
+const STEPS: { title: string; body: ReactNode }[] = [
+  { title: "Put it on the iPad’s home screen", body: <>
+    <p>On the iPad, open this page in Safari and tap <Link href="/app/game/" prefetch={false}>Open the game app</Link>. Tap Safari’s Share button, then Add to Home Screen, then Add.</p>
+    <p>From now on, open PitchIQ from that icon, not from Safari. The icon keeps its own sign-in and its own copy of your games.</p></> },
+  { title: "Sign in", body: <>
+    <p>Open the icon while you have a signal. Type your <b>Email</b> and <b>Password</b>, tap <b>Sign in</b>, then tap your team’s name.</p></> },
+  { title: "Add your pitchers", body: <>
+    <p>Open <b>Roster</b> at the top. Two sample pitchers are there, <b>Starter</b> and <b>Reliever</b>. Tap one and type your pitcher’s <b>Name</b> over it. Set how he throws, then fix his pitches under Arsenal.</p>
+    <p>For the next one, tap <b>Add a pitcher</b>, then <b>Add to today’s staff</b>. A sample you don’t need: open him and tap <b>Remove pitcher</b> twice.</p></> },
+  { title: "Confirm the strike grades", body: <>
+    <p>Still in Roster, each pitch has a strike grade from 1 to 10: how often he throws it for a strike. Type your own, or tap <b>Confirm the suggested grades</b>.</p>
+    <p>Do it for every pitcher on today’s staff, until it says <b>Every strike grade is confirmed</b>. A game can’t start before that.</p></> },
+  { title: "Get ready for offline", body: <>
+    <p>On game day, while you’re on Wi-Fi, open <b>Setup</b>. Pick <b>High school</b> or <b>Travel ball</b>, then <b>Home</b> or <b>Away</b>. Fill in their lineup if you have it: which side each hitter bats is enough.</p>
+    <p>Tap <b>Get ready for offline</b> and wait for <b>Ready as of</b> with the time. A line with a ! says what’s missing: fix it and tap again.</p></> },
+  { title: "Start a game", body: <>
+    <p>Open <b>Game</b> and tap <b>Start the game</b>. If you got ready today, this works with no signal.</p>
+    <p>The call is on the screen. After each pitch tap what happened: <b>Ball</b>, <b>Called strike</b>, <b>Swinging strike</b>, <b>Foul</b> or <b>In play</b>. The next call comes up by itself.</p></> },
+  { title: "Finish and sync", body: <>
+    <p>After the last out, tap <b>Menu</b>, then <b>End game</b> twice.</p>
+    <p>Back on Wi-Fi, open <b>Setup</b> and tap <b>Sync now</b>, near the bottom. <b>Nothing waiting to go up</b> means every pitch is saved, and the game shows on your team’s page here under Recent games.</p></> },
+];
+
+export default function QuickStart() {
+  return (
+    <Shell title="Quick start" actions={<Link href="/app" className="shell-btn text">Your teams</Link>}>
+      <p className="shell-note">From a new account to your first game. Do steps 1 to 4 at home, the day before if you can.</p>
+      <ol className="pq-steps">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="pq-panel" data-step={i + 1}><h2>{i + 1}. {s.title}</h2>{s.body}</li>
+        ))}
+      </ol>
+      <p className="shell-note">Your league decides whether a tablet is allowed in the dugout. Check before the game.</p>
+    </Shell>
+  );
+}
