@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { allow, checkContact, contactMail } from "@/lib/contact";
+import { clientIp } from "@/lib/client_ip";
 import { sendMail } from "@/lib/email";
 
 // The "Talk to us" form. Sends one email to CONTACT_TO through Resend (lib/email.ts). Until RESEND_API_KEY and
@@ -13,8 +14,7 @@ export async function POST(req: NextRequest) {
   const checked = checkContact(body);
   if (!checked.ok) return NextResponse.json({ errors: checked.errors }, { status: 422 });
 
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
-  if (!allow(ip)) return NextResponse.json({ error: "That's a lot of messages from here. Try again in an hour." }, { status: 429 });
+  if (!allow(clientIp(req.headers))) return NextResponse.json({ error: "That's a lot of messages from here. Try again in an hour." }, { status: 429 });
 
   const to = process.env.CONTACT_TO;
   if (!to || !process.env.RESEND_API_KEY) return NextResponse.json({ error: "This site can't send messages yet." }, { status: 503 });
