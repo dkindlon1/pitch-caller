@@ -44,7 +44,7 @@ export default function Terms() {
       </p>
       <h2>League rules</h2>
       <p>
-        Some leagues limit electronic devices in the dugout during games. Following your league&apos;s rules (high school, NCAA or other) is up
+        Some leagues limit electronic devices in the dugout during games. Following your league&apos;s rules (high school, travel or other) is up
         to you; PitchIQ also works for bullpens, scrimmages and game prep.
       </p>
       <h2>Availability and changes</h2>

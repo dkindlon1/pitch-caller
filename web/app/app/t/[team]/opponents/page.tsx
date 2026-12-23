@@ -31,7 +31,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
       {edit ? (
         <form action={addOpponent} className="shell-form oneline" aria-label="Add an opponent">
           <input type="hidden" name="team" value={team} />
-          <label>Opponent<input name="name" required maxLength={80} placeholder="Ithaca College" /></label>
+          <label>Opponent<input name="name" required maxLength={80} placeholder="Central High" /></label>
           <button type="submit" className="shell-btn primary">Add</button>
         </form>) : null}
     </>

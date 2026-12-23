@@ -97,7 +97,7 @@ export function Playground({ story, faceOn }: { story: Weighed; faceOn: RefObjec
     <div className="pq-pg" id="pg" ref={root} data-engine={version || undefined}>
       <div className="pq-pgtitle">
         <h2 id="pg-h">Set the situation.</h2>
-        <p>Change anything. The real engine re-weighs it in your browser and the watch gets the new call.</p>
+        <p>Change anything. The demo engine re-weighs it in your browser and shows the new call.</p>
       </div>
 
       <div className="pq-ctl pq-glass pq-lens" role="group" aria-labelledby="pg-h">
@@ -167,7 +167,7 @@ export function Playground({ story, faceOn }: { story: Weighed; faceOn: RefObjec
           })}
         </div>
         <p className="pq-why">{res.why}</p>
-        <p className="pq-fine">Real engine, running here. The watch shows the leading call at its most likely spot; in a game the engine draws from this mix. Sample starter, college tables. The watch is an illustration and a prototype.</p>
+        <p className="pq-fine">This demo runs an earlier version of the engine, on college numbers, with a sample starter. The app your team gets runs the current engine, for high school and travel ball, so its calls will differ. The watch shows the leading call at its most likely spot; in a game the engine draws from this mix. The watch is an illustration and a prototype, coming soon.</p>
       </div>
 
       <svg className="pq-flow" aria-hidden="true">

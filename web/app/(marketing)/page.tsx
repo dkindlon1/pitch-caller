@@ -19,7 +19,7 @@ const LD = {
   name: "PitchIQ",
   applicationCategory: "SportsApplication",
   operatingSystem: "iPadOS, Web",
-  description: "Pitch calling for high school, travel and college baseball. Calls every pitch from the pitcher's stuff today, the hitter and the count, and gives the reason for it.",
+  description: "Pitch calling for high school and travel baseball. Calls every pitch from the pitcher's stuff today, the hitter and the count, and gives the reason for it.",
 };
 
 // how many frames each film set has on disk, so the player and the render can't drift apart
@@ -61,7 +61,7 @@ export default function Home() {
           <div className="pq-foot-top">
             <div className="pq-foot-brand">
               <span className="pq-brand"><Mark size={22} /><span>PitchIQ</span></span>
-              <p>Pitch calling for high school, travel and college baseball.</p>
+              <p>Pitch calling for high school and travel baseball.</p>
             </div>
             <nav className="pq-foot-cols" aria-label="Footer">
               <div>

@@ -35,8 +35,8 @@ small { position: absolute; left: 72px; bottom: 54px; font-size: 17px; color: #a
 </style><body><div class="light"></div>
 <div class="brand">${MARK(34)}<span>PitchIQ</span></div>
 <h1>Every pitch called.<br>Every call explained.</h1>
-<p>Pitch calling for high school, travel and college baseball.</p>
-<small>The watch is an illustration and a prototype.</small>
+<p>Pitch calling for high school and travel baseball.</p>
+<small>The watch is an illustration and a prototype, coming soon.</small>
 <div class="w"><img src="${watch}"><div class="face"><span>FASTBALL</span><i></i><span>OUTSIDE</span></div></div></body>`;
 
 const ICON = `<!doctype html><meta charset="utf-8"><style>* { margin: 0; } body { width: 180px; height: 180px; background: #0c0b0e; display: grid; place-items: center; }</style><body>${MARK(132)}</body>`;
@@ -53,7 +53,7 @@ const ICON = `<!doctype html><meta charset="utf-8"><style>* { margin: 0; } body 
   };
   await shoot(CARD, 1200, 630, ["opengraph-image.png", "twitter-image.png"]);
   await shoot(ICON, 180, 180, ["apple-icon.png"]);
-  const alt = "PitchIQ: Every pitch called. Every call explained. A smartwatch on a dark ground, lit blue and green, with the call on its screen: fastball, outside. The watch is an illustration and a prototype.\n";
+  const alt = "PitchIQ: Every pitch called. Every call explained. A smartwatch on a dark ground, lit blue and green, with the call on its screen: fastball, outside. The watch is an illustration and a prototype, coming soon.\n";
   fs.writeFileSync(path.join(SITE, "opengraph-image.alt.txt"), alt); fs.writeFileSync(path.join(SITE, "twitter-image.alt.txt"), alt);
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -9,12 +9,12 @@ import { Shell } from "../../shell";
 import { createOrganization } from "../billing/actions";
 import { teamPrice } from "@/lib/billing";
 import { perTeam } from "@/lib/price";
-import { D2_ENABLED } from "@/lib/levels";
+import { OFFERED_LEVELS } from "@/lib/levels";
 
 export const metadata: Metadata = { title: "Start your organization · PitchIQ", robots: { index: false } };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const ERROR: Record<string, string> = {
-  name: "Your organization needs a name.", too_many: "Up to 20 teams at sign-up: add more later on the billing page.",
+  name: "Your organization needs a name.", level: "Pick high school or travel ball: those are the levels PitchIQ calls.", too_many: "Up to 20 teams at sign-up: add more later on the billing page.",
   org: "That couldn't be saved. Try again in a moment.", agree: "Agree to the Terms and the Privacy Policy first.",
 };
 
@@ -40,8 +40,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
       <form action={createOrganization} className="shell-form" aria-label="New organization">
         <label>Organization name<input name="name" required maxLength={120} placeholder="Lakeside High Baseball" /></label>
         <label>Level<select name="level" defaultValue="hs">
-          <option value="hs">High school</option><option value="travel">Travel ball</option>
-          <option value="college_d3">College D3</option>{D2_ENABLED ? <option value="college_d2">College D2</option> : null}<option value="college_d1">College D1</option><option value="mlb">Pro</option>
+          {Object.entries(OFFERED_LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select></label>
         <label>Teams, one per line (blank: one team with the organization&apos;s name)<textarea name="teams" rows={3} placeholder={"Varsity\nJV"} /></label>
         <label>You, on the first team<select name="role" defaultValue="head">

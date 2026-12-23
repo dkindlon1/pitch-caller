@@ -19,7 +19,7 @@ const FAQ = [
   },
   {
     q: "Can I use it during games?",
-    a: "Rules differ by level. High school follows the NFHS and your state association; college follows NCAA Rule 5-16 on electronic devices. Check with your state association or compliance office before using a tablet in the dugout.",
+    a: "Rules differ by level. High school follows the NFHS and your state association; travel ball follows the tournament’s or sanctioning body’s rules. Check with them before using a tablet in the dugout.",
   },
 ];
 

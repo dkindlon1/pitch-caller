@@ -120,7 +120,7 @@ export function AtBat({ pitches }: { pitches: AtBatPitch[] }) {
               );
             })}
           </ol>
-          <p className="pq-fine pq-ab-fine">A real at-bat from the engine: the calls, the reasons and each mix are its own. The results were picked by hand to play it out. Sample starter against a same-side hitter; the watch faces are an illustration.</p>
+          <p className="pq-fine pq-ab-fine">From the same demo engine (an earlier version, on college numbers): the calls, the reasons and each mix are its own. The results were picked by hand to play it out. Sample starter against a same-side hitter; the watch faces are an illustration.</p>
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 // The site's "Talk to us" form: what it accepts and the email it becomes. Kept apart from the route so it can be
 // tested without a server.
 export const ROLES = ["Head coach", "Pitching coach", "Program director or AD", "Player or parent", "Something else"] as const;
-export const LEVELS = ["High school", "Travel ball", "College", "Other"] as const;
+export const LEVELS = ["High school", "Travel ball", "Other"] as const;
 
 export type Contact = { name: string; email: string; role: string; level: string; org: string; message: string };
 export type Checked = { ok: true; value: Contact } | { ok: false; errors: Partial<Record<keyof Contact, string>> };

@@ -11,7 +11,7 @@ const condensed = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800"],
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["800"], display: "swap", variable: "--font-mono", preload: false });
 
 export const metadata: Metadata = {
-  title: "PitchIQ Baseball: pitch calling for high school, travel and college coaches",
+  title: "PitchIQ Baseball: pitch calling for high school and travel ball coaches",
   description:
     "PitchIQ calls each pitch from your pitcher's stuff today, the hitter and the count, and tells you why.",
   other: { "page-type": "software", "site-kind": "software" },

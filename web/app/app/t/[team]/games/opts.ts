@@ -1,7 +1,7 @@
 import "server-only";
 import { availability, catchersOf, dayName, hittersOf, ourTeamOf, pitchersOf, teamRule, teamToday, teamsOf, type TeamRow } from "@/lib/team";
 import { LEVELS, TIERS, defaultInnings, type GameDoc, type PlanInput } from "@/lib/gameplan";
-import { levelOffered } from "@/lib/levels";
+import { OFFERED_LEVELS, levelOffered } from "@/lib/levels";
 import { abilities } from "@/lib/nav";
 import type { Opts, HitterOpt } from "./GamePlanForm";
 
@@ -16,7 +16,7 @@ export async function planOptions(t: TeamRow, game: string | null): Promise<Opts
   for (const h of hitters) if (!h.deletedAt) (byTeam[h.teamId] = byTeam[h.teamId] || []).push({ id: h.id, name: h.name, number: h.number || "", bats: h.bats || "R" });
   const a = abilities(t);
   return {
-    team, game, today: teamToday(t.timezone), levels: Object.entries(LEVELS).filter(([k]) => levelOffered(k)), tiers: TIERS,
+    team, game, today: teamToday(t.timezone), levels: Object.entries(OFFERED_LEVELS), tiers: TIERS,
     pitchers: live.map((p) => { const e = avail.find((x) => x.pitcher.id === p.id)?.eligible;
       return { id: p.id, name: p.name, number: p.number || "", hand: p.hand, kinds: [...new Set((p.pitches || []).filter((d) => d.active !== false).map((d) => d.kind as string))],
         eligible: e && !e.today ? dayName(e.date) : null, restNote: e && !e.today ? e.why || null : null }; }),
@@ -28,13 +28,13 @@ export async function planOptions(t: TeamRow, game: string | null): Promise<Opts
 }
 
 export function blankPlan(t: TeamRow, today: string): PlanInput {
-  return { date: today, time: "", home: null, innings: null, extrasRunner: false, level: t.level && t.level in LEVELS && levelOffered(t.level) ? t.level : "hs", opponentId: null, newOpponent: "",
+  return { date: today, time: "", home: null, innings: null, extrasRunner: false, level: levelOffered(t.level) ? t.level : "hs", opponentId: null, newOpponent: "",
     staffIds: [], starterId: null, catcherId: null, lineup: Array.from({ length: 9 }, () => ({ hitterId: null, name: "", hand: "R" as const })),
     inputs: 2, logLoc: true, radar: false, umpSeed: "normal" };   // location logging on by default (Drew, Nov 13; matches the game app)
 }
 
 export function planOf(g: GameDoc): PlanInput {
-  return { date: g.date, time: g.time || "", home: g.setup?.home ?? null, innings: g.setup?.innings ?? null, extrasRunner: !!g.setup?.extrasRunner, level: g.level,
+  return { date: g.date, time: g.time || "", home: g.setup?.home ?? null, innings: g.setup?.innings ?? null, extrasRunner: !!g.setup?.extrasRunner, level: levelOffered(g.level) ? g.level : "hs",
     opponentId: g.opponentId, newOpponent: "", staffIds: g.staffIds || [], starterId: g.starterId || (g.staffIds || [])[0] || null, catcherId: g.catcherId,
     lineup: (g.lineup || []).map((b) => ({ hitterId: b.hitterId, name: b.name, hand: b.hand })), inputs: g.inputs || 2, logLoc: !!g.logLoc, radar: !!g.radar, umpSeed: g.setup?.umpSeed || "normal" };
 }

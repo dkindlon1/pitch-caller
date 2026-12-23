@@ -100,7 +100,7 @@ export function GamePlanForm({ o, initial }: { o: Opts; initial: PlanInput }) {
                 {o.canAddOpponent ? <option value="__new">New opponent…</option> : null}
               </select>
             </label>
-            {p.opponentId === "__new" ? <label>New opponent’s name<input name="new_opponent" autoComplete="off" spellCheck={false} value={p.newOpponent} onChange={(e) => set({ newOpponent: e.target.value })} placeholder="Ithaca College…" maxLength={80} /></label> : null}
+            {p.opponentId === "__new" ? <label>New opponent’s name<input name="new_opponent" autoComplete="off" spellCheck={false} value={p.newOpponent} onChange={(e) => set({ newOpponent: e.target.value })} placeholder="Central High…" maxLength={80} /></label> : null}
           </div>
           <div className="pq-fields">
             <fieldset className="pq-fieldset"><legend>We’re</legend>

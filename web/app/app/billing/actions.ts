@@ -11,7 +11,6 @@ import { levelOffered } from "@/lib/levels";
 // through the webhook, except removing a team, which is the owner's own change (A5).
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const LEVELS = new Set(["hs", "travel", "college_d3", "college_d2", "college_d1", "mlb"]);
 const PRESETS = new Set(["head", "pitching", "caller", "viewer"]);
 const back = (org: string, q: string): never => redirect(`/app/billing?org=${org}${q ? "&" + q : ""}`);
 
@@ -39,9 +38,10 @@ const checkoutError = (e: unknown) => ({ no_teams: "error=no_teams", already_pai
 export async function createOrganization(f: FormData) {
   if (!(await getUser())) redirect("/login?next=/app/new");
   if (!(await hasAccepted(await getServerSupabase()))) redirect("/app/new?error=agree");
-  const name = str(f, "name").slice(0, 120), level = LEVELS.has(str(f, "level")) && levelOffered(str(f, "level")) ? str(f, "level") : null;   // D2 only once the switch is on (lib/levels.ts)
+  const name = str(f, "name").slice(0, 120), level = str(f, "level");
   const role = PRESETS.has(str(f, "role")) ? str(f, "role") : null;
   if (!name) redirect("/app/new?error=name");
+  if (!levelOffered(level)) redirect("/app/new?error=level");   // high school and travel only, whatever the form sent
   const teams = [...new Set(str(f, "teams").split(/\r?\n/).map((x) => x.trim().slice(0, 120)).filter(Boolean))];
   if (teams.length > 20) redirect("/app/new?error=too_many");
   if (!teams.length) teams.push(name);
@@ -84,7 +84,7 @@ export async function addTeam(f: FormData) {
   if (!name) back(org, "error=team_name");
   const sb = await getServerSupabase();
   const { data: lvl } = await sb.from("organizations").select("level").eq("id", org).single();
-  const { error } = await sb.rpc("pc_create_team", { org, name, level: lvl?.level ?? null, timezone: "America/New_York", join_as: null });
+  const { error } = await sb.rpc("pc_create_team", { org, name, level: levelOffered(lvl?.level) ? lvl.level : null, timezone: "America/New_York", join_as: null });
   if (error) back(org, "error=team");
   // not paying yet: the new team goes into the first Checkout. Paying: charge it now, for the rest of the year.
   if (!info.live) back(org, "ok=team_waiting");
