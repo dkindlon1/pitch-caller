@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "../components/DocPage";
-import { CONTACT_EMAIL, CONTACT_TEXT, LEGAL_VERSION } from "@/lib/legal";
+import { ContactAddress, LegalVersion } from "../components/Contact";
 
 export const metadata: Metadata = { title: "Privacy | PitchIQ Baseball" };
 
@@ -9,7 +9,7 @@ export default function Privacy() {
   return (
     <DocPage>
       <h1>Privacy</h1>
-      <p className="doc-note">Working draft, version {LEGAL_VERSION}. A lawyer reviews this before PitchIQ opens to teams.</p>
+      <LegalVersion draft="A lawyer reviews this before PitchIQ opens to teams." />
       <h2>What we keep</h2>
       <p>
         For an account: its email address, its password (stored by our sign-in provider, scrambled so nobody can read it), and when it agreed to
@@ -53,7 +53,7 @@ export default function Privacy() {
         after that, then delete it.
       </p>
       <h2>Contact</h2>
-      <p>Questions, or a request to see or delete your data: {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : CONTACT_TEXT}.</p>
+      <p>Questions, or a request to see or delete your data: <ContactAddress />.</p>
       <p><Link href="/terms">Terms</Link> · <Link href="/">Back to PitchIQ</Link></p>
     </DocPage>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "../components/DocPage";
-import { CONTACT_EMAIL, CONTACT_TEXT, LEGAL_VERSION } from "@/lib/legal";
+import { ContactAddress, LegalVersion } from "../components/Contact";
 
 export const metadata: Metadata = { title: "Terms | PitchIQ Baseball" };
 
@@ -9,7 +9,7 @@ export default function Terms() {
   return (
     <DocPage>
       <h1>Terms</h1>
-      <p className="doc-note">Working draft, version {LEGAL_VERSION}. A lawyer reviews these before PitchIQ opens to teams; you&apos;ll be asked to agree again if they change.</p>
+      <LegalVersion draft="A lawyer reviews these before PitchIQ opens to teams; you’ll be asked to agree again if they change." />
       <h2>What PitchIQ is</h2>
       <p>
         PitchIQ suggests which pitch to throw and where, from what you tell it about your pitchers, the hitters and the game. Its calls are
@@ -57,7 +57,7 @@ export default function Terms() {
         12 months unless you ask us to delete it sooner.
       </p>
       <h2>Contact</h2>
-      <p>Questions, or a request to see or delete your data: {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : CONTACT_TEXT}.</p>
+      <p>Questions, or a request to see or delete your data: <ContactAddress />.</p>
       <p><Link href="/">Back to PitchIQ</Link></p>
     </DocPage>
   );
