@@ -18,7 +18,6 @@
   var INNINGS = 7;
   var MSG = {
     level: 'College and pro games are turned off for now: the new calls are built for high school and travel ball. Pick High school or Travel ball in Setup.',
-    levelChoice: 'Turned off for now: the new calls are built for high school and travel ball.',
     home: 'Set home or away in Setup: the calls weigh the score late in the game.',
     innings: 'High school and travel games are 7 innings, with no runner on 2nd in extra innings.',
   };

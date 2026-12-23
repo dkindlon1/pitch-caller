@@ -1252,14 +1252,24 @@ if (typeof window !== "undefined" && window.addEventListener) {
 
 // ---------------------------------------------------------------- starting a game (go-live fix 1, Dec 23)
 // A game starts only for a signed-in member of a paid-up team who may call games. It's checked once, right before the
-// game starts; the start is kept with the game (G().started), and from then on payment never matters for that game: not
-// offline, not after a reload, not in later innings. With no signal, a "Get ready for offline" that succeeded earlier
-// the same day (same team, same account) counts as the check.
+// game starts; the start is kept with the game (G().started), and for CALL_DAYS from then payment never matters for that
+// game: not offline, not after a reload, not in later innings. With no signal, a "Get ready for offline" that succeeded
+// earlier the same day (same team, same account) counts as the check.
+// After CALL_DAYS a game that was never ended gets no new calls until the team passes the same check again (Drew, Dec
+// 23), which is good for another CALL_DAYS. Pitches entered by hand, ending the game and syncing it always still work.
 // The app's own tests open the test build straight from disk or a local server and skip the check. The site's build
 // (web/scripts/game-shell.mjs) replaces the marked expression with false, and stops if it can't.
 const START_CHECK_OFF = /*PC_TEST_ONLY{*/typeof location === "undefined" || /^(file|about):$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)/*}PC_TEST_ONLY*/;
 const START = { busy: false, no: null };
 const gameStarted = () => START_CHECK_OFF || !!(G().dbId || G().started);
+const CALL_DAYS = 3;   // the one setting: days a game gives calls after its start, or after the team last passed the check
+const callsHeldAt = (started, now) => now - Math.max(started.at, started.checked || 0) >= CALL_DAYS * 86400000;
+function callsHeld() {
+  if (START_CHECK_OFF) return false;
+  const g = G();
+  if (!g.started || !g.started.at) g.started = Object.assign({ team: null, by: "before" }, g.started, { at: Date.now() });   // begun on a build that kept no start time: its days count from now, never sooner
+  return callsHeldAt(g.started, Date.now());
+}
 const START_MSG = {
   signin: () => "Sign in to start a game.",
   team: () => "Pick your team to start a game.",
@@ -1298,6 +1308,45 @@ async function mayStart() {
   if (r.code !== "signin" && r.code !== "team") await dropPrepPass();
   return r;
 }
+// the calls have stopped: say so where the call goes, open manual entry, and ask the server by itself (a paid-up team with
+// a signal gets its calls back in a moment)
+const HOLD = { busy: false, no: null, at: 0 };
+function holdCall() {
+  v14Fail({ code: "held", title: "Calls have stopped for this game",
+    message: `It started more than ${CALL_DAYS} days ago, so the team has to be checked again. You can still enter every pitch by hand, end the game and sync it.` });
+  if (!HOLD.busy && Date.now() - HOLD.at > 60000) setTimeout(checkTeamAgain, 0);
+}
+async function checkTeamAgain() {
+  if (HOLD.busy) return;
+  const g = G();
+  HOLD.busy = true; HOLD.no = null; HOLD.at = Date.now(); render();
+  try {
+    for (let i = 0; i < 40 && !SYNC.checked; i++) await new Promise((r) => setTimeout(r, 250));   // just reopened: who's signed in isn't read yet
+    const other = g.started.team && SYNC.cfg && SYNC.cfg.programId && SYNC.cfg.programId !== g.started.team;
+    const r = other ? { ok: false, code: "other", text: "This game belongs to another team. Switch back to that team in Setup, then check again." } : await mayStart();
+    if (!G().started || G().started.at !== g.started.at) return;   // another game took its place meanwhile
+    if (!r.ok) { HOLD.no = r; return; }
+    const now = G();   // undo swaps the game object, so read it again
+    now.started.checked = Date.now();
+    if (now.v14err && now.v14err.code === "held") {
+      now.v14err = null; engineDown = null;
+      if (!now.call && !now.inningOver && !v14Pick.pitch) { pickMode = false; makeCall(); }   // a pitch he's entering by hand stays
+    }
+  } finally { HOLD.busy = false; save(); render(); }
+}
+// under the message: what the last check said, and the way to ask again
+function holdBox() {
+  const no = HOLD.no;
+  return h("div", { id: "calls-held" },
+    no ? h("p", { role: "alert", style: { fontWeight: 650, color: "var(--chalk)" } }, HOLD_MSG[no.code] || no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", target: "_blank", rel: "noopener" }, "Open billing") : null) : null,
+    h("div", { class: "row-acts", style: { marginTop: "12px" } }, h("button", { class: "btn", id: "check-team", disabled: HOLD.busy ? true : null, on: { click: () => checkTeamAgain() } }, HOLD.busy ? "Checking…" : "Check the team again")));
+}
+// the start's words where they don't fit a game that's already going
+const HOLD_MSG = {
+  signin: "Sign in again under Setup, then check again.",
+  locked: "The team isn't paid up. The team's owner can pay on the billing page. Everything on this iPad is kept.",
+  signal: "The check needs a signal. Connect to Wi-Fi or turn on a hotspot, then check again.",
+};
 const startMark = (r) => ({ at: Date.now(), team: (SYNC.cfg && SYNC.cfg.programId) || null, by: r.by || "test" });
 async function startGame() {
   if (START.busy || gameStarted()) return;
@@ -1324,7 +1373,7 @@ function startView() {
     no ? h("p", { class: "pstat change", role: "alert", id: "start-no" }, no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", target: "_blank", rel: "noopener" }, "Open billing") : null) : null,
     h("div", { class: "row-acts" }, h("button", { class: "btn primary", id: "start-game", disabled: START.busy ? true : null, on: { click: () => startGame() } }, START.busy ? "Checking…" : "Start the game"),
       h("button", { class: "btn", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup")),
-    h("p", { class: "note" }, "The team is checked once, now. After that the game keeps going with no signal."));
+    h("p", { class: "note" }, `The team is checked once, now. After that the game keeps giving calls with no signal, for up to ${CALL_DAYS} days.`));
 }
 
 // ---------------------------------------------------------------- sync with Supabase (build step 2)

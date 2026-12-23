@@ -130,7 +130,8 @@ const SLOT_OPTS = ["over the top", "high three-quarter", "three-quarter", "low t
 const LOC = { "up-in": "Up and in", "up-away": "Up and away", "down-in": "Down and in", "down-away": "Down and away", middle: "Get it over", chase: "Chase", "down-middle": "Keep it down" };
 const GLYPH = { ball: "•", cstrike: "✓", whiff: "✓", foul: "F", play: "X", hbp: "H" };
 
-// V1.4 app hookup H3: high school and travel ball only; college and pro are turned off (Drew, Dec 11, decision 1). The
+// V1.4 app hookup H3: high school and travel ball only; college and pro are turned off (Drew, Dec 11, decision 1), and
+// Setup doesn't list them (Drew, Dec 23). Old games at those levels still open. The
 // V1.3 code for them stays: a test page sets window.PC_V13_LEVELS = true before the app loads to get the V1.3 app back
 // exactly (every level, the college sample, no V1.4 checks), so the existing V1.3 tests keep testing it. Never set in use.
 const V13_TEST = typeof window !== "undefined" && window.PC_V13_LEVELS === true;
@@ -403,6 +404,7 @@ function makeCall() {
   if (G().inningOver) return;
   if (!gameStarted()) { G().call = null; return; }   // go-live fix 1: no calls before the start check (roster.js)
   if (v14Blockers().length) { G().call = null; return; }   // V1.4 (H3): the game screen shows what's missing instead
+  if (callsHeld()) { holdCall(); return; }   // CALL_DAYS after the start, until the team is checked again (roster.js)
   if (v14On()) { makeCallV14(); return; }   // V1.4 (H4): high school and travel ball
   const ars = arsenal();
   let s, tab, r, shakenPA;
@@ -1271,7 +1273,7 @@ function callPanelV14() {
     h("div", {}, h("b", {}, b.name || `${ord(i + 1)} hitter`), h("span", {}, `  ${handTxt}, ${ord(trip)} time up`)), v14Taps());
   const panel = (...kids) => h("section", { class: "panel glass span-8 call-panel v14", "aria-label": "The call" }, hitter, ...kids);
   if (!c && g.v14err && engineDown === engineKey())   // an engine error, or a chase spot the rules don't allow: say so, enter it by hand
-    return panel(h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message)), v14ManualBox(), v14Controls(st));
+    return panel(h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message), g.v14err.code === "held" ? holdBox() : null), v14ManualBox(), v14Controls(st));
   if (!c) return panel(h("p", { class: "why" }, "Working out the call…"), v14Controls(st));   // never without a way forward
   const kind = kindOf(c.pitch), mine = c.v14 && c.v14.source === "manual";
   const ck = `${g.pitchNo}|${g.balls}${g.strikes}|${c.pitch}|${c.quad}|${!!c.coach}`, fresh = ck !== lastZoneKey; lastZoneKey = ck;
@@ -1769,7 +1771,7 @@ function gsCall() {
   const card = (...kids) => h("section", { class: "gs-call call-panel v14", "aria-label": "The call" }, ...kids);
   const head = (dot, ...right) => h("div", { class: "gs-call-head" }, h("span", { class: "gs-dot", style: dot ? { background: dot } : null, "aria-hidden": "true" }), h("span", { class: "gs-tag" }, "The call"), head.notes || null, h("span", { class: "gs-head-acts" }, ...right));
   if (!c && g.v14err && engineDown === engineKey())   // an engine error, or a chase spot the rules don't allow: say so, enter it by hand (the box opens beside)
-    return card(head(null), h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message)));
+    return card(head(null), h("div", { class: "v14-err", role: "status" }, h("b", {}, g.v14err.title), h("p", {}, g.v14err.message), g.v14err.code === "held" ? holdBox() : null));
   if (!c) return card(head(null), h("p", { class: "gs-wait" }, "Working out the call…"));
   const kind = kindOf(c.pitch), mine = c.v14 && c.v14.source === "manual";
   const ck = `${g.pitchNo}|${g.balls}${g.strikes}|${c.pitch}|${c.quad}|${!!c.coach}`, fresh = ck !== lastZoneKey; lastZoneKey = ck;
@@ -2213,12 +2215,11 @@ function setupView() {
     ["hs", "High school", "MaxPreps 2026 national averages, 7-inning games"], ["travel", "Travel ball", "Uses the high school numbers until there's travel-ball data"], ["college_d3", "College D3", "2026 Liberty League, Empire 8, NESCAC and UAA"],
     ["college_d2", "College D2", "Its own count and run tables; D3 settings where D2 data is thin"],   // v1.3; Drew, Nov 27: ship labelled (release_guard_d2 lists the D3 settings)
     ["college_d1", "College D1", "2026 Big East, America East and Ivy"], ["mlb", "Pro", "MLB 2010-15 run values, for comparison"],
-  ].map(([k, t, d]) => {
-    // V1.4 (H3): college and pro are turned off for now (their V1.3 code stays; V13_TEST brings them back for tests)
-    const off = !V13_TEST && typeof PCV14Game !== "undefined" && !PCV14Game.isOn(k);
-    return h("button", { class: off ? "choice off" : "choice", "aria-pressed": String(st.level === k), "aria-disabled": off ? "true" : null,
-      on: { click: () => { if (off) { toast(PCV14Game.MSG.levelChoice); return; } st.level = k; if (!V13_TEST && typeof PCV14Game !== "undefined") PCV14Game.normalizeSetup(st); changed(true); } } },
-      h("b", {}, t), h("span", {}, off ? PCV14Game.MSG.levelChoice : d));
+  ].filter(([k]) => V13_TEST || typeof PCV14Game === "undefined" || PCV14Game.isOn(k)).map(([k, t, d]) => {
+    // college and pro aren't offered (Drew, Dec 23); their V1.3 code stays, and V13_TEST shows them for its tests
+    return h("button", { class: "choice", "aria-pressed": String(st.level === k),
+      on: { click: () => { st.level = k; if (!V13_TEST && typeof PCV14Game !== "undefined") PCV14Game.normalizeSetup(st); changed(true); } } },
+      h("b", {}, t), h("span", {}, d));
   }));
   const tierChoices = h("div", { class: "choices" }, TIERS.map((t) => h("button", { class: "choice", "aria-pressed": String(st.inputs === t.n), on: { click: () => { st.inputs = t.n; changed(true); } } }, h("b", {}, t.t), h("span", {}, t.d))));
 

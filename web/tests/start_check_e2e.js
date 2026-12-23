@@ -1,5 +1,6 @@
 /*
  * Go-live fix 1: starting a game needs a signed-in member of a paid-up team, checked once, right before the game starts.
+ * CALL_DAYS (3) after the start its calls stop until the team passes the check again; entering, ending and syncing go on.
  * Drives the production game app (/app/game/, the built shell) against the local Supabase and the built site.
  * It makes its own accounts and teams, so it doesn't reset the database.
  * Run from the repo root after `npm run build` in web/, with the local Supabase running:
@@ -151,6 +152,52 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await pay(true);
     const ok = await a.p.evaluate(async (id) => { await startPlanned(await DB.D.get("games", id)); render(); return { dbId: G().dbId, call: !!G().call }; }, planned.id);
     check(ok.dbId === planned.id && ok.call, "and starts once the team is paid");
+
+    console.log("6b. Calls stop 3 days after the start, until the team is checked again");
+    const edge = await a.p.evaluate(() => { const D = 86400000, at = 1e12; return [CALL_DAYS, callsHeldAt({ at }, at + 3 * D - 1), callsHeldAt({ at }, at + 3 * D), callsHeldAt({ at, checked: at + 5 * D }, at + 8 * D - 1), callsHeldAt({ at, checked: at + 5 * D }, at + 8 * D)]; });
+    check(JSON.stringify(edge) === "[3,false,true,false,true]", `one setting, 3 days: calls a millisecond before, none at 3 days; the same after a new check (${edge})`);
+    // the game began this long ago; the call on screen is used up, so the next one has to be made
+    const began = (p, ms) => p.evaluate((d) => { const g = G(); g.started = { at: Date.now() - d, team: g.started.team, by: g.started.by }; g.call = null; g.v14err = null; engineDown = null; HOLD.at = 0; HOLD.no = null; S.view = "live"; save(); render(); }, ms);
+    const settled = (p) => p.waitForFunction(() => !HOLD.busy && HOLD.at > 0, null, { timeout: 15000 }).then(() => wait(150));
+    const DAYS3 = 3 * 86400000, held = () => a.p.locator("#calls-held").count();
+    const byHand = async (k) => {
+      await a.p.locator(".v14-manual").first().getByRole("group", { name: "Pitch" }).getByRole("button").first().click();
+      await a.p.locator(".v14-manual").first().getByRole("button", { name: "Use this pitch" }).click(); await pitch(a.p, k);
+    };
+    await pay(false); await a.ctx.setOffline(true);
+    await a.p.evaluate(async () => { if (PREP) { PREP.pass = null; await DB.D.put("meta", PREP); } });
+    await began(a.p, DAYS3 - 60000); s = await st(a.p);
+    check(s.call && !(await held()), "a minute before 3 days, not paid and with no signal: the call is up");
+    const n0 = s.n; await pitch(a.p, "b"); check((await st(a.p)).call && (await st(a.p)).n === n0 + 1, "and so is the next one");
+    await began(a.p, DAYS3 + 1000); await settled(a.p); s = await st(a.p); t = await main(a.p);
+    check(!s.call && /Calls have stopped/.test(t) && /check needs a signal/.test(t), "just after 3 days with no signal: no new call, and it says why");
+    const n1 = s.n; await byHand("b"); await byHand("c"); s = await st(a.p);
+    check(!s.call && s.n === n1 + 2, "pitches entered by hand are logged, and no call comes back");
+    await a.p.reload(); await ready(a.p); await tab(a.p, "live"); await settled(a.p);
+    check(!(await st(a.p)).call && await held() === 1, "a reload doesn't bring the calls back");
+    await a.ctx.setOffline(false); await wait(300);
+    await a.p.locator("#check-team").click(); await settled(a.p); t = await main(a.p);
+    check(!(await st(a.p)).call && /isn.t paid up/.test(t) && await a.p.locator('#calls-held a[href="/app/billing"]').count() === 1, "online and not paid: still none, with a link to billing");
+    await pay(true); await a.p.locator("#check-team").click(); await settled(a.p);
+    s = await st(a.p); check(s.call && !(await held()), "paid: Check the team again brings the calls back");
+    await pay(false); await a.ctx.setOffline(true); await pitch(a.p, "b"); await a.p.reload(); await ready(a.p); await tab(a.p, "live");
+    check((await st(a.p)).call, "that check is good for days: not paid, no signal and reloaded, the next call is up");
+    await a.ctx.setOffline(false); await pay(true); await wait(300);
+    await began(a.p, DAYS3 + 1000); await settled(a.p);
+    check((await st(a.p)).call, "a paid-up team with a signal gets its calls back without tapping anything");
+    await pay(false); await began(a.p, DAYS3 + 1000); await settled(a.p); await byHand("b");
+    const g2 = (await st(a.p)).dbId, mine = await a.p.evaluate(async (g) => (await DB.D.byIndex("events", "gameId", g)).filter((e) => PCDB.isPitch(e) && !e.deletedAt).length, g2);
+    check(!(await st(a.p)).call, "(stopped again)");
+    await a.p.evaluate(() => endGame()); await wait(400);
+    const over = await a.p.evaluate(async (g) => (await DB.D.get("games", g)).status, g2);
+    check(over === "final" && !(await st(a.p)).dbId, "the stopped game ends and is saved as final");
+    const kept2 = await a.p.evaluate(async () => { const x = await syncNow(true); return !!(x && x.locked); });
+    await pay(true); await a.p.evaluate(() => syncNow(true)); await wait(300);
+    const up = await served(g2); check(kept2 && mine === 5 && up === mine, `and syncs like any game: kept on the device while the team is locked, all ${mine} on the server once it is paid (${up})`);
+    // a game already going when the app was updated has no start time kept: its 3 days count from now
+    s = await start(a.p);
+    const legacy = await a.p.evaluate(() => { const g = G(); delete g.started; g.dbId = g.dbId || ensureGameRecord() || PCDB.uid("gam"); g.call = null; makeCall(); return { call: !!g.call, at: Date.now() - g.started.at < 5000 }; });
+    check(legacy.call && legacy.at, "a game from before this update keeps its calls; its days count from now");
 
     console.log("7. Someone who isn't allowed to call games");
     const tok = await rpc("coach", "pc_invite", { p: team, member_role: "viewer", pitcher: null, invite_email: null, under13: false });

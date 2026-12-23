@@ -1,5 +1,5 @@
 // Job H3 (V1.4 app hookup), in the browser on the shipped page (app/dist/pitch-caller.html), on an iPad-size screen:
-// college and pro turned off with a plain message, the strike / confidence boxes prefilled from Command / Stuff and
+// college and pro not offered in Setup, an old college game still opening and reading right, the strike / confidence boxes prefilled from Command / Stuff and
 // confirmed on the Roster, the game-start checklist, 7 innings locked, a college plan refused, and the adapter's input
 // (lineup slot, the opponent's ratings) built from the game on screen.
 //   node app/v14_setup_e2e.js
@@ -64,13 +64,11 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
   await page.waitForTimeout(300);
   check(await page.locator('.v14-needs').count() === 0 && (await page.locator('.pitch').count()) === 1, 'all confirmed: the call is on screen');
 
-  console.log('4. Setup: college and pro turned off, 7 innings locked, home or away required');
+  console.log('4. Setup: only high school and travel ball, 7 innings locked, home or away required');
   await page.evaluate(() => { S.view = 'setup'; save(); render(); });
-  const d3 = page.locator('button.choice', { hasText: 'College D3' });
-  check((await d3.getAttribute('aria-disabled')) === 'true' && /Turned off for now/.test(await d3.innerText()), 'College D3 is marked off, in plain words');
-  await d3.click({ force: true }); await page.waitForTimeout(100);   // aria-disabled: Playwright won't tap it unforced; a finger does
-  check((await page.evaluate(() => S.setup.level)) === 'hs' && /Turned off/.test(await toastText()), 'tapping it keeps high school and says why');
-  check(await page.locator('button.choice[aria-disabled="true"]').count() === 4, 'all four college / pro levels are off');
+  const levels = await page.locator('section.srow', { has: page.locator('h2', { hasText: /^Level$/ }) }).locator('button.choice b').allInnerTexts();
+  check(JSON.stringify(levels) === '["High school","Travel ball"]', 'the levels offered: ' + levels.join(', '));
+  check(await page.locator('button.choice', { hasText: /College|Pro\b/ }).count() === 0, 'no college or pro tile anywhere on Setup');
   const ver = await page.locator('#app-version').innerText();
   check(ver === 'PitchIQ 1.6.0 · engine 1.4.0', 'the version line names the V1.4 engine at high school: ' + JSON.stringify(ver));
   const inn = page.locator('input[placeholder="7"]').first();
@@ -114,6 +112,32 @@ const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 
     const rec = await dbPut('games', { status: 'planned', date: new Date().toISOString().slice(0, 10), level: 'hs', staffIds: S.setup.staffIds.slice(), lineup: [], setup: { home: true, innings: 9, extrasRunner: true } });
     await startPlanned(rec); return { innings: S.setup.innings, er: S.setup.extrasRunner }; });
   check(st9.innings === null && st9.er === false, 'an HS plan with 9 innings and the runner starts as a 7-inning game, no runner');
+
+  console.log('5b. A college game charted before the tiles went away still opens and reads right');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } }), url = `http://127.0.0.1:${server.address().port}/`;
+    const open = async (p) => { p.on('pageerror', (e) => errs.push(String(e))); await p.goto(url); await p.waitForFunction(() => typeof DB !== 'undefined' && DB.ready, null, { timeout: 15000 }); await p.waitForTimeout(300); };
+    // charted and saved by the older app (its test switch), at College D3
+    const old = await ctx.newPage(); await old.addInitScript(() => { window.PC_V13_LEVELS = true; }); await open(old);
+    const was = await old.evaluate(async () => {
+      S.setup.level = 'college_d3'; S.setup.inputs = 1; S.view = 'live'; S.game = newGame(); save(); render();
+      for (const r of ['ball', 'cstrike', 'foul', 'ball', 'whiff', 'cstrike', 'ball']) { if (!G().call) makeCall(); record({ result: r }); G().call = null; makeCall(); }
+      const id = G().dbId, log = G().log.map((e) => [e.n, e.pitch, e.res]).reverse(); await endGame(); return { id, log, level: S.history[0].level };
+    });
+    await old.close();
+    const now = await ctx.newPage(); await open(now);
+    const rec = await now.evaluate(async (id) => { const g = await DB.D.get('games', id); return { v13: V13_TEST, level: g.level, status: g.status, name: LEVELS[g.level] }; }, was.id);
+    check(!rec.v13 && was.level === 'college_d3' && rec.level === 'college_d3' && rec.status === 'final' && rec.name === 'College D3', 'the saved game keeps its level and its name: ' + JSON.stringify(rec));
+    await now.evaluate(() => { S.view = 'data'; save(); render(); });
+    await now.getByRole('button', { name: /With saved games \(1\)/ }).click();
+    check(/Charted from 7 pitches/.test(await now.locator('main').innerText()), 'the Data screen counts its 7 pitches');
+    await now.locator('#pastfix-game').selectOption(was.id); await now.waitForFunction(() => pastFix.evs && pastFix.evs.length, null, { timeout: 5000 });
+    const read = await now.evaluate(() => pastFix.evs.map((e) => [e.n, e.pitchName, e.res]));
+    check(was.log.length === 7 && JSON.stringify(read) === JSON.stringify(was.log), 'opened from the list, its pitches and results are the ones charted');
+    const table = await now.locator('main').innerText();
+    check(was.log.every(([, p]) => table.includes(p)), 'and they are on the screen');
+    await ctx.close();
+  }
 
   console.log('6. The adapter\'s input from the game on screen');
   const r = await page.evaluate(async () => {
