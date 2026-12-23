@@ -17,13 +17,16 @@ Every seed account uses the same password. It is in this file (git-ignored, neve
 
 | Team (level) | Coach | Player |
 |---|---|---|
-| Lakeview Varsity (HS) | `seed-lv-head@example.test` (head), `seed-lv-pitch@example.test` (pitching) | `seed-player-lv@example.test` (Caleb Romero) |
+| Lakeview Varsity (HS) | `drewkindlon@gmail.com` (head), `seed-lv-pitch@example.test` (pitching) | `seed-player-lv@example.test` (Caleb Romero) |
 | Pinecrest Varsity (HS) | `seed-pc-head@example.test` (head) | `seed-player-pc@example.test` (Kurt Mendez) |
 | Rivers 14U (travel) | `seed-rv-coach@example.test` (pitching coach here) | `seed-parent-r14-07@example.test` (parent, signs in as Theo Lang, under 13) |
 | Rivers 16U (travel) | `seed-rv-coach@example.test` (head) | `seed-player-r16@example.test` (Gavin Park) |
 | Northfield Baseball (college D3) | `seed-nf-head@example.test` (head), `seed-nf-pitch@example.test` (pitching), `seed-nf-caller@example.test` (caller), `seed-nf-viewer@example.test` (viewer) | `seed-player-nf@example.test` (Adam Kerr) |
 | Summit Baseball (college D1) | `seed-su-head@example.test` (head), `seed-su-pitch@example.test` (pitching) | `seed-player-su@example.test` (Aaron Tate) |
 
+- The Lakeview head coach was `seed-lv-head@example.test`. Its email is now `drewkindlon@gmail.com`, on the same account
+  (same user id, team, games and permissions). `build.js` and `add_logins.js` still use the old email, so a rebuild
+  brings back `seed-lv-head@example.test` (with the password in `seed_pass`).
 - Each head coach owns their organization. `seed-rv-coach` is on both Rivers teams.
 - Projected is on for Lakeview, Rivers 14U and Rivers 16U, so those players see their own Projected card.
 - The five `seed-player-*` logins were added after build B by `v14/seed/add_logins.js`. They use the coach's invite
@@ -52,7 +55,8 @@ world.
 
 Saved copies (git-ignored) are in `C:\dev\pc-v14\v14\seed\.local\buildB_full\`:
 
-- `buildB_with_logins_data.sql`: the rows of build B plus the five player logins. Use this one.
+- `buildB_drew_data.sql`: the rows of build B, the five player logins, Drew's email and the current password. Use this one.
+- `buildB_with_logins_data.sql`: the same, from before the email and password change.
 - `buildB_data.sql`: the rows of build B only.
 - `buildB_pg_dumpall.sql`: a whole-cluster dump of build B, as a last resort.
 
@@ -60,7 +64,7 @@ To restore (not tried yet):
 
 ```
 npx -y supabase@2.122.1 db reset --local
-docker exec -i supabase_db_pitch-caller psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < v14/seed/.local/buildB_full/buildB_with_logins_data.sql
+docker exec -i supabase_db_pitch-caller psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < v14/seed/.local/buildB_full/buildB_drew_data.sql
 ```
 
 Then start the site as in step 3.
