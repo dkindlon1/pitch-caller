@@ -17,9 +17,9 @@ n() { psql "$DB_URL" -Atqc "select count(*) from pg_tables where schemaname = 'p
 table 20260101000000 one; table 20260102000000 two
 
 run plan p1; ok $? "a dry run works"
+[ "$(n)" = 0 ] && grep -q 20260101000000_one.sql out && grep -q 20260102000000_two.sql out; ok $? "it lists both files and applies nothing"
 echo "select 1;" > supabase/migrations/20260103000000_odd-name.sql; ! run plan p0 && ! run apply p1 && grep -q "odd-name" out && [ "$(n)" = 0 ]; ok $? "a file name it can't list stops both"
 mv supabase/migrations/20260103000000_odd-name.sql aside/
-[ "$(n)" = 0 ] && grep -q 20260101000000_one.sql out && grep -q 20260102000000_two.sql out; ok $? "it lists both files and applies nothing"
 table 20260103000000 three; ! run apply p1 && [ "$(n)" = 0 ] && grep -q "isn't what that dry run showed" out; ok $? "a file added since: refused, nothing applied"
 mv supabase/migrations/20260103000000_three.sql aside/; cp supabase/migrations/20260102000000_two.sql aside/; echo "-- changed" >> supabase/migrations/20260102000000_two.sql
 ! run apply p1 && [ "$(n)" = 0 ]; ok $? "a file changed since: refused, nothing applied"
