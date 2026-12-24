@@ -59,6 +59,7 @@ const nextConfig: NextConfig = {
       { source: "/app/t/:team/games/:game/open", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       // a new worker (and so a new version of the app) is found the next time the app opens with a signal
       { source: "/app/game/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/app/game/" }] },
+      { source: "/portal-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/app/game/index.html", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

@@ -3,7 +3,7 @@
   "short_name": "PitchIQ",
   "description": "Call the game, pitch by pitch. Works with no signal once it's been opened on Wi-Fi.",
   "start_url": "/app/game/",
-  "scope": "/app/game/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#07090C",

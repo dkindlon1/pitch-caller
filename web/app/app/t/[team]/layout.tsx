@@ -3,6 +3,7 @@ import { teamFor } from "@/lib/team";
 import { coachNav, abilities } from "@/lib/nav";
 import { waitingOn } from "@/lib/upload_data";
 import { Frame } from "../../_frame/Frame";
+import { Offline } from "../../_frame/Offline";
 import { Night } from "../../_frame/Night";
 import { portalFonts } from "@/app/portal-font";
 
@@ -30,6 +31,7 @@ async function TeamFrame({ params, children }: { params: Params; children: React
       switchTo={others.map((x) => ({ href: x.role === "player" ? `/app/me/${x.team_id}` : `/app/t/${x.team_id}`, label: x.team_name, sub: x.org_name }))}
       off={t.active ? undefined : "Not switched on: nothing syncs until billing is done"}>
       {children}
+      {abilities(t).callGames ? <Offline game /> : null}
     </Frame>
   );
 }

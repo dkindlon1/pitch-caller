@@ -28,7 +28,7 @@ if (location.pathname === "/app/game") location.replace("/app/game/" + location.
     function live() { try { return typeof G === "function" && !!(G().dbId || G().started); } catch (e) { return false; } }
     function apply() {
       var w = reg.waiting;
-      if (!w || !navigator.serviceWorker.controller) return;
+      if (!w || !reg.active) return;
       if (live() || window.PC_BUSY) { window.PC_UPDATE_WAITING = true; return; }   // after this game (or its learning): checked again below
       window.PC_UPDATE_WAITING = false;
       w.postMessage("skipWaiting");

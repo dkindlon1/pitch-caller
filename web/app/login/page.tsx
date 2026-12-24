@@ -6,11 +6,12 @@ import { connection } from "next/server";
 import { resendConfirm, signIn, signUp } from "./actions";
 import { AGE_COOKIE, MONTHS, birthYears, safeNext } from "@/lib/age";
 import { Shell } from "../shell";
+import { homeScreen } from "@/lib/home_screen";
 
 // the portal's own bar colour for the browser chrome (the public site keeps its own in the root layout)
 export const viewport: Viewport = { themeColor: "#0c0b0e", colorScheme: "dark", width: "device-width", initialScale: 1 };
 
-export const metadata: Metadata = { title: "Sign in · PitchIQ", robots: { index: false } };
+export const metadata: Metadata = { ...homeScreen, title: "Sign in · PitchIQ", robots: { index: false } };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || "";
