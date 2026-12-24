@@ -1,6 +1,6 @@
 # Your iPad and iPhone check, on staging
 
-For Drew. Rewritten December 23, 2026 for the Firebase staging site, and updated December 24 after your first try on the iPad.
+For Drew. Rewritten December 23, 2026 for the Firebase staging site, and updated December 24 after your first try on the iPad and the second round of fixes.
 About 60 minutes, plus 3 minutes three days later.
 Claude walked through it in a desktop browser at iPad and iPhone sizes, on a copy of the demo teams; only you can check the
 real devices. Do the steps in order. Write down the number of any step that doesn't do what it says, and keep going.
@@ -32,7 +32,8 @@ checked with the demo teams, because every one is paid. The automatic tests cove
 ## B. Signing in (2 minutes)
 
 7. Look at the screen: **Sign in to start a game**. There is no pitch call anywhere.
-8. Sign in as Lakeview and pick **Seed: Lakeview Varsity**.
+8. Sign in as Lakeview. Your team comes first, and **Start a team** is only a small link under it. Tap **Seed: Lakeview
+   Varsity** once. The screen says **Getting Seed: Lakeview Varsity…** and nothing else can be tapped until it's done.
 9. Tap **Setup** at the top, and find the line that ends "signed in as …". It names Lakeview's account, as pitching coach.
 
 ## C. Get ready for offline (5 minutes)
@@ -53,8 +54,9 @@ checked with the demo teams, because every one is paid. The automatic tests cove
 19. Swipe the app away.
 20. Open **PitchIQ staging** again. It opens with no signal.
 21. On the Game screen, tap **Start the game**. Evan Brooks starts. A call appears: a pitch, and where to aim it.
-22. Call five pitches: tap where the pitch went, then the result. The count is right each time, and tapping fast never zooms
-    the page.
+22. Call five pitches: tap where the pitch went, then the result. The five result buttons are big, each its own color. After
+    each tap the **last pitch and its result** show at the top beside the count, and the score is there too. The count is right
+    each time, and tapping fast never zooms the page. Turn the iPad: nothing is cut off either way.
 23. Tap **Undo**. The last pitch and the count go back.
 24. Tap **Coach**, then **Pitching change**, then **Caleb Romero**. If it asks for his strike grades, confirm them right there and
     tap **Bring in Caleb Romero**. His name shows at the top, and the call is for him.
@@ -98,14 +100,17 @@ Only a real iPad can show these. Leave Airplane mode off until a step says so.
 48. Tap the PitchIQ mark. The home page opens. Go back and sign in as Lakeview.
 49. Tap Share, **Add to Home Screen**, and name it **PitchIQ team**. Close Safari and open **PitchIQ team**. It fills the screen.
     It may ask you to sign in once more: each icon keeps its own sign-in.
-50. Open the team, then tap **Game app**. It opens in the same full screen: no panel, no X, no Safari bar.
+50. Open the team, then tap **Game app**. It opens in the same full screen: no panel, no X, no Safari bar. It's **already signed
+    in** as Lakeview, on that team, at **Who's pitching?** You typed no second password.
 51. Tap **Team page** at the top. You're back on the team's page, still full screen.
-52. Tap **Game app** again, sign in if it asks, tap a pitcher and start a game. Call one pitch.
+52. Tap **Game app** again, tap a pitcher and start a game. Call one pitch.
 53. Open the menu (☰) and tap **Team page** once. The game stays, and it says to tap again. Tap it again: the team's page opens.
 54. Tap **Game app**. The game is there, with the same count.
 55. End it (menu, **End game** twice). In Setup, wait for **Nothing waiting to go up**.
 56. Turn on Airplane mode, swipe **PitchIQ team** away, and open it again. The game app opens by itself.
 57. Turn Airplane mode off. Open **PitchIQ staging**, open the menu or the top bar, and tap **Team page**. It stays full screen too.
+    On the team page, tap **Sign out**. It says the game app is **still signed in**, and as whom. In the game app, open Setup and
+    tap **Sign out**: it says whether the team pages are still signed in.
     Then delete **PitchIQ team** and use one icon: a game on one icon isn't on the other until it has synced.
 
 ## H. The iPhone (8 minutes)
