@@ -5,8 +5,8 @@ import type { NextRequest } from "next/server";
 // address? The caller sends a fingerprint of his own; the answer is how many addresses came and which positions, counted
 // from the right, match it. Never an address. Removed in the same job.
 export async function GET(req: NextRequest) {
-  if (process.env.ADDRESS_CHECK !== "on") return new Response(null, { status: 404 });
   const mine = req.headers.get("x-check") || "", list = (req.headers.get("x-forwarded-for") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (process.env.ADDRESS_CHECK !== "on") return new Response(null, { status: 404 });
   const at = list.flatMap((x, i) => (createHash("sha256").update(x.toLowerCase()).digest("hex") === mine ? [list.length - i] : []));
   return Response.json({ count: list.length, fromTheRight: at }, { headers: { "cache-control": "no-store" } });
 }
