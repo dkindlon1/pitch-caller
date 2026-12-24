@@ -36,6 +36,9 @@ test("no key, address or email in either file: those are names of secrets", () =
   assert.deepEqual(plain, ["RETENTION_DELETE", "SEARCH_INDEXING", "TRUSTED_PROXIES"]);
   for (const e of merged) assert.ok((e.value === undefined) !== (e.secret === undefined), e.variable);
 });
+test("the visitor's address is where staging showed it to be: two of Google's own after it", () => {
+  assert.equal(base.env?.find((e) => e.variable === "TRUSTED_PROXIES")?.value, "2");
+});
 test("SITE_URL and SEARCH_INDEXING are there for the build and at run time; the keys only at run time", () => {
   for (const e of merged) assert.deepEqual(e.availability, ["SITE_URL", "SEARCH_INDEXING"].includes(e.variable) ? ["BUILD", "RUNTIME"] : ["RUNTIME"], e.variable);
 });

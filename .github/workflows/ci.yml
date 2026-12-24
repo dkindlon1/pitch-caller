@@ -35,6 +35,8 @@ jobs:
       - run: scripts/test-sql.sh
       - name: The Promote workflow's script, on a scratch database (dry run, then exactly that list)
         run: scripts/run-check.sh promote_test scripts/release/promote_test.sh
+      - name: The script that clears the test organization, on a scratch database
+        run: scripts/run-check.sh clear_test_org_test scripts/release/clear_test_org_test.sh
 
   # The long engine suites: on main here, and by themselves when engine or app files change (engine.yml, which says why).
   engine:

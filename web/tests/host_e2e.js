@@ -37,7 +37,7 @@ const check = (ok, msg) => { checks++; console.log((ok ? "  ok   " : "  FAIL ") 
   // the host's proxy: the server sees its internal name, in Host and in x-forwarded-host
   let how = "both";
   const front = http.createServer((req, res) => {
-    const headers = { ...req.headers, host: INNER, "x-forwarded-proto": "https", "x-forwarded-for": `${req.headers["x-forwarded-for"] || ""}203.0.113.9, 34.8.0.1` };
+    const headers = { ...req.headers, host: INNER, "x-forwarded-proto": "https", "x-forwarded-for": `${req.headers["x-forwarded-for"] || ""}203.0.113.9, 34.8.0.1, 34.8.0.2` };
     delete headers["x-forwarded-host"]; if (how === "both") headers["x-forwarded-host"] = INNER;
     const up = http.request({ host: "localhost", port: PORT, path: req.url, method: req.method, headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     up.on("error", () => res.destroy()); req.pipe(up);

@@ -73,7 +73,8 @@ env:
   - variable: SEARCH_INDEXING
     value: "off"
     availability: [BUILD, RUNTIME]
-  # How many addresses Google adds after the visitor's own in x-forwarded-for (web/lib/client_ip.ts). Checked on staging.
+  # How many addresses Google adds after the visitor's own in x-forwarded-for (web/lib/client_ip.ts). Measured on
+  # staging, Dec 23, 2026: two, whatever the visitor sends.
   - variable: TRUSTED_PROXIES
-    value: "1"
+    value: "2"
     availability: [RUNTIME]

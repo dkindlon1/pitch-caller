@@ -233,12 +233,17 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
     check((await page.locator(".pq-form-problem").innerText()) === "This site can't send messages yet.", "with no email provider it says so instead of faking a send");
     const hp = await fetch(URL_ + "api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ website: "x" }) });
     check(hp.status === 200, "the hidden field turns bots away quietly");
-    // go-live fix 8: behind Google's load balancer the visitor's own address is second from the right; whatever he puts in front of it is his
+    // go-live fix 8: behind Google's load balancer the visitor's own address is third from the right; whatever he puts in front of it is his
     const post = (xff) => fetch(URL_ + "api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": xff, "x-vercel-forwarded-for": xff.split(",")[0], "x-real-ip": xff.split(",")[0] },
       body: JSON.stringify({ name: "Sam Ortiz", email: "sam@school.edu", role: "Head coach", level: "High school", message: "We have six pitchers and want help." }) }).then((r) => r.status);
-    const st = []; for (let i = 0; i < 6; i++) st.push(await post(`10.9.${i}.1, 203.0.113.9, 34.8.0.1`));
+    const st = []; for (let i = 0; i < 6; i++) st.push(await post(`10.9.${i}.1, 203.0.113.9, 34.8.0.1, 34.8.0.2`));
     check(st.slice(0, 5).every((x) => x === 503) && st[5] === 429, `a visitor who fakes a new address each time still gets five an hour (${st.join(" ")})`);
-    check(await post("10.9.0.1, 203.0.113.77, 34.8.0.1") === 503, "someone else isn't held back by him");
+    check(await post("10.9.0.1, 203.0.113.77, 34.8.0.1, 34.8.0.2") === 503, "someone else isn't held back by him");
+    const hs = async (u) => { const r = await fetch(URL_ + u, { redirect: "manual" }), h = (k) => r.headers.get(k); await r.arrayBuffer();
+      return h("strict-transport-security") === "max-age=31536000" && h("x-content-type-options") === "nosniff" && h("referrer-policy") === "strict-origin-when-cross-origin" && h("content-security-policy") === "frame-ancestors 'self'" && h("x-robots-tag") === "noindex, nofollow" && !h("x-powered-by") ? "" : `${r.status} /${u}`; };
+    const none = (await Promise.all(["", "login", "terms", "robots.txt", "app/game/", "app/game/sw.js", "api/contact", "nope"].map(hs))).filter(Boolean);
+    check(!none.length, `pages, files, the API and a 404 all carry the security headers, and noindex since SEARCH_INDEXING isn't on (${none.join("; ") || "all 8"})`);
+    check(/^User-Agent: \*\s+Disallow: \/\s*$/i.test(await (await fetch(URL_ + "robots.txt")).text()), "and robots.txt keeps every search engine out");
     const bad = await fetch(URL_ + "api/contact", { method: "POST", body: "{{{" });
     check(bad.status === 400, "a broken request gets a 400");
   } finally {

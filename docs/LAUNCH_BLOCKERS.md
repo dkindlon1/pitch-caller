@@ -1,6 +1,6 @@
 # Launch blockers
 
-What must be done before real coaches sign up. Each needs Drew.
+What must be done before real coaches sign up. Each needs Drew. The order on the day: docs/RELEASE_golive.md.
 
 1. **Contact email.** Every page that says where to write still shows "[contact email coming before launch]". Buy the
    domain, then set `CONTACT_EMAIL` in `web/lib/legal.ts` (the one place).
@@ -15,3 +15,6 @@ What must be done before real coaches sign up. Each needs Drew.
    export or report email goes out.
 5. **The Promote workflow's secret.** Add `SUPABASE_PROD_DB_URL` as a *repository* secret on GitHub
    (docs/RUNBOOK_firebase_2026.md, 2.1). The one in the "production" environment stops working when the repo goes private.
+6. **Let search engines in, on production only.** The site tells Google to stay out until `SEARCH_INDEXING` is `on` in the
+   production backend's own settings (docs/RUNBOOK_firebase_2026.md, 2.5 step 5). Nothing breaks without it; nobody finds the
+   site either. It must never be on in staging.

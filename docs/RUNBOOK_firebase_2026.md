@@ -1,7 +1,8 @@
 # Moving PitchIQ to Firebase: the runbook
 
 For Drew. Written December 23, 2026. Nothing here has been run on a real Firebase account: the build and the tests ran on
-this PC. Do it in order: **Part 1 staging**, **Part 2 the switch**, **Part 3 rollback**. The database stays on Supabase.
+this PC, and staging since. Do it in order: **Part 1 staging**, **Part 2 the switch**, **Part 3 rollback**. The database stays on
+Supabase. On release day, [RELEASE_golive.md](RELEASE_golive.md) gives the order and sends you here for the screens.
 
 Google's screens change. Each step links the page it came from (read Dec 23, 2026); if a button isn't where this says,
 trust the page. Where the page didn't give the exact click, this says "look for".
@@ -49,7 +50,9 @@ two in staging and two in production is four. The server itself:
 `SITE_URL` has no slash at the end. No secret may be empty. It's the only one also used while building.
 
 Set in `web/apphosting.yaml` itself, because they aren't private: `RETENTION_DELETE` (`off`: the 12-month clean-up only
-reports) and `TRUSTED_PROXIES` (`1`, checked in Job 3).
+reports), `TRUSTED_PROXIES` (`2`, checked on staging) and `SEARCH_INDEXING` (`off`). **`SEARCH_INDEXING`** decides whether search
+engines may list the site. Anything but `on` keeps them out, so staging stays hidden and so does production until you turn it
+on in 2.5. Never turn it on in staging, and never in the file: staging reads that file too.
 Set by the host, nothing to do: `NODE_ENV`, `PORT`, `K_SERVICE` (Google), `VERCEL` (Vercel).
 Tests only, never set: `STRIPE_FAKE_API`, `RESEND_FAKE_API`.
 Named in the code but used by no page yet: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
@@ -169,7 +172,15 @@ node scripts/apphosting/smoke.mjs https://THE-ADDRESS
 ```
 
 It opens the home page, sign-in, Terms, Privacy, and the game app with all its files and settings. Anything but a 200
-fails, a redirect too. It must end with **"all 13 smoke checks passed"** (the number grows if the game app gets more files).
+fails, a redirect too. Then it checks that every answer has the security headers, that search engines are kept out, and that
+Google's edge serves this version of the home page, Terms and Privacy, with every script, style and font they name. (Google
+keeps those three pages for up to a year, and a rollout replaces them.) It must end with **"all 20 smoke checks passed"** (the
+number grows if the game app gets more files). On production, once search engines are let in (2.5), add the word `indexed`:
+
+```
+node scripts/apphosting/smoke.mjs https://YOUR-DOMAIN indexed
+```
+
 It only reads, so it's safe on production. If it fails, don't send people to that version: on production, go to Part 3.
 
 **The build tool's version.** Google picks the version of `@apphosting/adapter-nextjs` that builds the site, and it can change
@@ -204,7 +215,8 @@ Pick a quiet day with no games. You need the domain, the lawyer's Terms and the 
    run it again with **include_all** ticked.
 5. **Migrations, run 2.** Run workflow again: action **apply**, `dry_run_id` = the number from that summary, `confirm` =
    `PROMOTE`. It applies exactly that list, or nothing if anything changed, then checks row-level security. It must be green.
-6. Vercel: promote the deployment of that same `main` commit, and turn auto-assign back on. Vercel is now current.
+6. Vercel: promote the deployment of that same `main` commit, so both hosts run the same version while the domain moves.
+   Leave auto-assign off.
 
 ### 2.2 The production backend
 Repeat 1.1 steps 3 and 4, then 1.3 and 1.4 with `--project PRODUCTION_PROJECT_ID` in every command, with production's values and live branch `main`. Then:
@@ -239,6 +251,12 @@ The new endpoint can keep the Firebase address for good; it works the same after
    sign in only on the domain, not on the Firebase address. Run the smoke test (1.10) on the Firebase address.
 4. Do the last step: point the domain at Firebase, and remove Vercel's records and any AAAA record. It can take minutes to
    a day. Meanwhile some visitors get Vercel and some Firebase; both work, on the same database.
+5. **Let search engines in**, when the domain shows the new site. The **production** project (check the name at the top), the
+   backend, **Settings > Environment**, under "Environment variables" **Add new**, a standard variable: name
+   `SEARCH_INDEXING`, value `on`, in small letters. Press **Save and deploy**: it builds and rolls out again
+   ([configure](https://firebase.google.com/docs/app-hosting/configure)). A value set there wins over the file.
+6. Run the smoke test on your domain with the word `indexed` at the end. If it says search engines are kept out, the value
+   isn't exactly `on`, or that rollout isn't live yet.
 
 ### 2.6 Hand over the daily jobs, the same day
 1. In the command window: `gcloud config set project PRODUCTION_PROJECT_ID`, then `gcloud config get project` to see that it
@@ -286,9 +304,10 @@ Either way, run the smoke test (1.10) afterwards.
 
 1. **Is the whole repository there during the build? Yes** (answered on staging, Dec 23, 2026). With the root directory
    `web`, the build still sees `app/dist` beside it, so nothing has to be copied into `web/`.
-2. **What does x-forwarded-for look like?** Not documented. Send a request with a made-up x-forwarded-for and log only how
-   many addresses arrive and which position holds the real one; set `TRUSTED_PROXIES` from that (`web/lib/client_ip.ts`).
-   Until then the contact form's and waitlist's limits could count the wrong address.
+2. **What does x-forwarded-for look like? The visitor's own address is third from the right** (answered on staging, Dec 23,
+   2026). Google adds it and two of its own after whatever the visitor sent, so `TRUSTED_PROXIES` is `2`. Tried with no, one
+   and three made-up addresses, two headers, and the real address made up. The contact form's count is kept in each server's
+   memory, so with several servers running a visitor gets up to five an hour from each.
 3. **What are Host and x-forwarded-host?** Also not documented. The site works either way (`web/tests/host_e2e.js`); note it.
 4. **How long may a request run?** Cloud Run's default is 300 seconds and App Hosting documents no setting. Time both daily jobs.
 5. Stop the server during a lapse on staging (a new rollout does it) and see the next daily job finish the exports.

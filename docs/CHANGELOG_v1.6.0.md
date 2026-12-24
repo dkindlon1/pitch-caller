@@ -1,6 +1,6 @@
 # PitchIQ 1.6.0 (engine 1.4.0): changelog
 
-Branch `feat/v14-app`. Not released: nothing is on main or production until Drew's go (see docs/RELEASE_v1.6.0.md).
+Branch `feat/v14-app`. Not released: nothing is on main or production until Drew's go (see docs/RELEASE_golive.md).
 The setup screen reads `PitchIQ 1.6.0 · engine 1.4.0` on a high school or travel team.
 
 ## For coaches

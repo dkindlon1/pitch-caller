@@ -7,9 +7,3 @@ runConfig:
   cpuAlwaysAllocated: true
   minInstances: 0
   maxInstances: 2
-
-env:
-  # TEMPORARY: web/app/api/address-check
-  - variable: ADDRESS_CHECK
-    value: "on"
-    availability: [RUNTIME]

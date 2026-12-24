@@ -66,6 +66,8 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await page.goto(SITE + "/app/game/"); await ready();
     await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
     const ctl = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller));
+    const sent = async (u) => { const r = await fetch(SITE + u); await r.arrayBuffer(); return ["strict-transport-security", "x-content-type-options", "referrer-policy", "content-security-policy"].every((k) => r.headers.get(k)) && !r.headers.get("x-powered-by"); };
+    check(await sent("/app/game/") && await sent("/app/game/sw.js") && await sent("/app/game/config.json"), "the game page, its worker and its settings come with the security headers (everything below runs under them)");
     const man = await (await fetch(SITE + "/app/game/manifest.webmanifest")).json();
     check(ctl && man.start_url === "/app/game/" && man.display === "standalone", `the service worker controls the page, and the manifest makes it installable (controller: ${ctl})`);
     // syncSetup fetches the site's config after the database opens; wait for it rather than racing it
