@@ -243,6 +243,7 @@ const num = (s) => parseInt(String(s).replace(/[^0-9]/g, ""), 10);
       return h("strict-transport-security") === "max-age=31536000" && h("x-content-type-options") === "nosniff" && h("referrer-policy") === "strict-origin-when-cross-origin" && h("content-security-policy") === "frame-ancestors 'self'" && h("x-robots-tag") === "noindex, nofollow" && !h("x-powered-by") ? "" : `${r.status} /${u}`; };
     const none = (await Promise.all(["", "login", "terms", "robots.txt", "app/game/", "app/game/sw.js", "api/contact", "nope"].map(hs))).filter(Boolean);
     check(!none.length, `pages, files, the API and a 404 all carry the security headers, and noindex since SEARCH_INDEXING isn't on (${none.join("; ") || "all 8"})`);
+    check((await fetch(URL_ + "app/t/x/games/y/open", { redirect: "manual" })).headers.get("referrer-policy") === "no-referrer", "the address that starts a game, which carries a key, sends no referrer");
     check(/^User-Agent: \*\s+Disallow: \/\s*$/i.test(await (await fetch(URL_ + "robots.txt")).text()), "and robots.txt keeps every search engine out");
     const bad = await fetch(URL_ + "api/contact", { method: "POST", body: "{{{" });
     check(bad.status === 400, "a broken request gets a 400");

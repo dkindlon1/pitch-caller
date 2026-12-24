@@ -39,6 +39,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ team
   const q = new URLSearchParams({ game, team, name: t.team_name });
   const res = goTo(`/app/game/?${q}${hand ? `#pq=${hand}` : ""}`);
   res.headers.set("Cache-Control", "no-store");
-  res.headers.set("Referrer-Policy", "no-referrer");
+  // Referrer-Policy: no-referrer comes from next.config.ts
   return res;
 }

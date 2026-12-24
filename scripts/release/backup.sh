@@ -16,6 +16,9 @@ stop() { echo "STOP: $1"; exit 1; }
 hide() { sed -E 's#postgres(ql)?://[^ "]*#(connection string)#g'; }
 tool() { docker run --rm -i -e DB_URL -v "$dir:/out" --add-host host.docker.internal:host-gateway --entrypoint bash "$IMAGE" -c "$1"; }
 
+# asked first and answered in our own words: the tools' messages can quote part of the password
+tool 'psql "$DB_URL" -Atqc "select 1"' > /dev/null 2>&1 < /dev/null || stop "couldn't connect. Is Docker running, and is the string right? A % @ # / : or ? in the password must be written %25 %40 %23 %2F %3A %3F."
+
 echo "1. Copying the database to $dir/$name.dump"
 tool 'pg_dump "$DB_URL" -Fc -n public -n private -n auth -n supabase_migrations -f /out/'"$name.dump" 2>&1 | hide
 [ "${PIPESTATUS[0]}" = 0 ] && [ -s "$dir/$name.dump" ] || stop "the copy failed. Nothing else was done."

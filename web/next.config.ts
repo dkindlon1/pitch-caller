@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: everywhere },
+      // starting a game hands the game app a key in the address: this answer names no page to anyone (Next drops a header the
+      // route sets itself when one is set here)
+      { source: "/app/t/:team/games/:game/open", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       // a new worker (and so a new version of the app) is found the next time the app opens with a signal
       { source: "/app/game/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/app/game/" }] },
       { source: "/app/game/index.html", headers: [{ key: "Cache-Control", value: "no-cache" }] },

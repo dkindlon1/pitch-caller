@@ -10,8 +10,9 @@ instead of Vercel. The database stays on Supabase (pitchiq-prod). Firebase's scr
 **Before the day**
 - The branch's last commit is green on GitHub, and the smoke test passes on staging.
 - [LAUNCH_BLOCKERS.md](LAUNCH_BLOCKERS.md) is done, and your [iPad and iPhone check](IPAD_CHECKLIST_v14_2026-12-12.md) too.
-- Runbook 2.1 step 1 (GitHub's secret) and 2.2 (the production backend and its secrets, automatic rollouts **off**) are
-  done, up to but not including its first rollout.
+- Runbook 2.1 step 1 (GitHub's secret) and 2.2 steps 1, 2 and 4 (the production backend, its secrets, its name) are done.
+  Making the backend starts a build of the old `main` by itself. Ignore it, failed or not, and turn automatic rollouts
+  **off** straight after, or step 3 puts the new site on Firebase before its database is ready.
 - Pick a weekday morning with no games. Allow half a day.
 
 **The order matters:** the new site needs the new database, so the database always goes first. Up to step 5, stopping costs
@@ -119,15 +120,14 @@ node scripts/apphosting/smoke.mjs https://THE-FIREBASE-ADDRESS
 ```
 
 - **Check:** "all … smoke checks passed". Search engines are still kept out at this point, and the test expects that.
-- Then runbook 2.3 (Drew signs in, starts and ends one test game) and 2.4 (the new Stripe endpoint beside the old one).
+- Then, in this order (Drew): **runbook 2.1 step 6**, Vercel gets the same commit, by hand, because both sites are about to
+  answer Stripe and the old version doesn't have the "one email each" protection; **2.3**, sign in, start and end one test
+  game; **2.4**, the new Stripe endpoint beside the old one.
 - **Stop if** anything fails. The domain hasn't moved, so nobody has noticed.
 
 ## 8. The domain (Drew)
 
-First, runbook 2.1 step 6: Vercel gets the same commit, by hand. While the domain moves some visitors still land there, and
-the old version doesn't have the "one email each" protection. It's also your way back.
-
-Then runbook 2.5, all of it, in its order: `SITE_URL` first, a rollout of the same commit, then the domain, then let search engines
+Runbook 2.5, all of it, in its order: `SITE_URL` first, a rollout of the same commit, then the domain, then let search engines
 in.
 
 - **Check:** the smoke test on `https://` your domain passes, with the word `indexed` at the end. Claude runs it.
@@ -150,18 +150,18 @@ Do this after your last test on production, and before the first real coach.
 
 1. Stripe: cancel the test organization's subscription, if it has one. The script can't do that.
 2. Supabase, pitchiq-prod, **Storage > exports**: delete what's in it, if anything. The script refuses until it's empty.
-3. In Git Bash, in the repository's folder. The first line asks for the connection string and doesn't show it. The second
-   only counts. Put your organization's exact name in place of the capitals:
+3. Wait ten minutes, so Stripe's last messages arrive before you clear.
+4. In Git Bash, in the repository's folder. It asks for the connection string (as in step 1) and the organization's exact name,
+   and only counts:
 
 ```
-read -rsp "Connection string: " DB_URL; export DB_URL; echo
-docker run --rm -i -e DB_URL postgres:17 bash -c 'psql "$DB_URL" -v org="YOUR TEST ORGANIZATION"' < scripts/release/clear_test_org.sql
+scripts/release/clear_test_org.sh
 ```
 
-4. Read the counts. If they're a test organization's counts, run it again with the confirm word:
+5. Read the counts. If they're a test organization's counts, run it again with the confirm word:
 
 ```
-docker run --rm -i -e DB_URL postgres:17 bash -c 'psql "$DB_URL" -v org="YOUR TEST ORGANIZATION" -v confirm=CLEAR' < scripts/release/clear_test_org.sql
+scripts/release/clear_test_org.sh CLEAR
 ```
 
 It removes the organization, its teams, and everything under them, and leaves every account, your admin access and the admin
@@ -175,11 +175,12 @@ log. It's all or nothing.
 
 ## 11. Confirm it's empty, and open the doors (both)
 
-Run the counting line from step 10 once more.
+Run `scripts/release/clear_test_org.sh` once more, without the word.
 
 - **Check:** `EMPTY: there is no organization in this database`. Sign in on the domain: you have no teams, and `/admin` opens.
-- **Stop if** there's any row left other than accounts and admins.
-- Close the Git Bash window, so the connection string is gone. Then invite the first coach.
+- **Stop if** there's any row left other than accounts and admins. One exception: a few `private.stripe_events` rows are
+  harmless. They're late messages from Stripe about the organization you removed.
+- Then invite the first coach.
 
 ## After
 
@@ -204,7 +205,7 @@ Run the counting line from step 10 once more.
   the ten above and applied none of them; then it applied them in 5 seconds. Every row that was there was still there and
   unchanged, and row-level security was on for every table. Then every database suite passed.
 - **Step 1:** the script, on that database: 80 tables, restored with the same counts.
-- **Step 10:** the script, on that database, signed in the way you will be; and `clear_test_org_test.sh`, which puts a row in
+- **Step 10:** the script, on that database, signed in the way you will be, through the same command; and `clear_test_org_test.sh`, which puts a row in
   every table that can point at an organization or a team, then tries every way it should refuse.
 - **Not rehearsed:** everything on GitHub, Vercel, Firebase, Stripe and at your DNS; production's real size; and whether
   production really is at the level this assumes. Step 4 answers the last one before anything changes.

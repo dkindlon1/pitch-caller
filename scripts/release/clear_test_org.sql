@@ -1,5 +1,5 @@
 -- Removes the one test organization in a database, with everything under it, and keeps every account and admin access.
--- Run with psql. Without the confirm word it only counts:
+-- Run by clear_test_org.sh, or with psql. Without the confirm word it only counts:
 --   psql "$DB_URL" -v org='The Organization Name' < scripts/release/clear_test_org.sql
 --   psql "$DB_URL" -v org='The Organization Name' -v confirm=CLEAR < scripts/release/clear_test_org.sql
 -- It refuses, and changes nothing, if any other organization exists, if the name isn't exactly this one's, if its owner isn't
@@ -71,6 +71,6 @@ commit;
 \elif :is_empty
   \echo 'CLEARED: the organization and everything under it is gone.'
 \else
-  \echo 'COUNTED ONLY: nothing was changed. To remove it, run this again with -v confirm=CLEAR'
+  \echo 'COUNTED ONLY: nothing was changed. To remove it, run this again with the word CLEAR'
 \endif
 \echo 'Accounts that are not admins:' :others '(kept: remove test ones yourself in Supabase, Authentication, Users)'
