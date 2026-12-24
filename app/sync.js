@@ -319,6 +319,14 @@
       pull: (table, cur) => rpc("pc_pull", { p: programId, tbl: table, after_xid: cur.xid || 0, after_id: cur.id || "", lim: 500 }),
       // teams and organizations (programId is the team)
       myTeams: () => rpc("pc_my_teams", {}),
+      // the organizations this account owns: { id, name } (to find one that was made when its answer got lost)
+      myOrgs: async (userId) => {
+        const res = await fx(`${restUrl.replace(/\/$/, "")}/organizations?select=id,name&owner_id=eq.${encodeURIComponent(userId)}&order=created_at.desc`,
+          { headers: { apikey: apiKey, authorization: `Bearer ${await token()}` } });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(json)) { const err = new Error((json && json.message) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        return json;
+      },
       createOrg: (name, level) => rpc("pc_create_org", { name, level }),
       createTeam: (org, name, level, timezone, joinAs) => rpc("pc_create_team", { org, name, level, timezone: timezone || "America/New_York", join_as: joinAs || null }),
       // invites are link tokens, optionally tied to one email; the server checks who may do each of these

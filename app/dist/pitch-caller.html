@@ -5722,6 +5722,14 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
       pull: (table, cur) => rpc("pc_pull", { p: programId, tbl: table, after_xid: cur.xid || 0, after_id: cur.id || "", lim: 500 }),
       // teams and organizations (programId is the team)
       myTeams: () => rpc("pc_my_teams", {}),
+      // the organizations this account owns: { id, name } (to find one that was made when its answer got lost)
+      myOrgs: async (userId) => {
+        const res = await fx(`${restUrl.replace(/\/$/, "")}/organizations?select=id,name&owner_id=eq.${encodeURIComponent(userId)}&order=created_at.desc`,
+          { headers: { apikey: apiKey, authorization: `Bearer ${await token()}` } });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(json)) { const err = new Error((json && json.message) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        return json;
+      },
       createOrg: (name, level) => rpc("pc_create_org", { name, level }),
       createTeam: (org, name, level, timezone, joinAs) => rpc("pc_create_team", { org, name, level, timezone: timezone || "America/New_York", join_as: joinAs || null }),
       // invites are link tokens, optionally tied to one email; the server checks who may do each of these
@@ -13151,6 +13159,7 @@ function render() {
   document.documentElement.classList.toggle("gs-on", gs);
   if (!gs) { coachOpen = false; menuOpen = false; }
   if (!coachOpen && typeof BRING !== "undefined") { BRING.open = false; BRING.pid = null; }
+  if (typeof JOIN !== "undefined" && joining()) { document.documentElement.classList.remove("gs-on"); app.replaceChildren(joinView()); return; }   // round 2: getting a team, and nothing else to tap
   app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, gs && S.view === "live" ? null : dbNote, S.view === "setup" ? gated(setupView) : S.view === "data" ? gated(dataView) : S.view === "roster" ? gated(rosterView) : S.view === "bullpen" ? gated(bullpenView) : liveView()].filter(Boolean));
   if (gs && S.view === "live" && dbNote) { const m = app.querySelector("main.gs"); if (m) m.insertBefore(dbNote, m.querySelector(".gs-strip")); else app.prepend(dbNote); }   // GS1: in the screen's column, so the results stay on screen
   if (gsFocusNext) { const f = document.querySelector(gsFocusNext); gsFocusNext = ""; if (f) f.focus({ preventScroll: true }); }
@@ -14361,7 +14370,7 @@ const DB = { D: null, ready: false, failed: null, warm: false,   // warm: start-
   teams: new Map(), pitchers: new Map(), catchers: new Map(), hitters: new Map(),
   checkins: new Map(), models: new Map(), sessions: new Map(), counts: new Map() };
 // games set up on the website (see openFromPortal): a message to show, and today's planned games on this device
-var PORTAL = { msg: null, today: [] };
+var PORTAL = { msg: null, today: [], switched: null };
 const FATIGUE = { hs: 60, travel: 60, college_d3: 75, college_d2: 75 /* PLACEHOLDER_D2: D3's */, college_d1: 80, mlb: 90 };   // the engine's fatigue points (engine_data.json, LEVEL)
 const LOCZ = ["heart", "edge", "off", "noncomp"];
 let pendingLoc = null;
@@ -14414,7 +14423,7 @@ async function boot() {
     SYNC.checked = true;   // the start screen waits for this before it says "sign in"
     await loadPrep().catch(() => {});
     await loadV14Cache().catch((e) => console.warn("V1.4 history", e));   // H2: summaries kept on this device
-    await openFromPortal().catch((e) => { PORTAL.msg = syncMessage(e); console.warn("open from the website", e); });
+    await openFromPortal().catch((e) => { if (!e.shown) PORTAL.msg = syncMessage(e); console.warn("open from the website", e); });
     await loadPlanned().catch(() => {});
     save(); render();
     DB.sessionsOn = true; setTimeout(loadStaffSessions, 0);   // after the first render, not on the call's path
@@ -15995,65 +16004,118 @@ function otherProgram(name) {
   return b && b.programId && name && b.programId !== name ? b : null;
 }
 const teamCfg = (t) => ({ programId: t.team_id, programName: t.team_name, role: t.role, perms: t.perms || {}, isOwner: !!t.is_owner, timezone: t.timezone || null });
-// Joining a team that already exists: pull before anything goes up. Every new install makes a placeholder "Our team"
-// with default pitchers; once the team's own roster has come down, the placeholder goes, and any of its pitchers or
-// catchers that already have work on this iPad (pitches, bullpens, check-ins, velo) move to the team's roster instead
+// iPad fixes, round 2: one thing at a time while this device gets its team. From the tap until the team is on the device
+// (or the try has failed) the screen says what's happening and nothing else can be tapped (joinView, drawn by render()).
+//   busy  what it's doing now ("Getting Lakeview Varsity…")
+//   fail  a try that failed: { title, text, again, back }
+const JOIN = { busy: null, fail: null };
+const JOIN_WAIT = 45000;   // one answer from the server; after that it's a failure he can try again, never an endless wait
+const joining = () => !!(JOIN.busy || JOIN.fail);
+const inTime = (p, ms = JOIN_WAIT) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("The server took too long to answer. The signal may be weak.")), ms); })]).finally(() => clearTimeout(t)); };
+async function oneAtATime(words, fn, failed) {
+  if (JOIN.busy) throw Object.assign(new Error("This iPad is already getting a team."), { shown: true });
+  JOIN.busy = words; JOIN.fail = null; SYNC.error = null; render();
+  try { return await fn(); }
+  catch (e) { if (failed) { JOIN.fail = failed(e); e.shown = true; } throw e; }
+  finally { JOIN.busy = null; render(); }
+}
+const joinTrouble = (e) => (/fetch|network|offline|Load failed/i.test(e.message || "") ? "The server couldn't be reached. Check the Wi-Fi or the signal." : syncMessage(e));
+const showError = (e) => { if (!e.shown) SYNC.error = syncMessage(e); };
+function joinView() {
+  const f = JOIN.fail;
+  if (JOIN.busy) return h("main", { id: "joining", "aria-busy": "true" }, h("div", { class: "head" }, h("div", { role: "status" }, h("h1", {}, JOIN.busy), h("p", { class: "sub" }, "Keep this screen open. It takes a few seconds on a good signal."))));
+  return h("main", { id: "join-failed" }, h("div", { class: "head" }, h("div", { role: "alert" }, h("h1", {}, f.title), h("p", { class: "sub" }, f.text))),
+    h("div", { class: "row-acts" }, h("button", { class: "btn primary", on: { click: () => { if (!JOIN.busy) f.again(); } } }, "Try again"),
+      h("button", { class: "btn", on: { click: () => { if (!JOIN.busy) f.back(); } } }, "Go back")));
+}
+// Joining a team that already exists: pull before anything goes up. Every new install makes a placeholder "Our team";
+// once the team's own record has come down (it carries _pulled), the placeholder goes, and its pitchers and catchers that
+// have work on this iPad (pitches, bullpens, check-ins, velo), or that a coach typed in, move to the team's roster instead
 // of being lost. The team is saved as this iPad's only once that has worked, so a join cut off halfway (no signal)
-// never leaves the placeholders to go up at the next sync.
+// never leaves the placeholders to go up at the next sync. Going back after a failed try takes off what came down.
 async function joinProgram(t) {
   const D = DB.D;
   const b = otherProgram(t.team_id);
   if (b) throw new Error(`This iPad holds the data for ${b.programName || "another team"}. To use it for ${t.team_name}, back it up and start this iPad fresh.`);
-  if (navigator.onLine === false) throw new Error("No signal: join the team once this iPad is online.");
   if (!t.role) throw new Error(`You own ${t.team_name} but aren't on its staff. Add yourself as a coach first.`);
-  const before = { teams: new Set((await D.all("teams")).map((x) => x.id)) };
-  const who = SYNC.authSession || {};
-  const sync = PCSync.createSync({ db: D, transport: transportFor(t.team_id), programId: t.team_id, programName: t.team_name, userId: who.userId || null, userEmail: who.email || null });
-  SYNC.busy = true; render();
-  let moved = 0, dropped = 0, locked = false;
-  try {
-    locked = (await sync.pull()).locked;
-    const ours = (await D.all("teams")).filter((x) => x.isOurs);
-    const theirs = ours.find((x) => !before.teams.has(x.id));
-    if (theirs) {
-      const events = await D.all("events");
-      const used = new Set();
-      for (const e of events) { if (e.pitcherId) used.add(e.pitcherId); if (e.catcherId) used.add(e.catcherId); }
-      for (const st of ["sessions", "checkins", "readings"]) for (const x of await D.all(st)) if (x.pitcherId) used.add(x.pitcherId);
-      for (const mine of ours.filter((x) => before.teams.has(x.id))) {
-        for (const st of ["pitchers", "catchers"]) for (const x of await D.byIndex(st, "teamId", mine.id)) {
-          if (used.has(x.id)) { await D.put(st, Object.assign(x, { teamId: theirs.id })); moved++; }
-          else { await D.forget(st, x.id); dropped++; }
-        }
-        await D.forget("teams", mine.id);
+  const fresh = !SYNC.bound;   // nothing of a team's was on this device before this try
+  const again = () => joinProgram(t).catch(showError).then(render);
+  const back = () => { JOIN.fail = null; (fresh ? undoJoin(t.team_id) : Promise.resolve()).catch(dbErr).then(render); };
+  const out = await oneAtATime(`Getting ${t.team_name}…`, () => joinSteps(t), (e) => ({ title: `${t.team_name} didn't come down`, text: `${joinTrouble(e)} Nothing on this iPad was lost.`, again: () => { if (fresh) SYNC.bound = null; again(); }, back }));
+  if (!out.locked) await syncNow(true);
+  toast(out.locked ? `${t.team_name} isn't switched on yet: nothing syncs until it is.` : `Joined ${t.team_name}${out.moved ? `: ${out.moved} pitcher${out.moved === 1 ? "" : "s"} from this iPad kept (check the roster for doubles)` : ""}.`);
+  return out;
+}
+async function joinSteps(t) {
+  const D = DB.D;
+  if (navigator.onLine === false) throw new Error("No signal: join the team once this iPad is online.");
+  const who = SYNC.authSession || {}, tr = transportFor(t.team_id);
+  const sync = PCSync.createSync({ db: D, transport: Object.assign({}, tr, { pull: (tb, cur) => inTime(tr.pull(tb, cur)) }), programId: t.team_id, programName: t.team_name, userId: who.userId || null, userEmail: who.email || null });
+  let moved = 0, dropped = 0;
+  const locked = (await sync.pull()).locked;
+  const ours = (await D.all("teams")).filter((x) => x.isOurs);
+  const theirs = ours.find((x) => x._pulled != null);
+  if (theirs) {
+    const events = await D.all("events");
+    const used = new Set();
+    for (const e of events) { if (e.pitcherId) used.add(e.pitcherId); if (e.catcherId) used.add(e.catcherId); }
+    for (const st of ["sessions", "checkins", "readings"]) for (const x of await D.all(st)) if (x.pitcherId) used.add(x.pitcherId);
+    for (const mine of ours.filter((x) => x._pulled == null)) {
+      for (const st of ["pitchers", "catchers"]) for (const x of await D.byIndex(st, "teamId", mine.id)) {
+        if (used.has(x.id) || !START_CHECK_OFF) { await D.put(st, Object.assign(x, { teamId: theirs.id })); moved++; }   // the site has no sample players: these are his own
+        else { await D.forget(st, x.id); dropped++; }
       }
+      await D.forget("teams", mine.id);
     }
-    await reloadFromDb();
-    S.setup.staffIds = (S.setup.staffIds || []).filter((id) => DB.pitchers.has(id));
-    if (START_CHECK_OFF && !S.setup.staffIds.length) S.setup.staffIds = rosterPitchers().slice(0, 2).map((x) => x.id);   // on the site nobody is picked for him
-    if (S.setup.catcherId && !DB.catchers.has(S.setup.catcherId)) S.setup.catcherId = null;
-    attachStaff(); save();
-  } finally { SYNC.busy = false; }
+  }
+  await reloadFromDb();
+  S.setup.staffIds = (S.setup.staffIds || []).filter((id) => DB.pitchers.has(id));
+  if (START_CHECK_OFF && !S.setup.staffIds.length) S.setup.staffIds = rosterPitchers().slice(0, 2).map((x) => x.id);   // on the site nobody is picked for him
+  if (S.setup.catcherId && !DB.catchers.has(S.setup.catcherId)) S.setup.catcherId = null;
+  attachStaff(); save();
   await syncConfig(teamCfg(t));
-  if (!locked) await syncNow(true);
-  toast(locked ? `${t.team_name} isn't switched on yet: nothing syncs until it is.` : `Joined ${t.team_name}${moved ? `: ${moved} pitcher${moved === 1 ? "" : "s"} with work on this iPad kept (check the roster for doubles)` : ""}.`);
   return { moved, dropped, locked };
 }
+// a first join that failed, given up on: what came down of that team goes, and the device belongs to no team again. Only
+// records that came from the server untouched are taken off; anything made here stays.
+async function undoJoin(teamId) {
+  const D = DB.D;
+  for (const tb of PCSync.TABLES) for (const x of await D.all(tb, true)) if (x._pulled != null && x._pulled === x.updatedAt) await D.forget(tb, x.id);
+  await D.forget("meta", "sync:" + teamId); await D.forget("meta", "boundProgram");
+  await syncConfig({ programId: null, programName: null });
+  if (![...(await D.all("teams"))].some((x) => x.isOurs)) await D.put("teams", { name: "Our team", isOurs: true, level: S.setup.level });   // this device's own placeholder; it never goes up by that name
+  await reloadFromDb();
+}
 // A new team: an organization (billed per team, per year), and the team in it with this account as head coach. It
-// stays switched off until billing is done; until then everything is kept on this iPad and goes up once it's on. An
-// organization made by a try that didn't finish (no signal) is used again, not made twice.
-async function startProgram() {
-  const name = (ourTeam() || {}).name || "Our team";
-  if (SYNC.bound) throw new Error(`This iPad holds the data for ${SYNC.bound.programName || "another team"}. To start a new team, back it up and start this iPad fresh.`);
-  if (navigator.onLine === false) throw new Error("No signal: start the team once this iPad is online.");
-  const tr = programTransport();
-  let org = SYNC.cfg.pendingOrg;
-  if (!org) { org = await tr.createOrg(name, S.setup.level); await syncConfig({ pendingOrg: org }); }
-  let tz = "America/New_York"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
-  const id = await tr.createTeam(org, name, S.setup.level, tz, "head");
-  await syncConfig({ pendingOrg: null, programId: id, programName: name, role: "head", perms: effective("head", {}), isOwner: true, timezone: tz });
+// stays switched off until billing is done; until then everything is kept on this iPad and goes up once it's on.
+// The coach names it (START_TEAM, the form in syncPanel). An answer that got lost on the way back is looked for before
+// anything is made again, so trying again never makes a second organization or team.
+const START_TEAM = { open: false, name: "" };
+async function startProgram(name) {
+  name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (!name) throw new Error("Type the team's name first.");
+  if (JOIN.busy) return;
+  if (SYNC.bound || (SYNC.cfg && SYNC.cfg.programId)) throw new Error(`This iPad holds the data for ${(SYNC.bound || SYNC.cfg).programName || "another team"}. To start a new team, back it up and start this iPad fresh.`);
+  await oneAtATime(`Starting ${name}…`, () => startSteps(name), (e) => ({ title: `${name} isn't set up yet`, text: joinTrouble(e), again: () => startProgram(name).catch(showError).then(render), back: () => { JOIN.fail = null; render(); } }));
+  START_TEAM.open = false; START_TEAM.name = "";
   await syncNow(true);
-  toast(`${name} is set up. It switches on once billing is done; until then everything stays on this iPad.`);
+  toast(`${name} is set up. It can't call games until it's paid for; until then everything stays on this iPad.`);
+}
+async function startSteps(name) {
+  if (navigator.onLine === false) throw new Error("No signal: start the team once this iPad is online.");
+  const tr = programTransport(), me = (SYNC.authSession || {}).userId, was = SYNC.cfg.starting && SYNC.cfg.starting.user === me ? SYNC.cfg.starting : SYNC.cfg.pendingOrg ? { user: me, name, org: SYNC.cfg.pendingOrg } : null;
+  let org = null, id = null;
+  if (was) {   // an earlier try didn't finish: use what it made
+    const teams = await inTime(tr.myTeams()) || [], same = (await inTime(tr.myOrgs(me))).filter((o) => o.id === was.org || (!was.org && o.name === was.name));
+    org = (same.find((o) => o.id === was.org) || same.find((o) => !teams.some((x) => x.org_id === o.id && x.team_name !== was.name)) || {}).id || null;
+    const made = org && teams.find((x) => x.org_id === org && (x.team_name === was.name || x.team_name === name) && x.role);
+    if (made) { id = made.team_id; name = made.team_name; }
+  }
+  if (!org) { await syncConfig({ starting: { user: me, name, org: null } }); org = await inTime(tr.createOrg(name, S.setup.level)); }
+  let tz = "America/New_York"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+  if (!id) { await syncConfig({ starting: { user: me, name, org } }); id = await inTime(tr.createTeam(org, name, S.setup.level, tz, "head")); }
+  const mine = ourTeam(); if (mine) { mine.name = name; await dbPut("teams", mine); }
+  await syncConfig({ starting: null, pendingOrg: null, programId: id, programName: name, role: "head", perms: effective("head", {}), isOwner: true, timezone: tz });
 }
 // After signing in: the account's teams, and what it is on this iPad's team now (a role changed since, or not on it)
 async function refreshTeams() {
@@ -16069,13 +16131,16 @@ async function refreshTeams() {
 // Players join from the link on their own (or a parent's) phone, where the under-13 question is asked: the iPad
 // takes staff invites only.
 async function acceptInvite(token, role) {
+  let t = null;
+  await oneAtATime("Accepting the invite…", async () => {
   const tr = programTransport();
   if (!role) { const info = (await tr.inviteInfo(token) || [])[0]; if (!info) throw new Error("That invite code isn't valid any more. Ask for a new one."); role = info.role; }
   if (role === "player") throw new Error("A player invite is opened from its link on the player's own phone (or a parent's, for a player under 13), not on the team iPad.");
   const r = await tr.acceptInvite(token, false, null);
   if (!r || r.status !== "joined") throw new Error("That invite couldn't be accepted here.");
   await refreshTeams();
-  const t = SYNC.teams.find((x) => x.team_id === r.team_id);
+  t = SYNC.teams.find((x) => x.team_id === r.team_id);
+  });
   if (t) await joinProgram(t);
 }
 // Staff and roster: invite by link (a code the person opens; tied to an email if one is given), change a coach's
@@ -16194,6 +16259,35 @@ async function reloadFromDb() {
   await loadPlanned().catch(() => {});
   save(); render();
 }
+// Signing out of the game app only: the team's pages (the website, on this same device) have their own sign-in, so it's said
+// whether that one is still on.
+async function signOutHere() {
+  await SYNC.auth.signOut(); SYNC.authSession = null; SYNC.staff = SYNC.teams = SYNC.invites = SYNC.lastInvite = null; SYNC.said = null; SYNC.teamsErr = null;
+  await syncConfig({ programId: null });
+  if (!PORTAL_HERE()) return;
+  SYNC.said = "Signed out of the game app. Everything on this iPad is kept."; render();
+  let other = null;
+  try { other = navigator.onLine === false ? null : await inTime(fetch("/api/signed-in", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)), 8000); } catch (e) {}
+  if (SYNC.authSession) return;
+  SYNC.said += !other ? " The team pages on this iPad may still be signed in: with no answer from the server, that couldn't be checked."
+    : other.email ? ` The team pages on this iPad are still signed in as ${other.email}. To sign out there too, tap Team page, then Sign out.` : " The team pages on this iPad are signed out too.";
+}
+// "Start a team": its name first, then a second tap that names what it makes
+function startTeamBox(first) {
+  if (!START_TEAM.open) return h("button", { class: first ? "btn" : "btn text", id: "start-team", on: { click: () => { START_TEAM.open = true; SYNC.error = null; render(); const i = document.getElementById("start-team-name"); if (i) i.focus(); } } }, "Start a team");
+  const label = () => (START_TEAM.name.trim() ? `Make ${START_TEAM.name.trim()}` : "Type the team's name");
+  const make = h("button", { class: "btn primary", id: "start-team-make", disabled: START_TEAM.name.trim() ? null : true, on: { click: () => startProgram(START_TEAM.name).catch(showError).then(render) } }, label());
+  return h("div", { id: "start-team-box", role: "group", "aria-label": "Start a team" },
+    h("div", { class: "fields" }, h("label", { class: "f", style: { flex: "1 1 260px" } }, "The new team's name", h("input", { id: "start-team-name", autocomplete: "off", maxlength: "120", value: START_TEAM.name,
+      on: { input: (e) => { START_TEAM.name = e.target.value; make.textContent = label(); make.disabled = !START_TEAM.name.trim(); } } }))),
+    h("p", { class: "note" }, "This makes a new organization and team, with you as its head coach. It has to be paid for before it can call games."),
+    h("div", { class: "row-acts" }, make, h("button", { class: "btn text", on: { click: () => { START_TEAM.open = false; START_TEAM.name = ""; render(); } } }, "Never mind")));
+}
+function loadTeams() {
+  if (SYNC.teamsBusy) return;
+  SYNC.teamsBusy = true; SYNC.teamsErr = null;
+  inTime(refreshTeams()).catch((e) => { SYNC.teamsErr = joinTrouble(e); }).then(() => { SYNC.teamsBusy = false; render(); });
+}
 function syncPanel() {
   const c = SYNC.cfg || {};
   const field = (label, key, attrs = {}) => h("label", { class: "f", style: { flex: attrs.flex || "1 1 220px" } }, label,
@@ -16208,20 +16302,25 @@ function syncPanel() {
     h("button", { class: "btn primary", on: { click: async () => {
       const email = document.getElementById("sync-email").value.trim(), pw = document.getElementById("sync-pass").value;
       try {
-        SYNC.authSession = await SYNC.auth.signIn(email, pw); await syncConfig({ email }); SYNC.error = null; SYNC.teams = SYNC.invites = SYNC.staff = null;
+        SYNC.authSession = await SYNC.auth.signIn(email, pw); await syncConfig({ email }); SYNC.error = SYNC.said = SYNC.teamsErr = null; SYNC.teams = SYNC.invites = SYNC.staff = null;
         await refreshTeams();
         if (SYNC.cfg.programId) await syncNow(true);
       } catch (e) { SYNC.error = syncMessage(e); }
       render();
     } } }, "Sign in"));
   const signedIn = SYNC.authSession;
-  if (!signedIn) return [c.programId ? h("p", { class: "note" }, `${c.programName || "Team"}: sign in to sync.`) : null, signIn, err];
-  const signOut = h("button", { class: "btn text", on: { click: async () => { await SYNC.auth.signOut(); SYNC.authSession = null; SYNC.staff = SYNC.teams = SYNC.invites = SYNC.lastInvite = null; await syncConfig({ programId: null }); render(); } } }, "Sign out");
+  if (!signedIn) return [SYNC.said ? h("p", { class: "note", role: "status", id: "signed-out" }, SYNC.said) : null, c.programId ? h("p", { class: "note" }, `${c.programName || "Team"}: sign in to sync.`) : null, signIn, err];
+  const signOut = h("button", { class: "btn text", on: { click: () => signOutHere().then(render) } }, "Sign out");
   if (!c.programId) {
-    if (!SYNC.teams) { SYNC.teams = []; SYNC.invites = []; refreshTeams().then(render).catch((e) => { SYNC.error = syncMessage(e); render(); }); }
-    const go = (t) => joinProgram(t).catch((e) => { SYNC.error = syncMessage(e); }).then(render);
-    const take = (token, role) => acceptInvite(token, role).catch((e) => { SYNC.error = syncMessage(e); }).then(render);
-    return [h("p", { class: "note" }, `Signed in as ${signedIn.email || "you"}. ${SYNC.bound ? `This iPad holds the data for ${SYNC.bound.programName || "a team"}.` : "Pick your team, accept an invite, or start a team (you're its head coach)."}`),
+    if (!SYNC.teams) {   // until the list is here nothing can be started: he may be on a team already
+      if (!SYNC.teamsErr) loadTeams();
+      return SYNC.teamsErr ? [h("p", { class: "pstat change", role: "alert" }, `Your teams couldn't be loaded. ${SYNC.teamsErr}`), h("div", { class: "row-acts" }, h("button", { class: "btn primary", on: { click: () => { SYNC.teamsErr = null; render(); } } }, "Try again"), signOut, fresh)]
+        : [h("p", { class: "note", role: "status" }, `Signed in as ${signedIn.email || "you"}. Getting your teams…`), h("div", { class: "row-acts" }, signOut)];
+    }
+    const go = (t) => joinProgram(t).catch(showError).then(render);
+    const take = (token, role) => acceptInvite(token, role).catch(showError).then(render);
+    const onOne = SYNC.teams.some((t) => t.role), canStart = !SYNC.bound;
+    return [h("p", { class: "note" }, `Signed in as ${signedIn.email || "you"}. ${SYNC.bound ? `This iPad holds the data for ${SYNC.bound.programName || "a team"}.` : onOne ? "Tap your team." : "Accept an invite, or start a team (you're its head coach)."}`),
       (SYNC.invites || []).length ? h("div", { class: "staffpick" }, SYNC.invites.map((i) => h("div", { class: "choice" },
         h("b", {}, i.team_name), h("span", {}, `invited as ${roleName(i.role).toLowerCase()}`),
         h("button", { class: "btn pill primary", on: { click: () => take(i.token, i.role) } }, "Accept"),
@@ -16231,7 +16330,8 @@ function syncPanel() {
       h("div", { class: "fields" },
         h("label", { class: "f", style: { flex: "1 1 260px" } }, "Have an invite code or link?", h("input", { id: "sync-code", autocomplete: "off", spellcheck: "false" })),
         h("button", { class: "btn", on: { click: () => { const tok = inviteToken(document.getElementById("sync-code").value); if (!tok) { SYNC.error = "That doesn't look like an invite code."; render(); return; } take(tok); } } }, "Join")),
-      h("div", { class: "row-acts" }, SYNC.bound ? null : h("button", { class: "btn", on: { click: () => startProgram().catch((e) => { SYNC.error = syncMessage(e); }).then(render) } }, "Start a team"), signOut, fresh),
+      h("div", { class: "row-acts" }, canStart && !START_TEAM.open && !onOne ? startTeamBox(true) : null, signOut, fresh),
+      canStart && (START_TEAM.open || onOne) ? startTeamBox(false) : null,
       err];
   }
   const pend = SYNC.pending ? Object.values(SYNC.pending).reduce((a, n) => a + n, 0) : 0;
@@ -16249,7 +16349,8 @@ function syncPanel() {
 
 // ---------------------------------------------------------------- games set up on the website (PLAN_portal_2026-11-12)
 // The portal saves a games record with status "planned"; its "Start on this device" opens
-//   /app/game/?game=<id>&team=<team>&name=<team name>#pq=<single-use sign-in>
+//   /app/game/?game=<id>&team=<team>&name=<team name>#pq=<single-use sign-in, good for 2 minutes>
+// The portal's Game app button (round 2) opens the same without a game: sign in as the same person and get that team.
 // Here: sign in with the hand-off, join or sync the team, then start the game on that very record. A game in progress
 // stays on the one device calling it: a game live on another device is refused, and this device's claim goes up as
 // soon as the game starts, so another device (and the website) can tell.
@@ -16257,7 +16358,7 @@ async function openFromPortal() {
   if (typeof location === "undefined" || !DB.D) return;
   const q = new URLSearchParams(location.search), hash = new URLSearchParams((location.hash || "").slice(1));
   let open = null;
-  if (q.get("game") || hash.get("pq")) open = { gameId: q.get("game"), teamId: q.get("team"), teamName: q.get("name") || "this team", hand: hash.get("pq") || null, at: Date.now() };
+  if (q.get("game") || q.get("team") || hash.get("pq")) open = { gameId: q.get("game"), teamId: q.get("team"), teamName: q.get("name") || "this team", hand: hash.get("pq") || null, at: Date.now() };
   else { try { const c = JSON.parse(sessionStorage.getItem("pq-open") || "null"); if (c && Date.now() - c.at < 120000) open = c; } catch (e) {} }
   if (!open) return;
   // the sign-in link works once: it never stays in the address bar or the history. Until it's used it's kept for this
@@ -16265,6 +16366,9 @@ async function openFromPortal() {
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
   const keep = () => { try { sessionStorage.setItem("pq-open", JSON.stringify(open)); } catch (e) {} };
   keep();
+  S.view = "live";
+  const going = !!(G().dbId || G().started);
+  if (!going) { JOIN.busy = `Opening ${open.teamName}…`; render(); }
   // on a first visit, wait for the offline worker to take control before using the one-time sign-in: that reloads
   // the page, and the reloaded page carries on from what's kept above
   try {
@@ -16273,36 +16377,96 @@ async function openFromPortal() {
       await new Promise((r) => setTimeout(r, 400));   // a reload, if one is coming, starts here
     }
   } catch (e) {}
-  try { await openPlannedFrom(open.gameId, open.teamId, open.teamName, open.hand, () => { open.hand = null; keep(); }); }
+  JOIN.busy = null;
+  const spent = () => { open.hand = null; keep(); };
+  try { if (open.gameId) await openPlannedFrom(open.gameId, open.teamId, open.teamName, open.hand, spent); else await openTeamFrom(open, spent); }
   finally { try { sessionStorage.removeItem("pq-open"); } catch (e) {} }
+}
+// Who the website's sign-in is for: { hash, user, email }, or null when it's over 2 minutes old or already spent. The link
+// carries a sealed box (web/lib/handoff.ts); only the site can open it, so its age is checked before anything is used.
+async function readHandoff(sealed) {
+  const r = await inTime(fetch("/api/handoff", { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ pq: sealed }) }), 15000);
+  if (r.status === 410 || r.status === 400) return null;
+  if (!r.ok) throw new Error("network");
+  return r.json();
+}
+// what this device holds: the team, the account that synced it last, and how many of its changes haven't gone up
+async function deviceHolds() {
+  const c = SYNC.cfg || {}, team = SYNC.bound || (c.programId ? { programId: c.programId, programName: c.programName } : null);
+  if (!team) return null;
+  const s = (await DB.D.get("meta", "sync:" + team.programId)) || {};
+  const n = Object.values(await PCSync.createSync({ db: DB.D, transport: {}, programId: team.programId }).pending()).reduce((a, x) => a + x, 0);
+  return { id: team.programId, name: team.programName || "another team", user: s.userId || null, email: s.userEmail || null, waiting: n };
+}
+const changesOf = (n) => `${n} change${n === 1 ? "" : "s"} that ${n === 1 ? "hasn't" : "haven't"} gone up yet`;
+// Coming from the website, signed in there: this device signs in as the same person and gets that team. It never switches
+// quietly: with another team's data on it, another account's unsent changes, or a game going, everything stays as it is and
+// the message says what to do. Returns the team (as pc_my_teams gives it), or null with PORTAL.msg set.
+async function cameFromSite({ teamId, teamName, hand }, used) {
+  const no = (m) => { PORTAL.msg = m; return null; };
+  if (!SYNC.cfg || !SYNC.auth) return no("This device can't reach PitchIQ yet. Connect to Wi-Fi, then open the game app from the team's page again.");
+  if (navigator.onLine === false) return no("No signal: open it from the website again once this device is online. What's on this iPad works without one.");
+  const has = await deviceHolds(), going = !!(G().dbId || G().started), was = SYNC.authSession;
+  if (has && has.id !== teamId) return no(`This iPad holds ${has.name}'s data, so it didn't switch to ${teamName}. ${going ? "A game is going on it: end that game first. " : ""}${has.waiting ? `It has ${changesOf(has.waiting)}: ${was ? "" : `sign in${has.email ? ` as ${has.email}` : ""}, then `}tap Sync now in Setup before anything else. ` : ""}To use this iPad for ${teamName}, tap Back up and start this iPad fresh in Setup, then come back from ${teamName}'s page.`);
+  let who = null, over = false;
+  if (hand) {
+    try { who = await readHandoff(hand); } catch (e) { return no("The server couldn't be reached to sign you in. Check the signal, then open it from the website again."); }
+    over = !who;
+  }
+  const holder = was ? { user: was.userId, email: was.email } : has && has.user ? { user: has.user, email: has.email } : null;
+  const unsentBy = has && has.waiting && has.user ? { user: has.user, email: has.email } : null;
+  if (who) {
+    const block = unsentBy && unsentBy.user !== who.user ? unsentBy : null, name = (x) => x.email || "another coach";
+    if (block) return no(`This iPad has ${changesOf(has.waiting)}, made by ${name(block)}, so it didn't sign in as ${name(who)}. ${was && was.userId === block.user ? "Tap Sync now in Setup" : `Sign in here as ${name(block)} and tap Sync now in Setup`}, then open it from the website again.`);
+    if (going && holder && holder.user !== who.user) return no(`A game is going on this iPad, signed in as ${name(holder)}, so it didn't sign in as ${name(who)}. End the game first, then open it from the website again.`);
+    const s = await inTime(SYNC.auth.handoff(who.hash)).catch(() => null);
+    if (used) used();   // spent either way: a reload from here on never tries it again
+    if (s) {
+      SYNC.authSession = s; SYNC.error = SYNC.said = SYNC.teamsErr = null;
+      if (!was || was.userId !== s.userId) SYNC.teams = SYNC.invites = SYNC.staff = null;
+      await syncConfig({ email: s.email });
+      if (holder && holder.user !== s.userId) PORTAL.switched = `Now signed in as ${name(who)}. This iPad was ${name(holder)}'s.`;
+    } else over = true;
+  } else if (used) used();
+  if (!SYNC.authSession) return no(over ? "The sign-in from the website has expired. Open it from the website again, or sign in here." : "Sign in here, then open it from the website again.");
+  if (over && was && !(who && who.user === was.userId)) PORTAL.switched = `The website's sign-in had expired, so this iPad is still signed in as ${was.email || "the last coach"}.`;
+  await inTime(refreshTeams());
+  const t = (SYNC.teams || []).find((x) => x.team_id === teamId && x.role);
+  return t || no(`${(SYNC.authSession || {}).email || "This account"} isn't on ${teamName}'s staff.`);
+}
+async function getTeam(t) {
+  if (!SYNC.cfg.programId || SYNC.cfg.programId !== t.team_id) await joinProgram(t);
+  else if (SYNC.sync && !G().dbId && !G().started) await syncNow(true);   // never in the middle of a game
+}
+// The portal's Game app button: the same person, the same team, ready to pick who's pitching
+async function openTeamFrom(open, used) {
+  if (!/^[0-9a-f-]{36}$/.test(open.teamId || "")) { PORTAL.msg = "That link doesn't name a team. Open the game app from the team's page again."; return; }
+  const was = SYNC.authSession;
+  if ((G().dbId || G().started) && was && SYNC.cfg && SYNC.cfg.programId === open.teamId) {   // back to a game that's going: straight to it, nothing waits on the signal
+    if (open.hand) readHandoff(open.hand).then((w) => { if (w && w.user !== was.userId) { PORTAL.msg = `This game is going on signed in as ${was.email || "another coach"}, not ${w.email || "you"}. End it first, then open the game app from the team's page again.`; render(); } }).catch(() => {});
+    return;
+  }
+  const t = await oneAtATime(`Opening ${open.teamName}…`, () => cameFromSite(open, used));
+  if (!t) return;
+  // pitchers typed in here before any team was picked: he says where they go, not the link
+  if (!SYNC.cfg.programId && !SYNC.bound && DB.pitchers.size) { PORTAL.msg = `This iPad has ${DB.pitchers.size} pitcher${DB.pitchers.size === 1 ? "" : "s"} that ${DB.pitchers.size === 1 ? "isn't" : "aren't"} on a team yet. Tap ${t.team_name} below to put them on its roster.`; return; }
+  await getTeam(t);
+  S.view = "live";
+  if (PORTAL.switched) { PORTAL.msg = PORTAL.switched; PORTAL.switched = null; }
 }
 async function openPlannedFrom(gameId, teamId, teamName, hand, used) {
   if (!/^[a-z]{3}_[0-9a-z]{10,40}$/.test(gameId || "") || !/^[0-9a-f-]{36}$/.test(teamId || "")) { PORTAL.msg = "That link doesn't name a game. Open it again from Game Day on the website."; return; }
   const g = G();
   if (g.dbId === gameId) { S.view = "live"; return; }   // already calling it here (a reload)
   if (g.dbId) { PORTAL.msg = "A game is in progress on this device. End it before starting another one here."; return; }
-  if (!SYNC.cfg || !SYNC.auth) { PORTAL.msg = "This device can't reach PitchIQ yet. Connect to Wi-Fi and open the game again from the website."; return; }
-  if (navigator.onLine === false) { PORTAL.msg = "No signal: open the game from the website once this device is online, or start it from Setup."; return; }
-  if (hand) {
-    const was = SYNC.authSession;
-    const s = await SYNC.auth.handoff(hand).catch(() => null);
-    if (used) used();   // spent either way: a reload from here on never tries it again
-    if (s) {
-      SYNC.authSession = s;
-      if (was && was.userId && was.userId !== s.userId) { SYNC.teams = SYNC.invites = SYNC.staff = null; }
-      await syncConfig({ email: s.email });
-    } else if (!SYNC.authSession) { PORTAL.msg = "The sign-in from the website has expired. Open the game again from Game Day, or sign in under Setup."; return; }
-  }
-  if (!SYNC.authSession) { PORTAL.msg = `Sign in under Setup (Sync), then open the game again from the website.`; return; }
-  await refreshTeams();
-  const t = (SYNC.teams || []).find((x) => x.team_id === teamId && x.role);
-  if (!t) { PORTAL.msg = `This account isn't on ${teamName}'s staff on this device.`; return; }
+  const t = await oneAtATime(`Opening ${teamName}…`, () => cameFromSite({ teamId, teamName, hand }, used));
+  if (!t) return;
   if (!t.perms || !t.perms.call_games) { PORTAL.msg = `Your role on ${t.team_name} can't call games.`; return; }
-  if (!SYNC.cfg.programId || SYNC.cfg.programId !== teamId) await joinProgram(t);   // refuses if this device holds another team
-  else if (SYNC.sync) await syncNow(true);
+  await getTeam(t);
   const rec = await DB.D.get("games", gameId);
   if (!rec || rec.deletedAt) { PORTAL.msg = `That game isn't on ${t.team_name}'s schedule any more.`; return; }
   await startPlanned(rec);
+  if (PORTAL.switched) { PORTAL.msg = PORTAL.switched; PORTAL.switched = null; }
   toast(`Game started. First pitch is up.`);
 }
 // today's planned games on this device, newest plan first (offered by prepNotice)
@@ -16565,6 +16729,7 @@ function renamePitch(pi, oldName, newName) { const c = G().conf[String(pi)]; if 
 
 // keyboard: the result keys, undo and shake-off, when not typing in a field
 document.addEventListener("keydown", (e) => {
+  if (joining()) return;
   if (S.view !== "live" || e.metaKey || e.ctrlKey || e.altKey) return;
   const dlg = coachOpen || menuOpen ? document.getElementById(coachOpen ? "gs-tray" : "gs-menu") : null;
   if (dlg && (e.key === "Enter" || e.key === " ")) { if (!dlg.contains(document.activeElement)) e.preventDefault(); return; }   // GS1: in the tray or the menu, Enter presses the focused button, and never sends the call

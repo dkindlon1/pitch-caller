@@ -1006,6 +1006,7 @@ function render() {
   document.documentElement.classList.toggle("gs-on", gs);
   if (!gs) { coachOpen = false; menuOpen = false; }
   if (!coachOpen && typeof BRING !== "undefined") { BRING.open = false; BRING.pid = null; }
+  if (typeof JOIN !== "undefined" && joining()) { document.documentElement.classList.remove("gs-on"); app.replaceChildren(joinView()); return; }   // round 2: getting a team, and nothing else to tap
   app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, gs && S.view === "live" ? null : dbNote, S.view === "setup" ? gated(setupView) : S.view === "data" ? gated(dataView) : S.view === "roster" ? gated(rosterView) : S.view === "bullpen" ? gated(bullpenView) : liveView()].filter(Boolean));
   if (gs && S.view === "live" && dbNote) { const m = app.querySelector("main.gs"); if (m) m.insertBefore(dbNote, m.querySelector(".gs-strip")); else app.prepend(dbNote); }   // GS1: in the screen's column, so the results stay on screen
   if (gsFocusNext) { const f = document.querySelector(gsFocusNext); gsFocusNext = ""; if (f) f.focus({ preventScroll: true }); }
@@ -2414,6 +2415,7 @@ function renamePitch(pi, oldName, newName) { const c = G().conf[String(pi)]; if 
 
 // keyboard: the result keys, undo and shake-off, when not typing in a field
 document.addEventListener("keydown", (e) => {
+  if (joining()) return;
   if (S.view !== "live" || e.metaKey || e.ctrlKey || e.altKey) return;
   const dlg = coachOpen || menuOpen ? document.getElementById(coachOpen ? "gs-tray" : "gs-menu") : null;
   if (dlg && (e.key === "Enter" || e.key === " ")) { if (!dlg.contains(document.activeElement)) e.preventDefault(); return; }   // GS1: in the tray or the menu, Enter presses the focused button, and never sends the call
