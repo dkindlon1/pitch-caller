@@ -93,7 +93,7 @@ async function HomeBody({ params }: { params: Params }) {
                     <td>{!x.eligible ? "–" : x.eligible.today ? "Today" : <span className="pill-warn" title={x.eligible.why}>{dayName(x.eligible.date)}</span>}</td>
                   </tr>))}</tbody>
               </table></div>
-            ) : <p className="shell-note">No pitchers yet. {a.can("manage_roster") ? <Link href={`/app/t/${team}/roster`}>Add the roster</Link> : null}</p>}
+            ) : <p className="shell-note">No pitchers yet. {a.addPitchers ? <Link href={`/app/t/${team}/roster`}>Add the roster</Link> : "Ask your head coach to add them."}</p>}
           </section>
         </div>
         <aside className="pq-col" aria-label="Today">
@@ -104,10 +104,10 @@ async function HomeBody({ params }: { params: Params }) {
                 <li key={pid}><span className="need"><Link href={`/app/t/${team}/roster/${pid}/uploads`}>{(live.find((x) => x.id === pid) || { name: "A pitcher" }).name || "A pitcher"}</Link>
                   <small>{[w.proposals ? `${w.proposals} proposed value${w.proposals === 1 ? "" : "s"}` : "", w.uploads ? `${w.uploads} new upload${w.uploads === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ")}</small></span></li>))}
               {!rule && a.manage("manage_roster") ? <li><span className="need"><Link href={`/app/t/${team}/settings`}>Pick a pitch-count rule</Link><small>Then rest days and eligible dates show up</small></span></li> : null}
-              {!live.length && a.can("manage_roster") ? <li><span className="need"><Link href={`/app/t/${team}/roster`}>Add your pitchers</Link><small>Paste the names, one per line</small></span></li> : null}
+              {!live.length && a.addPitchers ? <li><span className="need"><Link href={`/app/t/${team}/roster`}>Add your pitchers</Link><small>Paste the names, one per line</small></span></li> : null}
               {resting.length ? <li><span className="need">{resting.length} pitcher{resting.length === 1 ? " is" : "s are"} resting today<small>{resting.slice(0, 3).map((x) => x.pitcher.name).join(", ")}{resting.length > 3 ? "…" : ""}</small></span></li> : null}
             </ul>
-            {!waitList.length && (rule || !a.manage("manage_roster")) && (live.length || !a.can("manage_roster")) && !resting.length ? <p className="pq-empty">Nothing waiting on you.</p> : null}
+            {!waitList.length && (rule || !a.manage("manage_roster")) && (live.length || !a.addPitchers) && !resting.length ? <p className="pq-empty">Nothing waiting on you.</p> : null}
           </section>
           <section className="pq-panel" aria-labelledby="recent-h">
             <h2 id="recent-h">Recent games</h2>

@@ -9,6 +9,7 @@ import { v11Pitch } from "@/lib/engine_server";
 import { addPitchers, cancelInvite, invitePlayer, removePitcher } from "../actions";
 import { Notice, one, type Search } from "../ui";
 import { siteOrigin } from "@/lib/site";
+import { abilities } from "@/lib/nav";
 
 export const metadata: Metadata = { title: "Roster · PitchIQ", robots: { index: false } };
 type Params = Promise<{ team: string }>;
@@ -23,7 +24,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
   const { team: t, manage, isCoach } = await teamFor(team);
   if (!isCoach) return <p className="shell-note">The roster is for the team&apos;s coaches.</p>;
   const pitchers = (await pitchersOf(team)).filter((p) => !p.deletedAt).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  const roster = manage("manage_roster");
+  const roster = manage("manage_roster"), add = abilities(t).addPitchers;
   let staff: Staff[] = [];
   if (roster) { const sb = await getServerSupabase(); staff = ((await sb.rpc("pc_staff", { p: team })).data || []) as Staff[]; }
   const origin = siteOrigin(await headers());
@@ -62,7 +63,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
           })}</tbody>
         </table></div>
       ) : <p className="shell-note">No pitchers yet.</p>}
-      {roster ? (
+      {add ? (
         <form action={addPitchers} className="shell-form split" aria-label="Add pitchers">
           <input type="hidden" name="team" value={team} />
           <h2>Add pitchers</h2>
@@ -71,7 +72,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
           <button type="submit" className="shell-btn primary">Add pitchers</button>
           <p className="shell-note small">Each starts with a fastball and a changeup graded 3 (average). Open a pitcher to set his arsenal; players never need to log in for you to call a game.</p>
         </form>
-      ) : null}
+      ) : <p className="shell-note">Ask your head coach to add a pitcher.</p>}
       {t.active ? null : <p className="shell-note">This team isn&apos;t switched on yet, so changes can&apos;t be saved until billing is done.</p>}
     </>
   );

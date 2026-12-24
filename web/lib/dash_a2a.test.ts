@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import type { Ev } from "./report_data.ts";
 import { outcome } from "./report_outcomes.ts";
 import { fromEvents, inWindow, loggedAt, moveWindow, outingsOf, QUALITY_WORDS, trend, undecided, type DashRow, type MoveDot } from "./dash_now.ts";
-import { playerNav, coachNav } from "./nav.ts";
+import { playerNav, coachNav, abilities } from "./nav.ts";
 
 // ---------------------------------------------------------------- ruling 3: the words say exactly what the code counts
 // Every case the words name, run through outcome() (report_outcomes.ts, the one definition) and the dashboard's own
@@ -125,4 +125,16 @@ test("movement map: latest upload day, latest five, the season; bullpens kept an
   const none = moveWindow(dots, { kind: "season", seasonStart: "2027-01-01" });
   assert.deepEqual([none.days, none.dots.length, none.allDays], [[], 0, 7]);
   assert.deepEqual(moveWindow([], { kind: "outing" }), { dots: [], days: [], sessions: {}, allDays: 0 });
+});
+
+// ---------------------------------------------------------------- iPad fixes, round 1: who may add a pitcher (as the database)
+test("adding a pitcher: manage_roster on the staff, or a pitching coach; never an owner off the staff, a caller, a viewer or a player", () => {
+  const row = (role: string | null, perms: Record<string, boolean> = {}, x = {}) => ({ team_id: "t", org_id: "o", role, perms, is_owner: false, active: true, status: "active", ...x });
+  const may = (...a: Parameters<typeof row>) => abilities(row(...a)).addPitchers;
+  assert.equal(may("head", { manage_roster: true }), true);
+  assert.equal(may("pitching", { edit_grades: true }), true);
+  assert.equal(may("pitching", {}, { active: false }), false);
+  assert.equal(abilities(row("pitching", { edit_grades: true })).manage("manage_roster"), false);
+  for (const r of ["caller", "viewer", "player"]) assert.equal(may(r, { call_games: true, edit_grades: true }), false, r);
+  assert.equal(may(null, {}, { is_owner: true }), false);
 });

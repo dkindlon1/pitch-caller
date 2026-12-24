@@ -11,6 +11,7 @@ import { formBoxes, idOk, rowOf, v14Level } from "@/lib/grades14";
 import { runReports } from "@/lib/report_jobs";
 import { alertOwner, errorDetail } from "@/lib/alerts";
 import { siteOrigin } from "@/lib/site";
+import { abilities } from "@/lib/nav";
 
 // Every action checks the user again and writes through the server's own rules (pc_push and the pc_ functions), then
 // goes back to the page with a code for a fixed message (never text from the URL).
@@ -37,7 +38,7 @@ async function ctx(f: FormData) {
 // ---------------------------------------------------------------- roster
 export async function addPitchers(f: FormData) {
   const c = await ctx(f);
-  if (!c.manage("manage_roster")) back(c.team, "/roster", "error=not_allowed");
+  if (!abilities(c.row).addPitchers) back(c.team, "/roster", "error=not_allowed");
   const list = parseRoster(str(f, "roster"));
   if (!list.length) back(c.team, "/roster", "error=empty");
   const ours = await ensureOurTeam(c.row);

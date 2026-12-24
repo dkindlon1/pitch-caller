@@ -13,7 +13,10 @@ export function abilities(t: Row) {
   const owner = t.is_owner && t.status !== "removed";
   const manage = (perm: string) => can(perm) || owner;
   const oppOwner = owner && t.active;   // Nov 19: the owner edits opponents on every team of his organization
-  return { coach, can, owner, oppOwner, manage, callGames: can("call_games"), seesPlan: can("call_games") || can("view_plan") };
+  // adding a pitcher: the database's own rule (20261224000000): manage_roster on the staff, or a pitching coach. Not an owner
+  // who isn't on the staff: his would be refused. Removing one stays with manage_roster.
+  const addPitchers = can("manage_roster") || (t.role === "pitching" && t.active);
+  return { coach, can, owner, oppOwner, manage, addPitchers, callGames: can("call_games"), seesPlan: can("call_games") || can("view_plan") };
 }
 
 export function coachNav(t: Row, badges: { reviews?: number } = {}): NavItem[] {
@@ -21,7 +24,7 @@ export function coachNav(t: Row, badges: { reviews?: number } = {}): NavItem[] {
   if (a.coach && a.seesPlan) out.push({ key: "games", href: `${base}/games`, icon: "gameday", label: "Game Day", short: "Game Day", main: true,
     sub: a.callGames ? "Set up a game, then start it on any device" : "Today’s game plan, read only" });
   if (a.coach) out.push({ key: "roster", href: `${base}/roster`, icon: "roster", label: "Roster", short: "Roster", badge: a.can("review_uploads") ? badges.reviews : undefined,
-    sub: a.can("manage_roster") ? "Pitchers, arsenals and grades" : a.can("edit_grades") ? "Arsenals and grades" : "Pitchers and their arsenals" });
+    sub: a.addPitchers ? "Pitchers, arsenals and grades" : a.can("edit_grades") ? "Arsenals and grades" : "Pitchers and their arsenals" });
   if (a.coach || a.oppOwner) out.push({ key: "opponents", href: `${base}/opponents`, icon: "opponents", label: "Opponents", short: "Opponents",
     sub: a.can("manage_opponents") || a.oppOwner ? "Teams and their hitters" : "Their hitters, read only" });
   if (a.manage("manage_staff") || a.manage("manage_roster")) out.push({ key: "staff", href: `${base}/staff`, icon: "staff", label: "Staff", short: "Staff", sub: "Coaches, players and invites" });
