@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { applyEvent, stripe } from "@/lib/billing";
 import { alertOwner, errorDetail } from "@/lib/alerts";
 import { runLapse } from "@/lib/exports";
-import { normalize } from "@/lib/stripe_events";
+import { normalize, withSubscription } from "@/lib/stripe_events";
 import { siteOrigin } from "@/lib/site";
 
 // Stripe's webhook (spec: "Billing and lockout", A5). The signature is checked on the raw body; each event is applied
@@ -25,9 +25,13 @@ export async function POST(request: Request) {
     if (sig && Date.now() - refusedAt >= 60_000) { refusedAt = Date.now(); await alertOwner("stripe_signature"); }   // most likely the wrong STRIPE_WEBHOOK_SECRET: every payment would fail
     return reply({ error: "bad_signature" }, 400);
   }
-  const action = normalize(event);
-  if (!action) return reply({ result: "ignored" });
+  const said = normalize(event);
+  if (!said) return reply({ result: "ignored" });
   try {
+    // a paid Checkout says how many teams, not until when: ask for its subscription (lib/stripe_events.ts). If Stripe can't
+    // say now, this answers 500 and Stripe sends the event again.
+    const action = event.type.startsWith("checkout.session.") && said.status === "active" && said.subscription
+      ? withSubscription(said, await s.subscriptions.retrieve(said.subscription)) : said;
     const result = await applyEvent(event, action);
     // one Checkout at a time should make this impossible (lib/billing.ts); if it happens anyway, someone needs a refund
     if (result === "second_subscription") await alertOwner("second_subscription", { org: action.org, event: event.id });

@@ -13,7 +13,12 @@ export type Sent = { status: "sent" | "failed" | "no_provider"; id?: string; err
 // retry: it certainly didn't go out, and trying later can work (too many at once, or the service couldn't be reached)
 
 /** Whether a provider is configured: emails recorded as "no_provider" are retried only once one is. */
-export const hasProvider = () => !!process.env.RESEND_API_KEY;
+export const hasProvider = () => !!process.env.RESEND_API_KEY && Date.now() - refusedAt > 10 * 60_000;
+// A key the service doesn't accept (a placeholder, or one switched off) sends nothing, so it counts as no provider: the
+// emails are recorded as "no_provider" and go out once a good key is set, instead of failing for good. While it's
+// refused, the owed ones aren't tried again for ten minutes.
+let refusedAt = -Infinity;
+const badKey = (status: number, name?: string) => status === 401 || (status === 403 && name === "invalid_api_key");
 
 const NOT_SENT = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"]);   // never reached the service
 
@@ -32,6 +37,7 @@ export async function deliver(m: Mail, idem?: string): Promise<Sent> {
     });
     const json = (await res.json().catch(() => null)) as { id?: string; name?: string; message?: string } | null;
     if (idem && res.status === 409 && json?.name === "invalid_idempotent_request") return { status: "sent" };
+    if (badKey(res.status, json?.name)) { refusedAt = Date.now(); console.error("the email service refused RESEND_API_KEY", res.status); return { status: "no_provider" }; }
     if (!res.ok) return { status: "failed", error: `${res.status} ${json?.message || ""}`.trim(), unsure: res.status === 409 || res.status >= 500, retry: res.status === 429 };   // 409: another run is sending it now
     return { status: "sent", id: json?.id };
   } catch (e) {

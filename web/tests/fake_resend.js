@@ -9,9 +9,10 @@ const http = require("http"), crypto = require("crypto");
 
 function start({ port }) {
   // ctl.refuse(mail): true = the service refuses this one (422). ctl.busy: too many at once (429). ctl.broke: it takes it, then answers 502.
+  // ctl.badKey = true: the key isn't one of its own (401), as Resend answers a placeholder.
   // ctl.hang: it takes it and never answers.
   // ctl.drop: it never answers and never takes it.
-  const inbox = [], keys = new Map(), ctl = { refuse: null, busy: null, broke: null, hang: null, drop: null };
+  const inbox = [], keys = new Map(), ctl = { refuse: null, badKey: false, busy: null, broke: null, hang: null, drop: null };
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d));
@@ -20,6 +21,7 @@ function start({ port }) {
       if (req.method === "GET" && req.url === "/emails") return json(200, inbox);
       if (req.method !== "POST" || req.url !== "/emails") return json(404, { message: "not found" });
       if (!/^Bearer re_/.test(req.headers.authorization || "")) return json(401, { message: "missing API key" });
+      if (ctl.badKey) return json(401, { statusCode: 401, name: "validation_error", message: "API key is invalid" });
       let m;
       try { m = JSON.parse(body); } catch { return json(422, { message: "bad JSON" }); }
       if (!m.from || !Array.isArray(m.to) || !m.to.length || !m.subject || !(m.html || m.text)) return json(422, { message: "missing fields" });

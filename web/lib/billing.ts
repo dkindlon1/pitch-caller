@@ -59,13 +59,19 @@ async function stillOpen(s: Stripe, id: string, ids: BillingIds, price: string):
   }
   if (cs.status !== "open") return null;
   const line = cs.line_items?.data[0];
-  if (cs.url && line?.quantity === ids.seats && line.price?.id === price && (typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null) === ids.customer) return cs.url;
+  const customer = typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null;
+  // no customer of ours yet: one on the Checkout is the one Stripe made there when a card was declined, so it's still his
+  if (cs.url && line?.quantity === ids.seats && line.price?.id === price && (!ids.customer || customer === ids.customer)) return cs.url;
   await close(s, id);
   return null;
 }
 async function close(s: Stripe, id: string) {
   try { await s.checkout.sessions.expire(id); }
-  catch (e) { if ((await s.checkout.sessions.retrieve(id)).status === "complete") throw new Error("already_paid"); throw e; }
+  catch (e) {
+    const now = (await s.checkout.sessions.retrieve(id)).status;
+    if (now === "complete") throw new Error("already_paid");
+    if (now !== "expired") throw e;   // expired: the other tab closed it a moment ago
+  }
 }
 
 export async function checkoutUrl(org: string, origin: string): Promise<string> {
@@ -110,6 +116,20 @@ export async function portalUrl(org: string, origin: string): Promise<string> {
   const cfg = process.env.STRIPE_PORTAL_CONFIG;
   const p = await s.billingPortal.sessions.create({ customer: ids.customer, return_url: `${origin}/app/billing?org=${org}`, ...(cfg ? { configuration: cfg } : {}) });
   return p.url;
+}
+
+/** The day a cancelled subscription ends (it was cancelled in the portal and runs to the end of the paid year), or null:
+ *  not cancelled, or Stripe doesn't answer. Asked on the billing page only. */
+export async function cancelledFor(org: string): Promise<string | null> {
+  const s = stripe();
+  if (!s) return null;
+  try {
+    const ids = await billingIds(org);
+    if (!ids.subscription) return null;
+    const sub = await s.subscriptions.retrieve(ids.subscription, {}, { maxNetworkRetries: 0, timeout: 4000 });
+    const at = sub.cancel_at ?? (sub.cancel_at_period_end ? sub.items.data[0]?.current_period_end : null);
+    return at && !ENDED.has(sub.status) ? new Date(at * 1000).toISOString() : null;
+  } catch (e) { console.error("stripe subscription", (e as Error).message); return null; }
 }
 
 // Set the subscription's team count. "now": a new team, charged now for the rest of the year, and the change only goes

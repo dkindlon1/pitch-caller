@@ -16,9 +16,10 @@ export async function POST(req: NextRequest) {
 
   if (!allow(clientIp(req.headers))) return NextResponse.json({ error: "That's a lot of messages from here. Try again in an hour." }, { status: 429 });
 
-  const to = process.env.CONTACT_TO;
-  if (!to || !process.env.RESEND_API_KEY) return NextResponse.json({ error: "This site can't send messages yet." }, { status: 503 });
+  const to = process.env.CONTACT_TO, cannot = () => NextResponse.json({ error: "This site can't send messages yet." }, { status: 503 });
+  if (!to || !process.env.RESEND_API_KEY) return cannot();
   const sent = await sendMail(contactMail(checked.value, to));
+  if (sent.status === "no_provider") return cannot();   // the key is there, but the email service refuses it
   if (sent.status !== "sent") return NextResponse.json({ error: "That didn't send. Try again in a minute." }, { status: 502 });
   return NextResponse.json({ ok: true });
 }

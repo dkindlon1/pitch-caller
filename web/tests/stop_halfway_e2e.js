@@ -29,7 +29,7 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
   const F = await fake.start({ port: FAKE_PORT, webhookUrl: `${SITE}/api/stripe/webhook`, secret: WHSEC }), M = await fakeMail.start({ port: MAIL_PORT });
   const start = async (port = PORT) => { const w = serve(port, { SUPABASE_URL: S.API_URL, SUPABASE_PUBLISHABLE_KEY: S.PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY: S.SECRET_KEY, SITE_URL: `http://localhost:${port}`, CRON_SECRET: CRON,
     STRIPE_SECRET_KEY: "sk_test_fake_e2e", STRIPE_WEBHOOK_SECRET: WHSEC, STRIPE_PRICE_ID: "price_team_year", STRIPE_FAKE_API: `http://localhost:${FAKE_PORT}`,
-    RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>", ALERT_EMAIL: OWNER }, { stdio: "ignore" });
+    RESEND_API_KEY: "re_test_fake_e2e", RESEND_FAKE_API: `http://127.0.0.1:${MAIL_PORT}`, EMAIL_FROM: "PitchIQ <data@test.local>", ALERT_EMAIL: OWNER, CONTACT_TO: OWNER }, { stdio: "ignore" });
     await w.ready(); return w; };
   let web = await start(), web2 = null;
   const restart = async () => { web.kill(); await web.gone(); web = await start(); };
@@ -98,6 +98,16 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
       M.ctl[how] = (m) => m.to[0] !== OWNER; await cron("/api/reports/run"); M.ctl[how] = null;
       await later(); await cron("/api/reports/run"); const rows = await reportMails(g);
       check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `reports, ${what}: the next run finishes them, one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
+    }
+    // a key the service doesn't know (a placeholder, as on staging Dec 23, 2026): nothing is lost, and the site says so
+    {
+      M.inbox.length = 0; M.keys.clear(); const g = "gam_halfway000000000000004"; await game(g, "pit_sim14"); M.ctl.badKey = true;
+      await cron("/api/reports/run"); let rows = await reportMails(g);
+      check(rows.length === 2 && rows.every((r) => r.status === "no_provider") && !mails().length, `a refused key: the reports are kept as not sent yet, not as failed (${rows.map((r) => r.status)})`);
+      const c = await again(() => fetch(SITE + "/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", email: "a@test.local", role: "Head coach", level: "High school", org: "", message: "A test message." }) }));
+      check(c.status === 503 && /can't send messages yet/.test((await c.json()).error), `the contact form says plainly that it can't send (${c.status})`);
+      M.ctl.badKey = false; await restart(); await cron("/api/reports/run"); rows = await reportMails(g);   // a new key comes with a new rollout
+      check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `a good key: they go out, one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
     }
     await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
     M.ctl.broke = (m) => m.to[0] !== OWNER; await lapse(nowS()); await until(async () => (await exps()).length === people && mails().length === people, 40000); await wait(800); M.ctl.broke = null;

@@ -1,6 +1,6 @@
 import "server-only";
 import { buildZip, type ExportData } from "./export_files";
-import { lapseMail, sendMail } from "./email";
+import { hasProvider, lapseMail, sendMail } from "./email";
 import { serviceRpc } from "./supabase/admin";
 
 // A lapse's exports (Plan 2b, D7; spec: "Billing and lockout"). When an organization locks, every coach gets the team's
@@ -81,7 +81,7 @@ export async function runLapse(a: Record<string, unknown>, site: string, again =
   // build one file, then record and email it to each person who hasn't had it; an email that isn't out yet (it failed, no
   // email service was set up, or the server stopped) is tried again with a fresh link
   const deliver = async (team: { id: string; name: string }, kind: "player" | "coach", to: Person[], pitcher: { id: string; name: string } | null) => {
-    if (process.env.RESEND_API_KEY) {
+    if (hasProvider()) {
       for (const p of to) {
         const x = doneRow(team.id, kind, pitcher?.id || null, p.user_id);
         if (x && x.email_status !== "sent") await mail(x.id, p, kind, team, pitcher, () => signedUrl(x.path, LINK_DAYS * 86400));

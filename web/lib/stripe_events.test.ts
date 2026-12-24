@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalize } from "./stripe_events.ts";
+import { normalize, withSubscription } from "./stripe_events.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const evt = (type: string, object: any) => ({ id: "evt_1", type, created: 1, data: { object } }) as any;
@@ -14,6 +14,15 @@ test("a paid Checkout switches the organization on for the teams it paid for", (
   const a = normalize(evt("checkout.session.completed", { mode: "subscription", payment_status: "paid", client_reference_id: ORG,
     customer: "cus_1", subscription: { id: "sub_1" }, metadata: { org_id: ORG, quantity: "2" } }));
   assert.deepEqual(a, { org: ORG, customer: "cus_1", subscription: "sub_1", adopt: true, status: "active", quantity: 2 });
+});
+
+test("a paid Checkout takes the paid year's end from its subscription, whichever event lands first", () => {
+  const a = normalize(evt("checkout.session.completed", { mode: "subscription", payment_status: "paid", client_reference_id: ORG,
+    customer: "cus_1", subscription: "sub_1", metadata: { org_id: ORG, quantity: "3" } }))!;
+  assert.deepEqual(withSubscription(a, sub() as never), { org: ORG, customer: "cus_1", subscription: "sub_1", adopt: true, status: "active",
+    sub_status: "active", quantity: 3, period_end: 1825000000 });
+  // a subscription that says nothing about its item keeps the Checkout's own team count
+  assert.equal(withSubscription(a, sub({ items: { data: [] } }) as never).quantity, 3);
 });
 
 test("a Checkout still waiting on a bank payment only links the ids", () => {

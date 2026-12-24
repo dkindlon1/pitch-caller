@@ -21,6 +21,18 @@ function fromInvoice(i: Stripe.Invoice) {
   return { org: d?.metadata?.org_id, subscription: idOf(d?.subscription), customer: idOf(i.customer) };
 }
 
+/** what a subscription says about itself: Stripe's word for it, the teams paid for and the end of the paid year */
+export function snapshot(s: Stripe.Subscription) {
+  const item = s.items?.data?.[0];
+  return { sub_status: s.status as string, quantity: typeof item?.quantity === "number" ? item.quantity : undefined,
+    period_end: typeof item?.current_period_end === "number" ? item.current_period_end : undefined };
+}
+
+/** A paid Checkout's action, with everything its subscription says. Stripe sends "Checkout completed" and "subscription
+ *  created" in either order, and dates the second one earlier: applied with a team count alone, the Checkout made the
+ *  other one out of date, and the end of the paid year was lost (seen on staging, Dec 23, 2026). */
+export const withSubscription = (a: BillingAction, s: Stripe.Subscription): BillingAction => compact({ ...a, ...compact(snapshot(s)) });
+
 export function normalize(e: Stripe.Event): BillingAction | null {
   switch (e.type) {
     case "checkout.session.completed":
@@ -51,13 +63,10 @@ export function normalize(e: Stripe.Event): BillingAction | null {
     case "customer.subscription.updated":
     case "customer.subscription.deleted": {
       const s = e.data.object;
-      const item = s.items?.data?.[0];
       const gone = e.type === "customer.subscription.deleted" || ENDED.has(s.status);
       return compact({
         org: s.metadata?.org_id, subscription: s.id, customer: idOf(s.customer),
-        sub_status: e.type === "customer.subscription.deleted" ? "canceled" : s.status,
-        quantity: typeof item?.quantity === "number" ? item.quantity : undefined,
-        period_end: typeof item?.current_period_end === "number" ? item.current_period_end : undefined,
+        ...snapshot(s), ...(e.type === "customer.subscription.deleted" ? { sub_status: "canceled" } : {}),
         adopt: e.type === "customer.subscription.created" ? true : undefined,
         status: gone ? "locked" : undefined,
       });

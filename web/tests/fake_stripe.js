@@ -28,7 +28,7 @@ const YEAR = 365 * 86400;
 
 function start({ port, webhookUrl, secret }) {
   const signer = new Stripe("sk_test_signer").webhooks;
-  const S = { sessions: {}, customers: {}, subs: {}, calls: [], deliveries: [], events: {}, decline: new Set(), invoices: [], hold: false, held: [], noPrice: false };
+  const S = { sessions: {}, customers: {}, subs: {}, calls: [], deliveries: [], events: {}, decline: new Set(), invoices: [], hold: false, held: [], noPrice: false, meet: null };
   const PRICE = 29900;   // cents, per team per year
 
   async function send(type, object, created = nowS()) {
@@ -62,7 +62,7 @@ function start({ port, webhookUrl, secret }) {
   async function pay(sessionId, card, code) {
     const cs = S.sessions[sessionId];
     if (cs.status !== "open") return { closed: true };
-    if (card !== "4242") return { declined: true };
+    if (card !== "4242") { if (!cs.customer) { cs.customer = rid("cus"); S.customers[cs.customer] = { id: cs.customer, email: cs.customer_email }; } return { declined: true }; }   // Stripe makes the customer at the first try
     const customer = cs.customer || rid("cus");
     S.customers[customer] = { id: customer, email: cs.customer_email };
     const sub = { id: rid("sub"), customer, status: "active", metadata: { ...(cs.subscription_data && cs.subscription_data.metadata) },
@@ -70,9 +70,11 @@ function start({ port, webhookUrl, secret }) {
       discounts: cs.discounts || [], code };
     S.subs[sub.id] = sub;
     Object.assign(cs, { status: "complete", payment_status: code === "FRIEND100" ? "no_payment_required" : "paid", customer, subscription: sub.id });
-    await send("customer.subscription.created", subObj(sub));
-    await send("checkout.session.completed", { ...cs, object: "checkout.session", url: null });
-    await send("invoice.paid", invoice(sub, "subscription_create"));
+    // the order and the times Stripe used on staging (Dec 23, 2026): the subscription, made first, arrives last
+    const at = nowS();
+    await send("invoice.paid", invoice(sub, "subscription_create"), at);
+    await send("checkout.session.completed", { ...cs, object: "checkout.session", url: null }, at + 1);
+    await send("customer.subscription.created", subObj(sub), at);
     return { ok: true, url: cs.success_url };
   }
 
@@ -95,6 +97,8 @@ function start({ port, webhookUrl, secret }) {
         const cs = S.sessions[c[1]];
         if (!cs) return json(404, { error: { type: "invalid_request_error", code: "resource_missing", message: "No such checkout session" } });
         if (!c[2]) return json(200, sessObj(cs));
+        // S.meet = { id, n: 0 }: two tabs closing this one wait here for each other, so both saw it open (5 s at most)
+        if (S.meet && S.meet.id === cs.id) { S.meet.n++; for (let i = 0; i < 100 && S.meet && S.meet.n < 2; i++) await new Promise((r) => setTimeout(r, 50)); }
         if (cs.status !== "open") return json(400, { error: { type: "invalid_request_error", message: `Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ${cs.status}.` } });
         cs.status = "expired"; return json(200, sessObj(cs));
       }
@@ -148,6 +152,11 @@ function start({ port, webhookUrl, secret }) {
         sub.status = "active"; sub.items[0].current_period_end = Math.max(sub.items[0].current_period_end, nowS()) + YEAR;
         await send("customer.subscription.updated", subObj(sub));
         return json(200, await send("invoice.paid", invoice(sub, "subscription_cycle")));
+      }
+      if (p === "/test/cancel_at_end") {   // cancelled in the portal: it runs to the end of the paid year (undo=1: renewed)
+        const sub = S.subs[u.searchParams.get("sub")], on = u.searchParams.get("undo") !== "1";
+        sub.cancel_at = on ? sub.items[0].current_period_end : null; sub.cancel_at_period_end = false;
+        return json(200, await send("customer.subscription.updated", subObj(sub)));
       }
       if (p === "/test/cancel") {
         const sub = S.subs[u.searchParams.get("sub")]; sub.status = "canceled";

@@ -6,7 +6,7 @@ import { getServerSupabase, getUser } from "@/lib/supabase/server";
 import { Shell } from "../../shell";
 import { addTeam, keepTeam, openPortal, payWaiting, removeTeam, startCheckout } from "./actions";
 import { Activating } from "./activating";
-import { teamPrice } from "@/lib/billing";
+import { cancelledFor, teamPrice } from "@/lib/billing";
 import { perTeam, todayTotal } from "@/lib/price";
 
 export const metadata: Metadata = { title: "Billing · PitchIQ", robots: { index: false } };
@@ -59,7 +59,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
   const returned = one(sp.checkout) === "done";
   const waiting = b.teams.filter((t) => t.status === "pending");
   const hidden = <input type="hidden" name="org" value={org} />;
-  const price = await teamPrice(), paying = b.teams.filter((t) => t.status !== "ending").length;   // from Stripe, never typed in here
+  const [price, ends] = await Promise.all([teamPrice(), b.live && b.status === "active" ? cancelledFor(org) : null]), paying = b.teams.filter((t) => t.status !== "ending").length;   // from Stripe, never typed in here
   return (
     <>
       {orgs.length > 1 ? <nav className="org-switch" aria-label="Organization">{orgs.map((x) => <Link key={x.id} href={`/app/billing?org=${x.id}`} aria-current={x.id === org ? "page" : undefined}>{x.name}</Link>)}</nav> : null}
@@ -79,6 +79,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
         ) : (
           <p><span className="pill-warn">Not paid yet</span> Your teams switch on once you pay.</p>
         )}
+        {ends ? <p role="status"><span className="pill-warn">Cancelled</span> Your teams work until {day(ends)}, and you won&apos;t be charged again. To keep going after that, open Card and invoices and renew the plan.</p> : null}
         {b.status === "active" ? <p>Next: <Link href="/app/start">the quick start</Link>, from the iPad’s home screen to your first game.</p> : null}
         <div className="btn-row">
           {!b.live ? <form action={startCheckout} aria-label="Pay">{hidden}<button type="submit" className="shell-btn primary">{b.has_subscription ? "Pay again" : "Pay and switch on"} ({paying} team{paying === 1 ? "" : "s"})</button></form> : null}
@@ -119,7 +120,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
         {b.status !== "locked" ? (
           <aside><form action={addTeam} className="shell-form" aria-label="Add a team">{hidden}
             <label>Add a team<input name="name" required maxLength={120} placeholder="Team name" /></label>
-            <p className="shell-note small">{b.live ? "Charged now for the rest of the paid year, then yearly with the others." : "It's included when you pay."}</p>
+            <p className="shell-note small">{ends ? "Charged now for the rest of the paid year." : b.live ? "Charged now for the rest of the paid year, then yearly with the others." : "It's included when you pay."}</p>
             <button type="submit" className="shell-btn">Add team</button>
           </form></aside>
         ) : null}

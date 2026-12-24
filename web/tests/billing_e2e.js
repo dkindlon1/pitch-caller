@@ -146,6 +146,15 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     // (the page comes back to the same address, so wait for the server instead)
     check(await until(async () => await teamsOf(org.id) === "Varsity:active JV:active Freshman:active Summer:active"), "card fixed, paid again: Summer is on");
 
+    console.log("3b. Cancelled in the portal: the page says until when");
+    await tclock(`/test/cancel_at_end?sub=${org.stripe_subscription_id}`);
+    await goto(drew, `/app/billing?org=${org.id}`);
+    const tcx = await text(drew, /Cancelled/), endDay = new Date((await orgRow()).period_ends_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    check(tcx.includes(`Your teams work until ${endDay}, and you won't be charged again`) && !/then yearly with the others/.test(tcx) && await active("Varsity"), `cancelled: the teams work until ${endDay}, and it says so`);
+    await tclock(`/test/cancel_at_end?sub=${org.stripe_subscription_id}&undo=1`);
+    await goto(drew, `/app/billing?org=${org.id}`);
+    check(!/Cancelled/.test(await text(drew, /Active/)), "renewed again: the note is gone");
+
     console.log("4. Removing a team: usable until the paid year ends, not charged next year (D6)");
     await drew.getByRole("row", { name: /^JV/ }).locator("summary", { hasText: "Remove" }).click();
     await submit(drew, "Remove JV", "Remove", (u) => /error=confirm/.test(u.search));
@@ -192,7 +201,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     // Varsity: Drew (owner, head) and the coach get the team file, the player his own; Freshman and Summer: Drew. JV was removed.
     const mail = () => M.inbox.filter((m) => m.to[0] !== "alerts@test.local");   // the coaches' and players' own mail; alerts to the owner are checked in section 7
     const exps = async () => (await db.query("select e.*, u.email from public.exports e join auth.users u on u.id = e.user_id where e.org_id = $1 order by e.created_at", [org.id])).rows;
-    check(await until(async () => (await exps()).filter((e) => e.email_status !== "pending").length === 5), "the exports are built and recorded for everyone");
+    check(await until(async () => (await exps()).filter((e) => !["pending", "sending"].includes(e.email_status)).length === 5), "the exports are built and recorded for everyone");
     let ex = await exps();
     const byWho = ex.map((e) => `${e.email.split("@")[0]}:${e.team_name}:${e.kind}`).sort().join(" ");
     check(byWho === "coach:Varsity:coach drew:Freshman:coach drew:Summer:coach drew:Varsity:coach player:Varsity:player", `one per coach per team and one per linked player (${byWho})`);
@@ -321,6 +330,21 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(tab2.url() !== first && openNow().length === 1 && +openNow()[0].line_items[0].quantity === 2, "a team added since: a new Checkout for two, and the old one is closed");
     await pat.getByRole("button", { name: "Pay with 4242" }).click(); await settle(pat);
     check(/no longer open/.test(await pat.locator("body").innerText()), "so the first tab can't be paid any more");
+    // a declined card, then Pay again from two tabs at once: the same Checkout for both, not an error (seen on staging)
+    {
+      await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/")).catch(() => {});
+      if (!tab2.url().startsWith(FAKE)) { await goto(tab2, `/app/billing?org=${po.id}`); await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/")); }
+      const tried = tab2.url(); await tab2.getByRole("button", { name: "Pay with a card that declines" }).click(); await settle(tab2);
+      check(/declined/.test(await tab2.locator("body").innerText()), "(the card was declined)");
+      const two = [await pat.context().newPage(), await pat.context().newPage()], land = (u) => u.href.startsWith(FAKE + "/pay/") || /error=/.test(u.search);
+      const both = async () => { await Promise.all(two.map((p) => goto(p, `/app/billing?org=${po.id}`))); await Promise.all(two.map((p) => submit(p, "Pay", "Pay and switch on", land))); return two.map((p) => p.url()); };
+      let r = await both();
+      check(r.every((u) => u === tried) && openNow().length === 1, `after a declined card both tabs get the same Checkout back (${r.map((u) => u.replace(/org=[^&]*/, "").slice(0, 60)).join(" , ")})`);
+      // and when the old one has to go (the number of teams isn't what it was), both close it and still end on one
+      openNow()[0].line_items[0].quantity = "9"; F.S.meet = { id: openNow()[0].id, n: 0 }; r = await both(); const met = F.S.meet.n; F.S.meet = null;
+      check(met === 2 && r[0] === r[1] && r[0].startsWith(FAKE + "/pay/") && r[0] !== tried && openNow().length === 1, `both tabs replacing an outdated Checkout end on one new one (${openNow().length} open; ${r.map((u) => u.replace(/org=[^&]*/, "").slice(0, 60)).join(" , ")})`);
+      for (const p of two) await p.close();
+    }
     // the kept Checkout was made with other Stripe keys (test keys, then live): Stripe doesn't know it, and he can still pay
     await db.query("update private.open_checkouts set session_id = 'cs_test_otherkeys' where org_id = $1", [po.id]);
     await goto(tab2, `/app/billing?org=${po.id}`); await submit(tab2, "Pay", "Pay and switch on", (u) => u.href.startsWith(FAKE + "/pay/") || /error=/.test(u.search));
