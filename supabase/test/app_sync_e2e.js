@@ -97,7 +97,9 @@ const connect = async () => { const c = new Client({ connectionString: BASE.repl
   await coach.evaluate(async () => { const t = ourTeam(); t.name = "RIT Tigers"; await dbPut("teams", t); });
   await signIn(coach, "coach@test.local");
   check(await coach.getByText("Signed in as coach@test.local").count() === 1, "signed in, asked to pick or start a team");
-  await coach.getByRole("button", { name: "Start a team" }).click(); await coach.waitForTimeout(1200);
+  await coach.getByRole("button", { name: "Start a team" }).click(); await coach.waitForTimeout(200);
+  check((await su.query("select count(*)::int n from public.organizations")).rows[0].n === 0, "the first tap on Start a team makes nothing: it asks for the name");
+  await coach.locator("#start-team-name").fill("RIT Tigers"); await coach.getByRole("button", { name: "Make RIT Tigers" }).click(); await coach.waitForTimeout(1200);
   const progId = (await su.query("select id from public.programs where name = 'RIT Tigers'")).rows[0].id;
   const srvPitchers = async () => +(await su.query("select count(*) from public.pitchers where program_id = $1", [progId])).rows[0].count;
   const locked = await coach.locator(".srow", { hasText: "Sync with Supabase" }).innerText();
@@ -274,11 +276,11 @@ const connect = async () => { const c = new Client({ connectionString: BASE.repl
     await signIn(fresh, "charter@test.local");
     await fresh.context().setOffline(true);
     await fresh.locator(".srow", { hasText: "Sync with Supabase" }).getByRole("button", { name: /RIT Tigers/ }).click(); await fresh.waitForTimeout(600);
-    const cfg = await fresh.evaluate(async () => ({ prog: (await DB.D.get("meta", "syncConfig")).programId || null, text: document.querySelector(".srow").innerText }));
+    const cfg = await fresh.evaluate(async () => ({ prog: (await DB.D.get("meta", "syncConfig")).programId || null, text: document.querySelector("main").innerText }));
     await fresh.context().setOffline(false);
     await fresh.evaluate(() => endGame()); await fresh.waitForTimeout(1500);
     const placeholders = (await su.query("select count(*)::int n from public.teams where doc->>'name' = 'Placeholder'")).rows[0].n;
-    check(!cfg.prog && placeholders === 0, `joining with no signal leaves the iPad unjoined and its placeholder team off the server (program saved: ${cfg.prog}, placeholder teams up: ${placeholders})`);
+    check(!cfg.prog && placeholders === 0 && /No signal/.test(cfg.text) && /Try again/.test(cfg.text), `joining with no signal says so with Try again, and leaves the iPad unjoined and its placeholder team off the server (program saved: ${cfg.prog}, placeholder teams up: ${placeholders})`);
   }
 
   check(!errs.length, "no page errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
