@@ -68,6 +68,11 @@ env:
   - variable: RETENTION_DELETE
     value: "off"
     availability: [RUNTIME]
+  # "on" lets search engines list the site. It stays "off" here, because staging reads this file too: production turns it on
+  # in the Firebase console, which overrides this (docs/RUNBOOK_firebase_2026.md 2.5).
+  - variable: SEARCH_INDEXING
+    value: "off"
+    availability: [BUILD, RUNTIME]
   # How many addresses Google adds after the visitor's own in x-forwarded-for (web/lib/client_ip.ts). Checked on staging.
   - variable: TRUSTED_PROXIES
     value: "1"

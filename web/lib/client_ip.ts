@@ -8,7 +8,15 @@
 // Anything else, or too few addresses: "unknown", one shared count, so a missing address never means no limit.
 type Env = Record<string, string | undefined>;
 const IP = /^[0-9a-fA-F:.]{3,45}$/;
-const ok = (x: string | undefined) => (x && IP.test(x) ? x.toLowerCase() : null);
+const ok = (x: string | undefined) => (x && IP.test(x) ? network(x.toLowerCase()) : null);
+
+/** An IPv6 line hands one home at least a /64, billions of addresses to switch between: those count as one visitor. */
+function network(ip: string): string {
+  if (!ip.includes(":") || ip.includes(".")) return ip;   // IPv4, also as ::ffff:203.0.113.9
+  const [left, right] = ip.split("::"), l = left ? left.split(":") : [], r = right ? right.split(":") : [];
+  const all = right === undefined ? l : [...l, ...Array(Math.max(0, 8 - l.length - r.length)).fill("0"), ...r];
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
 
 export function clientIp(headers: { get(name: string): string | null }, env: Env = process.env): string {
   if (env.VERCEL === "1") return ok(headers.get("x-vercel-forwarded-for")?.split(",")[0].trim()) || "unknown";

@@ -33,11 +33,11 @@ test("every setting the site reads is in apphosting.yaml, and nothing it doesn't
 test("no key, address or email in either file: those are names of secrets", () => {
   for (const f of ["apphosting.yaml", "apphosting.staging.yaml"]) assert.doesNotMatch(readFileSync(join(WEB, f), "utf8"), /@|sk_|whsec_|sb_|re_[A-Za-z0-9]{6}|supabase\.co|https:\/\/(?!firebase\.google\.com)/);
   const plain = merged.filter((e) => e.value !== undefined).map((e) => e.variable).sort();
-  assert.deepEqual(plain, ["RETENTION_DELETE", "TRUSTED_PROXIES"]);
+  assert.deepEqual(plain, ["RETENTION_DELETE", "SEARCH_INDEXING", "TRUSTED_PROXIES"]);
   for (const e of merged) assert.ok((e.value === undefined) !== (e.secret === undefined), e.variable);
 });
-test("SITE_URL is there for the build and at run time; the keys only at run time", () => {
-  for (const e of merged) assert.deepEqual(e.availability, e.variable === "SITE_URL" ? ["BUILD", "RUNTIME"] : ["RUNTIME"], e.variable);
+test("SITE_URL and SEARCH_INDEXING are there for the build and at run time; the keys only at run time", () => {
+  for (const e of merged) assert.deepEqual(e.availability, ["SITE_URL", "SEARCH_INDEXING"].includes(e.variable) ? ["BUILD", "RUNTIME"] : ["RUNTIME"], e.variable);
 });
 test("the server's size: what the projections job needs, always awake while it's up, and a low ceiling", () => {
   assert.deepEqual({ ...base.runConfig, maxInstances: 0 }, { cpu: 2, memoryMiB: 1024, cpuAlwaysAllocated: true, minInstances: 0, maxInstances: 0, concurrency: 80 });
@@ -59,4 +59,23 @@ test("Server Actions accept SITE_URL's own address as well as the request's, and
   assert.deepEqual((await config()).experimental.serverActions.allowedOrigins, []);
   await assert.rejects(config("https://*.example"), /SITE_URL/);
   await assert.rejects(config("pitchiq.example"), /SITE_URL/);
+});
+
+// go-live: what every answer carries, and search engines kept out unless one setting says otherwise
+const everywhere = async (indexing?: string) => {
+  const was = process.env.SEARCH_INDEXING; if (indexing === undefined) delete process.env.SEARCH_INDEXING; else process.env.SEARCH_INDEXING = indexing;
+  try {
+    const c = (await import(`../next.config.ts?indexing=${encodeURIComponent(String(indexing))}`)).default as { poweredByHeader?: boolean; headers(): Promise<{ source: string; headers: { key: string; value: string }[] }[]> };
+    return { c, all: Object.fromEntries((await c.headers()).filter((r) => r.source === "/:path*").flatMap((r) => r.headers).map((h) => [h.key, h.value])) };
+  } finally { if (was === undefined) delete process.env.SEARCH_INDEXING; else process.env.SEARCH_INDEXING = was; }
+};
+const SECURITY = { "Strict-Transport-Security": "max-age=31536000", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "frame-ancestors 'self'" };
+test("every path gets the security headers, and nothing says what the site is built with", async () => {
+  const { c, all } = await everywhere("on");
+  assert.deepEqual(all, SECURITY); assert.equal(c.poweredByHeader, false);
+});
+test("search engines are kept out unless SEARCH_INDEXING is exactly on, and neither file turns it on", async () => {
+  for (const v of [undefined, "", "off", "ON", "true", "yes", "on "]) assert.deepEqual((await everywhere(v)).all, { ...SECURITY, "X-Robots-Tag": "noindex, nofollow" }, String(v));
+  assert.equal(base.env?.find((e) => e.variable === "SEARCH_INDEXING")?.value, "off");
+  assert.equal(staging.env?.some((e) => e.variable === "SEARCH_INDEXING") ?? false, false);
 });

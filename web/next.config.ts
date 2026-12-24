@@ -17,7 +17,22 @@ function allowedOrigins(): string[] {
   return [host];
 }
 
+// Search engines stay out unless SEARCH_INDEXING is exactly "on", which only production's own settings say
+// (docs/RUNBOOK_firebase_2026.md 2.5). Forgotten or misspelled, it hides the site. app/robots.ts reads it too. Fixed when the
+// site is built.
+const hidden = process.env.SEARCH_INDEXING !== "on";
+
+// On every answer. No rule about scripts: the game app is one page with its scripts inside it.
+const everywhere = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  ...(hidden ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   outputFileTracingRoot: root,
   turbopack: { root },
   // Every file of public/ goes into the bundle Firebase serves. Google's build tool 14.0.21 skips its own copy when Next has
@@ -38,6 +53,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/:path*", headers: everywhere },
       // a new worker (and so a new version of the app) is found the next time the app opens with a signal
       { source: "/app/game/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/app/game/" }] },
       { source: "/app/game/index.html", headers: [{ key: "Cache-Control", value: "no-cache" }] },
