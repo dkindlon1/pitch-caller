@@ -468,6 +468,8 @@ html:has(.pq) body { background: #0c0b0e; }
 .pq-entry-light { position: absolute; inset: 0; mix-blend-mode: screen;
   background: radial-gradient(34vw 50vh at 50% 52%, rgb(var(--call-rgb) / 0.3), rgb(var(--midnight-rgb) / 0.42) 55%, transparent 76%), radial-gradient(60vw 44vh at 50% 108%, rgb(var(--call-rgb) / 0.12), transparent 72%); }
 .pq.is-entry .pq-frame { min-height: 100dvh; }
+.pq-mark { grid-column: 1 / -1; display: flex; align-items: center; height: 74px; padding: 14px 0 0 18px; }
+.pq-mark .pq-brand { min-height: 44px; }
 .pq.is-entry .pq-main { display: grid; align-content: center; padding-bottom: 10vh; }
 .pq .pq-solo.auth { width: min(100%, 440px); margin: 0 0 0 clamp(0px, 5vw, 96px); }
 .pq .pq-solo.auth .pq-h1 { font-size: clamp(2.5rem, 4.4vw, 3.5rem); margin-bottom: 22px; }

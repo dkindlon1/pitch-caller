@@ -23,7 +23,8 @@ export function Frame({ children, org, current, switchTo = [], dock, home, email
       {/* (it reads the path, which is request-time data on a dynamic route: this Next streams it in under Suspense) */}
       <Suspense fallback={null}><Motion /></Suspense>
       <div className={`pq-frame${dock && dock.length ? "" : " no-dock"}`}>
-        <header className="pq-bar">
+        {/* the way in has no bar: with the iPad's keyboard up only the bar's empty bottom edge showed. A mark, and the way out */}
+        {entry ? <header className="pq-mark"><Link href="/" className="pq-brand" aria-label="PitchIQ home"><Ball /> <span>PitchIQ</span></Link></header> : <header className="pq-bar">
           <div className="pq-bar-in glass">
             <Link href={brandHref} className="pq-brand" aria-label="PitchIQ, your teams"><Ball /> <span>PitchIQ</span></Link>
             {current ? (
@@ -58,7 +59,7 @@ export function Frame({ children, org, current, switchTo = [], dock, home, email
               ) : null}
             </div>
           </div>
-        </header>
+        </header>}
         {dock && dock.length ? <Dock items={dock} home={home || ""} /> : null}
         <main className="pq-main" id="main" tabIndex={-1}>{children}</main>
       </div>
