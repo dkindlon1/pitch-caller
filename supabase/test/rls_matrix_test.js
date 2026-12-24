@@ -165,8 +165,33 @@ const now = () => Date.now();
   check(!!r.error && /not a member/.test(r.error), "another team's coach can't push into this team at all");
   r = await push("owner", tA, "events", [sess("e-o", "p1")]);
   check(!!r.error, "nor can the owner without membership");
-  r = await push("pitching", tA, "pitchers", [{ id: "p9", updatedAt: now(), name: "New" }]);
-  check(r.rejected[0].reason === "not allowed", "a pitching coach can't add a roster spot (manage_roster)");
+  // Dec 24 (20261224000000): a pitching coach may add a pitcher. Every other role is as it was, and removing one, putting
+  // one back or adding one already removed stays with manage_roster.
+  {
+    const there = async (id) => (await su.query("select doc from public.pitchers where program_id = $1 and id = $2", [tA, id])).rows[0];
+    for (const [who, may] of [["head", true], ["pitching", true], ["caller", false], ["viewer", false], ["pl1", false], ["parent", false], ["owner", false], ["xhead", false], ["nonmember", false], ["anon", false]]) {
+      const id = "add-" + who, x = await push(who, tA, "pitchers", [{ id, updatedAt: now(), name: "Added" }]), row = await there(id);
+      check(may ? x.applied === 1 && !x.rejected.length && !!row : (!!x.error || (x.applied === 0 && x.rejected[0].reason === "not allowed")) && !row, `adding a pitcher: ${who} ${may ? "can" : "can't"}`);
+    }
+    const perms = (await su.query("select perms from public.members where program_id = $1 and user_id = $2", [tA, U.caller])).rows[0].perms;
+    const setPerms = (v) => su.query("update public.members set perms = $3 where program_id = $1 and user_id = $2", [tA, U.caller, v]);
+    await setPerms({ ...perms, edit_grades: true });
+    const cg = await push("caller", tA, "pitchers", [{ id: "add-caller2", updatedAt: now(), name: "Added" }]);
+    check(cg.applied === 0 && !(await there("add-caller2")), "a pitch caller given Edit grades still can't add one");
+    await setPerms(perms);
+    let x = await push("pitching", tA, "pitchers", [{ id: "add-pitching", updatedAt: now() + 5, deletedAt: now(), name: "Added" }]);
+    check(x.applied === 0 && !(await there("add-pitching")).doc.deletedAt, "a pitching coach can't remove a pitcher, not even one he added");
+    x = await push("pitching", tA, "pitchers", [{ id: "add-gone", updatedAt: now(), deletedAt: now(), name: "Added" }]);
+    check(x.applied === 0 && !(await there("add-gone")), "nor add one already removed");
+    await push("head", tA, "pitchers", [{ id: "add-head", updatedAt: now() + 5, deletedAt: now(), name: "Added" }]);
+    x = await push("pitching", tA, "pitchers", [{ id: "add-head", updatedAt: now() + 50, deletedAt: null, name: "Added" }]);
+    check(!!(await there("add-head")).doc.deletedAt, "nor put back one the head coach removed");
+    await su.query("update public.programs set status = 'pending' where id = $1", [tA]);
+    x = await push("pitching", tA, "pitchers", [{ id: "add-unpaid", updatedAt: now(), name: "Added" }]);
+    check(!(await there("add-unpaid")), "and nobody adds one on a team that isn't paid up");
+    await su.query("update public.programs set status = 'active' where id = $1", [tA]);
+    await su.query("delete from public.pitchers where program_id = $1 and id like 'add-%'", [tA]);
+  }
   r = await push("pitching", tA, "pitchers", [{ id: "p5", updatedAt: now(), name: "Pitcher p5", pitches: [{ id: "pt1", name: "Fastball", grade: 4 }] }]);
   check(r.applied === 1, "but can change a pitcher's grades (edit_grades)");
   r = await push("head", tA, "pitchers", [{ id: "p9", updatedAt: now(), name: "New" }, { id: "p5", updatedAt: now() + 5, deletedAt: now(), name: "Pitcher p5" }]);
