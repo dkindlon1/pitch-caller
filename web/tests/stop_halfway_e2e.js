@@ -106,10 +106,43 @@ const until = async (fn, ms = 60000) => { for (let t = Date.now(); Date.now() - 
       check(rows.length === 2 && rows.every((r) => r.status === "no_provider") && !mails().length, `a refused key: the reports are kept as not sent yet, not as failed (${rows.map((r) => r.status)})`);
       const c = await again(() => fetch(SITE + "/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", email: "a@test.local", role: "Head coach", level: "High school", org: "", message: "A test message." }) }));
       check(c.status === 503 && /can't send messages yet/.test((await c.json()).error), `the contact form says plainly that it can't send (${c.status})`);
-      M.ctl.badKey = false; await restart(); await cron("/api/reports/run"); rows = await reportMails(g);   // a new key comes with a new rollout
+      // a parent asked to approve a link, while the key was refused; and another whose link is gone by now
+      const kid = (await q("select id from public.pitchers p where program_id = $1 and id <> 'pit_sim14' and deleted_at is null and not exists (select 1 from public.minors m where m.program_id = p.program_id and m.pitcher_id = p.id) order by id limit 1", [T]))[0].id;
+      await q("insert into public.minor_guardians (program_id, pitcher_id, parent_email) values ($1, $2, 'parent-halfway@test.local')", [T, kid]);
+      const toks = (await q("insert into public.recap_shares (program_id, pitcher_id, revoked_at) values ($1, $2, null), ($1, $2, now()) returning token", [T, kid])).map((r) => r.token);
+      for (const t of toks) await q("insert into public.report_mail (program_id, kind, ref, pitcher_id, email, status) values ($1, 'share_request', $2, $3, 'parent-halfway@test.local', 'no_provider')", [T, t, kid]);
+      M.ctl.badKey = false; await cron("/api/reports/run");
+      check(!mails().length, `the same server leaves the owed ones alone for ten minutes after a refusal (${mails().length} emails)`);
+      await restart(); await cron("/api/cron/retention");
+      const asked = mails().filter((m) => m.to[0] === "parent-halfway@test.local");
+      check(asked.length === 1, `a good key: the parent is asked once, about the link that still waits (${asked.length})`);
+      await q("delete from public.report_mail where kind = 'share_request' and ref = any($1)", [toks]); await q("delete from public.recap_shares where token = any($1)", [toks]); await q("delete from public.minor_guardians where program_id = $1 and pitcher_id = $2", [T, kid]);
+      for (let i = M.inbox.length - 1; i >= 0; i--) if (M.inbox[i].to[0] === "parent-halfway@test.local") M.inbox.splice(i, 1);
+      await cron("/api/reports/run"); rows = await reportMails(g);   // a new key comes with a new rollout
       check(rows.length === 2 && rows.every((r) => r.status === "sent") && mails().length === 2 && once(), `a good key: they go out, one each (${rows.map((r) => r.status)}, ${mails().length} emails)`);
     }
+    // it may have gone out (a 502), then the key is refused, then a day passes: never sent on a guess
+    {
+      const g = "gam_halfway000000000000005"; await game(g, "pit_sim14"); await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
+      M.ctl.broke = (m) => m.to[0] !== OWNER; await cron("/api/reports/run"); await lapse(nowS()); await until(async () => (await exps()).length === people && mails().length === people + 2, 40000); await wait(800); M.ctl.broke = null;
+      const states = async () => [...(await reportMails(g)).map((r) => r.status), ...(await exps()).map((e) => e.email_status)];
+      await later(); M.ctl.badKey = true; await restart(); await unlock(); await cron("/api/reports/run"); await restart();
+      await q("update public.organizations set billing_status = 'locked', billing_changed_at = (select max(lapse_at) from public.exports where org_id = $1) where id = $1", [org]); await cron("/api/cron/retention"); let s = await states();
+      check(s.length === people + 2 && s.every((x) => x === "sending"), `an email that may have gone out stays unfinished when the key is refused afterwards (${s})`);
+      M.ctl.badKey = false; M.keys.clear(); await restart();
+      for (const t of ["exports", "report_mail"]) await q(`update public.${t} set claimed_at = now() - interval '25 hours', key_at = now() - interval '25 hours' where ${t === "exports" ? "email_status" : "status"} = 'sending'`);
+      await daily(); await unlock(); await cron("/api/reports/run"); s = await states();
+      check(mails().length === people + 2 && s.every((x) => x === "unsure"), `a day later, with a good key, nobody gets it twice (${mails().length} emails; ${s})`);
+      await q("delete from private.alerts where problem like 'email_unsure%'");   // the owner hears of a problem once an hour: part 6 checks this one again
+    }
     await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
+    // a lapse while the key is refused: the files are kept, and each email goes out once with a good key
+    {
+      M.ctl.badKey = true; await restart(); await lapse(nowS()); await until(async () => (await exps()).length === people && (await exps()).every((e) => e.email_status === "no_provider"), 40000); const was = (await exps()).map((e) => e.email_status);
+      M.ctl.badKey = false; await daily(); const paused = mails().length; await restart(); await daily(); const ex = await exps();
+      check(was.length === people && was.every((x) => x === "no_provider") && paused === 0 && ex.every((e) => e.email_status === "sent") && mails().length === people && once(), `a lapse with a refused key: ${was}; then a good one: sent, one each (${mails().length} emails)`);
+      await unlock(); await q("delete from public.exports where org_id = $1", [org]); M.inbox.length = 0; M.keys.clear();
+    }
     M.ctl.broke = (m) => m.to[0] !== OWNER; await lapse(nowS()); await until(async () => (await exps()).length === people && mails().length === people, 40000); await wait(800); M.ctl.broke = null;
     await later(); await daily(); { const ex = await exps(); check(ex.length === people && ex.every((e) => e.email_status === "sent") && mails().length === people && once(), `exports, the same 502: finished, one email each (${ex.map((e) => e.email_status)}, ${mails().length} emails)`); }
     await unlock();

@@ -385,6 +385,16 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     check(/You don't own an organization/.test(await text(coach, /own/)), "another account gets no billing page for it");
     const declined = await (await fresh()).goto(SITE + `/app/billing?org=${org.id}`).then((r) => r.url());
     check(/\/login/.test(declined), "and a signed-out visitor is sent to sign in");
+    console.log("9. The email service refuses the key, and an admin sends a lapse's exports again");
+    M.ctl.badKey = true;   // last: the site then leaves owed emails alone for ten minutes
+    await db.query("insert into public.platform_admins (user_id, note) values ($1, 'test')", [UID.drew]);
+    await db.query("update public.organizations set billing_status = 'locked', billing_changed_at = now() where id = $1", [org.id]);
+    await goto(drew, `/admin/org/${org.id}`); const outN = mail().length;
+    for (const turn of ["the first time", "and again, while it's still refused"]) {
+      await submit(drew, "Send the exports again", "Send the exports again", (u) => /error=|ok=/.test(u.search) && !/seen/.test(u.search)); const tr = await text(drew, /no email went out|sent again/);
+      check(/no email went out/.test(tr) && !/sent again to anyone/.test(tr) && mail().length === outN, `it says plainly that no email went out, ${turn}`);
+      await goto(drew, `/admin/org/${org.id}?seen=1`);
+    }
     check(!errs.length, `no page errors (${errs.join("; ")})`);
   } catch (e) {
     fails++; console.error(e); console.error(webLog.slice(-3000));

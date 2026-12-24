@@ -68,12 +68,13 @@ export async function runLapse(a: Record<string, unknown>, site: string, again =
   const now = new Date(), expires = new Date(now.getTime() + LINK_DAYS * 86400000), stamp = stampOf(plan.lapse_at);
   const generated = now.toISOString().slice(0, 10);
 
-  const mail = async (id: string, p: Person, kind: "player" | "coach", team: { name: string }, pitcher: { name: string } | null, link: () => Promise<string>) => {
+  const mail = async (id: string, p: Person, kind: "player" | "coach", team: { name: string }, pitcher: { name: string } | null, link: () => Promise<string>, was?: string) => {
     const attempt = await serviceRpc<number | null>("pc_export_claim", { export_id: id, again });
     if (attempt === null) return;   // sent, or another run has it
     const r = await sendMail(lapseMail({ to: p.email, kind, team: team.name, org: plan.name, pitcher: pitcher?.name, link: await link(), expires: day(expires), site }), `pitchiq-export-${id}-${attempt}`);
     out.emails[r.status] = (out.emails[r.status] || 0) + 1;
     if (r.unsure) return;   // it stays claimed: a later run settles it, under the same key
+    if (was === "sending" && r.status === "no_provider") return;   // it may have gone out, and a refused key now says nothing about that
     await serviceRpc("pc_export_emailed", { export_id: id, st: r.status });
     if (r.status === "failed") console.error("lapse email failed", plan.org, kind, r.error);
   };
@@ -84,7 +85,7 @@ export async function runLapse(a: Record<string, unknown>, site: string, again =
     if (hasProvider()) {
       for (const p of to) {
         const x = doneRow(team.id, kind, pitcher?.id || null, p.user_id);
-        if (x && x.email_status !== "sent") await mail(x.id, p, kind, team, pitcher, () => signedUrl(x.path, LINK_DAYS * 86400));
+        if (x && x.email_status !== "sent") await mail(x.id, p, kind, team, pitcher, () => signedUrl(x.path, LINK_DAYS * 86400), x.email_status);
       }
     }
     const waiting = to.filter((p) => !done(team.id, kind, pitcher?.id || null, p.user_id));

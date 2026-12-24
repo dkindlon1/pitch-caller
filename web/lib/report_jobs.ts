@@ -63,27 +63,31 @@ const owedStill = (d: MailRow) => {
 };
 
 const keyOf = (team: string, m: MailKey) => `program_id=eq.${team}&kind=eq.${q(m.kind)}&ref=eq.${q(m.ref)}&pitcher_id=eq.${q(m.pitcher_id)}&email=eq.${q(m.email)}`;
-// claim one email: true when this run wrote the row, or took over one still owed (above), so this run sends it. The
-// takeover is one UPDATE ... WHERE on the row as it was: two runs at once, only one gets it.
-async function claim(team: string, m: MailKey, userId: string | null): Promise<boolean> {
+// claim one email: "new" when this run wrote the row or took over one that never went out, "unfinished" when it took over
+// one that may have gone out, so this run sends it; null: another run's, or done. The takeover is one UPDATE ... WHERE on the row as it was: two runs at once, only one gets it.
+async function claim(team: string, m: MailKey, userId: string | null): Promise<"new" | "unfinished" | null> {
   const now = new Date().toISOString();
   const rows = await rest<{ id: number }[]>("report_mail?on_conflict=program_id,kind,ref,pitcher_id,email", {
     method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify([{ program_id: team, kind: m.kind, ref: m.ref, pitcher_id: m.pitcher_id, email: m.email, user_id: userId, status: "sending", claimed_at: now, key_at: now }]) });
-  if (rows.length === 1) return true;
-  if (!hasProvider()) return false;
+  if (rows.length === 1) return "new";
+  if (!hasProvider()) return null;
   const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   const take = async (where: string, set: Record<string, unknown>) => (await rest<{ id: number }[]>(`report_mail?${keyOf(team, m)}&${where}`, {
     method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify({ status: "sending", error: null, claimed_at: now, ...set }) })).length === 1;
-  return (await take("status=eq.no_provider", { key_at: now })) || take(`status=eq.sending&claimed_at=lt.${ago(STUCK_MS)}&key_at=gt.${ago(SURE_MS)}`, {});
+  if (await take("status=eq.no_provider", { key_at: now })) return "new";
+  return (await take(`status=eq.sending&claimed_at=lt.${ago(STUCK_MS)}&key_at=gt.${ago(SURE_MS)}`, {})) ? "unfinished" : null;
 }
 async function settle(team: string, m: MailKey, status: string, error?: string) {
   await rest(`report_mail?${keyOf(team, m)}`, { method: "PATCH", body: JSON.stringify({ status, error: error || null }) });
 }
 async function send(team: string, m: MailKey, userId: string | null, make: () => Parameters<typeof sendMail>[0]): Promise<boolean> {
-  if (!(await claim(team, m, userId))) return false;
+  const got = await claim(team, m, userId);
+  if (!got) return false;
   const r = await sendMail(make(), `pitchiq-report-${createHash("sha256").update(JSON.stringify([team, m.kind, m.ref, m.pitcher_id, m.email])).digest("hex")}`);
-  if (!r.unsure && !r.retry) await settle(team, m, r.status, r.error);   // else it stays claimed: a later run tries again, under the same key
+  // one that may have gone out, and now the key is refused: that says nothing about the first try, so it stays unfinished
+  // (after 23 hours the owner is told) instead of becoming one that surely didn't go
+  if (!r.unsure && !r.retry && !(got === "unfinished" && r.status === "no_provider")) await settle(team, m, r.status, r.error);   // else it stays claimed: a later run tries again, under the same key
   return r.status === "sent";
 }
 
@@ -252,6 +256,21 @@ export async function askParent(site: string, teamId: string, pitcherId: string,
   const [p] = await rest<{ doc: { name?: string } }[]>(`pitchers?program_id=eq.${teamId}&id=eq.${q(pitcherId)}&select=doc`);
   return send(teamId, { kind: "share_request", ref, pitcher_id: pitcherId, email }, null,
     () => shareRequestMail({ to: email, pitcher: p?.doc?.name || "Your player", team: t?.name || "the team", link: `${site}/app/approve` }));
+}
+
+/** The parents still to ask: the email couldn't go out when the link was made (no email service, or it refused the key),
+ *  and the link still waits. For the daily jobs (lib/unfinished.ts); as old as a lapse's links at most. */
+export async function owedParents(): Promise<{ team: string; pitcher: string; ref: string }[]> {
+  if (!hasProvider()) return [];
+  const since = new Date(Date.now() - 30 * 86400e3).toISOString();
+  const rows = await restAll<{ program_id: string; pitcher_id: string; ref: string }>(`report_mail?kind=eq.share_request&status=eq.no_provider&created_at=gt.${since}&select=program_id,pitcher_id,ref&order=id`);
+  const out: { team: string; pitcher: string; ref: string }[] = [];
+  for (const r of rows) {
+    const [tok, wider] = r.ref.split(":");
+    const [s] = await rest<{ approved_at: string | null }[]>(`recap_shares?token=eq.${q(tok)}&revoked_at=is.null&select=approved_at`);
+    if (s && (wider !== undefined || !s.approved_at)) out.push({ team: r.program_id, pitcher: r.pitcher_id, ref: r.ref });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- Build 2: suggestions after games (opponent database)

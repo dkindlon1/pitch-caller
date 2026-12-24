@@ -11,7 +11,8 @@ type Org = { id: string; name: string; level: string | null; owner_email: string
   teams: { id: string; name: string; status: string; ends_at: string | null; created_at: string; coaches: number; players: number }[];
   staff: { team: string; email: string; role: string }[]; events: { type: string; result: string; created_at: string }[] };
 const ERROR: Record<string, string> = { reason: "Give a reason: it goes in the audit log.", not_coach: "The new owner has to be a coach on one of its teams (with a confirmed email).", transfer: "That couldn't be done.",
-  not_locked: "It isn't locked, so there's nothing to send.", resend: "The exports couldn't be sent. Check the logs and try again." };
+  not_locked: "It isn't locked, so there's nothing to send.", resend: "The exports couldn't be sent. Check the logs and try again.",
+  no_email: "The files are ready, but no email went out: the email service isn't set up, or it refuses the key. They're sent once a good key is set." };
 type Exports = { locked: boolean; lapses: { lapse_at: string; files: number; people: number; sent: number; failed: number; no_provider: number; pending: number }[] };
 
 export default function AdminOrg({ params, searchParams }: { params: Params; searchParams: Search }) {

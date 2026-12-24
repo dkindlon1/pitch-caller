@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { alertOwner, errorDetail } from "@/lib/alerts";
+import { hasProvider } from "@/lib/email";
 import { runLapse } from "@/lib/exports";
 import { adminOnly } from "./lib";
 import { siteOrigin } from "@/lib/site";
@@ -25,7 +26,7 @@ export async function resendExports(f: FormData) {
   const { error } = await sb.rpc("pc_admin_exports", { org, resend: true });
   if (error) redirect(`/admin/org/${org}?error=${/locked/.test(error.message) ? "not_locked" : "resend"}`);
   const site = siteOrigin(await headers());
-  let ok = true;
-  try { await runLapse({ org }, site, true); } catch (e) { ok = false; console.error("resend exports", org, (e as Error).message); await alertOwner("exports", { org, ...errorDetail(e) }); }
-  redirect(`/admin/org/${org}?${ok ? "ok=resent" : "error=resend"}`);
+  let ok = true, noMail = false;
+  try { const r = await runLapse({ org }, site, true); noMail = !hasProvider() || !!r.emails.no_provider; } catch (e) { ok = false; console.error("resend exports", org, (e as Error).message); await alertOwner("exports", { org, ...errorDetail(e) }); }
+  redirect(`/admin/org/${org}?${!ok ? "error=resend" : noMail ? "error=no_email" : "ok=resent"}`);
 }
