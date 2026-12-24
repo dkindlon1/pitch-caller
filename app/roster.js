@@ -32,6 +32,7 @@ async function boot() {
   try {
     const D = await PCDB.open({ onVersionChange: () => { DB.ready = false; DB.failed = new Error("A newer version of PitchIQ opened in another tab. Reload this page."); toast(DB.failed.message); render(); } });
     DB.D = D;
+    if (!START_CHECK_OFF && !gameStarted() && !G().log.length && !(S.history || []).length) S.setup.staff = S.setup.staff.filter((p) => p.id || !isSample(p));   // the served site has no sample pitchers
     const mig = await PCDB.migrateLegacy(D, S);
     for (const [store, map] of [["teams", DB.teams], ["pitchers", DB.pitchers], ["catchers", DB.catchers], ["hitters", DB.hitters]]) for (const x of await D.all(store)) map.set(x.id, x);
     await migrateRosterV11([...DB.pitchers.values()]);
@@ -39,9 +40,12 @@ async function boot() {
     for (const x of await D.byIndex("checkins", "date", todayT())) DB.checkins.set(x.pitcherId, x);
     if (!ourTeam()) { const t = await dbPut("teams", { name: "Our team", isOurs: true, level: S.setup.level }); DB.teams.set(t.id, t); }
     if (mig) { S.setup.staffIds = mig.staffIds; if (mig.opponentId) S.setup.opponentId = mig.opponentId; }
-    if (!DB.pitchers.size) { const p = await dbPut("pitchers", PCDB.newPitcher(ourTeam().id, { name: "Pitcher 1" })); DB.pitchers.set(p.id, p); }
+    if (!START_CHECK_OFF) await dropSamples();
+    else if (!DB.pitchers.size) { const p = await dbPut("pitchers", PCDB.newPitcher(ourTeam().id, { name: "Pitcher 1" })); DB.pitchers.set(p.id, p); }
     S.setup.staffIds = (S.setup.staffIds || []).filter((id) => DB.pitchers.has(id));
-    if (!S.setup.staffIds.length) S.setup.staffIds = rosterPitchers().slice(0, 2).map((p) => p.id);
+    if (!START_CHECK_OFF) undoSilentStaff();
+    else if (!S.setup.staffIds.length) S.setup.staffIds = rosterPitchers().slice(0, 2).map((p) => p.id);
+    if (gameStarted() && !G().moundId) G().moundId = (S.setup.staff[G().pitcher] || S.setup.staff[0] || {}).id || null;   // a game begun before the app kept his id
     attachStaff();
     if (S.setup.catcherId && !DB.catchers.has(S.setup.catcherId)) S.setup.catcherId = null;
     // this device's id, logged with every pitch (several iPads may chart for one team once there's sync)
@@ -105,9 +109,44 @@ async function migrateRosterV11(list) {
 
 function attachStaff() {
   const staff = S.setup.staffIds.map((id) => DB.pitchers.get(id)).filter(Boolean);
-  if (staff.length) S.setup.staff = staff;
+  if (staff.length || (!START_CHECK_OFF && !gameStarted())) S.setup.staff = staff;   // nobody picked yet: nobody on the staff
   if (G().pitcher >= S.setup.staff.length) G().pitcher = 0;
+  seatPitcher();
   if (DB.sessionsOn) loadStaffSessions();   // a staff change after start-up: his sessions too (off the call's path)
+}
+// The pitcher on the mound is kept by id (G().moundId) as well as by his place on today's staff, so a change to the staff
+// (one taken off, one added, a sync, an undo) never puts someone else on the mound.
+function seatPitcher() {
+  const g = G(); if (!g.moundId) return;
+  const i = S.setup.staff.findIndex((p) => p.id === g.moundId);
+  if (i >= 0) g.pitcher = i; else if (!gameStarted()) g.moundId = null;
+}
+// iPad fixes, round 1: the site shows no made-up pitchers. The sample staff (and the blank "Pitcher 1") that older versions
+// put on every new device goes, but only a copy nobody touched, with no work in it, on a device that never synced a team.
+function isSample(p) {
+  const sameGrade = (d) => (d.strike_grade == null || d.strike_grade === "" || +d.strike_grade === PCV14Game.prefill(d).strike) && (d.confidence_grade == null || d.confidence_grade === "" || +d.confidence_grade === PCV14Game.prefill(d).confidence);
+  if (p.number || p.notes || (p.pitches || []).some((d) => !sameGrade(d))) return false;
+  const like = (q) => p.name === q.name && p.hand === q.hand && p.slot === q.slot && +p.height_ft === +q.height_ft && p.pitches.length === q.pitches.length
+    && p.pitches.every((d, i) => { const e = q.pitches[i]; return d.name === e.name && d.kind === e.kind && +d.grade === +e.grade && +d.command === +e.command && +d.feel === +e.feel && String(d.velo ?? "") === String(e.velo ?? ""); });
+  return sampleSetup().staff.some(like) || like(PCDB.newPitcher(null, { name: "Pitcher 1" }));
+}
+async function dropSamples() {
+  const D = DB.D, c = await D.get("meta", "syncConfig");
+  if ((c && c.programId) || await D.get("meta", "boundProgram")) return;
+  const mound = G().started || G().dbId || G().log.length ? new Set((S.setup.staff || []).map((p) => p.id)) : new Set();
+  for (const p of [...DB.pitchers.values()]) {
+    if (mound.has(p.id) || !isSample(p)) continue;
+    let used = false;
+    for (const st of ["events", "sessions", "checkins", "readings"]) if ((await D.all(st)).some((x) => x.pitcherId === p.id)) { used = true; break; }
+    if (!used) { await D.forget("pitchers", p.id); DB.pitchers.delete(p.id); }
+  }
+}
+// older versions put the first two names on the roster on today's staff by themselves: once, that pick is taken back
+function undoSilentStaff() {
+  if (S.setup.staffAsked) return;
+  S.setup.staffAsked = true;
+  const two = rosterPitchers().slice(0, 2).map((p) => p.id), ids = S.setup.staffIds;
+  if (!gameStarted() && ids.length <= 2 && ids.every((id) => two.includes(id))) S.setup.staffIds = [];
 }
 // his TrackMan / Rapsodo and charted-bullpen sessions for the line under the call (readout in index.src.html). From this
 // iPad's own database (IndexedDB), never the network, so it works offline. Started only after boot's first render and
@@ -517,12 +556,22 @@ function oursView() {
             h("span", { class: "pc-sub" }, `${x.hand === "L" ? "Lefty" : "Righty"} ${x.role === "RP" ? "reliever" : "starter"}, ${n ? `${n} pitches charted` : "nothing charted yet"}${ci ? ", checked in" : ""}`),
             (() => { const t = eligibleText(x.id); return t ? h("span", { class: `pc-sub${/today/.test(t) ? "" : " flag"}`, style: /today/.test(t) ? null : { color: "var(--warn)" } }, t[0].toUpperCase() + t.slice(1)) : null; })());
         })),
-        h("div", { class: "row-acts" }, h("button", { class: "btn", on: { click: async () => {
-          const np = await dbPut("pitchers", PCDB.newPitcher(ourTeam().id, { name: `Pitcher ${DB.pitchers.size + 1}` })); DB.pitchers.set(np.id, np); rosterSel = np.id; render();
-        } } }, "Add a pitcher"))),
+        list.length ? null : h("p", { class: "note" }, "No pitchers yet."),
+        addPitcherRow()),
       catchersPanel()),
     p ? h("div", { class: "span-8 col" }, profilePanel(p), arsenalEditor(p), checkinPanel(p)) : null,
     p ? h("div", { class: "span-12 col" }, learnedPanel(p), importPanel(p)) : null);
+}
+
+// who may add a pitcher and who may take one off the roster: the database's own rules (20261224000000), so a button is
+// never there for someone the server would refuse
+const mayAddPitchers = () => START_CHECK_OFF || !!(SYNC.cfg && SYNC.cfg.programId && (SYNC.cfg.role === "pitching" || may("manage_roster")));
+const mayRemovePitchers = () => START_CHECK_OFF || (SYNC.cfg && SYNC.cfg.programId ? may("manage_roster") : !SYNC.bound);
+function addPitcherRow() {
+  if (!mayAddPitchers()) return SYNC.cfg && SYNC.cfg.programId ? h("p", { class: "note", id: "cant-add" }, "Ask your head coach to add a pitcher.") : null;
+  return h("div", { class: "row-acts" }, h("button", { class: DB.pitchers.size ? "btn" : "btn primary", on: { click: async () => {
+    const np = await dbPut("pitchers", PCDB.newPitcher(ourTeam().id, { name: `Pitcher ${DB.pitchers.size + 1}` })); DB.pitchers.set(np.id, np); rosterSel = np.id; S.view = "roster"; rosterTab = "ours"; save(); render();
+  } } }, DB.pitchers.size ? "Add a pitcher" : "Add your first pitcher"));
 }
 
 function savePitcher(p, re = true) { reserve(p); dbPut("pitchers", p); if ((S.setup.staffIds || []).includes(p.id)) packChanged("pitcher"); G().call = null; save(); if (re) render(); }
@@ -549,17 +598,20 @@ function profilePanel(p) {
     h("div", { class: "row-acts spread" },
       h("label", { class: "check" }, h("input", { type: "checkbox", checked: p.useLearned !== false ? true : null, on: { change: (e) => { p.useLearned = e.target.checked; savePitcher(p); } } }),
         "Use what it has learned about him in the calls"),
-      h("button", { class: "btn text", on: { click: async () => {
-        if (S.setup.staffIds.includes(p.id) && S.setup.staffIds.length === 1) { toast("He's the only pitcher on today's staff"); return; }
+      !mayRemovePitchers() ? h("span", { class: "note", id: "cant-remove" }, "Ask your head coach to remove a pitcher.") : h("button", { class: "btn text", on: { click: async () => {
+        if (pitchingNow(p.id)) { toast(`${p.name || "He"} is pitching. Bring in someone else first.`); return; }
+        if (gameStarted() && S.setup.staffIds.includes(p.id) && S.setup.staffIds.length === 1) { toast("He's the only pitcher on today's staff"); return; }
         if (!confirmTwice(p.id)) { toast(`Tap again to remove ${p.name || "this pitcher"}. His charted pitches stay in the database.`); return; }
         await DB.D.del("pitchers", p.id); DB.pitchers.delete(p.id); S.setup.staffIds = S.setup.staffIds.filter((x) => x !== p.id); attachStaff(); rosterSel = null; save(); render();
       } } }, "Remove pitcher")));
 }
 let armed = null;
 function confirmTwice(key) { if (armed === key) { armed = null; return true; } armed = key; setTimeout(() => { if (armed === key) armed = null; }, 4000); return false; }
+const pitchingNow = (pid) => !!(G().dbId || G().started) && pitcherDef().id === pid;
 function toggleStaff(pid) {
   const ids = S.setup.staffIds;
-  if (ids.includes(pid)) { if (ids.length === 1) { toast("Today's staff needs at least one pitcher"); return; } S.setup.staffIds = ids.filter((x) => x !== pid); }
+  if (ids.includes(pid) && pitchingNow(pid)) { toast(`${pitcherDef().name || "He"} is pitching. Bring in someone else first.`); return; }
+  if (ids.includes(pid)) { if (gameStarted() && ids.length === 1) { toast("Today's staff needs at least one pitcher"); return; } S.setup.staffIds = ids.filter((x) => x !== pid); }
   else {
     S.setup.staffIds = ids.concat(pid);
     const e = eligibility(pid), p = DB.pitchers.get(pid) || {};
@@ -1152,6 +1204,9 @@ async function loadPrep() { if (DB.ready) PREP = await DB.D.get("meta", "prep");
 const prepToday = () => !!(PREP && PREP.date === todayT());
 // ready, and the team was checked then: the day's games can start with no signal
 const prepOk = () => !!(prepToday() && PREP.ready && (START_CHECK_OFF || PREP.pass));
+// this page is served by the game app's own worker, so it opens with no signal (the portal's worker, which keeps nothing,
+// can be the one in control on a first visit)
+const gameWorkerOn = () => { const c = navigator.serviceWorker && navigator.serviceWorker.controller; return !!c && !/\/portal-sw\.js$/.test(c.scriptURL || ""); };
 async function prepGame() {
   const checks = [], add = (ok, text, must) => checks.push({ ok: !!ok, text, must: !!must });
   PREP_BUSY = true; render();
@@ -1168,7 +1223,7 @@ async function prepGame() {
       else if (r.code !== "signal") pass = null;
       add(r.ok, r.ok ? "Your team is paid up: today's games can start with no signal" : r.code === "signal" ? "Couldn't check your team: connect to Wi-Fi and try again" : r.text, true);
     }
-    const offline = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    const offline = gameWorkerOn();
     add(offline, offline ? "The app opens with no signal" : "Open the app once more with a signal (or add it to the home screen) so it opens offline", true);
     let kept = null; try { kept = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : null; } catch (e) {}
     add(kept !== false, kept ? "The iPad keeps this app's data" : "The iPad may clear this app's data when space runs low: add it to the home screen");
@@ -1176,7 +1231,8 @@ async function prepGame() {
     add(rule, rule ? `Pitch counts: ${rule.name}` : "No pitch-count rule (Setup, Pitch counts)");
     const staff = (S.setup.staffIds || []).map((id) => DB.pitchers.get(id)).filter(Boolean);
     const notYet = staff.filter((p) => { const e = eligibility(p.id); return e && !e.today; });
-    add(staff.length, `${staff.length} pitcher${staff.length === 1 ? "" : "s"} on today's staff${notYet.length ? `; not eligible: ${notYet.map((p) => p.name).join(", ")}` : ""}`, true);
+    if (!staff.length && DB.pitchers.size) add(true, "Nobody is on today's staff yet: pick who's pitching on the Game screen, with or without a signal");
+    else add(staff.length, staff.length ? `${staff.length} pitcher${staff.length === 1 ? "" : "s"} on today's staff${notYet.length ? `; not eligible: ${notYet.map((p) => p.name).join(", ")}` : ""}` : "No pitchers on the roster yet", true);
     const opp = S.setup.opponentId && DB.teams.get(S.setup.opponentId);
     add(opp, opp ? `Opponent: ${opp.name}, ${teamHitters(opp.id).length} hitters` : "No opponent picked: every hitter starts as average");
     {   // V1.4 (job H3): the game can't start until the setup is complete
@@ -1184,7 +1240,8 @@ async function prepGame() {
       add(!blk.length, blk.length ? blk.map((b) => b.text).join(" ") : "Level, home or away, and every strike grade on today's staff are set", true);
     }
     {   // V1.4 (job H2): the history summaries travel with the game
-      const hs = await refreshV14History().catch((e) => { console.warn("V1.4 history", e); return null; });
+      const hs = await refreshV14History(Object.assign(v14HistoryIds(), { pitchers: [...DB.pitchers.keys()] })).catch(   // the whole roster: any of them can come in with no signal
+        (e) => { console.warn("V1.4 history", e); return null; });
       add(hs, hs ? `Pitch history for the V1.4 calls: ${hs.pitchers} pitcher${hs.pitchers === 1 ? "" : "s"}, ${hs.hitters} hitter${hs.hitters === 1 ? "" : "s"}${hs.failed && hs.failed.length ? ` (${hs.failed.length} couldn't be read and go without one)` : ""}` : "Pitch history for the V1.4 calls isn't ready: the calls go on without it");
     }
     const ready = checks.every((c) => c.ok || !c.must), had = prepToday() ? PREP.pass || null : null;
@@ -1211,7 +1268,8 @@ function prepNotice() {
       h("button", { class: "btn pill", disabled: START.busy ? true : null, on: { click: () => startPlanned(plan).catch((e) => { PORTAL.msg = e.message; render(); }) } }, "Start it"));
   }
   if (typeof window !== "undefined" && window.PC_UPDATE_WAITING && (G().dbId || G().started)) return h("p", { class: "pstat note", role: "status" }, "An update is ready. It installs after this game.");
-  if (SYNC.cfg && SYNC.cfg.programId && !prepOk()) return h("p", { class: "pstat watch", role: "status", id: "prep-notice" }, "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).");
+  // once a game has started nothing here is left to get ready (it calls with no signal already), so the line goes
+  if (SYNC.cfg && SYNC.cfg.programId && !prepOk() && !(G().dbId || G().started)) return h("p", { class: "pstat watch", role: "status", id: "prep-notice" }, "This iPad isn't ready for offline today: Setup, Get ready for offline (on Wi-Fi).");
   return null;
 }
 
@@ -1338,7 +1396,7 @@ async function checkTeamAgain() {
 function holdBox() {
   const no = HOLD.no;
   return h("div", { id: "calls-held" },
-    no ? h("p", { role: "alert", style: { fontWeight: 650, color: "var(--chalk)" } }, HOLD_MSG[no.code] || no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", target: "_blank", rel: "noopener" }, "Open billing") : null) : null,
+    no ? h("p", { role: "alert", style: { fontWeight: 650, color: "var(--chalk)" } }, HOLD_MSG[no.code] || no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", on: { click: (e) => { e.preventDefault(); teamPage("/app/billing"); } } }, "Open billing") : null) : null,
     h("div", { class: "row-acts", style: { marginTop: "12px" } }, h("button", { class: "btn", id: "check-team", disabled: HOLD.busy ? true : null, on: { click: () => checkTeamAgain() } }, HOLD.busy ? "Checking…" : "Check the team again")));
 }
 // the start's words where they don't fit a game that's already going
@@ -1349,7 +1407,7 @@ const HOLD_MSG = {
 };
 const startMark = (r) => ({ at: Date.now(), team: (SYNC.cfg && SYNC.cfg.programId) || null, by: r.by || "test" });
 async function startGame() {
-  if (START.busy || gameStarted()) return;
+  if (START.busy || gameStarted() || !starterOf() || v14Blockers().length) return;
   START.busy = true; START.no = null; render();
   try {
     const g = G(), r = await mayStart();
@@ -1357,21 +1415,106 @@ async function startGame() {
     if (r.ok) { g.started = startMark(r); if (!g.call && !g.inningOver) makeCall(); } else START.no = r;
   } finally { START.busy = false; save(); render(); }
 }
-// the Game screen before a game has started: sign in, pick the team, what's missing, then Start
+// what has to happen before anything about a team can show: [title, words, ...what to do], or null. Used by the Game screen
+// before a game and, through gated(), by Data, Roster, Bullpen and Setup.
+const onTeam = () => START_CHECK_OFF || !!(DB.ready && SYNC.checked && SYNC.auth && SYNC.authSession && SYNC.cfg && SYNC.cfg.programId);
+function teamGate(why) {
+  if (START_CHECK_OFF) return null;
+  if (DB.failed) return ["Reload to open PitchIQ", "The app couldn't open its storage on this device."];
+  if (!DB.ready || !SYNC.checked) return ["Opening…", "Getting your team and roster from this device."];
+  if (!SYNC.auth) return ["Connect once to set up", "The app needs a signal once to start. Connect to Wi-Fi or turn on a hotspot, then try again.", h("button", { class: "btn primary", on: { click: () => syncSetup().catch(() => {}).then(render) } }, "Try again")];
+  if (!SYNC.authSession) return [`Sign in ${why}`, "PitchIQ is for coaches on a team. Signing in needs a signal.", ...syncPanel()];
+  if (!(SYNC.cfg && SYNC.cfg.programId)) return ["Pick your team", "The roster, the games and their pitches belong to a team.", ...syncPanel()];
+  return null;
+}
+// a screen that shows a team's things: signed out or with no team picked it says so and how to fix it. Anything already on
+// this device (added pitchers, charted games) stays reachable under it.
+function gated(view) {
+  const g = teamGate("to see your team"); if (!g) return view();
+  const [title, sub, ...kids] = g, el = G();
+  const kept = !!(el.dbId || el.started || el.log.length || (S.history || []).length || DB.pitchers.size || DB.hitters.size || DB.catchers.size || opponents().length);
+  const panel = (H) => h("section", { class: "panel glass", id: "need-team", "aria-label": title }, H ? h(H, {}, title) : null, H ? h("p", { class: "note" }, sub) : null, ...kids);
+  if (!kept) return h("main", {}, h("div", { class: "head" }, h("div", {}, h("h1", {}, title), h("p", { class: "sub" }, sub))), panel(null));
+  const m = view(); m.prepend(panel("h2"), h("p", { class: "note", id: "kept-here" }, "What's already on this iPad is below.")); return m;
+}
+// the pitcher who starts: picked on the Game screen, never picked for the coach
+const starterOf = () => (START_CHECK_OFF && !G().moundId ? pitcherDef() : S.setup.staff.find((p) => p.id && p.id === G().moundId) || null);
+function pickStarter(pid) {
+  const g = G(); if (gameStarted() || !DB.pitchers.has(pid)) return;
+  // someone tapped by mistake, who wasn't on today's staff before the tap, goes off it again
+  let ids = S.setup.staffIds.filter((x) => x !== pid && x !== g.pickAdded);
+  g.pickAdded = S.setup.staffIds.includes(pid) && g.pickAdded !== pid ? null : pid;
+  S.setup.staffIds = [pid].concat(ids);   // the starter is first, as in a game set up on the website
+  g.moundId = pid; attachStaff(); START.no = null; g.call = null; save(); render();
+}
+// one pitcher in a "who" list: number, name, and what matters about bringing him in
+function whoBtn(p, { on, click }) {
+  const miss = v14On() ? PCV14Data.missingGrades(p) : [], el = eligibleText(p.id);
+  const facts = [p.hand === "L" ? "Lefty" : "Righty", G().pc[p.id] ? `${gsPitches(G().pc[p.id])} today` : null, miss.length ? "strike grades to confirm" : null, el && !/today/.test(el) ? el : null].filter(Boolean);
+  return h("button", { class: "choice who", "data-pid": p.id || null, "aria-pressed": String(!!on), on: { click } },
+    h("b", {}, (p.number ? `#${p.number} ` : "") + (p.name || "Unnamed")), h("span", {}, facts.join(", ")));
+}
+// his strike grades, confirmed where they're asked for
+function gradesBox(p, idp) {
+  const done = () => {
+    if (pitcherDef() === p) { savePitcher(p); return; }
+    reserve(p); dbPut("pitchers", p); if (S.setup.staffIds.includes(p.id)) packChanged("pitcher"); save(); render();   // the call on screen is another pitcher's: it stays
+  };
+  return [h("div", { class: "who-pitches" }, (p.pitches || []).filter((d) => d.active !== false).map((d, i) => h("div", {}, h("b", {}, d.name), v14GradeBoxes(d, `${idp}${i}`, done)))), v14ConfirmAllRow(p, done)];
+}
+// Pitching change: today's staff first, then everyone else on the roster. Someone new goes on today's staff as he comes in,
+// once his strike grades are confirmed. All from this device, so it works with no signal.
+const BRING = { open: false, pid: null, busy: false };
+const benchOf = () => (DB.ready ? rosterPitchers() : S.setup.staff).filter((p) => p !== pitcherDef() && (!p.id || p.id !== pitcherDef().id));
+function bringTap(p) {
+  if (BRING.busy) return;
+  if (v14On() && PCV14Data.missingGrades(p).length) { BRING.pid = BRING.pid === p.id ? null : p.id; render(); return; }
+  bringIn(p).catch(dbErr);
+}
+async function bringIn(p) {
+  const g = G(); if (BRING.busy) return;
+  BRING.busy = true;
+  try {
+    let i = S.setup.staff.findIndex((x) => x === p || (x.id && x.id === p.id));
+    if (i < 0) {
+      // his earlier games, as the calls read them: from this device, and never waited on for long
+      await Promise.race([refreshV14History({ pitchers: [p.id], hitters: [] }).catch(() => null), new Promise((r) => setTimeout(r, 1500))]);
+      if (g !== G()) return;   // an undo or the end of the game meanwhile
+      S.setup.staffIds = S.setup.staffIds.concat(p.id); attachStaff();
+      i = S.setup.staff.findIndex((x) => x.id === p.id); if (i < 0) return;
+      packChanged("pitcher");
+      if (g.dbId && DB.D) DB.D.get("games", g.dbId).then((rec) => rec && dbPut("games", Object.assign(rec, { staffIds: [...new Set((rec.staffIds || []).concat(p.id))] }))).catch(dbErr);
+    }
+    BRING.open = false; BRING.pid = null; coachOpen = false;
+    changePitcher(i); gsRefocus();
+    setTimeout(() => { if (document.activeElement === document.body) { const b = document.querySelector(".gs-coach"); if (b) b.focus({ preventScroll: true }); } }, 400);
+  } finally { BRING.busy = false; }
+}
+// the way back to the team's page. During a game it takes two taps; the game stays on this device either way.
+const PORTAL_HERE = () => typeof window !== "undefined" && !!window.PC_CONFIG_URL;
+function teamPage(to) {
+  if (navigator.onLine === false) { toast("The team page needs a signal. Everything here is saved on this iPad."); return; }
+  if ((G().dbId || G().started) && !confirmTwice("teampage")) { toast("A game is going, and it stays saved here. Tap again to leave for the team page."); return; }
+  save(); location.assign(to || (SYNC.cfg && SYNC.cfg.programId ? `/app/t/${SYNC.cfg.programId}` : "/app"));
+}
+const teamPageBtn = () => (PORTAL_HERE() ? h("button", { class: "btn pill team-page", on: { click: () => teamPage() } }, "Team page") : null);
+
+// the Game screen before a game has started: sign in, pick the team, who's pitching, what's missing, then Start
 function startView() {
   if (START.no && PORTAL.msg === START.no.text) PORTAL.msg = null;   // said once, below, with the way to fix it
   const c = SYNC.cfg || {}, main = (title, sub, ...kids) => h("main", {}, prepNotice(),
     h("div", { class: "head" }, h("div", {}, h("h1", {}, title), h("p", { class: "sub" }, sub))), h("section", { class: "panel glass", id: "start-panel", "aria-label": title }, ...kids));
-  if (DB.failed) return main("Reload to start a game", "The app couldn't open its storage on this device.");
-  if (!DB.ready || !SYNC.checked) return main("Opening…", "Getting your team and roster from this device.");
-  if (!SYNC.auth) return main("Connect once to set up", "The app needs a signal once to start. Connect to Wi-Fi or turn on a hotspot, then try again.", h("button", { class: "btn primary", on: { click: () => syncSetup().catch(() => {}).then(render) } }, "Try again"));
-  if (!SYNC.authSession) return main("Sign in to start a game", "Calls are for coaches on a PitchIQ team. Signing in needs a signal.", ...syncPanel());
-  if (!c.programId) return main("Pick your team", "The game and its pitches belong to a team.", ...syncPanel());
-  const blk = v14Blockers(); if (blk.length) return blockedView(blk);
-  const no = START.no;
-  return main("Ready for a game?", `${c.programName || "Your team"}. ${pitcherDef().name || "Your pitcher"} starts on the mound.`,
-    no ? h("p", { class: "pstat change", role: "alert", id: "start-no" }, no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", target: "_blank", rel: "noopener" }, "Open billing") : null) : null,
-    h("div", { class: "row-acts" }, h("button", { class: "btn primary", id: "start-game", disabled: START.busy ? true : null, on: { click: () => startGame() } }, START.busy ? "Checking…" : "Start the game"),
+  const gate = teamGate("to start a game"); if (gate) return main(...gate);
+  const blk = v14Blockers(); if (blk.some((b) => b.code === "level")) return blockedView(blk);
+  const no = START.no, who = starterOf(), mine = blk.find((b) => who && b.id === who.id), rest = blk.filter((b) => b !== mine);
+  return main("Ready for a game?", c.programName || "Your team",
+    h("h2", {}, "Who's pitching?"),
+    DB.pitchers.size ? h("div", { class: "staffpick", id: "who-starts", role: "group", "aria-label": "Who's pitching?" }, rosterPitchers().map((p) => whoBtn(p, { on: !!who && who.id === p.id, click: () => pickStarter(p.id) })))
+      : [h("p", { class: "note" }, "There are no pitchers on the roster yet."), addPitcherRow()],
+    mine ? h("div", { class: "who-grades", role: "group", "aria-label": `${who.name || "His"} strike grades` }, h("p", {}, `Confirm ${who.name || "his"}'s strike grades to start: how often he throws each pitch for a strike, 1 to 10.`), gradesBox(who, "sp")) : null,
+    rest.length ? [h("h3", {}, "Before the first pitch"), needsList(rest)] : null,
+    no ? h("p", { class: "pstat change", role: "alert", id: "start-no" }, no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing" }, "Open billing") : null) : null,
+    h("div", { class: "row-acts" }, h("button", { class: "btn primary", id: "start-game", disabled: START.busy || !who || blk.length ? true : null, on: { click: () => startGame() } }, START.busy ? "Checking…" : who ? "Start the game" : "Pick who's pitching first"),
       h("button", { class: "btn", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup")),
     h("p", { class: "note" }, `The team is checked once, now. After that the game keeps giving calls with no signal, for up to ${CALL_DAYS} days.`));
 }
@@ -1531,7 +1674,7 @@ async function joinProgram(t) {
     }
     await reloadFromDb();
     S.setup.staffIds = (S.setup.staffIds || []).filter((id) => DB.pitchers.has(id));
-    if (!S.setup.staffIds.length) S.setup.staffIds = rosterPitchers().slice(0, 2).map((x) => x.id);
+    if (START_CHECK_OFF && !S.setup.staffIds.length) S.setup.staffIds = rosterPitchers().slice(0, 2).map((x) => x.id);   // on the site nobody is picked for him
     if (S.setup.catcherId && !DB.catchers.has(S.setup.catcherId)) S.setup.catcherId = null;
     attachStaff(); save();
   } finally { SYNC.busy = false; }
@@ -1769,8 +1912,8 @@ async function openFromPortal() {
   // on a first visit, wait for the offline worker to take control before using the one-time sign-in: that reloads
   // the page, and the reloaded page carries on from what's kept above
   try {
-    if (navigator.serviceWorker && !navigator.serviceWorker.controller && window.PC_CONFIG_URL) {
-      await Promise.race([navigator.serviceWorker.ready.then(() => new Promise((r) => { if (navigator.serviceWorker.controller) r(); else navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }); })), new Promise((r) => setTimeout(r, 5000))]);
+    if (navigator.serviceWorker && !gameWorkerOn() && window.PC_CONFIG_URL) {
+      await Promise.race([navigator.serviceWorker.ready.then(() => new Promise((r) => { if (gameWorkerOn()) r(); else navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }); })), new Promise((r) => setTimeout(r, 5000))]);
       await new Promise((r) => setTimeout(r, 400));   // a reload, if one is coming, starts here
     }
   } catch (e) {}
@@ -1848,7 +1991,7 @@ async function startPlanned(rec) {
   st.lineup = (rec.lineup || []).slice(0, 12).map((b) => ({ hitterId: b.hitterId && DB.hitters.has(b.hitterId) ? b.hitterId : null, name: b.name || "", hand: b.hand === "L" || b.hand === "S" ? b.hand : "R" }));
   while (st.lineup.length < 9) st.lineup.push({ hitterId: null, name: "", hand: "R" });
   S.game = newGame(); S.sample = false; undo = [];
-  G().pitcher = 0;
+  G().pitcher = 0; G().moundId = staffIds[0];
   // start the game on the planned record itself (ensureGameRecord sees dbId and makes no new one)
   G().dbId = rec.id; G().started = startMark(may1); START.no = null;
   const live = PCDB.moveGame(Object.assign(rec, { startedAt: Date.now(), deviceId: DB.deviceId || null }), rec.status === "planned" ? "live" : rec.status);

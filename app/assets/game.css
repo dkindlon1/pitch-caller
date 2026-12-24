@@ -1191,3 +1191,19 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .gs-pcl { display: flex; min-width: 0; }
 .gs-pn { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gs-pnum { flex: none; white-space: pre; }
+
+/* iPad fixes, round 1: who's pitching (the start screen and Pitching change), the pitcher's name on the game screen */
+#start-panel h2, #start-panel h3 { margin: 0 0 12px; }
+#start-panel h3 { margin-top: 20px; }
+#start-panel > .row-acts { margin-top: 20px; }
+.choice.who { min-height: 60px; color: var(--ink); }
+.who-grades { display: grid; gap: 12px; margin-top: 14px; padding: 14px 16px; border-radius: var(--r-tile); border: 1px solid var(--stroke-2); color: var(--ink); font-size: 15px; }
+.who-grades p { margin: 0; }
+.v14-needs li > .who-grades { flex: 1 1 100%; margin-top: 0; background: var(--well); }
+.who-pitches { display: grid; gap: 12px; }
+.who-pitches > div { display: flex; align-items: flex-end; justify-content: flex-start; flex-wrap: wrap; gap: 6px 14px; }
+.who-pitches > div > b { flex: 0 0 104px; align-self: center; }
+.gs-tray .choice.who { padding: 12px 16px; }
+.gs-tray .who-grades { margin-top: 0; }
+.gs-pn { font-weight: 600; color: var(--text); }
+.land .gs-pn { max-width: 260px; }

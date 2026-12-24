@@ -192,7 +192,8 @@ const G = () => S.game;
 // every call gets its own id (the watch is sent the call on screen by id: the same pitch and spot twice in a row are two calls)
 const nextCallId = () => (G().callSeq = (G().callSeq || 0) + 1);
 const APP_VERSION = "1.6.0";   // logged with every pitch and shown under Game on the setup screen (1.6.0: V1.4, engine 1.4.0 for high school and travel calls (engine_v14.js, frozen), the live call screen, strike and confidence grades, the watch shows the pitch type and spot; college and pro turned off; the V1.3 engine 1.3.5 still does the record keeping and stays for the V1.3 test mode; 1.5.5: engine 1.3.5, the not-landing block fades in; 1.5.4: engine 1.3.4, the HS refit (HS curve and changeup calls change; each pitcher relearns once); 1.5.3: engine 1.3.3, relearn keyed on the outcome version; 1.5.2: engine 1.3.2; 1.5.1: engine 1.3.1, relearn on engine data change; 1.5.0: engine 1.3.0 (V1.3), engine-down fallback, unknown-level guard; 1.4.0: builds 1-4 release: reports, opponents, outcome tracking and drift notes, watch security; 1.3.0: watch prototype, opt-in; 1.2.3: umpire prior, game-app fixes; 1.2.2: the confidence band; 1.2.1: the second shake-off rule; was "2026.11.05" through v1.1)
-const pitcherDef = () => S.setup.staff[G().pitcher] || S.setup.staff[0];
+const NOBODY = { id: null, name: "", hand: "R", slot: "three-quarter", height_ft: 6.1, pitches: [] };   // before a game, with nobody picked yet
+const pitcherDef = () => S.setup.staff[G().pitcher] || S.setup.staff[0] || NOBODY;
 const slotIdx = () => G().batter % S.setup.lineup.length;
 const batterDef = () => S.setup.lineup[slotIdx()];
 // in-game state (pitch count, batters faced, confidence, "landing today") is kept per pitcher id, so reordering or
@@ -554,7 +555,7 @@ function updDamage(cls, outcome, exp = 0) {
 function confEvent(ars, name, ev) { const p = ars.find((x) => x.name === name); if (p) E.updateConfidence(p, ev); }
 
 // ------------------------------------------------------------------ recording
-function snapshot() { undo.push(JSON.stringify(S.game)); if (undo.length > 80) undo.shift(); }
+function snapshot() { const p = pitcherDef(); if (p.id) G().moundId = p.id; undo.push(JSON.stringify(S.game)); if (undo.length > 80) undo.shift(); }
 
 function record(res) {
   if (!gameStarted()) return;
@@ -786,12 +787,14 @@ function undoLast() {
   // V1.4 (round 2, Drew Dec 12): undo brings back everything as it was before that pitch: the call, the coach's spot,
   // the taps, pitch around, off today and the shake-offs (all saved with the game); the engine gets a fresh try
   if (v14On()) engineDown = null;
+  if (typeof seatPitcher === "function") seatPitcher();   // the same man on the mound, wherever he now is on the staff
   pending = null; pickMode = false; pendingLoc = null; pendingGlove = null; syncUndone(before, S.game); save(); render(); toast("Last entry undone");
 }
-function changePitcher() {
+// to: his place on today's staff (the Pitching change list and the bullpen give it); without one, the next in the list
+function changePitcher(to) {
   const g = G(), n = S.setup.staff.length;
   if (n < 2) { toast("Add another pitcher in Setup first"); return; }
-  snapshot(); const out = pitcherDef().id || null; g.pitcher = (g.pitcher + 1) % n; g.last = null; g.pa = null; g.v14pin = (g.v14pin || 0) + 1;
+  snapshot(); const out = pitcherDef().id || null; g.pitcher = typeof to === "number" ? to : (g.pitcher + 1) % n; g.moundId = pitcherDef().id || null; g.last = null; g.pa = null; g.v14pin = (g.v14pin || 0) + 1;
   if (g.dbId) logPlay("sub_pitcher", { outId: out, inId: pitcherDef().id || null });
   toast(`${pitcherDef().name} is in`); recall();
 }
@@ -1002,7 +1005,8 @@ function render() {
   const fk = gs ? gsFocusKey() : null;   // GS1: which control had focus, to give it back after the redraw
   document.documentElement.classList.toggle("gs-on", gs);
   if (!gs) { coachOpen = false; menuOpen = false; }
-  app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, gs && S.view === "live" ? null : dbNote, S.view === "setup" ? setupView() : S.view === "data" ? dataView() : S.view === "roster" ? rosterView() : S.view === "bullpen" ? bullpenView() : liveView()].filter(Boolean));
+  if (!coachOpen && typeof BRING !== "undefined") { BRING.open = false; BRING.pid = null; }
+  app.replaceChildren(...[gs ? null : topBar(), S.view === "live" && !gs ? peakPanel() : null, gs && S.view === "live" ? null : dbNote, S.view === "setup" ? gated(setupView) : S.view === "data" ? gated(dataView) : S.view === "roster" ? gated(rosterView) : S.view === "bullpen" ? gated(bullpenView) : liveView()].filter(Boolean));
   if (gs && S.view === "live" && dbNote) { const m = app.querySelector("main.gs"); if (m) m.insertBefore(dbNote, m.querySelector(".gs-strip")); else app.prepend(dbNote); }   // GS1: in the screen's column, so the results stay on screen
   if (gsFocusNext) { const f = document.querySelector(gsFocusNext); gsFocusNext = ""; if (f) f.focus({ preventScroll: true }); }
   else if (fk) gsFocusRestore(fk);
@@ -1029,7 +1033,8 @@ function topBar() {
       S.view === "live" ? peakBtn() : null,
       h("span", { class: "stamp" }, `${LEVELS[S.setup.level]}, logging ${TIERS[S.setup.inputs - 1].t.toLowerCase()}`),
       h("button", { class: "btn pill", "aria-label": day ? "Switch to the night screen" : "Switch to the brighter day screen", title: "Brighter screen for day games", on: { click: () => { S.theme = day ? "night" : "day"; save(); render(); } } }, day ? "Night" : "Day"),
-      S.view === "live" ? h("button", { class: "btn pill", on: { click: undoLast }, disabled: !undo.length, title: "Undo (U)" }, "Undo") : null));
+      teamPageBtn(),
+      S.view === "live" && gameStarted() ? h("button", { class: "btn pill", on: { click: undoLast }, disabled: !undo.length, title: "Undo (U)" }, "Undo") : null));
 }
 
 // The sync pill (a device signed in to a team only): "Offline" while there is no signal (everything is kept on this
@@ -1117,14 +1122,20 @@ function peakPanel() {
 // ------------------------------------------------------------------ game screen
 // V1.4 (H3): the game can't start, or go on, until the setup is complete. Shown in place of the call.
 function blockedView(blk) {
-  const toRoster = (id) => { S.view = "roster"; rosterTab = "ours"; if (id) rosterSel = id; save(); render(); };
   return h("main", {}, typeof prepNotice === "function" ? prepNotice() : null,
     h("div", { class: "head" }, h("div", {}, h("h1", {}, blk[0].code === "level" ? "This level is turned off" : "Before the first pitch"),
       h("p", { class: "sub" }, blk[0].code === "level" ? "" : "The calls start once these are done."))),
     h("section", { class: "panel glass v14-block", "aria-label": "What the game needs before it can start" },
-      h("ul", { class: "v14-needs" }, blk.map((b) => h("li", {}, h("span", {}, b.text),
-        b.code === "grades" && DB.ready && b.id ? h("button", { class: "btn pill", on: { click: () => toRoster(b.id) } }, `Open ${b.who}'s arsenal`) :
-        h("button", { class: "btn pill", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup"))))));
+      needsList(blk)));
+}
+// what's missing, each with the way to do it: strike grades right here, the rest in Setup
+function needsList(blk) {
+  const toRoster = (id) => { S.view = "roster"; rosterTab = "ours"; if (id) rosterSel = id; save(); render(); };
+  return h("ul", { class: "v14-needs" }, blk.map((b, i) => { const p = b.code === "grades" && DB.ready && b.id ? DB.pitchers.get(b.id) : null;
+    return h("li", {}, h("span", {}, b.text),
+      p ? h("button", { class: "btn pill", on: { click: () => toRoster(b.id) } }, `Open ${b.who}'s arsenal`) :
+      h("button", { class: "btn pill", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup"),
+      p ? h("div", { class: "who-grades" }, gradesBox(p, `need${i}-`)) : null); }));
 }
 function liveView() {
   const g = G();
@@ -1756,7 +1767,7 @@ function gsStrip(port) {
     h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
     h("span", { class: "gs-pc" }, port   // portrait: his last name beside his count, so a pitching change shows who's in (Drew, GS2)
         ? h("span", { class: "gs-pcl", title: [String(pitcherDef().name || "").trim(), gsPitches(pc)].filter(Boolean).join(" · ") }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
-        : h("span", {}, `${pitcherDef().name} · ${gsPitches(pc)}`),
+        : h("span", { class: "gs-pcl", title: pitcherDef().name || null }, h("span", { class: "gs-pn" }, pitcherDef().name), h("span", { class: "gs-pnum" }, ` · ${gsPitches(pc)}`)),
       cl && !port ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null),
     syncPill(), gsMenuBtn()), ruleLine];
 }
@@ -1914,7 +1925,7 @@ function gsTray(enter) {
   const close = () => { coachOpen = false; render(); gsRefocus(); };
   const spotBtn = ([v, t], chase) => h("button", { class: `gs-tb${chase ? " chase" : ""}`, "data-spot": v, "aria-pressed": String(st.spot === v), title: (V14_SPOTS.find(([x]) => x === v) || [, t])[1],
     on: { click: () => { st.spot = st.spot === v ? null : v; redo(); } } }, t);
-  const next = S.setup.staff.length > 1 ? S.setup.staff[(g.pitcher + 1) % S.setup.staff.length].name : null;
+  if (BRING.open) return gsBringIn(enter, close);
   return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
     h("aside", { id: "gs-tray", class: `gs-tray${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": "Coach" },
       h("div", { class: "gs-tray-head" }, h("h2", {}, "Coach"), h("button", { class: "gs-x", "aria-label": "Close the Coach tray", on: { click: close } }, gsIcon(GS_ICON.close))),
@@ -1932,8 +1943,22 @@ function gsTray(enter) {
         } } }, p.name)))),
       h("div", { class: "gs-tsec", inert: g.inningOver ? "" : null }, h("h3", {}, "What you see in the hitter"), v14Taps()),
       h("div", { class: "gs-tray-foot" },
-        S.setup.staff.length < 2 ? null : h("button", { class: "gs-tb big", "aria-label": next ? `Bring in ${next} (pitching change)` : "Pitching change", title: next ? `Bring in ${next}` : null, on: { click: () => { coachOpen = false; gsOpener = "coach"; changePitcher(); gsRefocus(); setTimeout(() => { if (document.activeElement === document.body) { const b = document.querySelector(".gs-coach"); if (b) b.focus({ preventScroll: true }); } }, 400); } } }, "Pitching change"),
+        h("button", { class: "gs-tb big", on: { click: () => { BRING.open = true; BRING.pid = null; gsFocusNext = "#gs-tray .gs-x"; render(); } } }, "Pitching change"),
         h("button", { class: "gs-tb big", "aria-label": `Pinch hitter for ${gsHitter(slotIdx()).no}`, on: { click: gsPinchHitter } }, "Pinch hitter")))];
+}
+// Pitching change: the same list the start screen has, in the tray
+function gsBringIn(enter, close) {
+  const cur = pitcherDef(), bench = benchOf(), on = (p) => S.setup.staff.some((x) => x === p || (x.id && x.id === p.id));
+  const group = (title, list) => (list.length ? h("div", { class: "gs-tsec", role: "group", "aria-label": title }, h("h3", {}, title), list.map((p) => [
+    whoBtn(p, { on: BRING.pid && BRING.pid === p.id, click: () => bringTap(p) }),
+    BRING.pid && BRING.pid === p.id && v14On() ? h("div", { class: "who-grades" }, h("p", {}, `Confirm ${p.name || "his"}'s strike grades to bring him in.`), gradesBox(p, "bp"),
+      h("button", { class: "btn primary", disabled: PCV14Data.missingGrades(p).length || BRING.busy ? true : null, on: { click: () => bringIn(p).catch(dbErr) } }, `Bring in ${p.name || "him"}`)) : null])) : null);
+  return [h("div", { class: `gs-scrim${enter ? " enter" : ""}`, "aria-hidden": "true", on: { click: close } }),
+    h("aside", { id: "gs-tray", class: `gs-tray${enter ? " enter" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": "Pitching change" },
+      h("div", { class: "gs-tray-head" }, h("h2", {}, "Who's pitching?"), h("button", { class: "gs-x", "aria-label": "Close the pitching change", on: { click: close } }, gsIcon(GS_ICON.close))),
+      h("p", { class: "gs-tray-note" }, `${cur.name || "Your pitcher"} is on the mound.`),
+      group("Today's staff", bench.filter(on)), group("Everyone else", bench.filter((p) => !on(p))),
+      bench.length ? null : h("p", { class: "gs-tray-note" }, "Nobody else is on the roster yet."))];
 }
 // a pinch hitter is a lineup change, made where lineups are edited: Setup, with this hitter's name box ready
 function gsPinchHitter() {
@@ -1960,7 +1985,8 @@ function gsMenu(enter) {
         h("span", { class: "stamp" }, `${LEVELS[S.setup.level]}, logging ${TIERS[S.setup.inputs - 1].t.toLowerCase()}`),
         peakBtn(),
         h("button", { class: "btn pill", "aria-label": day ? "Switch to the night screen" : "Switch to the brighter day screen", on: { click: () => { S.theme = day ? "night" : "day"; save(); render(); } } }, day ? "Night" : "Day"),
-        h("button", { class: "btn pill", "aria-expanded": String(fixing), on: { click: () => { fixing = !fixing; render(); } } }, fixing ? "Done" : "Correct")),
+        h("button", { class: "btn pill", "aria-expanded": String(fixing), on: { click: () => { fixing = !fixing; render(); } } }, fixing ? "Done" : "Correct"),
+        teamPageBtn()),
       peakPanel(),
       fixing ? fixRow() : null,
       sit ? h("div", { class: "gs-sit strip" }, sit) : null,
@@ -2070,7 +2096,7 @@ function bullpenPanel() {
   return h("section", { class: "panel glass span-5", "aria-label": "Bullpen" },
     h("div", { class: "panel-head" }, h("h2", {}, "Bullpen"), h("span", { class: "meta" }, `${ord(g.inning)} inning`)),
     h("div", { class: "pen" }, S.setup.staff.map((pd, i) => {
-      const ars = arsenalFor(i), pc = g.pc[keyOf(i)] || 0, inNow = g.pitcher === i;
+      const ars = arsenalFor(i), pc = g.pc[keyOf(i)] || 0, inNow = g.pitcher === i && (gameStarted() || g.moundId === pd.id);
       const st = E.pitcherStatus(ars, S.setup.level, pc, g.recent[keyOf(i)] || []);
       const state = !pc && !inNow ? ["fresh", "Ready"] : st.status === "change" ? ["change", "Needs a change"] : st.status === "watch" ? ["watch", "Watch him"] : ["ok", inNow ? "Throwing well" : "Used"];
       return h("div", { class: `pen-row${inNow ? " now" : ""}` },
@@ -2082,8 +2108,9 @@ function bullpenPanel() {
         h("div", { class: "pen-mix" }, ars.map((p) => { const w = confNote(p);
           return h("span", { class: `mini k-${p.kind}${w === "shaky today" ? " shaky" : ""}`, title: `${p.name}${w ? ": " + w : ""}` }, chip(p.kind, p.sign), w ? h("span", { class: "word" }, w) : h("span", { class: "sr" }, p.name)); })),
         inNow ? h("span", { class: "pen-act muted" }, "On the mound")
-          : h("button", { class: "btn pen-act", on: { click: () => { snapshot(); const out = pitcherDef().id || null; g.pitcher = i; g.last = null; g.v14pin = (g.v14pin || 0) + 1; if (g.dbId) logPlay("sub_pitcher", { outId: out, inId: pd.id || null }); makeCall(); save(); toast(`${pd.name} is in`); S.view = "live"; render(); } } }, `Bring in ${pd.name}`));
+          : h("button", { class: "btn pen-act", on: { click: () => { S.view = "live"; if (!gameStarted()) { pickStarter(pd.id); return; } snapshot(); const out = pitcherDef().id || null; g.pitcher = i; g.moundId = pd.id || null; g.last = null; g.v14pin = (g.v14pin || 0) + 1; if (g.dbId) logPlay("sub_pitcher", { outId: out, inId: pd.id || null }); makeCall(); save(); toast(`${pd.name} is in`); render(); } } }, `Bring in ${pd.name}`));
     })),
+    S.setup.staff.length ? null : h("p", { class: "note" }, "Nobody is on today's staff yet. Pick who's pitching on the Game screen."),
     h("p", { class: "note" }, `The bar is his pitch count against about ${maxPc} for the level. Status uses the same rules as the Game screen.`));
 }
 
@@ -2312,11 +2339,11 @@ function setupView() {
     DB.ready ? row("Their lineup", "Pick today's opponent and their hitters fill in by number. Type a new name and he's added to their roster. A hitter you've seen before starts with what you learned about him.", opponentPick(), lineup, h("datalist", { id: "hitter-names" }, (S.setup.opponentId ? teamHitters(S.setup.opponentId) : []).map((x) => h("option", { value: x.name }))))
       : row("Their lineup", "Only how each hitter bats is needed. With no scouting, every hitter starts as average and the engine learns him as the game goes.", lineup),
     DB.ready ? row("Catcher", "How well today's catcher blocks. It changes how often the engine calls a pitch in the dirt with runners on.", catcherPick()) : null,
-    DB.ready ? row("Sync with Supabase", "Every pitch is saved on this iPad first. Sync copies your program's data to Supabase and brings back what other devices charted. It runs after each game and when you tap Sync now; a game never waits on it.", syncPanel()) : null,
+    DB.ready && onTeam() ? row("Sync with Supabase", "Every pitch is saved on this iPad first. Sync copies your program's data to Supabase and brings back what other devices charted. It runs after each game and when you tap Sync now; a game never waits on it.", syncPanel()) : null,
     row("Game", "Your staff, lineup and the game in progress are saved on this device. Starting a new game files this one under Data.",
       h("div", { class: "fields" },
         h("button", { class: "btn primary", on: { click: () => endGame() } }, "Start a new game"),
-        DB.ready ? null : h("button", { class: "btn", on: { click: () => { undo = []; const th = S.theme; S = { setup: sampleSetup(), game: newGame(), view: "setup", sample: true, theme: th }; save(); render(); toast("Sample staff and lineup loaded"); } } }, "Load the sample staff")),
+        DB.ready || !START_CHECK_OFF ? null : h("button", { class: "btn", on: { click: () => { undo = []; const th = S.theme; S = { setup: sampleSetup(), game: newGame(), view: "setup", sample: true, theme: th }; save(); render(); toast("Sample staff and lineup loaded"); } } }, "Load the sample staff")),
       h("p", { class: "note", id: "app-version" }, `PitchIQ ${APP_VERSION} · engine ${!V13_TEST && typeof EngineV14 !== "undefined" ? EngineV14.VERSION : E.VERSION}`)));
 }
 // v0.8 hitter scouting (spec 8.2): contact, power, eye (discipline), 1 to 5 with 3 = average, and a crowds-the-plate flag.

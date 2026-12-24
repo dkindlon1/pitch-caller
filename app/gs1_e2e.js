@@ -118,9 +118,9 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   await page.locator('#gs-tray [data-spot="down"]').click(); await settle();
   check(await page.evaluate(() => G().call.v14.controls.spot === 'down'), 'a spot from the tray goes into the call');
 
-  // one pitcher on the staff: no Pitching change in the tray (as the old screen had no Bring in)
-  { const n = await page.evaluate(() => { const st = S.setup.staff; window.__st = st.slice(); S.setup.staff = st.slice(0, 1); coachOpen = true; render(); const c = document.querySelectorAll('#gs-tray button').length, pc = [...document.querySelectorAll('#gs-tray button')].some((b) => b.textContent === 'Pitching change'); S.setup.staff = window.__st; render(); return { c, pc }; });
-    check(!n.pc, 'with one pitcher there is no Pitching change button'); }
+  // one pitcher on the staff: Pitching change is still there, for the rest of the roster (iPad fixes, round 1)
+  { const n = await page.evaluate(() => { const st = S.setup.staff; window.__st = st.slice(); S.setup.staff = st.slice(0, 1); coachOpen = true; BRING.open = true; render(); const t = document.getElementById('gs-tray').innerText; S.setup.staff = window.__st; BRING.open = false; render(); return t; });
+    check(/everyone else/i.test(n) && /Reliever/.test(n) && !/today's staff/i.test(n), 'with one pitcher on the staff the list offers the rest of the roster: ' + n.replace(/\s+/g, ' ')); }
   console.log('7. The iPad turns mid-pitch: layout C, nothing lost');
   await page.locator('#gs-tray .gs-x').click(); await page.waitForTimeout(100);
   await page.getByRole('button', { name: 'Why this call' }).click(); await page.waitForTimeout(100);
@@ -236,7 +236,7 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   const acc1 = await page.evaluate(() => watchIsAccepted());
   await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   check(await page.evaluate(() => watchIsAccepted()) === acc1 && await page.locator('#gs-tray').count() === 1, 'Enter with the tray open never sends the call');
-  check(await page.getByRole('button', { name: /^Bring in .+ \(pitching change\)$/ }).count() === 1, 'Pitching change is read out as "Bring in <next pitcher>"');
+  check(await page.getByRole('button', { name: 'Pitching change', exact: true }).count() === 1, 'Pitching change has its own button');
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   await page.evaluate(() => { S.setup.lineup[0].name = 'J. Ramos-Rodriguez'; render(); });
   // the iPads: home screen app sizes, and Safari's (its bars take height: 1180 x 740, 1024 x 694, 1133 x 664, 1080 x 730,
@@ -310,7 +310,7 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   check(await page.evaluate(() => G().inningOver), 'three outs: the inning is over');
   await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
   const inert = await page.evaluate(() => [...document.querySelectorAll('#gs-tray [data-spot]')].every((b) => b.closest('[inert]')) && document.querySelector('#gs-tray .gs-around').disabled);
-  check(inert && await page.getByRole('button', { name: /pitching change/ }).isEnabled(), 'the spot, pitch around, off today and reads wait for the next pitch; Pitching change works');
+  check(inert && await page.getByRole('button', { name: 'Pitching change', exact: true }).isEnabled(), 'the spot, pitch around, off today and reads wait for the next pitch; Pitching change works');
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   check(await page.evaluate(() => document.querySelector('.gs-zone').hasAttribute('inert')), 'between innings the zone waits too (the old screen hid it)');
   await page.getByRole('button', { name: /Take the field/ }).click(); await settle();
@@ -351,7 +351,7 @@ const FAKE_BT = new Function('WATCH_APP', 'PCW', 'fs', 'path', '__dirname', 'ret
   await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(200);
   check(await page.locator('.gs-strip .gs-pc').textContent() === 'Ramirez · 47 p', 'portrait: his last name beside his count: ' + await page.locator('.gs-strip .gs-pc').textContent());
   await page.locator('.gs-coach').click(); await page.waitForTimeout(200);
-  await page.getByRole('button', { name: /pitching change/ }).click(); await settle(); await page.waitForTimeout(200);
+  await page.getByRole('button', { name: 'Pitching change', exact: true }).click(); await page.waitForTimeout(150); await page.locator('#gs-tray .who').first().click(); await settle(); await page.waitForTimeout(200);
   check(await page.locator('.gs-strip .gs-pc').textContent() === 'Ortiz · 0 p', 'after a pitching change it shows who\'s in (a Jr. left off), back at 0 p: ' + await page.locator('.gs-strip .gs-pc').textContent());
   for (const [w, hh] of [[744, 1133], [768, 954]]) {
     await page.evaluate(() => { S.setup.staff[G().pitcher].name = 'Maximilian Abernathy-Stonewall'; render(); });
