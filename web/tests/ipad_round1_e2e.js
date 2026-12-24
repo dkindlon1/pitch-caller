@@ -40,7 +40,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await web.ready();
   const browser = await chromium.launch(), errs = [];
   const part = async (name, fn) => { console.log(name); try { await fn(); } catch (e) { check(false, `${name}: ${String(e.message || e).split("\n")[0]}`); } };
-  const page = async (ctx) => { const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on("pageerror", (e) => errs.push(String(e))); return p; };
+  // WebKit reports a worker file still loading when the page is left as an error; part 5 checks the worker does turn on there
+  const LEFT = /^(Error: )?Cannot load \S+ ?\S*\/portal-sw\.js due to access control checks\.?$/;
+  const page = async (ctx) => { const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on("pageerror", (e) => { if (!LEFT.test(String(e))) errs.push(String(e)); }); return p; };
+  // waitForFunction takes an async check's promise as a yes, so an async check is asked again until its answer is yes
+  const until = async (p, fn, what, ms = 30000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(150)) if (await p.evaluate(fn)) return; throw new Error("still waiting for " + what); };
   const ready = (p) => p.waitForFunction(() => typeof DB !== "undefined" && DB.ready && SYNC.checked && SYNC.cfg && SYNC.cfg.managed, null, { timeout: 20000 });
   const device = async () => {
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: "allow", hasTouch: true }), p = await page(ctx);
@@ -139,7 +143,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await portal(q, "head"); await q.goto(`${SITE}/app/t/${team}`);
     check(await q.locator('link[rel="manifest"]').getAttribute("href") === "/app.webmanifest" && await q.locator('meta[name="apple-mobile-web-app-capable"], meta[name="mobile-web-app-capable"]').count() > 0, "the portal's pages carry its manifest");
     check(await q.locator('a[href^="/app/game"][target]').count() === 0, "Game app opens in the same window");
-    await q.waitForFunction(async () => (await navigator.serviceWorker.getRegistrations()).filter((r) => r.active).length === 2 && !!(await caches.match("/app/game/")), null, { timeout: 20000 });
+    await until(q, async () => (await navigator.serviceWorker.getRegistrations()).filter((r) => r.active).length === 2 && !!(await caches.match("/app/game/")), "both workers and the stored game app");
     await q.goto(`${SITE}/app/t/${team}/roster`); await wait(500);
     const kept = await q.evaluate(async () => { const out = []; for (const c of await caches.keys()) for (const r of await (await caches.open(c)).keys()) out.push(new URL(r.url).pathname); return out; });
     check(kept.length > 0 && kept.every((u) => u.startsWith("/app/game/")), `no portal page is stored on the device (${kept.length} files, all the game app's)`);
@@ -181,6 +185,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const h = await q.evaluate(() => { const b = document.querySelector(".pq-bar-in, header"); return b ? Math.round(b.getBoundingClientRect().height) : 0; });
         check(h >= 50, `${u}: the bar keeps its height with the window as short as the keyboard leaves it (${h})`);
       }
+      await q.goto(`${SITE}/app/t/${team}`); await until(q, async () => (await navigator.serviceWorker.getRegistrations()).some((r) => r.active && r.active.scriptURL.endsWith("/portal-sw.js")), "the portal's worker in WebKit");
+      check(true, "the portal's no-signal worker turns on in WebKit, the iPad's browser engine");
     } finally { await wk.close(); }
   });
 
