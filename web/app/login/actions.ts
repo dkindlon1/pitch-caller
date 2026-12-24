@@ -86,10 +86,12 @@ export async function signUp(form: FormData) {
   redirect(next);
 }
 
+// Signs out of the website in this browser only. The game app has its own sign-in, here and on the iPads, and a game may be
+// going on it: the sign-in page says whether this device's game app is still signed in (GameAppNote).
 export async function signOut() {
   const sb = await getServerSupabase();
-  await sb.auth.signOut();
-  redirect("/login");
+  await sb.auth.signOut({ scope: "local" });
+  redirect("/login?notice=signed_out");
 }
 
 // an account made before this version of the Terms: agree from the portal

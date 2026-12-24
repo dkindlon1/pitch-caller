@@ -2,12 +2,11 @@ import type { NextRequest } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { gamesOf, myTeams } from "@/lib/team";
 import { abilities } from "@/lib/nav";
+import { gameAppUrl, makeHandoff } from "@/lib/handoff";
 import { goTo } from "@/lib/site";
 
-// Start (or resume) a planned game on this device. The game app is a separate page with its own sign-in, so this
-// hands it one: a single-use sign-in link made for this account on the server (Supabase's magic link, never emailed),
-// passed in the address's #fragment (which never reaches a server or a log) and exchanged by the game app for its own
-// session. Its own session, not a copy of this one: two copies of one refresh token would end both.
+// Start (or resume) a planned game on this device. The game app is a separate page with its own sign-in, so this hands it
+// one that works once, for two minutes (lib/handoff.ts).
 // Whether the game may open on this device (one device per game) is the game app's check, against the record it pulls.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ team: string; game: string }> }) {
   const { team, game } = await params;
@@ -22,22 +21,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ team
   if (!g) return back("error=missing");
   if (g.status === "final") return back("error=over");
 
-  let hand = "";
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (url && key && user.email) {
-    try {
-      const res = await fetch(`${url.replace(/\/$/, "")}/auth/v1/admin/generate_link`, {
-        method: "POST", cache: "no-store",
-        headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" },
-        body: JSON.stringify({ type: "magiclink", email: user.email }),
-      });
-      const j = await res.json().catch(() => null);
-      if (res.ok && j && typeof j.hashed_token === "string" && j.id === user.id) hand = j.hashed_token;
-    } catch {}
-  }
   // without a hand-off (no server key on this deployment) the game app asks for the password itself
-  const q = new URLSearchParams({ game, team, name: t.team_name });
-  const res = goTo(`/app/game/?${q}${hand ? `#pq=${hand}` : ""}`);
+  const res = goTo(gameAppUrl({ game, team, name: t.team_name }, await makeHandoff(user)));
   res.headers.set("Cache-Control", "no-store");
   // Referrer-Policy: no-referrer comes from next.config.ts
   return res;

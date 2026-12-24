@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { resendConfirm, signIn, signUp } from "./actions";
 import { AGE_COOKIE, MONTHS, birthYears, safeNext } from "@/lib/age";
 import { Shell } from "../shell";
+import { GameAppNote } from "./game-app-note";
 import { homeScreen } from "@/lib/home_screen";
 
 // the portal's own bar colour for the browser chrome (the public site keeps its own in the root layout)
@@ -51,6 +52,7 @@ async function LoginForms({ searchParams }: { searchParams: Search }) {
   return (
     <>
       {error ? <p className="shell-alert" role="alert">{error}</p> : null}
+      {one(sp.notice) === "signed_out" ? <GameAppNote /> : null}
       {one(sp.notice) === "check_email" ? <p className="shell-note" role="status">Check your email for a link to finish making your account. It can take a minute, and it may land in spam.</p> : null}
       {one(sp.notice) === "confirm_failed" ? <p className="shell-alert" role="alert">That link didn&apos;t work (it may have been used already). Sign in, or make the account again to get a new link.</p> : null}
       <form action={signIn} className="shell-form" aria-label="Sign in">

@@ -30,7 +30,7 @@ export function coachNav(t: Row, badges: { reviews?: number } = {}): NavItem[] {
   if (a.manage("manage_staff") || a.manage("manage_roster")) out.push({ key: "staff", href: `${base}/staff`, icon: "staff", label: "Staff", short: "Staff", sub: "Coaches, players and invites" });
   if (a.manage("manage_roster")) out.push({ key: "settings", href: `${base}/settings`, icon: "settings", label: "Settings", short: "Settings", sub: "Name, time zone, pitch counts" });
   if (a.owner) out.push({ key: "billing", href: `/app/billing?org=${t.org_id}`, icon: "billing", label: "Billing", short: "Billing", sub: "Your organization’s plan and card" });
-  if (a.callGames) out.push({ key: "app", href: "/app/game/", icon: "tablet", label: "Game app", short: "Game app", sub: "Open the game app on this device", external: true });
+  if (a.callGames) out.push({ key: "app", href: `${base}/open`, icon: "tablet", label: "Game app", short: "Game app", sub: "Open the game app on this device", external: true });
   // A3a: on a phone the coach's bar (Home plus these) fits five buttons; with more than four here it cut off "Settings"
   // and hid the rest. Then the first three stay and the rest go under "More", the player's phone menu (ruling 5, Dec 17).
   // Decided by the loop, flagged. iPad and laptop, and the launcher's tiles, still show every item.
