@@ -196,7 +196,8 @@ Run `scripts/release/clear_test_org.sh` once more, without the word.
 - **A bad version of the site:** runbook Part 3, then the smoke test.
 - **Firebase itself, in the first week:** back to Vercel, runbook Part 3.
 - **Data that's wrong or missing:** don't restore. Send Claude what you see; the backup can be opened beside the real
-  database and compared.
+  database and compared. If a real restore is ever needed, Claude does it with you: in a new database the sync numbers in
+  `sync_xid` must be reset first, or iPads and phones stop getting the older rows. (Seen in the rehearsal.)
 
 ## What was rehearsed (December 23, 2026, on this PC only)
 

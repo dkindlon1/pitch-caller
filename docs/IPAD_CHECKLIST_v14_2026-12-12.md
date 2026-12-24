@@ -1,20 +1,20 @@
 # Your iPad and iPhone check, on staging
 
 For Drew. Rewritten December 23, 2026 for the Firebase staging site. About 50 minutes, plus 3 minutes three days later.
-Do the steps in order. Write down the number of any step that doesn't do what it says, and keep going.
+Claude walked through it in a desktop browser at iPad and iPhone sizes, on a copy of the demo teams; only you can check the
+real devices. Do the steps in order. Write down the number of any step that doesn't do what it says, and keep going.
 
 **You need:** the iPad and the iPhone (Safari), Wi-Fi, a laptop, and the demo password. The password is in
 `C:\dev\pc-v14\v14\seed\.local\online_pass` on this PC. The teams are made up, so nothing here can hurt a real one.
 
-| | Sign in as |
-|---|---|
-| Lakeview, a paid-up high school team | `seed-lv-head@example.test` |
-| Pinecrest, a team whose payment lapsed | `seed-pc-head@example.test` |
+**Sign in as** `seed-lv-pitch@example.test`, the pitching coach of Seed: Lakeview Varsity, a paid-up high school team. The steps
+call this account Lakeview.
 
 **The address:** `https://pitchiq--pitchiq-staging.us-east4.hosted.app`
 
 **Can't be checked here yet,** because staging's Stripe, email and Supabase server keys are placeholders: paying, any email,
-sign-up, and opening a game on a second device.
+sign-up, and opening a game on a second device. Nor can a team that isn't paid up: every demo team is paid. The automatic
+tests cover that one.
 
 ## A. The right site (3 minutes)
 
@@ -30,7 +30,7 @@ sign-up, and opening a game on a second device.
 
 7. Look at the screen: **Sign in to start a game**. There is no pitch call anywhere.
 8. Sign in as Lakeview and pick **Seed: Lakeview Varsity**.
-9. Tap **Setup** at the top, and find the line that ends "signed in as …". It names Lakeview's account, as head coach.
+9. Tap **Setup** at the top, and find the line that ends "signed in as …". It names Lakeview's account, as pitching coach.
 
 ## C. Get ready for offline (5 minutes)
 
@@ -77,8 +77,9 @@ sign-up, and opening a game on a second device.
 39. Open the team, then **Roster**, then **Evan Brooks**, then **Dashboard**.
 40. Tap the three windows at the top (this outing, last 5, season). The numbers change; nothing jumps or overlaps.
 41. Tap **PitchIQ-called**, then **All**. The numbers change and come back.
-42. Scroll down slowly. You should pass the season box, the count grid, Ahead and under pressure, Put-away pitch, Arsenal with
-    its movement map, Pitch versions, and Projected (tagged **Estimate**). Nothing is cut off at the side.
+42. Scroll down slowly. You should pass the season box, Ahead and under pressure, Put-away pitch, Arsenal with its movement
+    map, Where he loses at-bats, Projected (tagged **Estimate**), Pitch versions and Shapes in words. Nothing is cut off at
+    the side.
 43. Under Arsenal, tap one pitch's card. A sheet opens with **Versions** and **Shape over time**.
 44. Tap **Close**. You're back at the same place on the page.
 45. Open **Dylan Shore**'s dashboard, a pitcher with only a few pitches. It says "not enough yet" instead of percentages.
@@ -88,39 +89,34 @@ sign-up, and opening a game on a second device.
 
 47. In Safari on the iPhone, open the address with `/app/game/` on the end.
 48. Add it to the home screen as **PitchIQ staging**, and open it from there.
-49. Sign in as Lakeview and pick **Seed: Lakeview Varsity**. The game you called on the iPad is counted under Data.
-50. In Setup, tap **Get ready for offline**. The same lines have a ✓ as on the iPad.
-51. On the Game screen, tap **Start the game**. A call appears.
-52. Call three pitches with your thumb. No button is hidden under the bar at the bottom.
-53. Open the menu (☰) and tap **End game** twice.
-54. In Safari, sign in at `/login` as Lakeview, and open **Evan Brooks**, **Dashboard**. One column, nothing cut off at the side.
-55. Tap one pitch's card. The sheet fills the screen, with **Close** at the top.
+49. Sign in as Lakeview and pick **Seed: Lakeview Varsity**.
+50. Turn on Airplane mode, before anything else. On the Game screen, tap **Start the game**. No call appears: it says the app
+   **needs a signal once to start**.
+51. Turn Airplane mode off, and wait until the phone has a signal.
+52. In Setup, tap **Get ready for offline**. The same lines have a ✓ as on the iPad.
+53. On the Game screen, tap **Start the game**. A call appears.
+54. Call three pitches with your thumb. No button is hidden under the bar at the bottom.
+55. Open the menu (☰) and tap **End game** twice.
+56. In Safari, sign in at `/login` as Lakeview, and open **Evan Brooks**, **Dashboard**. One column, nothing cut off at the side.
+57. Tap one pitch's card. The sheet fills the screen, with **Close** at the top.
 
-## H. A team that isn't paid up can't start a game (3 minutes, on the iPhone)
-
-56. In Setup, check it says **Nothing waiting to go up**.
-57. Tap **Back up and start this iPad fresh** twice. (It says iPad on the iPhone too.) The app empties itself and opens again.
-58. Sign in as Pinecrest and pick **Seed: Pinecrest Varsity**.
-59. On the Game screen, tap **Start the game** if it's there. No call may appear. If you tapped it, the screen says the team
-   **isn't paid up**.
-
-## I. Leave one game open, for the 3-day limit (1 minute, then 3 minutes three days later)
+## H. Leave one game open, for the 3-day limit (1 minute, then 3 minutes three days later)
 
 A game gives calls for 3 days after it starts. After that the team has to be checked again.
 
-60. On the iPad, start a new game, call one pitch, and don't end it. Write down the day and time.
+58. On the iPad, start a new game, call one pitch, and don't end it. Write down the day and time.
 
 **Three days later, after that time:**
 
-61. Turn on Airplane mode.
-62. Open **PitchIQ staging**, and log a result for the pitch on the screen. No new call appears. It says **Calls have stopped
+59. Turn on Airplane mode.
+60. Open **PitchIQ staging**, and log a result for the pitch on the screen. No new call appears. It says **Calls have stopped
     for this game**.
-63. Enter one pitch by hand. It's saved.
-64. Turn Airplane mode off.
-65. Wait a minute. If the calls haven't come back by themselves, tap **Check the team again**. A call appears.
-66. End the game (twice). In Setup, it goes to **Nothing waiting to go up**.
+61. Enter one pitch by hand. It's saved.
+62. Turn Airplane mode off.
+63. Wait a minute. If the calls haven't come back by themselves, tap **Check the team again**. A call appears.
+64. End the game (twice). In Setup, it goes to **Nothing waiting to go up**.
 
-## J. When you're done
+## I. When you're done
 
-67. Delete the **PitchIQ staging** icon from both devices, so nobody calls a real game in it.
-68. Tell Claude the numbers of the steps that went wrong, and whether step 17 said "keeps" or "may clear".
+65. Delete the **PitchIQ staging** icon from both devices, so nobody calls a real game in it.
+66. Tell Claude the numbers of the steps that went wrong, and whether step 17 said "keeps" or "may clear".
