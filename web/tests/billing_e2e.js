@@ -317,7 +317,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     let po = await patOrg();
     const made = () => F.S.calls.filter((c) => c.path === "/v1/checkout/sessions" && c.method === "POST" && c.body.client_reference_id === po.id);
     const openNow = () => Object.values(F.S.sessions).filter((x) => x.client_reference_id === po.id && x.status === "open");
-    check(made()[0].body.allow_promotion_codes === "true" && !made()[0].body.discounts && made()[0].body.payment_method_collection === "always", "Checkout takes a code, applies none by itself, and always takes a card (for the renewal)");
+    check(made()[0].body.allow_promotion_codes === "true" && !made()[0].body.discounts && made()[0].body.payment_method_collection === "always" && JSON.stringify(Object.values(made()[0].body.allowed_payment_method_types || {})) === '["card"]' && made()[0].body.wallet_options?.link?.display === "never", "Checkout takes cards only (no Link either), whatever the dashboard's settings say; it takes a code, applies none by itself, and always takes a card (for the renewal)");
     const tab2 = await pat.context().newPage(); await goto(tab2, `/app/billing?org=${po.id}`);
     const tb = await text(tab2, /Pay and switch on/);
     check(/\$299 per team per year/.test(tb) && /1 team: \$299 today/.test(tb), `the billing page shows the price and today's total (${(tb.match(/\$[^\n]*/) || ["no price"])[0]})`);

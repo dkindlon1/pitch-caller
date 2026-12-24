@@ -920,6 +920,29 @@ const now = () => Date.now();
     check(Array.isArray(await one("viewer", "select public.pc_pitch_rows($1, 'p1') r", [tA])) && await one("parent", "select public.pc_pitch_rows($1, 'p1') r", [tA]) === null
       && await one("xhead", "select public.pc_pitch_rows($1, 'p1') r", [tA]) === null, "his coaches get them; a teammate and another team's coach get nothing");
 
+    // the hitter's side when he has no record (named in the game only, or not at all): from the pitch, as lib/report_outcomes.ts reads it
+    {
+      await push("head", tA, "hitters", [{ id: "h-nobats", updatedAt: now(), teamId: "opp1", name: "No Bats" }, { id: "h-switch", updatedAt: now(), teamId: "opp1", name: "Switch", bats: "S" }]);
+      const sit = (same_side) => ({ sit: { same_side } });
+      // p1 is right-handed. [pitch name, what the pitch says, the side the page must show]
+      const cases = [["bs R", { ph: "R", bs: "R" }, "same"], ["bs L", { ph: "R", bs: "L" }, "opp"], ["bs, an id nobody has", { ph: "R", bs: "L", hitterId: "h-none" }, "opp"],
+        ["bs over the flag", { ph: "R", bs: "L", ...sit(true) }, "opp"], ["flag same", { ph: "R", ...sit(true) }, "same"], ["flag opposite", { ph: "R", ...sit(false) }, "opp"],
+        ["flag, no hand on the pitch", sit(true), "same"], ["flag opposite, no hand", sit(false), "opp"], ["thrown as a lefty, flag same", { ph: "L", ...sit(true) }, "opp"],
+        ["nothing logged", {}, null], ["a flag that isn't one", { ph: "R", ...sit("yes") }, null], ["bs that isn't a side", { ph: "R", bs: "S" }, null],
+        // a hitter with a record: the record's rule, whatever the pitch says
+        ["record L", { hitterId: "h-lefty", ph: "R", bs: "R" }, "opp"], ["record switch", { hitterId: "h-switch", ph: "R", bs: "R" }, "opp"], ["record without a side", { hitterId: "h-nobats", ph: "R", bs: "R" }, null]];
+      const base = { updatedAt: now(), gameId: "og1", type: "pitch", res: "ball", count: "0-0", kind: "FB" };
+      await push("head", tA, "events", cases.map(([n, x], i) => ({ ...base, id: "side" + i, pitcherId: "p1", pitchName: n, n: 20 + i, ...x })));
+      const got = await one("pl1", "select public.pc_pitch_rows($1, 'p1') r", [tA]);
+      for (const [n, , want] of cases) { const r = got.find((x) => x.pitch === n); check(r && r.side === want, `hitter side, ${n}: ${want} (${r ? r.side : "no row"})`); }
+      check(!/h-none|h-switch|same_side|"bs"|"ph"/.test(JSON.stringify(got)) && Object.keys(got[0]).sort().join() === "contact,count,date,kind,out,pa_end,pitch,res,side", "and the rows still carry nothing else about him");
+      const acl = (await su.query(`select r, has_function_privilege(r, 'public.pc_pitch_rows(uuid, text)', 'execute') x from unnest(array['anon','authenticated','service_role']) r`)).rows;
+      const fn = (await su.query("select prosecdef, provolatile, proconfig, not exists (select 1 from aclexplode(proacl) where grantee = 0) nopublic from pg_proc where oid = 'public.pc_pitch_rows(uuid, text)'::regprocedure")).rows[0];
+      check(acl.map((x) => x.x).join() === "false,true,true" && fn.prosecdef && fn.provolatile === "s" && fn.proconfig.length === 1 && /^search_path=(""|)$/.test(fn.proconfig[0]) && fn.nopublic,
+        `the function's permissions: signed in only, no signed-out or public use, an empty search path (${JSON.stringify([acl, fn])})`);
+      await su.query("delete from public.events where program_id = $1 and id like 'side%'", [tA]);
+    }
+
     // a locked team, deleting, and a child's data
     await su.query("update public.organizations set billing_status = 'locked' where id = $1", [org1]);
     check(!!(await as("pl1", "select public.pc_upload_add($1, 'p1', $2::jsonb, $3::jsonb)", [tA, meta(), rows12])).error && await seenUp("pl1") === 0, "a locked team: no uploads, and nothing readable");

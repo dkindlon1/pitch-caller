@@ -89,6 +89,10 @@ export async function checkoutUrl(org: string, origin: string): Promise<string> 
     metadata: { org_id: org, quantity: String(ids.seats) },
     subscription_data: { metadata: { org_id: org } },
     ...(ids.customer ? { customer: ids.customer } : ids.owner_email ? { customer_email: ids.owner_email } : {}),
+    // the site says "by card": the dashboard's payment methods can't add others. (From API 2026-09-30 Stripe refuses
+    // payment_method_types here; this is its replacement, and it can't show cards if they're turned off there.)
+    allowed_payment_method_types: ["card"],
+    wallet_options: { link: { display: "never" } },   // nor Link, which Stripe may still offer beside a card
     allow_promotion_codes: true,
     payment_method_collection: "always",   // also when a code makes today's total $0: the renewal needs a card
     success_url: `${origin}/app/billing?org=${org}&checkout=done`,

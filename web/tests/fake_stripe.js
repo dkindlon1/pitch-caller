@@ -88,6 +88,7 @@ function start({ port, webhookUrl, secret }) {
     try {
       // ------------------------------------------------ the API the website calls
       if (req.method === "POST" && p === "/v1/checkout/sessions") {
+        if (form.payment_method_types) return json(400, { error: { type: "invalid_request_error", param: "payment_method_types", message: "Received unknown parameter: payment_method_types" } });   // as Stripe does from API 2026-09-30
         const id = rid("cs_test");
         S.sessions[id] = { id, ...form, status: "open" };
         return json(200, sessObj(S.sessions[id]));

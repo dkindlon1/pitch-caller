@@ -3,7 +3,7 @@
 Written December 23, 2026. It replaces `RELEASE_v1.6.0.md`, which described the old Vercel release. **Claude has rehearsed
 steps 1, 4, 5 and 10 on throwaway databases on this PC (the last section). Nothing here has been done to production.**
 
-What goes out: the whole branch `feat/golive-fixes` in one merge, ten database migrations, and the site on Firebase
+What goes out: the whole branch `feat/golive-fixes` in one merge, eleven database migrations, and the site on Firebase
 instead of Vercel. The database stays on Supabase (pitchiq-prod). Firebase's screens and commands are in
 [RUNBOOK_firebase_2026.md](RUNBOOK_firebase_2026.md); this says the order, who does what, and where to stop.
 
@@ -72,7 +72,7 @@ tag.
 
 GitHub, **Actions > Promote migrations to prod > Run workflow**, on `main`, action **dry run**, include_all **not** ticked.
 
-- **Check:** the run's summary lists exactly these ten, in this order:
+- **Check:** the run's summary lists exactly these eleven, in this order:
 
 | | Migration | What it does |
 |---|---|---|
@@ -86,6 +86,7 @@ GitHub, **Actions > Promote migrations to prod > Run workflow**, on `main`, acti
 | 8 | `20261223020000_alerts` | error emails, at most one an hour |
 | 9 | `20261223030000_open_checkout` | one payment page at a time per organization |
 | 10 | `20261223040000_mail_claims` | no email goes out twice |
+| 11 | `20261223050000_unnamed_hitter_side` | Stats by hitter side counts hitters without a name |
 
 - **Stop if** the list has anything more, less or different, or if it asks for include_all. This list assumes production is
   where we think: last migration `20261119020000_watch_security`, with `20261112120100_v09_intent` applied. Another list
@@ -100,7 +101,7 @@ Ask that nobody is calling a game. Then Run workflow again: action **apply**, `d
   table". Open the old site and sign in: it still works.
 - **Stop if** it's red. It says which file failed; the ones before it stay applied. Don't
   go on to step 6, and don't restore the backup: send Claude the run.
-- **From here the database only goes forward.** The ten add tables, columns and functions, tighten a few rules, and remove no
+- **From here the database only goes forward.** The eleven add tables, columns and functions, tighten a few rules, and remove no
   data. The old site should keep working on it, but no test ran the old site on the new database: that's what your sign-in
   here is for. The backup is the last resort, because restoring it loses everything saved since step 1.
 
@@ -203,7 +204,7 @@ Run `scripts/release/clear_test_org.sh` once more, without the word.
 
 - **Steps 4 and 5:** a fresh Supabase database at production's level (21 migrations, the last `20261119020000`, with
   `20261112120100` applied), a test organization in it and 20,000 pitches. The Promote workflow's own script listed exactly
-  the ten above and applied none of them; then it applied them in 5 seconds. Every row that was there was still there and
+  the eleven above and applied none of them; then it applied them in 6 seconds. Every row that was there was still there and
   unchanged, and row-level security was on for every table. Then every database suite passed.
 - **Step 1:** the script, on that database: 80 tables, restored with the same counts.
 - **Step 10:** the script, on that database, signed in the way you will be, through the same command; and `clear_test_org_test.sh`, which puts a row in
