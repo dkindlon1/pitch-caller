@@ -1763,14 +1763,21 @@ function gsStrip(port) {
     h("span", { class: "gs-inn" }, `${S.setup.home === false ? "Bottom" : "Top"} ${ord(g.inning)}`),
     h("span", { class: "gs-bases", role: "img", "aria-label": runners }, [1, 0, 2].map((i) => h("i", { class: `b${i + 1}${g.bases[i] ? " on" : ""}` }))),
     h("span", { class: "gs-count" }, h("span", { class: "sr-only" }, "Count "), `${g.balls}–${g.strikes}`),
-    h("span", { class: "gs-outs" }, `${g.outs} out${g.outs === 1 ? "" : "s"}`),
-    h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
-    h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`),
+    gsLastPitch(),
+    h("span", { class: "gs-pair" }, h("span", { class: "gs-outs" }, `${g.outs} out${g.outs === 1 ? "" : "s"}`),
+      h("span", { class: "gs-score" }, `Us ${g.us} · Them ${g.them}`)),
+    h("span", { class: "gs-pair gs-people" }, h("span", { class: "gs-who" }, h("b", {}, b.no, b.name ? ` ${b.name}` : ""), h("span", { class: "dim" }, ` bats ${b.hand}`)),
     h("span", { class: "gs-pc" }, port   // portrait: his last name beside his count, so a pitching change shows who's in (Drew, GS2)
         ? h("span", { class: "gs-pcl", title: [String(pitcherDef().name || "").trim(), gsPitches(pc)].filter(Boolean).join(" · ") }, gsLastName(pitcherDef().name) ? [h("span", { class: "gs-pn" }, gsLastName(pitcherDef().name)), h("span", { class: "gs-pnum" }, ` · ${pc} p`)] : h("span", { class: "gs-pnum" }, `${pc} p`))
         : h("span", { class: "gs-pcl", title: pitcherDef().name || null }, h("span", { class: "gs-pn" }, pitcherDef().name), h("span", { class: "gs-pnum" }, ` · ${gsPitches(pc)}`)),
-      cl && !port ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null),
+      cl && !port ? h("span", { class: `rule${cl.warn ? " warn" : ""}`, id: "count-line", role: "status" }, cl.text) : null)),
     syncPill(), gsMenuBtn()), ruleLine];
+}
+// the last pitch and what came of it, large beside the count (iPad fixes, round 2), so a tap on the wrong result shows at once
+function gsLastPitch() {
+  const l = G().log[0];
+  if (!l) return h("span", { class: "gs-last none" }, h("small", {}, "Last pitch"), h("b", {}, "None yet"));
+  return h("span", { class: `gs-last l-${l.res}` }, h("small", {}, "Last pitch: ", h("i", {}, l.thrown || l.pitch)), h("b", {}, gsResText(l).split(",")[0]));
 }
 function gsMenuBtn() {
   const notes = PEAK.notes.length;
