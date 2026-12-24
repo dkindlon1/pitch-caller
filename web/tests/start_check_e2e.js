@@ -62,13 +62,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const setUp = (p) => p.evaluate(async () => {
     const x = PCDB.newPitcher(ourTeam().id, { name: "Gate Tester", hand: "R", pitches: [["Four-seam", "Fastball"], ["Curveball", "Curveball"], ["Changeup", "Changeup"]].map(([t, nm]) => Object.assign(PCDB.newPitch(t, { name: nm }), { strike_grade: 3, strike_confirmed: true })) });
     const s = await dbPut("pitchers", x); DB.pitchers.set(s.id, s);
-    S.setup.level = "hs"; S.setup.home = true; S.setup.staffIds = [s.id]; attachStaff();
+    S.setup.level = "hs"; S.setup.home = true; S.setup.staffIds = [s.id]; attachStaff(); G().moundId = s.id;
     S.setup.lineup = "RRLRLRRLR".split("").map((hand, i) => ({ name: `Hitter ${i + 1}`, hand, hitterId: null }));
     save(); render(); return v14Blockers().map((b) => b.text);
   });
   const st = (p) => p.evaluate(() => ({ call: !!G().call, n: G().pitchNo, dbId: G().dbId || null, inning: G().inning, over: !!G().inningOver }));
   const tryCall = (p) => p.evaluate(() => { S.view = "live"; render(); makeCall(); render(); return { call: !!G().call, dbId: G().dbId || null }; });
-  const start = async (p) => { await tab(p, "live"); await p.locator("#start-game").click({ timeout: 5000 }).catch(() => {}); await p.waitForFunction(() => typeof START === "undefined" || !START.busy, null, { timeout: 15000 }).catch(() => {}); await wait(400); return st(p); };
+  const start = async (p) => { await tab(p, "live"); await p.evaluate(() => { if (!gameStarted() && !starterOf() && S.setup.staffIds[0]) pickStarter(S.setup.staffIds[0]); }); await p.locator("#start-game").click({ timeout: 5000 }).catch(() => {}); await p.waitForFunction(() => typeof START === "undefined" || !START.busy, null, { timeout: 15000 }).catch(() => {}); await wait(400); return st(p); };
   const pitch = async (p, k) => { const n = (await st(p)).n; await p.keyboard.press(k); await p.waitForFunction((m) => G().pitchNo > m || G().inningOver, n, { timeout: 5000 }).catch(() => {}); await wait(120); };
   const strikeouts = async (p) => { for (let i = 0; i < 9; i++) await pitch(p, "c"); };
 

@@ -68,13 +68,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.getByRole("button", { name: new RegExp(TEAM) }).click(); await p.waitForFunction(() => SYNC.cfg.programId && !SYNC.busy, null, { timeout: 15000 });
 
     step(3); await tab("Roster");
-    const card = (x) => p.locator(".pcard").filter({ has: p.locator(".pc-top b", { hasText: new RegExp("^" + x + "$") }) });
-    await card(say("Starter")).click(); await p.getByRole("textbox", { name: say("Name"), exact: true }).first().fill("Sam Ortiz"); await p.keyboard.press("Tab"); await wait(200);
-    await card(say("Reliever")).click(); for (let i = 0; i < 2; i++) { await btn("Remove pitcher").click(); await wait(250); }
+    const card = (x) => p.locator(".pcard").filter({ has: p.locator(".pc-top b", { hasText: new RegExp("(^|#\\d+ )" + x + "$") }) });
+    check(await p.locator(".pcard").count() === 0, "a new team's roster is empty: no sample pitchers");
+    await btn("Add your first pitcher").click(); await wait(200); await p.getByRole("textbox", { name: say("Name"), exact: true }).first().fill("Sam Ortiz"); await p.keyboard.press("Tab"); await wait(200);
+    await p.getByLabel(say("Number"), { exact: true }).first().fill("12"); await p.keyboard.press("Tab"); await wait(200);
     await btn("Add a pitcher").click(); await wait(200); await p.getByRole("textbox", { name: "Name", exact: true }).first().fill("Alex Kim"); await p.keyboard.press("Tab"); await wait(200);
-    await btn("Add to today's staff").click(); await wait(200);
-    const staff = await p.evaluate(() => S.setup.staff.map((x) => x.name));
-    check(staff.length === 2 && staff.includes("Sam Ortiz") && staff.includes("Alex Kim") && await p.locator(".pcard").count() === 2, `today's staff: ${staff.join(", ")}`);
+    const names3 = await p.evaluate(() => rosterPitchers().map((x) => x.name));
+    check(names3.length === 2 && names3.includes("Sam Ortiz") && names3.includes("Alex Kim") && await p.locator(".pcard").count() === 2, `on the roster: ${names3.join(", ")}`);
 
     step(4); for (const x of ["Sam Ortiz", "Alex Kim"]) { await card(x).click(); await wait(200); await btn("Confirm the suggested grades").click(); await sees("Every strike grade is confirmed"); }
 
@@ -85,7 +85,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await btn("Get ready for offline").click(); await sees("Ready as of");
     check(await p.evaluate(() => PREP.ready), "ready, the first time it's tapped");
 
-    step(6); await ipad.setOffline(true); await tab("Game"); await btn("Start the game").click();
+    step(6); await ipad.setOffline(true); await tab("Game"); await sees("Who's pitching?");
+    check(await p.locator('#who-starts [aria-pressed="true"]').count() === 0, "nobody is picked for him");
+    await p.locator("#who-starts button", { hasText: "Sam Ortiz" }).click(); await btn("Start the game").click();
     await p.waitForFunction(() => gameStarted() && !!G().call, null, { timeout: 15000 }); check(true, "with no signal, the game starts and the first call is up");
     const settle = () => p.waitForFunction(() => !document.body.classList.contains("thinking") && !!G().call, null, { timeout: 10000 });
     for (const x of ["Ball", "Called strike", "Swinging strike", "Foul", "In play"]) {
@@ -95,6 +97,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       await p.waitForFunction((was) => G().pitchNo > was, k, { timeout: 8000 });
     }
     check(await p.evaluate(() => G().log.length) === 5, "five pitches in, one of each");
+
+    await settle(); say("Coach"); await p.locator(".gs-coach").click(); await wait(200); await btn("Pitching change").click(); await wait(200);
+    await p.locator("#gs-tray .who", { hasText: "Alex Kim" }).click(); await p.waitForFunction(() => pitcherDef().name === "Alex Kim" && !!G().call, null, { timeout: 8000 }); check(true, "a pitcher who wasn't on today's staff comes in");
 
     step(7); await settle(); await p.getByRole("button", { name: new RegExp("^" + say("Menu")) }).click(); await wait(250);
     for (let i = 0; i < 2; i++) { await btn("End game").click(); await wait(250); }

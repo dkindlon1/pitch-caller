@@ -100,7 +100,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: "package-lock.json\nweb/package-lock.json" }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Start Supabase locally (Auth, REST gateway and Postgres; this repo's migrations)
         run: npx -y supabase@2.122.1 start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta,mailpit
       - working-directory: web
@@ -119,6 +119,8 @@ jobs:
         run: scripts/run-check.sh alerts_e2e node web/tests/alerts_e2e.js
       - name: Go-live fix 11, a new coach follows the quick start on the real screens
         run: scripts/run-check.sh quick_start_e2e node web/tests/quick_start_e2e.js
+      - name: iPad fixes, round 1 (who's pitching, no sample players, adding a pitcher, one window, the sign-in pages in WebKit)
+        run: scripts/run-check.sh ipad_round1_e2e node web/tests/ipad_round1_e2e.js
       - name: Coach portal end to end (Plan 3a)
         run: scripts/run-check.sh portal_e2e node web/tests/portal_e2e.js
       - name: Billing end to end (Plan 2, against a fake Stripe)

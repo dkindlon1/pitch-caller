@@ -93,7 +93,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // GS1: the coach's choices are in the Coach tray (opened for the choice, closed after it)
   const inTray = async (fn) => { await page.locator(".gs-coach").click(); await page.waitForTimeout(150); await fn(); await page.waitForTimeout(200); await page.locator("#gs-tray .gs-x").click(); await page.waitForTimeout(150); };
   const live = async () => { await page.evaluate(() => { S.view = "live"; save(); render(); }); await page.waitForTimeout(150);
-    if (await page.locator("#start-game").count()) { await page.locator("#start-game").click(); await page.waitForFunction(() => gameStarted() && !START.busy, null, { timeout: 15000 }); await page.waitForTimeout(150); } };   // go-live fix 1: each game is started once
+    if (await page.locator("#start-game").count()) { if (!(await page.locator('#who-starts [aria-pressed="true"]').count())) await page.locator("#who-starts button").first().click(); await page.locator("#start-game").click(); await page.waitForFunction(() => gameStarted() && !START.busy, null, { timeout: 15000 }); await page.waitForTimeout(150); } };   // go-live fix 1: each game is started once
 
   // ------------------------------------------------------------------------------------ the field, counted here
   // Each pitch goes in with the on-screen result buttons (the in-play result with its button); this test keeps its own count and line, and
@@ -265,7 +265,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // the 5th: a pitching change after the first out (the innings split: 4.1 and 2.2)
     await inning([["c", "c", "s"], ["b", "1"], ["o"], ["f", "o"]], { 1: { 0: async () => {
       await page.locator(".gs-coach").click(); await page.waitForTimeout(150);   // GS1: Pitching change is in the Coach tray (its name says who comes in)
-      await page.getByRole("button", { name: /Bring in Luis Vega/ }).click(); await page.waitForTimeout(300);
+      await page.getByRole("button", { name: "Pitching change", exact: true }).click(); await page.waitForTimeout(150); await page.locator("#gs-tray .who", { hasText: "Luis Vega" }).click(); await page.waitForTimeout(300);
       check((await cur()).name === "Luis Vega", "Luis Vega comes in with one out in the 5th");
     } } });
     await nextInning();

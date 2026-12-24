@@ -83,6 +83,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await page.getByRole("button", { name: /RIT Tigers/ }).click(); await page.waitForTimeout(2000);
     check(/RIT Tigers as head coach/.test(await page.locator("main").innerText()), "signed in and on the team");
     check((await page.evaluate(() => SYNC.cfg.timezone)) === "America/New_York", "the team's time zone came with it");
+    await tab("Roster"); await page.getByRole("button", { name: "Add your first pitcher" }).click(); await page.waitForTimeout(300); await tab("Setup");
     await page.locator("#rule-preset").selectOption("ps-19-22"); await page.waitForTimeout(400);
     check(await page.locator("#prep-notice").count() === 0 || true, "(rule picked)");
     await tab("Game");
@@ -99,7 +100,7 @@ const status = () => JSON.parse(execFileSync("npx", [...CLI, "status", "-o", "js
     await page.reload(); await ready();
     check(await page.evaluate(() => navigator.onLine === false && !!navigator.serviceWorker.controller), "with no signal the app reloads from the service worker");
     await page.evaluate(() => { S.view = "live"; G().call = null; save(); render(); });
-    await page.locator("#start-game").click(); await page.waitForFunction(() => gameStarted() && !START.busy, null, { timeout: 15000 });
+    await page.locator("#who-starts button").first().click(); await page.locator("#start-game").click(); await page.waitForFunction(() => gameStarted() && !START.busy, null, { timeout: 15000 });
     check(await page.evaluate(() => !!G().call && G().started.by === "prep"), "Start the game works with no signal, on the strength of today's prep");
     let pitches = 0;
     for (let guard = 0; guard < 120 && !(await page.evaluate(() => !!G().inningOver)); guard++) {
