@@ -8,6 +8,7 @@ import { AGE_COOKIE, MONTHS, birthYears, safeNext } from "@/lib/age";
 import { Shell } from "../shell";
 import { GameAppNote } from "./game-app-note";
 import { homeScreen } from "@/lib/home_screen";
+import { inApp } from "@/lib/in_app_server";
 
 // the portal's own bar colour for the browser chrome (the public site keeps its own in the root layout)
 export const viewport: Viewport = { themeColor: "#0c0b0e", colorScheme: "dark", width: "device-width", initialScale: 1 };
@@ -47,6 +48,7 @@ async function LoginForms({ searchParams }: { searchParams: Search }) {
   const next = safeNext(one(sp.next));
   const error = ERRORS[one(sp.error)];
   const signup = one(sp.mode) === "signup";
+  const app = await inApp();
   const resend = ["unconfirmed", "missing_email", "resend_wait"].includes(one(sp.error)) || one(sp.notice) === "check_email";
   const asked = (await cookies()).get(AGE_COOKIE)?.value;
   return (
@@ -54,7 +56,7 @@ async function LoginForms({ searchParams }: { searchParams: Search }) {
       {error ? <p className="shell-alert" role="alert">{error}</p> : null}
       {one(sp.notice) === "signed_out" ? <GameAppNote /> : null}
       {one(sp.notice) === "check_email" ? <p className="shell-note" role="status">Check your email for a link to finish making your account. It can take a minute, and it may land in spam.</p> : null}
-      {one(sp.notice) === "confirm_failed" ? <p className="shell-alert" role="alert">That link didn&apos;t work (it may have been used already). Sign in, or make the account again to get a new link.</p> : null}
+      {one(sp.notice) === "confirm_failed" ? <p className="shell-alert" role="alert">That link didn&apos;t work (it may have been used already). {app ? "Sign in." : "Sign in, or make the account again to get a new link."}</p> : null}
       <form action={signIn} className="shell-form" aria-label="Sign in">
         <input type="hidden" name="next" value={next} />
         <label>Email<input name="email" type="email" autoComplete="username" required /></label>
@@ -69,7 +71,7 @@ async function LoginForms({ searchParams }: { searchParams: Search }) {
           <button type="submit" className="shell-btn">Send the link again</button>
         </form>
       ) : null}
-      <details className="shell-more" open={signup}>
+      {app ? null : <details className="shell-more" open={signup}>
         <summary>New to PitchIQ? Make an account</summary>
         <form action={signUp} className="shell-form" aria-label="Make an account">
           <input type="hidden" name="next" value={next} />
@@ -91,7 +93,7 @@ async function LoginForms({ searchParams }: { searchParams: Search }) {
           <label className="check"><input name="agree" type="checkbox" required /> I agree to the <Link href="/terms" target="_blank">Terms</Link> and the <Link href="/privacy" target="_blank">Privacy Policy</Link></label>
           <button type="submit" className="shell-btn">Make account</button>
         </form>
-      </details>
+      </details>}
     </>
   );
 }

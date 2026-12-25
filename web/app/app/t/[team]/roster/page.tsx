@@ -8,6 +8,7 @@ import { signOf } from "@/lib/docs";
 import { v11Pitch } from "@/lib/engine_server";
 import { addPitchers, cancelInvite, invitePlayer, removePitcher } from "../actions";
 import { Notice, one, type Search } from "../ui";
+import { inApp } from "@/lib/in_app_server";
 import { siteOrigin } from "@/lib/site";
 import { abilities } from "@/lib/nav";
 
@@ -73,7 +74,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
           <p className="shell-note small">Each starts with a fastball and a changeup graded 3 (average). Open a pitcher to set his arsenal; players never need to log in for you to call a game.</p>
         </form>
       ) : <p className="shell-note">Ask your head coach to add a pitcher.</p>}
-      {t.active ? null : <p className="shell-note">This team isn&apos;t switched on yet, so changes can&apos;t be saved until billing is done.</p>}
+      {t.active ? null : <p className="shell-note">This team isn&apos;t switched on yet, so changes can&apos;t be saved until {(await inApp()) ? "it is" : "billing is done"}.</p>}
     </>
   );
 }

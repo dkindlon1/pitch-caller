@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { hiddenInApp, isAppAgent } from "@/lib/in_app";
 
 // Before the signed-in pages render: refresh the Supabase session (a page can't write cookies), and send anyone
 // signed out from /app to sign-in. This is the quick check only; every page and action checks the user again, and
@@ -10,6 +11,13 @@ const LINK_OFF = `<!doctype html><html lang="en"><head><meta charset="utf-8"><me
 <body><main><h1>This recap link isn&rsquo;t available</h1><p>It may have been turned off, it may still be waiting for a parent&rsquo;s approval, or the address may be mistyped. Ask the player for a new link.</p><p><a href="/">PitchIQ</a></p></main></body></html>`;
 
 export async function proxy(request: NextRequest) {
+  // the iPad app has no price, sign-up or billing pages (lib/in_app.ts)
+  if (isAppAgent(request.headers.get("user-agent")) && hiddenInApp(request.nextUrl.pathname)) {
+    const to = request.nextUrl.clone();
+    to.pathname = "/app";
+    to.search = "";
+    return NextResponse.redirect(to, 303);
+  }
   let response = NextResponse.next({ request });
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
@@ -54,4 +62,6 @@ export async function proxy(request: NextRequest) {
 
 // The game app (/app/game/) signs in on its own and has to open with no signal: the proxy leaves it alone. Public recap
 // links (/r/...) are checked as above.
-export const config = { matcher: ["/app", "/app/((?!game).*)", "/admin", "/admin/:path*", "/join/:path*", "/login", "/r/:path*"] };
+// The home page only for the iPad app, which is sent on to /app: everyone else gets it straight from the cache.
+export const config = { matcher: ["/app", "/app/((?!game).*)", "/admin", "/admin/:path*", "/join/:path*", "/login", "/r/:path*",
+  { source: "/", has: [{ type: "header", key: "user-agent", value: ".*PitchIQApp.*" }] }] };

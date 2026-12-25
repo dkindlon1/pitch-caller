@@ -1,3 +1,4 @@
+import { inApp } from "@/lib/in_app_server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -19,7 +20,7 @@ async function Go({ params }: { params: Params }) {
   if (first) redirect(`/app/me/${team}/${first.id}`);
   return (
     <Shell title={t.team_name}>
-      <p className="shell-note">{t.active ? "Your coach hasn't finished setting up your spot yet." : "This team is switched off right now (billing). Your data is kept; it comes back when the team is on again."}</p>
+      <p className="shell-note">{t.active ? "Your coach hasn't finished setting up your spot yet." : `This team is switched off right now${(await inApp()) ? "" : " (billing)"}. Your data is kept; it comes back when the team is on again.`}</p>
     </Shell>
   );
 }

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { availability, catchersOf, dayName, gameList, gamesOf, nextGame, ourTeamOf, pitchersOf, teamFor, teamRule, teamToday, teamsOf, timeName, type GameListRow } from "@/lib/team";
 import type { GameDoc } from "@/lib/gameplan";
 import { abilities, coachNav } from "@/lib/nav";
+import { inApp } from "@/lib/in_app_server";
 import { waitingOn } from "@/lib/upload_data";
 import { Tiles } from "../../_frame/Tiles";
 import { DateBlock } from "../../_frame/DateBlock";
@@ -27,7 +28,7 @@ async function HomeBody({ params }: { params: Params }) {
   const reviewsOn = a.can("review_uploads");
   const wait = isCoach && reviewsOn ? await waitingOn(team) : new Map<string, { proposals: number; uploads: number }>();
   const reviews = [...wait.values()].reduce((n, w) => n + w.proposals, 0);
-  const tiles = coachNav(t, { reviews });
+  const tiles = coachNav(t, { reviews }, await inApp());
 
   if (!isCoach) {
     return (

@@ -19,7 +19,7 @@ export function abilities(t: Row) {
   return { coach, can, owner, oppOwner, manage, addPitchers, callGames: can("call_games"), seesPlan: can("call_games") || can("view_plan") };
 }
 
-export function coachNav(t: Row, badges: { reviews?: number } = {}): NavItem[] {
+export function coachNav(t: Row, badges: { reviews?: number } = {}, app = false): NavItem[] {
   const a = abilities(t), base = `/app/t/${t.team_id}`, out: NavItem[] = [];
   if (a.coach && a.seesPlan) out.push({ key: "games", href: `${base}/games`, icon: "gameday", label: "Game Day", short: "Game Day", main: true,
     sub: a.callGames ? "Set up a game, then start it on any device" : "Today’s game plan, read only" });
@@ -29,7 +29,7 @@ export function coachNav(t: Row, badges: { reviews?: number } = {}): NavItem[] {
     sub: a.can("manage_opponents") || a.oppOwner ? "Teams and their hitters" : "Their hitters, read only" });
   if (a.manage("manage_staff") || a.manage("manage_roster")) out.push({ key: "staff", href: `${base}/staff`, icon: "staff", label: "Staff", short: "Staff", sub: "Coaches, players and invites" });
   if (a.manage("manage_roster")) out.push({ key: "settings", href: `${base}/settings`, icon: "settings", label: "Settings", short: "Settings", sub: "Name, time zone, pitch counts" });
-  if (a.owner) out.push({ key: "billing", href: `/app/billing?org=${t.org_id}`, icon: "billing", label: "Billing", short: "Billing", sub: "Your organization’s plan and card" });
+  if (a.owner && !app) out.push({ key: "billing", href: `/app/billing?org=${t.org_id}`, icon: "billing", label: "Billing", short: "Billing", sub: "Your organization’s plan and card" });
   if (a.callGames) out.push({ key: "app", href: `${base}/open`, icon: "tablet", label: "Game app", short: "Game app", sub: "Open the game app on this device", external: true });
   // A3a: on a phone the coach's bar (Home plus these) fits five buttons; with more than four here it cut off "Settings"
   // and hid the rest. Then the first three stay and the rest go under "More", the player's phone menu (ruling 5, Dec 17).

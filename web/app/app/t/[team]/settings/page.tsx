@@ -6,6 +6,7 @@ import { markSeasonOver, removeWatch, saveSettings, setProjectedPlayers } from "
 import { getServerSupabase } from "@/lib/supabase/server";
 import { ConfirmSubmit } from "../../../_frame/ConfirmSubmit";
 import { Notice, type Search } from "../ui";
+import { inApp } from "@/lib/in_app_server";
 
 export const metadata: Metadata = { title: "Settings · PitchIQ", robots: { index: false } };
 type Params = Promise<{ team: string }>;
@@ -44,7 +45,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
         {rule && rule.source ? <p className="shell-note small">From <a href={rule.source} target="_blank" rel="noopener">{rule.group}</a>, checked {rule.checked}. {rule.sourceNote || ""} The game app shows the full table, and any number can be changed there.</p> : null}
         <button type="submit" className="shell-btn primary">Save</button>
       </form>
-      {t.active ? null : <p className="shell-note">This team isn&apos;t switched on yet: the name and time zone save now, the pitch-count rule once billing is done.</p>}
+      {t.active ? null : <p className="shell-note">This team isn&apos;t switched on yet: the name and time zone save now, the pitch-count rule once {(await inApp()) ? "the team is on" : "billing is done"}.</p>}
       {t.level === "hs" || t.level === "travel" ? <ProjectedSwitch team={team} /> : null}
       <Seasons team={team} active={t.active} />
       <section className="shell-form rows watches" aria-labelledby="h-watches">

@@ -1,4 +1,5 @@
 "use server";
+import { inApp } from "@/lib/in_app_server";
 import { redirect } from "next/navigation";
 import { catchersOf, gamesOf, hittersOf, pitchersOf, push, teamFor, teamsOf } from "@/lib/team";
 import { abilities } from "@/lib/nav";
@@ -14,7 +15,7 @@ export async function saveGamePlan(_prev: SaveState, f: FormData): Promise<SaveS
   const { team: t, user } = await teamFor(team);
   const a = abilities(t);
   if (!a.callGames) return { errors: [{ step: 5, msg: "Your role on this team can’t set up games." }] };
-  if (!t.active) return { errors: [{ step: 5, msg: "This team isn’t switched on yet (billing), so nothing can be saved to it." }] };
+  if (!t.active) return { errors: [{ step: 5, msg: `This team isn’t switched on yet${(await inApp()) ? "" : " (billing)"}, so nothing can be saved to it.` }] };
   let inp: PlanInput;
   try { inp = JSON.parse(String(f.get("plan") || "{}")); } catch { return { errors: [{ step: 5, msg: "That didn’t come through. Try again." }] }; }
 

@@ -1,4 +1,5 @@
 "use server";
+import { inApp } from "@/lib/in_app_server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -65,6 +66,7 @@ export async function setPassword(form: FormData) {
 // and nothing typed is kept; a parent sets it up from the invite.
 export async function signUp(form: FormData) {
   const next = safeNext(str(form, "next"));
+  if (await inApp()) back(next, "");   // no new accounts from the iPad app (lib/in_app.ts)
   const store = await cookies();
   let age = store.get(AGE_COOKIE)?.value;
   if (age !== "13plus" && age !== "under13") {

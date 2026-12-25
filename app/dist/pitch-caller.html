@@ -15635,7 +15635,7 @@ async function prepGame() {
   try {
     if (SYNC.sync && SYNC.authSession) {
       const r = navigator.onLine === false ? null : await syncNow(true);
-      add(r && !r.locked && !r.error, !r ? "Couldn't reach the server: connect to Wi-Fi and try again" : r.locked ? "The team isn't switched on (billing): nothing synced" : r.error ? "Some changes didn't go up; they'll go next time" : "Synced with the team", true);
+      add(r && !r.locked && !r.error, !r ? "Couldn't reach the server: connect to Wi-Fi and try again" : r.locked ? `The team isn't switched on${IN_APP ? "" : " (billing)"}: nothing synced` : r.error ? "Some changes didn't go up; they'll go next time" : "Synced with the team", true);
     } else if (START_CHECK_OFF) add(true, "Not signed in to a team: this iPad calls with its own data");
     // the start check, made now so today's game can start with no signal
     let pass = prepToday() ? PREP.pass || null : null;   // tapped again with no signal: this morning's still counts
@@ -15750,12 +15750,14 @@ function callsHeld() {
   if (!g.started || !g.started.at) g.started = Object.assign({ team: null, by: "before" }, g.started, { at: Date.now() });   // begun on a build that kept no start time: its days count from now, never sooner
   return callsHeldAt(g.started, Date.now());
 }
+// The iPad app (ios/) adds PitchIQApp to its user agent: no payment or billing words or links in it (web/lib/in_app.ts)
+const IN_APP = typeof navigator !== "undefined" && /PitchIQApp/.test(navigator.userAgent || "");
 const START_MSG = {
   signin: () => "Sign in to start a game.",
   team: () => "Pick your team to start a game.",
   member: () => `This account isn't on ${(SYNC.cfg && SYNC.cfg.programName) || "this team"}'s staff.`,
   role: () => `Your role on ${(SYNC.cfg && SYNC.cfg.programName) || "this team"} can't call games. Ask the head coach to change it.`,
-  locked: () => `${(SYNC.cfg && SYNC.cfg.programName) || "This team"} isn't paid up, so a new game can't start. The team's owner can pay on the billing page. Everything on this iPad is kept.`,
+  locked: () => `${(SYNC.cfg && SYNC.cfg.programName) || "This team"} ${IN_APP ? "isn't switched on, so a new game can't start." : "isn't paid up, so a new game can't start. The team's owner can pay on the billing page."} Everything on this iPad is kept.`,
   signal: () => "The app needs a signal once to start. Connect to Wi-Fi or turn on a hotspot, then tap Start again. After the start it works with no signal.",
 };
 const startNo = (code) => ({ ok: false, code, text: START_MSG[code]() });
@@ -15818,13 +15820,13 @@ async function checkTeamAgain() {
 function holdBox() {
   const no = HOLD.no;
   return h("div", { id: "calls-held" },
-    no ? h("p", { role: "alert", style: { fontWeight: 650, color: "var(--chalk)" } }, HOLD_MSG[no.code] || no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing", on: { click: (e) => { e.preventDefault(); teamPage("/app/billing"); } } }, "Open billing") : null) : null,
+    no ? h("p", { role: "alert", style: { fontWeight: 650, color: "var(--chalk)" } }, HOLD_MSG[no.code] || no.text, " ", no.code === "locked" && !IN_APP ? h("a", { href: "/app/billing", on: { click: (e) => { e.preventDefault(); teamPage("/app/billing"); } } }, "Open billing") : null) : null,
     h("div", { class: "row-acts", style: { marginTop: "12px" } }, h("button", { class: "btn", id: "check-team", disabled: HOLD.busy ? true : null, on: { click: () => checkTeamAgain() } }, HOLD.busy ? "Checking…" : "Check the team again")));
 }
 // the start's words where they don't fit a game that's already going
 const HOLD_MSG = {
   signin: "Sign in again under Setup, then check again.",
-  locked: "The team isn't paid up. The team's owner can pay on the billing page. Everything on this iPad is kept.",
+  locked: IN_APP ? "The team isn't switched on. Everything on this iPad is kept." : "The team isn't paid up. The team's owner can pay on the billing page. Everything on this iPad is kept.",
   signal: "The check needs a signal. Connect to Wi-Fi or turn on a hotspot, then check again.",
 };
 const startMark = (r) => ({ at: Date.now(), team: (SYNC.cfg && SYNC.cfg.programId) || null, by: r.by || "test" });
@@ -15935,7 +15937,7 @@ function startView() {
       : [h("p", { class: "note" }, "There are no pitchers on the roster yet."), addPitcherRow()],
     mine ? h("div", { class: "who-grades", role: "group", "aria-label": `${who.name || "His"} strike grades` }, h("p", {}, `Confirm ${who.name || "his"}'s strike grades to start: how often he throws each pitch for a strike, 1 to 10.`), gradesBox(who, "sp")) : null,
     rest.length ? [h("h3", {}, "Before the first pitch"), needsList(rest)] : null,
-    no ? h("p", { class: "pstat change", role: "alert", id: "start-no" }, no.text, " ", no.code === "locked" ? h("a", { href: "/app/billing" }, "Open billing") : null) : null,
+    no ? h("p", { class: "pstat change", role: "alert", id: "start-no" }, no.text, " ", no.code === "locked" && !IN_APP ? h("a", { href: "/app/billing" }, "Open billing") : null) : null,
     h("div", { class: "row-acts" }, h("button", { class: "btn primary", id: "start-game", disabled: START.busy || !who || blk.length ? true : null, on: { click: () => startGame() } }, START.busy ? "Checking…" : who ? "Start the game" : "Pick who's pitching first"),
       h("button", { class: "btn", on: { click: () => { S.view = "setup"; save(); render(); } } }, "Open Setup")),
     h("p", { class: "note" }, `The team is checked once, now. After that the game keeps giving calls with no signal, for up to ${CALL_DAYS} days.`));
@@ -15999,7 +16001,7 @@ function syncTriggers() {
 }
 const programTransport = () => transportFor(null);
 const syncMessage = (e) => /fetch|network|offline|Failed to fetch|Load failed/i.test(e.message) ? "Couldn't reach the server: everything stays on this iPad and goes up next time." : e.message.replace(/^pc_\w+: /, "");
-const LOCKED = "This team isn't switched on (billing). Everything stays on this iPad and goes up once it is.";
+const LOCKED = `This team isn't switched on${IN_APP ? "" : " (billing)"}. Everything stays on this iPad and goes up once it is.`;
 // A sync asked for while one is running (a game just ended, the button tapped twice) waits for it and then runs once
 // more, and whoever asked gets that second run's result: nothing ends up quietly skipped.
 let syncRun = null, syncQueued = null;

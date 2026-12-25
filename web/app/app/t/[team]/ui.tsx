@@ -1,4 +1,6 @@
 // Shared bits of the coach portal: the fixed messages an action comes back with, and reading the page's params.
+import { inApp } from "@/lib/in_app_server";
+
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || "";
 
@@ -24,9 +26,9 @@ const ERROR: Record<string, string> = {
   field_options: "A dropdown needs at least two choices, separated by commas.", field_owner: "Only the organization's owner sets up custom fields.", field: "That field couldn't be saved.",
 };
 
-export function Notice({ sp }: { sp: Record<string, string | string[] | undefined> }) {
+export async function Notice({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   const e = ERROR[one(sp.error)], o = OK[one(sp.ok)];
-  if (e) return <p className="shell-alert" role="alert">{e}</p>;
+  if (e) return <p className="shell-alert" role="alert">{one(sp.error) === "locked" && (await inApp()) ? e.replace(" (billing)", "") : e}</p>;
   if (o) return <p className="shell-note ok-note" role="status">{one(sp.ok) === "added" && one(sp.n) ? `Added ${one(sp.n)}.` : one(sp.ok) === "hitters" && one(sp.n) ? `${one(sp.n)} hitters saved.` : o}</p>;
   return null;
 }

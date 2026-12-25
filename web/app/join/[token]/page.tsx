@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { getServerSupabase, getUser } from "@/lib/supabase/server";
 import { AGE_COOKIE, MONTHS, birthYears } from "@/lib/age";
+import { inApp } from "@/lib/in_app_server";
 import { signOut } from "../../login/actions";
 import { accept, answerAge, sendToParent } from "../actions";
 import { Shell } from "../../shell";
@@ -75,7 +76,7 @@ async function Join({ params, searchParams }: { params: Params; searchParams: Se
     );
     if (age === "13plus") return (
       <>{alert}<p className="shell-note">You&apos;ve been invited to a team on PitchIQ.</p>
-        <p><Link className="shell-btn primary" href={`/login?next=${encodeURIComponent(`/join/${token}`)}`}>Sign in or make an account to join</Link></p></>
+        <p><Link className="shell-btn primary" href={`/login?next=${encodeURIComponent(`/join/${token}`)}`}>{(await inApp()) ? "Sign in to join" : "Sign in or make an account to join"}</Link></p></>
     );
     return (
       <>

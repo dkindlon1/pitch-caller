@@ -6,6 +6,7 @@ import { getServerSupabase, getUser } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 import { AgreeForm } from "./agree-form";
 import { hasAccepted } from "@/lib/legal";
+import { inApp } from "@/lib/in_app_server";
 import { Shell } from "../shell";
 
 export const metadata: Metadata = { title: "Your teams · PitchIQ", robots: { index: false } };
@@ -39,6 +40,7 @@ async function Teams() {
   ]);
   if (error) return <p className="shell-alert" role="alert">Your teams couldn’t be loaded. Try again in a moment.</p>;
   const rows = (teams || []) as TeamRow[];
+  const app = await inApp();
   return (
     <>
       <p className="shell-note">Signed in as {user.email}</p>
@@ -57,7 +59,7 @@ async function Teams() {
       ) : (
         <p className="shell-note">You’re not on a team yet. Open the invite link your coach sent you.</p>
       )}
-      {orgs && orgs.length ? (
+      {!app && orgs && orgs.length ? (
         <section aria-labelledby="owned" className="pq-panel" style={{ marginTop: 28, maxWidth: 720 }}>
           <h2 id="owned">Organizations you own</h2>
           <ul className="pq-list org-list">
@@ -67,8 +69,8 @@ async function Teams() {
           </ul>
         </section>
       ) : null}
-      {exps && exps.length ? <p className="shell-note"><Link href="/app/exports">Your data downloads</Link>: what was sent when a team’s subscription lapsed.</p> : null}
-      <p className="shell-note"><Link href="/app/new">Start an organization</Link>: name it, add your teams, pay by card.</p>
+      {exps && exps.length ? <p className="shell-note"><Link href="/app/exports">Your data downloads</Link>{app ? "." : ": what was sent when a team’s subscription lapsed."}</p> : null}
+      {app ? null : <p className="shell-note"><Link href="/app/new">Start an organization</Link>: name it, add your teams, pay by card.</p>}
     </>
   );
 }

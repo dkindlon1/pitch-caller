@@ -1,3 +1,4 @@
+import { inApp } from "@/lib/in_app_server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -37,7 +38,7 @@ async function Body({ params, searchParams }: { params: Params; searchParams: Se
   const pname = (id: string) => { const p = pitchers.find((x) => x.id === id); return p ? `${p.number ? `#${p.number} ` : ""}${p.name || "Unnamed"}` : "A pitcher no longer on the roster"; };
   const isLive = g.status === "live" || g.status === "suspended";
   const today = teamToday(t.timezone);
-  const err = ERR[one(sp.error)];
+  const err = one(sp.error) === "locked" && (await inApp()) ? "This team isn’t switched on yet." : ERR[one(sp.error)];
   const lineup = (g.lineup || []).filter((b) => b.name);
   const known = new Set(hitters.map((h) => h.id));
   return (
