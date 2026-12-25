@@ -1,0 +1,5 @@
+// The one address the app opens: the host only (the app always uses https). The real domain goes here later.
+PITCHIQ_HOST = pitchiq--pitchiq-staging.us-east4.hosted.app
+
+// Your own signing team, on your own machine only (not in git): DEVELOPMENT_TEAM = XXXXXXXXXX
+#include? "Local.xcconfig"
