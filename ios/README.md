@@ -27,4 +27,4 @@ has no Web Bluetooth). iPadOS 17 or later.
 - Offline needs `WKAppBoundDomains` and `limitsNavigationsToAppBoundDomains` together. Without either, no service worker.
 - With no signal the team pages can't load, so the app goes to the game. If a game was going, it opens the game first.
 - Backups, CSVs and PDFs are kept in Files > On My iPad > PitchIQ, then offered to share.
-- Not tested: the game app's print buttons. Web views usually ignore `window.print()`, so expect them to do nothing.
+- The game app's print buttons (pitching log, signs) do nothing in the app: a web view ignores `window.print()`.
