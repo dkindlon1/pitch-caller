@@ -8,6 +8,7 @@ has no Web Bluetooth). iPadOS 17 or later.
 | `App.xcconfig` | the address the app opens (`PITCHIQ_HOST`), the one place it's set |
 | `project.yml` | makes the Xcode project (`xcodegen`); the project itself isn't in git |
 | `PitchIQ/WebShell.swift` | the web view: our address only, offline, no signal, saved files, screen awake during a game |
+| `PitchIQ/Printing.swift` | `window.print()` opens the iPad's print screen |
 | `PitchIQ/BluetoothBridge.swift` | native side of `bridge/bluetooth.js`. **Step 1: the guard only, no Bluetooth yet** |
 | `bridge/bluetooth.js` | `navigator.bluetooth` for `app/watch.js`; its top comment is the contract |
 
@@ -27,4 +28,4 @@ has no Web Bluetooth). iPadOS 17 or later.
 - Offline needs `WKAppBoundDomains` and `limitsNavigationsToAppBoundDomains` together. Without either, no service worker.
 - With no signal the team pages can't load, so the app goes to the game. If a game was going, it opens the game first.
 - Backups, CSVs and PDFs are kept in Files > On My iPad > PitchIQ, then offered to share.
-- The game app's print buttons (pitching log, signs) do nothing in the app: a web view ignores `window.print()`.
+- Printing: `PitchIQ/Printing.swift` answers `window.print()` with the iPad's print screen. Not tried on a real printer.

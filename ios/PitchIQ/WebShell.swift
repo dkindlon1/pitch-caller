@@ -6,7 +6,7 @@ import WebKit
 final class WebShell: NSObject, ObservableObject {
     struct SavedFile: Identifiable { let url: URL; var id: URL { url } }
 
-    static let host = Bundle.main.object(forInfoDictionaryKey: "PitchIQHost") as! String
+    nonisolated static let host = Bundle.main.object(forInfoDictionaryKey: "PitchIQHost") as! String
     static let origin = "https://\(host)"
     private static let liveKey = "gameLive"
 
@@ -18,6 +18,7 @@ final class WebShell: NSObject, ObservableObject {
     var openOutside: (URL) -> Void = { UIApplication.shared.open($0) }
     private(set) var lastError: NSError?
     private let bluetooth = BluetoothBridge()
+    let printing = Printing()
     private var timer: Timer?
     private var downloads: [ObjectIdentifier: URL] = [:]
 
@@ -31,6 +32,8 @@ final class WebShell: NSObject, ObservableObject {
             .replacingOccurrences(of: "__PITCHIQ_ORIGIN__", with: Self.origin)
         config.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
         config.userContentController.addScriptMessageHandler(bluetooth, contentWorld: .page, name: "pitchiqBluetooth")
+        config.userContentController.addUserScript(WKUserScript(source: Printing.script, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        config.userContentController.add(printing, contentWorld: .page, name: "pitchiqPrint")
         web = WKWebView(frame: .zero, configuration: config)
         super.init()
         web.navigationDelegate = self
@@ -57,7 +60,7 @@ final class WebShell: NSObject, ObservableObject {
 
     private func open(_ path: String) { web.load(URLRequest(url: URL(string: Self.origin + path)!)) }
 
-    static func isOurs(_ url: URL?) -> Bool {
+    nonisolated static func isOurs(_ url: URL?) -> Bool {
         url?.scheme == "https" && url?.host()?.lowercased() == host && (url?.port ?? 443) == 443
     }
     private static func isGame(_ url: URL?) -> Bool {

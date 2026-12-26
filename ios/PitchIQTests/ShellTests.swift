@@ -1,4 +1,5 @@
 import Network
+import PDFKit
 import WebKit
 import XCTest
 @testable import PitchIQ
@@ -117,6 +118,40 @@ final class ShellTests: XCTestCase {
         signal.set(true)
         s.start()
         try await until("Try again works") { s.web.url?.path() == "/login" && !s.cannotOpen }
+    }
+
+    func testPrintAsksForASheetWithOnlyThePrintout() async throws {
+        let s = shell()
+        var text = ""
+        s.printing.asked = { web in
+            let r = UIPrintPageRenderer()
+            r.addPrintFormatter(web.viewPrintFormatter(), startingAtPageAt: 0)
+            let paper = CGRect(x: 0, y: 0, width: 612, height: 792)
+            r.setValue(paper, forKey: "paperRect"); r.setValue(paper.insetBy(dx: 36, dy: 36), forKey: "printableRect")
+            let data = NSMutableData()
+            UIGraphicsBeginPDFContextToData(data, paper, nil)
+            for i in 0..<r.numberOfPages { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()) }
+            UIGraphicsEndPDFContext()
+            text = PDFDocument(data: data as Data)?.string ?? ""
+        }
+        try await openGame(s)
+        _ = try await js(s, "printOut('TEST SHEET', [h('p', {}, 'a line to print')]); return 1")
+        try await until("the print request") { !text.isEmpty }
+        XCTAssertTrue(text.contains("TEST SHEET") && text.contains("a line to print"), text)
+        XCTAssertFalse(text.contains("Roster"), "the app's own screen got into the printout: \(text)")
+    }
+
+    func testThePrintScreenOpens() async throws {
+        let s = shell()
+        try await openGame(s)
+        _ = try await js(s, "printOut('TEST SHEET', [h('p', {}, 'a line to print')]); return 1")
+        let window = try XCTUnwrap(s.web.window)
+        try await until("the print screen") { window.rootViewController?.presentedViewController != nil }
+        try await Task.sleep(for: .seconds(2))
+        let shot = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+        try shot.pngData()?.write(to: URL.documentsDirectory.appending(path: "print-screen.png"))
+        UIPrintInteractionController.shared.dismiss(animated: false)
+        try await until("it closes") { window.rootViewController?.presentedViewController == nil }
     }
 
     func testABackupIsSavedAsAFile() async throws {
